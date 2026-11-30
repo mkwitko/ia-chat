@@ -561,7 +561,7 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] Presença (compareceu/faltou) no atendimento
 - [x] API de clientes, Início e Resultados do mês, com testes
 - [x] Telas Início, Clientes e Resultados; navegação de cinco itens
-- [ ] Passada no navegador em 360 px e 1280 px (quatro estados por tela)
+- [x] Passada no navegador em 360 px e 1280 px (quatro estados por tela) (docs/qa/smb-01/README.md; 24/24 combinações com screenshot)
 
 ### SMB-05 FAQ a partir das perguntas sem resposta
 - [x] **(teste primeiro)** Agrupamento por similaridade e regras de aprovação/descarte (`apps/api/src/setup/unanswered-*.test.ts`)
