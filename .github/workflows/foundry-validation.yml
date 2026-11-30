@@ -1,9 +1,15 @@
 name: SaaS Foundry validation
 
+# Pull requests and main: schema, privacy, acceptance and decision-ledger errors fail the job.
+#   Review dates passing only warn, so unrelated pull requests are never blocked by the calendar.
+# Weekly schedule and manual runs: --strict also fails on stale artifacts, stale evidence,
+#   overdue experiments and canonical documents edited after their registry review.
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '0 11 * * 1' # Monday 08:00 America/Sao_Paulo
   workflow_dispatch: {}
 
 permissions:
@@ -14,15 +20,19 @@ jobs:
     name: Validate project knowledge and growth workflows
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      FOUNDRY: node .tools/Saas-Foundry/bin/foundry.js
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0 # full history for registry drift detection and --base governance
 
       - name: Checkout pinned SaaS Foundry CLI
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: mkwitko/Saas-Foundry
           # Update this pin deliberately when the project adopts a newer Foundry release.
-          ref: a14f0f6ea9b6f225dcda5578a7a3af42dceb41cc
+          ref: 0eb996b7c54dc049aec2ac3f07f4e7a4d19bc0a3
           path: .tools/Saas-Foundry
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -33,51 +43,21 @@ jobs:
         working-directory: .tools/Saas-Foundry
         run: npm install --ignore-scripts --no-audit --no-fund
 
-      - name: Validate project-local YAML and JSON
-        working-directory: .tools/Saas-Foundry
+      - name: Foundry check (pull request, with decision governance)
+        if: github.event_name == 'pull_request'
+        run: $FOUNDRY check . --base "origin/${{ github.base_ref }}"
+
+      - name: Foundry check (main)
+        if: github.event_name == 'push'
+        run: $FOUNDRY check .
+
+      - name: Foundry check (strict weekly freshness review)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: $FOUNDRY check . --strict
+
+      - name: Downstream handoffs, improvement and revenue reports
+        if: always()
         run: |
-          node --input-type=module -e '
-            import fs from "node:fs";
-            import path from "node:path";
-            import { parse } from "yaml";
-            const root = process.argv[1];
-            const yamlFiles = [
-              ".foundry/artifacts.yaml",
-              ".foundry/artifact-contracts.yaml",
-              ".foundry/evidence.yaml",
-              ".foundry/state.yaml",
-              ".foundry/acceptance.yaml",
-              ".foundry/workflow-routing.yaml",
-              ".foundry/revenue/pipeline.yaml"
-            ];
-            const jsonFiles = [
-              ".foundry/artifacts.schema.json",
-              ".foundry/evidence-ledger.schema.json",
-              ".foundry/state.schema.json",
-              ".foundry/acceptance.schema.json",
-              ".foundry/revenue-pipeline.schema.json"
-            ];
-            for (const file of yamlFiles) parse(fs.readFileSync(path.join(root, file), "utf8"));
-            for (const file of jsonFiles) JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
-            process.stdout.write("Project-local YAML and JSON parse successfully.\\n");
-          ' ../..
-
-      - name: Validate artifact contracts and dependencies
-        working-directory: .tools/Saas-Foundry
-        run: node bin/foundry.js artifacts validate ../..
-
-      - name: Calculate artifact freshness
-        working-directory: .tools/Saas-Foundry
-        run: node bin/foundry.js artifacts status ../..
-
-      - name: Generate downstream capability handoffs
-        working-directory: .tools/Saas-Foundry
-        run: node bin/foundry.js artifacts plan ../.. --changed business-strategy
-
-      - name: Run evidence-led improvement review
-        working-directory: .tools/Saas-Foundry
-        run: node bin/foundry.js improve report ../..
-
-      - name: Run permission-safe revenue pipeline review
-        working-directory: .tools/Saas-Foundry
-        run: node bin/foundry.js revenue report ../..
+          $FOUNDRY artifacts plan . --changed business-strategy > /dev/null
+          $FOUNDRY improve report . >> "$GITHUB_STEP_SUMMARY"
+          $FOUNDRY revenue report . >> "$GITHUB_STEP_SUMMARY"

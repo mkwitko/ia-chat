@@ -69,12 +69,10 @@ The initial source inventory was static and selective. Production behaviour, eve
 
 ## Automated validation
 
-The workflow [`.github/workflows/foundry-validation.yml`](../.github/workflows/foundry-validation.yml) runs on every pull request and main-branch push. It:
+The workflow [`.github/workflows/foundry-validation.yml`](../.github/workflows/foundry-validation.yml) runs `foundry check`, a single gate that validates every ledger against the Foundry schemas, registry drift against git history, acceptance results, evidence freshness and pipeline privacy.
 
-1. Parses all project-local YAML and JSON schemas.
-2. Validates artifact contracts, paths, dependencies and cycles.
-3. Calculates freshness and downstream handoffs.
-4. Generates the evidence-led improvement report.
-5. Reviews the company-level revenue pipeline.
+- Pull requests: `check . --base origin/<base>`. Review dates passing only warn; rewriting an accepted decision fails.
+- Main: `check .`.
+- Monday 08:00 (America/Sao_Paulo) and manual runs: `check . --strict`, which also fails on stale artifacts and evidence.
 
-The workflow checks out a pinned SaaS Foundry commit (`a14f0f6`) for reproducibility. Update that pin deliberately when adopting a newer CLI release. The workflow has read-only repository permissions and does not access production systems or contact customers.
+The workflow pins a reviewed SaaS Foundry commit, has read-only permissions, and does not access production systems or contact anyone. See [`integration-map.md`](./integration-map.md) for owners, commands and approvals, and [`funnel-events.md`](./funnel-events.md) for the B2B funnel source map.
