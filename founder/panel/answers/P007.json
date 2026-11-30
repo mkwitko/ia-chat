@@ -3,11 +3,11 @@
   "buys": false,
   "purchases_first_month": 0,
   "reason_code": "trust",
-  "reason": "Perdi cliente essa semana por responder tarde, então o problema é real. Mas eu não entrego a minha conversa com paciente pra uma IA sem ver ela funcionando com gente de verdade, e o próprio anúncio diz que ninguém usa ainda.",
-  "objection": "Quem garante que a IA não marca errado ou fala besteira com meu paciente? Eu é que respondo pelo que sai do meu WhatsApp.",
-  "would_change_my_mind": "Ver dez ou quinze conversas reais de outro profissional da minha área, com agenda marcada certinha, antes de pagar.",
+  "reason": "Eu já tenho uma agenda que funciona e não quero um robô falando com meus pacientes. Se a IA errar um horário ou inventar um preço, quem leva a culpa sou eu, e cliente de saúde não perdoa isso.",
+  "objection": "E se a IA responder errado ou inventar preço para o meu cliente? Mesmo com aprovação antes de sair, eu teria que ler tudo, e aí não economizo tempo.",
+  "would_change_my_mind": "Testar no simulador com os meus dados e ver, por algumas semanas, que ela não erra nenhum horário nem preço e que os pacientes não percebem que é robô.",
   "price_too_cheap": 49,
-  "price_cheap": 97,
-  "price_expensive": 247,
-  "price_too_expensive": 347
+  "price_cheap": 99,
+  "price_expensive": 197,
+  "price_too_expensive": 297
 }

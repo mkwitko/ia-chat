@@ -1,5 +1,7 @@
 # Briefing da landing page (25/11/2026)
 
+> **Atualização 30/11/2026:** as mensagens e a tabela de seções abaixo foram substituídas por `landing-copy.md` (implantação R$ 497, sem teste grátis, quatro planos, recursos "em breve", conversa vertical no topo, link "Entrar"). Continuam valendo as regras de prova e as notas de visual.
+
 Para o redesenho da página inicial de `apps/site`. Fonte: `marketing.md` (posicionamento), `offer.md`, `pricing.md`, `panel/results.md` (objeções simuladas), `competitors.md`. Visual: grafite + jade de `DESIGN.md` (jade só onde o assistente aparece). Textos em português do Brasil, segunda pessoa, "assistente" e não "bot".
 
 **Linha de posicionamento:** Para o profissional de saúde e bem-estar que atende sozinho e perde paciente porque não consegue responder o WhatsApp durante o atendimento, o Consultório Aberto é a recepcionista com IA que responde e marca no seu Google Agenda, no mesmo número, começando com você aprovando cada resposta.

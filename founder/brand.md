@@ -127,3 +127,20 @@ O dono manteve **Consultório Aberto**: as rodadas acima soaram leves demais. `c
 ## Nota (25/11/2026): direção visual mudou
 
 O dono manteve o nome **Consultório Aberto**. A direção visual do painel mudou para **grafite monocromático com jade** como única cor de assinatura (jade = "o assistente está aqui"), substituindo o azul-petróleo de 24/11. Fonte de verdade: `DESIGN.md`. Cores, tipografia e primeiras telas descritas acima neste arquivo que conflitem com `DESIGN.md` ficam valendo só como histórico; a landing nova segue `DESIGN.md` e `landing-brief.md`.
+
+## Voz da landing (30/11/2026): premium e curta
+
+O dono achou a página verbosa e pouco premium. Regras para todo texto público:
+
+- **Frases de até 8 palavras no título; até 15 no apoio.** Uma ideia por linha.
+- **Afirma, não explica.** "Responde às 21h." e não "A mensagem chega enquanto você está com um paciente...".
+- **Recurso, não fase.** "Aprove antes de enviar. Ou deixe automático." e não "Nos primeiros dias...".
+- **Fácil, não "sem aprender".** Todo sistema se aprende; dizemos que o nosso é fácil e que configuramos para você.
+- **Verbos no presente, segunda pessoa, sem exclamação, sem gíria.** "Assistente", nunca "robô" ou "bot".
+- **Números só os que existem:** preços, franquias, lembretes 1 dia e 2 horas. Nada de "X% menos faltas".
+- **"Em breve" sempre visível** no que não foi entregue.
+
+Antes: "A mensagem chega enquanto você está com um paciente. Quando você vê, ele já marcou com outro."
+Depois: "Você atende. Ele responde."
+
+Deck completo em `landing-copy.md`.

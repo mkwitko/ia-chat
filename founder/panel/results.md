@@ -1,8 +1,6 @@
 # Buyer panel: Consultório Aberto: recepcionista com IA no WhatsApp para pequenos negócios de hora marcada no Brasil
 
-**0 buy · 18 pass** (0% buy) out of 18 simulated buyers. Seed 594702, so the same cards can be dealt again.
-
-2 of 20 buyers have no valid answer and are left out: P019 (missing), P020 (missing).
+**0 buy · 20 pass** (0% buy) out of 20 simulated buyers. Seed 275747, so the same cards can be dealt again.
 
 These are simulated buyers, not customers. Use this to find objections and weak spots, then confirm the big ones with real people before you spend.
 
@@ -11,35 +9,34 @@ These are simulated buyers, not customers. Use this to find objections and weak 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
 | Clínica ou espaço com 2 a 4 profissionais e secretária (faturamento mensal em R$) | 5 | 0%  (thin) |
-| Autônomo de saúde e bem-estar que atende sozinho (faturamento mensal em R$) | 8 | 0% |
-| Dono de salão, estúdio ou estética pequeno (faturamento mensal em R$) | 5 | 0%  (thin) |
+| Autônomo de saúde e bem-estar que atende sozinho (faturamento mensal em R$) | 9 | 0% |
+| Dono de salão, estúdio ou estética pequeno (faturamento mensal em R$) | 6 | 0%  (thin) |
 
 ## By buying behaviour
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
+| Caçador de preço | 3 | 0%  (thin) |
 | Responde tudo pelo celular | 5 | 0%  (thin) |
 | Compra por indicação | 3 | 0%  (thin) |
-| Ama ferramenta nova | 2 | 0%  (thin) |
-| Desconfiado de robô | 3 | 0%  (thin) |
-| Caçador de preço | 2 | 0%  (thin) |
+| Desconfiado de robô | 4 | 0%  (thin) |
 | Tem secretária ou ajudante | 3 | 0%  (thin) |
+| Ama ferramenta nova | 2 | 0%  (thin) |
 
 ## By income
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
-| $40,000 and up | 6 | 0%  (thin) |
-| under $18,000 | 6 | 0%  (thin) |
-| $18,000 to $40,000 | 6 | 0%  (thin) |
+| $36,000 and up | 7 | 0%  (thin) |
+| under $17,000 | 6 | 0%  (thin) |
+| $17,000 to $36,000 | 7 | 0%  (thin) |
 
 ## Why they pass
 
 | reason | buyers | in their words |
 | --- | ---: | --- |
-| trust | 11 | "A ideia de uma recepcionista de IA no meu WhatsApp, o mesmo número onde eu falo com paciente, me deixa com o pé atrás. Não sei o total que vou pagar no fim do mês com a Meta somada ao plano, e não fecho nada assim." (P001) · "Eu já respondo o WhatsApp no celular entre um atendimento e outro e dou conta. Não confio que uma IA fale com meus pacientes sem eu ver o que ela escreveu, e já pago um sistema de agenda, então não sei o que isso acrescenta." (P002) |
-| habit | 4 | "Eu atendo sozinha e já dou conta do WhatsApp entre um atendimento e outro, mesmo que seja corrido. Não quero mexer na forma como eu trabalho agora nem aprender mais um sistema, e uma recepcionista de IA no meu número parece coisa que eu ia ter que ficar vigiando." (P006) · "Eu compro por indicação. Ninguém da minha área recomendou isso, então não tenho por que trocar a rotina. Minha primeira reação é que não quero aprender mais um sistema." (P014) |
-| price | 3 | "Com 2 a 4 profissionais e a secretária, o plano Agenda mais a implantação já pesam demais para mim. Além disso, não confio em recepcionista de robô falando com meus pacientes; quem marca e responde quero que seja gente." (P010) · "Eu sei que perdi cliente por responder no dia seguinte, mas R$ 497 de implantação mais R$ 197 por mês pesa muito pra quem fatura pouco. E meus clientes preferem falar com gente, não com um robô no WhatsApp." (P012) |
+| trust | 15 | "Tenho duas clínicas de conhecidos que nunca ouvi falar disso. Com a secretária e mais dois profissionais, eu não troco o WhatsApp por uma IA que ninguém usa ainda, e ainda pago R$ 497 de implantação sem testar antes." (P001) · "Eu não compro nada que eu não tenha visto funcionando por alguém da minha área. Essa IA mexe com a agenda e com a conversa dos meus pacientes, e a oferta não me mostra nenhum colega usando." (P003) |
+| price | 5 | "R$ 297 por mês mais R$ 497 de implantação é muito para mim. Ganho pouco e ainda não sei se o robô vai funcionar com os meus pacientes, então não pago isso adiantado." (P002) · "Eu já pago alguém para responder o WhatsApp e a conta de R$ 297 por mês mais R$ 497 de implantação pesa demais para o que sobra no mês. Não sei se a IA vai responder direito o que as minhas clientes perguntam." (P005) |
 
 ## Why they buy
 
@@ -48,17 +45,17 @@ These are simulated buyers, not customers. Use this to find objections and weak 
 
 ## What would flip a no
 
-- Um exemplo real de conta mensal com o plano Agenda, a Meta e as conversas a mais já somados, e um teste em que eu possa ver a IA respondendo antes de pagar a implantação.
-- Ver outro autônomo de saúde, da minha área, usando por dois meses e dizendo que perdeu menos pacientes e que não precisou ajustar nada depois.
-- Uma colega de profissão que já usa me contar que funciona na prática e que ela não perdeu nenhum paciente com a IA respondendo.
-- Ver funcionando com o meu número e a minha agenda, com clientes reais aceitando bem o atendimento e sem eu precisar revisar cada resposta.
-- Ver uma clínica parecida usando por uns meses, com resultado comprovado (menos faltas ou mais horários preenchidos), e poder testar sem pagar a implantação.
-- Se eu visse que a agenda dela me tira de verdade horas de WhatsApp por semana, com o meu número, sem eu precisar mexer em nada e com um período de teste sem risco.
-- Ver dez ou quinze conversas reais de outro profissional da minha área, com agenda marcada certinha, antes de pagar.
-- Ver outro salão ou estúdio parecido com o meu usando e com as clientes elogiando, sem reclamação, e poder cancelar sem multa logo no começo.
-- Testar de graça e ver na prática que ela só responde com o preço e o horário que eu cadastrei e que nada sai sem eu aprovar.
-- Ver funcionando de verdade por um mês, com preço menor ou sem a taxa de implantação, e poder assumir a conversa sempre que quiser sem perder nada.
-- Ver a IA atendendo de verdade no meu número, com a minha agenda e os meus preços, e eu aprovando cada resposta por um tempo sem nenhum erro.
-- Testar com meus próprios clientes por uns dias, sem pagar a implantação antes, e ver que os pacientes não percebem que é robô.
+- Ver três clínicas parecidas com a minha usando há pelo menos 3 meses, com o relatório mostrando desmarcações recuperadas de verdade, e poder cancelar se não funcionar.
+- Um teste grátis de algumas semanas, ou um plano de uns R$ 97 a R$ 147 sem implantação cobrada.
+- Uma colega de profissão que eu respeito me indicar e me mostrar as conversas reais dela funcionando por umas semanas.
+- Ver funcionando com meus próprios dados e poder aprovar cada resposta antes de sair, por um período de teste sem pagar a implantação de R$ 497.
+- Um teste de algumas semanas sem a implantação de R$ 497, mostrando que as clientes não percebem a diferença e que a agenda cresceu.
+- Ver funcionando antes de pagar: uma semana de teste com os meus horários e um reembolso se eu não gostar.
+- Testar no simulador com os meus dados e ver, por algumas semanas, que ela não erra nenhum horário nem preço e que os pacientes não percebem que é robô.
+- Um colega de profissão que eu conheço usando há alguns meses e dizendo que o relatório mostrou dinheiro recuperado de desmarcações de verdade. Com indicação e sem a taxa de implantação, eu consideraria o plano Essencial.
+- Ver uma conversa real de uma clínica parecida, sem cara de robô, e poder aprovar cada resposta antes de sair durante o primeiro mês.
+- Testar no simulador com os meus dados, ver ela responder certo as perguntas de preço e horário, e poder aprovar cada resposta antes de sair por um tempo sem pagar a implantação.
+- Uma explicação clara e por escrito de onde os dados ficam, quem tem acesso e como apago ou exporto as conversas de um paciente, e um período de uso com a aprovação de cada resposta por mim.
+- Testar no simulador com os meus dados e ver que ela remarca um paciente sem ninguém notar, e que eu consigo aprovar cada resposta antes de sair.
 
-18 buyers gave all four price answers. Run founder-pricing's van_westendorp.py on the answers folder.
+20 buyers gave all four price answers. Run founder-pricing's van_westendorp.py on the answers folder.
