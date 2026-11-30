@@ -92,7 +92,10 @@ beforeAll(async () => {
   tenantA = await createTenant(ctx, await signUpVerified(ctx));
   tenantB = await createTenant(ctx, await signUpVerified(ctx));
   // H-56: the recovered-money report is Pro.
-  await ctx.db.client.tenant.updateMany({ where: { id: { in: [tenantA, tenantB] } }, data: { plan: Plan.pro } });
+  await ctx.db.client.tenant.updateMany({
+    where: { id: { in: [tenantA, tenantB] } },
+    data: { plan: Plan.pro },
+  });
   await seedTenant(tenantA);
   await seedTenant(tenantB); // identical data: any leak doubles a number
 });
