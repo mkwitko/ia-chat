@@ -31,7 +31,7 @@ interface PlanCopy {
 const COPY = {
   [PlanId.essencial]: {
     audience: 'Quem quer só responder',
-    tagline: 'Responde a qualquer hora e chama você quando precisa.',
+    tagline: 'Responde a qualquer hora e chama você. Não marca na agenda.',
     includes: [
       { label: 'Responde a qualquer hora' },
       { label: 'Entende áudio' },
@@ -79,6 +79,8 @@ export interface PlanOffer extends PlanCopy {
   name: string;
   price: string;
   conversations: string;
+  /** Price of each conversation past the franchise, "R$ 0,40". */
+  overage: string;
   professionals: string;
   featured: boolean;
   /** "Tudo do Essencial e do Agenda, mais:": names every cheaper plan, so no card sends the reader
@@ -112,6 +114,7 @@ export function planOffers(): PlanOffer[] {
     name: PLAN_NAMES[id],
     price: formatBrlShort(PLANS[id].monthlyCents),
     conversations: conversations(id),
+    overage: formatBrl(PLANS[id].overageCents),
     professionals: professionals(id),
     featured: id === FEATURED_PLAN,
     recap: recap(index),

@@ -1,3 +1,4 @@
+import { SETUP_GUARANTEE_BUSINESS_DAYS } from '@app/core';
 import { exampleBill } from './example-bill.ts';
 
 export interface Faq {
@@ -21,12 +22,13 @@ export const FAQS: readonly Faq[] = [
     answer: 'Não. Você continua no app do WhatsApp Business.',
   },
   {
-    question: 'É difícil de usar?',
-    answer: 'Não. Nós configuramos; você aprova pelo celular.',
+    question: 'Quanto tempo leva para começar?',
+    answer: `Até ${String(SETUP_GUARANTEE_BUSINESS_DAYS)} dias úteis depois do pagamento. Nós configuramos; você confere no simulador.`,
   },
   {
-    question: 'Tem teste grátis?',
-    answer: 'Não. Antes de pagar, você vê o simulador com os seus serviços.',
+    question: 'O que conta como uma conversa?',
+    answer:
+      'As mensagens trocadas com um paciente sem pausa maior que 24 horas. Não importa quantas mensagens.',
   },
   {
     question: 'Quem paga a Meta?',

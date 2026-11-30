@@ -34,6 +34,7 @@
 }
 .waitlist .field-error[hidden],
 .waitlist .send-error[hidden],
+.waitlist .send-error [hidden],
 .waitlist [data-done][hidden],
 .waitlist form[hidden] {
   display: none;
@@ -74,6 +75,10 @@
 }
 .waitlist [data-send-message] {
   font-weight: 500;
+}
+.waitlist .send-error .mail {
+  margin-top: 12px;
+  background: var(--surface);
 }
 .waitlist .fallback {
   margin-top: 6px;

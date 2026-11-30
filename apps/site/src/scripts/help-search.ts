@@ -11,6 +11,8 @@ const form = document.querySelector<HTMLElement>('[data-help-search]');
 const input = form?.querySelector('input');
 const list = form?.querySelector('ul');
 const status = form?.querySelector('[data-status]');
+/** The category lists: hidden while a search is on, so they never read as results. */
+const browse = document.querySelector<HTMLElement>('[data-help-browse]');
 const ARTICLE_BASE = '/ajuda/';
 const LOAD_FAILED = 'A busca não carregou. Use as categorias abaixo.';
 
@@ -49,6 +51,7 @@ function fallbackItems(items: SearchItem[]): HTMLLIElement[] {
 }
 
 function render(items: SearchItem[], query: string) {
+  if (browse) browse.hidden = Boolean(query.trim());
   if (!query.trim()) {
     list?.replaceChildren();
     if (status) status.textContent = '';

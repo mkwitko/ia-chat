@@ -47,20 +47,26 @@ const verbs = [
 <style>
   .control {
     display: grid;
-    gap: 40px;
-    padding-top: 80px;
+    gap: 28px;
+    padding-top: 64px;
+  }
+  .control .l-head {
+    margin-bottom: 24px;
   }
   .verbs {
     list-style: none;
     margin: 0;
     padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
     border-top: 1px solid var(--line);
   }
   .verbs li {
     display: grid;
     align-items: start;
     gap: 2px 16px;
-    padding: 14px 0;
+    padding: 12px 0;
     border-bottom: 1px solid var(--line);
   }
   .what {
@@ -68,8 +74,20 @@ const verbs = [
   }
   .shot {
     margin: 0;
-    justify-self: center;
-    width: min(100%, 300px);
+  }
+  /* Phones: the screenshot is cropped to the patient's last message and the draft to approve. */
+  @media (max-width: 959px) {
+    .shot .frame {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation);
+    }
+    .frame img {
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      object-position: 50% 76%;
+      border-radius: 0;
+    }
   }
   .frame {
     position: relative;
@@ -108,7 +126,14 @@ const verbs = [
       padding-top: 96px;
     }
     .shot {
+      justify-self: center;
       width: min(100%, 340px);
+    }
+    .verbs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .control .l-head {
+      margin-bottom: 40px;
     }
     .verbs li {
       grid-template-columns: 112px 1fr;

@@ -11,6 +11,12 @@ export const PILOT_SERVICE = {
   priceCents: 25_000,
 } as const;
 
+/** The pilot's real packages (owner, 30/11/2026). */
+export const PILOT_PACKAGES = [
+  { sessions: 4, priceCents: 80_000 },
+  { sessions: 10, priceCents: 180_000 },
+] as const;
+
 export const ChatAuthor = { patient: 'patient', assistant: 'assistant' } as const;
 export type ChatAuthor = (typeof ChatAuthor)[keyof typeof ChatAuthor];
 
@@ -40,7 +46,7 @@ export const HERO_CHAT: readonly ChatMessage[] = [
   {
     author: ChatAuthor.assistant,
     time: '21:15',
-    text: 'Marcado: quinta, 16:00 às 17:00. Te lembro um dia antes e 2 horas antes.',
+    text: 'Marcado: quinta, 16:00. Te lembro um dia antes e 2 horas antes.',
   },
 ];
 

@@ -18,7 +18,7 @@ const RULES = [
       {
         RULES.map((rule) => (
           <div>
-            <dt>{rule.ask}</dt>
+            <dt>{rule.ask}</dt>{' '}
             <dd>{rule.answer}</dd>
           </div>
         ))
@@ -37,8 +37,8 @@ const RULES = [
 
 <style>
   .rules {
-    margin-top: 112px;
-    padding: 80px 0;
+    margin-top: 64px;
+    padding: 56px 0;
     background: var(--stage);
     color: var(--stage-ink);
     border-block: 1px solid var(--stage-line);
@@ -54,19 +54,21 @@ const RULES = [
     gap: 0 40px;
   }
   dl div {
-    padding: 18px 0 20px;
+    padding: 14px 0 16px;
     border-top: 1px solid var(--stage-line);
   }
   dt {
+    display: inline;
     font-weight: 600;
     font-size: 18px;
   }
   dd {
-    margin: 4px 0 0;
+    display: inline;
+    margin: 0;
   }
   .privacy {
-    margin-top: 64px;
-    padding-top: 32px;
+    margin-top: 24px;
+    padding-top: 24px;
     border-top: 1px solid var(--stage-line);
     display: grid;
     gap: 8px;

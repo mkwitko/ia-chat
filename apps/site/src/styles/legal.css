@@ -1,0 +1,88 @@
+/* Legal pages ([slug].astro). Phone: title, the contents folded, the text, "Voltar ao topo" at the
+   end. Wide: the text in its column and, on the right, the contents and the way back up, sticky,
+   so nothing ever sits on top of the text. */
+.toc {
+  margin: 24px 0 8px;
+  border-top: 1px solid var(--line);
+}
+.toc ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 20px;
+}
+.toc li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 2px 0;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.toc li a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+}
+.to-top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 500;
+  text-decoration: none;
+}
+.toc .toc-top {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .doc.has-toc {
+    display: grid;
+    grid-template-columns: minmax(0, 60ch) 260px;
+    justify-content: space-between;
+    column-gap: 64px;
+    max-width: none;
+  }
+  .has-toc .doc-head,
+  .has-toc .doc-body {
+    grid-column: 1;
+  }
+  .has-toc .toc {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    margin: 0;
+    border-top: 0;
+    scrollbar-width: thin;
+  }
+  .has-toc .toc-box {
+    border-bottom: 0;
+  }
+  .has-toc .toc summary {
+    pointer-events: none;
+    min-height: 44px;
+    padding: 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .has-toc .toc summary::after {
+    display: none;
+  }
+  .has-toc .toc-top {
+    display: inline-flex;
+    margin-top: 8px;
+  }
+  .has-toc .end-top {
+    display: none;
+  }
+}

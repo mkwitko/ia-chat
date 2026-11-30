@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { LEGAL_PAGES } from '../lib/legal-pages.ts';
+import '../styles/legal.css';
 
 export async function getStaticPaths() {
   const entries = await getCollection('legal');
@@ -15,7 +16,9 @@ const { page, entry } = Astro.props;
 const { headings } = await render(entry);
 const MIN_TOC_SECTIONS = 6;
 const sections = headings.filter((h) => h.depth === 2);
-// The contents list goes after the title and the version line, which are the first two blocks.
+const hasToc = sections.length >= MIN_TOC_SECTIONS;
+// The title and the version line are the first two blocks; the contents follow them on a phone and
+// sit in a sticky right column on a wide screen, with "Voltar ao topo" under it (never on the text).
 const html = entry.rendered?.html ?? '';
 const AFTER_VERSION = '</p>';
 const cut = html.indexOf(AFTER_VERSION) + AFTER_VERSION.length;
@@ -24,21 +27,36 @@ const rest = html.slice(cut);
 ---
 
 <Base title={page.title} description={page.description} path={`/${page.slug}`}>
-  <article class="prose doc">
-    <Fragment set:html={head} />
+  <article class:list={['doc', { 'has-toc': hasToc }]}>
+    <div class="prose doc-head"><Fragment set:html={head} /></div>
     {
-      sections.length >= MIN_TOC_SECTIONS && (
+      hasToc && (
         <nav class="toc" aria-label="Neste documento">
-          <p class="eyebrow">Neste documento</p>
-          <ul>
-            {sections.map((h) => (
-              <li><a href={`#${h.slug}`}>{h.text}</a></li>
-            ))}
-          </ul>
+          <details class="toc-box" data-toc open>
+            <summary>Neste documento</summary>
+            <ul>
+              {sections.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+          <a class="to-top toc-top" href="#conteudo">Voltar ao topo</a>
         </nav>
       )
     }
-    <Fragment set:html={rest} />
-    <a class="to-top" href="#conteudo">Voltar ao topo</a>
+    <div class="prose doc-body"><Fragment set:html={rest} /></div>
+    <a class="to-top end-top" href="#conteudo">Voltar ao topo</a>
   </article>
 </Base>
+
+<script>
+  // Wide screens show the contents open in the side column; phones keep them folded.
+  const WIDE = window.matchMedia('(min-width: 1024px)');
+  const sync = () => {
+    for (const toc of document.querySelectorAll<HTMLDetailsElement>('[data-toc]')) toc.open = WIDE.matches;
+  };
+  sync();
+  WIDE.addEventListener('change', sync);
+</script>

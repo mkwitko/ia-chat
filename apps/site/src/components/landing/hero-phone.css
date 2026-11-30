@@ -132,6 +132,37 @@
   text-wrap: balance;
 }
 
+/* Phones: a tighter frame so the price answer and the booking card fit the first screen. */
+@media (max-width: 559px) {
+  .phone {
+    padding: 7px;
+    border-radius: 38px;
+  }
+  .screen {
+    border-radius: 31px;
+    padding-bottom: 36px;
+  }
+  .chat-head {
+    padding: 12px 16px 10px;
+  }
+  .thread {
+    padding-top: 10px;
+    gap: 4px;
+  }
+  .msg {
+    font-size: 14.5px;
+    line-height: 19px;
+    padding: 6px 9px 5px;
+  }
+  .booking {
+    margin-top: -26px;
+    padding: 10px 14px;
+  }
+  .phone-fig figcaption {
+    margin-top: 10px;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   .phone {
     background: #26262b;
@@ -141,13 +172,13 @@
   }
 }
 
-/* The one authored motion: the thread plays once, a message every 0.9 s, then the booking. Only
+/* The one authored motion: the thread plays once, a message every 0.7 s, then the booking. Only
    with JS on (Base.astro adds .js), so the static markup always shows the whole thread. */
 @media (prefers-reduced-motion: no-preference) {
   .js .msg,
   .js .booking {
     animation: msg-in 480ms var(--ease-out) both;
-    animation-delay: calc(400ms + var(--step) * 900ms);
+    animation-delay: calc(300ms + var(--step) * 700ms);
   }
   .js .booking {
     animation-name: card-in;

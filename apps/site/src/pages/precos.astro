@@ -2,140 +2,144 @@
 import Base from '../layouts/Base.astro';
 import PlanGrid from '../components/PlanGrid.astro';
 import SetupTerms from '../components/SetupTerms.astro';
+import MonthBill from '../components/MonthBill.astro';
 import MetaCost from '../components/MetaCost.astro';
 import Invite from '../components/landing/Invite.astro';
 import { WARNING_PERCENT } from '@app/core';
-import { overageExample } from '../lib/example-bill.ts';
 import { CONTACT_EMAIL } from '../lib/contact.ts';
-import { setupTerms } from '../lib/plan-offer.ts';
-import '../components/month-bill.css';
 
-const setup = setupTerms();
-const over = overageExample();
+// A decision flow in one column on a phone: choose the plan, see one example month, the three
+// rules past the franchise, what Meta charges, the modules, then the guarantee and the invite.
+const warn = String(WARNING_PERCENT);
 ---
 
 <Base
   title="Preços"
-  description="Quatro planos com franquia de conversas e implantação única, com garantia. Veja a conta de um mês com o custo da Meta somado."
+  description="Quatro planos com conversas incluídas por mês e implantação única, com garantia. Veja um mês de exemplo, com o custo da Meta somado."
   path="/precos"
   bleed
 >
   <section class="p-hero wrap">
     <h1>Escolha seu plano.</h1>
-    <p class="lede prose">
-      Preço aberto, sem fidelidade. O que cada plano inclui, o que acontece se passar das conversas
-      do plano e o que a Meta cobra à parte estão logo abaixo.
+    <p class="lede">
+      Preço aberto, sem fidelidade. Uma <strong>conversa</strong> é a troca de mensagens com um
+      paciente, sem pausa maior que 24 horas.
     </p>
   </section>
 
-  <section class="block wrap" aria-labelledby="planos">
+  <section class="wrap" aria-labelledby="planos">
     <h2 id="planos" class="sr-only">Planos</h2>
-    <SetupTerms part="guarantee" />
     <PlanGrid />
-    <p class="legend muted small">
-      <strong>Franquia:</strong> as conversas que o plano já inclui por mês.
-      {' '}<strong>Excedente:</strong> cada conversa além disso, cobrada à parte.
-    </p>
-    <SetupTerms />
+    <SetupTerms part="fee" />
   </section>
 
-  <section class="block wrap split" aria-labelledby="franquia">
-    <div class="prose">
-      <h2 id="franquia">E se passar das conversas do plano?</h2>
-      <p>
-        Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas. Cada
-        conversa além da franquia custa {setup.overageLow} no Essencial e no Agenda, ou{' '}
-        {setup.overageHigh} no Pro e na Clínica.
-      </p>
+  <section class="step wrap" aria-labelledby="mes">
+    <div class="col">
+      <h2 id="mes">Seu mês, na conta.</h2>
+      <MonthBill />
+    </div>
+    <div class="col">
+      <h2 id="franquia">Passou das conversas?</h2>
       <ul class="rules">
+        <li><strong>Em {warn}%</strong>, você recebe um aviso no painel e no WhatsApp.</li>
         <li>
-          <strong>Aviso em {String(WARNING_PERCENT)}%:</strong> com {String(WARNING_PERCENT)}% da
-          franquia usada, você recebe um aviso no painel e no WhatsApp.
-        </li>
-        <li>
-          <strong>Depois de 100%:</strong> o atendimento continua e o excedente entra na fatura
+          <strong>Depois de 100%</strong>, o atendimento continua e o excedente entra na fatura
           seguinte.
         </li>
         <li>
-          <strong>Teto de gasto:</strong> você define quanto aceita pagar de excedente. Ao chegar
-          nele, o assistente avisa o paciente que você responde em breve e chama você.
+          <strong>Teto de gasto:</strong> você define o máximo de excedente. Chegou nele, o assistente
+          avisa o paciente que você responde em breve e chama você.
         </li>
       </ul>
     </div>
-    <div class="bill">
-      <h3>Um mês de {over.conversations} conversas no Agenda</h3>
-      <dl>
-        <div><dt>Plano Agenda, {over.franchise} conversas</dt><dd>{over.planPrice}</dd></div>
-        <div><dt>Excedente: {over.over} × {over.unit}</dt><dd>{over.overage}</dd></div>
-        <div class="total"><dt>Total do mês</dt><dd>{over.total}</dd></div>
-      </dl>
-      <p class="fine">Sem o custo da Meta, que é à parte: <a href="#meta">veja quanto costuma dar</a>.</p>
-    </div>
   </section>
 
-  <section class="block wrap" aria-labelledby="meta">
-    <h2 id="meta">Custo da Meta, pago por você</h2>
+  <section class="step wrap" aria-labelledby="meta">
+    <h2 id="meta">Custo da Meta</h2>
     <MetaCost />
   </section>
 
-  <section class="block wrap" aria-labelledby="extras">
-    <div class="prose">
-      <h2 id="extras">Módulos à parte</h2>
-      <ul>
-        <li><strong>Resposta em áudio:</strong> pacote de minutos, sob consulta.</li>
-        <li>
-          <strong>Documentos:</strong> base de conhecimento grande, por faixa de páginas, sob consulta.
-        </li>
-      </ul>
-      <p>Para pedir um orçamento, escreva para <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
-    </div>
+  <section class="step wrap" aria-labelledby="extras">
+    <h2 id="extras" class="sr-only">Módulos à parte</h2>
+    <p class="prose muted">
+      <strong>Módulos à parte, sob consulta:</strong> resposta em áudio e base de documentos grande.
+      Peça um orçamento em{' '}
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
+    <SetupTerms part="guarantee" />
   </section>
 
-  <Invite />
+  <Invite founder={false} />
 </Base>
 
 <style>
   .p-hero {
-    padding-top: 48px;
+    padding-top: 24px;
+    padding-bottom: 16px;
   }
   .p-hero h1 {
-    font-size: clamp(40px, 8vw, 80px);
+    font-size: clamp(36px, 8vw, 80px);
     line-height: 1;
     letter-spacing: -0.035em;
-    max-width: 14ch;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .lede strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .step {
+    padding-top: 48px;
+    display: grid;
+  }
+  .col + .col {
+    margin-top: 40px;
+  }
+  .step h2 {
+    font-size: clamp(26px, 3.6vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
     margin: 0 0 20px;
     text-wrap: balance;
   }
-  .block h2 {
-    font-size: clamp(28px, 3.6vw, 40px);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+  .rules {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
   }
-  .rules li + li {
-    margin-top: 8px;
+  .rules li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
   }
-  .legend {
-    margin: 16px 0 0;
-    max-width: 60ch;
+  .rules strong {
+    color: var(--ink);
+    font-weight: 600;
   }
-  .block {
-    padding: 72px var(--gutter) 0;
+  .prose strong {
+    color: var(--ink);
   }
-  .split {
-    display: grid;
-    gap: 32px;
+  .prose a {
+    overflow-wrap: anywhere;
   }
   @media (min-width: 960px) {
     .p-hero {
       padding-top: 72px;
+      padding-bottom: 40px;
     }
-    .block {
+    .step {
       padding-top: 112px;
-    }
-    .split {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: 48px;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: 0 48px;
       align-items: start;
+    }
+    .col + .col {
+      margin-top: 0;
+    }
+    .step > h2,
+    .step > :global(*:not(.col)) {
+      grid-column: 1 / -1;
     }
   }
 </style>
