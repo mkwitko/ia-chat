@@ -67,17 +67,22 @@ function countsOf({ attention, toConfirm, notBooked }: HomeView, deposits: numbe
   ].filter((item) => item.show);
 }
 
-/** The next-action card already holds one conversation; the rest wait here, folded. */
+/** Everything the section below lists, so the card above says the same number. */
+export function useOthers(home: HomeView, skipId: string | undefined) {
+  const conversations = home.attention.conversations.filter((item) => item.id !== skipId);
+  const counts = countsOf(home, usePendingDepositCount());
+  return { conversations, counts, total: conversations.length + counts.length };
+}
+
+/** The next-action card already holds one conversation; the rest wait here, open when they hold people. */
 export function AttentionSection({
   home,
   skipId,
 }: Readonly<{ home: HomeView; skipId?: string | undefined }>) {
-  const conversations = home.attention.conversations.filter((item) => item.id !== skipId);
-  const counts = countsOf(home, usePendingDepositCount());
-  const total = conversations.length + counts.length;
+  const { conversations, counts, total } = useOthers(home, skipId);
   if (total === 0) return null;
   return (
-    <Folded title={Copy.othersHeading} count={total}>
+    <Folded title={Copy.othersHeading} count={total} open={conversations.length > 0}>
       <CardList>
         {conversations.map((item) => (
           <li key={item.id}>

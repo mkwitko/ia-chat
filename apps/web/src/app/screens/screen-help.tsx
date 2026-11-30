@@ -73,10 +73,7 @@ export function FirstVisitHint({ text }: Readonly<{ text: string }>) {
     setOpen(false);
   };
   return (
-    <aside
-      aria-label={Copy.hintLabel}
-      className="mx-4 -mt-2 mb-3 flex max-w-3xl items-center gap-2 md:mx-0"
-    >
+    <aside aria-label={Copy.hintLabel} className="mx-4 -mt-2 mb-3 flex items-center gap-2 md:mx-0">
       <Lightbulb className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <p className="flex-1 text-xs text-pretty text-muted-foreground">{text}</p>
       <button

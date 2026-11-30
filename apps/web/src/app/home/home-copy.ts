@@ -58,7 +58,6 @@ export const HomeCopy = defineMessages({
       plural(count, '1 cliente com o pacote no fim', '# clientes com o pacote no fim'),
     todayHeading: 'Hoje',
     todayEmpty: 'Ninguém marcado para hoje.',
-    todayDone: 'Mais ninguém para hoje.',
     seeAgenda: 'Ver a agenda',
     noPatient: 'Paciente sem nome',
     seeResults: 'Ver como foi o mês',

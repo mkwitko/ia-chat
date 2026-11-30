@@ -8,9 +8,8 @@ import { ReplySlot } from './composer';
 import { ControlBar } from './control-bar';
 import { displayName } from './conversation-row';
 import { HandoffBanner } from './handoff-banner';
-import { HandoffChip } from './handoff-chip';
 import { DraftCard } from './draft-card';
-import { useConversation, useMarkRead, type ConversationDetail } from './inbox-api';
+import { InboxState, useConversation, useMarkRead, type ConversationDetail } from './inbox-api';
 import { ConversationCopy as Copy } from './inbox-copy';
 import { LoadError } from './query-states';
 import { StateBadge } from './state-badge';
@@ -43,6 +42,10 @@ export function ConversationScreen() {
   );
 }
 
+/** The banner already says why it needs you, and the draft card says it awaits approval. */
+const showBadge = (detail: ConversationDetail) =>
+  !detail.handoffReason && detail.state !== InboxState.awaitingApproval;
+
 function Header({ detail }: Readonly<{ detail: ConversationDetail | undefined }>) {
   return (
     <header className="flex min-h-14 items-center gap-2 border-b bg-card px-2 py-1 md:px-4 lg:px-6">
@@ -56,11 +59,7 @@ function Header({ detail }: Readonly<{ detail: ConversationDetail | undefined }>
       {detail && (
         <>
           <h1 className="min-w-0 flex-1 truncate text-lg">{displayName(detail)}</h1>
-          {detail.handoffReason ? (
-            <HandoffChip reason={detail.handoffReason} />
-          ) : (
-            <StateBadge state={detail.state} />
-          )}
+          {showBadge(detail) && <StateBadge state={detail.state} />}
         </>
       )}
     </header>
@@ -81,7 +80,7 @@ function Body({ detail }: Readonly<{ detail: ConversationDetail }>) {
   }, [count]);
   return (
     <>
-      {detail.handoffReason && <HandoffBanner reason={detail.handoffReason} />}
+      {detail.handoffReason && <HandoffBanner reason={detail.handoffReason} phone={detail.phone} />}
       <ControlBar conversationId={detail.id} control={detail.control} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Timeline messages={detail.messages} events={detail.events} />

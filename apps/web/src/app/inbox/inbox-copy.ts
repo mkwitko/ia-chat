@@ -6,6 +6,7 @@ import { Author, HandoffReason, InboxState, type MessageType } from './inbox-api
 
 const NEEDS_YOU = 'Precisa de você';
 const WITH_ASSISTANT = 'Com o assistente';
+const CALL_PATIENT = 'Ligar para o paciente';
 
 export const StateCopy: Record<InboxState, string> = defineMessages({
   [Locale.ptBR]: {
@@ -18,22 +19,26 @@ export const StateCopy: Record<InboxState, string> = defineMessages({
 });
 
 /** Chip on the row and banner in the thread: text first, colour second (RN-55). */
-export const HandoffCopy: Record<HandoffReason, { chip: string; banner: string; told: string }> =
-  defineMessages({
-    [Locale.ptBR]: {
-      [HandoffReason.urgent]: {
-        chip: 'Possível urgência',
-        banner: 'Possível urgência. Veja a conversa agora.',
-        told: 'O assistente já orientou o paciente a ligar para o SAMU (192) ou ir ao pronto-socorro e avisou você.',
-      },
-      [HandoffReason.askedHuman]: {
-        chip: 'Pediu para falar com você',
-        banner: 'Pediu para falar com você.',
-        told: 'O assistente avisou o paciente que você responde por aqui assim que puder.',
-      },
+export const HandoffCopy: Record<
+  HandoffReason,
+  { chip: string; banner: string; told: string; call: string }
+> = defineMessages({
+  [Locale.ptBR]: {
+    [HandoffReason.urgent]: {
+      chip: 'Possível urgência',
+      call: CALL_PATIENT,
+      banner: 'Possível urgência. Veja a conversa agora.',
+      told: 'O assistente já orientou o paciente a ligar para o SAMU (192) ou ir ao pronto-socorro e avisou você.',
     },
-    [Locale.enUS]: {},
-  });
+    [HandoffReason.askedHuman]: {
+      chip: 'Pediu para falar com você',
+      call: CALL_PATIENT,
+      banner: 'Pediu para falar com você.',
+      told: 'O assistente avisou o paciente que você responde por aqui assim que puder.',
+    },
+  },
+  [Locale.enUS]: {},
+});
 
 export const AuthorCopy: Record<Author, string> = defineMessages({
   [Locale.ptBR]: {
@@ -61,8 +66,8 @@ export const FilterCopy = defineMessages({
   [Locale.ptBR]: {
     label: 'Filtrar conversas',
     all: 'Todas',
-    needsYou: 'Precisam de você',
-    assistant: WITH_ASSISTANT,
+    needsYou: 'Para você',
+    assistant: 'Assistente',
     count: (label: string, count: number) => `${label} (${String(count)})`,
   },
   [Locale.enUS]: {},
@@ -76,7 +81,7 @@ export const InboxCopy = defineMessages({
     retry: 'Tentar de novo',
     retryHint: 'Confira a internet. Se continuar, fale com a gente em Ajuda.',
     emptyFilter: 'Nenhuma conversa neste filtro.',
-    pickOne: 'Escolha uma conversa à esquerda para ler e responder.',
+    pickOne: 'Nenhuma conversa para abrir ainda. Quando alguém escrever, ela aparece aqui.',
     unread: (count: number) =>
       count === 1 ? '1 mensagem nova' : `${String(count)} mensagens novas`,
     reconnecting: 'Reconectando…',

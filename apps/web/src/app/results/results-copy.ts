@@ -58,7 +58,10 @@ export const ResultsCopy = defineMessages({
         'Dos atendimentos em que você marcou se a pessoa veio, quantos tiveram falta. Os que ainda não foram marcados ficam de fora.',
       /** One sentence with the whole state: marked so far, and what is still to mark. */
       counts: (noShow: number, total: number, unmarked: number) => {
-        const left = unmarked === 1 ? 'Falta marcar 1.' : `Faltam marcar ${String(unmarked)}.`;
+        const left =
+          unmarked === 1
+            ? "1 ainda sem 'veio ou faltou'."
+            : `${String(unmarked)} ainda sem 'veio ou faltou'.`;
         const marked = noShow === 0 ? 'Ninguém faltou' : `${String(noShow)} faltaram`;
         if (total === 0)
           return unmarked > 0 ? `Nenhum marcado ainda. ${left}` : 'Nenhum atendimento no período.';

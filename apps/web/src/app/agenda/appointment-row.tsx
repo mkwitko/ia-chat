@@ -16,7 +16,7 @@ const Status = { scheduled: 'scheduled', confirmed: 'confirmed' } as const;
 const OPEN: readonly string[] = [Status.scheduled, Status.confirmed];
 
 /** Already started and still without "Compareceu/Faltou": the row asks, in place. */
-const isUnmarkedPast = (item: AppointmentItem, now = Date.now()) =>
+export const isUnmarkedPast = (item: AppointmentItem, now = Date.now()) =>
   OPEN.includes(item.status) && Date.parse(item.startsAt) < now;
 
 interface RowProps {

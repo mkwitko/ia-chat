@@ -20,7 +20,7 @@ interface ScreenProps {
   /** The screen's one main action, at the right of the title. */
   action?: ReactNode;
   /** The way back, always above the title (same place on every screen). */
-  back?: { to: string; label: string };
+  back?: { to: string; label: string; className?: string };
 }
 
 /** Screen frame: title, help, and content across the whole work area, fluid side padding. */

@@ -77,8 +77,10 @@ export const WizardCopy = defineMessages({
     connectWhatsapp: 'Conectar o WhatsApp primeiro',
     documentSaved: 'CPF ou CNPJ já informado.',
     doneTitle: 'Pronto! Veja como ficou',
-    doneText:
-      'O assistente já está atendendo. Cada resposta espera a sua aprovação antes de sair, e você recebe um aviso no celular. Toque numa linha para mudar.',
+    doneText: (tapVerb: string) =>
+      `O assistente já está atendendo. Cada resposta espera a sua aprovação antes de sair, e você recebe um aviso no celular. ${tapVerb} numa linha para mudar.`,
+    tapTouch: 'Toque',
+    tapClick: 'Clique',
     doneArea: 'Área',
     doneAction: 'Ver as conversas',
     loadFailed: 'Não conseguimos carregar. Confira a internet e tente de novo.',

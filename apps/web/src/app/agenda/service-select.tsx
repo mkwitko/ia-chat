@@ -17,7 +17,7 @@ export function ServiceSelect({ services, value, onChange }: Readonly<SelectProp
       <Label htmlFor="booking-service">{Copy.service}</Label>
       <select
         id="booking-service"
-        className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring"
         value={value}
         required
         onChange={(event) => {

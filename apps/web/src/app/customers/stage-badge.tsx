@@ -6,7 +6,7 @@ import { Stage } from './customers-types';
 const BRAND = 'bg-muted text-foreground';
 const QUIET = 'bg-muted text-muted-foreground';
 const TONE: Record<Stage, string> = {
-  [Stage.newContact]: 'bg-attention-soft text-attention',
+  [Stage.newContact]: BRAND,
   [Stage.booked]: BRAND,
   [Stage.attended]: BRAND,
   [Stage.notBooked]: QUIET,

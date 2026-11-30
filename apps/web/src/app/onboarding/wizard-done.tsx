@@ -1,6 +1,7 @@
 import { Check, Clock, Gauge, ListChecks, MessageCircle, Stethoscope } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { useMedia } from '@/lib/use-media';
 import { Route } from '@/routes';
 import { useAvailability } from '../agenda/agenda-api';
 import { AssistantSummaryCopy, autonomySummary } from '../assistant/assistant-model';
@@ -68,16 +69,21 @@ function useSummaryItems(): SummaryItem[] {
   ];
 }
 
+const TOUCH_QUERY = '(pointer: coarse)';
+
 /** The end (round 3): a clear summary of what was set, then the one place to go next. */
 export function Done() {
   const items = useSummaryItems();
+  const pointer = useMedia(TOUCH_QUERY);
   return (
     <div className="grid gap-5 pt-4">
       <span className="grid size-14 place-items-center rounded-full bg-jade-soft text-jade-ink">
         <Check className="size-7" strokeWidth={2.5} aria-hidden="true" />
       </span>
       <h1 className="text-2xl">{Copy.doneTitle}</h1>
-      <p className="text-base text-muted-foreground">{Copy.doneText}</p>
+      <p className="text-base text-muted-foreground">
+        {Copy.doneText(pointer ? Copy.tapTouch : Copy.tapClick)}
+      </p>
       <div className="-mx-4 md:mx-0">
         <SummaryList items={items} />
       </div>

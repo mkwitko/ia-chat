@@ -5,7 +5,7 @@ import { HelpArticle } from '../screens/screen-help';
 import { Screen } from '../screens/screen';
 import { ServiceStatus } from '../shell/service-status';
 import { SimulatorLink } from '../simulator/simulator-link';
-import { AttentionSection, hasAttention } from './attention-section';
+import { AttentionSection, hasAttention, useOthers } from './attention-section';
 import { ResultsLink, TodaySection } from './day-sections';
 import { FirstBookingMoment } from './first-booking';
 import { useHome, type HomeView } from './home-api';
@@ -51,17 +51,20 @@ function Loaded({
 }: Readonly<{ home: HomeView; next: NextAction; status: TopStatus }>) {
   // The status the top card did not take (a tip, or a problem behind a waiting patient) waits below.
   const below = next.kind === NextKind.status || status.kind === StatusKind.ok ? null : status;
+  const others = useOthers(home, next.kind === NextKind.conversation ? next.item.id : undefined);
   if (isEmptyAccount(home))
     return (
       <>
-        {next.kind === NextKind.status && <NextActionCard next={next} timezone={home.timezone} />}
+        {next.kind === NextKind.status && (
+          <NextActionCard next={next} timezone={home.timezone} others={0} />
+        )}
         <EmptyState {...Copy.empty} action={<SimulatorLink />} />
         <Secondary status={below} />
       </>
     );
   return (
     <>
-      <NextActionCard next={next} timezone={home.timezone} />
+      <NextActionCard next={next} timezone={home.timezone} others={others.total} />
       <Content home={home} next={next} below={below} />
     </>
   );
@@ -80,13 +83,33 @@ function Content({
         <AttentionSection home={home} skipId={skipConversation} />
         <ToMarkSection home={home} skipId={skipMark} />
         <FirstBookingMoment home={home} />
+        {/* The wide column: a tip or step title in the narrow one wrapped to three lines. */}
+        <BelowStatus status={below} />
       </div>
       <div>
         <TodaySection home={home} />
-        <Secondary status={below} />
+        <ServiceSection />
         <ResultsLink />
       </div>
     </div>
+  );
+}
+
+function BelowStatus({ status }: Readonly<{ status: TopStatus | null }>): ReactNode {
+  if (!status) return null;
+  return (
+    <div className="pt-8">
+      <StatusCard status={status} />
+    </div>
+  );
+}
+
+function ServiceSection() {
+  return (
+    <section aria-label={Copy.serviceHeading} className="px-4 pt-6 md:px-0">
+      <h2 className="pb-2 text-lg">{Copy.serviceHeading}</h2>
+      <ServiceStatus inline className="[&_li]:text-sm" />
+    </section>
   );
 }
 
@@ -94,15 +117,8 @@ function Content({
 function Secondary({ status }: Readonly<{ status: TopStatus | null }>): ReactNode {
   return (
     <>
-      {status && (
-        <div className="pt-8">
-          <StatusCard status={status} />
-        </div>
-      )}
-      <section aria-label={Copy.serviceHeading} className="px-4 pt-6 md:px-0">
-        <h2 className="pb-2 text-lg">{Copy.serviceHeading}</h2>
-        <ServiceStatus inline className="[&_li]:text-sm" />
-      </section>
+      <BelowStatus status={status} />
+      <ServiceSection />
     </>
   );
 }
