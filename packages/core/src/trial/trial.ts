@@ -1,45 +1,15 @@
 import { TenantStatusName } from './status.ts';
 
-// S-05 (spec 09, RF-80, RF-81, RF-84, RF-88): the 14-day trial without card.
+// S-05 (spec 09): the free trial is over (owner decision, 30/11/2026: setup fee, no trial). No new
+// trial starts; a tenant already in one keeps its cap and its end date (the sweep ends it), and the
+// abandonment reminders still go to invited consultórios that have not finished the setup.
 
-export const TRIAL_DAYS = 14;
 /** RF-88: data stays this long after the trial ends without a subscription. */
 export const DATA_RETENTION_DAYS = 30;
 /** RF-81: conversations a trial may open before the assistant goes quiet (hypothesis H-24). */
 export const TRIAL_CONVERSATION_CAP = 100;
 
 const MS_PER_DAY = 86_400_000;
-
-export const TrialPhase = { none: 'none', active: 'active', ended: 'ended' } as const;
-export type TrialPhase = (typeof TrialPhase)[keyof typeof TrialPhase];
-
-export interface TrialInput {
-  status: string;
-  trialEndsAt: Date | null;
-  trialEndedAt: Date | null;
-  now: Date;
-}
-
-export interface TrialView {
-  phase: TrialPhase;
-  /** Whole days left, rounded up; 0 once ended. */
-  daysLeft: number;
-  /** ISO time until which the data is kept; only when the trial ended. */
-  dataKeptUntil: string | null;
-}
-
-/** What the owner sees. Tenants without a trial date (the pilot) have no trial at all. */
-export function trialView({ status, trialEndsAt, trialEndedAt, now }: TrialInput): TrialView {
-  if (trialEndedAt && status !== TenantStatusName.active) {
-    const until = new Date(trialEndedAt.getTime() + DATA_RETENTION_DAYS * MS_PER_DAY);
-    return { phase: TrialPhase.ended, daysLeft: 0, dataKeptUntil: until.toISOString() };
-  }
-  if (status !== TenantStatusName.trial || !trialEndsAt) {
-    return { phase: TrialPhase.none, daysLeft: 0, dataKeptUntil: null };
-  }
-  const daysLeft = Math.max(0, Math.ceil((trialEndsAt.getTime() - now.getTime()) / MS_PER_DAY));
-  return { phase: TrialPhase.active, daysLeft, dataKeptUntil: null };
-}
 
 export interface TrialUsage {
   status: string;

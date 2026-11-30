@@ -50,7 +50,7 @@ describe('progress', () => {
     expect(
       (await call('PUT', '/api/onboarding/steps/account', { status: 'done' })).statusCode,
     ).toBe(409);
-    await call('PUT', '/api/trial/document', { document: freshCpf() });
+    await call('PUT', '/api/billing/document', { document: freshCpf() });
     await call('PUT', '/api/onboarding/steps/account', { status: 'done' });
     expect((await call('GET', '/api/onboarding')).json<View>().current).toBe('whatsapp');
     await call('PUT', '/api/onboarding/steps/whatsapp', { status: 'skipped' });

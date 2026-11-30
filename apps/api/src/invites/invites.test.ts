@@ -15,8 +15,6 @@ import { INVITE_COOKIE, INVITE_REQUIRED } from './signup-gate.ts';
 const operatorEmail = uniqueEmail();
 const PRACTICE = 'Clínica Coluna Fictícia';
 const BASE = '/api/operator/invites';
-const DAY_MS = 86_400_000;
-const TRIAL_DAYS = 14;
 const RACERS = 5;
 const OK = 200;
 
@@ -164,26 +162,18 @@ describe('invite-only sign-up', () => {
   });
 });
 
-describe('trial starts with the WhatsApp (H-24)', () => {
-  it('a setup consultório gets 14 days when its channel connects, not before', async () => {
+describe('no trial (owner decision, 30/11/2026)', () => {
+  it('a setup consultório stays in setup, with no trial clock, when its channel connects', async () => {
     const { link } = await newInvite();
     const email = uniqueEmail();
     await signUp(ctx, { email, cookie: cookieFor(tokenOf(link)) });
     const { tenantId } = await ctx.db.client.membership.findFirstOrThrow({
       where: { user: { email } },
     });
-    const tenant = () => ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } });
-    const channel = await ctx.db.withTenant(tenantId, (tx) =>
-      tx.channel.create({ data: { tenantId, kind: 'cloud_api' } }),
-    );
-    expect(await tenant()).toMatchObject({ status: 'setup', trialEndsAt: null });
     await ctx.db.withTenant(tenantId, (tx) =>
-      tx.channel.update({ where: { id: channel.id }, data: { status: 'connected' } }),
+      tx.channel.create({ data: { tenantId, kind: 'cloud_api', status: 'connected' } }),
     );
-    const { status, trialEndsAt } = await tenant();
-    expect(status).toBe('trial');
-    const days = ((trialEndsAt?.getTime() ?? 0) - Date.now()) / DAY_MS;
-    expect(days).toBeGreaterThan(TRIAL_DAYS - 1);
-    expect(days).toBeLessThanOrEqual(TRIAL_DAYS);
+    const tenant = await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } });
+    expect(tenant).toMatchObject({ status: 'setup', trialEndsAt: null, setupFee: 'due' });
   });
 });

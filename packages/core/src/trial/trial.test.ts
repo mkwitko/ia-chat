@@ -9,36 +9,12 @@ import {
   TRIAL_CONVERSATION_CAP,
   trialCapReached,
   trialExpired,
-  trialView,
 } from './trial.ts';
 
 const DAY = 86_400_000;
 const T0 = new Date('2027-02-01T12:00:00Z');
 const after = (days: number) => new Date(T0.getTime() + days * DAY);
 const NONE: { first: Date | null; second: Date | null } = { first: null, second: null };
-
-describe('trialView', () => {
-  const base = { status: 'trial', trialEndsAt: after(14), trialEndedAt: null };
-  it('counts whole days left, rounding up', () => {
-    expect(trialView({ ...base, now: T0 })).toMatchObject({ phase: 'active', daysLeft: 14 });
-    expect(trialView({ ...base, now: after(13.5) })).toMatchObject({ daysLeft: 1 });
-  });
-  it('has no trial without an end date (the pilot) or once active', () => {
-    expect(trialView({ ...base, trialEndsAt: null, now: T0 }).phase).toBe('none');
-    expect(trialView({ ...base, status: 'active', now: T0 }).phase).toBe('none');
-  });
-  it('keeps the data for 30 days after the end', () => {
-    const ended = { ...base, status: 'restricted', trialEndedAt: after(14), now: after(15) };
-    expect(trialView(ended)).toMatchObject({
-      phase: 'ended',
-      dataKeptUntil: after(44).toISOString(),
-    });
-  });
-  it('subscribing after the end leaves the ended state', () => {
-    const paid = { ...base, status: 'active', trialEndedAt: after(14), now: after(20) };
-    expect(trialView(paid).phase).toBe('none');
-  });
-});
 
 describe('limits (RF-81)', () => {
   it('stops a trial at the conversation cap, not a paying tenant', () => {

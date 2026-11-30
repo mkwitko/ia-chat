@@ -30,7 +30,7 @@ import { registerOnboardingRoutes } from './onboarding/onboarding-routes.ts';
 import { registerPrefillRoutes } from './onboarding/prefill/prefill-routes.ts';
 import { fetchPage, type PageFetcher } from './onboarding/prefill/safe-fetch.ts';
 import { registerSupportRoutes } from './support/support-routes.ts';
-import { registerTrialRoutes } from './trial/trial-routes.ts';
+import { registerDocumentRoute } from './billing/document.ts';
 import { registerKnowledgeRoutes } from './setup/knowledge-routes.ts';
 import { registerUnansweredRoutes } from './setup/unanswered-routes.ts';
 import { registerLocationRoutes } from './setup/location-routes.ts';
@@ -190,7 +190,7 @@ function registerSettingsRoutes(app: FastifyInstance): void {
   registerDepositRoutes(app);
   registerKnowledgeRoutes(app);
   registerOnboardingRoutes(app);
-  registerTrialRoutes(app);
+  registerDocumentRoute(app);
   registerToneRoutes(app);
   registerUsageRoutes(app);
   registerAgendaRoutes(app);

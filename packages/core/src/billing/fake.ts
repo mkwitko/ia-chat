@@ -11,6 +11,7 @@ import {
 } from './provider.ts';
 
 const NOT_FOUND = 404;
+const PAYMENT_NOT_FOUND = 'payment not found';
 const ONE = 1;
 const SALT_LENGTH = 8;
 
@@ -90,7 +91,41 @@ export class FakeBilling implements BillingProvider {
 
   createCharge(input: NewCharge) {
     this.charges.push(input);
-    return Promise.resolve({ id: this.nextId('chg') });
+    const id = this.nextId('chg');
+    const payment: ProviderPayment = {
+      id,
+      customerId: input.customerId,
+      subscriptionId: null,
+      state: PaymentState.pending,
+      dueDate: input.dueDate,
+      cents: input.cents,
+      invoiceUrl: `https://fake.test/i/${id}`,
+    };
+    this.payments.set(id, payment);
+    return Promise.resolve(payment);
+  }
+
+  private payment(id: string): ProviderPayment {
+    const found = this.payments.get(id);
+    if (!found) throw new BillingError(PAYMENT_NOT_FOUND, NOT_FOUND);
+    return found;
+  }
+
+  getPayment(id: string) {
+    return Promise.resolve(this.payment(id));
+  }
+
+  cancelCharge(id: string) {
+    this.payment(id);
+    this.payments.delete(id);
+    return Promise.resolve();
+  }
+
+  /** Test control: the state of one payment, by id (a one-off charge). */
+  setPaymentState(id: string, state: PaymentState): ProviderPayment {
+    const updated = { ...this.payment(id), state };
+    this.payments.set(id, updated);
+    return updated;
   }
 
   /** Test control: the state of the subscription's payment `index` (0 = first). */
@@ -98,7 +133,7 @@ export class FakeBilling implements BillingProvider {
     const payment = [...this.payments.values()].filter((p) => p.subscriptionId === subscriptionId)[
       index
     ];
-    if (!payment) throw new BillingError('payment not found', NOT_FOUND);
+    if (!payment) throw new BillingError(PAYMENT_NOT_FOUND, NOT_FOUND);
     const updated = { ...payment, state };
     this.payments.set(payment.id, updated);
     return updated;

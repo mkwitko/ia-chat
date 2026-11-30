@@ -7,21 +7,22 @@ import Invite from '../components/landing/Invite.astro';
 import { PLANS, WARNING_PERCENT } from '@app/core';
 import { META_ESTIMATE_DATE, META_PROFILES } from '../lib/meta-estimate.ts';
 import { formatBrl, formatCount } from '../lib/money.ts';
-import { FEATURED_PLAN } from '../lib/plans-view.ts';
+import { FEATURED_PLAN, SETUP_FEE_TEXT } from '../lib/plans-view.ts';
 
 const overage = formatBrl(PLANS[FEATURED_PLAN].overageCents);
 ---
 
 <Base
   title="Preços"
-  description="Mensalidade com franquia de conversas, sem taxa de implantação. Veja a conta de um mês com o custo da Meta somado."
+  description="Mensalidade com franquia de conversas e implantação em parcelas sem juros. Veja a conta de um mês com o custo da Meta somado."
   path="/precos"
   bleed
 >
   <section class="p-hero wrap">
-    <h1>Preço aberto, sem taxa de implantação.</h1>
+    <h1>Preço aberto, sem fidelidade.</h1>
     <p class="lede prose">
-      14 dias grátis, sem fidelidade. A configuração é feita com você e está incluída em todo plano.
+      {SETUP_FEE_TEXT.fee}, {SETUP_FEE_TEXT.installments}, com as duas primeiras mensalidades. A
+      configuração é feita com você. {SETUP_FEE_TEXT.guarantee}.
       Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas, não importa
       quantas mensagens tenha.
     </p>
@@ -49,7 +50,7 @@ const overage = formatBrl(PLANS[FEATURED_PLAN].overageCents);
     <h2 id="comparar">Compare os planos</h2>
     <PlansTable />
     <p class="muted small">
-      Itens marcados "em breve" ainda estão em desenvolvimento; Pro e Clínica abrem quando estiverem
+      Itens marcados "em breve" ainda estão em desenvolvimento e entram no plano quando ficarem
       prontos.
     </p>
   </section>

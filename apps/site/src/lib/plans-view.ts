@@ -1,4 +1,12 @@
-import { EXTRA_PROFESSIONAL, PLANS, PlanId } from '@app/core';
+import {
+  EXTRA_PROFESSIONAL,
+  PLANS,
+  PlanId,
+  SETUP_FEE,
+  SETUP_FEE_INSTALLMENT,
+  SETUP_FEE_INSTALLMENTS,
+  SETUP_GUARANTEE_BUSINESS_DAYS,
+} from '@app/core';
 import { formatBrl, formatCount } from './money.ts';
 
 // Presentation of PLANS (the single source of prices and franchises, RF-72). Only labels live here.
@@ -11,6 +19,23 @@ export const PLAN_NAMES = {
   [PlanId.pro]: 'Pro',
   [PlanId.clinica]: 'Clínica',
 } as const satisfies Record<PlanId, string>;
+
+/**
+ * Setup fee and its terms (owner decision, 30/11/2026: fee in installments, no free trial),
+ * from plans.ts. The landing and /precos read these; never type the values in a page.
+ */
+export const SETUP_FEE_TEXT = {
+  fee: `Implantação de ${formatBrl(SETUP_FEE)}, uma vez só`,
+  installments: `em ${String(SETUP_FEE_INSTALLMENTS)}x sem juros de ${formatBrl(SETUP_FEE_INSTALLMENT)}`,
+  guarantee: `Se o assistente não estiver atendendo em ${String(SETUP_GUARANTEE_BUSINESS_DAYS)} dias úteis depois do pagamento, devolvemos a implantação`,
+} as const;
+
+/** The short conditions shown next to the call to action. */
+export const ENTRY_TERMS = [
+  `implantação ${formatBrl(SETUP_FEE)} ${SETUP_FEE_TEXT.installments}`,
+  'garantia da implantação',
+  'sem fidelidade',
+] as const;
 
 /** Plan highlighted in the table and used in the calculator comparison. */
 export const FEATURED_PLAN = PlanId.agenda;
@@ -31,12 +56,16 @@ export const FEATURE_ROWS: readonly FeatureRow[] = [
   { label: 'Painel de conversas e passagem para você', from: PlanId.essencial },
   { label: 'Agenda Google: marcar, remarcar, cancelar', from: PlanId.agenda },
   { label: 'Confirmação e lembrete de consulta', from: PlanId.agenda },
+  { label: 'Sinal por Pix com a sua chave', from: PlanId.agenda },
+  { label: 'Leitura do comprovante de Pix', from: PlanId.agenda, soon: true },
+  { label: 'Lista de espera, saldo de pacotes, dinheiro recuperado', from: PlanId.pro },
   {
-    label: 'Sinal por Pix, lista de espera, retorno de pacientes, relatório de qualidade',
+    label: 'Leitura de documento ou carteirinha, relatório de qualidade',
     from: PlanId.pro,
     soon: true,
   },
-  { label: 'Vários profissionais, equipe e permissões', from: PlanId.clinica, soon: true },
+  { label: 'Vários profissionais, equipe e permissões', from: PlanId.clinica },
+  { label: 'Salas, equipamentos e relatórios por profissional', from: PlanId.clinica, soon: true },
 ];
 
 export function includes(plan: PlanId, row: FeatureRow): boolean {

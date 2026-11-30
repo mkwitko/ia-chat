@@ -24,8 +24,36 @@ export const PLANS = {
   [PlanId.clinica]: { franchise: 1000, overageCents: 35, monthlyCents: 69_700 },
 } as const satisfies Record<PlanId, PlanTerms>;
 
-/** Plans a customer can subscribe to now; Pro and Clínica wait for their features (spec 01). */
-export const SELLABLE_PLANS = [PlanId.essencial, PlanId.agenda] as const;
+/**
+ * One-time setup fee (taxa de implantação; owner decision, 30/11/2026), charged once with the first
+ * month when the client subscribes. There is no free trial: the client pays from day one.
+ */
+export const SETUP_FEE = 49_700;
+
+/** The fee is split in two interest-free installments, with the 1st and the 2nd month (owner, 30/11/2026). */
+export const SETUP_FEE_INSTALLMENTS = 2;
+export const SETUP_FEE_INSTALLMENT = SETUP_FEE / SETUP_FEE_INSTALLMENTS;
+
+/** The first charge of a new client: the first installment of the fee plus the first month. */
+export const firstChargeCents = (plan: PlanId): number =>
+  SETUP_FEE_INSTALLMENT + PLANS[plan].monthlyCents;
+
+/**
+ * Owner decision (30/11/2026): if the assistant is not answering patients within this many business
+ * days after the fee is paid, for reasons on our side, the fee is refunded (by the operator).
+ */
+export const SETUP_GUARANTEE_BUSINESS_DAYS = 7;
+
+/**
+ * Plans a customer can subscribe to: all four since 30/11/2026 (owner decision); features not
+ * shipped yet show "em breve" inside the plan description (spec 01).
+ */
+export const SELLABLE_PLANS = [
+  PlanId.essencial,
+  PlanId.agenda,
+  PlanId.pro,
+  PlanId.clinica,
+] as const;
 
 /** Professionals included in Clínica; the other plans have one and no add-on (founder/pricing.md). */
 export const CLINICA_INCLUDED_PROFESSIONALS = 2;

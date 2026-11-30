@@ -1,7 +1,7 @@
 ---
 import { PLANS, PlanId } from '@app/core';
 import { formatBrlShort, formatCount } from '../../lib/money.ts';
-import { PLAN_NAMES } from '../../lib/plans-view.ts';
+import { ENTRY_TERMS, PLAN_NAMES } from '../../lib/plans-view.ts';
 import MonthBill from '../MonthBill.astro';
 import './price.css';
 
@@ -16,11 +16,11 @@ const plans = [
   price: formatBrlShort(PLANS[plan.id].monthlyCents),
   franchise: formatCount(PLANS[plan.id].franchise),
 }));
-const terms = ['14 dias grátis', 'sem taxa de implantação', 'sem fidelidade'] as const;
+const terms = ENTRY_TERMS;
 ---
 
 <section class="pricing wrap" aria-labelledby="preco">
-  <h2 id="preco">Preço aberto. Sem taxa de implantação.</h2>
+  <h2 id="preco">Preço aberto, sem fidelidade.</h2>
   <div class="layout">
     <div class="plans">
       {

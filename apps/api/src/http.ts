@@ -36,6 +36,8 @@ export const ErrorCode = {
   hoursRequired: 'hours_required',
   noSubscription: 'no_subscription',
   alreadySubscribed: 'already_subscribed',
+  /** The first charge (setup fee + first month) is still open: the plan is fixed until it is paid. */
+  firstChargeOpen: 'first_charge_open',
   billingFailed: 'billing_failed',
   whatsappOff: 'whatsapp_off',
   whatsappTaken: 'whatsapp_taken',

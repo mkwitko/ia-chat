@@ -13,7 +13,7 @@ Sem convite? Peça um convite na [página inicial](/#convite). Se o link venceu,
 
 ## CPF ou CNPJ e especialidade
 
-No primeiro passo da **Configuração guiada** você informa o CPF ou CNPJ de quem atende (vale um teste grátis por documento) e escolhe a sua especialidade. Ela define as regras da sua área: por exemplo, em algumas especialidades o assistente não informa valores.
+No primeiro passo da **Configuração guiada** você informa o CPF ou CNPJ de quem atende (usado só para a cobrança; um documento por conta) e escolhe a sua especialidade. Ela define as regras da sua área: por exemplo, em algumas especialidades o assistente não informa valores.
 
 ## Como fazer
 
