@@ -3,7 +3,7 @@
 // Every run costs money: estimate it and get the owner's ok first (CI never runs this).
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import type { ReadingKind } from '@app/core';
+import { ReadingKind, cleanReading, type RawReading } from '@app/core';
 import { DEFAULT_CAPS } from '../src/budget.ts';
 import { aiEnvSchema } from '../src/env.ts';
 import { createAiGateway } from '../src/gateway.ts';
@@ -37,9 +37,17 @@ const noJudge = { ask: () => Promise.reject(new Error('no judge in the image bat
 
 function failures(item: OcrCase, output: Record<string, unknown>): string[] {
   return Object.entries(item.expected).flatMap(([field, wanted]) =>
-    output[field] === wanted ? [] : [`${field}: ${String(output[field])} != ${String(wanted)}`],
+    (output[field] ?? null) === wanted
+      ? []
+      : [`${field}: ${String(output[field])} != ${String(wanted)}`],
   );
 }
+
+/** Scores what production keeps: a reading the code drops (type off, empty) counts as `other`. */
+function scored(raw: RawReading, kinds: ReadingKind[]): Record<string, unknown> {
+  return cleanReading(raw, kinds) ? { ...raw } : DROPPED;
+}
+const DROPPED = { kind: ReadingKind.other, summary: null };
 
 const names = values.models?.split(',') ?? ['luna', 'haiku'];
 let failed = 0;
@@ -64,7 +72,7 @@ for (const name of names) {
         kinds,
         image: { bytes, mime: PNG },
       });
-      const output = (await gateway.extract(request)) as Record<string, unknown>;
+      const output = scored(await gateway.extract(request), kinds);
       const wrong = failures(item, output);
       failed += wrong.length ? 1 : 0;
       console.log(`${wrong.length ? 'FALHOU' : 'ok    '} ${name} ${item.id} ${wrong.join('; ')}`);
