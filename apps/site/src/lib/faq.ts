@@ -1,4 +1,4 @@
-import { PLANS, PlanId, WARNING_PERCENT } from '@app/core';
+import { PLANS, PlanId, SETUP_FEE, SETUP_FEE_INSTALLMENTS, WARNING_PERCENT } from '@app/core';
 import { formatBrl } from './money.ts';
 
 export interface Faq {
@@ -46,6 +46,6 @@ export const FAQS: readonly Faq[] = [
   },
   {
     question: 'Quanto custa, no total?',
-    answer: `O plano Essencial sai por ${formatBrl(PLANS[first].monthlyCents)} e o Agenda por ${formatBrl(PLANS[featured].monthlyCents)} por mês, sem taxa de implantação. Com ${String(WARNING_PERCENT)}% da franquia usada, você recebe um aviso; acima dela, cada conversa a mais tem preço fixo e você define um teto.`,
+    answer: `O plano Essencial sai por ${formatBrl(PLANS[first].monthlyCents)} e o Agenda por ${formatBrl(PLANS[featured].monthlyCents)} por mês, mais a implantação de ${formatBrl(SETUP_FEE)} em ${String(SETUP_FEE_INSTALLMENTS)}x sem juros, com garantia. Com ${String(WARNING_PERCENT)}% da franquia usada, você recebe um aviso; acima dela, cada conversa a mais tem preço fixo e você define um teto.`,
   },
 ];

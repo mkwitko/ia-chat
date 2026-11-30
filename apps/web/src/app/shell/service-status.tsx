@@ -6,7 +6,8 @@ import { Autonomy, useAssistantSettings } from '../assistant/settings-api';
 import { useOnboarding } from '../onboarding/onboarding-api';
 import { useQrStatus } from '../whatsapp/qr-api';
 import { ChannelStatus, useWhatsappStatus } from '../whatsapp/whatsapp-api';
-import { TrialPhase, useTrial } from './trial-api';
+import { useBilling } from '../billing/billing-api';
+import { BillingCopy } from '../billing/billing-copy';
 
 export const StatusCopy = defineMessages({
   [Locale.ptBR]: {
@@ -17,9 +18,6 @@ export const StatusCopy = defineMessages({
     [Autonomy.off]: 'Assistente desligado',
     whatsappOn: 'WhatsApp conectado',
     whatsappOff: 'WhatsApp não conectado',
-    trial: (days: number) =>
-      days === 1 ? 'Teste grátis: falta 1 dia' : `Teste grátis: faltam ${String(days)} dias`,
-    trialEnded: 'Teste grátis terminou',
   },
   [Locale.enUS]: {},
 });
@@ -69,17 +67,17 @@ function useWhatsappLine(): StatusLine | null {
     : { icon: MessageCircle, text: StatusCopy.whatsappOff, tone: Tone.idle };
 }
 
-function useTrialLine(): StatusLine | null {
-  const trial = useTrial().data;
-  if (!trial || trial.phase === TrialPhase.none) return null;
-  if (trial.phase === TrialPhase.ended)
-    return { icon: Clock, text: StatusCopy.trialEnded, tone: Tone.problem };
-  return { icon: Clock, text: StatusCopy.trial(trial.daysLeft), tone: Tone.idle };
+const SETUP = 'setup';
+
+/** Before the first payment (setup fee + first month) the assistant does not answer patients. */
+function usePaymentLine(): StatusLine | null {
+  if (useBilling().data?.status !== SETUP) return null;
+  return { icon: Clock, text: BillingCopy.awaitingLine, tone: Tone.idle };
 }
 
-/** The three facts of the service, in words: assistant, WhatsApp, trial. */
+/** The facts of the service, in words: assistant, WhatsApp, first payment. */
 export function useStatusLines(): StatusLine[] {
-  const lines = [useAssistantLine(), useWhatsappLine(), useTrialLine()];
+  const lines = [useAssistantLine(), useWhatsappLine(), usePaymentLine()];
   return lines.filter((line): line is StatusLine => line !== null);
 }
 

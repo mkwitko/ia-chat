@@ -1,4 +1,4 @@
-import { applyPayment, markSubscriptionCancelled, TenantStatus } from '@app/db';
+import { applyPayment, markSubscriptionCancelled, SetupFee, TenantStatus } from '@app/db';
 import type { BillingDeps } from './types.ts';
 
 /** Tenants that hold a subscription (not cancelled), optionally just one. */
@@ -19,6 +19,8 @@ export function subscribedTenants(deps: BillingDeps) {
       billingNoticeStep: true,
       billingInvoiceUrl: true,
       billingOverageThrough: true,
+      setupFee: true,
+      setupFeePaymentId: true,
     },
   });
 }
@@ -37,6 +39,15 @@ export async function reconcileTenant(deps: BillingDeps, subscriptionId: string)
   const payments = await deps.provider.listPayments(subscriptionId);
   payments.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   for (const payment of payments) await applyPayment(deps.db.client, payment);
+}
+
+/** The open first charge (setup fee + first month) is not a subscription invoice: asked apart. */
+export async function reconcileFirstCharge(
+  deps: BillingDeps,
+  tenant: { setupFee: SetupFee; setupFeePaymentId: string | null },
+): Promise<void> {
+  if (tenant.setupFee !== SetupFee.due || !tenant.setupFeePaymentId) return;
+  await applyPayment(deps.db.client, await deps.provider.getPayment(tenant.setupFeePaymentId));
 }
 
 /** A cancelled subscription whose paid period is over: the assistant stops now. */
