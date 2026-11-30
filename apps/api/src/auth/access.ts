@@ -8,7 +8,7 @@ import { defaultStatements, memberAc, ownerAc } from 'better-auth/plugins/organi
 // and the professional's (hypothesis H-18). Connecting the WhatsApp number is the owner's alone:
 // it binds the clinic's number to us; the clinic pays Meta with its own card (H-05, E-24).
 // Customers: the receptionist reads and updates (stage, consent, packages) but does not export
-// the data; results (money, rates) are the owner's and the professional's (hypothesis H-52, M-05).
+// the data; results (money, rates) are the owner's and the professional's (hypothesis H-53, M-05).
 
 export const Role = {
   owner: 'owner',
