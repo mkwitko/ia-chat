@@ -12,6 +12,8 @@ export interface WeeklyReport {
   booked: number;
   attended: number;
   valueCents: number;
+  /** H-56: the recovered-money line is Pro (Feature recovered_report). */
+  withRecovered: boolean;
   unanswered: number;
   minSample: number;
 }
@@ -50,16 +52,17 @@ const WeeklyCopy = {
     `${plural(report.answered, ...ANSWERED)}, ${plural(report.booked, 'agendamento', 'agendamentos')} pelo assistente. Toque para ver.`,
 } as const;
 
-/** The five lines, in order: answered, booked, attended, recovered, unanswered. */
+/** The lines, in order: answered, booked, attended, recovered (Pro), unanswered. */
 export function weeklyLines(report: WeeklyReport): string[] {
   const enough = report.attended >= report.minSample;
+  const recovered = enough
+    ? WeeklyCopy.recovered(report.valueCents)
+    : WeeklyCopy.noData(report.attended, report.minSample);
   return [
     WeeklyCopy.answered(report.answered),
     WeeklyCopy.booked(report.booked),
     WeeklyCopy.attended(report.attended),
-    enough
-      ? WeeklyCopy.recovered(report.valueCents)
-      : WeeklyCopy.noData(report.attended, report.minSample),
+    ...(report.withRecovered ? [recovered] : []),
     WeeklyCopy.unanswered(report.unanswered),
   ];
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
-import { NoShowToggle, NoticeSelect, PaymentPills } from '../profile/payment-section';
+import { NoticeSelect, PaymentPills } from '../profile/payment-section';
 import type { ProfileView } from '../profile/profile-api';
 import { ProfileCopy } from '../profile/profile-copy';
 import { EditorActions, EditorScreen, MoreOptions } from '../screens/editor-screen';
@@ -78,12 +78,6 @@ function PaymentsMore({
           onChange({ ...view, profile: { ...profile, cancellationPolicy } });
         }}
         maxLength={600}
-      />
-      <NoShowToggle
-        checked={view.noShowFollowUp}
-        onChange={(noShowFollowUp) => {
-          onChange({ ...view, noShowFollowUp });
-        }}
       />
     </MoreOptions>
   );

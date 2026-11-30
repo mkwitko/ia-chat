@@ -29,21 +29,23 @@ afterAll(() => ctx.app.close());
 const call = (method: 'GET' | 'PUT', payload?: object, cookie = owner) =>
   ctx.app.inject({ method, url: PATH, headers: { cookie }, ...(payload ? { payload } : {}) });
 const view = async () =>
-  (await call('GET')).json<{ enabled: boolean; days: number; text: string | null }>();
+  (await call('GET')).json<{ feature: { enabled: boolean }; days: number; text: string | null }>();
 
 describe('lead follow-up settings', () => {
   it('starts off, without approved text, with the default wait', async () => {
     expect(await view()).toMatchObject({
-      enabled: false,
+      feature: { enabled: false },
       days: LEAD_FOLLOW_UP_DEFAULT_DAYS,
       text: null,
     });
   });
 
   it('saving approves the text; audit keeps before and after', async () => {
-    const payload = { enabled: true, days: 3, text: APPROVED };
+    const payload = { days: 3, text: APPROVED };
     expect((await call('PUT', payload)).statusCode).toBe(200);
-    expect(await view()).toMatchObject({ enabled: true, days: 3, text: APPROVED });
+    expect(await view()).toMatchObject({ days: 3, text: APPROVED });
+    // H-56: the switch is in Recursos, not here.
+    expect((await call('PUT', { ...payload, enabled: true })).statusCode).toBe(400);
     const audits = await ctx.db.withTenant(tenantId, (tx) =>
       tx.auditLog.findMany({ where: { entity: 'lead_follow_up' } }),
     );
@@ -51,7 +53,7 @@ describe('lead follow-up settings', () => {
   });
 
   it('refuses an empty text and a wait out of range', async () => {
-    const base = { enabled: true, days: 2, text: APPROVED };
+    const base = { days: 2, text: APPROVED };
     expect((await call('PUT', { ...base, text: '  ' })).statusCode).toBe(400);
     expect((await call('PUT', { ...base, days: 0 })).statusCode).toBe(400);
     expect((await call('PUT', { ...base, days: LEAD_FOLLOW_UP_MAX_DAYS + 1 })).statusCode).toBe(
@@ -66,7 +68,7 @@ describe('lead follow-up settings', () => {
       role: Role.receptionist,
     });
     expect((await call('GET', undefined, receptionist)).statusCode).toBe(200);
-    const payload = { enabled: false, days: 2, text: APPROVED };
+    const payload = { days: 2, text: APPROVED };
     expect((await call('PUT', payload, receptionist)).statusCode).toBe(403);
   });
 });

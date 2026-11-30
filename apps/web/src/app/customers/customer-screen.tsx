@@ -10,6 +10,7 @@ import { Screen, ScreenWidth } from '../screens/screen';
 import { Note } from '../screens/section';
 import { AppointmentsSection } from './customer-appointments';
 import { ConsentSection } from './customer-consent';
+import { FeatureKey, useFeatureOn } from '../features/features-api';
 import { PackagesSection } from './customer-packages';
 import { ReadingsSection } from './customer-readings';
 import { ExamsSection } from './customer-exams';
@@ -45,6 +46,7 @@ export function CustomerScreen() {
 }
 
 function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
+  const packagesOn = useFeatureOn(FeatureKey.packageBalance);
   return (
     <div className="grid pb-10">
       <div className="grid gap-2 px-4 pb-2 md:px-0">
@@ -62,7 +64,7 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
         )}
       </div>
       <AppointmentsSection appointments={customer.appointments} />
-      <PackagesSection customerId={customer.id} />
+      {packagesOn && <PackagesSection customerId={customer.id} />}
       <ReadingsSection customerId={customer.id} />
       <ExamsSection customerId={customer.id} />
       <div className="px-4 pt-8 md:px-0">

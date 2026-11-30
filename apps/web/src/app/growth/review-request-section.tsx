@@ -7,37 +7,30 @@ import { feedback } from '../setup/feedback';
 import { CommonCopy } from '../setup/setup-copy';
 import { useSaveReviewRequest, type ReviewRequestView } from './growth-api';
 import { GrowthCopy, REVIEW_HOUR_OPTIONS } from './growth-copy';
-import { SwitchRow } from './switch-row';
+import { FeatureStatus } from '../features/feature-status';
 
 const Copy = GrowthCopy.review;
 
-/** M-12: switch and delay; the link comes from the business profile and is shown, not typed here. */
+/** M-12: the delay; the link comes from the business profile; on/off is in Recursos (H-56). */
 export function ReviewRequestSection({ view }: Readonly<{ view: ReviewRequestView }>) {
   const save = useSaveReviewRequest();
-  const [enabled, setEnabled] = useState(view.enabled);
   const [hours, setHours] = useState(view.delayHours);
-  const changed = enabled !== view.enabled || hours !== view.delayHours;
+  const changed = hours !== view.delayHours;
   return (
     <form
       className="grid gap-5"
       aria-labelledby="growth-review"
       onSubmit={(event) => {
         event.preventDefault();
-        save.mutate({ enabled, delayHours: hours }, feedback);
+        save.mutate({ delayHours: hours }, feedback);
       }}
     >
       <h2 id="growth-review" className="text-lg">
         {Copy.heading}
       </h2>
       <LinkStatus link={view.reviewLink} />
-      <SwitchRow
-        id="growth-review"
-        label={Copy.toggle}
-        hint={Copy.toggleHint}
-        checked={enabled}
-        disabled={!view.reviewLink}
-        onChange={setEnabled}
-      />
+      <p className="text-sm text-muted-foreground">{Copy.toggleHint}</p>
+      <FeatureStatus state={view.feature} />
       <HoursSelect value={hours} onChange={setHours} />
       <Button type="submit" className="justify-self-start" disabled={save.isPending || !changed}>
         {save.isPending ? CommonCopy.saving : Copy.save}

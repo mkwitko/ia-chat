@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Feature, featureStates, isFeature, planIncludes } from './features.ts';
+import { Feature, enabledFeatures, featureStates, isFeature, planIncludes } from './features.ts';
 import { PlanId } from './plans.ts';
 
 const stateOf = (plan: PlanId, feature: Feature, choices = {}) =>
@@ -48,5 +48,22 @@ describe('features (H-51)', () => {
     expect(new Set(keys).size).toBe(Object.values(Feature).length);
     expect(isFeature('pix_deposit')).toBe(true);
     expect(isFeature('teleport')).toBe(false);
+  });
+
+  it('puts the Pro automations in Pro, off until the owner turns them on (H-56)', () => {
+    for (const feature of [Feature.noShowFollowUp, Feature.leadFollowUp, Feature.reviewRequest]) {
+      expect(planIncludes(PlanId.agenda, feature)).toBe(false);
+      expect(stateOf(PlanId.pro, feature)?.enabled).toBe(false);
+      expect(stateOf(PlanId.pro, feature, { [feature]: true })?.enabled).toBe(true);
+    }
+  });
+
+  it('gives the waitlist, package balance and recovered-money report to Pro, on by default', () => {
+    const pro = enabledFeatures(PlanId.pro, {});
+    const agenda = enabledFeatures(PlanId.agenda, {});
+    for (const feature of [Feature.waitlist, Feature.packageBalance, Feature.recoveredReport]) {
+      expect(pro.has(feature)).toBe(true);
+      expect(agenda.has(feature)).toBe(false);
+    }
   });
 });

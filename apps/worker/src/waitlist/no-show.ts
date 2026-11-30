@@ -1,4 +1,4 @@
-import { MS_PER_DAY } from '@app/core';
+import { Feature, MS_PER_DAY } from '@app/core';
 import {
   AppointmentStatus,
   Prisma,
@@ -10,9 +10,9 @@ import { NotifyReason } from '../notify/index.ts';
 import { WaitlistCopy } from './copy.ts';
 import type { WaitlistDeps } from './offer-sweep.ts';
 import { ProactiveOutcome, sendProactive, tellsProfessional } from './proactive.ts';
-import { forEachTenant } from './tenants.ts';
+import { forEachTenantWith } from './tenants.ts';
 
-// M-09 (spec 05, "Falta"): with the owner's switch on, a "faltou" mark makes the assistant ask
+// M-09 (spec 05, "Falta"): with the feature on (Recursos, H-56), a "faltou" mark makes the assistant ask
 // the client when to reschedule, once. Only the client's first no-show: what a repeat costs (the
 // pilot loses the session) is the owner's call, so the assistant stays quiet. The row in
 // scheduled_messages (kind follow_up) is the ledger that keeps it to one message.
@@ -22,7 +22,7 @@ const LOOKBACK_MS = MS_PER_DAY;
 
 export async function sweepNoShows(deps: WaitlistDeps): Promise<number> {
   let sent = 0;
-  await forEachTenant(deps, { noShowFollowUp: true }, async (tenantId) => {
+  await forEachTenantWith(deps, Feature.noShowFollowUp, async (tenantId) => {
     const due = await deps.db.withTenant(tenantId, (tx) =>
       tx.appointment.findMany({
         where: {

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { AppointmentCreator, AppointmentStatus, createDb, type Db } from '@app/db';
+import { AppointmentCreator, AppointmentStatus, Plan, createDb, type Db } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { readWeeklyReport } from './weekly-report.ts';
 import { weeklyEmail, weeklyLines, weeklyNotice, type WeeklyReport } from './weekly-text.ts';
@@ -19,9 +19,9 @@ const BEFORE = new Date('2027-01-02T12:00:00Z');
 const PRICE = 20_000;
 const HOUR = 3_600_000;
 
-async function seed(enabled: boolean) {
+async function seed(enabled: boolean, plan: Plan = Plan.pro) {
   const tenant = await db.client.tenant.create({
-    data: { name: 'Semana (fictício)', slug: `wk-${randomUUID()}`, weeklyReport: enabled },
+    data: { name: 'Semana (fictício)', slug: `wk-${randomUUID()}`, weeklyReport: enabled, plan },
   });
   const tenantId = tenant.id;
   await db.withTenant(tenantId, async (tx) => {
@@ -59,6 +59,7 @@ const SAMPLE: WeeklyReport = {
   booked: 4,
   attended: 6,
   valueCents: 108_000,
+  withRecovered: true,
   unanswered: 2,
   minSample: 5,
 };
@@ -76,9 +77,21 @@ describe('weekly report', () => {
       booked: 1,
       attended: 1,
       valueCents: PRICE,
+      withRecovered: true,
       unanswered: 1,
       minSample: 5,
     });
+  });
+
+  it('leaves the recovered money out below Pro (H-56)', async () => {
+    const tenantId = await seed(true, Plan.agenda);
+    const report = await db.withTenant(tenantId, (tx) =>
+      readWeeklyReport(tx, { tenantId, now: NOW }),
+    );
+    expect(report?.withRecovered).toBe(false);
+    const lines = weeklyLines({ ...SAMPLE, withRecovered: false });
+    expect(lines).toHaveLength(4);
+    expect(lines.join()).not.toContain('Recuperado');
   });
 
   it('is off when the owner turned it off', async () => {

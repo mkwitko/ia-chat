@@ -77,28 +77,3 @@ export function NoticeSelect({
     </div>
   );
 }
-
-export function NoShowToggle({
-  checked,
-  onChange,
-}: Readonly<{ checked: boolean; onChange: (value: boolean) => void }>) {
-  return (
-    <div className="grid gap-1">
-      <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-        <input
-          type="checkbox"
-          className="size-5 shrink-0 accent-primary"
-          aria-describedby="profile-no-show-hint"
-          checked={checked}
-          onChange={(event) => {
-            onChange(event.target.checked);
-          }}
-        />
-        {Copy.noShow}
-      </label>
-      <p id="profile-no-show-hint" className="pl-8 text-sm text-muted-foreground">
-        {Copy.noShowHint}
-      </p>
-    </div>
-  );
-}

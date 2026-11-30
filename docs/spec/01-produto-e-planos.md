@@ -88,9 +88,16 @@ Decisão do dono, 26/11/2026 (H-51). Cada recurso que o dono pode ligar ou desli
 | `ocr_pix_receipt` | Ler comprovante de Pix e sugerir a confirmação do sinal | Agenda |
 | `ocr_id_card` | Ler documento ou carteirinha e sugerir nome, CPF e nascimento | Pro |
 | `ocr_medical_request` | Resumo factual de pedido médico ou exame, só para o profissional ([06](06-seguranca-e-lgpd.md)); nasce desligado | Pro |
+| `waitlist` | Lista de espera: o assistente põe o cliente na lista e oferece a vaga que abrir (M-09) | Pro |
+| `package_balance` | Saldo de pacotes na ficha, no Início e para o assistente | Pro |
+| `recovered_report` | Dinheiro recuperado em Resultados e no resumo de segunda | Pro |
+| `no_show_follow_up` | Follow-up: depois de "Faltou", perguntar uma vez quando remarcar (M-09); nasce desligado | Pro |
+| `lead_follow_up` | Recuperação de interessados: uma mensagem a quem parou de responder (M-10); nasce desligado | Pro |
+| `review_request` | Pedido de avaliação depois de "Compareceu" (M-12); nasce desligado | Pro |
 
 - Planos decididos pelo dono em 26/11/2026: o sinal manual e a leitura do comprovante entram no Agenda (à venda), porque andam juntos e o fluxo manual não nos custa nada; o Pro ganha a leitura de documento ou carteirinha, o resumo de exame e a confirmação automática do sinal (Mercado Pago, depois). Preços sem mudança.
-- Dentro do plano, o recurso nasce ligado (menos o resumo de exame, dado de saúde, que nasce desligado); o dono desliga em Conta > Recursos. Fora do plano, nunca liga, e a tela mostra em que plano ele está, sem propaganda.
+- Decisão do dono de 30/11/2026 (H-56): um só controle por recurso. Os interruptores próprios que existiam (mensagem depois de falta, retomar quem não marcou, pedido de avaliação) viraram recursos do catálogo; lista de espera, saldo de pacotes e dinheiro recuperado passaram a respeitar o plano Pro. O relatório semanal (Essencial, "relatório básico") continua com a sua preferência de notificação em Conta, porque não depende de plano.
+- Dentro do plano, o recurso nasce ligado (menos o resumo de exame, dado de saúde, e as mensagens que o assistente manda por conta própria, que nascem desligados); o dono desliga em Conta > Recursos. Fora do plano, nunca liga, e a tela mostra em que plano ele está, sem propaganda.
 - Onde o recurso roda (ferramenta do agente, job do worker), o código confere `featureEnabled` antes. Rebaixar o plano desliga na hora, mesmo com escolha salva.
 - Guardado em `feature_settings` (uma linha por escolha do dono, com RLS); sem linha vale o padrão do plano.
 

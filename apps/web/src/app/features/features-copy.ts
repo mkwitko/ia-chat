@@ -11,6 +11,8 @@ export const FeaturesCopy = defineMessages({
     intro: 'Ligue ou desligue o que o assistente faz. Desligar não apaga nada.',
     loadFailed: 'Não conseguimos carregar os recursos. Confira a conexão e tente de novo.',
     inPlan: (plan: string) => `Disponível no plano ${plan}`,
+    status: { on: 'Ligado.', off: 'Desligado.', change: 'Ligar ou desligar em Recursos' },
+    configure: 'Configurar',
     items: {
       [FeatureKey.audioTranscription]: {
         label: 'Entender áudios',
@@ -31,6 +33,30 @@ export const FeaturesCopy = defineMessages({
       [FeatureKey.ocrMedicalRequest]: {
         label: 'Resumir pedido médico e exame',
         hint: 'Um resumo curto só para você, na ficha do cliente. O assistente não comenta o conteúdo.',
+      },
+      [FeatureKey.waitlist]: {
+        label: 'Lista de espera',
+        hint: 'Quem quer um horário mais cedo entra na lista. Se alguém desmarcar, o assistente oferece a vaga, uma pessoa por vez.',
+      },
+      [FeatureKey.packageBalance]: {
+        label: 'Saldo de pacotes',
+        hint: 'Você registra o pacote na ficha do cliente; cada "Compareceu" desconta uma sessão e o assistente informa o saldo quando perguntam.',
+      },
+      [FeatureKey.recoveredReport]: {
+        label: 'Dinheiro recuperado',
+        hint: 'Em Resultados e no resumo de segunda: quanto valem os atendimentos que o assistente marcou e que aconteceram.',
+      },
+      [FeatureKey.noShowFollowUp]: {
+        label: 'Mensagem depois de uma falta',
+        hint: 'Quando você marca "Faltou", o assistente pergunta uma vez quando o cliente quer remarcar.',
+      },
+      [FeatureKey.leadFollowUp]: {
+        label: 'Retomar quem não marcou',
+        hint: 'Uma única mensagem, com o texto que você confirmou, para quem parou de responder sem marcar.',
+      },
+      [FeatureKey.reviewRequest]: {
+        label: 'Pedir avaliação',
+        hint: 'Depois do "Compareceu", uma mensagem com o seu link de avaliação do Google.',
       },
     },
   },

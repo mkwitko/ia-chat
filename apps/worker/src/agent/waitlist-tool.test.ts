@@ -15,7 +15,7 @@ let context: ToolContext;
 
 beforeEach(async () => {
   const tenant = await db.client.tenant.create({
-    data: { name: 'Espera (fictício)', slug: `wt-${randomUUID()}`, plan: Plan.agenda },
+    data: { name: 'Espera (fictício)', slug: `wt-${randomUUID()}`, plan: Plan.pro },
   });
   const tenantId = tenant.id;
   context = await db.withTenant(tenantId, async (tx) => {
@@ -44,7 +44,7 @@ beforeEach(async () => {
 type Execute = (input: object, options: object) => Promise<unknown>;
 
 function join(input: object) {
-  const tools = conversationTools(context, Plan.agenda);
+  const tools = conversationTools(context, Plan.pro);
   const execute = tools[AgendaToolName.waitlist]?.execute as Execute;
   return execute(input, { toolCallId: 'call', messages: [], context: {} });
 }

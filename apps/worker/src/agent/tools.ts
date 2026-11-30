@@ -1,4 +1,5 @@
 import { handoffTool, OK, ToolName, unansweredTool, type ToolEffects } from '@app/agent';
+import { Feature, PlanId, enabledFeatures } from '@app/core';
 import { KnowledgeSource, Plan, type CalendarResolver, type Db } from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
@@ -38,21 +39,25 @@ export interface ToolContext {
   health: HealthGuard;
   /** Google Calendar of the tenant (E-21); absent or without a calendar: our own rules. */
   calendar?: CalendarResolver | undefined;
+  /** Recursos (H-51) on for the tenant now; absent (tests): the plan's defaults. */
+  features?: ReadonlySet<Feature> | undefined;
 }
 
 /** Spec 04: the tools of the tenant's plan. Agenda tools only where the plan includes Agenda. */
 export function conversationTools(context: ToolContext, plan: Plan): ToolSet {
+  const features = context.features ?? enabledFeatures(PlanId[plan], {});
   return plan === Plan.essencial
-    ? essentialTools(context)
-    : { ...essentialTools(context), ...agendaTools(context) };
+    ? essentialTools(context, features)
+    : { ...essentialTools(context, features), ...agendaTools(context, features) };
 }
 
-export function essentialTools(context: ToolContext): ToolSet {
+function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): ToolSet {
   return {
     [ToolName.handoff]: handoffTool(context.effects),
     [ToolName.unanswered]: unansweredTool(recordUnanswered(context)),
     [ToolName.rename]: renameTool(context),
-    [ToolName.packages]: packageTool(context),
+    // H-56: the package balance is Pro.
+    ...(features.has(Feature.packageBalance) ? { [ToolName.packages]: packageTool(context) } : {}),
   };
 }
 

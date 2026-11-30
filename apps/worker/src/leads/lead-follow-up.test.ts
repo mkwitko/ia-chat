@@ -1,3 +1,5 @@
+import { Feature } from '@app/core';
+import { turnOnFeature } from '../feature-fixture.ts';
 import { randomUUID } from 'node:crypto';
 import { MS_PER_DAY } from '@app/core';
 import {
@@ -40,11 +42,13 @@ const daysAgo = (days: number) => new Date(NOW.getTime() - days * MS_PER_DAY);
 const inTenant = <T>(work: Parameters<typeof db.withTenant<T>>[1]) => db.withTenant(tenantId, work);
 const sweep = () =>
   sweepLeadFollowUps({ db, channel, notify, alert, now: NOW, onlyTenantId: tenantId });
-const enable = (data: object = {}) =>
-  db.client.tenant.update({
+const enable = async (data: object = {}) => {
+  await turnOnFeature(db, tenantId, Feature.leadFollowUp);
+  await db.client.tenant.update({
     where: { id: tenantId },
-    data: { leadFollowUp: true, leadFollowUpText: APPROVED, ...data },
+    data: { leadFollowUpText: APPROVED, ...data },
   });
+};
 
 async function lead(data: { quietDays?: number; conversation?: object } = {}) {
   const { quietDays = DAYS_QUIET, conversation = {} } = data;

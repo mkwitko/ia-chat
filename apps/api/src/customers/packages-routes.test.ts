@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { Plan } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
 
@@ -16,7 +17,12 @@ beforeAll(async () => {
   owner = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, owner);
   other = await signUpVerified(ctx);
-  await createTenant(ctx, other);
+  const otherId = await createTenant(ctx, other);
+  // H-56: the package balance is Pro.
+  await ctx.db.client.tenant.updateMany({
+    where: { id: { in: [tenantId, otherId] } },
+    data: { plan: Plan.pro },
+  });
   contactId = await ctx.db.withTenant(tenantId, async (tx) => {
     await tx.tenant.update({
       where: { id: tenantId },
@@ -105,5 +111,13 @@ describe('client packages', () => {
     };
     const sent = await call('POST', base, { payload, cookie: other });
     expect(sent.statusCode).toBe(404);
+  });
+
+  it('is Pro: below it the routes answer feature_off (H-56)', async () => {
+    await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { plan: Plan.agenda } });
+    const reply = await call('GET', `/api/customers/${contactId}/packages`);
+    expect(reply.statusCode).toBe(403);
+    expect(reply.json<{ error: string }>().error).toBe('feature_off');
+    await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { plan: Plan.pro } });
   });
 });

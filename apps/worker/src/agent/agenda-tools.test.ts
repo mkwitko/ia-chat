@@ -4,7 +4,7 @@ import { FakeCalendar, FakeFailure } from '@app/core';
 import { createDb, Plan } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgendaToolName } from './agenda-tools.ts';
-import { conversationTools, type ToolContext } from './tools.ts';
+import { ToolName, conversationTools, type ToolContext } from './tools.ts';
 
 // E-20 with the database and no model: the confirmation rule is the code's, not the prompt's.
 
@@ -86,14 +86,24 @@ const bookInput = (inicio: string, confirmado = true) => ({
 const appointmentCount = () => db.withTenant(tenantId, (tx) => tx.appointment.count());
 
 describe('plan gating', () => {
-  it('Essencial gets no agenda tool; Agenda gets every agenda tool', () => {
+  it('Essencial gets no agenda tool; Pro gets every agenda tool; Agenda all but the waitlist', () => {
     const context = { ...base, now: OFFER_TIME, turnId: 't', effects: { handoff: false } };
     const essential = Object.keys(conversationTools(context, Plan.essencial));
     const agenda = Object.keys(conversationTools(context, Plan.agenda));
+    const pro = Object.keys(conversationTools(context, Plan.pro));
     for (const name of Object.values(AgendaToolName)) {
       expect(essential).not.toContain(name);
-      expect(agenda).toContain(name);
+      expect(pro).toContain(name);
     }
+    expect(agenda).not.toContain(AgendaToolName.waitlist);
+    expect(agenda).toContain(AgendaToolName.book);
+  });
+
+  it('the package balance and the waitlist follow the Recursos of the turn (H-56)', () => {
+    const context = { ...base, now: OFFER_TIME, turnId: 't', effects: { handoff: false } };
+    const off = Object.keys(conversationTools({ ...context, features: new Set() }, Plan.pro));
+    expect(off).not.toContain(AgendaToolName.waitlist);
+    expect(off).not.toContain(ToolName.packages);
   });
 });
 

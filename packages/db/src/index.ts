@@ -176,5 +176,11 @@ export {
   type Adjustment,
   type ManualReason,
 } from './packages/adjust.ts';
-export { featureEnabled, featureEnabledIn, readFeatures } from './features.ts';
+export {
+  featureEnabled,
+  featureEnabledIn,
+  featureStateIn,
+  readFeatures,
+  tenantFeatures,
+} from './features.ts';
 export * from './deposit/deposits.ts';

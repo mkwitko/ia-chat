@@ -27,9 +27,9 @@ const bodySchema = z
   .strict();
 
 export function registerFeatureRoutes(app: FastifyInstance): void {
-  const guard = { preHandler: requireTenant(Permission.featuresManage) };
-  app.get(FEATURES_PATH, guard, read);
-  app.put(FEATURES_PATH, guard, save);
+  // Everyone of the account reads (screens hide what is off); only the owner changes.
+  app.get(FEATURES_PATH, { preHandler: requireTenant() }, read);
+  app.put(FEATURES_PATH, { preHandler: requireTenant(Permission.featuresManage) }, save);
 }
 
 async function viewOf(tx: Tx, tenantId: string) {

@@ -22,11 +22,24 @@ export async function readFeatures(tx: Tx, tenantId: string): Promise<FeatureSta
   return featureStates(PlanId[tenant.plan], choices);
 }
 
-export async function featureEnabledIn(tx: Tx, tenantId: string, feature: Feature) {
+/** One feature's state, for a screen that configures it (it links to Recursos when off). */
+export async function featureStateIn(tx: Tx, tenantId: string, feature: Feature) {
   const states = await readFeatures(tx, tenantId);
-  return states.some((state) => state.feature === feature && state.enabled);
+  const state = states.find((item) => item.feature === feature);
+  if (!state) throw new Error(feature);
+  return state;
+}
+
+export async function featureEnabledIn(tx: Tx, tenantId: string, feature: Feature) {
+  return (await featureStateIn(tx, tenantId, feature)).enabled;
 }
 
 export function featureEnabled(db: Db, tenantId: string, feature: Feature): Promise<boolean> {
   return db.withTenant(tenantId, (tx) => featureEnabledIn(tx, tenantId, feature));
+}
+
+/** The features that run for this tenant now (agent tools of a turn). */
+export async function tenantFeatures(db: Db, tenantId: string): Promise<ReadonlySet<Feature>> {
+  const states = await db.withTenant(tenantId, (tx) => readFeatures(tx, tenantId));
+  return new Set(states.flatMap((state) => (state.enabled ? [state.feature] : [])));
 }

@@ -214,10 +214,11 @@ describe('attendance and the month on Início', () => {
     const results = (await call('GET', '/api/results')).json<{
       minSample: number;
       attendance: { attended: number };
-      recoveredMoney: { weeks: unknown[] };
+      recoveredMoney: { weeks: unknown[] } | null;
     }>();
     expect(results.minSample).toBe(5);
-    expect(results.recoveredMoney.weeks).toEqual([]);
+    // H-56: the recovered-money report is Pro; this tenant is on Essencial.
+    expect(results.recoveredMoney).toBeNull();
     expect(results.attendance.attended).toBeGreaterThanOrEqual(1);
     expect((await call('GET', '/api/results?period=nope')).statusCode).toBe(400);
     const report = '/api/notifications/weekly-report';

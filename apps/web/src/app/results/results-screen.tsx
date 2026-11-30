@@ -52,7 +52,9 @@ function PeriodPicker({
 function Content({ results }: Readonly<{ results: ResultsView }>) {
   return (
     <div className="pb-10">
-      <RecoveredSection results={results} />
+      {results.recoveredMoney && (
+        <RecoveredSection money={results.recoveredMoney} minSample={results.minSample} />
+      )}
       <Section title={Copy.mainTitle}>
         <MetricGrid>
           <CountMetric {...Copy.conversations} count={results.conversations} />
@@ -63,10 +65,12 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
       </Section>
       <div className="px-4 pt-8 md:px-0">
         <MoreOptions flush label={Copy.allNumbers}>
-          <RecoveredWeeks
-            weeks={results.recoveredMoney.weeks}
-            withMoney={results.recoveredMoney.count >= results.minSample}
-          />
+          {results.recoveredMoney && (
+            <RecoveredWeeks
+              weeks={results.recoveredMoney.weeks}
+              withMoney={results.recoveredMoney.count >= results.minSample}
+            />
+          )}
           <MetricGrid>
             <CountMetric {...Copy.newContacts} count={results.newContacts} />
             <EscalationMetric results={results} />
@@ -82,9 +86,14 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
   );
 }
 
-function RecoveredSection({ results }: Readonly<{ results: ResultsView }>) {
-  const { count, valueCents, afterHours } = results.recoveredMoney;
-  const figure = { count, valueCents, afterHours, minSample: results.minSample };
+interface RecoveredProps {
+  money: NonNullable<ResultsView['recoveredMoney']>;
+  minSample: number;
+}
+
+function RecoveredSection({ money, minSample }: Readonly<RecoveredProps>) {
+  const { count, valueCents, afterHours } = money;
+  const figure = { count, valueCents, afterHours, minSample };
   return (
     <div className="pt-4">
       <RecoveredCard title={RecoveredCopy.resultsTitle} figure={figure} />

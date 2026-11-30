@@ -65,7 +65,9 @@ function useWhatItems(): SummaryItem[] {
       label: Copy.messages,
       to: Route.growth,
       icon: Send,
-      summary: summaryOf(messages, (data) => messagesSummary(data.lead.enabled, data.ask.enabled)),
+      summary: summaryOf(messages, (data) =>
+        messagesSummary(data.lead.feature.enabled, data.ask.feature.enabled),
+      ),
     },
     {
       label: Copy.test,

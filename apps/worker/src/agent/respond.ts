@@ -15,7 +15,7 @@ import {
   prefilter,
   PrefilterKind,
 } from '@app/agent';
-import { Autonomy, ConsentKind, type CalendarResolver, type Db } from '@app/db';
+import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import { loadAgentInput, type AgentInput } from './context.ts';
 import { isOptedOut, recordClientConsent } from './client-consent.ts';
@@ -141,6 +141,7 @@ async function generate(
         effects,
         health: healthGuard({ gateway: deps.gateway, log: deps.log ?? NO_LOG, scope: turn }),
         calendar: deps.calendar,
+        features: await tenantFeatures(deps.db, turn.tenantId),
       },
       input.plan,
     );
