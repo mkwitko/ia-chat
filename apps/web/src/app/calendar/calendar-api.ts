@@ -27,6 +27,19 @@ const Method = { post: 'POST', put: 'PUT', delete: 'DELETE' } as const;
 export const useCalendarStatus = () =>
   useQuery({ queryKey: [BASE], queryFn: () => api<CalendarStatus>(BASE) });
 
+export interface FriendlyError {
+  message: string;
+  action: string;
+}
+
+/** Plain-language text for the reason Google sent the user back with (RF-85). */
+export const useConnectError = (reason: string) =>
+  useQuery({
+    queryKey: [BASE, 'erro', reason],
+    queryFn: () => api<FriendlyError>(`${BASE}/erro?motivo=${encodeURIComponent(reason)}`),
+    retry: false,
+  });
+
 export const useOwnedCalendars = (enabled: boolean) =>
   useQuery({
     queryKey: [BASE, 'calendars'],

@@ -80,6 +80,10 @@ describe('provider errors', () => {
     expect(
       translateProviderError({ provider: Provider.google, code: 'invalid_grant' }).message,
     ).toBeTruthy();
+    for (const code of ['access_denied', 'backendError', 'authError', 'admin_policy_enforced'])
+      expect(translateProviderError({ provider: Provider.google, code })).not.toBe(
+        GENERIC_ERRORS.google,
+      );
     expect(translateProviderError({ provider: Provider.meta, code: 999999 })).toBe(
       GENERIC_ERRORS.meta,
     );

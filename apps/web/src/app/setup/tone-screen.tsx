@@ -6,6 +6,7 @@ import { EditorScreen } from '../screens/editor-screen';
 import { AreaField, FormActions, TextField } from './fields';
 import { feedback } from './feedback';
 import { useSaveTone, useTone, type Tone } from './setup-api';
+import { ToneSuggest } from './tone-suggest';
 import { CommonCopy, ToneCopy as Copy } from './setup-copy';
 
 const MAX_EXAMPLES = 15;
@@ -52,6 +53,11 @@ function ToneForm({ initial }: Readonly<{ initial: Tone }>) {
       }}
     >
       <p className="px-4 text-muted-foreground md:px-0">{Copy.intro}</p>
+      <ToneSuggest
+        onAccept={(answers) => {
+          setDraft({ ...draft, answers });
+        }}
+      />
       <NameField
         value={draft.professionalName}
         onChange={(professionalName) => {

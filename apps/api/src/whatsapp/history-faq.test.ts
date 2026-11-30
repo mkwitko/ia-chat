@@ -9,6 +9,7 @@ const HEALTH_WORD = 'dor';
 const SUGGESTIONS = '/api/whatsapp/history-import/suggestions';
 
 const extracted: string[] = [];
+let toneReply: object = {};
 let modelInput = '';
 const stub = {
   judge: (_scope: unknown, request: { state: { mensagem: string } }) =>
@@ -18,8 +19,9 @@ const stub = {
         probability: request.state.mensagem.includes(HEALTH_WORD) ? 0.99 : 0.01,
       },
     }),
-  extract: (request: { input: string }) => {
+  extract: (request: { input: string; instructions: string }) => {
     modelInput = request.input;
+    if (request.instructions.includes('formality')) return Promise.resolve(toneReply);
     return Promise.resolve({ questions: extracted });
   },
 };
@@ -88,6 +90,61 @@ describe('history FAQ suggestions', () => {
   });
 });
 
+describe('tone suggestion', () => {
+  const TONE = '/api/whatsapp/history-import/tone-suggestion';
+  const ask = () =>
+    ctx.app.inject({ method: 'POST', url: TONE, headers: { cookie: owner }, payload: {} });
+
+  it('is null while there are too few messages, and saves nothing', async () => {
+    expect((await ask()).json()).toEqual({ answers: null });
+  });
+
+  it('proposes a tone from health-free messages; a health phrase is blanked', async () => {
+    await ctx.db.withTenant(tenantId, async (tx) => {
+      const base = await tx.conversation.findFirstOrThrow();
+      const texts = Array.from(
+        { length: 5 },
+        (_unused, index) => `Olá, tudo bem? Msg ${String(index)}`,
+      );
+      texts.push('Se tiver dor, me avise por aqui');
+      await tx.message.createMany({
+        data: texts.map((text, index) => ({
+          tenantId,
+          channelId: base.channelId,
+          conversationId: base.id,
+          direction: MessageDirection.outbound,
+          author: MessageAuthor.human,
+          type: 'text' as const,
+          text,
+          status: MessageStatus.sent,
+          providerMessageId: `wamid.TONE${String(index)}`,
+          imported: true,
+        })),
+      });
+    });
+    toneReply = {
+      formality: 'informal',
+      emoji: 'sometimes',
+      greeting: 'Oi, tudo bem?',
+      farewell: 'Melhoras da dor',
+    };
+    const response = await ask();
+    expect(response.json()).toEqual({
+      answers: {
+        formality: 'informal',
+        emoji: 'sometimes',
+        greeting: 'Oi, tudo bem?',
+        farewell: '',
+      },
+    });
+    expect(modelInput).not.toContain(HEALTH_WORD);
+    const professionals = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.professional.count({ where: { toneOfVoice: { not: null } } }),
+    );
+    expect(professionals).toBe(0);
+  });
+});
+
 describe('without a model gateway', () => {
   it('is off', async () => {
     const off = await startTestApp();
@@ -100,6 +157,13 @@ describe('without a model gateway', () => {
       payload: {},
     });
     expect(response.statusCode).toBe(503);
+    const tone = await off.app.inject({
+      method: 'POST',
+      url: '/api/whatsapp/history-import/tone-suggestion',
+      headers: { cookie },
+      payload: {},
+    });
+    expect(tone.statusCode).toBe(503);
     await off.app.close();
   });
 });

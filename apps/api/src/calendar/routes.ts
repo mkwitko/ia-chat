@@ -1,4 +1,10 @@
-import { authorizationUrl, encryptToken, exchangeCode } from '@app/core';
+import {
+  Provider,
+  authorizationUrl,
+  encryptToken,
+  exchangeCode,
+  translateProviderError,
+} from '@app/core';
 import { CalendarStatus, googleClientOf } from '@app/db';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -31,6 +37,9 @@ type Outcome = (typeof Outcome)[keyof typeof Outcome];
 const CONNECT_FAILED = 'google calendar connect failed';
 
 const callbackQuery = z.object({ code: z.string().min(1), state: z.string().min(1) });
+const MAX_REASON = 64;
+const refusalQuery = z.object({ error: z.string().min(1).max(MAX_REASON) });
+const reasonQuery = z.object({ motivo: z.string().max(MAX_REASON).optional() });
 
 export function registerCalendarRoutes(app: FastifyInstance): void {
   app.get(BASE, { preHandler: requireTenant(Permission.integrationsRead) }, status);
@@ -39,6 +48,7 @@ export function registerCalendarRoutes(app: FastifyInstance): void {
     { preHandler: requireTenant(Permission.integrationsManage) },
     connect,
   );
+  app.get(`${BASE}/erro`, { preHandler: requireTenant(Permission.integrationsRead) }, reason);
   app.get(CALLBACK, callback);
   registerCalendarChoiceRoutes(app, BASE);
 }
@@ -51,6 +61,12 @@ export function stateOf(
   if (!row) return CalendarState.notConnected;
   if (row.status === CalendarStatus.needs_reconnect) return CalendarState.needsReconnect;
   return row.calendarId ? CalendarState.connected : CalendarState.chooseCalendar;
+}
+
+/** RF-85: the plain-language text for the reason the callback put in the redirect. */
+function reason(request: FastifyRequest) {
+  const { motivo = '' } = reasonQuery.parse(request.query);
+  return translateProviderError({ provider: Provider.google, code: motivo });
 }
 
 async function status(request: FastifyRequest) {
@@ -82,7 +98,10 @@ async function callback(request: FastifyRequest, reply: FastifyReply) {
     session &&
     bound?.userId === session.user.id &&
     bound.tenantId === session.session.activeOrganizationId;
-  if (!valid || !query.success) return reply.redirect(panelUrl(request, Outcome.failed));
+  if (!valid || !query.success) {
+    const refusal = refusalQuery.safeParse(request.query);
+    return reply.redirect(panelUrl(request, Outcome.failed, refusal.data?.error));
+  }
   const connected = await connectTenant(request, {
     ...bound,
     options,
@@ -144,6 +163,7 @@ function store(
   );
 }
 
-function panelUrl(request: FastifyRequest, outcome: Outcome): string {
-  return `${request.server.calendar.webOrigin}${PANEL_PAGE}?google=${outcome}`;
+function panelUrl(request: FastifyRequest, outcome: Outcome, reasonCode?: string): string {
+  const why = reasonCode ? `&motivo=${encodeURIComponent(reasonCode)}` : '';
+  return `${request.server.calendar.webOrigin}${PANEL_PAGE}?google=${outcome}${why}`;
 }

@@ -56,7 +56,7 @@ async function isFreeOfHealthInfo({ tenantId, gateway }: FaqScope, text: string)
   );
 }
 
-async function onlyHealthFree(scope: FaqScope, texts: readonly string[]): Promise<string[]> {
+export async function onlyHealthFree(scope: FaqScope, texts: readonly string[]): Promise<string[]> {
   const verdicts = await Promise.all(texts.map((text) => isFreeOfHealthInfo(scope, text)));
   return texts.filter((_text, index) => verdicts[index]);
 }

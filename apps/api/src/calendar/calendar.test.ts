@@ -116,6 +116,17 @@ describe('connect, choose and disconnect', () => {
     expect(await stateOf()).toBe('not_connected');
   });
 
+  it('a refused consent comes back with the reason, translated by the error route', async () => {
+    const url = `${BASE}/callback?error=access_denied&state=x`;
+    const response = await ctx.app.inject({ method: 'GET', url, headers: { cookie: owner } });
+    expect(response.headers.location).toContain('google=erro&motivo=access_denied');
+    const known = await call('GET', `${BASE}/erro?motivo=access_denied`);
+    expect(known.json<{ message: string }>().message).toMatch(/autorizou/);
+    const unknown = await call('GET', `${BASE}/erro?motivo=zzz`);
+    expect(unknown.json<{ message: string }>().message).toBe('O Google recusou a operação.');
+    expect((await call('GET', `${BASE}/erro`)).statusCode).toBe(200);
+  });
+
   it('connects with the minimal scopes, stores tokens encrypted, picks the calendar', async () => {
     const connect = (await call('POST', `${BASE}/connect`)).json<{ url: string }>();
     const url = new URL(connect.url);

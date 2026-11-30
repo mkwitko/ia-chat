@@ -320,15 +320,15 @@ Spec: `09-site-aquisicao-suporte.md` (cadastro e ativação), `03` (onboarding d
 - [ ] Conexão por QR code com o termo de ciência
 - [ ] Conexão do Google
 - [ ] Mensagem de teste e ativação em "aprovar antes de enviar" Feito: ativação mantém "aprovar"; teste pelo simulador. Falta: mensagem de teste pelo canal real (depende da conexão)
-- [ ] Erros da Meta e do Google traduzidos para linguagem comum Feito: módulo `packages/core/src/onboarding/provider-errors.ts` com os códigos conhecidos (H-21). Ligado à tela de conexão do WhatsApp (E-24). Falta: conferir os códigos com a documentação e ligar à tela do Google
+- [x] Erros da Meta e do Google traduzidos para linguagem comum Feito: módulo `packages/core/src/onboarding/provider-errors.ts` (H-21), códigos do Google conferidos com a documentação do Calendar (`authError`, `rateLimitExceeded`, `backendError`, `notFound`); ligado à conexão do WhatsApp e à tela Google Agenda (`?google=erro&motivo=`, `GET /api/calendar/google/erro`)
 - [x] Fluxo refeito na ordem da pesquisa 09 (H-39): seis passos no próprio painel, pré-preenchimento por link ou texto colado (H-40), mensagem de boas-vindas colada, pacotes, grade de horários com sugestão, teste com perguntas sugeridas e "Boa/Ajustar", ativação com instalar e notificações, lista do Início depois da ativação. Execução roteirizada no celular (390 px) em 27 s de ponta a ponta, sem contar leitura humana
 - [ ] Pessoa de fora da equipe ativa uma conta sem ajuda
 
 ### E-24b Onboarding pelo histórico (opcional)
 - [x] Autorização explícita do profissional (cartão em Mais > Conexões; pedido à Meta só depois do clique, dentro das 24 h; spec 03, "Histórico da coexistência")
 - [x] Descarte de mensagens com informação de saúde antes da extração (juízo de saúde por mensagem antes do modelo e de novo na saída; falha descarta)
-- [ ] Sugestões de perguntas frequentes e de tom de voz para aprovar
-  - Feito: perguntas frequentes ("Sugerir com IA", atrás de clique, entram como pendentes). Falta: tom de voz; validar tudo com um número real em coexistência (testes usam fixtures da documentação, sem chamada paga)
+- [x] Sugestões de perguntas frequentes e de tom de voz para aprovar
+  - Feito: perguntas frequentes ("Sugerir com IA", atrás de clique, entram como pendentes). Tom de voz: botão "Sugerir com IA" na tela Jeito de escrever (`POST /api/whatsapp/history-import/tone-suggestion`), só mensagens do profissional sem saúde; a proposta só vale quando ele aceita e salva. Falta: validar tudo com um número real em coexistência (testes usam fixtures da documentação, sem chamada paga)
 
 ### E-25 Assinatura
 Spec: `05-agenda-e-pagamentos.md` (assinatura do SaaS).

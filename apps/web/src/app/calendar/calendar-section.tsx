@@ -9,6 +9,7 @@ import {
   CalendarState,
   useCalendarStatus,
   useChooseCalendar,
+  useConnectError,
   useConnectGoogle,
   useDisconnectGoogle,
   useOwnedCalendars,
@@ -19,6 +20,7 @@ import { CalendarCopy as Copy } from './calendar-copy';
 
 const RETURN_PARAM = 'google';
 const RETURN_OK = 'ok';
+const REASON_PARAM = 'motivo';
 
 /** Spec 05 / 10: connect Google Agenda, pick the calendar, see the status, disconnect. */
 export function CalendarSection() {
@@ -47,9 +49,22 @@ export function CalendarConnect() {
 
 /** Google sends the user back with ?google=ok|erro. */
 function ReturnNotice() {
-  const result = new URLSearchParams(window.location.search).get(RETURN_PARAM);
+  const params = new URLSearchParams(window.location.search);
+  const result = params.get(RETURN_PARAM);
   if (!result) return null;
-  return <p role="status">{result === RETURN_OK ? Copy.returnedOk : Copy.returnedFailed}</p>;
+  if (result === RETURN_OK) return <p role="status">{Copy.returnedOk}</p>;
+  return <ConnectFailure reason={params.get(REASON_PARAM) ?? ''} />;
+}
+
+/** Loading shows the generic line; the translated message and next step replace it. */
+function ConnectFailure({ reason }: Readonly<{ reason: string }>) {
+  const friendly = useConnectError(reason).data;
+  return (
+    <div role="alert" className="grid gap-1">
+      <p>{friendly?.message ?? Copy.returnedFailed}</p>
+      {friendly && <p className="text-sm text-muted-foreground">{friendly.action}</p>}
+    </div>
+  );
 }
 
 function Body({ status }: Readonly<{ status: CalendarStatus }>) {
