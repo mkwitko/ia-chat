@@ -87,7 +87,7 @@ function DocumentRow({
         </Button>
         <Button
           variant="outline"
-          disabled={decide.isPending}
+          pending={decide.isPending}
           onClick={() => {
             send([]);
           }}

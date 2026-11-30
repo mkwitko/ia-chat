@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { CardSkeleton } from '@/components/ui/skeleton';
 import { BackLink } from '../screens/back-link';
 import { Route } from '@/routes';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { HelpArticle, HelpLink } from '../screens/screen-help';
 import { ProgressBar } from '../screens/progress-bar';
 import { Step, useOnboarding, type OnboardingView } from './onboarding-api';
@@ -24,7 +25,7 @@ export function OnboardingScreen() {
   return (
     <section className={FRAME}>
       <div className={COLUMN}>
-        {onboarding.isPending && <ListSkeleton />}
+        {onboarding.isPending && <CardSkeleton />}
         {onboarding.isError && (
           <LoadError message={Copy.loadFailed} onRetry={() => void onboarding.refetch()} />
         )}

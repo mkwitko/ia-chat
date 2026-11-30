@@ -80,8 +80,8 @@ interface ActionsProps {
 export function EditorActions({ pending, disabled = false, backTo }: Readonly<ActionsProps>) {
   return (
     <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-      <Button type="submit" size="lg" disabled={pending || disabled} className="sm:min-w-40">
-        {pending ? CommonCopy.saving : CommonCopy.save}
+      <Button type="submit" size="lg" pending={pending} disabled={disabled} className="sm:min-w-40">
+        {CommonCopy.save}
       </Button>
       <Button asChild variant="ghost" size="lg">
         <Link to={backTo}>{EditorCopy.back}</Link>

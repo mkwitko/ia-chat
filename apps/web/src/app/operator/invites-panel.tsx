@@ -178,7 +178,7 @@ function InviteActions({ id, onLink }: Readonly<{ id: string; onLink: OnLink }>)
     <span className="flex flex-wrap gap-2">
       <Button
         variant="outline"
-        disabled={change.isPending}
+        pending={change.isPending}
         onClick={() => {
           run(InviteAction.resend);
         }}
@@ -187,7 +187,7 @@ function InviteActions({ id, onLink }: Readonly<{ id: string; onLink: OnLink }>)
       </Button>
       <Button
         variant="ghost"
-        disabled={change.isPending}
+        pending={change.isPending}
         onClick={() => {
           run(InviteAction.cancel);
         }}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { LoadingCopy } from '@/copy';
+import { LoadingFrame, Skeleton } from '@/components/ui/skeleton';
 import { ResultsCopy as Copy } from './results-copy';
 import { Shown, type Duration, type Rate } from './results-model';
 
@@ -90,19 +90,18 @@ const SKELETON_CELLS = 4;
 /** RN-53: while the numbers load, the same hairline grid with grey bars where they will be. */
 export function MetricGridSkeleton() {
   return (
-    <div role="status" aria-busy="true" className="pt-4">
-      <span className="sr-only">{LoadingCopy}</span>
+    <LoadingFrame className="pt-4">
       <MetricGrid>
         {Array.from({ length: SKELETON_CELLS }, (_, index) => (
           <li
             key={index}
             className="grid content-start gap-2 bg-card px-4 py-4 shadow-[1px_1px_0_0_var(--line)] md:px-5"
           >
-            <span className="h-3.5 w-1/2 animate-pulse rounded bg-muted motion-reduce:animate-none" />
-            <span className="h-7 w-1/3 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+            <Skeleton className="h-3.5 w-1/2" />
+            <Skeleton className="h-7 w-1/3" />
           </li>
         ))}
       </MetricGrid>
-    </div>
+    </LoadingFrame>
   );
 }

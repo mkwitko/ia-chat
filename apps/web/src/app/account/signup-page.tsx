@@ -99,8 +99,8 @@ function SignUpForm({ initialEmail, onSent, after }: Readonly<FormProps>) {
       <EmailField id="signup-email" value={email} onChange={setEmail} />
       <NewPasswordField id="signup-password" value={password} onChange={setPassword} />
       <FormAlert message={action.error} />
-      <Button type="submit" disabled={action.pending}>
-        {action.pending ? Copy.submitting : Copy.submit}
+      <Button type="submit" pending={action.pending}>
+        {Copy.submit}
       </Button>
     </form>
   );

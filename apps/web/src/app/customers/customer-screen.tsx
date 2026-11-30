@@ -1,9 +1,10 @@
 import { MessageCircle } from 'lucide-react';
+import { CardSkeleton } from '@/components/ui/skeleton';
 import { Link, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { conversationPath, Route } from '@/routes';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { MoreOptions } from '../screens/editor-screen';
 import { Screen, ScreenWidth } from '../screens/screen';
 import { Note } from '../screens/section';
@@ -35,7 +36,7 @@ export function CustomerScreen() {
       title={customer.data ? customerName(customer.data) : Copy.back}
       width={ScreenWidth.form}
     >
-      {customer.isPending && <ListSkeleton />}
+      {customer.isPending && <CardSkeleton />}
       {missing && <p className="px-4 py-6 md:px-0">{Copy.notFound}</p>}
       {customer.isError && !missing && (
         <LoadError message={Copy.loadFailed} onRetry={() => void customer.refetch()} />

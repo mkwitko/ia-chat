@@ -1,3 +1,4 @@
+import { PageBootSkeleton } from '../shell/boot-skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 import { api } from '@/lib/api';
@@ -39,7 +40,7 @@ export function InvitePage() {
     staleTime: 0,
     gcTime: 0,
   });
-  if (invite.isPending) return <p className="p-6 text-sm text-muted-foreground">{Copy.loading}</p>;
+  if (invite.isPending) return <PageBootSkeleton />;
   if (invite.isError) return <InviteOnly message={Copy.invalid} />;
   const { state, practiceName, email } = invite.data;
   if (state !== State.pending) return <InviteOnly message={CLOSED[state]} />;

@@ -76,16 +76,16 @@ function Authorization({ expiresAt }: Readonly<{ expiresAt: string | null }>) {
       )}
       <div className="flex flex-wrap gap-2">
         <Button
-          disabled={decide.isPending}
+          pending={decide.isPending}
           onClick={() => {
             answer(true);
           }}
         >
-          {decide.isPending ? Copy.working : Copy.authorize}
+          {Copy.authorize}
         </Button>
         <Button
           variant="outline"
-          disabled={decide.isPending}
+          pending={decide.isPending}
           onClick={() => {
             answer(false);
           }}
@@ -119,7 +119,7 @@ function Suggest() {
       <p className="text-sm text-muted-foreground">{Copy.suggestWhy}</p>
       <Button
         variant="outline"
-        disabled={suggest.isPending}
+        pending={suggest.isPending}
         onClick={() => {
           suggest.mutate(undefined, {
             onSuccess: ({ added }) => {
@@ -135,7 +135,7 @@ function Suggest() {
           });
         }}
       >
-        {suggest.isPending ? Copy.suggesting : Copy.suggest}
+        {Copy.suggest}
       </Button>
     </div>
   );

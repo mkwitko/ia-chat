@@ -81,3 +81,11 @@ export const LoadingCopy: string = defineMessages({
   [Locale.ptBR]: { text: 'Carregando…' },
   [Locale.enUS]: {},
 }).text;
+
+export const BootCopy = defineMessages({
+  [Locale.ptBR]: {
+    stalled: 'Está demorando mais que o normal para abrir. Confira a sua internet.',
+    retry: 'Tentar de novo',
+  },
+  [Locale.enUS]: {},
+});

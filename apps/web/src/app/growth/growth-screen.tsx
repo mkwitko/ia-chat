@@ -1,5 +1,6 @@
 import { Route } from '@/routes';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { CardSkeleton } from '@/components/ui/skeleton';
+import { LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { CommonCopy } from '../setup/setup-copy';
 import { useLeadFollowUp, useReviewRequest } from './growth-api';
@@ -18,7 +19,7 @@ export function GrowthScreen() {
       back={{ to: Route.assistant, label: CommonCopy.assistant }}
     >
       <div className="grid gap-12">
-        {(followUp.isPending || review.isPending) && <ListSkeleton />}
+        {(followUp.isPending || review.isPending) && <CardSkeleton />}
         {(followUp.isError || review.isError) && (
           <LoadError
             message={Copy.loadFailed}

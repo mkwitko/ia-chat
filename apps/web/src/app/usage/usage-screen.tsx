@@ -1,6 +1,7 @@
 import { AccountCopy } from '../account-settings/account-copy';
+import { StatSkeleton } from '@/components/ui/skeleton';
 import { Route } from '@/routes';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { EmptyState } from '../screens/empty-state';
 import { Screen } from '../screens/screen';
 import { CapForm } from './cap-form';
@@ -15,7 +16,7 @@ export function UsageScreen() {
   const usage = useUsage();
   return (
     <Screen back={{ to: Route.account, label: AccountCopy.title }} title={Copy.title}>
-      {usage.isPending && <ListSkeleton />}
+      {usage.isPending && <StatSkeleton />}
       {usage.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void usage.refetch()} />
       )}

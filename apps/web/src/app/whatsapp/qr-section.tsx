@@ -137,12 +137,12 @@ function NewQrButton() {
     <Button
       variant="outline"
       className="justify-self-start"
-      disabled={restart.isPending}
+      pending={restart.isPending}
       onClick={() => {
         restart.mutate(undefined, { onError: (error) => notifyError(failureMessage(error)) });
       }}
     >
-      {restart.isPending ? Copy.connecting : Copy.newQr}
+      {Copy.newQr}
     </Button>
   );
 }

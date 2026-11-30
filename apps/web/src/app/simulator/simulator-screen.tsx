@@ -83,8 +83,8 @@ function Composer({ chat }: Readonly<{ chat: ReturnType<typeof useSimulation> }>
         placeholder={Copy.placeholder}
       />
       <div className="flex gap-2">
-        <Button type="submit" disabled={chat.pending || !chat.draft.trim()}>
-          {chat.pending ? Copy.sending : Copy.send}
+        <Button type="submit" pending={chat.pending} disabled={!chat.draft.trim()}>
+          {Copy.send}
         </Button>
         <Button
           type="button"

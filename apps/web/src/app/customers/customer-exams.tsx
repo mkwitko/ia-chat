@@ -63,7 +63,7 @@ export function ExamsSection({ customerId }: Readonly<{ customerId: string }>) {
             <Button
               variant="outline"
               className="justify-self-start"
-              disabled={erase.isPending}
+              pending={erase.isPending}
               onClick={() => {
                 erase.mutate(exam.id, { onError: () => notifyError(Copy.failed) });
               }}

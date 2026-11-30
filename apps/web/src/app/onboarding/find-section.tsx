@@ -75,8 +75,13 @@ function SourceForm({ pending, error, onSearch }: Readonly<FormProps>) {
           {error}
         </p>
       )}
-      <Button type="submit" className="justify-self-start" disabled={pending || !source.trim()}>
-        {pending ? Copy.searching : Copy.search}
+      <Button
+        type="submit"
+        className="justify-self-start"
+        pending={pending}
+        disabled={!source.trim()}
+      >
+        {Copy.search}
       </Button>
     </form>
   );

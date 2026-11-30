@@ -67,7 +67,7 @@ export function OriginSection({ customer }: Readonly<{ customer: CustomerSummary
             onChange={setRef}
           />
         )}
-        <Button type="submit" variant="outline" disabled={update.isPending}>
+        <Button type="submit" variant="outline" pending={update.isPending}>
           {Copy.originSave}
         </Button>
       </form>

@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
 
@@ -46,10 +47,15 @@ function Button({
   variant = 'default',
   size = 'default',
   asChild = false,
+  pending = false,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
+    /** A change is being sent: disabled (no double submit), same width, spinner over the label. */
+    pending?: boolean;
   }) {
   const Comp = asChild ? Slot.Root : 'button';
 
@@ -58,9 +64,26 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, className }), pending && 'relative')}
+      disabled={disabled === true || pending}
+      aria-busy={pending ? true : undefined}
       {...props}
-    />
+    >
+      {pending && !asChild ? <PendingLabel>{children}</PendingLabel> : children}
+    </Comp>
+  );
+}
+
+/** The label stays (it sets the width and the screen reader still reads it); the spinner sits over it. */
+function PendingLabel({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <>
+      <span className="inline-flex items-center gap-[inherit] opacity-0">{children}</span>
+      <LoaderCircle
+        className="absolute size-4 animate-spin motion-reduce:animate-none"
+        aria-hidden="true"
+      />
+    </>
   );
 }
 
