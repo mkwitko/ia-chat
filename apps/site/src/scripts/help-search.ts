@@ -1,4 +1,3 @@
-import { CONTACT_EMAIL } from '../lib/contact.ts';
 import {
   POPULAR_ARTICLE_IDS,
   resultsMessage,
@@ -35,19 +34,10 @@ function resultItem(item: SearchItem, query = ''): HTMLLIElement {
   return li;
 }
 
-function contactItem(): HTMLLIElement {
-  const li = document.createElement('li');
-  const link = document.createElement('a');
-  link.href = `mailto:${CONTACT_EMAIL}`;
-  link.textContent = CONTACT_EMAIL;
-  li.append('Ou escreva para ', link);
-  return li;
-}
-
-/** Nothing found: three popular articles and the contact e-mail, never a dead end. */
+/** Nothing found: three popular articles; the contact e-mail stays in the page's "Não achou?". */
 function fallbackItems(items: SearchItem[]): HTMLLIElement[] {
   const popular = POPULAR_ARTICLE_IDS.flatMap((id) => items.filter((item) => item.id === id));
-  return [...popular.map((item) => resultItem(item)), contactItem()];
+  return popular.map((item) => resultItem(item));
 }
 
 function render(items: SearchItem[], query: string) {

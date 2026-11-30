@@ -1,13 +1,14 @@
 ---
-import { PLANS } from '@app/core';
 import { FEATURED_PLAN, PLAN_NAMES } from '../lib/plans-view.ts';
 import { formatBrl } from '../lib/money.ts';
+import { exampleBill } from '../lib/example-bill.ts';
 import { lostRevenue, MAX_COUNT } from '../lib/calculator.ts';
 
 // Defaults reproduce the approved sales example (R$ 250, the pilot's first appointment). They are examples:
 // the visitor replaces them with their own numbers.
 const planName = PLAN_NAMES[FEATURED_PLAN];
-const planPrice = formatBrl(PLANS[FEATURED_PLAN].monthlyCents);
+// Same example month as /precos: the plan, and about what it costs with Meta.
+const bill = exampleBill(FEATURED_PLAN);
 const DEFAULTS = { unanswered: 20, booking: 10, noShows: 2, consult: 250 };
 // Server-rendered, so the result is there without JavaScript; the script only recomputes it.
 const start = lostRevenue({
@@ -68,7 +69,10 @@ const start = lostRevenue({
         </dd>
       </div>
     </dl>
-    <p class="small muted">Para comparar, o plano {planName} custa {planPrice} por mês.</p>
+    <p class="small muted">
+      Para comparar, o plano {planName} custa {bill.planPrice} por mês, cerca de {bill.totalAbout} com
+      a Meta.
+    </p>
     <p class="cta"><a class="btn" href="/#convite">Pedir convite</a> <a href="/precos">Comparar os planos</a></p>
   </div>
 </form>
@@ -136,10 +140,23 @@ const start = lostRevenue({
     background: var(--surface);
     box-shadow: var(--elevation);
   }
-  /* Hidden while a field has focus: with the keyboard open it would cover what is being typed. */
-  .calc-bar[hidden],
-  .calc:has(input:focus) .calc-bar {
+  .calc-bar[hidden] {
     display: none;
+  }
+  /* While a field has focus the keyboard owns the bottom, so the total moves to the top, under the
+     header, and stays there while typing. */
+  @media (max-width: 1023px) {
+    /* Scrolling to a field leaves room for the header and the total above it. */
+    :global(html:has(.calc input:focus)) {
+      scroll-padding-top: calc(var(--header-h) + 72px);
+    }
+    .calc:has(input:focus) .calc-bar {
+      display: flex;
+      inset: var(--header-h) 0 auto;
+      padding-bottom: 12px;
+      border-top: 0;
+      border-bottom: 1px solid var(--line-strong);
+    }
   }
   /* A field has a problem: the result asks for the fix instead of showing a total. */
   .calc[data-state='invalid'] .total-line strong,
@@ -151,6 +168,10 @@ const start = lostRevenue({
   }
   .calc[data-state='invalid'] .total-line .muted {
     display: none;
+  }
+  .calc-bar .muted {
+    font-size: 14px;
+    line-height: 20px;
   }
   .calc-bar strong {
     font-size: 22px;

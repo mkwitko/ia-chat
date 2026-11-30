@@ -64,3 +64,13 @@ export function legalHref(href: string): string {
   const page = LEGAL_PAGES.find((p) => p.id === id);
   return page ? `/${page.slug}` : href;
 }
+
+export const TOC_ID = 'sumario';
+const SECTION_START = '<h2';
+const BACK_TO_TOC = `<p class="to-toc"><a href="#${TOC_ID}">Voltar ao sumário</a></p>`;
+
+/** Ends every section but the last with a link back to the contents (shown on phones only). */
+export function withTocReturns(html: string): string {
+  const [opening = '', ...sections] = html.split(SECTION_START);
+  return opening + sections.map((part) => SECTION_START + part).join(BACK_TO_TOC);
+}

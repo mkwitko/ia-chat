@@ -7,8 +7,11 @@
   font-weight: 400;
   color: var(--ink-2);
 }
-.waitlist .hint {
+.waitlist .hint,
+.waitlist input[aria-invalid='true'] + .hint {
   margin-top: 6px;
+  /* The error line below says what is wrong; the hint keeps its neutral voice. */
+  color: var(--ink-2);
 }
 .waitlist input {
   transition:

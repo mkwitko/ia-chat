@@ -1,8 +1,8 @@
 ---
 import { setupTerms } from '../lib/plan-offer.ts';
 
-// /precos: the one-time setup fee right under the plans ("fee"), and the guarantee right before
-// the invite ("guarantee").
+// /precos: the one-time setup fee ("fee") and the guarantee ("guarantee"), side by side under the
+// plans.
 interface Props {
   part: 'fee' | 'guarantee';
 }
@@ -14,14 +14,14 @@ const t = setupTerms();
   part === 'fee' ? (
     <p class="setup">
       <strong>Implantação: {t.fee}, uma vez,</strong> em {t.installments}x sem juros de{' '}
-      {t.installment} junto com as duas primeiras mensalidades. Nós configuramos tudo.
+      {t.installment} nas duas primeiras mensalidades. Nós configuramos tudo.
     </p>
   ) : (
     <div class="setup guarantee">
       <strong>Atendendo em {t.guaranteeDays} dias úteis, ou devolvemos.</strong>
       <p>
-        Se, por motivo nosso, o assistente não estiver atendendo nesse prazo depois do pagamento,
-        devolvemos o valor da implantação.
+        Se, por motivo nosso, ele não estiver atendendo nesse prazo depois do pagamento, devolvemos
+        a implantação.
       </p>
     </div>
   )
@@ -29,7 +29,7 @@ const t = setupTerms();
 
 <style>
   .setup {
-    margin: 20px 0 0;
+    margin: 0;
     padding-top: 16px;
     border-top: 1px solid var(--line);
     color: var(--ink-2);
@@ -40,14 +40,12 @@ const t = setupTerms();
     font-weight: 600;
   }
   .guarantee {
-    margin: 0;
-    padding: 20px 0 0;
-    border-top: 1px solid var(--line-strong);
+    border-top-color: var(--line-strong);
   }
   .guarantee strong {
     display: block;
-    font-size: clamp(22px, 2.6vw, 28px);
-    line-height: 1.2;
+    font-size: clamp(20px, 2.2vw, 24px);
+    line-height: 1.25;
     letter-spacing: -0.02em;
   }
   .guarantee p {

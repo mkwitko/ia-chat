@@ -1,9 +1,10 @@
 ---
-import { planOffers } from '../../lib/plan-offer.ts';
+import { planOffers, setupTerms } from '../../lib/plan-offer.ts';
 
 // Section 9 (founder/landing-copy.md), compact: one row per plan. The full grid, the guarantee,
 // the setup fee and the Meta notes live on /precos.
 const plans = planOffers();
+const terms = setupTerms();
 ---
 
 <section class="pricing wrap" id="planos" aria-labelledby="planos-titulo">
@@ -23,22 +24,26 @@ const plans = planOffers();
             <span class="n">{plan.price}</span><span class="per">/mês</span>
           </p>
           <p class="line">
-            {plan.tagline} <span class="conv">{plan.conversations} conversas/mês.</span>
+            {plan.tagline} <a class="conv" href="/precos#conversa">{plan.conversations} conversas/mês.</a>
           </p>
         </li>
       ))
     }
   </ul>
+  <p class="fine">
+    <strong>Conversa:</strong> troca com um paciente sem pausa de 24 h.<br />
+    <strong>Atendendo em {terms.guaranteeDays} dias úteis, ou devolvemos.</strong>
+  </p>
   <a class="btn ghost" href="/precos">Comparar os planos</a>
 </section>
 
 <style>
   .pricing {
-    padding-top: 64px;
+    padding-top: 56px;
   }
   .rows {
     list-style: none;
-    margin: 0 0 24px;
+    margin: 0 0 12px;
     padding: 0;
     border-top: 1px solid var(--line-strong);
   }
@@ -86,6 +91,19 @@ const plans = planOffers();
   }
   .conv {
     white-space: nowrap;
+    color: inherit;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+  .fine {
+    margin: 0 0 20px;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--ink-2);
+  }
+  .fine strong {
+    color: var(--ink);
+    font-weight: 600;
   }
   @media (min-width: 720px) {
     .rows li {

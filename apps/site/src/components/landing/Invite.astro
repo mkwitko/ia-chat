@@ -8,6 +8,13 @@ import { CONTACT_EMAIL as CONTACT } from '../../lib/contact.ts';
 // The closing call: the promise, what happens next, who configures it (with his face) and the
 // invite form with its states. One portrait, avif/webp at 1x and 2x.
 const PHOTO_SIZE = 64;
+const DAYS = String(SETUP_GUARANTEE_BUSINESS_DAYS);
+// What happens after the request, told like the week above: when, then what.
+const NEXT = [
+  { when: 'Hoje', what: 'Você pede. Respondemos por e-mail com um horário.' },
+  { when: 'Antes de pagar', what: 'Você testa o assistente no simulador, com os seus serviços.' },
+  { when: `Em ${DAYS} dias úteis`, what: 'Ele atende no seu WhatsApp, ou devolvemos a implantação.' },
+] as const;
 interface Props {
   /** The founder's line belongs to the landing; /precos ends on the form alone. */
   founder?: boolean;
@@ -19,11 +26,15 @@ const { founder = true } = Astro.props;
   <div class="wrap">
     <div class="pitch">
       <h2 id="lista-titulo">Peça seu convite.</h2>
-      <p>
-        Antes de pagar, você vê o assistente no simulador, com os seus serviços. Depois,
-        configuramos tudo e ele começa a atender em até {String(SETUP_GUARANTEE_BUSINESS_DAYS)} dias
-        úteis.
-      </p>
+      <ol class="next">
+        {
+          NEXT.map((step) => (
+            <li>
+              <strong>{step.when}</strong> <span>{step.what}</span>
+            </li>
+          ))
+        }
+      </ol>
       {founder && (<div class="founder">
         <Picture
           src={photo}
@@ -40,7 +51,7 @@ const { founder = true } = Astro.props;
           <strong>Quem configura é quem constrói.</strong>
           <span>Mauricio de Oliveira Kwitko, fundador</span>
         </p>
-        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+        <p class="mail"><a href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
       </div>)}
     </div>
     <Waitlist />
@@ -49,15 +60,15 @@ const { founder = true } = Astro.props;
 
 <style>
   .invite {
-    margin-top: 64px;
-    padding: 48px 0 56px;
+    margin-top: 56px;
+    padding: 40px 0 48px;
     background: var(--surface-2);
     border-top: 1px solid var(--line);
     scroll-margin-top: 64px;
   }
   .invite .wrap {
     display: grid;
-    gap: 32px;
+    gap: 24px;
   }
   h2 {
     font-size: clamp(40px, 8vw, 72px);
@@ -65,12 +76,22 @@ const { founder = true } = Astro.props;
     letter-spacing: -0.04em;
     margin: 0 0 16px;
   }
-  .pitch > p {
+  .next {
     margin: 0;
-    font-size: clamp(17px, 1.7vw, 21px);
-    line-height: 1.45;
+    padding: 0;
+    list-style: none;
+    max-width: 44ch;
+    border-top: 1px solid var(--line-strong);
+  }
+  .next li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
     color: var(--ink-2);
-    max-width: 40ch;
+  }
+  .next strong {
+    color: var(--ink);
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
   .founder {
     display: grid;
@@ -78,9 +99,7 @@ const { founder = true } = Astro.props;
     gap: 16px;
     align-items: start;
     row-gap: 4px;
-    margin-top: 24px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line-strong);
+    margin-top: 20px;
   }
   .founder :global(.photo) {
     display: block;
@@ -94,20 +113,26 @@ const { founder = true } = Astro.props;
     display: grid;
     margin: 0;
     color: var(--ink-2);
+    font-size: 15px;
+    line-height: 22px;
   }
   .founder strong {
     color: var(--ink);
     font-weight: 600;
   }
-  .founder a {
+  .founder .mail {
     grid-column: 1 / -1;
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+  }
+  .founder a {
+    color: var(--ink);
     overflow-wrap: anywhere;
   }
   @media (min-width: 960px) {
+    .next li {
+      padding: 14px 0;
+      font-size: 18px;
+      line-height: 27px;
+    }
     .invite {
       margin-top: 160px;
       padding: 112px 0 120px;

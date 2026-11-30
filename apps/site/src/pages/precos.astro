@@ -8,8 +8,9 @@ import Invite from '../components/landing/Invite.astro';
 import { WARNING_PERCENT } from '@app/core';
 import { CONTACT_EMAIL } from '../lib/contact.ts';
 
-// A decision flow in one column on a phone: choose the plan, see one example month, the three
-// rules past the franchise, what Meta charges, the modules, then the guarantee and the invite.
+// A decision flow in one column on a phone: choose the plan (with the setup fee and the guarantee
+// right under it), see one example month, the three rules past the franchise, what Meta charges and
+// the modules, then the invite. Wide screens pair each step in two columns.
 const warn = String(WARNING_PERCENT);
 ---
 
@@ -22,7 +23,7 @@ const warn = String(WARNING_PERCENT);
   <section class="p-hero wrap">
     <h1>Escolha seu plano.</h1>
     <p class="lede">
-      Preço aberto, sem fidelidade. Uma <strong>conversa</strong> é a troca de mensagens com um
+      Preço aberto, sem fidelidade. Uma <strong id="conversa">conversa</strong> é a troca de mensagens com um
       paciente, sem pausa maior que 24 horas.
     </p>
   </section>
@@ -30,7 +31,10 @@ const warn = String(WARNING_PERCENT);
   <section class="wrap" aria-labelledby="planos">
     <h2 id="planos" class="sr-only">Planos</h2>
     <PlanGrid />
-    <SetupTerms part="fee" />
+    <div class="terms">
+      <SetupTerms part="fee" />
+      <SetupTerms part="guarantee" />
+    </div>
   </section>
 
   <section class="step wrap" aria-labelledby="mes">
@@ -54,19 +58,18 @@ const warn = String(WARNING_PERCENT);
     </div>
   </section>
 
-  <section class="step wrap" aria-labelledby="meta">
-    <h2 id="meta">Custo da Meta</h2>
-    <MetaCost />
-  </section>
-
-  <section class="step wrap" aria-labelledby="extras">
-    <h2 id="extras" class="sr-only">Módulos à parte</h2>
-    <p class="prose muted">
-      <strong>Módulos à parte, sob consulta:</strong> resposta em áudio e base de documentos grande.
-      Peça um orçamento em{' '}
-      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-    </p>
-    <SetupTerms part="guarantee" />
+  <section class="step wrap" aria-label="Custo da Meta e módulos à parte">
+    <div class="col">
+      <h2 id="meta">Custo da Meta</h2>
+      <MetaCost />
+    </div>
+    <div class="col">
+      <h2 id="extras">Módulos à parte</h2>
+      <p class="prose muted">
+        Resposta em áudio e base de documentos grande, sob consulta. Peça um orçamento em{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
+    </div>
   </section>
 
   <Invite founder={false} />
@@ -84,12 +87,17 @@ const warn = String(WARNING_PERCENT);
     margin: 0 0 12px;
     text-wrap: balance;
   }
+  .terms {
+    display: grid;
+    gap: 20px;
+    margin-top: 20px;
+  }
   .lede strong {
     color: var(--ink);
     font-weight: 600;
   }
   .step {
-    padding-top: 48px;
+    padding-top: 40px;
     display: grid;
   }
   .col + .col {
@@ -136,6 +144,10 @@ const warn = String(WARNING_PERCENT);
     }
     .col + .col {
       margin-top: 0;
+    }
+    .terms {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: 0 48px;
     }
     .step > h2,
     .step > :global(*:not(.col)) {

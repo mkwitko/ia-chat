@@ -40,6 +40,19 @@
 .toc .toc-top {
   display: none;
 }
+.toc {
+  scroll-margin-top: 80px;
+}
+.prose .to-toc {
+  margin: 16px 0 0;
+}
+.prose .to-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
 
 @media (min-width: 1024px) {
   .doc.has-toc {
@@ -82,7 +95,8 @@
     display: inline-flex;
     margin-top: 8px;
   }
-  .has-toc .end-top {
+  .has-toc .end-top,
+  .prose .to-toc {
     display: none;
   }
 }

@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { LEGAL_PAGES } from '../lib/legal-pages.ts';
+import { LEGAL_PAGES, TOC_ID, withTocReturns } from '../lib/legal-pages.ts';
 import '../styles/legal.css';
 
 export async function getStaticPaths() {
@@ -23,7 +23,9 @@ const html = entry.rendered?.html ?? '';
 const AFTER_VERSION = '</p>';
 const cut = html.indexOf(AFTER_VERSION) + AFTER_VERSION.length;
 const head = html.slice(0, cut);
-const rest = html.slice(cut);
+// Long pages: each section ends with a way back to the contents on a phone.
+const body = html.slice(cut);
+const rest = hasToc ? withTocReturns(body) : body;
 ---
 
 <Base title={page.title} description={page.description} path={`/${page.slug}`}>
@@ -31,7 +33,7 @@ const rest = html.slice(cut);
     <div class="prose doc-head"><Fragment set:html={head} /></div>
     {
       hasToc && (
-        <nav class="toc" aria-label="Neste documento">
+        <nav class="toc" id={TOC_ID} aria-label="Neste documento">
           <details class="toc-box" data-toc open>
             <summary>Neste documento</summary>
             <ul>
@@ -59,4 +61,10 @@ const rest = html.slice(cut);
   };
   sync();
   WIDE.addEventListener('change', sync);
+  // "Voltar ao sumário" lands on the contents already open.
+  for (const link of document.querySelectorAll('.to-toc a')) {
+    link.addEventListener('click', () => {
+      for (const toc of document.querySelectorAll<HTMLDetailsElement>('[data-toc]')) toc.open = true;
+    });
+  }
 </script>
