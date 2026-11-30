@@ -113,3 +113,30 @@ export const KnowledgeCopy = defineMessages({
   },
   [Locale.enUS]: {},
 });
+
+export const ToneSuggestCopy = defineMessages({
+  [Locale.ptBR]: {
+    title: 'Sugerir o jeito de escrever',
+    why: 'O assistente lê só as suas mensagens importadas, sem informação de saúde, e propõe as respostas abaixo. Nada muda até você aceitar e salvar.',
+    action: 'Sugerir com IA',
+    loading: 'Lendo suas mensagens…',
+    empty: 'Ainda não há mensagens suas suficientes no histórico para sugerir.',
+    off: 'A sugestão não está disponível agora.',
+    failed: 'Não conseguimos sugerir agora. Tente de novo em instantes.',
+    formality: {
+      [Formality.formal]: 'Você escreve de forma educada e formal.',
+      [Formality.informal]: 'Você escreve de forma leve e próxima.',
+    },
+    emoji: {
+      [EmojiUse.never]: 'Você não usa emoji.',
+      [EmojiUse.sometimes]: 'Você usa emoji de vez em quando.',
+      [EmojiUse.often]: 'Você usa emoji com frequência.',
+    },
+    greeting: (text: string) => `Você cumprimenta assim: "${text}"`,
+    farewell: (text: string) => `Você se despede assim: "${text}"`,
+    approveHint: 'Ao aceitar, os campos abaixo são preenchidos. Confira e toque em Salvar.',
+    accept: 'Aceitar sugestão',
+    discard: 'Descartar',
+  },
+  [Locale.enUS]: {},
+});

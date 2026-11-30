@@ -128,3 +128,13 @@ export const useArchiveKnowledge = () =>
   );
 export const useSaveTone = () =>
   useWrite(Path.tone, (body: Tone) => api(Path.tone, { method: Method.put, body }));
+
+/** "Sugerir com IA" for the tone: a proposal only; nothing is saved until the form is saved. */
+export const useSuggestTone = () =>
+  useMutation({
+    mutationFn: () =>
+      api<{ answers: Tone['answers'] | null }>('/api/whatsapp/history-import/tone-suggestion', {
+        method: Method.post,
+        body: {},
+      }),
+  });

@@ -11,6 +11,7 @@ import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
 import { historyOffer, HistoryView } from './history-import.ts';
 import { recentPatientQuestions, savePending, suggestFromHistory } from './history-faq.ts';
+import { recentProfessionalMessages, suggestTone } from './history-tone.ts';
 import { errorCodeOf } from './steps.ts';
 import { channelView, signupChannel } from './store.ts';
 import type { WhatsappSignupDeps } from './routes.ts';
@@ -47,6 +48,24 @@ export function registerHistoryRoutes(app: FastifyInstance, deps: WhatsappSignup
     { preHandler: requireTenant(Permission.assistantManage) },
     (request, reply) => suggest(request, reply, deps.gateway),
   );
+  app.post(
+    `${PATH}/tone-suggestion`,
+    { preHandler: requireTenant(Permission.assistantManage) },
+    (request, reply) => suggestVoice(request, reply, deps.gateway),
+  );
+}
+
+/** Tone proposal behind a click. Saves nothing: the professional approves it in the tone form. */
+async function suggestVoice(request: FastifyRequest, reply: FastifyReply, gateway?: AiGateway) {
+  if (!gateway) return reply.code(HttpStatus.unavailable).send({ error: ErrorCode.suggestOff });
+  const tenant = tenantOf(request);
+  try {
+    const messages = await tenant.withTenant(recentProfessionalMessages);
+    return { answers: await suggestTone({ tenantId: tenant.tenantId, gateway }, messages) };
+  } catch (error) {
+    request.log.warn({ error: error instanceof Error ? error.name : UNKNOWN }, SUGGEST_FAILED);
+    return reply.code(HttpStatus.badGateway).send({ error: ErrorCode.suggestFailed });
+  }
 }
 
 /** "IA sugere" over the imported history, behind an explicit click. Nothing is answered or enabled. */

@@ -85,6 +85,12 @@ const GOOGLE_ERRORS: Record<string, FriendlyError> = {
   authError: RECONNECT,
   rateLimitExceeded: RETRY_LATER,
   userRateLimitExceeded: RETRY_LATER,
+  calendarUsageLimitsExceeded: RETRY_LATER,
+  backendError: RETRY_LATER,
+  admin_policy_enforced: {
+    message: 'O administrador da sua conta Google bloqueou este acesso.',
+    action: 'Use outra conta Google ou peça ao administrador para liberar o app.',
+  },
   notFound: {
     message: 'Não encontramos essa agenda na sua conta Google.',
     action: 'Escolha outra agenda ou conecte de novo.',
