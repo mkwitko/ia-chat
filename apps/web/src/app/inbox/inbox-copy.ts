@@ -2,7 +2,7 @@
 
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
-import { Author, InboxState, type MessageType } from './inbox-api';
+import { Author, HandoffReason, InboxState, type MessageType } from './inbox-api';
 
 const NEEDS_YOU = 'Precisa de você';
 const WITH_ASSISTANT = 'Com o assistente';
@@ -16,6 +16,24 @@ export const StateCopy: Record<InboxState, string> = defineMessages({
   },
   [Locale.enUS]: {},
 });
+
+/** Chip on the row and banner in the thread: text first, colour second (RN-55). */
+export const HandoffCopy: Record<HandoffReason, { chip: string; banner: string; told: string }> =
+  defineMessages({
+    [Locale.ptBR]: {
+      [HandoffReason.urgent]: {
+        chip: 'Possível urgência',
+        banner: 'Possível urgência. Veja a conversa agora.',
+        told: 'O assistente já orientou o paciente a ligar para o SAMU (192) ou ir ao pronto-socorro e avisou você.',
+      },
+      [HandoffReason.askedHuman]: {
+        chip: 'Pediu para falar com você',
+        banner: 'Pediu para falar com você.',
+        told: 'O assistente avisou o paciente que você responde por aqui assim que puder.',
+      },
+    },
+    [Locale.enUS]: {},
+  });
 
 export const AuthorCopy: Record<Author, string> = defineMessages({
   [Locale.ptBR]: {
@@ -53,7 +71,7 @@ export const FilterCopy = defineMessages({
 export const InboxCopy = defineMessages({
   [Locale.ptBR]: {
     noName: 'Paciente sem nome',
-    hint: 'Aqui ficam as conversas do seu WhatsApp. As que precisam de você aparecem com o selo laranja. Toque numa conversa para ler e responder.',
+    hint: 'Aqui ficam as conversas do seu WhatsApp. As que precisam de você aparecem primeiro, e urgência vem em vermelho. Toque numa para ler e responder.',
     loadFailed: 'Não conseguimos carregar as conversas.',
     retry: 'Tentar de novo',
     retryHint: 'Confira a internet. Se continuar, fale com a gente em Ajuda.',
@@ -104,6 +122,7 @@ export const ConversationCopy = defineMessages({
     composerPlaceholder: 'Escreva sua resposta',
     composerHint: 'Ao enviar por aqui, você assume a conversa.',
     send: 'Enviar',
+    sendMineAndTakeOver: 'Enviar a minha e assumir',
     sending: 'Enviando…',
     sendFailed: 'Não enviamos a mensagem. Confira a conexão e tente de novo.',
     offline:
@@ -115,7 +134,7 @@ export const ConversationCopy = defineMessages({
 export const DraftCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Resposta do assistente para você aprovar',
-    hint: 'Nada foi enviado ao paciente. Escolha o que fazer.',
+    hint: 'Nada foi enviado ao paciente. Enviar não tira a conversa do assistente.',
     send: 'Enviar esta resposta',
     edit: 'Editar',
     discard: 'Descartar',

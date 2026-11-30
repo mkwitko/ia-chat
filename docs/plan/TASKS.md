@@ -239,7 +239,7 @@ Spec: `10-painel-e-interface.md`, `DESIGN.md`.
 - [x] Notificação push do PWA (service worker, assinatura por usuário e tenant, faixa de alerta para ativar)
 - [x] Tela "Hoje" (o que precisa de você; atendimentos do dia esperam a agenda) e faixa de alerta no topo
 - [x] Os quatro estados de cada tela (carregando, vazio, erro, com dados), conferidos em 360 px e 1280 px
-- [ ] Revisão das telas com `impeccable`
+- [x] Revisão das telas com `impeccable` (painel: 28/40 em 30/11/2026, correções feitas no mesmo dia; nova crítica pendente)
 
 ### E-17 Configurações e simulador
 Spec: `10-painel-e-interface.md`, `DESIGN.md`.

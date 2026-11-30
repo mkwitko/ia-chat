@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
-import { BackLink } from '../screens/back-link';
 import { Screen } from '../screens/screen';
 import { TextField } from '../setup/fields';
 import { CommonCopy } from '../setup/setup-copy';
@@ -17,8 +16,7 @@ import { TeamCopy as Copy, TeamRole } from './team-copy';
 export function TeamScreen() {
   const role = authClient.useActiveMember().data?.role;
   return (
-    <Screen title={Copy.title}>
-      <BackLink to={Route.more} label={CommonCopy.more} />
+    <Screen back={{ to: Route.more, label: CommonCopy.more }} title={Copy.title}>
       <p className="px-4 pb-2 text-muted-foreground md:px-0">{Copy.intro}</p>
       {role && role !== TeamRole.owner ? (
         <p className="px-4 pt-4 md:px-0">{Copy.ownerOnly}</p>

@@ -88,7 +88,10 @@ export function ServiceStatus({
 }: Readonly<{ className?: string; inline?: boolean }>) {
   const lines = useStatusLines();
   return (
-    <ul aria-label={StatusCopy.label} className={cn('grid gap-1.5', className)}>
+    <ul
+      aria-label={StatusCopy.label}
+      className={cn('grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5', className)}
+    >
       {lines.map((line) => (
         <Line key={line.text} line={line} inline={inline} />
       ))}
@@ -101,9 +104,9 @@ function Line({
   inline,
 }: Readonly<{ line: StatusLine; inline: boolean }>) {
   return (
-    <li className="flex items-center gap-2 text-xs text-muted-foreground">
+    <li className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
       <Icon className="size-4 shrink-0" aria-hidden="true" />
-      <span className={cn('min-w-0 truncate', !inline && 'flex-1')}>{text}</span>
+      <span className={cn('min-w-0 text-pretty', !inline && 'flex-1')}>{text}</span>
       <span className={cn('size-2 shrink-0 rounded-full', DOT[tone])} aria-hidden="true" />
     </li>
   );

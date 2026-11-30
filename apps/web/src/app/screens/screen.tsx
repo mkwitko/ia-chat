@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { useOnboarding } from '../onboarding/onboarding-api';
+import { BackLink } from './back-link';
 import { FirstVisitHint, HelpLink, type HelpArticle } from './screen-help';
 
 export const ScreenWidth = { full: 'full', form: 'form' } as const;
@@ -18,11 +19,13 @@ interface ScreenProps {
   hint?: string;
   /** The screen's one main action, at the right of the title. */
   action?: ReactNode;
+  /** The way back, always above the title (same place on every screen). */
+  back?: { to: string; label: string };
 }
 
 /** Screen frame: title, help, and content across the whole work area, fluid side padding. */
 export function Screen(props: Readonly<ScreenProps>) {
-  const { title, children, width = ScreenWidth.full, className, help, hint, action } = props;
+  const { title, children, width = ScreenWidth.full, className, help, hint, action, back } = props;
   // During setup the first screen already holds the next step: the tips wait until it is done.
   const setupDone = useOnboarding().data?.current === null;
   return (
@@ -33,6 +36,7 @@ export function Screen(props: Readonly<ScreenProps>) {
         className,
       )}
     >
+      {back && <BackLink {...back} />}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-3 px-4 pt-5 pb-4 md:px-0 md:pt-0 md:pb-6">
         <h1 className="text-xl">{title}</h1>
         {help && <HelpLink article={help} />}

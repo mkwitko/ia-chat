@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Route } from '@/routes';
 import { OriginLabel } from '../customers/customers-labels';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
-import { BackLink } from '../screens/back-link';
 import { MoreOptions } from '../screens/editor-screen';
 import { ChoicePills } from '../screens/choice-pills';
 import { Screen } from '../screens/screen';
@@ -23,8 +22,12 @@ export function ResultsScreen() {
   const [period, setPeriod] = useState<Period>(Period.month);
   const results = useResults(period);
   return (
-    <Screen title={Copy.title} help={HelpArticle.results} hint={Copy.hint}>
-      <BackLink to={Route.home} label={Copy.back} />
+    <Screen
+      back={{ to: Route.home, label: Copy.back }}
+      title={Copy.title}
+      help={HelpArticle.results}
+      hint={Copy.hint}
+    >
       <PeriodPicker value={period} onChange={setPeriod} />
       <QualityLink />
       {results.isPending && <ListSkeleton />}
@@ -120,8 +123,7 @@ function NoShowMetric({ results }: Readonly<{ results: ResultsView }>) {
     <RateMetric
       title={Copy.noShow.title}
       rate={rateOf(noShow, attended + noShow, results.minSample)}
-      detail={Copy.noShow.counts(noShow, attended + noShow)}
-      note={unmarked > 0 ? Copy.noShow.unmarked(unmarked) : undefined}
+      detail={Copy.noShow.counts(noShow, attended + noShow, unmarked)}
     />
   );
 }

@@ -3,11 +3,10 @@ import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { HELP_URL } from '@/lib/config';
+import { HELP_URL, SUPPORT_FALLBACK_EMAIL } from '@/lib/config';
 import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
-import { BackLink } from '../screens/back-link';
 import { Screen, ScreenWidth } from '../screens/screen';
 import { Note, Section } from '../screens/section';
 import { CommonCopy } from '../setup/setup-copy';
@@ -22,8 +21,11 @@ const LINK_BUTTON = cn(buttonVariants({ variant: 'outline' }), 'h-11 justify-sta
 /** S-07 (RF-91): help center search first, then a prefilled message to support. */
 export function SupportScreen() {
   return (
-    <Screen title={Copy.title} width={ScreenWidth.form}>
-      <BackLink to={Route.more} label={CommonCopy.more} />
+    <Screen
+      back={{ to: Route.more, label: CommonCopy.more }}
+      title={Copy.title}
+      width={ScreenWidth.form}
+    >
       <p className="px-4 pb-2 text-muted-foreground md:px-0">{Copy.intro}</p>
       {HELP_URL ? <HelpSearch /> : null}
       <Contact />
@@ -114,8 +116,8 @@ function Contact() {
 
 function Channels({ support, page }: Readonly<{ support: Support; page: string }>) {
   const context = { ...support.context, page };
-  const { whatsapp, email } = support;
-  if (!whatsapp && !email) return <p className="px-4 md:px-0">{Copy.noChannel}</p>;
+  const { whatsapp } = support;
+  const email = support.email ?? SUPPORT_FALLBACK_EMAIL;
   return (
     <div className="grid gap-3 px-4 sm:grid-cols-2 md:px-0">
       {whatsapp ? (
@@ -129,12 +131,10 @@ function Channels({ support, page }: Readonly<{ support: Support; page: string }
           {Copy.whatsapp}
         </a>
       ) : null}
-      {email ? (
-        <a href={emailLink(email, context)} className={LINK_BUTTON}>
-          <Mail aria-hidden="true" />
-          {Copy.email}
-        </a>
-      ) : null}
+      <a href={emailLink(email, context)} className={LINK_BUTTON}>
+        <Mail aria-hidden="true" />
+        {Copy.email}
+      </a>
     </div>
   );
 }

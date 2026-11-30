@@ -13,7 +13,7 @@ import {
   OperatorAction,
   recentGrants,
 } from './grants.ts';
-import { requireOperator } from './operator-guard.ts';
+import { isOperator, requireOperator } from './operator-guard.ts';
 import { funnelOf } from './funnel.ts';
 import { metaOverview } from './meta-overview.ts';
 import { clientRows } from './overview.ts';
@@ -27,7 +27,7 @@ const paramsSchema = z.object({ tenantId: z.uuid() });
 /** E-27: platform operator area (guarded by OPERATOR_EMAILS) and the tenant owner's view of grants. */
 export function registerOperatorRoutes(app: FastifyInstance): void {
   const preHandler = requireOperator;
-  app.get(`${BASE}/me`, { preHandler }, () => ({ operator: true }));
+  app.get(`${BASE}/me`, async (request) => ({ operator: await isOperator(request) }));
   app.get(`${BASE}/clients`, { preHandler }, listClients);
   app.get(`${BASE}/funnel`, { preHandler }, (request) => funnelOf(request.server.db));
   app.get(`${BASE}/meta-usage`, { preHandler }, (request) =>

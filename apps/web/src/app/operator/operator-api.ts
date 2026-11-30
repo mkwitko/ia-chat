@@ -73,9 +73,13 @@ const OWNER_PATH = '/api/operator-access';
 const POST = 'POST';
 const tenantPath = (tenantId: string, leaf: string) => `/api/operator/tenants/${tenantId}/${leaf}`;
 
-/** True only for platform operators: everyone else gets 403 and never sees the area. */
+/** True only for platform operators; everyone else gets `operator: false` and never sees the area. */
 export const useIsOperator = () =>
-  useQuery({ queryKey: [ME_PATH], queryFn: () => api(ME_PATH), retry: false }).isSuccess;
+  useQuery({
+    queryKey: [ME_PATH],
+    queryFn: () => api<{ operator: boolean }>(ME_PATH),
+    retry: false,
+  }).data?.operator === true;
 
 export const useClients = () =>
   useQuery({

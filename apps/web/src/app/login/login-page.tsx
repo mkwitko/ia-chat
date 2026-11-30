@@ -14,8 +14,7 @@ const GOOGLE = 'google';
 
 export function LoginPage() {
   const session = authClient.useSession();
-  if (session.data)
-    return <Navigate to={nextPath(window.location.search) ?? Route.conversations} replace />;
+  if (session.data) return <Navigate to={nextPath(window.location.search) ?? Route.home} replace />;
   return (
     <AuthFrame title={LoginCopy.title} subtitle={LoginCopy.subtitle}>
       <EmailForm />
@@ -30,7 +29,7 @@ export function LoginPage() {
         onClick={() =>
           void authClient.signIn.social({
             provider: GOOGLE,
-            callbackURL: nextPath(window.location.search) ?? Route.conversations,
+            callbackURL: nextPath(window.location.search) ?? Route.home,
             // A Google account without an invite is refused (H-37): explain it there.
             errorCallbackURL: Route.signUp,
           })

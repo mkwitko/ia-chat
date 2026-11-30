@@ -18,6 +18,19 @@ export async function newConversations(tx: Tx, { start, end }: Range): Promise<n
   return row?.n ?? 0;
 }
 
+/** The same contacts as `newConversations`, by origin: the origin list always adds up to the count. */
+export async function newConversationsByOrigin(
+  tx: Tx,
+  { start, end }: Range,
+): Promise<{ origin: string; count: number }[]> {
+  return tx.$queryRaw<{ origin: string; count: number }[]>`
+    select c.origin::text as origin, count(*)::int as count from contacts c
+    where c.created_at >= ${start} and c.created_at < ${end}
+      and exists (select 1 from messages m join conversations v on v.id = m.conversation_id
+        where v.contact_id = c.id and m.direction = 'inbound' and not m.imported)
+    group by c.origin order by count desc, origin`;
+}
+
 /**
  * Contacts that were "não agendou" and then booked in the period: a booking entry in the history
  * preceded by a "não agendou" entry with no booking in between.

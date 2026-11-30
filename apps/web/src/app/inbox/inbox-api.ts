@@ -11,6 +11,10 @@ export const InboxState = {
 } as const;
 export type InboxState = (typeof InboxState)[keyof typeof InboxState];
 
+/** Why the conversation reached the owner; null once nobody is waiting on it. */
+export const HandoffReason = { urgent: 'urgent', askedHuman: 'asked_human' } as const;
+export type HandoffReason = (typeof HandoffReason)[keyof typeof HandoffReason];
+
 export const Author = {
   patient: 'patient',
   assistant: 'assistant',
@@ -42,6 +46,7 @@ export interface ConversationSummary {
   phone: string | null;
   control: Control;
   state: InboxState;
+  handoffReason: HandoffReason | null;
   unreadCount: number;
   lastMessage: {
     author: Author;

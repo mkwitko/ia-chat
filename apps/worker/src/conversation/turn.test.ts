@@ -211,6 +211,17 @@ describe('human control (E-12)', () => {
     ]);
   });
 
+  it('an emergency handoff is recorded as safety, so the panel can put it first', async () => {
+    const { tenantId, patient, conversation } = await setup();
+    await patient('dor no peito');
+    const { id } = await conversation();
+    await db.withTenant(tenantId, (tx) =>
+      handOff(tx, { tenantId, conversationId: id, urgent: true }),
+    );
+    expect(await conversation()).toMatchObject({ controlReason: ControlReason.safety });
+    expect(await db.withTenant(tenantId, (tx) => needsHandoffReminder(tx, id))).toBe(true);
+  });
+
   it('hands off to the professional and reminds while nobody answers (RF-35, RF-36)', async () => {
     const { tenantId, patient, conversation } = await setup();
     await patient('quero falar com uma pessoa');

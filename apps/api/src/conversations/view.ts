@@ -8,25 +8,13 @@ import {
 } from '@app/db';
 import { MediaState, readMediaInfo } from '@app/core';
 import * as z from 'zod';
+import { HandoffReason, handoffReasonOf } from './handoff-reason.ts';
+import { Author, InboxState, stateOf } from './inbox-state.ts';
 import { mediaUrl } from './media-route.ts';
 
+export { Author, InboxState, stateOf };
+
 // Spec 10, "Conversas": who has the conversation, in words the professional uses.
-
-export const InboxState = {
-  awaitingApproval: 'awaiting_approval',
-  needsYou: 'needs_you',
-  human: 'human',
-  assistant: 'assistant',
-} as const;
-export type InboxState = (typeof InboxState)[keyof typeof InboxState];
-
-export const Author = {
-  patient: 'patient',
-  assistant: 'assistant',
-  professional: 'professional',
-  system: 'system',
-} as const;
-export type Author = (typeof Author)[keyof typeof Author];
 
 const AUTHOR_BY_COLUMN: Readonly<Record<MessageAuthor, Author>> = {
   [MessageAuthor.patient]: Author.patient,
@@ -62,6 +50,7 @@ export interface ConversationSummary {
   phone: string | null;
   control: ConversationControl;
   state: InboxState;
+  handoffReason: HandoffReason | null;
   unreadCount: number;
   lastMessage: {
     author: Author;
@@ -72,23 +61,16 @@ export interface ConversationSummary {
   } | null;
 }
 
-/** Awaiting you: the professional has the conversation and the last word is not theirs. */
-export function stateOf(input: {
-  control: ConversationControl;
-  hasDraft: boolean;
-  lastAuthor: Author | null;
-}): InboxState {
-  if (input.hasDraft) return InboxState.awaitingApproval;
-  if (input.control === ConversationControl.ai) return InboxState.assistant;
-  return input.lastAuthor === Author.professional ? InboxState.human : InboxState.needsYou;
-}
-
 const NEEDS_YOU: ReadonlySet<InboxState> = new Set([
   InboxState.awaitingApproval,
   InboxState.needsYou,
 ]);
 
-/** Needs-you first, then the most recent. */
+const URGENT_RANK = 2;
+const rank = (item: ConversationSummary) =>
+  item.handoffReason === HandoffReason.urgent ? URGENT_RANK : Number(NEEDS_YOU.has(item.state));
+
+/** Urgent first, then needs-you, then the most recent. */
 export async function listConversations(tx: Tx): Promise<ConversationSummary[]> {
   const rows = await tx.conversation.findMany({
     orderBy: [{ lastMessageAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
@@ -105,12 +87,14 @@ export async function listConversations(tx: Tx): Promise<ConversationSummary[]> 
     const hasDraft =
       row.control === ConversationControl.ai &&
       drafts.some((d) => d.conversationId === row.id && d.version === row.turnVersion);
+    const state = stateOf({ control: row.control, hasDraft, lastAuthor });
     return {
       id: row.id,
       name: row.contact.name,
       phone: row.contact.phoneE164,
       control: row.control,
-      state: stateOf({ control: row.control, hasDraft, lastAuthor }),
+      state,
+      handoffReason: handoffReasonOf({ ...row, needsYou: state === InboxState.needsYou }),
       unreadCount: row.unreadCount,
       lastMessage:
         last && lastAuthor
@@ -125,7 +109,7 @@ export async function listConversations(tx: Tx): Promise<ConversationSummary[]> 
     } satisfies ConversationSummary;
   });
   // Array.sort is stable: the recency order above is kept inside each group.
-  return summaries.sort((a, b) => Number(NEEDS_YOU.has(b.state)) - Number(NEEDS_YOU.has(a.state)));
+  return summaries.sort((a, b) => rank(b) - rank(a));
 }
 
 const DETAIL_MESSAGES = 200;
@@ -137,10 +121,26 @@ function mediaView(media: unknown, url: string): MessageView['media'] {
   return { state: info.state, mime: info.mime, url: info.state === MediaState.stored ? url : null };
 }
 
+type MessageRow = Awaited<ReturnType<Tx['message']['findMany']>>[number];
+
 export interface ControlEvent {
   at: Date;
   to: ConversationControl;
   reason: string | null;
+}
+
+function messageView(m: MessageRow, conversationId: string): MessageView {
+  return {
+    id: m.id,
+    author: AUTHOR_BY_COLUMN[m.author],
+    type: m.type,
+    text: m.text,
+    media: mediaView(m.media, mediaUrl(conversationId, m.id)),
+    at: m.createdAt,
+    imported: m.imported,
+    sentFromPhone: m.sentFromPhone,
+    redacted: m.redactedAt !== null,
+  };
 }
 
 export async function readConversation(tx: Tx, conversationId: string) {
@@ -161,25 +161,17 @@ export async function readConversation(tx: Tx, conversationId: string) {
   const draft = await findPendingDraft(tx, conversationId);
   const last = messages[0];
   const lastAuthor = last ? AUTHOR_BY_COLUMN[last.author] : null;
+  const state = stateOf({ control: row.control, hasDraft: draft !== null, lastAuthor });
   return {
     id: row.id,
     name: row.contact.name,
     phone: row.contact.phoneE164,
     control: row.control,
-    state: stateOf({ control: row.control, hasDraft: draft !== null, lastAuthor }),
+    state,
+    handoffReason: handoffReasonOf({ ...row, needsYou: state === InboxState.needsYou }),
     unreadCount: row.unreadCount,
     draft,
-    messages: messages.toReversed().map((m): MessageView => ({
-      id: m.id,
-      author: AUTHOR_BY_COLUMN[m.author],
-      type: m.type,
-      text: m.text,
-      media: mediaView(m.media, mediaUrl(conversationId, m.id)),
-      at: m.createdAt,
-      imported: m.imported,
-      sentFromPhone: m.sentFromPhone,
-      redacted: m.redactedAt !== null,
-    })),
+    messages: messages.toReversed().map((m) => messageView(m, conversationId)),
     events: audit.map((entry) => controlEvent(entry.createdAt, entry.after)),
   };
 }

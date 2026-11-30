@@ -1,13 +1,12 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { customerPath, Route } from '@/routes';
-import { AttendanceButtons } from '../customers/attendance-buttons';
-import { dayOf, shortDay, timeLabel } from '../agenda/agenda-dates';
 import { ConversationRow } from '../inbox/conversation-row';
 import { InboxState } from '../inbox/inbox-api';
 import { DepositsCopy } from '../deposits/deposits-copy';
 import { usePendingDepositCount } from '../deposits/deposits-api';
-import { CardList, Note, Section } from '../screens/section';
+import { CardList } from '../screens/section';
+import { Folded } from '../screens/folded';
 import { HomeCopy as Copy } from './home-copy';
 import type { HomeView } from './home-api';
 
@@ -19,8 +18,6 @@ export const hasAttention = ({ attention, toConfirm, notBooked }: HomeView) =>
   attention.endingPackages.length > 0 ||
   toConfirm.length > 0 ||
   notBooked.recoverable > 0;
-
-const TO_MARK_SHOWN = 3;
 
 export const ROW_LINK =
   'flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
@@ -70,20 +67,19 @@ function countsOf({ attention, toConfirm, notBooked }: HomeView, deposits: numbe
   ].filter((item) => item.show);
 }
 
-/** Spec 10, "Início": only what needs the owner, one list; empty items are not shown. */
-export function AttentionSection({ home }: Readonly<{ home: HomeView }>) {
-  const { attention } = home;
+/** The next-action card already holds one conversation; the rest wait here, folded. */
+export function AttentionSection({
+  home,
+  skipId,
+}: Readonly<{ home: HomeView; skipId?: string | undefined }>) {
+  const conversations = home.attention.conversations.filter((item) => item.id !== skipId);
   const counts = countsOf(home, usePendingDepositCount());
-  if (attention.conversations.length === 0 && counts.length === 0)
-    return (
-      <Section title={Copy.attentionHeading}>
-        <Note>{Copy.allClear}</Note>
-      </Section>
-    );
+  const total = conversations.length + counts.length;
+  if (total === 0) return null;
   return (
-    <Section title={Copy.attentionHeading}>
+    <Folded title={Copy.othersHeading} count={total}>
       <CardList>
-        {attention.conversations.map((item) => (
+        {conversations.map((item) => (
           <li key={item.id}>
             <ConversationRow item={item} inNeedsYouList />
           </li>
@@ -92,32 +88,6 @@ export function AttentionSection({ home }: Readonly<{ home: HomeView }>) {
           <CountLink key={item.label} to={item.to} label={item.label} />
         ))}
       </CardList>
-    </Section>
-  );
-}
-
-/** Past appointments still without "Compareceu/Faltou", the first few with the buttons. */
-export function ToMarkSection({ home }: Readonly<{ home: HomeView }>) {
-  const items = home.attention.toMark.slice(0, TO_MARK_SHOWN);
-  const { timezone } = home;
-  if (items.length === 0) return null;
-  return (
-    <>
-      <h2 className="px-4 pt-6 pb-2 text-lg md:px-0">{Copy.toMarkHeading}</h2>
-      <CardList>
-        {items.map((item) => (
-          <li key={item.id} className="flex items-center justify-between gap-2 px-4 py-2">
-            <span className="grid min-w-0">
-              <span className="truncate font-semibold">{item.patientName ?? Copy.noPatient}</span>
-              <span className="truncate text-sm text-muted-foreground tabular-nums">
-                {shortDay(dayOf(item.startsAt, timezone))} {timeLabel(item.startsAt, timezone)} ·{' '}
-                {item.serviceName}
-              </span>
-            </span>
-            <AttendanceButtons appointmentId={item.id} className="shrink-0 flex-nowrap gap-1" />
-          </li>
-        ))}
-      </CardList>
-    </>
+    </Folded>
   );
 }

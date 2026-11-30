@@ -16,6 +16,11 @@ export const HANDOFF_NOTICE =
 /** RF-36 default: 2 hours. ponytail: counts wall-clock time; business hours come with E-16 settings. */
 export const HANDOFF_REMINDER_DELAY_MS = 7_200_000;
 
+const HANDOFF_REASONS: ReadonlySet<string | null> = new Set([
+  ControlReason.agentHandoff,
+  ControlReason.safety,
+]);
+
 export interface Handoff {
   /** Text for the caller to send to the patient (through the send lock path). */
   notice: string;
@@ -24,13 +29,15 @@ export interface Handoff {
 
 export async function handOff(
   tx: Tx,
-  { tenantId, conversationId }: { tenantId: string; conversationId: string },
+  input: { tenantId: string; conversationId: string; urgent?: boolean },
 ): Promise<Handoff> {
+  const { tenantId, conversationId } = input;
   await setControl(tx, {
     tenantId,
     conversationId,
     to: ConversationControl.human,
-    reason: ControlReason.agentHandoff,
+    // The panel sorts urgency first and says so; a routine handoff must not look the same.
+    reason: input.urgent ? ControlReason.safety : ControlReason.agentHandoff,
     actor: { type: ActorType.assistant },
   });
   const { channelId } = await tx.conversation.findUniqueOrThrow({ where: { id: conversationId } });
@@ -42,7 +49,7 @@ export async function needsHandoffReminder(tx: Tx, conversationId: string): Prom
   const conversation = await tx.conversation.findUniqueOrThrow({ where: { id: conversationId } });
   if (
     conversation.control !== ConversationControl.human ||
-    conversation.controlReason !== ControlReason.agentHandoff
+    !HANDOFF_REASONS.has(conversation.controlReason)
   )
     return false;
   const answered = await tx.message.count({

@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 import { Route } from '@/routes';
 import { FeatureKey, useFeatureOn } from '../features/features-api';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
-import { BackLink } from '../screens/back-link';
 import { Screen } from '../screens/screen';
 import { CardList, Note, Section } from '../screens/section';
 import { CountMetric, DurationMetric, MetricGrid, RateMetric } from './metric';
@@ -29,8 +28,7 @@ export function QualityLink() {
 export function QualityScreen() {
   const quality = useQuality();
   return (
-    <Screen title={Copy.title} hint={Copy.hint}>
-      <BackLink to={Route.results} label={Copy.back} />
+    <Screen back={{ to: Route.results, label: Copy.back }} title={Copy.title} hint={Copy.hint}>
       {quality.isPending && <ListSkeleton />}
       {quality.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void quality.refetch()} />

@@ -26,14 +26,14 @@ export function ThemeToggle({ className }: Readonly<{ className?: string }>) {
   const { choice, choose } = useThemeChoice();
   const name = useId();
   return (
-    <fieldset className={cn('grid gap-2', className)}>
+    <fieldset className={cn('@container grid min-w-0 gap-2', className)}>
       <legend className="mb-2 text-xs font-medium text-muted-foreground">{ThemeCopy.label}</legend>
-      <div className="grid grid-cols-3 gap-1 rounded-lg border bg-muted p-1">
+      <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-1 rounded-lg border bg-muted p-1">
         {OPTIONS.map(({ value, icon: Icon }) => (
           <label
             key={value}
             className={cn(
-              'flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground transition-colors',
+              'flex min-h-9 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1 text-xs font-medium text-muted-foreground transition-colors',
               'has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring',
               choice === value && 'bg-card text-foreground shadow-card',
             )}
@@ -47,8 +47,8 @@ export function ThemeToggle({ className }: Readonly<{ className?: string }>) {
                 choose(value);
               }}
             />
-            <Icon className="size-3.5" aria-hidden="true" />
-            {ThemeCopy[value]}
+            <Icon className="hidden size-3.5 shrink-0 @min-[16rem]:block" aria-hidden="true" />
+            <span className="min-w-0 truncate">{ThemeCopy[value]}</span>
           </label>
         ))}
       </div>

@@ -22,6 +22,18 @@ export const StageLabel: Record<Stage, string> = defineMessages({
   [Locale.enUS]: {},
 });
 
+/** One line under the filter: what the chosen stage means (the stage is set by what happened). */
+export const StageHelp: Record<Stage, string> = defineMessages({
+  [Locale.ptBR]: {
+    [Stage.newContact]: 'Novo contato: escreveu para você e ainda não marcou atendimento.',
+    [Stage.booked]: 'Agendado: tem um atendimento marcado.',
+    [Stage.attended]: 'Cliente: já veio a pelo menos um atendimento.',
+    [Stage.notBooked]: 'Não agendou: conversou, mas não marcou, ou só cancelou ou faltou.',
+    [Stage.lost]: 'Perdido: você marcou que a pessoa não vai voltar.',
+  },
+  [Locale.enUS]: {},
+});
+
 export const OriginLabel: Record<Origin, string> = defineMessages({
   [Locale.ptBR]: {
     [Origin.whatsappDirect]: 'WhatsApp direto',

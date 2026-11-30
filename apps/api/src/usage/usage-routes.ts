@@ -1,8 +1,10 @@
 import { monthOf, PLANS, PlanId, usageStatus } from '@app/core';
+import { activeConversations } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
+import { monthRange } from '../period.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
 import { readMetaSummary } from './meta-usage.ts';
@@ -33,14 +35,17 @@ async function readUsage(request: FastifyRequest) {
   const tenant = tenantOf(request);
   const month = monthOf(new Date());
   return tenant.withTenant(async (tx) => {
-    const { plan, overageCapCents } = await tx.tenant.findUniqueOrThrow({
+    const { plan, overageCapCents, timezone } = await tx.tenant.findUniqueOrThrow({
       where: { id: tenant.tenantId },
-      select: { plan: true, overageCapCents: true },
+      select: { plan: true, overageCapCents: true, timezone: true },
     });
     const counter = await tx.usageCounter.findUnique({
       where: { tenantId_month: { tenantId: tenant.tenantId, month } },
     });
-    const conversations = counter?.conversations ?? 0;
+    // Same population as Resultados: the billing counter can lag (imports, backfills), and the
+    // plan screen must never show fewer conversations than the results screen of the same month.
+    const seen = await activeConversations(tx, monthRange(new Date(), timezone));
+    const conversations = Math.max(counter?.conversations ?? 0, seen);
     return {
       month: month.toISOString().slice(0, MONTH_KEY_LENGTH),
       plan,

@@ -27,7 +27,7 @@ Estratégia: neutros grafite, ação em tinta (preto no claro, quase branco no e
 | `--attention`   | `#B54708` | `#F5A05A` | Precisa de você, contador de pendências                        |
 | `--approval`    | `#6941C6` | `#B69CF7` | Rascunho aguardando aprovação                                  |
 | `--ok`          | `#067647` | `#4ED08A` | Confirmado, conectado                                          |
-| `--danger`      | `#C0251B` | `#FF8A80` | Urgência, erro, desconectado, Sair, ação destrutiva            |
+| `--danger`      | `#B3201A` | `#FF8A80` | Urgência, erro, desconectado, Sair, ação destrutiva            |
 
 Cada cor de estado tem o seu fundo `-soft` (`#FEF0E1` / `#2E1E10`, `#F1ECFC` / `#231C38`, `#FDECEA` / `#3A1715`).
 
@@ -77,7 +77,7 @@ Cada cor de estado tem o seu fundo `-soft` (`#FEF0E1` / `#2E1E10`, `#F1ECFC` / `
 - **Erro de carregamento** (`LoadError`): cartão `--danger-soft` com o que houve, o que fazer e "Tentar de novo" com ícone.
 - **Atalhos do teclado:** lista em janela (`ShortcutsSheet`), teclas em `kbd` com borda `--line-strong`; entrada no rodapé da lateral.
 - **Ajuda na tela:** "?" (círculo, 44 px de alvo) ao lado do título abre o artigo da tela; dica da primeira visita numa linha discreta em `--ink-2` com lâmpada e "Entendi".
-- **Linha de conversa:** 72 px, avatar com iniciais (círculo com borda), nome, trecho, hora e selo de quem está com a conversa; a aberta fica em `--surface-2`.
+- **Linha de conversa:** 72 px, avatar com iniciais (círculo com borda), nome, trecho, hora e selo de quem está com a conversa; a aberta fica em `--surface-2`. Quando o assistente passou a conversa, o selo diz o motivo em texto e ícone: "Possível urgência" (`--danger`, borda, linha em `--danger-soft`, sempre no topo) ou "Pediu para falar com você" (`--attention`); a conversa aberta traz um aviso com o que o paciente já foi orientado. O Início abre com um só cartão, "a próxima coisa a fazer".
 - **Bolhas:** paciente à esquerda em `--surface` com borda; assistente à direita em `--jade-soft` com rótulo "Assistente" em `--jade-ink`; você à direita em `--action` com texto `--action-ink` e rótulo "Você"; sistema no centro em pílula. Autoria por rótulo e posição, não só por cor. Largura máxima de 85% (36rem no computador).
 - **Rascunho para aprovação:** cartão em `--approval-soft` acima do campo, com Enviar, Editar, Descartar.
 - **Ação principal no título** (`Screen action`): ao lado do título no computador; no celular, botão de largura total logo abaixo do título.

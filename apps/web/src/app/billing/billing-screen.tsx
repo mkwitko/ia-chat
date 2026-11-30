@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
-import { BackLink } from '../screens/back-link';
 import { Screen } from '../screens/screen';
 import {
   useBilling,
@@ -32,8 +31,7 @@ function onError(error: Error) {
 export function BillingScreen() {
   const billing = useBilling();
   return (
-    <Screen title={Copy.title}>
-      <BackLink to={Route.account} label={AccountCopy.title} />
+    <Screen back={{ to: Route.account, label: AccountCopy.title }} title={Copy.title}>
       {billing.isPending && <ListSkeleton />}
       {billing.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void billing.refetch()} />

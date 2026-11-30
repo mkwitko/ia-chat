@@ -1,9 +1,11 @@
 import { monthOf } from '@app/core';
+import { MessageAuthor, MessageDirection, MessageStatus, MessageType } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Role } from '../auth/access.ts';
 import {
   createTenant,
   joinAs,
+  newConversation,
   signUpVerified,
   startTestApp,
   type TestContext,
@@ -132,5 +134,37 @@ describe('usage', () => {
         .statusCode,
     ).toBe(403);
     expect((await call('GET', '/api/usage', { cookie: professional })).statusCode).toBe(403);
+  });
+});
+
+describe('usage and results agree', () => {
+  it('shows as many conversations as Resultados counts for the same month', async () => {
+    // A fresh account: the billing counter of the others was set by hand above.
+    const fresh = await signUpVerified(ctx);
+    const freshTenant = await createTenant(ctx, fresh);
+    const id = await newConversation(ctx, freshTenant);
+    await ctx.db.withTenant(freshTenant, async (tx) => {
+      const { channelId } = await tx.conversation.findUniqueOrThrow({ where: { id } });
+      await tx.message.create({
+        data: {
+          tenantId: freshTenant,
+          channelId,
+          conversationId: id,
+          direction: MessageDirection.inbound,
+          author: MessageAuthor.patient,
+          type: MessageType.text,
+          text: 'oi',
+          status: MessageStatus.received,
+        },
+      });
+    });
+    const usage = (await call('GET', '/api/usage', { cookie: fresh })).json<{
+      conversations: number;
+    }>();
+    const results = (await call('GET', '/api/results?period=month', { cookie: fresh })).json<{
+      conversations: number;
+    }>();
+    expect(results.conversations).toBeGreaterThan(0);
+    expect(usage.conversations).toBe(results.conversations);
   });
 });

@@ -172,7 +172,11 @@ async function deliver(tx: Tx, { job, turnId, reply, deps }: Delivery): Promise<
   }
   await sendReply(tx, { job, reply, deps });
   if (reply.handoff)
-    await handOff(tx, { tenantId: job.tenantId, conversationId: job.conversationId });
+    await handOff(tx, {
+      tenantId: job.tenantId,
+      conversationId: job.conversationId,
+      urgent: reply.urgent === true,
+    });
   await finish(tx, turnId, { state: TurnState.sent, reply });
   return TurnOutcome.sent;
 }

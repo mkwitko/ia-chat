@@ -3,13 +3,15 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 
+const SERVICE_LABEL = 'Situação do atendimento';
+
 const plural = (count: number, one: string, many: string) =>
   count === 1 ? one : many.replace('#', String(count));
 
 export const HomeCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Início',
-    hint: 'Aqui fica o resumo do seu dia: o que precisa de você, quem vem hoje e se o atendimento está funcionando.',
+    hint: 'A primeira coisa aqui é o que precisa de você agora.',
     loadFailed: 'Não conseguimos carregar o início.',
     loadFailedHint: 'Confira a internet e tente de novo.',
     empty: {
@@ -17,7 +19,7 @@ export const HomeCopy = defineMessages({
       body: 'Quando os pacientes mandarem mensagem no seu WhatsApp, você vê aqui o que precisa de você e quem vem hoje. Enquanto isso, converse com o assistente como se fosse um paciente.',
     },
     status: {
-      label: 'Situação do atendimento',
+      label: SERVICE_LABEL,
       setupTitle: (step: string) => `Próximo passo: ${step}`,
       setupProgress: (done: number, total: number) =>
         `${String(done)} de ${String(total)} passos feitos`,
@@ -25,7 +27,14 @@ export const HomeCopy = defineMessages({
       tipTitle: 'Sugestão para melhorar o atendimento',
       okTitle: 'Tudo funcionando',
     },
-    attentionHeading: 'Precisa de você',
+    next: {
+      label: 'Próxima coisa a fazer',
+      openConversation: 'Abrir a conversa',
+      more: (count: number) =>
+        plural(count, 'Mais 1 espera você, logo abaixo.', 'Mais # esperam você, logo abaixo.'),
+    },
+    othersHeading: 'Outras coisas esperando você',
+    serviceHeading: SERVICE_LABEL,
     allClear: 'Nada esperando por você agora.',
     drafts: (count: number) =>
       plural(count, '1 resposta esperando sua aprovação', '# respostas esperando sua aprovação'),
@@ -44,6 +53,7 @@ export const HomeCopy = defineMessages({
     notBooked: (count: number) =>
       plural(count, '1 pessoa conversou e não agendou', '# pessoas conversaram e não agendaram'),
     toMarkHeading: 'Veio ou faltou?',
+    allCame: 'Todos compareceram',
     ending: (count: number) =>
       plural(count, '1 cliente com o pacote no fim', '# clientes com o pacote no fim'),
     todayHeading: 'Hoje',

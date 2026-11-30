@@ -7,6 +7,8 @@ import { Route } from '@/routes';
 import { Composer } from './composer';
 import { ControlBar } from './control-bar';
 import { displayName } from './conversation-row';
+import { HandoffBanner } from './handoff-banner';
+import { HandoffChip } from './handoff-chip';
 import { DraftCard } from './draft-card';
 import { useConversation, useMarkRead, type ConversationDetail } from './inbox-api';
 import { ConversationCopy as Copy } from './inbox-copy';
@@ -54,7 +56,11 @@ function Header({ detail }: Readonly<{ detail: ConversationDetail | undefined }>
       {detail && (
         <>
           <h1 className="min-w-0 flex-1 truncate text-lg">{displayName(detail)}</h1>
-          <StateBadge state={detail.state} />
+          {detail.handoffReason ? (
+            <HandoffChip reason={detail.handoffReason} />
+          ) : (
+            <StateBadge state={detail.state} />
+          )}
         </>
       )}
     </header>
@@ -75,6 +81,7 @@ function Body({ detail }: Readonly<{ detail: ConversationDetail }>) {
   }, [count]);
   return (
     <>
+      {detail.handoffReason && <HandoffBanner reason={detail.handoffReason} />}
       <ControlBar conversationId={detail.id} control={detail.control} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Timeline messages={detail.messages} events={detail.events} />
@@ -83,7 +90,7 @@ function Body({ detail }: Readonly<{ detail: ConversationDetail }>) {
       {detail.draft && (
         <DraftCard key={detail.draft.turnId} conversationId={detail.id} draft={detail.draft} />
       )}
-      <Composer conversationId={detail.id} />
+      <Composer conversationId={detail.id} hasDraft={detail.draft !== null} />
     </>
   );
 }

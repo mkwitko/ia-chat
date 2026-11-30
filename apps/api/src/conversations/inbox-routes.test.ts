@@ -1,6 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import type { ChannelSend } from '@app/channels';
-import { MessageAuthor, MessageDirection, MessageStatus, MessageType, TurnState } from '@app/db';
+import {
+  ActorType,
+  ConversationControl,
+  MessageAuthor,
+  MessageDirection,
+  MessageStatus,
+  MessageType,
+  setControl,
+  TurnState,
+  type ControlReason,
+} from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   createTenant,
@@ -82,7 +92,21 @@ async function draftFor(conversationId: string, text = 'Posso ajudar com isso.')
   });
 }
 
+/** The control change the worker makes when the assistant hands off (spec 03, RF-35). */
+async function handOffAs(conversationId: string, reason: ControlReason): Promise<void> {
+  await ctx.db.withTenant(tenantId, (tx) =>
+    setControl(tx, {
+      tenantId,
+      conversationId,
+      to: ConversationControl.human,
+      reason,
+      actor: { type: ActorType.assistant },
+    }),
+  );
+}
+
 interface Detail {
+  handoffReason: string | null;
   control: string;
   state: string;
   unreadCount: number;
@@ -107,6 +131,22 @@ describe('list and detail', () => {
     expect(list.findIndex((i) => i.id === waiting)).toBeLessThan(
       list.findIndex((i) => i.id === withAssistant),
     );
+  });
+
+  it('ranks an urgent handoff first and keeps its reason after the conversation is read', async () => {
+    const routine = await newConversation(ctx, tenantId);
+    await patientSays(routine, 'quero falar com você');
+    await handOffAs(routine, 'agent_handoff');
+    const urgent = await newConversation(ctx, tenantId);
+    await patientSays(urgent, 'dor no peito');
+    await handOffAs(urgent, 'safety');
+    await get(`/api/conversations/${urgent}`); // reading clears unread, not the reason
+    const list = (await get('/api/conversations')).json<{ id: string; handoffReason: string }[]>();
+    const at = (id: string) => list.findIndex((item) => item.id === id);
+    expect(at(urgent)).toBeLessThan(at(routine));
+    expect(list[at(urgent)]?.handoffReason).toBe('urgent');
+    expect(list[at(routine)]?.handoffReason).toBe('asked_human');
+    expect((await detail(urgent)).handoffReason).toBe('urgent');
   });
 
   it('shows the authorship of each message and clears unread on read', async () => {
