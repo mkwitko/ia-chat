@@ -119,6 +119,7 @@ model Tenant {
   calendarIntegration  CalendarIntegration?
   featureSettings      FeatureSetting[]
   depositSettings      DepositSettings?
+  imageReadings        ImageReading[]
 
   @@map("tenants")
 }

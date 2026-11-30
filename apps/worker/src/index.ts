@@ -181,7 +181,16 @@ await startReminderSweep({
 });
 // E-09b (RF-29): QR code sessions checked every 5 minutes.
 await startSessionHealth({ boss, db, alert, deliver, source: process.env, log: appLog.info });
-await startMediaWorker({ boss, db, nodeEnv: env.NODE_ENV, source: process.env, log: appLog });
+await startMediaWorker({
+  boss,
+  db,
+  nodeEnv: env.NODE_ENV,
+  source: process.env,
+  log: appLog,
+  // H-53: a receipt that looks like a pending deposit opens the deposits list (no content).
+  onReceipt: (tenantId) =>
+    notifier({ tenantId, conversationId: '', reason: NotifyReason.receiptReceived }),
+});
 const turns = await startTurnWorker({
   boss,
   db,

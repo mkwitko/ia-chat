@@ -12,6 +12,7 @@ import {
 import { MessageAuthor, MessageType, featureEnabled, type Db, type Prisma } from '@app/db';
 import { onPatientMessage, type TurnRequest } from '../conversation/schedule.ts';
 import { cutAudio, trimTranscript } from './audio-cut.ts';
+import { readPatientImage, type ReadDeps } from './read-image.ts';
 
 // E-10 (RF-24): download the patient's media to R2 right away (Meta's URL lives 5 minutes),
 // transcribe audio, and ask for the turn that was waiting. Three failures: "indisponível".
@@ -33,6 +34,9 @@ export interface MediaDeps {
   scheduleTurn: (tenantId: string, request: TurnRequest) => Promise<void>;
   /** Ids only: never the transcript or the file name (RN-38). */
   log: (fields: object, message: string) => void;
+  /** H-53: reads the patient's images (enabled kinds only); absent without the gateway. */
+  readImage?: ReadDeps['readImage'];
+  onReceipt?: ReadDeps['onReceipt'];
 }
 
 interface Target {
@@ -92,12 +96,23 @@ async function fetchAndStore(
     loaded.type === MessageType.audio && loaded.fromPatient
       ? await transcribe(deps, { tenantId, loaded, bytes })
       : undefined;
+  const reading =
+    loaded.type === MessageType.image && loaded.fromPatient
+      ? await readPatientImage(deps, {
+          tenantId,
+          messageId,
+          conversationId: loaded.conversationId,
+          bytes,
+          mime,
+        })
+      : undefined;
   const info: MediaInfo = {
     ...loaded.info,
     mime,
     key,
     state: MediaState.stored,
     ...(heard?.truncated ? { truncated: true } : {}),
+    ...(reading ? { reading } : {}),
   };
   await save(deps, { target, loaded, info, text: heard?.text ?? loaded.text });
 }

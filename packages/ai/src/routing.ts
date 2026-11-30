@@ -12,6 +12,8 @@ export const Task = {
   prefill: 'prefill',
   /** Painel: draft of an answer to a question the assistant could not answer (spec 04, 10). */
   faqSuggest: 'faq_suggest',
+  /** H-53: reads an image the patient sent (receipt, document, exam) into fields. */
+  ocr: 'ocr',
 } as const;
 
 export type Task = (typeof Task)[keyof typeof Task];
@@ -38,6 +40,8 @@ export const DEFAULT_ROUTES: RouteTable = {
   transcribe: { primary: TRANSCRIBE },
   prefill: { primary: LUNA, fallback: HAIKU },
   faq_suggest: { primary: LUNA, fallback: HAIKU },
+  // H-53: provisional until the image cases of the battery run (owner approves the cost first).
+  ocr: { primary: LUNA, fallback: HAIKU },
 };
 
 // AI_DEV_PROVIDER=groq: free models to try the whole flow locally. Not for choosing models
@@ -53,6 +57,7 @@ export const GROQ_DEV_ROUTES: RouteTable = {
   transcribe: { primary: { provider: Provider.groq, model: 'whisper-large-v3-turbo' } },
   prefill: { primary: GROQ_LARGE },
   faq_suggest: { primary: GROQ_LARGE },
+  ocr: { primary: { provider: Provider.groq, model: 'meta-llama/llama-4-scout-17b-16e-instruct' } },
 };
 
 const modelRefSchema = z.object({ provider: z.enum(Provider), model: z.string().min(1) });

@@ -1,4 +1,4 @@
-import { PaymentStatus } from '../../generated/prisma/enums.ts';
+import { PaymentStatus, ReadingState } from '../../generated/prisma/enums.ts';
 import type { Db, Tx } from '../index.ts';
 import { scheduleMessages } from '../reminders/schedule.ts';
 
@@ -70,6 +70,10 @@ export function confirmDeposit(
       data: { status: PaymentStatus.paid, paidAt: req.now },
     });
     if (claimed.count === 0) return DepositOutcome.expired;
+    await tx.imageReading.updateMany({
+      where: { paymentId: payment.id, state: ReadingState.suggested },
+      data: { state: ReadingState.accepted },
+    });
     await scheduleMessages(tx, {
       tenantId: req.tenantId,
       appointment: payment.appointment,

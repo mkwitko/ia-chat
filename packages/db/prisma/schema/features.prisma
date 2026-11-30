@@ -40,3 +40,38 @@ model DepositSettings {
 
   @@map("deposit_settings")
 }
+
+/// H-53: what the vision model read in an image the patient sent. A suggestion for the
+/// professional only: never sent to other prompts, reports or logs; deleted with the message media
+/// (H-34, 90 days). `data` holds the fields of the kind (packages/core/src/ocr/reading.ts).
+model ImageReading {
+  id        String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId  String       @map("tenant_id") @db.Uuid
+  messageId String       @map("message_id") @db.Uuid
+  contactId String       @map("contact_id") @db.Uuid
+  kind      ReadingKind
+  data      Json
+  /// Pix receipt: the pending deposit it looks like (the professional still confirms).
+  paymentId String?      @map("payment_id") @db.Uuid
+  state     ReadingState @default(suggested)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, messageId])
+  @@index([tenantId, contactId])
+  @@index([tenantId, paymentId])
+  @@map("image_readings")
+}
+
+enum ReadingKind {
+  pix_receipt
+  id_document
+  medical_request
+}
+
+enum ReadingState {
+  suggested
+  accepted
+  dismissed
+}

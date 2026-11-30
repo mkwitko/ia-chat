@@ -40,4 +40,4 @@ Nas 10 primeiras conversas de convite: metade com garantia da implantação, met
 
 ## Onde entra
 
-Feito em 30/11/2026: `packages/core/src/plans.ts` (taxa, parcelas, garantia, os 4 planos à venda), cobrança no Asaas (`apps/api/src/billing`), painel (Assinatura, Conta, Início), `docs/spec/01`, `05`, `09`, `10`, `README` (H-53) e `docs/legal/termos-de-uso.md` (versão 1.1). O site lê os valores de `plans.ts`.
+Feito em 30/11/2026: `packages/core/src/plans.ts` (taxa, parcelas, garantia, os 4 planos à venda), cobrança no Asaas (`apps/api/src/billing`), painel (Assinatura, Conta, Início), `docs/spec/01`, `05`, `09`, `10`, `README` (H-54) e `docs/legal/termos-de-uso.md` (versão 1.1). O site lê os valores de `plans.ts`.

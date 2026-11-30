@@ -1,4 +1,10 @@
-import { DepositOutcome, confirmDeposit, listPendingDeposits } from '@app/db';
+import {
+  DepositOutcome,
+  ReadingState,
+  confirmDeposit,
+  listPendingDeposits,
+  type Tx,
+} from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -9,7 +15,8 @@ import { notFound, tenantOf } from '../setup/guarded.ts';
 import { registerDepositSettingsRoutes } from './deposit-settings-routes.ts';
 
 // H-52: the deposits waiting for the professional, and the one tap that says the money arrived.
-// GET  /api/deposits -> [{ id, amountCents, expiresAt, startsAt, serviceName, contactId, contactName }]
+// GET  /api/deposits -> [{ id, amountCents, expiresAt, startsAt, serviceName, contactId, contactName,
+//   receipt: boolean }] (receipt: H-53, an image that looks like this deposit's receipt)
 // POST /api/deposits/:id/confirm -> { status: 'confirmed' } | 404 | 409 deposit_expired
 
 export const DEPOSITS_PATH = '/api/deposits';
@@ -23,9 +30,20 @@ export function registerDepositRoutes(app: FastifyInstance): void {
   registerDepositSettingsRoutes(app);
 }
 
+/** H-53: deposits with a receipt image the reader matched; a suggestion, never a confirmation. */
+async function withReceipts(tx: Tx) {
+  const rows = await listPendingDeposits(tx);
+  const readings = await tx.imageReading.findMany({
+    where: { paymentId: { in: rows.map((row) => row.id) }, state: ReadingState.suggested },
+    select: { paymentId: true },
+  });
+  const matched = new Set(readings.map((reading) => reading.paymentId));
+  return rows.map((row) => ({ ...row, receipt: matched.has(row.id) }));
+}
+
 async function list(request: FastifyRequest) {
   const tenant = tenantOf(request);
-  const rows = await tenant.withTenant(listPendingDeposits);
+  const rows = await tenant.withTenant(withReceipts);
   return rows.flatMap(({ appointment, ...payment }) =>
     appointment
       ? [
