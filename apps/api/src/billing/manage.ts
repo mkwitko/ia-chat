@@ -12,7 +12,13 @@ const subscriptionOf = (request: FastifyRequest) => {
   return tenant.withTenant((tx) =>
     tx.tenant.findUniqueOrThrow({
       where: { id: tenant.tenantId },
-      select: { plan: true, billingSubscriptionId: true, setupFee: true, setupFeePaymentId: true },
+      select: {
+        plan: true,
+        billingSubscriptionId: true,
+        setupFee: true,
+        setupFeePaymentId: true,
+        setupFeeSecondPaymentId: true,
+      },
     }),
   );
 };
@@ -57,7 +63,8 @@ export async function changePlan(
 
 /**
  * Cancelled by the customer: no more invoices; the assistant works until the paid period ends. An
- * unpaid first charge goes too, so a later subscription starts a fresh one.
+ * unpaid first charge goes too, with the fee's second installment, so a later subscription starts
+ * fresh ones.
  */
 export async function cancelSubscription(
   request: FastifyRequest,
@@ -69,14 +76,20 @@ export async function cancelSubscription(
   if (!row.billingSubscriptionId) return fail(reply, HttpStatus.conflict, ErrorCode.noSubscription);
   const firstCharge = openFirstCharge(row);
   try {
+    // Before the first payment both installments of the fee go; after it, the second stays owed.
     if (firstCharge) await provider.cancelCharge(firstCharge);
+    if (firstCharge && row.setupFeeSecondPaymentId)
+      await provider.cancelCharge(row.setupFeeSecondPaymentId);
     await provider.cancelSubscription(row.billingSubscriptionId);
   } catch (error) {
     return providerFailed(request, reply, error);
   }
   if (firstCharge)
     await tenant.withTenant((tx) =>
-      tx.tenant.update({ where: { id: tenant.tenantId }, data: { setupFeePaymentId: null } }),
+      tx.tenant.update({
+        where: { id: tenant.tenantId },
+        data: { setupFeePaymentId: null, setupFeeSecondPaymentId: null },
+      }),
     );
   // Same path as the provider's SUBSCRIPTION_DELETED webhook; whichever comes first wins.
   await markSubscriptionCancelled(request.server.db.client, row.billingSubscriptionId);

@@ -1,4 +1,11 @@
-import { PLANS, SELLABLE_PLANS, SETUP_FEE, type BillingProvider } from '@app/core';
+import {
+  PLANS,
+  SELLABLE_PLANS,
+  SETUP_FEE,
+  SETUP_FEE_INSTALLMENT,
+  SETUP_FEE_INSTALLMENTS,
+  type BillingProvider,
+} from '@app/core';
 import { SetupFee } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Permission } from '../auth/access.ts';
@@ -60,8 +67,10 @@ function readBilling(request: FastifyRequest, enabled: boolean) {
       overdueSince: row.billingOverdueSince,
       invoiceUrl: row.billingInvoiceUrl,
       endsAt: row.billingEndsAt,
-      /** The setup fee, charged once with the first month while `setupFeeDue`. */
+      /** The setup fee, charged once (in installments with the first months) while `setupFeeDue`. */
       setupFeeCents: SETUP_FEE,
+      setupFeeInstallments: SETUP_FEE_INSTALLMENTS,
+      setupFeeInstallmentCents: SETUP_FEE_INSTALLMENT,
       setupFeeDue: row.setupFee === SetupFee.due,
       /** Subscribed, first charge (fee + first month) not paid yet: the assistant waits for it. */
       firstChargeOpen: row.setupFee === SetupFee.due && row.setupFeePaymentId !== null,

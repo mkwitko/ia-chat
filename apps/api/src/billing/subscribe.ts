@@ -1,6 +1,5 @@
 import {
   dateKey,
-  firstChargeCents,
   MS_PER_DAY,
   SETUP_FEE,
   PLANS,
@@ -17,16 +16,15 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed } from '../setup/guarded.ts';
 import { fail, providerFailed } from './failures.ts';
+import { cancelFeeCharges, createFeeCharges, plusMonth } from './fee-charges.ts';
 
 export const ENTITY = 'subscription';
 const DESCRIPTION = 'Assinatura Consultório Aberto';
-const FIRST_CHARGE_DESCRIPTION = 'Taxa de implantação e primeiro mês — Consultório Aberto';
-const FIRST_CHARGE_REFERENCE = 'setup';
 
-/** Only plans on sale: Pro and Clínica wait until their features exist (spec 01, "Preços"). */
+/** Only plans on sale (spec 01, "Preços"): all four since 30/11/2026. */
 export const planBody = z.object({ plan: z.enum(SELLABLE_PLANS) }).strict();
 
-interface TenantRow {
+export interface TenantRow {
   id: string;
   name: string;
   status: TenantStatus;
@@ -36,18 +34,12 @@ interface TenantRow {
   setupFee: SetupFee;
 }
 
-interface RemoteInput {
+export interface RemoteInput {
   email: string;
   document: string;
   plan: PlanId;
   now: Date;
 }
-
-const plusMonth = (date: Date): Date => {
-  const next = new Date(date);
-  next.setUTCMonth(next.getUTCMonth() + 1);
-  return next;
-};
 
 /**
  * With the setup fee due, the first charge (fee + first month) falls due tomorrow and the
@@ -60,30 +52,14 @@ const firstDueDate = (row: TenantRow, tomorrow: Date): string => {
   return dateKey(new Date(Math.max(tomorrow.getTime(), ...dates.map((date) => date.getTime()))));
 };
 
-/** The one-off first charge, only while the setup fee is due; it is charged once (owner, 30/11/2026). */
-async function createFirstCharge(
-  provider: BillingProvider,
-  row: TenantRow,
-  input: RemoteInput & { customerId: string; tomorrow: Date },
-) {
-  if (row.setupFee !== SetupFee.due) return null;
-  return provider.createCharge({
-    customerId: input.customerId,
-    cents: firstChargeCents(input.plan),
-    dueDate: dateKey(input.tomorrow),
-    description: FIRST_CHARGE_DESCRIPTION,
-    reference: `${FIRST_CHARGE_REFERENCE}:${row.id}`,
-  });
-}
-
-/** Customer (once), first charge (setup fee due) and subscription; the invoice link comes along. */
+/** Customer (once), fee charges (setup fee due) and subscription; the invoice link comes along. */
 async function createRemote(provider: BillingProvider, row: TenantRow, input: RemoteInput) {
   const { email, document } = input;
   const customerId =
     row.billingCustomerId ??
     (await provider.createCustomer({ tenantId: row.id, name: row.name, email, document })).id;
   const tomorrow = new Date(input.now.getTime() + MS_PER_DAY);
-  const charge = await createFirstCharge(provider, row, { ...input, customerId, tomorrow });
+  const fee = await createFeeCharges(provider, row, { ...input, customerId, tomorrow });
   const subscription = await provider
     .createSubscription({
       customerId,
@@ -93,16 +69,17 @@ async function createRemote(provider: BillingProvider, row: TenantRow, input: Re
       tenantId: row.id,
     })
     .catch(async (error: unknown) => {
-      // Nobody may pay a first charge that belongs to no subscription.
-      if (charge) await provider.cancelCharge(charge.id);
+      // Nobody may pay a fee charge that belongs to no subscription.
+      await cancelFeeCharges(provider, fee);
       throw error;
     });
-  const [first] = charge ? [charge] : await provider.listPayments(subscription.id);
+  const [first] = fee ? [fee.first] : await provider.listPayments(subscription.id);
   return {
     customerId,
     subscriptionId: subscription.id,
     invoiceUrl: first?.invoiceUrl ?? null,
-    setupFeePaymentId: charge?.id ?? null,
+    setupFeePaymentId: fee?.first.id ?? null,
+    setupFeeSecondPaymentId: fee?.second.id ?? null,
   };
 }
 
@@ -121,7 +98,12 @@ async function save(tx: Tx, tenant: TenantContext, { row, plan, now, remote }: S
       billingCustomerId: remote.customerId,
       billingSubscriptionId: remote.subscriptionId,
       billingInvoiceUrl: remote.invoiceUrl,
-      ...(remote.setupFeePaymentId ? { setupFeePaymentId: remote.setupFeePaymentId } : {}),
+      ...(remote.setupFeePaymentId
+        ? {
+            setupFeePaymentId: remote.setupFeePaymentId,
+            setupFeeSecondPaymentId: remote.setupFeeSecondPaymentId,
+          }
+        : {}),
       billingOverdueSince: null,
       billingNoticeStep: 0,
       billingEndsAt: null,
@@ -142,7 +124,8 @@ async function save(tx: Tx, tenant: TenantContext, { row, plan, now, remote }: S
 /**
  * The tenant stays as it is until the webhook confirms the first payment (a setup tenant stays in
  * setup with the assistant off, a restricted one stays restricted). A new client pays the setup fee
- * with the first month, due tomorrow; a client who already paid it (or had it waived) does not.
+ * in two installments with the first two months; a client who already paid it (or had it waived)
+ * does not.
  */
 export async function subscribe(
   request: FastifyRequest,

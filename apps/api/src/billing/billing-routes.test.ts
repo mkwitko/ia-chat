@@ -106,7 +106,7 @@ describe('subscription', () => {
     expect(await row()).toMatchObject({ status: 'setup', trialEndsAt: null, setupFee: 'due' });
   });
 
-  it('charges the setup fee with the first month, due tomorrow; the plan starts a month later', async () => {
+  it('splits the setup fee in two: the first part with the first month (due tomorrow), the second a month later', async () => {
     const response = await call('POST', '/api/billing/subscription', { plan: 'agenda' });
     expect(response.statusCode).toBe(201);
     const tenant = await row();
@@ -116,12 +116,16 @@ describe('subscription', () => {
     const charge = fake.payments.get(firstChargeId);
     const tomorrow = dayKey(new Date(Date.now() + DAY_MS));
     expect(charge).toMatchObject({
-      cents: 49_700 + 29_700,
+      cents: 24_850 + 29_700,
       dueDate: tomorrow,
       subscriptionId: null,
     });
     expect(fake.subscriptions.get(subscriptionId)?.cents).toBe(29_700);
-    expect(fake.subscriptions.get(subscriptionId)?.nextDueDate).not.toBe(tomorrow);
+    const secondMonth = fake.subscriptions.get(subscriptionId)?.nextDueDate;
+    expect(secondMonth).not.toBe(tomorrow);
+    // The fee's second installment falls due with the second month.
+    const second = fake.payments.get(tenant.setupFeeSecondPaymentId ?? '');
+    expect(second).toMatchObject({ cents: 24_850, dueDate: secondMonth, subscriptionId: null });
     const view = (await call('GET', '/api/billing')).json<{ invoiceUrl: string }>();
     expect(view).toMatchObject({ subscribed: true, setupFeeCents: 49_700, firstChargeOpen: true });
     expect(view.invoiceUrl).toBe(charge?.invoiceUrl);
@@ -168,7 +172,10 @@ describe('subscription', () => {
   });
 
   it('changes plan, then cancels and keeps working until the paid month ends', async () => {
-    expect((await call('PUT', '/api/billing/plan', { plan: 'pro' })).statusCode).toBe(400);
+    expect((await call('PUT', '/api/billing/plan', { plan: 'ouro' })).statusCode).toBe(400);
+    // Pro and Clínica are on sale since 30/11/2026.
+    expect((await call('PUT', '/api/billing/plan', { plan: 'clinica' })).statusCode).toBe(200);
+    expect(fake.subscriptions.get(subscriptionId)?.cents).toBe(69_700);
     expect((await call('PUT', '/api/billing/plan', { plan: 'essencial' })).statusCode).toBe(200);
     expect(fake.subscriptions.get(subscriptionId)?.cents).toBe(19_700);
     expect((await row()).plan).toBe('essencial');
@@ -215,11 +222,19 @@ describe('other tenants', () => {
     const { send, tenant } = await another();
     expect((await send('POST', { plan: 'essencial' })).statusCode).toBe(201);
     const chargeId = (await tenant()).setupFeePaymentId ?? '';
-    expect(fake.payments.get(chargeId)?.cents).toBe(49_700 + 19_700);
+    expect(fake.payments.get(chargeId)?.cents).toBe(24_850 + 19_700);
+    const secondId = (await tenant()).setupFeeSecondPaymentId ?? '';
+    expect(fake.payments.has(secondId)).toBe(true);
     expect((await send('DELETE')).statusCode).toBe(200);
     expect(fake.payments.has(chargeId)).toBe(false);
+    expect(fake.payments.has(secondId)).toBe(false);
     const after = await tenant();
-    expect(after).toMatchObject({ status: 'setup', setupFee: 'due', setupFeePaymentId: null });
+    expect(after).toMatchObject({
+      status: 'setup',
+      setupFee: 'due',
+      setupFeePaymentId: null,
+      setupFeeSecondPaymentId: null,
+    });
   });
 
   it('honours a legacy trial: no fee, first invoice when the trial ends', async () => {
