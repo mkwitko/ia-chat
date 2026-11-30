@@ -175,7 +175,9 @@ Spec: `03-whatsapp-e-conversa.md` (duas formas de conexão, motor).
 - [x] **(teste primeiro)** Limites de envio e bloqueio de mensagem ativa em massa (RF-28)
 - [x] Alerta de sessão caída e pedido de novo QR code (RF-29): webhook e checagem a cada 5 minutos, alerta ao operador e push ao dono
 - [x] A mesma suíte de contrato do E-09 passa neste adaptador
-- [ ] Sessão cifrada em repouso (RF-29) e aviso de falha em massa na página de status (RF-29b)
+- [x] Aviso de falha em massa (RF-29b): alerta `channel_mass_failure` ao operador, que publica o aviso em `status.json`
+- [ ] Sessão cifrada em repouso (RF-29): WAHA Core só grava em arquivo; falta confirmar o disco cifrado (LUKS) no servidor (docs/ops/producao.md, seção 9)
+- [x] "Visto" e "digitando" pelo canal real nos dois adaptadores, ligado no worker (`createChannelTyping`)
 
 ### E-10 Mídia e áudio
 - [x] Job imediato de download para o R2, com caminho por tenant e URL assinada

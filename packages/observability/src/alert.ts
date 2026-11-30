@@ -14,6 +14,8 @@ export const AlertEvent = {
   calendarDisconnected: 'calendar_disconnected',
   /** WhatsApp connection down (QR code session dropped, RF-29): the owner must scan again. */
   channelDisconnected: 'channel_disconnected',
+  /** Many QR code channels dropped in one round (RF-29b): publish a notice on the status page. */
+  channelMassFailure: 'channel_mass_failure',
 } as const;
 export type AlertEvent = (typeof AlertEvent)[keyof typeof AlertEvent];
 
