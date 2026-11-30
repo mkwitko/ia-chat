@@ -23,11 +23,11 @@ async function load(): Promise<SearchItem[]> {
 function resultItem(item: SearchItem): HTMLLIElement {
   const li = document.createElement('li');
   const link = document.createElement('a');
-  link.href = `${ARTICLE_BASE}${item.id}`;
+  link.href = item.href ?? `${ARTICLE_BASE}${item.id}`;
   link.textContent = item.title;
   const small = document.createElement('span');
-  small.className = 'muted small';
-  small.textContent = ` ${item.category}`;
+  small.className = 'summary muted small';
+  small.textContent = item.category;
   li.append(link, small);
   return li;
 }

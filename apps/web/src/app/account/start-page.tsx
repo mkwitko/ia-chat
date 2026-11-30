@@ -1,8 +1,8 @@
 import { Navigate } from 'react-router';
-import { LoadingCopy } from '@/copy';
 import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
 import { InviteCopy } from './account-copy';
+import { PageBootSkeleton } from '../shell/boot-skeleton';
 import { InviteOnly } from './invite-only';
 
 /**
@@ -11,7 +11,7 @@ import { InviteOnly } from './invite-only';
  */
 export function StartPage() {
   const session = authClient.useSession();
-  if (session.isPending) return <p className="p-6 text-sm text-muted-foreground">{LoadingCopy}</p>;
+  if (session.isPending) return <PageBootSkeleton />;
   if (!session.data) return <Navigate to={Route.login} replace />;
   if (session.data.session.activeOrganizationId) return <Navigate to={Route.onboarding} replace />;
   return <InviteOnly message={InviteCopy.noPractice} />;

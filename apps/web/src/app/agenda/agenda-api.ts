@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
 // Mirrors apps/api/src/agenda/*; the web does not import server code. Instants are ISO strings
@@ -110,6 +110,8 @@ export const useAgenda = (from: string | undefined, days: number) =>
     queryKey: [Path.agenda, from, days],
     queryFn: () =>
       api<AgendaView>(`${Path.agenda}?${new URLSearchParams(agendaParams(from, days))}`),
+    // Moving to another week keeps the current one on screen until the next arrives.
+    placeholderData: keepPreviousData,
   });
 
 function agendaParams(from: string | undefined, days: number): Record<string, string> {

@@ -37,7 +37,7 @@ function TemplateButton() {
     <Button
       variant="outline"
       className="h-auto min-h-11 py-2 whitespace-normal"
-      disabled={template.isPending}
+      pending={template.isPending}
       onClick={apply}
     >
       {Copy.useTemplate}

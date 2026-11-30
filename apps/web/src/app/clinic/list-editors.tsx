@@ -1,6 +1,7 @@
 import { Route } from '@/routes';
+import { CardSkeleton } from '@/components/ui/skeleton';
 import { CalendarConnect } from '../calendar/calendar-section';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { PackagesSection } from '../profile/packages-section';
 import { PlacesSection } from '../profile/places-section';
 import { TeamSection } from '../profile/team-section';
@@ -24,7 +25,7 @@ export function ServicesEditor() {
   const packages = useProfile().data?.profile.packages.length ?? 0;
   return (
     <EditorScreen title={ClinicCopy.services} intro={EditorCopy.servicesIntro} back={BACK}>
-      {services.isPending && <ListSkeleton />}
+      {services.isPending && <CardSkeleton />}
       {services.isError && (
         <LoadError message={CommonCopy.loadFailed} onRetry={() => void services.refetch()} />
       )}

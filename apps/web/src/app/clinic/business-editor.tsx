@@ -1,8 +1,9 @@
 import { Locale } from '@/i18n/locale';
+import { CardSkeleton } from '@/components/ui/skeleton';
 import { defineMessages } from '@/i18n/messages';
 import { useState } from 'react';
 import { Route } from '@/routes';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import type { BusinessProfile, ProfileView } from '../profile/profile-api';
 import { ProfileCopy } from '../profile/profile-copy';
 import { EditorActions, EditorScreen, MoreOptions } from '../screens/editor-screen';
@@ -37,7 +38,7 @@ export function BusinessEditor() {
   const { profile, submit, pending } = useProfileEditor();
   return (
     <EditorScreen title={ClinicCopy.business} intro={EditorCopy.businessIntro} back={BACK}>
-      {profile.isPending && <ListSkeleton />}
+      {profile.isPending && <CardSkeleton />}
       {profile.isError && (
         <LoadError message={CommonCopy.loadFailed} onRetry={() => void profile.refetch()} />
       )}

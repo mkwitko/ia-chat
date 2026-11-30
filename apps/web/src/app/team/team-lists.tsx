@@ -87,7 +87,7 @@ function InviteRow({ item }: Readonly<{ item: Invitation }>) {
       <div className="flex gap-2">
         <Button
           variant="ghost"
-          disabled={invite.isPending}
+          pending={invite.isPending}
           onClick={() => {
             invite.mutate(
               { email: item.email, role: item.role, resend: true },

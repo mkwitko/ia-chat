@@ -37,7 +37,7 @@ export function AttendanceButtons({
           key={outcome}
           variant={current === outcome ? 'default' : 'outline'}
           aria-pressed={current === undefined ? undefined : current === outcome}
-          disabled={attendance.isPending}
+          pending={attendance.isPending}
           onClick={() => {
             attendance.mutate(
               { id: appointmentId, outcome },

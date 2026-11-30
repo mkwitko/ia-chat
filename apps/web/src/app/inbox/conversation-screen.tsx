@@ -1,7 +1,7 @@
 import { ChevronLeft } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router';
-import { LoadingCopy } from '@/copy';
+import { ThreadSkeleton } from '@/components/ui/skeleton';
 import { ApiError } from '@/lib/api';
 import { Route } from '@/routes';
 import { ReplySlot } from './composer';
@@ -26,11 +26,7 @@ export function ConversationScreen() {
   return (
     <section className="flex h-full w-full flex-col bg-background">
       <Header detail={conversation.data} />
-      {conversation.isPending && (
-        <p role="status" className="px-4 py-6 text-muted-foreground">
-          {LoadingCopy}
-        </p>
-      )}
+      {conversation.isPending && <ThreadSkeleton />}
       {conversation.isError && (
         <LoadError
           message={notFound ? Copy.notFound : Copy.loadFailed}

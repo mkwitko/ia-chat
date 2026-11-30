@@ -1,5 +1,4 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { LoadingCopy } from '@/copy';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import { inThread, Route } from '@/routes';
@@ -8,13 +7,14 @@ import { InboxCopy } from '../inbox/inbox-copy';
 import { needsYou } from '../inbox/conversations-screen';
 import { useInboxEvents } from '../inbox/use-inbox-events';
 import { AlertBar } from './alert-bar';
+import { AppBootSkeleton } from './boot-skeleton';
 import { Navigation } from './navigation';
 import { useServiceAlerts } from './use-service-alerts';
 
 /** Signed-in frame: alert strip, navigation and the current screen. */
 export function AppShell() {
   const session = authClient.useSession();
-  if (session.isPending) return <p className="p-6 text-sm text-muted-foreground">{LoadingCopy}</p>;
+  if (session.isPending) return <AppBootSkeleton />;
   if (!session.data) return <Navigate to={Route.login} replace />;
   // Signed in but no consultório yet (new account): create it first.
   if (!session.data.session.activeOrganizationId) return <Navigate to={Route.start} replace />;

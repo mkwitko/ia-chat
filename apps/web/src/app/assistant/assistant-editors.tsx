@@ -1,4 +1,5 @@
 import { Locale } from '@/i18n/locale';
+import { CardSkeleton } from '@/components/ui/skeleton';
 import { defineMessages } from '@/i18n/messages';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
@@ -6,7 +7,7 @@ import { toast } from 'sonner';
 import { notifyError } from '@/lib/notify';
 import { ApiError } from '@/lib/api';
 import { Route } from '@/routes';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { EditorActions, EditorScreen } from '../screens/editor-screen';
 import { AssistantCopy as Copy, DEFAULT_ASSISTANT_NAME } from './assistant-copy';
 import { AssistantSummaryCopy } from './assistant-model';
@@ -52,7 +53,7 @@ function SettingsEditor({
   const settings = useAssistantSettings();
   return (
     <EditorScreen title={title} intro={intro} back={BACK}>
-      {settings.isPending && <ListSkeleton />}
+      {settings.isPending && <CardSkeleton />}
       {settings.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void settings.refetch()} />
       )}

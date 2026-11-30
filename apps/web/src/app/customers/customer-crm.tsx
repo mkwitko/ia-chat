@@ -121,7 +121,7 @@ function NotesSection({ customerId, notes }: Readonly<{ customerId: string; note
           rows={NOTES_ROWS}
           onChange={setText}
         />
-        <Button type="submit" variant="outline" disabled={save.isPending}>
+        <Button type="submit" variant="outline" pending={save.isPending}>
           {Copy.notesSave}
         </Button>
       </form>

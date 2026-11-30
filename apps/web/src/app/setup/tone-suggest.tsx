@@ -23,7 +23,7 @@ export function ToneSuggest({ onAccept }: Readonly<{ onAccept: (answers: Answers
       <Button
         type="button"
         variant="outline"
-        disabled={suggest.isPending}
+        pending={suggest.isPending}
         onClick={() => {
           setProposal(null);
           suggest.mutate(undefined, {
@@ -33,7 +33,7 @@ export function ToneSuggest({ onAccept }: Readonly<{ onAccept: (answers: Answers
           });
         }}
       >
-        {suggest.isPending ? Copy.loading : Copy.action}
+        {Copy.action}
       </Button>
       {suggest.isError && <p role="alert">{errorText(suggest.error)}</p>}
       {empty && <p role="status">{Copy.empty}</p>}

@@ -31,8 +31,8 @@ export function PrefillReview({ found, onClose, onSaved = onClose }: Readonly<Re
       <ReviewFields draft={draft} set={set} />
       <ReviewLists draft={draft} onChange={setDraft} />
       <div className="flex flex-wrap gap-2">
-        <Button disabled={apply.isPending || !hasContent(draft)} onClick={save}>
-          {apply.isPending ? Copy.saving : Copy.save}
+        <Button pending={apply.isPending} disabled={!hasContent(draft)} onClick={save}>
+          {Copy.save}
         </Button>
         <Button variant="ghost" onClick={onClose}>
           {Copy.discard}

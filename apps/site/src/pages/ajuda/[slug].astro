@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { CONTACT_EMAIL } from '../../lib/contact.ts';
 import { HELP_CATEGORIES } from '../../lib/help-categories.ts';
 
 export async function getStaticPaths() {
@@ -10,6 +11,14 @@ export async function getStaticPaths() {
 
 const { article } = Astro.props;
 const { Content } = await render(article);
+// Setup steps are numbered, so each one ends with a link to the next.
+const STEPS_CATEGORY = 'comecar';
+const next =
+  article.data.category === STEPS_CATEGORY
+    ? (await getCollection('help'))
+        .filter((a) => a.data.category === STEPS_CATEGORY && a.data.order > article.data.order)
+        .sort((a, b) => a.data.order - b.data.order)[0]
+    : undefined;
 ---
 
 <Base
@@ -23,5 +32,15 @@ const { Content } = await render(article);
     </p>
     <h1>{article.data.title}</h1>
     <Content />
+    {
+      next && (
+        <p class="next-step">
+          Próximo passo: <a href={`/ajuda/${next.id}`}>{next.data.title}</a>
+        </p>
+      )
+    }
+    <p class="help-contact muted small">
+      Ainda com dúvida? Escreva para <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
   </article>
 </Base>

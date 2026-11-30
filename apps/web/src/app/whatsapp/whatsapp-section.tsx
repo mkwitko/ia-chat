@@ -176,12 +176,12 @@ function RetryButton({ label }: Readonly<{ label: string }>) {
     <Button
       variant="outline"
       className="justify-self-start"
-      disabled={retry.isPending}
+      pending={retry.isPending}
       onClick={() => {
         retry.mutate(undefined, { onError: (error) => notifyError(failureMessage(error)) });
       }}
     >
-      {retry.isPending ? Copy.retrying : label}
+      {label}
     </Button>
   );
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { CardSkeleton } from '@/components/ui/skeleton';
 import { Route } from '@/routes';
 import { ChoiceList } from '../assistant/choice-list';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { AreaField, FormActions, TextField } from './fields';
 import { feedback } from './feedback';
@@ -22,7 +23,7 @@ export function ToneScreen() {
       intro={Copy.intro}
       back={{ to: Route.assistant, label: CommonCopy.assistant }}
     >
-      {tone.isPending && <ListSkeleton />}
+      {tone.isPending && <CardSkeleton />}
       {tone.isError && (
         <LoadError message={CommonCopy.loadFailed} onRetry={() => void tone.refetch()} />
       )}

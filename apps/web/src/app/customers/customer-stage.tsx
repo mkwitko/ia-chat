@@ -54,7 +54,7 @@ function BackToAutomatic({ customerId }: Readonly<{ customerId: string }>) {
     <div className="px-4 pt-4 md:px-0">
       <Button
         variant="outline"
-        disabled={setStage.isPending}
+        pending={setStage.isPending}
         onClick={() => {
           setStage.mutate(
             { stage: null },

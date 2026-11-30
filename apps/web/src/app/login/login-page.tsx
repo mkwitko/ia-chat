@@ -82,8 +82,8 @@ function EmailForm() {
           {error}
         </p>
       )}
-      <Button type="submit" disabled={pending}>
-        {pending ? LoginCopy.submitting : LoginCopy.submit}
+      <Button type="submit" pending={pending}>
+        {LoginCopy.submit}
       </Button>
     </form>
   );
