@@ -38,11 +38,13 @@ export function Composer({
       <label htmlFor={FIELD} className="sr-only">
         {Copy.composerLabel}
       </label>
-      <div className="flex items-end gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <ReplyField value={text} onChange={setText} />
         <SendButton hasDraft={hasDraft} pending={send.isPending} empty={!text.trim()} />
       </div>
-      <p className="text-xs text-muted-foreground">{Copy.composerHint}</p>
+      <p className="text-xs text-muted-foreground">
+        {hasDraft ? Copy.replyMyWayHint : Copy.composerHint}
+      </p>
     </form>
   );
 }
@@ -55,7 +57,12 @@ function SendButton({
 }: Readonly<{ hasDraft: boolean; pending: boolean; empty: boolean }>) {
   const idle = hasDraft ? Copy.sendMineAndTakeOver : Copy.send;
   return (
-    <Button type="submit" variant={hasDraft ? 'outline' : 'default'} disabled={pending || empty}>
+    <Button
+      type="submit"
+      variant={hasDraft ? 'outline' : 'default'}
+      disabled={pending || empty}
+      className="max-sm:w-full"
+    >
       <SendHorizontal aria-hidden="true" />
       {pending ? Copy.sending : idle}
     </Button>
@@ -79,4 +86,28 @@ function ReplyField({
       className="max-h-40 min-h-11 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
     />
   );
+}
+
+/** With a draft waiting its "Enviar" is the one path; the own reply stays a quiet link until asked for. */
+export function ReplySlot({
+  conversationId,
+  hasDraft,
+}: Readonly<{ conversationId: string; hasDraft: boolean }>) {
+  const [open, setOpen] = useState(false);
+  if (hasDraft && !open) {
+    return (
+      <div className="border-t bg-card px-3">
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(true);
+          }}
+          className="flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {Copy.replyMyWay}
+        </button>
+      </div>
+    );
+  }
+  return <Composer conversationId={conversationId} hasDraft={hasDraft} />;
 }

@@ -2,9 +2,9 @@ import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { labelOf } from '@/i18n/messages';
 import { commitOrRestore, useLeaving } from '@/components/ui/undo';
 import { AttendanceButtons } from '../customers/attendance-buttons';
+import { appointmentStateLabel } from '../customers/customers-labels';
 import { feedback } from '../setup/feedback';
 import { AgendaCopy as Copy } from './agenda-copy';
 import { dayOf, timeLabel } from './agenda-dates';
@@ -39,7 +39,6 @@ export function AppointmentRow({ item, timezone, onMove, professional }: Readonl
         item={item}
         timezone={timezone}
         professional={professional}
-        unmarked={unmarked}
         open={open}
         onToggle={() => {
           setOpen(!open);
@@ -66,19 +65,11 @@ export function AppointmentRow({ item, timezone, onMove, professional }: Readonl
 }
 
 interface ToggleProps extends Pick<RowProps, 'item' | 'timezone' | 'professional'> {
-  unmarked: boolean;
   open: boolean;
   onToggle: () => void;
 }
 
-function RowToggle({
-  item,
-  timezone,
-  professional,
-  unmarked,
-  open,
-  onToggle,
-}: Readonly<ToggleProps>) {
+function RowToggle({ item, timezone, professional, open, onToggle }: Readonly<ToggleProps>) {
   return (
     <button
       type="button"
@@ -89,7 +80,7 @@ function RowToggle({
       <span className="w-14 shrink-0 font-semibold tabular-nums">
         {timeLabel(item.startsAt, timezone)}
       </span>
-      <RowText item={item} professional={professional} unmarked={unmarked} />
+      <RowText item={item} professional={professional} />
       <ChevronDown
         className={cn(
           'size-5 shrink-0 text-muted-foreground transition-transform',
@@ -138,12 +129,8 @@ function RowActions({
 }
 
 /** Who, what, and the state on its own line so it is never cut off. */
-function RowText({
-  item,
-  professional,
-  unmarked,
-}: Readonly<Pick<RowProps, 'item' | 'professional'> & { unmarked: boolean }>) {
-  const state = unmarked ? Copy.toMark : (labelOf(Copy.status, item.status) ?? item.status);
+function RowText({ item, professional }: Readonly<Pick<RowProps, 'item' | 'professional'>>) {
+  const state = appointmentStateLabel(item);
   return (
     <span className="min-w-0 flex-1">
       <span className="block truncate font-semibold">

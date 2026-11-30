@@ -4,6 +4,7 @@ import { MoreCopy, NavCopy, PRODUCT_NAME } from '@/copy';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
+import { useCanSeeResults } from '../results/results-access';
 import { BrandMark } from '../brand-mark';
 import { NAV_ITEMS, type NavItem } from './nav-items';
 import { ServiceStatus } from './service-status';
@@ -13,17 +14,27 @@ import { ShortcutsSheet } from './shortcuts-sheet';
 import { ThemeToggle } from './theme-toggle';
 import { useSignOut } from './use-sign-out';
 
+const PHONE_HIDDEN = 'max-md:hidden';
+
+/** "Mais" gives way to the group from md; Resultados is sidebar-only and not for the receptionist. */
+const hiddenClass = (to: string, canSeeResults: boolean) =>
+  cn(
+    to === Route.more && 'md:hidden',
+    to === Route.results && (canSeeResults ? PHONE_HIDDEN : 'hidden'),
+  );
+
 /** Bottom bar on the phone, sidebar from md up (spec 10, "Navegação"). */
 export function Navigation({ pending }: Readonly<{ pending: number }>) {
   const { pathname } = useLocation();
   const onHome = pathname === Route.home;
   // The guided setup is one task per screen: on the phone the tab bar steps aside.
   const inSetup = pathname.startsWith(Route.onboarding);
+  const canSeeResults = useCanSeeResults();
   return (
     <nav
       aria-label={NavCopy.label}
       className={cn(
-        inSetup && 'max-md:hidden',
+        inSetup && PHONE_HIDDEN,
         'fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:inset-auto md:flex md:w-64 md:shrink-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:gap-5 md:border-t-0 md:border-r md:px-3 md:py-4',
       )}
     >
@@ -35,7 +46,7 @@ export function Navigation({ pending }: Readonly<{ pending: number }>) {
         <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-0.5">
           {NAV_ITEMS.map((item) => (
             // From md "Mais" gives way to the "Configurações" group below.
-            <li key={item.to} className={cn(item.to === Route.more && 'md:hidden')}>
+            <li key={item.to} className={hiddenClass(item.to, canSeeResults)}>
               <Item item={item} badge={item.to === Route.conversations ? pending : 0} />
             </li>
           ))}

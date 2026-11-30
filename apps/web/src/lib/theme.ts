@@ -32,10 +32,21 @@ function storeThemeChoice(choice: ThemeChoice) {
   }
 }
 
+const SWITCHING = 'theme-switching';
+
 function applyTheme(choice: ThemeChoice) {
   const systemDark = matchMedia(DARK_QUERY).matches;
   const dark = choice === ThemeChoice.dark || (choice === ThemeChoice.system && systemDark);
-  document.documentElement.dataset.theme = dark ? ThemeChoice.dark : ThemeChoice.light;
+  const root = document.documentElement;
+  // No colour transitions during the swap: elements with `transition-colors` would lag behind
+  // the rest and show names and filter chips in the old theme for a moment.
+  root.classList.add(SWITCHING);
+  root.dataset.theme = dark ? ThemeChoice.dark : ThemeChoice.light;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      root.classList.remove(SWITCHING);
+    });
+  });
 }
 
 let current: ThemeChoice = readThemeChoice();

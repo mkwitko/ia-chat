@@ -46,7 +46,7 @@ export function Screen(props: Readonly<ScreenProps>) {
           </div>
         )}
       </div>
-      {hint && help && setupDone && <FirstVisitHint id={help} text={hint} />}
+      {hint && help && setupDone && <FirstVisitHint text={hint} />}
       {children}
     </section>
   );

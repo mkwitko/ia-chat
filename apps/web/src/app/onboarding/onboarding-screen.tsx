@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { BackLink } from '../screens/back-link';
 import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { HelpArticle, HelpLink } from '../screens/screen-help';
@@ -114,15 +114,10 @@ function WizardPage(props: Readonly<PageProps>) {
 function WizardHeader({ position, label }: Readonly<{ position: number; label: string }>) {
   return (
     <div className="grid gap-2">
+      <BackLink to={Route.home} label={Copy.leave} className="-mb-1" />
       <div className="flex items-center gap-2">
         <span className="text-sm font-medium text-muted-foreground">{label}</span>
         <HelpLink article={HelpArticle.setup} />
-        <Link
-          to={Route.home}
-          className="ml-auto flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-        >
-          {Copy.leave}
-        </Link>
       </div>
       <ProgressBar value={position} total={PAGES.length} label={label} />
     </div>

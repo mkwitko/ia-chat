@@ -4,6 +4,8 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 
+const NEXT_APPOINTMENT = 'Próximo atendimento';
+
 export const CustomersCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Clientes',
@@ -21,7 +23,7 @@ export const CustomersCopy = defineMessages({
     },
     noName: 'Sem nome',
     lastContact: 'Último contato',
-    nextAppointment: 'Próximo atendimento',
+    nextAppointment: NEXT_APPOINTMENT,
     optedOut: 'Pediu para parar',
     attendedCount: (count: number) =>
       count === 1 ? '1 atendimento' : `${String(count)} atendimentos`,
@@ -35,7 +37,8 @@ export const CustomerCopy = defineMessages({
     loadFailed: 'Não conseguimos carregar este cliente.',
     notFound: 'Cliente não encontrado.',
     openConversation: 'Abrir a conversa',
-    moreLabel: 'Origem, pedido para parar e situação',
+    moreLabel: 'Como chegou e que mensagens aceita',
+    nextAppointment: NEXT_APPOINTMENT,
     autoStatus:
       'A situação muda sozinha conforme as mensagens e os atendimentos. Você só precisa marcar à mão quando alguém desistir.',
     originHeading: 'Origem',

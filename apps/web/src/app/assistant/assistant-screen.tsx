@@ -3,6 +3,7 @@ import { Route } from '@/routes';
 import { summaryOf } from '../clinic/clinic-model';
 import { useLeadFollowUp, useReviewRequest } from '../growth/growth-api';
 import { useOnboarding } from '../onboarding/onboarding-api';
+import { StatusCopy } from '../clinic/clinic-copy';
 import type { SummaryItem } from '../screens/summary-list';
 import { HelpArticle } from '../screens/screen-help';
 import { SummaryScreen } from '../screens/summary-screen';
@@ -74,6 +75,7 @@ function useWhatItems(): SummaryItem[] {
       to: Route.simulator,
       icon: MessageSquareText,
       summary: { value: Copy.testHint },
+      verb: StatusCopy.test,
     },
   ];
 }

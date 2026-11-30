@@ -30,7 +30,8 @@ const Copy = defineMessages({
 });
 
 const ARTICLE_PATH = '/ajuda/';
-const HINT_KEY = 'ca-hint-seen:';
+// One "Entendi" dismisses the tips on every screen (owner round, 30/11/2026: the strip cost height).
+const HINT_KEY = 'ca-hint-seen';
 
 /** "?" that opens this screen's help article (same tab: Back returns to the panel). Hidden when help is not configured. */
 export function HelpLink({ article }: Readonly<{ article: HelpArticle }>) {
@@ -47,28 +48,28 @@ export function HelpLink({ article }: Readonly<{ article: HelpArticle }>) {
   );
 }
 
-function seen(id: string): boolean {
+function seen(): boolean {
   try {
-    return localStorage.getItem(`${HINT_KEY}${id}`) !== null;
+    return localStorage.getItem(HINT_KEY) !== null;
   } catch {
     return true;
   }
 }
 
-function markSeen(id: string) {
+function markSeen() {
   try {
-    localStorage.setItem(`${HINT_KEY}${id}`, '1');
+    localStorage.setItem(HINT_KEY, '1');
   } catch {
     // Private mode: the hint simply shows again next time.
   }
 }
 
-/** A short tip shown until the person taps "Entendi", once per browser. */
-export function FirstVisitHint({ id, text }: Readonly<{ id: string; text: string }>) {
-  const [open, setOpen] = useState(() => !seen(id));
+/** A short tip shown until the person taps "Entendi" (any screen), once per browser. */
+export function FirstVisitHint({ text }: Readonly<{ text: string }>) {
+  const [open, setOpen] = useState(() => !seen());
   if (!open) return null;
   const close = () => {
-    markSeen(id);
+    markSeen();
     setOpen(false);
   };
   return (
@@ -77,11 +78,11 @@ export function FirstVisitHint({ id, text }: Readonly<{ id: string; text: string
       className="mx-4 -mt-2 mb-3 flex max-w-3xl items-center gap-2 md:mx-0"
     >
       <Lightbulb className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <p className="flex-1 text-sm text-pretty text-muted-foreground">{text}</p>
+      <p className="flex-1 text-xs text-pretty text-muted-foreground">{text}</p>
       <button
         type="button"
         onClick={close}
-        className="-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-md px-3 text-sm font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+        className="-my-1.5 -mr-2 inline-flex min-h-9 shrink-0 items-center rounded-md px-3 text-sm font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
       >
         {Copy.dismiss}
       </button>

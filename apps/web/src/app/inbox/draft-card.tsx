@@ -22,7 +22,7 @@ interface Buttons {
   go: (mode: Mode) => () => void;
 }
 
-/** DESIGN.md: draft card in the approval color, three one-tap actions (RF-13). */
+/** DESIGN.md: draft card as a neutral surface (no third accent), three one-tap actions (RF-13). */
 export function DraftCard({
   conversationId,
   draft,
@@ -42,9 +42,9 @@ export function DraftCard({
   return (
     <section
       aria-labelledby={TITLE_ID}
-      className="mx-3 mb-2 grid gap-2 rounded-xl bg-approval-soft p-3"
+      className="mx-3 mb-2 grid gap-2 rounded-xl border bg-muted p-3"
     >
-      <h2 id={TITLE_ID} className="flex items-center gap-2 text-sm font-semibold text-approval">
+      <h2 id={TITLE_ID} className="flex items-center gap-2 text-sm font-semibold">
         <FilePen className="size-4" aria-hidden="true" />
         {Copy.title}
       </h2>

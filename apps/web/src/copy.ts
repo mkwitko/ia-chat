@@ -30,8 +30,9 @@ export const NavCopy = defineMessages({
     customers: 'Clientes',
     conversations: 'Conversas',
     agenda: 'Agenda',
+    results: 'Resultados',
     more: 'Mais',
-    settings: 'Configurações',
+    settings: 'Mais',
     label: 'Navegação principal',
   },
   [Locale.enUS]: {},
@@ -50,6 +51,7 @@ export const EmptyCopy = defineMessages({
 export const MoreCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Mais',
+    results: { label: 'Resultados', hint: 'Conversas, agendamentos e faltas do mês' },
     /** The settings, at most five entries (owner, 26/11/2026). */
     items: [
       {

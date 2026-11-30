@@ -7,7 +7,7 @@ import { useOnboarding } from '../onboarding/onboarding-api';
 import { useFirstBookingSeen, type HomeView } from './home-api';
 
 // The one celebrated moment of the panel: the first time a patient the assistant booked on its
-// own actually came. Shown once per account (round 3; was per browser), in jade because it is the assistant's doing.
+// own actually came. Shown once per account (round 3; was per browser), in the "ok" state colour (jade is the assistant only).
 
 const Copy = defineMessages({
   [Locale.ptBR]: {
@@ -31,9 +31,9 @@ export function FirstBookingMoment({ home }: Readonly<{ home: HomeView }>) {
   return (
     <section
       aria-label={Copy.title}
-      className="mx-4 mt-8 grid gap-4 rounded-xl border border-jade/30 bg-jade-soft p-5 sm:flex sm:items-start md:mx-0"
+      className="mx-4 mt-8 grid gap-4 rounded-xl border bg-card p-5 shadow-card sm:flex sm:items-start md:mx-0"
     >
-      <span className="moment-in grid size-10 shrink-0 place-items-center rounded-full bg-jade text-card">
+      <span className="moment-in grid size-10 shrink-0 place-items-center rounded-full bg-ok text-card">
         <Check className="size-5" strokeWidth={2.5} aria-hidden="true" />
       </span>
       <div className="grid flex-1 gap-1">

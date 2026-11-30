@@ -34,13 +34,6 @@ export const AgendaCopy = defineMessages({
     notSynced: 'Não sincronizado com o Google',
     vacation: 'Férias',
     block: 'Bloqueado',
-    status: {
-      scheduled: 'Agendado',
-      confirmed: 'Confirmado',
-      completed: 'Compareceu',
-      no_show: 'Faltou',
-    },
-    toMark: 'Já passou: veio ou faltou?',
     reschedule: 'Remarcar',
     cancel: 'Cancelar consulta',
     cancelled: 'Atendimento cancelado.',

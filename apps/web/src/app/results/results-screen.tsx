@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Route } from '@/routes';
 import { OriginLabel } from '../customers/customers-labels';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { MoreOptions } from '../screens/editor-screen';
 import { ChoicePills } from '../screens/choice-pills';
 import { Screen } from '../screens/screen';
 import { HelpArticle } from '../screens/screen-help';
 import { CardList, Note, Section } from '../screens/section';
-import { CountMetric, DurationMetric, MetricGrid, RateMetric } from './metric';
+import { CountMetric, DurationMetric, MetricGrid, MetricGridSkeleton, RateMetric } from './metric';
 import { QualityLink } from './quality-screen';
 import { RecoveredCard, RecoveredWeeks } from './recovered';
 import { RecoveredCopy } from './recovered-copy';
@@ -30,7 +30,7 @@ export function ResultsScreen() {
     >
       <PeriodPicker value={period} onChange={setPeriod} />
       <QualityLink />
-      {results.isPending && <ListSkeleton />}
+      {results.isPending && <MetricGridSkeleton />}
       {results.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void results.refetch()} />
       )}
@@ -67,6 +67,7 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
           <NoShowMetric results={results} />
           <ResponseMetrics results={results} />
         </MetricGrid>
+        <p className="px-4 pt-3 text-sm text-muted-foreground md:px-0">{Copy.bookedNote}</p>
       </Section>
       <div className="px-4 pt-8 md:px-0">
         <MoreOptions flush label={Copy.allNumbers}>

@@ -2,7 +2,7 @@ import { CardList, Note, Section } from '../screens/section';
 import { AttendanceButtons } from './attendance-buttons';
 import { dayTimeLabel } from './customer-format';
 import { CustomerCopy as Copy } from './customers-copy';
-import { AppointmentStatusLabel, canMarkAttendance } from './customers-labels';
+import { appointmentStateLabel, canMarkAttendance } from './customers-labels';
 import { Outcome, type CustomerAppointment } from './customers-types';
 
 const OUTCOME_BY_STATUS: Record<string, Outcome> = {
@@ -25,7 +25,7 @@ export function AppointmentsSection({
                 {dayTimeLabel(appointment.startsAt)}
               </span>
               <span className="text-sm text-muted-foreground">
-                {AppointmentStatusLabel[appointment.status] ?? appointment.status}
+                {appointmentStateLabel(appointment)}
               </span>
             </span>
             <span className="text-sm text-muted-foreground">{appointment.serviceName}</span>
