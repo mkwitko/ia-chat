@@ -15,6 +15,7 @@ export const Route = {
   customer: '/clientes/:id',
   reactivation: '/clientes/reativar',
   results: '/resultados',
+  quality: '/resultados/qualidade',
   more: '/mais',
   assistant: '/mais/assistente',
   assistantAutonomy: '/mais/assistente/autonomia',

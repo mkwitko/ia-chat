@@ -19,6 +19,7 @@ export const FeatureKey = {
   leadFollowUp: 'lead_follow_up',
   reviewRequest: 'review_request',
   reactivation: 'reactivation',
+  qualityReport: 'quality_report',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 

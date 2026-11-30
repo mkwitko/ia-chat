@@ -28,6 +28,7 @@ enum FeatureKey {
   lead_follow_up
   review_request
   reactivation
+  quality_report
 }
 
 /// H-52 (spec 05, "Alternativa sem integração"): the professional's own Pix key for the patient's

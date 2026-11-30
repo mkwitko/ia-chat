@@ -5,6 +5,7 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 import { Period } from '../period.ts';
 import { tenantOf } from '../setup/guarded.ts';
 import { registerReportRoutes } from './report-routes.ts';
+import { registerQualityRoutes } from './quality-routes.ts';
 import { readResults } from './results-view.ts';
 
 const PATH = '/api/results';
@@ -14,6 +15,7 @@ const query = z.object({ period: z.enum(Period).default(Period.month) });
 export function registerResultsRoutes(app: FastifyInstance): void {
   app.get(PATH, { preHandler: requireTenant() }, results);
   registerReportRoutes(app);
+  registerQualityRoutes(app);
 }
 
 function results(request: FastifyRequest, reply: FastifyReply) {

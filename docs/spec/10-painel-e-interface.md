@@ -137,6 +137,10 @@ Aviso fixo de linha de base: os números começam na data do primeiro registro; 
 
 - Redesenho de 26/11/2026: o dinheiro recuperado e "O principal" (conversas, agendamentos, faltas, tempo de resposta, conversas que passaram para você) ficam à vista; o resto (por semana, contatos novos, remarcações, cancelamentos, retomados, de quem já era cliente, origem) fica em "Ver todos os números".
 
+### Qualidade da semana
+
+`/resultados/qualidade` (H-59, recurso `quality_report`, Pro, ligado por padrão). Só o dono vê. Um link "Qualidade da semana" aparece no topo de Resultados quando o recurso está ligado (em Recursos, com o link "Abrir relatório"); desligado, o link some e a API responde 403 `feature_off`. A tela mostra a última semana fechada (segunda a domingo): conversas, passaram para você, conversas sem resposta, respostas que o assistente deixou para você, tempo até a primeira resposta (mesmas regras de amostra mínima de Resultados) e, abaixo, "Perguntas para ensinar ao assistente": as perguntas sem resposta mais repetidas, com um link para a base de conhecimento (`/mais/assistente/base`), onde o dono escreve a resposta. Sem relatório ainda, diz que o primeiro sai na próxima segunda. O lote que grava a semana está em [04](04-agentes-e-ia.md) ("Relatório de qualidade semanal"); só contagens, sem texto de mensagem.
+
 ### Assistente
 
 `/mais/assistente`, resumo no padrão de ajustes (decisão do dono, 26/11/2026), uma linha por assunto, cada uma com o seu editor:

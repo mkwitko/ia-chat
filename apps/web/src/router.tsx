@@ -33,6 +33,7 @@ import { InboxLayout, NoConversation } from './app/inbox/inbox-layout';
 import { CustomerScreen } from './app/customers/customer-screen';
 import { CustomersScreen } from './app/customers/customers-screen';
 import { HomeScreen } from './app/home/home-screen';
+import { QualityScreen } from './app/results/quality-screen';
 import { ResultsScreen } from './app/results/results-screen';
 import { MoreScreen } from './app/screens/more-screen';
 import { KnowledgeScreen } from './app/setup/knowledge-screen';
@@ -77,6 +78,7 @@ export const router = createBrowserRouter([
       { path: Route.reactivation, element: <ReactivationScreen /> },
       { path: Route.customer, element: <CustomerScreen /> },
       { path: Route.results, element: <ResultsScreen /> },
+      { path: Route.quality, element: <QualityScreen /> },
       { path: Route.deposits, element: <DepositsScreen /> },
       {
         path: Route.more,

@@ -13,6 +13,7 @@ export const FeaturesCopy = defineMessages({
     inPlan: (plan: string) => `Disponível no plano ${plan}`,
     status: { on: 'Ligado.', off: 'Desligado.', change: 'Ligar ou desligar em Recursos' },
     configure: 'Configurar',
+    open: 'Abrir relatório',
     items: {
       [FeatureKey.audioTranscription]: {
         label: 'Entender áudios',
@@ -61,6 +62,10 @@ export const FeaturesCopy = defineMessages({
       [FeatureKey.reactivation]: {
         label: 'Reativar clientes',
         hint: 'Uma lista de quem não volta há meses, para você revisar e enviar um convite. Nada sai sem você escolher.',
+      },
+      [FeatureKey.qualityReport]: {
+        label: 'Relatório de qualidade',
+        hint: 'Toda segunda, em Resultados: quantas conversas foram para você, quantas ficaram sem resposta e que perguntas vale a pena ensinar ao assistente.',
       },
     },
   },
