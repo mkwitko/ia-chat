@@ -10,7 +10,10 @@ const FIELD = 'composer';
 const MAX_LENGTH = 4096; // same limit as the API
 
 /** Spec 10: reply from the panel; sending also takes the conversation over. */
-export function Composer({ conversationId }: Readonly<{ conversationId: string }>) {
+export function Composer({
+  conversationId,
+  hasDraft,
+}: Readonly<{ conversationId: string; hasDraft: boolean }>) {
   const send = useSendMessage(conversationId);
   // Local state: a typed reply survives new messages arriving (spec 10, "Tempo real").
   const [text, setText] = useState('');
@@ -37,13 +40,25 @@ export function Composer({ conversationId }: Readonly<{ conversationId: string }
       </label>
       <div className="flex items-end gap-2">
         <ReplyField value={text} onChange={setText} />
-        <Button type="submit" disabled={send.isPending || !text.trim()}>
-          <SendHorizontal aria-hidden="true" />
-          {send.isPending ? Copy.sending : Copy.send}
-        </Button>
+        <SendButton hasDraft={hasDraft} pending={send.isPending} empty={!text.trim()} />
       </div>
       <p className="text-xs text-muted-foreground">{Copy.composerHint}</p>
     </form>
+  );
+}
+
+/** With a draft waiting, its "Enviar" is the one primary; this one is the quiet alternative. */
+function SendButton({
+  hasDraft,
+  pending,
+  empty,
+}: Readonly<{ hasDraft: boolean; pending: boolean; empty: boolean }>) {
+  const idle = hasDraft ? Copy.sendMineAndTakeOver : Copy.send;
+  return (
+    <Button type="submit" variant={hasDraft ? 'outline' : 'default'} disabled={pending || empty}>
+      <SendHorizontal aria-hidden="true" />
+      {pending ? Copy.sending : idle}
+    </Button>
   );
 }
 

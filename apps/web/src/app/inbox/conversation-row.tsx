@@ -2,8 +2,9 @@ import { locale } from '@/i18n/locale';
 import { NavLink } from 'react-router';
 import { cn } from '@/lib/utils';
 import { conversationPath } from '@/routes';
-import { InboxState, Author, type ConversationSummary } from './inbox-api';
+import { InboxState, Author, HandoffReason, type ConversationSummary } from './inbox-api';
 import { InboxCopy, TypePreview } from './inbox-copy';
+import { HandoffChip } from './handoff-chip';
 import { StateBadge } from './state-badge';
 
 const INITIALS_MAX = 2;
@@ -30,7 +31,7 @@ export function shortTime(iso: string, now = new Date()): string {
     : DAY.format(at);
 }
 
-function previewOf(last: ConversationSummary['lastMessage']): string {
+export function previewOf(last: ConversationSummary['lastMessage']): string {
   if (!last) return InboxCopy.noMessages;
   const body = last.redacted
     ? InboxCopy.redactedShort
@@ -40,11 +41,24 @@ function previewOf(last: ConversationSummary['lastMessage']): string {
   return body;
 }
 
-const rowClass = ({ isActive }: { isActive: boolean }) =>
-  cn(
-    'flex min-h-[72px] items-center gap-3 px-4 py-2 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-    isActive && 'bg-muted',
-  );
+const rowClass =
+  (urgent: boolean) =>
+  ({ isActive }: { isActive: boolean }) =>
+    cn(
+      'flex min-h-[72px] items-center gap-3 px-4 py-2 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+      urgent && 'bg-danger-soft',
+      isActive && 'bg-muted',
+    );
+
+/** The chip says why it needs you (urgency first); otherwise the plain state. */
+function RowBadge({
+  item,
+  hideNeedsYou,
+}: Readonly<{ item: ConversationSummary; hideNeedsYou: boolean }>) {
+  if (item.handoffReason) return <HandoffChip reason={item.handoffReason} />;
+  if (hideNeedsYou && item.state === InboxState.needsYou) return null;
+  return <StateBadge state={item.state} />;
+}
 
 /** 72 px row (DESIGN.md): avatar, name, preview, time and who has the conversation. */
 export function ConversationRow({
@@ -54,7 +68,10 @@ export function ConversationRow({
   const name = displayName(item);
   const waiting = item.state === InboxState.needsYou || item.state === InboxState.awaitingApproval;
   return (
-    <NavLink to={conversationPath(item.id)} className={rowClass}>
+    <NavLink
+      to={conversationPath(item.id)}
+      className={rowClass(item.handoffReason === HandoffReason.urgent)}
+    >
       <span
         aria-hidden="true"
         className="grid size-11 shrink-0 place-items-center rounded-full border bg-muted text-sm font-semibold text-foreground"
@@ -77,9 +94,7 @@ export function ConversationRow({
           {previewOf(item.lastMessage)}
         </span>
         <span className="flex items-center gap-2">
-          {!(inNeedsYouList && item.state === InboxState.needsYou) && (
-            <StateBadge state={item.state} />
-          )}
+          <RowBadge item={item} hideNeedsYou={inNeedsYouList} />
           <UnreadCount count={item.unreadCount} />
         </span>
       </span>

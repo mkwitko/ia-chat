@@ -151,7 +151,7 @@ Princípio: **medir antes de afirmar.** O piloto começa com uma linha de base e
 | 7 | Conversão de lead em agendamento | Contatos novos do período com ao menos um agendamento não cancelado ÷ contatos novos do período | `contacts`, `appointments` | Nada |
 | 8 | Cancelamentos | Agendamentos `cancelled` ÷ agendamentos do período; remarcações contadas à parte | `appointments.status`, `appointments.rescheduled_from_id` | Nada (M-09) |
 | 9 | Faltas (no-show) | `no_show` ÷ (`completed` + `no_show`) de agendamentos já passados | `appointments.status` | **Nenhuma rota grava `completed`/`no_show`** (M-08) |
-| 10 | Leads por origem | Contatos novos agrupados por origem | `contacts` | Campo de origem (M-06, em andamento) |
+| 10 | Leads por origem | Contatos novos (os mesmos da métrica 3, que chegaram a escrever) agrupados por origem; a soma da lista é igual a "Contatos novos" (30/11/2026) | `contacts` | Campo de origem (M-06, em andamento) |
 | 11 | Leads por etapa | Contatos por etapa do funil, e tempo na etapa | `contacts` + histórico de etapa | Etapa (M-06, em andamento) |
 | 12 | Leads recuperados (P1) | Leads em `sem_resposta` ou `perdido` que voltam a `conversando` ou `agendado` após uma mensagem de recuperação ÷ leads que receberam a mensagem | `contacts`, histórico de etapa, `scheduled_messages` | M-10 |
 | 13 | Indicações (P1) | Cadastros com código ÷ códigos distribuídos; ativados e assinantes à parte | tabela de indicação | M-11 |

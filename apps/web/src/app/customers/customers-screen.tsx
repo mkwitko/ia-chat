@@ -17,7 +17,7 @@ import { CustomerRow } from './customer-row';
 import { useCustomerTags, useCustomers, type CustomerFilter } from './customers-api';
 import { TagFilter } from './customer-tag-filter';
 import { CustomersCopy as Copy } from './customers-copy';
-import { StageLabel } from './customers-labels';
+import { StageHelp, StageLabel } from './customers-labels';
 import { Stage } from './customers-types';
 import { useDebounced } from './use-debounced';
 
@@ -93,13 +93,18 @@ function FilterBar({
   onChange,
 }: Readonly<{ value: Stage | null; onChange: (stage: Stage | null) => void }>) {
   return (
-    <ChoicePills
-      name="customer-stage"
-      legend={Copy.filterLabel}
-      options={FILTERS}
-      value={value}
-      onChange={onChange}
-    />
+    <>
+      <ChoicePills
+        name="customer-stage"
+        legend={Copy.filterLabel}
+        options={FILTERS}
+        value={value}
+        onChange={onChange}
+      />
+      <p className="px-4 pb-2 text-sm text-pretty text-muted-foreground md:px-0">
+        {value ? StageHelp[value] : Copy.stagesHelp}
+      </p>
+    </>
   );
 }
 

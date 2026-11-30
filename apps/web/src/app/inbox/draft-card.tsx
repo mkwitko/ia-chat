@@ -99,7 +99,8 @@ function ViewButtons({ busy, run, go }: Readonly<Buttons>) {
         {Copy.edit}
       </Button>
       <Button
-        variant="destructive"
+        variant="outline"
+        className="text-danger"
         disabled={busy}
         onClick={() => {
           confirmThen(

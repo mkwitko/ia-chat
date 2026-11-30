@@ -10,7 +10,7 @@ export function BackLink({ to, label }: Readonly<{ to: string; label: string }>)
       to={to}
       // From md the sidebar carries the settings list, so going back to "Mais" is redundant.
       className={cn(
-        '-mt-2 mb-2 flex min-h-11 w-fit items-center gap-1 px-4 text-sm font-medium text-muted-foreground hover:text-foreground md:px-0',
+        'mt-3 -mb-3 flex min-h-11 w-fit items-center gap-1 px-4 text-sm font-medium text-muted-foreground hover:text-foreground md:px-0',
         to === Route.more && 'md:hidden',
       )}
     >

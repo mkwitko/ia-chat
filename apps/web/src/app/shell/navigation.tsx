@@ -24,7 +24,7 @@ export function Navigation({ pending }: Readonly<{ pending: number }>) {
       aria-label={NavCopy.label}
       className={cn(
         inSetup && 'max-md:hidden',
-        'fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:inset-auto md:flex md:w-64 md:shrink-0 md:flex-col md:overflow-y-auto md:gap-5 md:border-t-0 md:border-r md:px-3 md:py-4',
+        'fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:inset-auto md:flex md:w-64 md:shrink-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:gap-5 md:border-t-0 md:border-r md:px-3 md:py-4',
       )}
     >
       <TenantHeader />
@@ -44,7 +44,7 @@ export function Navigation({ pending }: Readonly<{ pending: number }>) {
           <SettingsGroup />
         </div>
       </div>
-      <div className="mt-auto hidden gap-4 border-t px-1 pt-4 md:grid">
+      <div className="mt-auto hidden min-w-0 grid-cols-[minmax(0,1fr)] gap-4 border-t px-1 pt-4 md:grid">
         {!onHome && <ServiceStatus />}
         <ThemeToggle />
         <ShortcutsSheet />

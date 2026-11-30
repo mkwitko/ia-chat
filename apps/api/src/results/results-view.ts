@@ -11,7 +11,12 @@ import {
   type Tx,
 } from '@app/db';
 import { periodRange, type Period, type Range } from '../period.ts';
-import { newConversations, recoveredContacts, repeatBookings } from './results-sql.ts';
+import {
+  newConversations,
+  newConversationsByOrigin,
+  recoveredContacts,
+  repeatBookings,
+} from './results-sql.ts';
 
 export interface ResultsInput {
   tenantId: string;
@@ -67,7 +72,6 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     select: { timezone: true },
   });
   const range = periodRange(period, now, timezone);
-  const created = { gte: range.start, lt: range.end };
   const [conversations, handedOff, response, recovered, repeat] = await Promise.all([
     activeConversations(tx, range),
     handedOffConversations(tx, range),
@@ -77,7 +81,7 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
   ]);
   const [newContacts, origins, appointments, first, money] = await Promise.all([
     newConversations(tx, range),
-    tx.contact.groupBy({ by: ['origin'], where: { createdAt: created }, _count: true }),
+    newConversationsByOrigin(tx, range),
     appointmentCounts(tx, { range, now }),
     tx.contact.findFirst({ orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
     recoveredReport(tx, { tenantId, range, timezone }),
@@ -91,8 +95,8 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     dataSince: first?.createdAt ?? null,
     conversations,
     newContacts,
-    byOrigin: origins.map((row) => ({ origin: row.origin, count: row._count })),
-    referrals: origins.find((row) => row.origin === ContactOrigin.referral)?._count ?? 0,
+    byOrigin: origins,
+    referrals: origins.find((row) => row.origin === ContactOrigin.referral)?.count ?? 0,
     firstResponse: response,
     escalation: { handedOff, total: conversations },
     appointments: appointments.counts,

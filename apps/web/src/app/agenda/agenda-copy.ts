@@ -37,9 +37,10 @@ export const AgendaCopy = defineMessages({
     status: {
       scheduled: 'Agendado',
       confirmed: 'Confirmado',
-      completed: 'Realizado',
+      completed: 'Compareceu',
       no_show: 'Faltou',
     },
+    toMark: 'Já passou: veio ou faltou?',
     reschedule: 'Remarcar',
     cancel: 'Cancelar consulta',
     cancelled: 'Atendimento cancelado.',

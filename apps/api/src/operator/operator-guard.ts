@@ -1,5 +1,5 @@
 import { fromNodeHeaders } from 'better-auth/node';
-import type { FastifyReply, preHandlerAsyncHookHandler } from 'fastify';
+import type { FastifyReply, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
 import { ErrorCode, HttpStatus } from '../http.ts';
 
 export interface OperatorContext {
@@ -31,6 +31,15 @@ export const requireOperator: preHandlerAsyncHookHandler = async (request, reply
   }
   request.operator = { userId: id, email };
 };
+
+/** The panel's probe: a plain yes or no, so a tenant owner's console stays free of a 403. */
+export async function isOperator(request: FastifyRequest): Promise<boolean> {
+  const { auth, operatorEmails } = request.server;
+  const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) });
+  return Boolean(
+    session?.user.emailVerified && operatorEmails.includes(session.user.email.toLowerCase()),
+  );
+}
 
 function deny(reply: FastifyReply, status: number, error: ErrorCode): FastifyReply {
   return reply.status(status).send({ error });

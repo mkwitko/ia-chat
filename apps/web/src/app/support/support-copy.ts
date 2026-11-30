@@ -16,7 +16,6 @@ export const SupportCopy = defineMessages({
       'A mensagem já vai com o código da sua conta, o plano, a situação e a tela em que você estava. Nunca vai nome nem conversa de paciente.',
     whatsapp: 'Falar pelo WhatsApp',
     email: 'Falar por e-mail',
-    noChannel: 'O suporte ainda não está disponível por aqui.',
     loadFailed: 'Não foi possível carregar o suporte agora.',
     emailSubject: 'Preciso de ajuda no Consultório Aberto',
     messageIntro: 'Olá! Preciso de ajuda no Consultório Aberto.',

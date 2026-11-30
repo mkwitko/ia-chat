@@ -21,12 +21,12 @@ export async function activeConversations(tx: Tx, { start, end }: TimeRange): Pr
   return row?.n ?? 0;
 }
 
-/** Of those, the ones the assistant handed to the professional (reason `agent_handoff`) in the period. */
+/** Of those, the ones the assistant handed to the professional (reason `agent_handoff` or, for an emergency, `safety`) in the period. */
 export async function handedOffConversations(tx: Tx, { start, end }: TimeRange): Promise<number> {
   const [row] = await tx.$queryRaw<One[]>`
     select count(distinct a.entity_id)::int as n from audit_log a
     where a.entity = 'conversation' and a.action = 'conversation.control_changed'
-      and a.after ->> 'control' = 'human' and a.after ->> 'reason' = 'agent_handoff'
+      and a.after ->> 'control' = 'human' and a.after ->> 'reason' in ('agent_handoff', 'safety')
       and a.created_at >= ${start} and a.created_at < ${end}
       and exists (select 1 from messages m where m.conversation_id::text = a.entity_id
         and m.direction = 'inbound' and not m.imported

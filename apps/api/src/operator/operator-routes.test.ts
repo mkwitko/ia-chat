@@ -61,13 +61,13 @@ describe('operator guard', () => {
     const anonymous = await ctx.app.inject({ method: 'GET', url: '/api/operator/clients' });
     expect(anonymous.statusCode).toBe(401);
     expect((await get('/api/operator/clients', owner)).statusCode).toBe(403);
-    expect((await get('/api/operator/me', owner)).statusCode).toBe(403);
+    expect((await get('/api/operator/me', owner)).json()).toEqual({ operator: false });
     expect((await requestAccess({ reason: REASON, hours: HOURS }, owner)).statusCode).toBe(403);
     expect((await get(conversationsUrl(), owner)).statusCode).toBe(403);
   });
 
   it('lets the allowlisted operator in', async () => {
-    expect((await get('/api/operator/me')).statusCode).toBe(200);
+    expect((await get('/api/operator/me')).json()).toEqual({ operator: true });
   });
 });
 

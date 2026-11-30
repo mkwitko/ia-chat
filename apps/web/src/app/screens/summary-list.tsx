@@ -46,7 +46,7 @@ function SummaryRow({ item, next }: Readonly<{ item: SummaryItem; next: boolean 
         <span className="text-base font-medium">{item.label}</span>
         <Value summary={item.summary} />
       </span>
-      <Action next={next} status={status} />
+      <Action next={next} status={status} loading={item.summary === undefined} />
     </Link>
   );
 }
@@ -88,14 +88,21 @@ export function StatusBadge({ status }: Readonly<{ status: TopicStatus }>) {
   }
 }
 
-/** "Configurar" when missing, "Abrir" on rows without a status, else "Editar". */
-function actionLabel(status: TopicStatus | undefined): string {
-  if (!status) return StatusCopy.open;
-  return status === TopicStatus.todo ? StatusCopy.setUp : StatusCopy.edit;
+/** Always "Editar" (one verb on every row); "Configurar" only where something is missing. */
+const actionLabel = (status: TopicStatus | undefined): string =>
+  status === TopicStatus.todo ? StatusCopy.setUp : StatusCopy.edit;
+
+interface ActionProps {
+  next: boolean;
+  status: TopicStatus | undefined;
+  /** The row's summary has not arrived: a placeholder, not a verb that changes on arrival. */
+  loading: boolean;
 }
 
 /** "Editar" on every row; the next topic to set up gets the filled "Configurar". */
-function Action({ next, status }: Readonly<{ next: boolean; status: TopicStatus | undefined }>) {
+function Action({ next, status, loading }: Readonly<ActionProps>) {
+  if (loading)
+    return <span className="h-4 w-14 shrink-0 animate-pulse rounded bg-muted" aria-hidden="true" />;
   if (next)
     return (
       <span className="shrink-0 rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground">

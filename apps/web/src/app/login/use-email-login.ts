@@ -27,7 +27,7 @@ export function useEmailLogin() {
       setError(loginErrorMessage(failure.code));
       return;
     }
-    void navigate(nextPath(window.location.search) ?? Route.conversations, { replace: true });
+    void navigate(nextPath(window.location.search) ?? Route.home, { replace: true });
   }
 
   return { error, pending, submit };

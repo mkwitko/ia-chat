@@ -54,15 +54,15 @@ export const ResultsCopy = defineMessages({
       title: 'Faltas',
       formula:
         'Dos atendimentos em que você marcou se a pessoa veio, quantos tiveram falta. Os que ainda não foram marcados ficam de fora.',
-      counts: (noShow: number, total: number) => {
-        if (total === 0) return 'Você ainda não marcou se as pessoas vieram.';
-        if (noShow === 0) return `Ninguém faltou nos ${String(total)} atendimentos marcados.`;
-        return `${String(noShow)} de ${String(total)} pessoas faltaram.`;
+      /** One sentence with the whole state: marked so far, and what is still to mark. */
+      counts: (noShow: number, total: number, unmarked: number) => {
+        const left = unmarked === 1 ? 'Falta marcar 1.' : `Faltam marcar ${String(unmarked)}.`;
+        const marked = noShow === 0 ? 'Ninguém faltou' : `${String(noShow)} faltaram`;
+        if (total === 0)
+          return unmarked > 0 ? `Nenhum marcado ainda. ${left}` : 'Nenhum atendimento no período.';
+        const base = `${marked} entre os ${String(total)} atendimentos marcados.`;
+        return unmarked > 0 ? `${base} ${left}` : base;
       },
-      unmarked: (count: number) =>
-        count === 1
-          ? 'Falta marcar se 1 pessoa veio.'
-          : `Falta marcar se ${String(count)} pessoas vieram.`,
     },
     recovered: {
       title: 'Contatos retomados',

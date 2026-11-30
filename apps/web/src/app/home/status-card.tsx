@@ -12,7 +12,6 @@ import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
 import { ProgressBar } from '../screens/progress-bar';
 import { usePaymentStatus } from './use-payment-status';
-import { ServiceStatus } from '../shell/service-status';
 import { useSetupProgress } from '../shell/setup-progress';
 import { useServiceAlerts } from '../shell/use-service-alerts';
 import { HomeCopy } from './home-copy';
@@ -81,8 +80,8 @@ function Detail({ status }: Readonly<{ status: TopStatus }>) {
     );
   }
   if (status.kind === StatusKind.payment)
-    return <p className="text-muted-foreground">{status.body}</p>;
-  if (status.kind === StatusKind.tip) return <p>{status.title}</p>;
+    return <p className="text-pretty text-muted-foreground">{status.body}</p>;
+  if (status.kind === StatusKind.tip) return <p className="text-pretty">{status.title}</p>;
   return null;
 }
 
@@ -116,7 +115,7 @@ export function StatusCard({ status }: Readonly<{ status: TopStatus }>) {
       )}
     >
       <div className="grid gap-4 @lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-center @lg:gap-x-8">
-        <div className="grid gap-2">
+        <div className="grid min-w-0 gap-2">
           <h2 className="flex items-start gap-2.5 text-lg">
             <Icon
               className={cn(
@@ -125,18 +124,14 @@ export function StatusCard({ status }: Readonly<{ status: TopStatus }>) {
               )}
               aria-hidden="true"
             />
-            <span>{titleOf(status)}</span>
+            <span className="min-w-0 text-pretty">{titleOf(status)}</span>
           </h2>
-          <div className="pl-7.5">
+          <div className="min-w-0 pl-7.5">
             <Detail status={status} />
           </div>
         </div>
         {status.kind !== StatusKind.ok && <ActionButton action={status.action} strong={strong} />}
       </div>
-      <ServiceStatus
-        inline
-        className="border-t pt-4 @lg:flex @lg:flex-wrap @lg:gap-x-8 [&_li]:text-sm"
-      />
     </section>
   );
 }

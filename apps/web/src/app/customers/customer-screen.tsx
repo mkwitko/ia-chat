@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { conversationPath, Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
-import { BackLink } from '../screens/back-link';
 import { MoreOptions } from '../screens/editor-screen';
 import { Screen, ScreenWidth } from '../screens/screen';
 import { Note } from '../screens/section';
@@ -32,10 +31,10 @@ export function CustomerScreen() {
   const missing = customer.error instanceof ApiError && customer.error.status === NOT_FOUND;
   return (
     <Screen
+      back={{ to: Route.customers, label: Copy.back }}
       title={customer.data ? customerName(customer.data) : Copy.back}
       width={ScreenWidth.form}
     >
-      <BackLink to={Route.customers} label={Copy.back} />
       {customer.isPending && <ListSkeleton />}
       {missing && <p className="px-4 py-6 md:px-0">{Copy.notFound}</p>}
       {customer.isError && !missing && (

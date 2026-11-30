@@ -74,14 +74,14 @@ export function FirstVisitHint({ id, text }: Readonly<{ id: string; text: string
   return (
     <aside
       aria-label={Copy.hintLabel}
-      className="mx-4 -mt-2 mb-6 flex max-w-3xl items-start gap-3 md:mx-0"
+      className="mx-4 -mt-2 mb-3 flex max-w-3xl items-center gap-2 md:mx-0"
     >
-      <Lightbulb className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <p className="flex-1 text-pretty text-muted-foreground">{text}</p>
+      <Lightbulb className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <p className="flex-1 text-sm text-pretty text-muted-foreground">{text}</p>
       <button
         type="button"
         onClick={close}
-        className="-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-md px-3 font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+        className="-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-md px-3 text-sm font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
       >
         {Copy.dismiss}
       </button>

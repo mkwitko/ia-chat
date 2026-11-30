@@ -148,9 +148,10 @@ describe('Resultados against the spec 11 reference queries (month of Nov 2026, A
       expect.arrayContaining([
         { origin: 'whatsapp_direct', count: 5 },
         { origin: 'referral', count: 1 },
-        { origin: 'manual', count: 1 },
       ]),
     );
+    // The origin list is the same population as "Contatos novos" (the manual contact never wrote).
+    expect(results.byOrigin.reduce((sum, row) => sum + row.count, 0)).toBe(results.newContacts);
     expect(results.referrals).toBe(1); // metric 10
     expect(results.attendance).toEqual({ attended: 2, noShow: 1, unmarked: 1 });
     expect(results.recoveredMoney).toMatchObject({
