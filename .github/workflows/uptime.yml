@@ -1,0 +1,29 @@
+# External uptime check (free: public repo). Runs outside our server, so it catches a full
+# server or tunnel outage that ops/health-alert.sh (which runs on the server) cannot report.
+# A failed run makes GitHub e-mail the owner (Settings > Notifications > Actions).
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: GET /health (3 tries, 30 s apart)
+        env:
+          URL: https://app.consultorioaberto.com.br/health
+        run: |
+          for try in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$URL" || true)
+            [ "$code" = 200 ] && { echo "ok ($code)"; exit 0; }
+            echo "try $try: HTTP $code"
+            [ "$try" = 3 ] || sleep 30
+          done
+          echo "::error::Consultório Aberto fora do ar: $URL não respondeu 200"
+          exit 1
