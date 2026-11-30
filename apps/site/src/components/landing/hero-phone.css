@@ -1,0 +1,167 @@
+/* Landing hero (HeroPhone.astro): a WhatsApp thread in a graphite phone, then the booking card.
+   Jade only on the assistant's bubbles, its read ticks and the booking. */
+.phone-fig {
+  margin: 0;
+  justify-self: center;
+  width: min(100%, 360px);
+  display: grid;
+  justify-items: center;
+}
+.phone {
+  width: 100%;
+  padding: 10px;
+  border-radius: 46px;
+  background: #18181b;
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 2px 4px rgb(17 18 20 / 8%),
+    0 32px 64px -24px rgb(17 18 20 / 35%);
+}
+.screen {
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--surface-2);
+  padding-bottom: 44px;
+}
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 18px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.who {
+  display: grid;
+  line-height: 1.2;
+}
+.who strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.who span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.thread {
+  list-style: none;
+  margin: 0;
+  padding: 14px 12px 0;
+  display: grid;
+  gap: 6px;
+}
+.msg {
+  max-width: 84%;
+  padding: 7px 10px 6px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  box-shadow: 0 1px 1px rgb(17 18 20 / 6%);
+}
+.msg.patient {
+  justify-self: start;
+  background: var(--surface);
+  border-top-left-radius: 4px;
+}
+.msg.assistant {
+  justify-self: end;
+  background: var(--jade-soft);
+  border-top-right-radius: 4px;
+}
+.msg.patient + .msg.assistant,
+.msg.assistant + .msg.patient {
+  margin-top: 6px;
+}
+.meta {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 6px 0 -2px 10px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink-2);
+}
+.ticks {
+  fill: none;
+  stroke: var(--jade-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.booking {
+  position: relative;
+  width: calc(100% - 32px);
+  margin-top: -28px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--elevation);
+}
+.booking svg {
+  flex: none;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--jade-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.booking div {
+  display: grid;
+  gap: 2px;
+  line-height: 20px;
+}
+.booking .src {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.booking strong {
+  font-weight: 600;
+}
+.phone-fig figcaption {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .phone {
+    background: #26262b;
+  }
+  .screen {
+    background: #0d0d10;
+  }
+}
+
+/* The one authored motion: the thread plays once, a message every 0.9 s, then the booking. */
+@media (prefers-reduced-motion: no-preference) {
+  .msg,
+  .booking {
+    animation: msg-in 480ms var(--ease-out) both;
+    animation-delay: calc(400ms + var(--step) * 900ms);
+  }
+  .booking {
+    animation-name: card-in;
+    animation-duration: 640ms;
+  }
+}
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+    filter: blur(4px);
+  }
+}

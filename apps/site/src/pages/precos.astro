@@ -1,35 +1,38 @@
 ---
 import Base from '../layouts/Base.astro';
-import PlanCards from '../components/PlanCards.astro';
-import PlansTable from '../components/PlansTable.astro';
+import PlanGrid from '../components/PlanGrid.astro';
+import SetupTerms from '../components/SetupTerms.astro';
 import MonthBill from '../components/MonthBill.astro';
 import Invite from '../components/landing/Invite.astro';
 import { PLANS, WARNING_PERCENT } from '@app/core';
 import { META_ESTIMATE_DATE, META_PROFILES } from '../lib/meta-estimate.ts';
 import { formatBrl, formatCount } from '../lib/money.ts';
 import { FEATURED_PLAN } from '../lib/plans-view.ts';
+import { setupTerms } from '../lib/plan-offer.ts';
 
 const overage = formatBrl(PLANS[FEATURED_PLAN].overageCents);
+const setup = setupTerms();
 ---
 
 <Base
   title="Preços"
-  description="Mensalidade com franquia de conversas, sem taxa de implantação. Veja a conta de um mês com o custo da Meta somado."
+  description="Quatro planos com franquia de conversas e implantação única, com garantia. Veja a conta de um mês com o custo da Meta somado."
   path="/precos"
   bleed
 >
   <section class="p-hero wrap">
-    <h1>Preço aberto, sem taxa de implantação.</h1>
+    <h1>Escolha seu plano.</h1>
     <p class="lede prose">
-      14 dias grátis, sem fidelidade. A configuração é feita com você e está incluída em todo plano.
-      Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas, não importa
-      quantas mensagens tenha.
+      Preço aberto. Implantação única de {setup.fee}, em {setup.installments}x sem juros. Sem
+      fidelidade. Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas,
+      não importa quantas mensagens tenha.
     </p>
   </section>
 
   <section class="block wrap" aria-labelledby="planos">
     <h2 id="planos" class="sr-only">Planos</h2>
-    <PlanCards />
+    <PlanGrid />
+    <SetupTerms />
   </section>
 
   <section class="block wrap split" aria-labelledby="franquia">
@@ -43,15 +46,6 @@ const overage = formatBrl(PLANS[FEATURED_PLAN].overageCents);
       </p>
     </div>
     <MonthBill />
-  </section>
-
-  <section class="block wrap" aria-labelledby="comparar">
-    <h2 id="comparar">Compare os planos</h2>
-    <PlansTable />
-    <p class="muted small">
-      Itens marcados "em breve" ainda estão em desenvolvimento; Pro e Clínica abrem quando estiverem
-      prontos.
-    </p>
   </section>
 
   <section class="block wrap" aria-labelledby="meta">

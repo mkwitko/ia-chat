@@ -1,33 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/landing/Hero.astro';
-import Problem from '../components/landing/Problem.astro';
+import Features from '../components/landing/Features.astro';
 import Steps from '../components/landing/Steps.astro';
 import Control from '../components/landing/Control.astro';
 import Rules from '../components/landing/Rules.astro';
-import Features from '../components/landing/Features.astro';
-import Privacy from '../components/landing/Privacy.astro';
 import Price from '../components/landing/Price.astro';
 import Faq from '../components/landing/Faq.astro';
 import Founder from '../components/landing/Founder.astro';
 import Invite from '../components/landing/Invite.astro';
 
-// Sections and order from founder/landing-brief.md.
+// Sections and order from founder/landing-copy.md (30/11/2026).
 ---
 
 <Base
-  title="Consultório Aberto: seu WhatsApp responde e marca enquanto você atende"
-  description="Assistente no WhatsApp para profissionais de saúde autônomos: responde na hora, marca no seu Google Agenda e lembra o paciente, no mesmo número. Nada sai sem você aprovar."
+  title="Consultório Aberto: seu WhatsApp atende, você cuida do paciente"
+  description="Assistente no WhatsApp para profissionais de saúde: responde, marca e lembra no seu Google Agenda, a qualquer hora, no mesmo número. Você aprova o que sai."
   path="/"
   bleed
 >
   <Hero />
-  <Problem />
+  <Features />
   <Steps />
   <Control />
   <Rules />
-  <Features />
-  <Privacy />
   <Price />
   <Faq />
   <Founder />

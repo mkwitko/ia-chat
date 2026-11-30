@@ -15,6 +15,14 @@ const { title, description, path, bleed = false } = Astro.props;
 const canonical = new URL(path, Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
 const fullTitle = path === '/' ? title : `${title} | Consultório Aberto`;
+/** The panel, for existing clients ("Entrar"). */
+const APP_URL = 'https://app.consultorioaberto.com.br';
+const SECTIONS = [
+  { href: '/#recursos', label: 'Recursos' },
+  { href: '/#planos', label: 'Planos' },
+  { href: '/#perguntas', label: 'Perguntas' },
+  { href: '/ajuda', label: 'Ajuda' },
+] as const;
 ---
 
 <!doctype html>
@@ -46,10 +54,22 @@ const fullTitle = path === '/' ? title : `${title} | Consultório Aberto`;
       <div class="wrap">
         <a class="brand" href="/"><BrandMark />Consultório Aberto</a>
         <nav aria-label="Principal">
-          <a class="nav-narrow-hide" href="/precos">Preços</a>
-          <a class="nav-wide" href="/calculadora">Calculadora</a>
-          <a class="nav-wide" href="/ajuda">Ajuda</a>
+          <span class="nav-wide">
+            {SECTIONS.map((link) => <a href={link.href}>{link.label}</a>)}
+          </span>
+          <a class="nav-in" href={APP_URL}>Entrar</a>
           <a class="btn" href="/#convite">Pedir convite</a>
+          <details class="menu" data-menu>
+            <summary aria-label="Menu">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3 6h14M3 10h14M3 14h14"></path>
+              </svg>
+            </summary>
+            <div class="menu-panel">
+              {SECTIONS.map((link) => <a href={link.href}>{link.label}</a>)}
+              <a class="menu-in" href={APP_URL}>Entrar</a>
+            </div>
+          </details>
         </nav>
       </div>
     </header>
@@ -60,12 +80,14 @@ const fullTitle = path === '/' ? title : `${title} | Consultório Aberto`;
       <div class="wrap foot-grid">
         <div>
           <a class="brand" href="/"><BrandMark size={24} />Consultório Aberto</a>
+          <p>Recepção no WhatsApp para profissionais de saúde.</p>
           <p>Não prometemos resultado clínico nem aumento de faturamento.</p>
           <nav class="foot-links" aria-label="Site">
-            <a href="/precos">Preços</a>
+            <a href="/precos">Planos</a>
             <a href="/calculadora">Calculadora</a>
             <a href="/ajuda">Ajuda</a>
             <a href="/status">Status</a>
+            <a href={APP_URL}>Entrar</a>
           </nav>
         </div>
         <nav class="foot-links" aria-label="Documentos legais">
@@ -73,5 +95,13 @@ const fullTitle = path === '/' ? title : `${title} | Consultório Aberto`;
         </nav>
       </div>
     </footer>
+    <script>
+      // A tapped link in the phone menu closes it (same-page anchors keep <details> open).
+      for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-menu]')) {
+        menu.addEventListener('click', (event) => {
+          if (event.target instanceof HTMLAnchorElement) menu.open = false;
+        });
+      }
+    </script>
   </body>
 </html>

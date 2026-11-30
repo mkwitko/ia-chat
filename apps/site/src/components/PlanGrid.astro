@@ -1,0 +1,46 @@
+---
+import { planOffers } from '../lib/plan-offer.ts';
+import './plan-grid.css';
+
+// The four plans side by side (stacked on a phone), on the landing and on /precos. Every plan
+// takes an invite; what is not built yet carries the "Em breve" pill inside its list.
+const plans = planOffers();
+---
+
+<div class="plan-grid">
+  {
+    plans.map((plan) => (
+      <article class:list={['plan', { featured: plan.featured }]} aria-labelledby={`plano-${plan.id}`}>
+        <h3 id={`plano-${plan.id}`}>
+          {plan.name}
+          {plan.featured && <span class="badge">Recomendado</span>}
+        </h3>
+        <p class="aud">{plan.audience}</p>
+        <p class="amount">
+          <span class="n">{plan.price}</span>
+          <span class="per">/mês</span>
+        </p>
+        <ul class="facts">
+          <li>{plan.conversations} conversas/mês</li>
+          <li>{plan.professionals}</li>
+        </ul>
+        <a class:list={['btn', { ghost: !plan.featured }]} href="/#convite">
+          Pedir convite
+        </a>
+        <ul class="inc" aria-label={`O que o ${plan.name} inclui`}>
+          {plan.includes.map((item) => (
+            <li>
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 8.5l3 3 6-7" />
+              </svg>
+              <span>
+                {item.label}
+                {'soon' in item && item.soon && <span class="pill">Em breve</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </article>
+    ))
+  }
+</div>
