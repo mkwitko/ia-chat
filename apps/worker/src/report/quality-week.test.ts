@@ -112,7 +112,7 @@ describe('weekly quality summary', () => {
           action: 'conversation.control_changed',
           entity: 'conversation',
           entityId: id,
-          after: { control: 'human' },
+          after: { control: 'human', reason: 'agent_handoff' },
           createdAt: AFTER_IN_WEEK,
         },
       });
