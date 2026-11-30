@@ -16,18 +16,21 @@ interface One {
 export async function activeConversations(tx: Tx, { start, end }: TimeRange): Promise<number> {
   const [row] = await tx.$queryRaw<One[]>`
     select count(distinct m.conversation_id)::int as n from messages m
-    where m.direction = 'inbound' and m.created_at >= ${start} and m.created_at < ${end}`;
+    where m.direction = 'inbound' and not m.imported
+      and m.created_at >= ${start} and m.created_at < ${end}`;
   return row?.n ?? 0;
 }
 
-/** Of those, the ones someone took over (the control went to the professional) in the period. */
+/** Of those, the ones the assistant handed to the professional (reason `agent_handoff`) in the period. */
 export async function handedOffConversations(tx: Tx, { start, end }: TimeRange): Promise<number> {
   const [row] = await tx.$queryRaw<One[]>`
     select count(distinct a.entity_id)::int as n from audit_log a
     where a.entity = 'conversation' and a.action = 'conversation.control_changed'
-      and a.after ->> 'control' = 'human' and a.created_at >= ${start} and a.created_at < ${end}
+      and a.after ->> 'control' = 'human' and a.after ->> 'reason' = 'agent_handoff'
+      and a.created_at >= ${start} and a.created_at < ${end}
       and exists (select 1 from messages m where m.conversation_id::text = a.entity_id
-        and m.direction = 'inbound' and m.created_at >= ${start} and m.created_at < ${end})`;
+        and m.direction = 'inbound' and not m.imported
+        and m.created_at >= ${start} and m.created_at < ${end})`;
   return row?.n ?? 0;
 }
 
@@ -48,11 +51,11 @@ export async function firstResponse(tx: Tx, { start, end }: TimeRange): Promise<
       select extract(epoch from (r.at - f.at)) as secs
       from (
         select m.conversation_id as id, min(m.created_at) as at from messages m
-        where m.direction = 'inbound' group by m.conversation_id
+        where m.direction = 'inbound' and not m.imported group by m.conversation_id
         having min(m.created_at) >= ${start} and min(m.created_at) < ${end}) f
       join lateral (
         select min(o.created_at) as at from messages o
         where o.conversation_id = f.id and o.direction = 'outbound'
-          and o.author in ('ai', 'human') and o.created_at > f.at) r on r.at is not null) x`;
+          and o.author in ('ai', 'human') and not o.imported and o.created_at > f.at) r on r.at is not null) x`;
   return { sample: row?.sample ?? 0, medianSeconds: row?.median ?? null };
 }

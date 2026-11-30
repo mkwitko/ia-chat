@@ -11,7 +11,7 @@ import {
   type Tx,
 } from '@app/db';
 import { periodRange, type Period, type Range } from '../period.ts';
-import { recoveredContacts, repeatBookings } from './results-sql.ts';
+import { newConversations, recoveredContacts, repeatBookings } from './results-sql.ts';
 
 export interface ResultsInput {
   tenantId: string;
@@ -76,7 +76,7 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     repeatBookings(tx, range),
   ]);
   const [newContacts, origins, appointments, first, money] = await Promise.all([
-    tx.contact.count({ where: { createdAt: created } }),
+    newConversations(tx, range),
     tx.contact.groupBy({ by: ['origin'], where: { createdAt: created }, _count: true }),
     appointmentCounts(tx, { range, now }),
     tx.contact.findFirst({ orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),

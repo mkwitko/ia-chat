@@ -506,7 +506,7 @@ Fatia vertical em outro PR. Spec: 11 ("Funil simples", H-25), 10.
 ### M-07 Início e Resultados (P0) — **em andamento**
 Fatia vertical em outro PR. Spec: 11 ("Métricas do piloto").
 - [x] Início com "o que precisa de atenção" (substitui o texto falso de Hoje) Feito: `apps/web/src/app/home/attention-section.tsx`
-- [ ] Resultados com as métricas 1 a 7, 10, 11 e 15 e a linha de base Feito: tela, rota `/resultados` e nota de linha de base. Falta: conferir cada número com a consulta de referência da spec 11
+- [ ] Resultados com as métricas 1 a 7, 10, 11 e 15 e a linha de base Feito: tela, rota `/resultados` e nota de linha de base; reconciliação das métricas exibidas (1, 3, 5, 6, 8, 9, 10, 16) com teste (`apps/api/src/results/results-reconciliation.test.ts`); 3 divergências corrigidas. Falta: métricas 2, 4, 7, 11 e 15 na tela (ver H-62)
 - Pronto quando: cada número da tela bate com a consulta de referência da spec 11 sobre dados fictícios.
 
 ### M-08 Realizado e faltou (P0)
