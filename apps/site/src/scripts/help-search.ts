@@ -1,11 +1,16 @@
-import { searchHelp, type SearchItem } from '../lib/help-search.ts';
+import { CONTACT_EMAIL } from '../lib/contact.ts';
+import {
+  POPULAR_ARTICLE_IDS,
+  resultsMessage,
+  searchHelp,
+  type SearchItem,
+} from '../lib/help-search.ts';
 
 const form = document.querySelector<HTMLElement>('[data-help-search]');
 const input = form?.querySelector('input');
 const list = form?.querySelector('ul');
 const status = form?.querySelector('[data-status]');
 const ARTICLE_BASE = '/ajuda/';
-const NOT_FOUND = 'Nenhum artigo encontrado. Tente outras palavras.';
 const LOAD_FAILED = 'A busca não carregou. Use as categorias abaixo.';
 
 let index: SearchItem[] | null = null;
@@ -27,15 +32,36 @@ function resultItem(item: SearchItem): HTMLLIElement {
   return li;
 }
 
-function render(results: SearchItem[], query: string) {
-  list?.replaceChildren(...results.map(resultItem));
-  if (status) status.textContent = query.trim() && results.length === 0 ? NOT_FOUND : '';
+function contactItem(): HTMLLIElement {
+  const li = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = `mailto:${CONTACT_EMAIL}`;
+  link.textContent = CONTACT_EMAIL;
+  li.append('Ou escreva para ', link);
+  return li;
+}
+
+/** Nothing found: three popular articles and the contact e-mail, never a dead end. */
+function fallbackItems(items: SearchItem[]): HTMLLIElement[] {
+  const popular = POPULAR_ARTICLE_IDS.flatMap((id) => items.filter((item) => item.id === id));
+  return [...popular.map(resultItem), contactItem()];
+}
+
+function render(items: SearchItem[], query: string) {
+  if (!query.trim()) {
+    list?.replaceChildren();
+    if (status) status.textContent = '';
+    return;
+  }
+  const results = searchHelp(items, query);
+  list?.replaceChildren(...(results.length > 0 ? results.map(resultItem) : fallbackItems(items)));
+  if (status) status.textContent = resultsMessage(results.length);
 }
 
 input?.addEventListener('input', () => {
   load().then(
     (items) => {
-      render(searchHelp(items, input.value), input.value);
+      render(items, input.value);
     },
     () => {
       if (status) status.textContent = LOAD_FAILED;

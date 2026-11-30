@@ -53,28 +53,47 @@ interface Fields {
   text: string;
 }
 
+const MIN_TERM_LENGTH = 3;
+
+/** Words people use for the same thing; a query word matches any word of its group. */
+const SYNONYM_GROUPS: readonly (readonly string[])[] = [
+  ['caiu', 'desconect', 'fora do ar'],
+  ['robo', 'assistente'],
+  ['cancelar', 'parar', 'desligar', 'pausar'],
+  ['preco', 'valor', 'custo', 'cobran'],
+];
+
+function alternatives(term: string): string[] {
+  const group = SYNONYM_GROUPS.find((words) => words.some((word) => term.startsWith(word)));
+  return group ? [term, ...group] : [term];
+}
+
 function termPoints(fields: Fields, term: string): number {
-  return (
-    (fields.title.includes(term) ? TITLE_WEIGHT : 0) +
-    (fields.summary.includes(term) ? SUMMARY_WEIGHT : 0) +
-    (fields.text.includes(term) ? BODY_WEIGHT : 0)
+  return Math.max(
+    ...alternatives(term).map(
+      (word) =>
+        (fields.title.includes(word) ? TITLE_WEIGHT : 0) +
+        (fields.summary.includes(word) ? SUMMARY_WEIGHT : 0) +
+        (fields.text.includes(word) ? BODY_WEIGHT : 0),
+    ),
   );
 }
 
-/** 0 when any word of the query is missing from the item. */
+/** Sum over the query words: an item matching more words ranks higher. 0 means no match. */
 function score(item: SearchItem, terms: readonly string[]): number {
   const fields = {
     title: normalize(item.title),
     summary: normalize(item.summary),
     text: normalize(item.text),
   };
-  const points = terms.map((term) => termPoints(fields, term));
-  return points.includes(0) ? 0 : points.reduce((sum, value) => sum + value, 0);
+  return terms.reduce((sum, term) => sum + termPoints(fields, term), 0);
 }
 
-/** Items matching every word of the query, best first. Empty query returns nothing. */
+/** Items matching any word of the query (more words and the title first). */
 export function searchHelp(index: readonly SearchItem[], query: string): SearchItem[] {
-  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const terms = normalize(query)
+    .split(/\s+/)
+    .filter((term) => term.length >= MIN_TERM_LENGTH);
   if (terms.length === 0) return [];
   return index
     .map((item) => ({ item, points: score(item, terms) }))
@@ -83,3 +102,15 @@ export function searchHelp(index: readonly SearchItem[], query: string): SearchI
     .slice(0, MAX_RESULTS)
     .map(({ item }) => item);
 }
+
+const ONE_RESULT = '1 artigo encontrado.';
+export const NO_RESULTS = 'Nenhum artigo encontrado. Veja os mais lidos ou escreva para a gente.';
+
+/** Read by the search box's status region. */
+export function resultsMessage(count: number): string {
+  if (count === 0) return NO_RESULTS;
+  return count === 1 ? ONE_RESULT : `${String(count)} artigos encontrados.`;
+}
+
+/** Shown when a search finds nothing. */
+export const POPULAR_ARTICLE_IDS = ['passo-whatsapp', 'conversa-o-que-e', 'custo-na-meta'];

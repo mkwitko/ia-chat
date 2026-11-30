@@ -78,14 +78,13 @@ export interface PlanOffer extends PlanCopy {
 const extra = formatBrlShort(EXTRA_PROFESSIONAL.monthlyCents);
 
 function conversations(id: PlanId): string {
-  const base = formatCount(PLANS[id].franchise);
-  if (id !== PlanId.clinica) return base;
-  return `${base} + ${formatCount(EXTRA_PROFESSIONAL.franchise)} por profissional extra`;
+  return formatCount(PLANS[id].franchise);
 }
 
 function professionals(id: PlanId): string {
   if (id !== PlanId.clinica) return '1 profissional';
-  return `${String(CLINICA_INCLUDED_PROFESSIONALS)} incluídos · +${extra}/mês cada`;
+  const more = formatCount(EXTRA_PROFESSIONAL.franchise);
+  return `${String(CLINICA_INCLUDED_PROFESSIONALS)} profissionais. Cada extra: +${extra}/mês e +${more} conversas.`;
 }
 
 export function planOffers(): PlanOffer[] {

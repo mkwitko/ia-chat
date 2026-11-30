@@ -5,27 +5,50 @@ interface Feature {
   title: string;
   text: string;
 }
-const TODAY: readonly Feature[] = [
-  { title: 'Responde a qualquer hora', text: 'Inclusive às 21h e no fim de semana.' },
-  { title: 'Marca no Google Agenda', text: 'Marca, remarca e cancela nos seus horários livres.' },
-  { title: 'Lembretes automáticos', text: 'Um dia antes e duas horas antes.' },
-  { title: 'Entende áudio', text: 'O paciente fala; o assistente entende e responde.' },
-  { title: 'Chama você', text: 'Aviso no celular quando a conversa precisa de você.' },
-  { title: 'Aprove antes de enviar', text: 'Ou deixe automático. Você escolhe.' },
-  { title: 'Assuma com um toque', text: 'Você entra na conversa; o assistente para ali.' },
-  { title: 'Simulador', text: 'Teste com seus serviços antes de ligar.' },
-  { title: 'Sinal por Pix', text: 'Código copia e cola enviado na conversa.' },
-  { title: 'Lê o comprovante', text: 'O paciente manda a foto; você confirma com um toque.' },
-  { title: 'Lista de espera', text: 'Alguém desmarcou? A vaga é oferecida na hora.' },
-  { title: 'Saldo de pacotes', text: 'Cada sessão descontada do pacote do paciente.' },
-  { title: 'Resultados', text: 'Respostas fora do horário e agendamentos do mês.' },
-  { title: 'Lê documentos', text: 'Nome, CPF e nascimento a partir da foto, para você conferir.' },
-  { title: 'Lê pedidos de exame', text: 'Resumo só para você. Ligado só se você quiser.' },
-  { title: 'Dinheiro recuperado', text: 'O valor das consultas marcadas fora do horário.' },
-  { title: 'Vários profissionais', text: 'Uma agenda por profissional, no plano Clínica.' },
-];
-const SOON: readonly Feature[] = [
-  { title: 'Sinal confirmado sozinho', text: 'Pix pelo Mercado Pago, confirmado sem você.' },
+interface Job {
+  name: string;
+  items: readonly (Feature & { soon?: true })[];
+}
+// Four jobs of a reception, strongest first inside each.
+const JOBS: readonly Job[] = [
+  {
+    name: 'Atender',
+    items: [
+      { title: 'Responde a qualquer hora', text: 'Inclusive às 21h e no fim de semana.' },
+      { title: 'Entende áudio', text: 'O paciente fala; o assistente entende e responde.' },
+      { title: 'Lê documentos', text: 'Nome, CPF e nascimento a partir da foto, para você conferir.' },
+      { title: 'Lê pedidos de exame', text: 'Resumo só para você. Ligado só se você quiser.' },
+    ],
+  },
+  {
+    name: 'Agendar',
+    items: [
+      { title: 'Marca no Google Agenda', text: 'Marca, remarca e cancela nos seus horários livres.' },
+      { title: 'Lembretes automáticos', text: 'Um dia antes e duas horas antes.' },
+      { title: 'Lista de espera', text: 'Alguém desmarcou? A vaga é oferecida na hora.' },
+      { title: 'Vários profissionais', text: 'Uma agenda por profissional, no plano Clínica.' },
+    ],
+  },
+  {
+    name: 'Cobrar',
+    items: [
+      { title: 'Sinal por Pix', text: 'Código copia e cola enviado na conversa.' },
+      { title: 'Lê o comprovante', text: 'O paciente manda a foto; você confirma com um toque.' },
+      { title: 'Saldo de pacotes', text: 'Cada sessão descontada do pacote do paciente.' },
+      { title: 'Sinal confirmado sozinho', text: 'Pix pelo Mercado Pago, confirmado sem você.', soon: true },
+    ],
+  },
+  {
+    name: 'Controlar',
+    items: [
+      { title: 'Aprove antes de enviar', text: 'Ou deixe automático. Você escolhe.' },
+      { title: 'Assuma com um toque', text: 'Você entra na conversa; o assistente para ali.' },
+      { title: 'Chama você', text: 'Aviso no celular quando a conversa precisa de você.' },
+      { title: 'Simulador', text: 'Teste com seus serviços antes de ligar.' },
+      { title: 'Resultados', text: 'Respostas fora do horário e agendamentos do mês.' },
+      { title: 'Dinheiro recuperado', text: 'O valor das consultas marcadas fora do horário.' },
+    ],
+  },
 ];
 ---
 
@@ -34,38 +57,45 @@ const SOON: readonly Feature[] = [
     <h2 id="recursos-titulo">Tudo o que a recepção faz.</h2>
     <p>Disponível hoje, e o que chega em breve.</p>
   </header>
-  <ul class="list">
+  <div class="jobs">
     {
-      TODAY.map((item) => (
-        <li>
-          <strong>{item.title}</strong>
-          <span>{item.text}</span>
-        </li>
+      JOBS.map((job) => (
+        <div class="job">
+          <h3>{job.name}</h3>
+          <ul class="list">
+            {job.items.map((item) => (
+              <li class:list={{ 'soon-item': item.soon }}>
+                <strong>
+                  {item.title} {item.soon && <span class="pill">Em breve</span>}
+                </strong>
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))
     }
-    {
-      SOON.map((item) => (
-        <li class="soon-item">
-          <strong>
-            {item.title} <span class="pill">Em breve</span>
-          </strong>
-          <span>{item.text}</span>
-        </li>
-      ))
-    }
-  </ul>
+  </div>
 </section>
 
 <style>
   .features {
     padding-top: 112px;
   }
+  .jobs {
+    display: grid;
+    gap: 40px 56px;
+  }
+  .job h3 {
+    font-size: 22px;
+    line-height: 28px;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
   .list {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    column-gap: 40px;
   }
   .list li {
     display: grid;
@@ -87,17 +117,14 @@ const SOON: readonly Feature[] = [
     color: var(--ink-2);
   }
 
-  @media (min-width: 720px) {
-    .list {
+  @media (min-width: 840px) {
+    .jobs {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (min-width: 1100px) {
     .features {
       padding-top: 160px;
-    }
-    .list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

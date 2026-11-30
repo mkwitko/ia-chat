@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchIndex, searchHelp, stripMarkdown } from './help-search.ts';
+import { buildSearchIndex, resultsMessage, searchHelp, stripMarkdown } from './help-search.ts';
 
 const index = buildSearchIndex([
   {
@@ -32,8 +32,29 @@ describe('help search', () => {
     expect(searchHelp(index, 'ajuda')).toEqual([]);
   });
 
-  it('requires every word and returns nothing for an empty query', () => {
-    expect(searchHelp(index, 'ativacao franquia')).toEqual([]);
+  it('matches any word and ranks items with more matching words first', () => {
+    expect(searchHelp(index, 'ativacao excedente')).toHaveLength(2);
+    expect(searchHelp(index, 'ativar assistente excedente')[0]?.id).toBe('passo-ativacao');
     expect(searchHelp(index, '  ')).toEqual([]);
+  });
+
+  it('understands synonyms', () => {
+    const more = buildSearchIndex([
+      {
+        id: 'aviso-desconectado',
+        title: 'WhatsApp desconectado',
+        summary: 'O número saiu do ar.',
+        category: 'Avisos',
+        body: 'Reconecte.',
+      },
+    ]);
+    expect(searchHelp(more, 'caiu').map((i) => i.id)).toEqual(['aviso-desconectado']);
+    expect(searchHelp(index, 'robô').map((i) => i.id)).toEqual(['passo-ativacao']);
+  });
+
+  it('writes the result count for the status region', () => {
+    expect(resultsMessage(1)).toBe('1 artigo encontrado.');
+    expect(resultsMessage(3)).toBe('3 artigos encontrados.');
+    expect(resultsMessage(0)).toContain('Nenhum artigo');
   });
 });

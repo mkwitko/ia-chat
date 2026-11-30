@@ -1,6 +1,6 @@
 ---
 title: 'Passo 6: tom de voz'
-category: assistente
+category: comecar
 order: 6
 summary: 'Ensine o assistente a escrever do seu jeito.'
 ---

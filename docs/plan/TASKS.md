@@ -396,7 +396,7 @@ Spec: `09-site-aquisicao-suporte.md`.
 - [x] Lista de espera com Turnstile e confirmação por e-mail (`POST /api/waitlist`, tabela `waitlist_entries`, CORS só para `SITE_ORIGIN`)
 - [ ] Medição de uso e banner de consentimento (não feito: a medição sem cookie ainda exige conta e token, por exemplo Cloudflare Web Analytics; sem medição, não há o que consentir)
 - [ ] CI com Lighthouse: LCP abaixo de 2 segundos, acessibilidade 95 ou mais (não feito: exige Chrome no CI e um passo novo no workflow; as páginas são HTML estático sem fonte externa nem imagem)
-- [ ] Revisão com `impeccable`
+- [x] Revisão com `impeccable` (crítica de 30/11/2026: 27/40; achados corrigidos, refazer a crítica para confirmar a nota)
 
 ### S-02 Páginas legais
 - [x] Termos, privacidade, contrato de operador, suboperadores e aviso ao paciente, renderizados de `docs/legal/` (`/termos`, `/privacidade`, `/contrato-de-operador`, `/suboperadores`, `/aviso-ao-paciente`, `/termo-conexao-qr`), com links no rodapé

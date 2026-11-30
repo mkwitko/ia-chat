@@ -4,7 +4,7 @@ import './waitlist.css';
 // (sending, field error, send error, done) are driven by scripts/waitlist.ts via data-state.
 const api = import.meta.env.PUBLIC_API_URL ?? '';
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
-const CONTACT = 'mauriciokwt@gmail.com';
+import { CONTACT_EMAIL as CONTACT } from '../lib/contact.ts';
 ---
 
 <div class="card waitlist" data-waitlist-box>
@@ -56,8 +56,8 @@ const CONTACT = 'mauriciokwt@gmail.com';
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13"></circle><path d="M8.5 14.5l3.5 3.5 7.5-8.5"></path></svg>
     <h3 tabindex="-1" data-done-title>Pedido recebido.</h3>
     <p>
-      Mandamos uma confirmação para <strong data-done-email></strong>. Se não chegar em alguns
-      minutos, confira a caixa de spam.
+      Respondemos por e-mail para <strong data-done-email></strong> com um horário para ver o
+      assistente com os seus serviços.
     </p>
     <button class="btn ghost" type="button" data-again>Usar outro e-mail</button>
   </div>

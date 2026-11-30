@@ -1,6 +1,6 @@
 ---
 title: 'Passo 3: conectar o Google Agenda (em breve)'
-category: whatsapp
+category: comecar
 order: 3
 summary: 'A conexão com o Google Agenda ainda não está disponível. É opcional.'
 ---

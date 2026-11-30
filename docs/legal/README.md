@@ -21,7 +21,7 @@ Dados da empresa: Mauricio de Oliveira Kwitko, CNPJ 40.585.767/0001-44, também 
 
 Marcadores ainda abertos nos textos (preencher e remover daqui):
 
-- `Rua Castro Alves, 1015, Independência, Porto Alegre (RS), CEP 90430-131`, `mauriciokwt@gmail.com`, `mauriciokwt@gmail.com`: Termos, Política, Contrato de Operador e termo do piloto.
+- `Rua Castro Alves, 1015, Independência, Porto Alegre (RS), CEP 90430-131`, `contato@consultorioaberto.com.br`, `privacidade@consultorioaberto.com.br`: Termos, Política, Contrato de Operador e termo do piloto.
 - `Porto Alegre (RS)`: Termos de Uso, cláusula 18.2.
 - Região da conta Oracle Cloud (servidor): `suboperadores.md` (hospedagem e e-mail já nomeados: Oracle Cloud e Resend).
 - Valor do profissional adicional do plano Clínica: Termos, cláusula 5.1 (hoje remete à página de preços).
