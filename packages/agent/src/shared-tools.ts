@@ -23,6 +23,17 @@ export const AgendaToolName = {
 
 export const OK = { ok: true } as const;
 
+/**
+ * What the handoff really does (RF-35): the professional takes over this same WhatsApp
+ * conversation. Saying so in the tool result lets the reply state it without inventing it,
+ * and keeps the model from promising a deadline or another channel.
+ */
+export const HANDOFF_DONE = {
+  ok: true,
+  efeito:
+    'O profissional assume esta mesma conversa no WhatsApp e responde por aqui quando puder. Não prometa prazo nem outro canal.',
+} as const;
+
 /** Free text the model writes is capped before it is stored (M-03). */
 export const MAX_QUESTION_LENGTH = 300;
 
@@ -39,7 +50,7 @@ export function handoffTool(effects: ToolEffects) {
     inputSchema: z.object({ motivo: z.string() }),
     execute: () => {
       effects.handoff = true;
-      return Promise.resolve(OK);
+      return Promise.resolve(HANDOFF_DONE);
     },
   });
 }
