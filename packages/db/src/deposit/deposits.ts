@@ -36,10 +36,7 @@ export function pendingDepositOf(tx: Tx, appointmentId: string) {
 }
 
 /** H-60: a confirmed deposit stays with the client's booking when it moves to a new slot. */
-export async function followPaidDeposit(
-  tx: Tx,
-  move: { from: string; to: string },
-): Promise<void> {
+export async function followPaidDeposit(tx: Tx, move: { from: string; to: string }): Promise<void> {
   await tx.payment.updateMany({
     where: { appointmentId: move.from, status: PaymentStatus.paid },
     data: { appointmentId: move.to },
