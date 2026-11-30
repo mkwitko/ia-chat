@@ -71,8 +71,8 @@ modules:
     checks:
       - name: "foundry check . (local, 2026-11-30)"
         result: passed
-      - name: "Workflow run on this pull request"
-        result: not_run
+      - name: "Workflow run on PR #128 (actions run 46349916240, PASS, drift detection active)"
+        result: passed
       - name: "Weekly strict run"
         result: not_run
     risks: ["The Foundry pin points to the unmerged Saas-Foundry PR #17; re-pin to the merge commit after it lands."]
