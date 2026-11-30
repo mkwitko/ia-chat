@@ -1,38 +1,14 @@
 ---
 import Waitlist from '../Waitlist.astro';
 
-// Section 11: the invite. What happens after sending sits next to the form, so nobody has to
-// guess. The steps restate promises made elsewhere on the page; nothing new is promised here.
-const STEPS = [
-  {
-    title: 'Você recebe a confirmação',
-    text: 'Na hora, no e-mail que deixar aqui.',
-  },
-  {
-    title: 'Chega o convite',
-    text: 'Quando for a sua vez. Configuramos poucos consultórios por semana.',
-  },
-  {
-    title: 'Configuramos juntos',
-    text: 'A partir do seu áudio. Você vê respostas com os seus dados antes de ligar qualquer coisa.',
-  },
-] as const;
+// Section 12 (founder/landing-copy.md): the closing call, with the invite form and its states.
 ---
 
 <section class="invite" id="convite" aria-labelledby="lista-titulo">
   <div class="wrap">
     <div class="pitch">
-      <h2 id="lista-titulo">Peça um convite.</h2>
-      <ol class="steps">
-        {
-          STEPS.map((step) => (
-            <li>
-              <strong>{step.title}</strong>
-              <span>{step.text}</span>
-            </li>
-          ))
-        }
-      </ol>
+      <h2 id="lista-titulo">Peça seu convite.</h2>
+      <p>Mostramos o assistente com os seus serviços antes de você pagar.</p>
     </div>
     <Waitlist />
   </div>
@@ -54,36 +30,14 @@ const STEPS = [
     font-size: clamp(44px, 8vw, 96px);
     line-height: 0.98;
     letter-spacing: -0.04em;
-    margin: 0 0 32px;
+    margin: 0 0 20px;
   }
-  .steps {
-    list-style: none;
-    counter-reset: step;
+  .pitch p {
     margin: 0;
-    padding: 0;
-    max-width: 44ch;
-  }
-  .steps li {
-    counter-increment: step;
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
-    column-gap: 12px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line-strong);
-  }
-  .steps li::before {
-    content: counter(step);
-    grid-row: 1 / 3;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: clamp(18px, 1.7vw, 21px);
+    line-height: 1.45;
     color: var(--ink-2);
-    line-height: 24px;
-  }
-  .steps strong {
-    font-weight: 600;
-  }
-  .steps span {
-    color: var(--ink-2);
+    max-width: 30ch;
   }
 
   @media (min-width: 960px) {

@@ -163,9 +163,10 @@ a:hover {
 .top nav {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
-.top nav a:not(.btn) {
+.top nav a:not(.btn),
+.menu summary {
   color: var(--ink-2);
   text-decoration: none;
   min-height: 44px;
@@ -175,25 +176,90 @@ a:hover {
   font-weight: 500;
   font-size: 15px;
 }
-.top nav a:not(.btn):hover {
+.top nav a:not(.btn):hover,
+.menu summary:hover {
   color: var(--ink);
 }
-.top nav a.nav-wide {
+.top nav .nav-in {
+  color: var(--ink);
+}
+.top .nav-wide {
   display: none;
 }
 .top .btn {
-  margin-left: 6px;
-  min-height: 44px;
-  padding: 0 12px;
+  margin-left: 4px;
+  min-height: 40px;
+  padding: 0 14px;
   font-size: 15px;
 }
+.menu {
+  position: relative;
+  border: 0;
+}
+.menu summary {
+  padding: 0;
+  width: 44px;
+  justify-content: center;
+}
+.menu summary::after {
+  display: none;
+}
+.menu svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 200px;
+  display: grid;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation);
+}
+.top .menu-panel a:not(.btn) {
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 0 12px;
+}
+.top .menu-panel a:hover {
+  background: var(--surface-2);
+}
+.brand,
+.top .btn {
+  white-space: nowrap;
+}
+.top .menu-panel .menu-in {
+  display: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 8px 8px;
+}
+/* A phone has room for the brand, the invite and the menu; "Entrar" moves into the menu. */
 @media (max-width: 479px) {
-  .brand {
-    font-size: 16px;
-    gap: 8px;
-  }
-  .top nav a.nav-narrow-hide {
+  .top nav a.nav-in {
     display: none;
+  }
+  .top .menu-panel .menu-in {
+    display: inline-flex;
+  }
+}
+@media (min-width: 960px) {
+  .top .nav-wide {
+    display: contents;
+  }
+  .menu {
+    display: none;
+  }
+  .top nav a.nav-in {
+    margin-left: 8px;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+    min-height: 24px;
   }
 }
 footer.foot {
@@ -223,9 +289,6 @@ footer.foot {
 @media (min-width: 720px) {
   :root {
     --gutter: 32px;
-  }
-  .top nav a.nav-wide {
-    display: inline-flex;
   }
   .foot-grid {
     grid-template-columns: 1fr auto;
@@ -330,6 +393,42 @@ section.block {
   }
 }
 
+/* Landing section heading: title up to 8 words, support up to 15 (founder/landing-copy.md). */
+.l-head {
+  margin-bottom: 40px;
+}
+.l-head h2 {
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin: 0;
+  max-width: 18ch;
+}
+.l-head p {
+  margin: 12px 0 0;
+  font-size: clamp(18px, 1.7vw, 21px);
+  line-height: 1.45;
+  color: var(--ink-2);
+  max-width: 44ch;
+}
+@media (min-width: 1100px) {
+  .l-head {
+    margin-bottom: 56px;
+  }
+}
+/* "Em breve": a visible pill on what is not built yet. */
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
 /* Buttons and forms */
 .btn {
   display: inline-flex;
@@ -416,26 +515,6 @@ td {
 th[scope='col'] {
   background: var(--surface-2);
   font-weight: 600;
-}
-.featured {
-  background: var(--surface-2);
-}
-.price {
-  display: block;
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 600;
-}
-.soon {
-  display: inline-block;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-  color: var(--attention);
-  background: var(--attention-soft);
-  border-radius: 999px;
-  padding: 2px 8px;
-  margin-left: 4px;
 }
 .num {
   font-variant-numeric: tabular-nums;

@@ -1,18 +1,14 @@
 ---
 import { FAQS } from '../../lib/faq.ts';
 
-// Section 9: the remaining objections. The heading column stays in view on wide screens and
-// says where to go when the question is not here. Opening animates with CSS only.
-const CONTACT = 'mauriciokwt@gmail.com';
+// Section 10 (founder/landing-copy.md): the remaining objections. The heading column stays in
+// view on wide screens. Opening animates with CSS only.
 ---
 
-<section class="faq wrap" aria-labelledby="perguntas">
+<section class="faq wrap" id="perguntas" aria-labelledby="perguntas-titulo">
   <div class="aside">
-    <h2 id="perguntas">Perguntas</h2>
-    <p>
-      Não achou a sua? Veja a <a href="/ajuda">Central de ajuda</a> ou escreva para{' '}
-      <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Quem responde é quem constrói.
-    </p>
+    <h2 id="perguntas-titulo">Perguntas</h2>
+    <p>Mais respostas na <a href="/ajuda">Central de ajuda</a>.</p>
   </div>
   <div class="list">
     {
@@ -31,7 +27,7 @@ const CONTACT = 'mauriciokwt@gmail.com';
 
 <style>
   .faq {
-    padding-top: 96px;
+    padding-top: 112px;
   }
   h2 {
     font-size: clamp(32px, 5vw, 56px);
@@ -137,7 +133,7 @@ const CONTACT = 'mauriciokwt@gmail.com';
       grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
       gap: 48px;
       align-items: start;
-      padding-top: 144px;
+      padding-top: 160px;
     }
     .aside {
       position: sticky;

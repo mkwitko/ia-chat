@@ -2,13 +2,12 @@
 import { Picture } from 'astro:assets';
 import photo from '../../assets/founder.jpeg';
 
-// Section 10: who builds it, with his face. One portrait, served as avif/webp at 1x and 2x.
+// Section 11 (founder/landing-copy.md): who builds it, with his face. One portrait, served as avif/webp at 1x and 2x.
 const PHOTO_SIZE = 200;
 const CONTACT = 'mauriciokwt@gmail.com';
 ---
 
 <section class="founder wrap" aria-labelledby="quem">
-  <h2 id="quem" class="sr-only">Quem faz</h2>
   <Picture
     src={photo}
     formats={['avif', 'webp']}
@@ -20,25 +19,22 @@ const CONTACT = 'mauriciokwt@gmail.com';
     loading="lazy"
     decoding="async"
   />
-  <blockquote>
-    <p>
-      “Eu configuro o seu assistente junto com você, a partir do seu áudio, e fico por perto depois
-      que ele começa a atender. Por isso a entrada é por convite: atendemos poucos consultórios por
-      semana, para configurar com cuidado.”
-    </p>
+  <div class="body">
+    <h2 id="quem">Quem configura é quem constrói.</h2>
+    <p class="support">Atendemos poucos consultórios por semana, para configurar com cuidado.</p>
     <footer>
       <strong>Mauricio de Oliveira Kwitko</strong>
-      <span>Quem constrói o Consultório Aberto</span>
+      <span>Fundador</span>
       <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
     </footer>
-  </blockquote>
+  </div>
 </section>
 
 <style>
   .founder {
     display: grid;
     gap: 24px;
-    padding-top: 96px;
+    padding-top: 112px;
   }
   .founder :global(.photo) {
     display: block;
@@ -48,17 +44,19 @@ const CONTACT = 'mauriciokwt@gmail.com';
     background: var(--stage);
     object-fit: cover;
   }
-  blockquote {
+  h2 {
     margin: 0;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    max-width: 20ch;
   }
-  blockquote p {
-    margin: 0;
-    font-size: clamp(22px, 3vw, 34px);
-    line-height: 1.3;
-    letter-spacing: -0.02em;
-    font-weight: 500;
-    max-width: 34ch;
-    text-wrap: pretty;
+  .support {
+    margin: 12px 0 0;
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--ink-2);
+    max-width: 44ch;
   }
   footer {
     display: grid;
@@ -86,7 +84,7 @@ const CONTACT = 'mauriciokwt@gmail.com';
       grid-template-columns: 200px minmax(0, 1fr);
       gap: 48px;
       align-items: start;
-      padding-top: 144px;
+      padding-top: 160px;
     }
     .founder :global(.photo) {
       width: 200px;

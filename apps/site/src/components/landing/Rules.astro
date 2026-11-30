@@ -1,122 +1,123 @@
 ---
-// Section 5: the product's rules, said as rules, each next to the question that tests it.
-// No accuracy rate. The questions are fictitious examples.
-const rules = [
-  {
-    asks: 'Quanto custa a avaliação?',
-    when: 'Preço, horário e endereço',
-    then: 'vêm do seu cadastro e da sua agenda. Nunca da cabeça do assistente.',
-  },
-  {
-    asks: 'Vocês aceitam o meu convênio?',
-    when: 'Se não souber',
-    then: 'não chuta: chama você e avisa o paciente que você responde.',
-  },
-  {
-    asks: 'Estou com muita dor no peito.',
-    when: 'Orientação de saúde',
-    then: 'não dá. Em urgência, orienta ligar para o SAMU 192 e avisa você.',
-  },
-  {
-    asks: 'Estou falando com uma pessoa?',
-    when: 'Se perguntarem',
-    then: 'diz que é o assistente virtual do consultório.',
-  },
+// Sections 7 and 8 (founder/landing-copy.md), on the page's one inverted band: the assistant
+// never makes up price or time, and the patients' data stays the professional's.
+const RULES = [
+  { ask: 'Não sabe?', answer: 'Chama você.' },
+  { ask: 'Saúde?', answer: 'Não orienta. Em urgência, indica o SAMU 192 e avisa você.' },
+  { ask: '“É uma pessoa?”', answer: 'Diz que é o assistente virtual do consultório.' },
 ] as const;
 ---
 
 <section class="rules" aria-labelledby="regras">
   <div class="wrap">
-    <h2 id="regras">Não inventa.</h2>
-    <ul>
+    <header class="l-head">
+      <h2 id="regras">Preço e horário vêm do seu cadastro.</h2>
+      <p>Nunca da cabeça da IA.</p>
+    </header>
+    <dl>
       {
-        rules.map((rule) => (
-          <li class="row">
-            <p class="asks">
-              <span class="sr-only">O paciente pergunta:</span>“{rule.asks}”
-            </p>
-            <h3>{rule.when}</h3>
-            <p class="then">{rule.then}</p>
-          </li>
+        RULES.map((rule) => (
+          <div>
+            <dt>{rule.ask}</dt>
+            <dd>{rule.answer}</dd>
+          </div>
         ))
       }
-    </ul>
-    <p class="note">Perguntas de exemplo.</p>
+    </dl>
+    <div class="privacy">
+      <h3 id="dados">Os dados dos seus pacientes são seus.</h3>
+      <p>A queixa fica só na conversa. Nada é usado para treinar IA.</p>
+      <p class="links">
+        <a href="/privacidade">Política de Privacidade</a>
+        <a href="/contrato-de-operador">Contrato de Operador (LGPD)</a>
+      </p>
+    </div>
   </div>
 </section>
 
 <style>
   .rules {
     margin-top: 112px;
-    padding: 72px 0 80px;
+    padding: 80px 0;
     background: var(--stage);
     color: var(--stage-ink);
   }
-  h2 {
-    font-size: clamp(56px, 13vw, 96px);
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-    margin: 0 0 40px;
+  .rules :global(.l-head p),
+  dd,
+  .privacy p {
+    color: var(--stage-ink-2);
   }
-  ul {
-    list-style: none;
+  dl {
     margin: 0;
-    padding: 0;
+    display: grid;
+    gap: 0 40px;
+  }
+  dl div {
+    padding: 18px 0 20px;
     border-top: 1px solid var(--stage-line);
   }
-  .row {
-    display: grid;
-    gap: 4px;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--stage-line);
+  dt {
+    font-weight: 600;
+    font-size: 18px;
   }
-  .asks {
-    justify-self: start;
-    margin: 0 0 10px;
-    padding: 6px 12px;
-    border: 1px solid var(--stage-line);
-    border-radius: var(--radius-bubble);
-    border-top-left-radius: 6px;
-    color: var(--stage-ink-2);
-    font-size: 15px;
-    line-height: 21px;
+  dd {
+    margin: 4px 0 0;
+  }
+  .privacy {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--stage-line);
+    display: grid;
+    gap: 8px;
   }
   h3 {
     margin: 0;
-    font-weight: 600;
-    font-size: 19px;
+    font-size: clamp(22px, 2.4vw, 28px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
-  .then {
+  .privacy p {
     margin: 0;
-    color: var(--stage-ink-2);
-    font-size: 17px;
-    line-height: 26px;
-    max-width: 52ch;
   }
-  .note {
-    margin: 16px 0 0;
-    font-size: 13px;
-    color: var(--stage-ink-2);
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
   }
-  @media (min-width: 960px) {
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--stage-ink);
+    text-decoration-color: var(--stage-line);
+  }
+  .links a:hover {
+    text-decoration-color: currentColor;
+  }
+  .rules :global(:focus-visible) {
+    outline-color: var(--stage-ink);
+  }
+
+  @media (min-width: 720px) {
+    dl {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
     .rules {
       margin-top: 160px;
-      padding: 120px 0 128px;
+      padding: 128px 0;
     }
-    h2 {
-      margin-bottom: 56px;
-    }
-    .row {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr);
-      gap: 32px;
+    .privacy {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 40px;
       align-items: baseline;
-      padding: 28px 0;
     }
-    .asks {
-      margin: 0;
+    .privacy p {
+      grid-column: 2;
     }
-    h3 {
-      font-size: 20px;
+    .privacy h3 {
+      grid-row: 1 / 3;
     }
   }
 </style>

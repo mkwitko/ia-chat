@@ -1,0 +1,50 @@
+---
+import BrandMark from '../BrandMark.astro';
+import { ChatAuthor, HERO_BOOKING as B, HERO_CHAT } from '../../lib/hero-chat-fixtures.ts';
+import './hero-phone.css';
+
+// The hero's proof: a WhatsApp thread seen from the clinic's side (patient left, assistant right
+// in jade), then the Google Agenda card it produced. Messages enter one by one with CSS only.
+const WHO = { [ChatAuthor.patient]: 'Paciente', [ChatAuthor.assistant]: 'Assistente' } as const;
+const CARD_STEP = HERO_CHAT.length;
+---
+
+<figure class="phone-fig">
+  <div class="phone">
+    <div class="screen">
+      <div class="chat-head">
+        <BrandMark size={34} />
+        <span class="who"><strong>Consultório</strong><span>online</span></span>
+      </div>
+      <ol class="thread" aria-label="Conversa de exemplo no WhatsApp">
+        {
+          HERO_CHAT.map((message, step) => (
+            <li class={`msg ${message.author}`} style={`--step: ${String(step)}`}>
+              <span class="sr-only">{WHO[message.author]}: </span>
+              {message.text}
+              <span class="meta">
+                <time>{message.time}</time>
+                {message.author === ChatAuthor.assistant && (
+                  <svg class="ticks" width="16" height="11" viewBox="0 0 16 11" aria-label="lida">
+                    <path d="M1 6l3 3 6-7M6 8.5l.5.5 6-7" />
+                  </svg>
+                )}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+  <div class="booking" style={`--step: ${String(CARD_STEP)}`}>
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="2.5" y="3.5" width="15" height="14" rx="3"></rect>
+      <path d="M2.5 8h15M6.5 2v3M13.5 2v3"></path>
+    </svg>
+    <div>
+      <span class="src">Google Agenda · {B.when}</span>
+      <strong>{B.service} · {B.patient}</strong>
+    </div>
+  </div>
+  <figcaption>Serviço e preço reais do consultório piloto. Conversa ilustrativa.</figcaption>
+</figure>

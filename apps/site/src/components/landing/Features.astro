@@ -1,188 +1,103 @@
 ---
-// Section 6: what exists today (nothing "em breve" here), each shown by what it leaves on the
-// screen. Fictitious data.
-const WAVE = [6, 12, 9, 16, 11, 18, 8, 14, 10, 6, 13, 9];
+// Section 4 (founder/landing-copy.md): what the reception does today and what is coming, as one
+// hairline list. Plans per feature live in the price table. "Em breve" is a visible pill.
+interface Feature {
+  title: string;
+  text: string;
+}
+const TODAY: readonly Feature[] = [
+  { title: 'Responde a qualquer hora', text: 'Inclusive às 21h e no fim de semana.' },
+  { title: 'Marca no Google Agenda', text: 'Marca, remarca e cancela nos seus horários livres.' },
+  { title: 'Lembretes automáticos', text: 'Um dia antes e duas horas antes.' },
+  { title: 'Entende áudio', text: 'O paciente fala; o assistente entende e responde.' },
+  { title: 'Chama você', text: 'Aviso no celular quando a conversa precisa de você.' },
+  { title: 'Aprove antes de enviar', text: 'Ou deixe automático. Você escolhe.' },
+  { title: 'Assuma com um toque', text: 'Você entra na conversa; o assistente para ali.' },
+  { title: 'Simulador', text: 'Teste com seus serviços antes de ligar.' },
+  { title: 'Sinal por Pix', text: 'Código copia e cola enviado na conversa.' },
+  { title: 'Lê o comprovante', text: 'O paciente manda a foto; você confirma com um toque.' },
+  { title: 'Lista de espera', text: 'Alguém desmarcou? A vaga é oferecida na hora.' },
+  { title: 'Saldo de pacotes', text: 'Cada sessão descontada do pacote do paciente.' },
+  { title: 'Resultados', text: 'Respostas fora do horário e agendamentos do mês.' },
+  { title: 'Lê documentos', text: 'Nome, CPF e nascimento a partir da foto, para você conferir.' },
+  { title: 'Lê pedidos de exame', text: 'Resumo só para você. Ligado só se você quiser.' },
+  { title: 'Dinheiro recuperado', text: 'O valor das consultas marcadas fora do horário.' },
+  { title: 'Vários profissionais', text: 'Uma agenda por profissional, no plano Clínica.' },
+];
+const SOON: readonly Feature[] = [
+  { title: 'Sinal confirmado sozinho', text: 'Pix pelo Mercado Pago, confirmado sem você.' },
+];
 ---
 
-<section class="features wrap" aria-labelledby="faz">
-  <h2 id="faz">O que o assistente faz hoje.</h2>
-  <ul>
-    <li>
-      <div class="say">
-        <h3>Responde na hora</h3>
-        <p>A qualquer hora, inclusive às 21h e no fim de semana.</p>
-      </div>
-      <p class="show" aria-hidden="true">
-        <span class="stamp">21:47 <i>recebida</i></span>
-        <span class="stamp jade">21:47 <i>respondida</i></span>
-      </p>
-    </li>
-    <li>
-      <div class="say">
-        <h3>Marca no Google Agenda</h3>
-        <p>Marca, remarca e cancela olhando os seus horários livres.</p>
-      </div>
-      <p class="show" aria-hidden="true">
-        <span class="chip"><b>qui. 15:00</b> Primeira consulta · Joana</span>
-      </p>
-    </li>
-    <li>
-      <div class="say">
-        <h3>Lembra o paciente</h3>
-        <p>Um dia antes e duas horas antes da consulta.</p>
-      </div>
-      <p class="show" aria-hidden="true">
-        <span class="bubble">Lembrete: amanhã, 15:00. Posso confirmar?</span>
-      </p>
-    </li>
-    <li>
-      <div class="say">
-        <h3>Entende áudio</h3>
-        <p>O paciente manda áudio, o assistente entende e responde.</p>
-      </div>
-      <p class="show" aria-hidden="true">
-        <span class="voice">
-          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z"></path></svg>
-          <span class="wave">{WAVE.map((h) => <i style={`height:${String(h)}px`} />)}</span>
-          0:38
-        </span>
-      </p>
-    </li>
-    <li>
-      <div class="say">
-        <h3>Chama você</h3>
-        <p>Avisa no seu celular quando a conversa precisa de você.</p>
-      </div>
-      <p class="show" aria-hidden="true">
-        <span class="push"><b>Consultório Aberto</b> Carla precisa de você.</span>
-      </p>
-    </li>
+<section class="features wrap" id="recursos" aria-labelledby="recursos-titulo">
+  <header class="l-head">
+    <h2 id="recursos-titulo">Tudo o que a recepção faz.</h2>
+    <p>Disponível hoje, e o que chega em breve.</p>
+  </header>
+  <ul class="list">
+    {
+      TODAY.map((item) => (
+        <li>
+          <strong>{item.title}</strong>
+          <span>{item.text}</span>
+        </li>
+      ))
+    }
+    {
+      SOON.map((item) => (
+        <li class="soon-item">
+          <strong>
+            {item.title} <span class="pill">Em breve</span>
+          </strong>
+          <span>{item.text}</span>
+        </li>
+      ))
+    }
   </ul>
-  <p class="contrast">
-    A mensagem automática do WhatsApp Business só avisa que você vai responder. Ela não marca nem
-    lembra.
-  </p>
 </section>
 
 <style>
   .features {
-    padding-top: 96px;
+    padding-top: 112px;
   }
-  h2 {
-    font-size: clamp(28px, 4.4vw, 48px);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    margin: 0 0 32px;
-  }
-  ul {
+  .list {
     list-style: none;
     margin: 0;
     padding: 0;
+    display: grid;
+    column-gap: 40px;
+  }
+  .list li {
+    display: grid;
+    gap: 2px;
+    padding: 14px 0 16px;
     border-top: 1px solid var(--line);
   }
-  li {
-    display: grid;
-    gap: 12px;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  h3 {
-    margin: 0 0 4px;
-    font-size: 20px;
-    line-height: 28px;
-    letter-spacing: -0.01em;
-  }
-  .say p {
-    margin: 0;
-    color: var(--ink-2);
-  }
-  .show {
+  .list strong {
+    font-weight: 600;
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 0;
-    font-size: 14px;
-    line-height: 20px;
   }
-  .show > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    background: var(--surface);
-  }
-  .show i {
-    font-style: normal;
+  .list span:not(.pill) {
     color: var(--ink-2);
   }
-  .stamp.jade,
-  .chip,
-  .bubble {
-    background: var(--jade-soft);
-    border-color: transparent;
-  }
-  .stamp.jade i,
-  .bubble {
-    color: var(--ink);
-  }
-  .chip {
-    border-color: var(--jade);
-  }
-  .show .bubble {
-    border-radius: var(--radius-bubble);
-    border-top-right-radius: 6px;
-  }
-  .show .voice {
-    border-radius: var(--radius-bubble);
-    border-top-left-radius: 6px;
+  .soon-item strong {
     color: var(--ink-2);
   }
-  .voice svg {
-    fill: var(--ink);
+
+  @media (min-width: 720px) {
+    .list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-  .wave {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    height: 20px;
-  }
-  .wave i {
-    width: 3px;
-    border-radius: 2px;
-    background: var(--ink-2);
-  }
-  .push {
-    box-shadow: var(--elevation);
-  }
-  .contrast {
-    margin: 24px 0 0;
-    color: var(--ink-2);
-    max-width: 60ch;
-  }
-  @media (min-width: 960px) {
+  @media (min-width: 1100px) {
     .features {
-      padding-top: 144px;
+      padding-top: 160px;
     }
-    li {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      align-items: center;
-      gap: 32px;
-      padding: 24px 0;
-    }
-    .say {
-      display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
-      gap: 24px;
-      align-items: baseline;
-    }
-    h3 {
-      font-size: 24px;
-      line-height: 30px;
-    }
-    .show {
-      justify-content: flex-end;
+    .list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>
