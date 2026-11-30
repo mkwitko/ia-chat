@@ -612,3 +612,10 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [ ] Rodar a bateria de imagem (Luna e Haiku, 2 rodadas): estimativa abaixo de US$ 0,10; aguarda aprovação do dono
 - Pronto quando: os testes acima passam.
 
+### REC-03b Leitura de documento e carteirinha (decisão do dono, 26/11/2026, H-53, H-55)
+- [x] **(teste primeiro)** CPF só com dígito válido, nascimento só no passado, nada quando não leu nenhum campo (`packages/core/src/ocr/reading.test.ts`)
+- [x] Plano Pro: o leitor pede documento só com o recurso ligado (`apps/worker/src/media/read-image.test.ts`)
+- [x] `contacts.document` e `contacts.birth_date`; API de sugestões da ficha, aceitar campo a campo ou descartar, sem valores na auditoria (`apps/api/src/customers/readings.test.ts`)
+- [x] Ficha do cliente: "Dados lidos de um documento"
+- Pronto quando: os testes acima passam.
+

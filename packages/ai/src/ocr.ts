@@ -9,6 +9,8 @@ import { Task } from './routing.ts';
 const KIND_TEXT: Record<ReadingKind, string> = {
   [ReadingKind.pixReceipt]:
     'pix_receipt: comprovante de Pix ou de transferência. Preencha amountCents (valor pago, em centavos inteiros: R$ 50,00 = 5000), date (AAAA-MM-DD), payee (nome de quem recebeu) e pixKey (chave de quem recebeu, como aparece, com asteriscos se estiver mascarada).',
+  [ReadingKind.idDocument]:
+    'id_document: documento de identidade (RG, CNH) ou carteirinha de plano de saúde. Preencha fullName (nome completo), cpf (como aparece) e birthDate (data de nascimento, AAAA-MM-DD).',
   [ReadingKind.other]: 'other: qualquer outra imagem.',
 };
 

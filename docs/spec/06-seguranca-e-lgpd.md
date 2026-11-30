@@ -26,6 +26,7 @@ Decisão do dono, 26/11/2026. Recursos `ocr_pix_receipt` (Agenda), `ocr_id_card`
 
 - Só imagens enviadas pelo paciente, só com o recurso ligado, e o modelo só pode responder os tipos ligados. Chamada pelo nosso `packages/ai` (Vercel AI Gateway, sem retenção, sem treino); o traço da chamada não grava a imagem nem a resposta (`recordInputs` e `recordOutputs` desligados).
 - O resultado é uma sugestão em `image_readings` (RLS), vista só no painel. Nada é feito sozinho: o comprovante nunca confirma pagamento (A-17), só o toque do profissional.
+- Documento (RG, CNH, carteirinha): nome, CPF (só com dígito verificador válido) e nascimento (só data passada) viram sugestão na ficha; o profissional aceita campo por campo. A auditoria guarda só quais campos, nunca os valores.
 - Nunca entra em outro prompt, resumo, relatório ou log. O log da leitura leva só ids e o nome do erro.
 - Apagada junto com a mídia da mensagem (H-34, 90 dias depois da última mensagem da conversa), e na hora com a conversa ou o consultório.
 

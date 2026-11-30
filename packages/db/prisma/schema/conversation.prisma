@@ -9,6 +9,9 @@ model Contact {
   phoneE164       String?        @map("phone_e164")
   phoneKey        String?        @map("phone_key")
   name            String?
+  /// H-53: CPF (digits) the professional accepted from a document image, field by field.
+  document        String?
+  birthDate       DateTime?      @map("birth_date") @db.Date
   consents        Json           @default("{}")
   optOutAt        DateTime?      @map("opt_out_at") @db.Timestamptz
   /// Only evidence sets it: the default is a direct WhatsApp message; the panel sets the rest.
