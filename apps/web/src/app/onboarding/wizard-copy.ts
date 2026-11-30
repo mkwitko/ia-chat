@@ -45,6 +45,11 @@ export const WizardCopy = defineMessages({
         text: 'Escreva como se fosse um paciente. Nada é enviado a ninguém.',
         why: 'Para você ver como o assistente responde antes de ligar.',
       },
+      [Page.features]: {
+        title: 'Quais funções você quer?',
+        text: 'Ligue só o que faz sentido para você. Dá para mudar depois, em Conta › Recursos. Não sabe? Toque em "Pular por agora".',
+        why: 'Cada função muda o que o assistente faz sozinho; o que fica desligado não é usado.',
+      },
       [Page.activation]: {
         title: ACTIVATE,
         text: 'No começo, cada resposta espera a sua aprovação: você toca em Enviar e ela sai.',
@@ -56,6 +61,7 @@ export const WizardCopy = defineMessages({
         why: 'Para você ver, com os próprios olhos, o assistente recebendo uma mensagem de verdade.',
       },
     },
+    featuresOwnerOnly: 'Só o dono da conta escolhe as funções. Toque em Continuar.',
     whyLabel: 'Por que perguntamos isso:',
     leave: 'Sair e continuar depois',
     needArea: 'Escolha a sua área acima para continuar.',

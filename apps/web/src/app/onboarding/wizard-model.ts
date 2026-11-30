@@ -12,6 +12,8 @@ export const Page = {
   services: 'services',
   hours: 'hours',
   simulator: 'simulator',
+  /** Owner choice (30/11/2026, H-60): which Pro features run. Client only, skippable, before activation. */
+  features: 'features',
   activation: 'activation',
   /** Round 3 (owner, 26/11/2026): "mande um alô" and see it arrive. Client only, after activation. */
   liveTest: 'liveTest',
@@ -31,6 +33,7 @@ const STEP_OF: Record<Page, Step> = {
   [Page.services]: Step.services,
   [Page.hours]: Step.hours,
   [Page.simulator]: Step.simulator,
+  [Page.features]: Step.simulator,
   [Page.activation]: Step.activation,
   [Page.liveTest]: Step.activation,
 };
@@ -50,11 +53,13 @@ export function resumePage(
 }
 
 /** Screens that may be left for later: one optional, one needing an outside account. */
-export const SKIPPABLE: ReadonlySet<Page> = new Set([Page.find, Page.whatsapp]);
+export const SKIPPABLE: ReadonlySet<Page> = new Set([Page.find, Page.whatsapp, Page.features]);
 
 /** The screen whose "Continuar" settles the server step (the others just move on). */
 export const settlesStep = (page: Page) =>
-  page !== Page.liveTest && (!ACCOUNT_PAGES.includes(page) || page === Page.document);
+  page !== Page.liveTest &&
+  page !== Page.features &&
+  (!ACCOUNT_PAGES.includes(page) || page === Page.document);
 
 /** The screen that opens a server step ("Ajustar" in the test chat). */
 export const pageOfStep = firstPageOf;
