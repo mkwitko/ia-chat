@@ -42,8 +42,8 @@ const adjustSchema = z
 export function registerPackageRoutes(app: FastifyInstance): void {
   // H-56: the package balance is Pro.
   const feature = requireFeature(Feature.packageBalance);
-  app.get(PATH, { preHandler: [requireTenant(), feature] }, list);
-  const change = { preHandler: [requireTenant(Permission.agendaBook), feature] };
+  app.get(PATH, { preHandler: [requireTenant(Permission.customersRead), feature] }, list);
+  const change = { preHandler: [requireTenant(Permission.customersUpdate), feature] };
   app.post(PATH, change, create);
   app.post(ADJUST_PATH, change, adjust);
 }

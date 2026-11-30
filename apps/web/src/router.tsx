@@ -34,7 +34,7 @@ import { CustomerScreen } from './app/customers/customer-screen';
 import { CustomersScreen } from './app/customers/customers-screen';
 import { HomeScreen } from './app/home/home-screen';
 import { QualityScreen } from './app/results/quality-screen';
-import { ResultsScreen } from './app/results/results-screen';
+import { ResultsRoute } from './app/results/results-access';
 import { MoreScreen } from './app/screens/more-screen';
 import { KnowledgeScreen } from './app/setup/knowledge-screen';
 import { ReviewScreen } from './app/whatsapp/review-screen';
@@ -77,7 +77,7 @@ export const router = createBrowserRouter([
       { path: Route.customers, element: <CustomersScreen /> },
       { path: Route.reactivation, element: <ReactivationScreen /> },
       { path: Route.customer, element: <CustomerScreen /> },
-      { path: Route.results, element: <ResultsScreen /> },
+      { path: Route.results, element: <ResultsRoute /> },
       { path: Route.quality, element: <QualityScreen /> },
       { path: Route.deposits, element: <DepositsScreen /> },
       {

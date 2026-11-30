@@ -57,8 +57,8 @@ const stageSchema = z
 const consentSchema = z.object({ kind: z.literal(ConsentKind.opt_out) }).strict();
 
 export function registerCustomerRoutes(app: FastifyInstance): void {
-  const read = { preHandler: requireTenant() };
-  const change = { preHandler: requireTenant(Permission.agendaBook) };
+  const read = { preHandler: requireTenant(Permission.customersRead) };
+  const change = { preHandler: requireTenant(Permission.customersUpdate) };
   app.get(PATH, read, list);
   app.get(ITEM_PATH, read, detail);
   app.patch(ITEM_PATH, change, edit);

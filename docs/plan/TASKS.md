@@ -493,8 +493,8 @@ Spec: 11, 01, 09. Bloqueio: código.
 
 ### M-05 Permissões de Clientes e Resultados (P0)
 Spec: 11, 06. Bloqueio: código.
-- [ ] Permissões `customers` e `results` em `access.ts`; recepcionista lê e atualiza etapa, não exporta; padrão conservador, registrado como hipótese
-- [ ] Teste de papéis para as rotas novas
+- [x] Permissões `customers` e `results` em `access.ts`; recepcionista lê e atualiza etapa, não exporta; padrão conservador, registrado como hipótese Feito: H-61; rotas de clientes, pacotes e `/api/results` usam as permissões novas; não há rota de exportação ainda (nada criado); recepção sem Resultados
+- [x] Teste de papéis para as rotas novas Feito: `customers-roles.test.ts`
 - Pronto quando: a tabela de papéis tem as duas permissões com teste.
 
 ### M-06 Clientes, etapa do funil e origem (P0) — **em andamento**

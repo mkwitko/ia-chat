@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Route } from '@/routes';
+import { useCanSeeResults } from '../results/results-access';
 import { timeLabel } from '../agenda/agenda-dates';
 import { AppointmentStatusLabel } from '../customers/customers-labels';
 import { CardList, Note, Section } from '../screens/section';
@@ -44,6 +45,7 @@ export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
 
 /** Início's one way to the rest of the month (Resultados). */
 export function ResultsLink() {
+  if (!useCanSeeResults()) return null;
   return (
     <Link
       to={Route.results}
