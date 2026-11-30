@@ -45,7 +45,7 @@ function contactItem(): HTMLLIElement {
 /** Nothing found: three popular articles and the contact e-mail, never a dead end. */
 function fallbackItems(items: SearchItem[]): HTMLLIElement[] {
   const popular = POPULAR_ARTICLE_IDS.flatMap((id) => items.filter((item) => item.id === id));
-  return [...popular.map(resultItem), contactItem()];
+  return [...popular.map((item) => resultItem(item)), contactItem()];
 }
 
 function render(items: SearchItem[], query: string) {
