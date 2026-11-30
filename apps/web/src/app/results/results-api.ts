@@ -28,7 +28,13 @@ export interface ResultsView {
   attendance: { attended: number; noShow: number; unmarked: number };
   recovered: number;
   repeatBookings: number;
-  recoveredMoney: { count: number; valueCents: number; afterHours: number; weeks: RecoveredWeek[] };
+  /** Null below Pro (H-56: the recovered-money report is a Pro feature). */
+  recoveredMoney: {
+    count: number;
+    valueCents: number;
+    afterHours: number;
+    weeks: RecoveredWeek[];
+  } | null;
 }
 
 export const useResults = (period: Period) =>

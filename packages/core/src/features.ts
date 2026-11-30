@@ -11,6 +11,12 @@ export const Feature = {
   ocrPixReceipt: 'ocr_pix_receipt',
   ocrIdCard: 'ocr_id_card',
   ocrMedicalRequest: 'ocr_medical_request',
+  waitlist: 'waitlist',
+  packageBalance: 'package_balance',
+  recoveredReport: 'recovered_report',
+  noShowFollowUp: 'no_show_follow_up',
+  leadFollowUp: 'lead_follow_up',
+  reviewRequest: 'review_request',
 } as const;
 export type Feature = (typeof Feature)[keyof typeof Feature];
 
@@ -21,13 +27,25 @@ export const FEATURE_PLAN = {
   [Feature.ocrPixReceipt]: PlanId.agenda,
   [Feature.ocrIdCard]: PlanId.pro,
   [Feature.ocrMedicalRequest]: PlanId.pro,
+  [Feature.waitlist]: PlanId.pro,
+  [Feature.packageBalance]: PlanId.pro,
+  [Feature.recoveredReport]: PlanId.pro,
+  [Feature.noShowFollowUp]: PlanId.pro,
+  [Feature.leadFollowUp]: PlanId.pro,
+  [Feature.reviewRequest]: PlanId.pro,
 } as const satisfies Record<Feature, PlanId>;
 
 /**
  * Off until the owner turns it on, even inside the plan: the exam summary is health data (owner
- * decision, 26/11/2026; spec 06).
+ * decision, 26/11/2026; spec 06); the messages the assistant starts on its own were the owner's
+ * switches, off by default, before they moved here (H-56).
  */
-const OFF_BY_DEFAULT: ReadonlySet<Feature> = new Set([Feature.ocrMedicalRequest]);
+const OFF_BY_DEFAULT: ReadonlySet<Feature> = new Set([
+  Feature.ocrMedicalRequest,
+  Feature.noShowFollowUp,
+  Feature.leadFollowUp,
+  Feature.reviewRequest,
+]);
 
 export const FEATURES: readonly Feature[] = Object.values(Feature);
 
@@ -62,4 +80,11 @@ export function featureStates(plan: PlanId, choices: FeatureChoices): FeatureSta
       enabled: included && (choices[feature] ?? !OFF_BY_DEFAULT.has(feature)),
     };
   });
+}
+
+/** The features that run for this plan and these choices. */
+export function enabledFeatures(plan: PlanId, choices: FeatureChoices): ReadonlySet<Feature> {
+  return new Set(
+    featureStates(plan, choices).flatMap((state) => (state.enabled ? [state.feature] : [])),
+  );
 }

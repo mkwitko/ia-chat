@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import type { FeatureState } from '../features/features-api';
 
 // Mirrors apps/api/src/growth/*-routes.ts (the web does not import server code).
 
@@ -10,7 +11,8 @@ export const GrowthPath = {
 const PUT = 'PUT';
 
 export interface LeadFollowUpView {
-  enabled: boolean;
+  /** On/off lives in Recursos (H-56); shown here. */
+  feature: FeatureState;
   days: number;
   /** Null until the owner approves a text. */
   text: string | null;
@@ -18,7 +20,7 @@ export interface LeadFollowUpView {
   defaultDays: number;
 }
 
-export type LeadFollowUpInput = Pick<LeadFollowUpView, 'enabled' | 'days'> & { text: string };
+export type LeadFollowUpInput = Pick<LeadFollowUpView, 'days'> & { text: string };
 
 export const useLeadFollowUp = () =>
   useQuery({
@@ -36,14 +38,15 @@ export function useSaveLeadFollowUp() {
 }
 
 export interface ReviewRequestView {
-  enabled: boolean;
+  /** On/off lives in Recursos (H-56); shown here. */
+  feature: FeatureState;
   delayHours: number;
-  /** From the business profile; null means the switch cannot be turned on. */
+  /** From the business profile; null means nothing goes out. */
   reviewLink: string | null;
   defaultDelayHours: number;
 }
 
-export type ReviewRequestInput = Pick<ReviewRequestView, 'enabled' | 'delayHours'>;
+export type ReviewRequestInput = Pick<ReviewRequestView, 'delayHours'>;
 
 export const useReviewRequest = () =>
   useQuery({

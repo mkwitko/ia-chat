@@ -23,8 +23,6 @@ export const ProfileCopy = defineMessages({
     paymentLegend: 'Como você recebe',
     notice: 'Até quando o paciente pode desmarcar',
     noticeHint: 'Depois disso, o assistente não desmarca nem remarca sozinho.',
-    noShow: 'Depois de uma falta, perguntar quando o cliente quer remarcar',
-    noShowHint: 'Quando você marca "Faltou", o assistente manda uma mensagem gentil, uma vez só.',
     policy: 'Regra de desmarcação, do seu jeito',
     policyHint: 'Ex.: consulta da manhã, avise até a noite anterior.',
     policyPlaceholder: 'Escreva como você explica a regra aos clientes',

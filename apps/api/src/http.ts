@@ -18,6 +18,8 @@ export const ErrorCode = {
   noActiveTenant: 'no_active_tenant',
   notAMember: 'not_a_member',
   forbidden: 'forbidden',
+  /** Recursos (H-51): the feature is off for this tenant (plan or owner's choice). */
+  featureOff: 'feature_off',
   authFailure: 'auth_failure',
   invalidRequest: 'invalid_request',
   notFound: 'not_found',

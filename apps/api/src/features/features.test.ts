@@ -98,7 +98,7 @@ describe('features API', () => {
     expect(other.plan).toBe(PlanId.essencial);
   });
 
-  it('is the owner only', async () => {
+  it('everyone reads (screens hide what is off); only the owner changes', async () => {
     const receptionist = await joinAs(ctx, {
       ownerCookie: owner,
       tenantId,
@@ -109,9 +109,10 @@ describe('features API', () => {
       tenantId,
       role: Role.professional,
     });
-    expect((await call('GET', undefined, receptionist)).statusCode).toBe(403);
-    expect((await call('GET', undefined, professional)).statusCode).toBe(403);
+    expect((await call('GET', undefined, receptionist)).statusCode).toBe(200);
+    expect((await call('GET', undefined, professional)).statusCode).toBe(200);
     const change = { features: { [Feature.audioTranscription]: false } };
     expect((await call('PUT', change, professional)).statusCode).toBe(403);
+    expect((await call('PUT', change, receptionist)).statusCode).toBe(403);
   });
 });

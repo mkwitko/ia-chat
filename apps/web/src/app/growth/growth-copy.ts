@@ -5,13 +5,11 @@ export const GrowthCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Mensagens automáticas',
     intro:
-      'Mensagens que o assistente manda por conta própria, uma só vez, e só se você ligar. Você decide quando e o que ele diz.',
+      'Mensagens que o assistente manda por conta própria, uma só vez, e só se você ligar em Recursos. Aqui você decide quando e o que ele diz.',
     followUp: {
       heading: 'Retomar quem não marcou',
-      toggle: 'Mandar uma mensagem a quem parou de responder',
       toggleHint:
         'Uma única mensagem por contato, nunca repetida. Não vai para quem pediu para parar, nem para conversa que você assumiu. Fora das 24 horas do WhatsApp, o assistente não envia: avisa você.',
-      needsApproval: 'Confirme o texto abaixo para poder ligar.',
       daysLabel: 'Esperar sem resposta por',
       days: (count: number) => (count === 1 ? '1 dia' : `${String(count)} dias`),
       textLabel: 'Texto da mensagem',
@@ -24,7 +22,6 @@ export const GrowthCopy = defineMessages({
     },
     review: {
       heading: 'Pedir avaliação depois do atendimento',
-      toggle: 'Pedir uma avaliação a quem compareceu',
       toggleHint:
         'Uma mensagem com o seu link do Google, depois que você marcar "Compareceu". No máximo uma vez a cada 90 dias por cliente. Não vai para quem pediu para parar, nem para conversa que você assumiu. Fora das 24 horas do WhatsApp, o assistente não envia: avisa você.',
       delayLabel: 'Enviar depois de',

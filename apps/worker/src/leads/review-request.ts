@@ -1,4 +1,5 @@
 import {
+  Feature,
   MS_PER_DAY,
   REVIEW_LOOKBACK_DAYS,
   REVIEW_MIN_GAP_DAYS,
@@ -15,7 +16,7 @@ import {
 import { NotifyReason } from '../notify/index.ts';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
 import { ProactiveOutcome, sendProactive, tellsProfessional } from '../waitlist/proactive.ts';
-import { forEachTenant } from '../waitlist/tenants.ts';
+import { forEachTenantWith } from '../waitlist/tenants.ts';
 
 // M-12 (spec 11, metric 14): some hours after "Compareceu", one message asks for a public review
 // with the owner's link. Same path as the other proactive sends (opt-out gate, AI control, 24 h
@@ -30,7 +31,7 @@ export type ReviewRequestDeps = WaitlistDeps;
 
 export async function sweepReviewRequests(deps: ReviewRequestDeps): Promise<number> {
   let sent = 0;
-  await forEachTenant(deps, { reviewRequest: true }, async (tenantId) => {
+  await forEachTenantWith(deps, Feature.reviewRequest, async (tenantId) => {
     const settings = await deps.db.withTenant(tenantId, (tx) =>
       tx.tenant.findUniqueOrThrow({
         where: { id: tenantId },

@@ -12,6 +12,12 @@ export const FeatureKey = {
   ocrPixReceipt: 'ocr_pix_receipt',
   ocrIdCard: 'ocr_id_card',
   ocrMedicalRequest: 'ocr_medical_request',
+  waitlist: 'waitlist',
+  packageBalance: 'package_balance',
+  recoveredReport: 'recovered_report',
+  noShowFollowUp: 'no_show_follow_up',
+  leadFollowUp: 'lead_follow_up',
+  reviewRequest: 'review_request',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 
@@ -30,6 +36,12 @@ export interface FeaturesView {
 
 export const useFeatures = () =>
   useQuery({ queryKey: [FEATURES_PATH], queryFn: () => api<FeaturesView>(FEATURES_PATH) });
+
+/** Whether the feature runs now; false while loading, so a Pro section never flashes. */
+export function useFeatureOn(feature: FeatureKey): boolean {
+  const features = useFeatures();
+  return features.data?.features.some((s) => s.feature === feature && s.enabled) ?? false;
+}
 
 export function useSaveFeature() {
   const client = useQueryClient();

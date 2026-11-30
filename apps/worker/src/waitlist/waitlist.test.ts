@@ -7,6 +7,7 @@ import {
   ConsentSource,
   ConversationControl,
   OFFER_TTL_MINUTES,
+  Plan,
   SlotOfferState,
   WaitlistStatus,
   createDb,
@@ -14,6 +15,8 @@ import {
   wasOfferedBefore,
 } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Feature } from '@app/core';
+import { turnOnFeature } from '../feature-fixture.ts';
 import { NotifyReason } from '../notify/reasons.ts';
 import { sweepWaitlist } from './offer-sweep.ts';
 import { sweepNoShows } from './no-show.ts';
@@ -54,7 +57,7 @@ beforeEach(async () => {
   sent = [];
   notify.mockClear();
   const tenant = await db.client.tenant.create({
-    data: { name: 'Espera (fictício)', slug: `esp-${randomUUID()}` },
+    data: { name: 'Espera (fictício)', slug: `esp-${randomUUID()}`, plan: Plan.pro },
   });
   tenantId = tenant.id;
   ({ ids, people } = await db.withTenant(tenantId, async (tx) => {
@@ -152,6 +155,12 @@ describe('waitlist sweep', () => {
     expect(sent).toHaveLength(1);
   });
 
+  it('offers nothing below Pro (H-56)', async () => {
+    await db.client.tenant.update({ where: { id: tenantId }, data: { plan: Plan.agenda } });
+    await sweep();
+    expect(sent).toHaveLength(0);
+  });
+
   it('after the offer expires the next entry is offered', async () => {
     await sweep();
     await sweep(AFTER_TTL);
@@ -205,8 +214,7 @@ describe('waitlist sweep', () => {
 describe('no-show message', () => {
   const realNow = () => new Date();
   const past = () => new Date(Date.now() - 2 * HOUR_MS);
-  const enable = () =>
-    db.client.tenant.update({ where: { id: tenantId }, data: { noShowFollowUp: true } });
+  const enable = () => turnOnFeature(db, tenantId, Feature.noShowFollowUp);
   const noShows = () =>
     sweepNoShows({ db, channel, notify, alert, now: realNow(), onlyTenantId: tenantId });
   const open = () => setConversation(0, { windowExpiresAt: new Date(Date.now() + HOUR_MS) });

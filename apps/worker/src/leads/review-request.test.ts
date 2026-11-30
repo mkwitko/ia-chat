@@ -1,3 +1,5 @@
+import { Feature } from '@app/core';
+import { turnOnFeature } from '../feature-fixture.ts';
 import { randomUUID } from 'node:crypto';
 import { MS_PER_DAY, REVIEW_MIN_GAP_DAYS } from '@app/core';
 import {
@@ -41,11 +43,13 @@ const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * HOUR_MS);
 const inTenant = <T>(work: Parameters<typeof db.withTenant<T>>[1]) => db.withTenant(tenantId, work);
 const sweep = () =>
   sweepReviewRequests({ db, channel, notify, alert, now: NOW, onlyTenantId: tenantId });
-const enable = (data: object = {}) =>
-  db.client.tenant.update({
+const enable = async (data: object = {}) => {
+  await turnOnFeature(db, tenantId, Feature.reviewRequest);
+  await db.client.tenant.update({
     where: { id: tenantId },
-    data: { reviewRequest: true, businessProfile: { reviewLink: LINK }, ...data },
+    data: { businessProfile: { reviewLink: LINK }, ...data },
   });
+};
 
 interface Visit {
   attendedHoursAgo?: number;

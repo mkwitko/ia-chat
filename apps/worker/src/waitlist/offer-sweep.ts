@@ -1,5 +1,7 @@
+import { Feature } from '@app/core';
 import {
   OFFER_TTL_MINUTES,
+  featureEnabled,
   Prisma,
   claimSlotOffer,
   expireWaitlist,
@@ -43,6 +45,8 @@ export async function sweepWaitlist(deps: WaitlistDeps): Promise<WaitlistResult>
   const result: WaitlistResult = { offered: 0, skipped: 0 };
   await forEachTenant(deps, {}, async (tenantId) => {
     await deps.db.withTenant(tenantId, (tx) => expireWaitlist(tx, deps.now));
+    // H-56: the waitlist is Pro; old entries still expire, no offer goes out with it off.
+    if (!(await featureEnabled(deps.db, tenantId, Feature.waitlist))) return;
     const slots = await deps.db.withTenant(tenantId, (tx) => freedSlots(tx, deps.now));
     for (const startsAt of slots) await offerSlot(deps, { tenantId, startsAt, result });
   });

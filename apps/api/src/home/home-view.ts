@@ -1,7 +1,8 @@
-import { MS_PER_DAY } from '@app/core';
+import { Feature, MS_PER_DAY } from '@app/core';
 import {
   AppointmentStatus,
   endingPackages,
+  featureEnabledIn,
   localDayRange,
   MIN_SAMPLE,
   PipelineStage,
@@ -110,7 +111,9 @@ export async function readHome(tx: Tx, { tenantId, now }: { tenantId: string; no
     notBookedSummary(tx, now),
     recoveredMoney(tx, { range: month, timezone }),
   ]);
-  const ending = await endingPackages(tx, now);
+  // H-56: the package balance is Pro.
+  const packagesOn = await featureEnabledIn(tx, tenantId, Feature.packageBalance);
+  const ending = packagesOn ? await endingPackages(tx, now) : [];
   const waiting = conversations.filter((item) => NEEDS_YOU.includes(item.state));
   return {
     timezone,

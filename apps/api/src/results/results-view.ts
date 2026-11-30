@@ -1,4 +1,12 @@
-import { AppointmentStatus, ContactOrigin, MIN_SAMPLE, recoveredMoney, type Tx } from '@app/db';
+import { Feature } from '@app/core';
+import {
+  AppointmentStatus,
+  ContactOrigin,
+  MIN_SAMPLE,
+  featureEnabledIn,
+  recoveredMoney,
+  type Tx,
+} from '@app/db';
 import { periodRange, type Period, type Range } from '../period.ts';
 import {
   activeConversations,
@@ -47,6 +55,15 @@ async function appointmentCounts(tx: Tx, { range, now }: { range: Range; now: Da
  * Counts and the numerators/denominators of the rates, never a percentage: the screen shows the
  * formula and applies `minSample`. Appointment requests are not measured (nothing records them).
  */
+/** H-56: the recovered-money report is Pro; null below it (the screen leaves it out). */
+async function recoveredReport(
+  tx: Tx,
+  { tenantId, range, timezone }: { tenantId: string; range: Range; timezone: string },
+) {
+  const on = await featureEnabledIn(tx, tenantId, Feature.recoveredReport);
+  return on ? recoveredMoney(tx, { range, timezone }) : null;
+}
+
 export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInput) {
   const { timezone } = await tx.tenant.findUniqueOrThrow({
     where: { id: tenantId },
@@ -66,7 +83,7 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     tx.contact.groupBy({ by: ['origin'], where: { createdAt: created }, _count: true }),
     appointmentCounts(tx, { range, now }),
     tx.contact.findFirst({ orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
-    recoveredMoney(tx, { range, timezone }),
+    recoveredReport(tx, { tenantId, range, timezone }),
   ]);
   return {
     period,

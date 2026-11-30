@@ -49,7 +49,7 @@ async function ask(tenantId: string, contactId: string) {
       effects: { handoff: false },
       health: () => Promise.resolve(false),
     },
-    Plan.essencial,
+    Plan.pro,
   );
   const execute = tools[ToolName.packages]?.execute as Execute | undefined;
   if (!execute) throw new Error('no package tool');

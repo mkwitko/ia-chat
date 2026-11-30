@@ -1,3 +1,4 @@
+import { Feature } from '@app/core';
 import { AgendaError, AppointmentCreator, bookAppointment, rescheduleAppointment } from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
@@ -51,7 +52,7 @@ async function gateOf(context: ToolContext, choice: SlotChoice) {
   return gate.ok ? { professionalId: gate.professionalId } : { refusal: failure(gate.error) };
 }
 
-export function agendaTools(context: ToolContext): ToolSet {
+export function agendaTools(context: ToolContext, features: ReadonlySet<Feature>): ToolSet {
   return {
     [AgendaToolName.availability]: availabilityTool(context),
     [AgendaToolName.book]: bookTool(context),
@@ -59,7 +60,8 @@ export function agendaTools(context: ToolContext): ToolSet {
     [AgendaToolName.cancel]: cancelTool(context),
     [AgendaToolName.confirm]: confirmTool(context),
     [AgendaToolName.list]: listTool(context),
-    [AgendaToolName.waitlist]: waitlistTool(context),
+    // H-56: the waitlist is Pro.
+    ...(features.has(Feature.waitlist) ? { [AgendaToolName.waitlist]: waitlistTool(context) } : {}),
   };
 }
 

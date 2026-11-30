@@ -1,4 +1,4 @@
-import { parseBusinessProfile } from '@app/core';
+import { Feature, parseBusinessProfile } from '@app/core';
 import {
   adjustPackage,
   contactPackages,
@@ -10,6 +10,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
+import { requireFeature } from '../features/feature-guard.ts';
 import { HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { notFound, parsed, tenantOf } from '../setup/guarded.ts';
@@ -39,8 +40,10 @@ const adjustSchema = z
   .strict();
 
 export function registerPackageRoutes(app: FastifyInstance): void {
-  app.get(PATH, { preHandler: requireTenant() }, list);
-  const change = { preHandler: requireTenant(Permission.agendaBook) };
+  // H-56: the package balance is Pro.
+  const feature = requireFeature(Feature.packageBalance);
+  app.get(PATH, { preHandler: [requireTenant(), feature] }, list);
+  const change = { preHandler: [requireTenant(Permission.agendaBook), feature] };
   app.post(PATH, change, create);
   app.post(ADJUST_PATH, change, adjust);
 }

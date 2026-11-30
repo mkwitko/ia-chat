@@ -1,5 +1,7 @@
+import { Feature } from '@app/core';
 import {
   AppointmentCreator,
+  featureEnabledIn,
   localDayRange,
   MessageAuthor,
   MessageDirection,
@@ -11,6 +13,20 @@ import type { WeeklyReport } from './weekly-text.ts';
 
 const WEEK_DAYS = 7;
 const ANSWERED_BY = [MessageAuthor.ai, MessageAuthor.human];
+
+/** Conversations the assistant or the team answered in the period (imported history left out). */
+function answeredConversations(tx: Tx, createdAt: { gte: Date; lt: Date }) {
+  return tx.message.findMany({
+    where: {
+      direction: MessageDirection.outbound,
+      author: { in: ANSWERED_BY },
+      imported: false,
+      createdAt,
+    },
+    distinct: ['conversationId'],
+    select: { conversationId: true },
+  });
+}
 
 /**
  * Research 09 #2: the seven local days before today (run on Monday: last Monday to Sunday).
@@ -30,20 +46,12 @@ export async function readWeeklyReport(
   const last = localDayRange(now, timezone, -1);
   const range = { start: first.start, end: last.end };
   const created = { gte: range.start, lt: range.end };
-  const [answered, booked, money, unanswered] = await Promise.all([
-    tx.message.findMany({
-      where: {
-        direction: MessageDirection.outbound,
-        author: { in: ANSWERED_BY },
-        imported: false,
-        createdAt: created,
-      },
-      distinct: ['conversationId'],
-      select: { conversationId: true },
-    }),
+  const [answered, booked, money, unanswered, withRecovered] = await Promise.all([
+    answeredConversations(tx, created),
     tx.appointment.count({ where: { createdBy: AppointmentCreator.ai, createdAt: created } }),
     recoveredMoney(tx, { range, timezone }),
     tx.knowledgeItem.count({ where: { active: true, answer: null } }),
+    featureEnabledIn(tx, tenantId, Feature.recoveredReport),
   ]);
   return {
     from: first.day,
@@ -52,6 +60,7 @@ export async function readWeeklyReport(
     booked,
     attended: money.count,
     valueCents: money.valueCents,
+    withRecovered,
     unanswered,
     minSample: MIN_SAMPLE,
   };

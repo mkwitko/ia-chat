@@ -21,6 +21,12 @@ enum FeatureKey {
   ocr_pix_receipt
   ocr_id_card
   ocr_medical_request
+  waitlist
+  package_balance
+  recovered_report
+  no_show_follow_up
+  lead_follow_up
+  review_request
 }
 
 /// H-52 (spec 05, "Alternativa sem integração"): the professional's own Pix key for the patient's

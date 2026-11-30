@@ -64,13 +64,9 @@ describe('business profile', () => {
     expect(audits).toHaveLength(1);
   });
 
-  it('keeps the no-show message off by default and turns it on (M-09)', async () => {
-    const before = (await call('GET', '/api/profile')).json<{ noShowFollowUp: boolean }>();
-    expect(before.noShowFollowUp).toBe(false);
+  it('no longer takes the no-show switch: it is in Recursos (H-56)', async () => {
     const payload = { ...PROFILE, noShowFollowUp: true };
-    expect((await call('PUT', '/api/profile', { payload })).statusCode).toBe(200);
-    const after = (await call('GET', '/api/profile')).json<{ noShowFollowUp: boolean }>();
-    expect(after.noShowFollowUp).toBe(true);
+    expect((await call('PUT', '/api/profile', { payload })).statusCode).toBe(400);
   });
 
   it('refuses a fractional package price and lets the receptionist only read', async () => {

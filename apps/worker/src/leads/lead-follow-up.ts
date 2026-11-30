@@ -1,4 +1,4 @@
-import { LEAD_FOLLOW_UP_LOOKBACK_DAYS, MS_PER_DAY } from '@app/core';
+import { Feature, LEAD_FOLLOW_UP_LOOKBACK_DAYS, MS_PER_DAY } from '@app/core';
 import {
   PipelineStage,
   ScheduledMessageKind,
@@ -14,7 +14,7 @@ import {
   type ProactiveResult,
 } from '../waitlist/proactive.ts';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
-import { forEachTenant } from '../waitlist/tenants.ts';
+import { forEachTenantWith } from '../waitlist/tenants.ts';
 
 // M-10 (spec 11, "Recuperação de lead"): a lead that went quiet gets ONE message, with the text
 // the owner approved. Same path as the other proactive sends (opt-out gate, AI control, 24 h
@@ -28,34 +28,30 @@ const MAX_PER_RUN = 5;
 
 export async function sweepLeadFollowUps(deps: LeadFollowUpDeps): Promise<number> {
   let sent = 0;
-  await forEachTenant(
-    deps,
-    { leadFollowUp: true, leadFollowUpText: { not: null } },
-    async (tenantId) => {
-      const { leadFollowUpDays: days, leadFollowUpText: text } = await deps.db.withTenant(
-        tenantId,
-        (tx) =>
-          tx.tenant.findUniqueOrThrow({
-            where: { id: tenantId },
-            select: { leadFollowUpDays: true, leadFollowUpText: true },
-          }),
+  await forEachTenantWith(deps, Feature.leadFollowUp, async (tenantId) => {
+    const { leadFollowUpDays: days, leadFollowUpText: text } = await deps.db.withTenant(
+      tenantId,
+      (tx) =>
+        tx.tenant.findUniqueOrThrow({
+          where: { id: tenantId },
+          select: { leadFollowUpDays: true, leadFollowUpText: true },
+        }),
+    );
+    if (!text) return;
+    const due = await deps.db.withTenant(tenantId, (tx) => quietLeads(tx, { deps, days }));
+    for (const { id, contactId } of due) {
+      const result = await deps.db.withTenant(tenantId, (tx) =>
+        followUp(tx, { deps, tenantId, target: { conversationId: id, contactId }, text }),
       );
-      if (!text) return;
-      const due = await deps.db.withTenant(tenantId, (tx) => quietLeads(tx, { deps, days }));
-      for (const { id, contactId } of due) {
-        const result = await deps.db.withTenant(tenantId, (tx) =>
-          followUp(tx, { deps, tenantId, target: { conversationId: id, contactId }, text }),
-        );
-        if (result?.outcome === ProactiveOutcome.sent) sent += 1;
-        if (result?.conversationId && tellsProfessional(result.outcome))
-          await deps.notify({
-            tenantId,
-            conversationId: result.conversationId,
-            reason: NotifyReason.leadFollowUp,
-          });
-      }
-    },
-  );
+      if (result?.outcome === ProactiveOutcome.sent) sent += 1;
+      if (result?.conversationId && tellsProfessional(result.outcome))
+        await deps.notify({
+          tenantId,
+          conversationId: result.conversationId,
+          reason: NotifyReason.leadFollowUp,
+        });
+    }
+  });
   return sent;
 }
 

@@ -28,7 +28,7 @@ export function FeaturesScreen() {
           {features.data.features.map((state) => (
             <li key={state.feature} className="grid gap-2">
               <FeatureRow state={state} />
-              {state.feature === FeatureKey.pixDeposit && state.included && <DepositLinks />}
+              {state.included && <ConfigLinks feature={state.feature} />}
             </li>
           ))}
         </ul>
@@ -57,17 +57,30 @@ function FeatureRow({ state }: Readonly<{ state: FeatureState }>) {
   );
 }
 
-/** H-52: the Pix key and amounts, and the deposits waiting for confirmation. */
-function DepositLinks() {
-  const link = 'pl-8 text-sm font-medium underline underline-offset-4';
+/** Where each feature is configured (H-52 deposits; H-56 the automatic messages). */
+const CONFIG_LINKS: Partial<Record<FeatureKey, readonly { to: string; label: string }[]>> = {
+  [FeatureKey.pixDeposit]: [
+    { to: Route.depositSettings, label: DepositsCopy.settingsLink },
+    { to: Route.deposits, label: DepositsCopy.title },
+  ],
+  [FeatureKey.leadFollowUp]: [{ to: Route.growth, label: Copy.configure }],
+  [FeatureKey.reviewRequest]: [{ to: Route.growth, label: Copy.configure }],
+};
+
+function ConfigLinks({ feature }: Readonly<{ feature: FeatureKey }>) {
+  const links = CONFIG_LINKS[feature];
+  if (!links) return null;
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1">
-      <Link to={Route.depositSettings} className={link}>
-        {DepositsCopy.settingsLink}
-      </Link>
-      <Link to={Route.deposits} className={link}>
-        {DepositsCopy.title}
-      </Link>
+      {links.map((link) => (
+        <Link
+          key={link.to}
+          to={link.to}
+          className="pl-8 text-sm font-medium underline underline-offset-4"
+        >
+          {link.label}
+        </Link>
+      ))}
     </div>
   );
 }

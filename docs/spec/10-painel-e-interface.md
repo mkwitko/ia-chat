@@ -136,7 +136,7 @@ Aviso fixo de linha de base: os números começam na data do primeiro registro; 
 - **Como ele se apresenta** (`/apresentacao`): como assistente virtual (com o nome), como a recepção ou como você, com a prévia da primeira mensagem.
 - **Jeito de escrever** (`/tom`, era "Tom de voz"): mensagens de exemplo e as quatro perguntas. "Opcional" até ser preenchido.
 - **O que ele sabe responder** (`/base`, era "Base de conhecimento"): perguntas e respostas; "Falta configurar" enquanto houver pergunta esperando você.
-- **Mensagens automáticas** (`/retorno`, era "Retorno e avaliações"): retorno a quem sumiu e pedido de avaliação.
+- **Mensagens automáticas** (`/retorno`, era "Retorno e avaliações"): retorno a quem sumiu (espera e texto confirmado) e pedido de avaliação (espera e link). Ligar e desligar fica em Recursos (H-56): cada bloco mostra "Ligado." ou "Desligado." (ou o plano que tem o recurso) e o link "Ligar ou desligar em Recursos".
 - **Testar o assistente** (`/simulador`, era "Simulador").
 - **Perguntas que o assistente não soube**: o assistente registra a pergunta (`registrar_duvida_sem_resposta`) como item inativo, sem resposta, de origem `unanswered`. A tela agrupa as parecidas (normalização de caixa, acento, pontuação e palavras de ligação; iguais ou com metade das palavras em comum) e mostra "Perguntada N vezes", as mais repetidas primeiro. O dono escreve ou edita a resposta e aprova: vira um item ativo da base, que o assistente passa a usar, e as cópias do grupo somem. "Descartar" remove o grupo. O botão "IA sugere resposta" (só ao clicar; usa o perfil do negócio, sem preços nem dados de paciente) devolve um rascunho para editar; se o rascunho trouxer valor ou horário, é trocado por um aviso para usar o perfil e a agenda. Só o dono aprova, descarta e pede sugestão. O número de grupos pendentes aparece na lista de Início ("Responder N perguntas") e como contador na linha Assistente de Mais.
 - **Simulador**: conversa de teste que não envia nada ao WhatsApp, com a indicação de qual informação o assistente usou.
@@ -153,7 +153,7 @@ Aviso fixo de linha de base: os números começam na data do primeiro registro; 
 - **Horários** (`/horarios`): a semana, folgas e férias, e em "Mais opções" a hora do resumo da agenda de amanhã; com mais de um profissional, a troca de profissional no topo e "Serviços que atende". Resumo: "Ter a Qui, 7h–20h" (dias seguidos viram intervalo; da primeira hora à última).
 - **Endereço** (`/endereco`): endereços, o primeiro é o principal, com nome e como chegar.
 - **Quem atende** (`/quem-atende`): profissionais; cada um com o link "Horários e serviços".
-- **Pagamento e desmarcação** (`/pagamentos`): formas de pagamento em pílulas e prazo para desmarcar; em "Mais opções", a regra em palavras e a mensagem depois de uma falta. Recebimento de sinal (módulo Pro, ainda por construir): Mercado Pago ou chave Pix, aqui.
+- **Pagamento e desmarcação** (`/pagamentos`): formas de pagamento em pílulas e prazo para desmarcar; em "Mais opções", a regra em palavras (a mensagem depois de uma falta passou para Recursos, H-56). Recebimento de sinal (módulo Pro, ainda por construir): Mercado Pago ou chave Pix, aqui.
 - **WhatsApp** (`/whatsapp`): estado, número e a ação para conectar ou trocar o número; a importação do histórico; em "Mais opções", a conexão por QR code (com o aviso de risco sempre visível).
 - **Google Agenda** (`/google-agenda`, opcional): conectar, escolher a agenda, desconectar. Some quando a conexão não está disponível na conta.
 
@@ -165,13 +165,14 @@ Aviso fixo de linha de base: os números começam na data do primeiro registro; 
 
 ### Recursos
 
-`/mais/conta/recursos` (H-51, decisão do dono de 26/11/2026). Só o dono vê a linha em Conta e a tela. Uma lista com um interruptor por recurso do catálogo ([01](01-produto-e-planos.md), "Recursos"), nome e uma frase em palavras simples. Recurso fora do plano aparece desligado e travado, com "Disponível no plano X"; sem botão de compra nem aviso repetido. Cada toque salva na hora.
+`/mais/conta/recursos` (H-51, decisão do dono de 26/11/2026). Só o dono vê a linha em Conta e a tela. Uma lista com um interruptor por recurso do catálogo ([01](01-produto-e-planos.md), "Recursos"), nome e uma frase em palavras simples. Recurso fora do plano aparece desligado e travado, com "Disponível no plano X"; sem botão de compra nem aviso repetido. Cada toque salva na hora. Abaixo do interruptor, quando o recurso tem o que configurar, um link leva à tela dele ("Sinal por Pix": chave e sinais; "Retomar quem não marcou" e "Pedir avaliação": "Configurar", que abre Mensagens automáticas). Decisão do dono de 30/11/2026 (H-56): é o único lugar que liga e desliga; as telas que configuram um recurso só mostram o estado e apontam para cá. Com "Saldo de pacotes" desligado, a ficha do cliente não mostra Pacotes e o Início não lista pacotes acabando; com "Dinheiro recuperado" desligado, Resultados não mostra o bloco nem o detalhe por semana.
 
 Contrato da API (estável; o assistente de configuração também usa):
 
 - `GET /api/features` → `{ plan, features: [{ feature, plan, included, enabled }] }`. `plan` de cada item é o plano mais baixo que o inclui; `included` diz se o plano do consultório o tem; `enabled` é o valor efetivo (nunca `true` fora do plano).
 - `PUT /api/features` com `{ features: { <chave>: true | false } }` (uma ou mais chaves; só as enviadas mudam) → a mesma resposta do GET. Ligar recurso fora do plano: 422 `feature_not_in_plan`, nada salvo. Chave desconhecida ou corpo vazio: 400. Grava auditoria (`entity = features`).
-- Só o dono (permissão `features`): profissional e recepção recebem 403.
+- Ler é de todos da conta (as telas escondem o que está desligado); mudar é só do dono (permissão `features`): profissional e recepção recebem 403 no PUT.
+- Rota de recurso desligado (por exemplo `/api/customers/:id/packages` sem "Saldo de pacotes") responde 403 `feature_off`.
 
 ### Sinal por Pix
 
