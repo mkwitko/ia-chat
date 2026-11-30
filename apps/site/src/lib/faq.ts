@@ -32,7 +32,7 @@ export const FAQS: readonly Faq[] = [
   },
   {
     question: 'O que a implantação inclui?',
-    answer: `Configuração por áudio e simulador conferido com você. Se o assistente não estiver atendendo em até ${setup.guaranteeDays} dias úteis, devolvemos os ${setup.fee}.`,
+    answer: `Configuração por áudio e simulador conferido com você. Se, por motivo nosso, o assistente não estiver atendendo em até ${setup.guaranteeDays} dias úteis, devolvemos os ${setup.fee}.`,
   },
   {
     question: 'Quem paga a Meta?',

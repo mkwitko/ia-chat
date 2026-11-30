@@ -21,4 +21,4 @@ O assistente só é ativado quando a Meta mostra um cartão na sua conta. Se voc
 
 O painel mostra o aviso da Meta em linguagem comum e um botão **Tentar concluir**, que continua de onde parou. Veja [Erros da Meta](/ajuda/erros-da-meta).
 
-Pode pular este passo e seguir com os outros (o simulador funciona sem ele), mas **o assistente só é ativado com o WhatsApp conectado**. Os **14 dias de teste grátis começam quando o número conecta**, não quando a conta é criada.
+Pode pular este passo e seguir com os outros (o simulador funciona sem ele), mas **o assistente só é ativado com o WhatsApp conectado** e depois do **primeiro pagamento** (1ª parcela da implantação e primeiro mês, em Mais › Conta › Assinatura).

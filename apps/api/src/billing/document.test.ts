@@ -8,20 +8,13 @@ import {
   type TestContext,
 } from '../test-support.ts';
 
-// S-05: 14-day trial from the WhatsApp (H-24), one trial per document, operator funnel.
+// S-05: one account per document, a legacy trial that ended stays off, operator funnel.
 
 const operatorEmail = uniqueEmail();
 const CPF = '529.982.247-25';
 const CPF_DIGITS = '52998224725';
 const CNPJ = '11.222.333/0001-81';
-const TRIAL_DAYS = 14;
 
-interface TrialBody {
-  phase: string;
-  daysLeft: number;
-  dataKeptUntil: string | null;
-  documentSet: boolean;
-}
 interface Funnel {
   signups: number;
   steps: { step: string; count: number }[];
@@ -44,28 +37,7 @@ async function newTenant() {
   return { call, tenantId };
 }
 
-describe('trial', () => {
-  it('waits for the WhatsApp, then runs 14 days without card (H-24)', async () => {
-    const { call, tenantId } = await newTenant();
-    expect((await call('GET', '/api/trial')).json<TrialBody>()).toMatchObject({ phase: 'none' });
-    await ctx.db.withTenant(tenantId, (tx) =>
-      tx.channel.create({ data: { tenantId, kind: 'cloud_api', status: 'connected' } }),
-    );
-    const body = (await call('GET', '/api/trial')).json<TrialBody>();
-    expect(body).toMatchObject({ phase: 'active', daysLeft: TRIAL_DAYS, documentSet: false });
-  });
-
-  it('shows the ended state with the data retention date', async () => {
-    const { call, tenantId } = await newTenant();
-    await ctx.db.client.tenant.update({
-      where: { id: tenantId },
-      data: { status: 'restricted', autonomy: 'off', trialEndedAt: new Date() },
-    });
-    const body = (await call('GET', '/api/trial')).json<TrialBody>();
-    expect(body.phase).toBe('ended');
-    expect(body.dataKeptUntil).not.toBeNull();
-  });
-
+describe('legacy trial (owner decision, 30/11/2026: no new trial)', () => {
   it('keeps the assistant off if activation is saved after the trial ended', async () => {
     const { call, tenantId } = await newTenant();
     await ctx.db.client.tenant.update({
@@ -78,7 +50,7 @@ describe('trial', () => {
   });
 });
 
-describe('one trial per document (RF-81)', () => {
+describe('one account per document (RF-81)', () => {
   it('accepts a valid CPF once and refuses the same document on another tenant', async () => {
     await ctx.db.client.tenant.updateMany({
       where: { document: CPF_DIGITS },
@@ -86,23 +58,25 @@ describe('one trial per document (RF-81)', () => {
     });
     const first = await newTenant();
     const second = await newTenant();
-    expect((await first.call('PUT', '/api/trial/document', { document: CPF })).statusCode).toBe(
+    expect((await first.call('PUT', '/api/billing/document', { document: CPF })).statusCode).toBe(
       200,
     );
     const stored = await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: first.tenantId } });
     expect(stored.document).toBe(CPF_DIGITS);
-    const again = await second.call('PUT', '/api/trial/document', { document: CPF_DIGITS });
+    const again = await second.call('PUT', '/api/billing/document', { document: CPF_DIGITS });
     expect(again.statusCode).toBe(409);
-    expect((await first.call('GET', '/api/trial')).json<TrialBody>().documentSet).toBe(true);
+    const view = await first.call('GET', '/api/billing');
+    expect(view.json<{ documentSet: boolean }>().documentSet).toBe(true);
   });
 
   it('rejects documents with wrong check digits', async () => {
     const { call } = await newTenant();
     expect(
-      (await call('PUT', '/api/trial/document', { document: '529.982.247-24' })).statusCode,
+      (await call('PUT', '/api/billing/document', { document: '529.982.247-24' })).statusCode,
     ).toBe(400);
     expect(
-      (await call('PUT', '/api/trial/document', { document: CNPJ.slice(0, -1) + '0' })).statusCode,
+      (await call('PUT', '/api/billing/document', { document: CNPJ.slice(0, -1) + '0' }))
+        .statusCode,
     ).toBe(400);
   });
 });
@@ -121,7 +95,7 @@ describe('funnel for the operator (RF-86)', () => {
   it('counts each settled step and a new signup', async () => {
     const before = await funnel();
     const { call } = await newTenant();
-    await call('PUT', '/api/trial/document', { document: freshCpf() });
+    await call('PUT', '/api/billing/document', { document: freshCpf() });
     await call('POST', '/api/onboarding/specialty', { specialty: 'quiropraxia' });
     await call('PUT', '/api/onboarding/steps/services', { status: 'done' });
     const after = await funnel();

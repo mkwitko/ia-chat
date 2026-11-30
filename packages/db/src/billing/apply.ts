@@ -1,5 +1,5 @@
 import { fromDateKey, PaymentState, type ProviderPayment } from '@app/core';
-import { Autonomy, TenantStatus } from '../../generated/prisma/enums.ts';
+import { Autonomy, SetupFee, TenantStatus } from '../../generated/prisma/enums.ts';
 import type { Db } from '../index.ts';
 
 type Client = Db['client'];
@@ -11,48 +11,69 @@ interface TenantState {
   trialEndedAt: Date | null;
   billingOverdueSince: Date | null;
   billingPaidDueDate: Date | null;
+  setupFee: SetupFee;
+  setupFeePaymentId: string | null;
 }
 
-/** Not paying yet (invited consultório before its WhatsApp, H-24; or in the trial). */
+/** Not paying yet (invited consultório before its first payment; or in a legacy trial). */
 const BEFORE_PAYING: ReadonlySet<TenantStatus> = new Set([TenantStatus.setup, TenantStatus.trial]);
 const REOPENS: ReadonlySet<TenantStatus> = new Set([...BEFORE_PAYING, TenantStatus.restricted]);
 const maxDate = (a: Date | null, b: Date): Date => (a && a > b ? a : b);
 
+const TENANT_STATE = {
+  id: true,
+  status: true,
+  autonomy: true,
+  trialEndedAt: true,
+  billingOverdueSince: true,
+  billingPaidDueDate: true,
+  setupFee: true,
+  setupFeePaymentId: true,
+} as const;
+
+/** A subscription invoice, or the one-off first charge (setup fee + first month). */
+const tenantOf = (client: Client, payment: ProviderPayment) =>
+  client.tenant.findUnique({
+    where: payment.subscriptionId
+      ? { billingSubscriptionId: payment.subscriptionId }
+      : { setupFeePaymentId: payment.id },
+    select: TENANT_STATE,
+  });
+
 /**
- * Moves the tenant along with one subscription invoice (E-25). Webhook and reconciliation both
- * call it, so it must be safe to repeat and to receive out of order. Returns true when the tenant
- * was found and the invoice mattered.
+ * Moves the tenant along with one subscription invoice or its first charge (E-25). Webhook and
+ * reconciliation both call it, so it must be safe to repeat and to receive out of order. Returns
+ * true when the tenant was found and the payment mattered. Other one-off charges (the overage)
+ * match no tenant here.
  */
 export async function applyPayment(client: Client, payment: ProviderPayment): Promise<boolean> {
-  if (!payment.subscriptionId || payment.state === PaymentState.other) return false;
-  const tenant = await client.tenant.findUnique({
-    where: { billingSubscriptionId: payment.subscriptionId },
-    select: {
-      id: true,
-      status: true,
-      autonomy: true,
-      trialEndedAt: true,
-      billingOverdueSince: true,
-      billingPaidDueDate: true,
-    },
-  });
+  if (payment.state === PaymentState.other) return false;
+  const tenant = await tenantOf(client, payment);
   if (!tenant) return false;
   const due = fromDateKey(payment.dueDate);
-  if (payment.state === PaymentState.paid) return applyPaid(client, tenant, due);
-  return applyOpen(client, tenant, { payment, due });
+  if (payment.state !== PaymentState.paid) return applyOpen(client, tenant, { payment, due });
+  return applyPaid(client, tenant, { due, firstCharge: payment.id === tenant.setupFeePaymentId });
 }
 
-/** A paid invoice reopens a setup, trial or restricted tenant, unless an older invoice is still open. */
-async function applyPaid(client: Client, tenant: TenantState, due: Date): Promise<boolean> {
+/**
+ * A paid invoice reopens a setup, trial or restricted tenant, unless an older invoice is still
+ * open or the setup fee is still unpaid (a later month paid ahead does not turn the assistant on).
+ */
+async function applyPaid(
+  client: Client,
+  tenant: TenantState,
+  { due, firstCharge }: { due: Date; firstCharge: boolean },
+): Promise<boolean> {
   const clears = !tenant.billingOverdueSince || due >= tenant.billingOverdueSince;
-  const reopen = REOPENS.has(tenant.status);
-  const backOn = reopen && clears;
+  const feeSettled = firstCharge || tenant.setupFee !== SetupFee.due;
+  const backOn = REOPENS.has(tenant.status) && clears && feeSettled;
   const trialEnded = tenant.trialEndedAt !== null && tenant.autonomy === Autonomy.off;
   await client.tenant.update({
     where: { id: tenant.id },
     data: {
       billingPaidDueDate: maxDate(tenant.billingPaidDueDate, due),
       billingInvoiceUrl: null,
+      ...(firstCharge ? { setupFee: SetupFee.paid } : {}),
       ...(clears ? { billingOverdueSince: null, billingNoticeStep: 0 } : {}),
       ...(backOn ? { status: TenantStatus.active } : {}),
       ...(backOn && trialEnded ? { autonomy: Autonomy.approve } : {}),

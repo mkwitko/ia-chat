@@ -13,7 +13,7 @@ export type PaymentState = (typeof PaymentState)[keyof typeof PaymentState];
 export interface ProviderPayment {
   id: string;
   customerId: string;
-  /** Null for a one-off charge (the overage). */
+  /** Null for a one-off charge (the overage, the setup fee). */
   subscriptionId: string | null;
   state: PaymentState;
   dueDate: string;
@@ -59,7 +59,11 @@ export interface BillingProvider {
   cancelSubscription(subscriptionId: string): Promise<void>;
   getSubscription(subscriptionId: string): Promise<ProviderSubscription>;
   listPayments(subscriptionId: string): Promise<ProviderPayment[]>;
-  createCharge(input: NewCharge): Promise<{ id: string }>;
+  /** A one-off charge; its invoice link comes back with it. */
+  createCharge(input: NewCharge): Promise<ProviderPayment>;
+  getPayment(paymentId: string): Promise<ProviderPayment>;
+  /** Removes an unpaid one-off charge, so nobody pays it later. */
+  cancelCharge(paymentId: string): Promise<void>;
 }
 
 export class BillingError extends Error {

@@ -8,13 +8,15 @@ Substitui a decisão de 25/11 (sem implantação, 14 dias grátis). O dono decid
 |---|---:|---:|---:|---|---|
 | Essencial | R$ 197 | 300 | R$ 0,40 | 1 | sim (entrada) |
 | Agenda | R$ 297 | 500 | R$ 0,40 | 1 | sim (destaque) |
-| Pro | R$ 497 | 1.000 | R$ 0,35 | 1 | em breve |
-| Clínica | R$ 697 | 1.000 (+250 por profissional extra) | R$ 0,35 | 2 incluídos; +R$ 147/mês cada | em breve |
+| Pro | R$ 497 | 1.000 | R$ 0,35 | 1 | sim (desde 30/11; recursos não lançados aparecem como "em breve" no plano) |
+| Clínica | R$ 697 | 1.000 (+250 por profissional extra) | R$ 0,35 | 2 incluídos; +R$ 147/mês cada | sim (desde 30/11; idem) |
 
 - **Implantação:** R$ 497, uma vez, em qualquer plano. Inclui configuração feita com o dono a partir de um áudio, importação do histórico de conversas e ajuste no simulador.
 - **Sem teste grátis.** Sem fidelidade: cancela quando quiser e usa até o fim do mês pago.
 - **Meta:** paga pelo cliente direto à Meta. Exemplo: 400 conversas no mês ≈ R$ 55.
-- Fonte única dos valores mensais: `packages/core/src/plans.ts`. A implantação ainda não está em código (ver "Onde entra").
+- **Implantação em 2x sem juros** (decisão do dono, 30/11/2026): R$ 248,50 com o 1º mês e R$ 248,50 com o 2º. Primeiro pagamento do Essencial: R$ 445,50.
+- **Garantia da implantação** (decisão do dono, 30/11/2026): se o assistente não estiver atendendo pacientes em 7 dias úteis depois do pagamento da implantação, por motivo nosso, devolvemos os R$ 497. Devolução manual pelo operador.
+- Fonte única de mensalidades, implantação, parcelas e prazo da garantia: `packages/core/src/plans.ts` (`PLANS`, `SETUP_FEE`, `SETUP_FEE_INSTALLMENT`, `SETUP_GUARANTEE_BUSINESS_DAYS`).
 
 ## 2. O que o painel simulado disse (20 compradores, 30/11/2026)
 
@@ -26,10 +28,10 @@ Substitui a decisão de 25/11 (sem implantação, 14 dias grátis). O dono decid
 
 ## 3. Recomendação (sem mudar o preço do dono)
 
-1. **Garantia da implantação:** "Se em 7 dias úteis depois do seu áudio o assistente não estiver atendendo, devolvemos os R$ 497." Custo esperado baixo (a configuração é nossa); ataca a objeção n.º 1. **Precisa de decisão do dono.**
+1. **Garantia da implantação:** "Se em 7 dias úteis depois do seu áudio o assistente não estiver atendendo, devolvemos os R$ 497." Custo esperado baixo (a configuração é nossa); ataca a objeção n.º 1. **Decidido pelo dono (30/11/2026), contando 7 dias úteis do pagamento da implantação.**
 2. **Ver antes de pagar:** na conversa de convite, mostrar o simulador respondendo com o serviço e o preço do próprio profissional (cadastro rápido feito pelo fundador). Já é o que o painel pede ("ver funcionando com meus próprios dados"). Custo: 15 minutos do fundador.
 3. **Aprovar antes de enviar como recurso padrão do primeiro mês**, apresentado como controle, não como "fase". Responde a "e se errar?".
-4. **Implantação em 2x sem juros** (cartão ou Pix). Primeiro pagamento do Essencial cai de R$ 694 para R$ 445,50. **Precisa de decisão do dono.**
+4. **Implantação em 2x sem juros** (cartão ou Pix). Primeiro pagamento do Essencial cai de R$ 694 para R$ 445,50. **Decidido pelo dono (30/11/2026).**
 5. Na página, ancorar o primeiro mês do **Essencial: R$ 197 + R$ 497**. Não usar "de R$ X por R$ Y".
 
 ## 4. Teste com compradores reais
@@ -38,4 +40,4 @@ Nas 10 primeiras conversas de convite: metade com garantia da implantação, met
 
 ## Onde entra
 
-`packages/core/src/plans.ts` (adicionar `SETUP_FEE_CENTS = 49_700` e remover o teste), `apps/site` (/precos, FAQ, landing via `landing-copy.md`), `docs/spec/01` (linha "Não há taxa de implantação" e teste de 14 dias) e `docs/legal` (termos: implantação e ausência de teste). Fora deste PR: aqui só `founder/`.
+Feito em 30/11/2026: `packages/core/src/plans.ts` (taxa, parcelas, garantia, os 4 planos à venda), cobrança no Asaas (`apps/api/src/billing`), painel (Assinatura, Conta, Início), `docs/spec/01`, `05`, `09`, `10`, `README` (H-54) e `docs/legal/termos-de-uso.md` (versão 1.1). O site lê os valores de `plans.ts`.

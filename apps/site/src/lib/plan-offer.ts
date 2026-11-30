@@ -1,19 +1,19 @@
-import { CLINICA_INCLUDED_PROFESSIONALS, EXTRA_PROFESSIONAL, PLANS, PlanId } from '@app/core';
+import {
+  CLINICA_INCLUDED_PROFESSIONALS,
+  EXTRA_PROFESSIONAL,
+  PLANS,
+  PlanId,
+  SETUP_FEE,
+  SETUP_FEE_INSTALLMENT,
+  SETUP_FEE_INSTALLMENTS,
+  SETUP_GUARANTEE_BUSINESS_DAYS,
+} from '@app/core';
 import { formatBrl, formatBrlShort, formatCount } from './money.ts';
 import { FEATURED_PLAN, PLAN_NAMES, PLAN_ORDER } from './plans-view.ts';
 
 // The offer as the landing and /precos show it (founder/landing-copy.md, section 9, with the
-// owner's decisions of 30/11/2026). Prices and franchises come from PLANS; only words live here.
-
-/**
- * One-time setup fee and its installments (owner, 30/11/2026).
- * TODO: read SETUP_FEE from packages/core/src/plans.ts once billing exports it, so the price has
- * one source.
- */
-export const SETUP_FEE_CENTS = 49_700;
-export const SETUP_INSTALLMENTS = 2;
-/** Business days after payment until the assistant answers, or the setup fee is refunded. */
-export const SETUP_GUARANTEE_DAYS = 7;
+// owner's decisions of 30/11/2026). Prices, franchises and the setup fee come from plans.ts; only
+// words live here.
 
 export interface PlanItem {
   label: string;
@@ -45,7 +45,7 @@ const COPY = {
       { label: 'Google Agenda' },
       { label: 'Lembretes' },
       { label: 'Sinal por Pix' },
-      { label: 'Leitura do comprovante', soon: true },
+      { label: 'Leitura do comprovante' },
     ],
   },
   [PlanId.pro]: {
@@ -111,10 +111,10 @@ export interface SetupTerms {
 
 export function setupTerms(): SetupTerms {
   return {
-    fee: formatBrlShort(SETUP_FEE_CENTS),
-    installment: formatBrl(SETUP_FEE_CENTS / SETUP_INSTALLMENTS),
-    installments: String(SETUP_INSTALLMENTS),
-    guaranteeDays: String(SETUP_GUARANTEE_DAYS),
+    fee: formatBrlShort(SETUP_FEE),
+    installment: formatBrl(SETUP_FEE_INSTALLMENT),
+    installments: String(SETUP_FEE_INSTALLMENTS),
+    guaranteeDays: String(SETUP_GUARANTEE_BUSINESS_DAYS),
     overageLow: formatBrl(PLANS[PlanId.essencial].overageCents),
     overageHigh: formatBrl(PLANS[PlanId.pro].overageCents),
   };

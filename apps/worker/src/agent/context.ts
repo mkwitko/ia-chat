@@ -1,4 +1,5 @@
 import { buildState, loadTenantContext, type AgentInput as TenantAgentInput } from '@app/agent';
+import { ReadingKind, readMediaInfo } from '@app/core';
 import { MessageAuthor, MessageType, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
 
@@ -17,6 +18,9 @@ const PLACEHOLDER: Partial<Record<MessageType, string>> = {
 // The transcript enters the turn as the patient's words, marked as audio (spec 03).
 const AUDIO_PREFIX = '[áudio transcrito] ';
 const PROFESSIONAL_PREFIX = '[o profissional respondeu] ';
+// H-53: the model never sees what was read; for a receipt it only learns who confirms.
+const RECEIPT =
+  '[comprovante de Pix: quem confirma o recebimento é o profissional, que vai conferir na conta]';
 export interface AgentInput extends TenantAgentInput {
   contactId: string;
 }
@@ -73,13 +77,19 @@ async function loadHistory(
   return { history, firstMessage: answered === 0 };
 }
 
+function placeholder(message: { type: MessageType; media: unknown }): string {
+  const receipt = readMediaInfo(message.media)?.reading === ReadingKind.pixReceipt;
+  return receipt ? RECEIPT : (PLACEHOLDER[message.type] ?? '');
+}
+
 function toModelMessage(message: {
   author: MessageAuthor;
   type: MessageType;
   text: string | null;
+  media: unknown;
 }): ModelMessage | null {
   const spoken = message.type === MessageType.audio && message.text ? AUDIO_PREFIX : '';
-  const text = spoken + (message.text ?? PLACEHOLDER[message.type] ?? '');
+  const text = spoken + (message.text ?? placeholder(message));
   if (message.author === MessageAuthor.system || !text) return null;
   if (message.author === MessageAuthor.patient) return { role: 'user', content: text };
   return {

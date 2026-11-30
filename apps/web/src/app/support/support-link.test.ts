@@ -4,7 +4,7 @@ import { emailLink, supportMessage, whatsappLink } from './support-link';
 const context = {
   tenant: 'a1b2c3d4',
   plan: 'essencial',
-  status: 'trial',
+  status: 'active',
   page: '/mais/plano-e-uso',
 };
 

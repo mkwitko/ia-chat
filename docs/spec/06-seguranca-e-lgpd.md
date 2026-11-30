@@ -16,9 +16,18 @@ Mensagem de paciente a profissional de saúde pode conter dado sensível mesmo q
 |---|---|
 | RN-20 | O assistente pode perguntar a queixa (o que incomoda e há quanto tempo) (decisão do dono, 25/11/2026), sem insistir e sem avaliar. Antes era proibido; o risco (dado sensível pela LGPD, art. 11) fica aceito pelo dono. O aviso de privacidade da primeira mensagem (M-01) deve citar que a queixa pode ser perguntada |
 | RN-21 | Informação de saúde que o paciente envia, espontaneamente ou porque o assistente perguntou, fica só no texto da mensagem. Não é extraída para campos de cadastro, CRM, resumos de longo prazo ou relatórios |
-| RN-22 | Imagens e documentos não são enviados a modelo de IA |
+| RN-22 | Imagens e documentos não vão ao modelo da conversa. Exceção (decisão do dono, 26/11/2026, H-53): com o recurso de leitura ligado, a imagem do paciente vai a um modelo de visão só para preencher campos de uma sugestão ao profissional (ver "Leitura de imagens"); o que foi lido nunca volta ao modelo da conversa |
 | RN-23 | Relatórios e análises trabalham com metadados e categorias administrativas |
 | RN-24 | Traços de IA têm nome e telefone mascarados |
+
+## Leitura de imagens (H-53)
+
+Decisão do dono, 26/11/2026. Recursos `ocr_pix_receipt` (Agenda), `ocr_id_card` e `ocr_medical_request` (Pro; o de exame nasce desligado), ver [01](01-produto-e-planos.md), "Recursos".
+
+- Só imagens enviadas pelo paciente, só com o recurso ligado, e o modelo só pode responder os tipos ligados. Chamada pelo nosso `packages/ai` (Vercel AI Gateway, sem retenção, sem treino); o traço da chamada não grava a imagem nem a resposta (`recordInputs` e `recordOutputs` desligados).
+- O resultado é uma sugestão em `image_readings` (RLS), vista só no painel. Nada é feito sozinho: o comprovante nunca confirma pagamento (A-17), só o toque do profissional.
+- Nunca entra em outro prompt, resumo, relatório ou log. O log da leitura leva só ids e o nome do erro.
+- Apagada junto com a mídia da mensagem (H-34, 90 dias depois da última mensagem da conversa), e na hora com a conversa ou o consultório.
 
 ## Transferência internacional
 

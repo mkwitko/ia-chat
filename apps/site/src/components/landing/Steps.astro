@@ -1,5 +1,5 @@
 ---
-import { SETUP_GUARANTEE_DAYS } from '../../lib/plan-offer.ts';
+import { SETUP_GUARANTEE_BUSINESS_DAYS } from '@app/core';
 // Section 5 (founder/landing-copy.md): three steps; the setup is ours. The deadline line is the
 // same promise the guarantee makes in the price section.
 const STEPS = [
@@ -25,7 +25,7 @@ const STEPS = [
       ))
     }
   </ol>
-  <p class="deadline">Implantação pronta em até {String(SETUP_GUARANTEE_DAYS)} dias úteis.</p>
+  <p class="deadline">Implantação pronta em até {String(SETUP_GUARANTEE_BUSINESS_DAYS)} dias úteis.</p>
 </section>
 
 <style>

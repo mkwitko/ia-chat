@@ -43,6 +43,7 @@ async function setup() {
       slug: `billing-${randomUUID()}`,
       status: 'active',
       trialEndsAt: null,
+      setupFee: 'paid',
       billingCustomerId: `${customer.id}-${randomUUID()}`,
       billingSubscriptionId: subscriptionId,
       billingOverageThrough: new Date('2027-01-01T00:00:00Z'),
@@ -72,6 +73,28 @@ async function setup() {
   const row = () => db.client.tenant.findUniqueOrThrow({ where: { id: tenant.id } });
   return { fake, subscriptionId, tenant, sent, run, row, email };
 }
+
+describe('first charge (setup fee + first month)', () => {
+  it('stays silent in setup, and a lost payment webhook is picked up by the daily run', async () => {
+    const { fake, tenant, run, row } = await setup();
+    const charge = await fake.createCharge({
+      customerId: 'cus_x',
+      cents: 69_400,
+      dueDate: DUE,
+      description: 'x',
+      reference: `setup:${tenant.id}`,
+    });
+    await db.client.tenant.update({
+      where: { id: tenant.id },
+      data: { status: 'setup', setupFee: 'due', setupFeePaymentId: charge.id },
+    });
+    expect(await db.withTenant(tenant.id, (tx) => isRestricted(tx, tenant.id))).toBe(true);
+    fake.setPaymentState(charge.id, PaymentState.paid);
+    await run();
+    expect(await row()).toMatchObject({ status: 'active', setupFee: 'paid' });
+    expect(await db.withTenant(tenant.id, (tx) => isRestricted(tx, tenant.id))).toBe(false);
+  });
+});
 
 describe('overdue ladder', () => {
   it('reconciles an overdue invoice, warns once and restricts at 7 days', async () => {

@@ -45,14 +45,14 @@ model Tenant {
   /// M-04: business profile (packages, payment methods, contacts...); shape in packages/core.
   businessProfile        Json         @default("{}") @map("business_profile")
   limits                 Json         @default("{}")
-  /// S-05 (RF-80): the trial ends here; null = no trial (the pilot). Default set in SQL: created + 14 days.
+  /// S-05 (RF-80): legacy trial end; null = no trial. No new trial starts (owner decision, 30/11/2026).
   trialEndsAt            DateTime?    @map("trial_ends_at") @db.Timestamptz
   /// S-05 (RF-88): when the sweep turned the assistant off; the data is kept 30 days from here.
   trialEndedAt           DateTime?    @map("trial_ended_at") @db.Timestamptz
   /// S-05 (RF-84): each abandonment reminder is sent once; the moment it was claimed.
   reminder1dSentAt       DateTime?    @map("reminder_1d_sent_at") @db.Timestamptz
   reminder3dSentAt       DateTime?    @map("reminder_3d_sent_at") @db.Timestamptz
-  /// S-05 (RF-81): CPF or CNPJ, digits only; unique, so one trial per document.
+  /// S-05 (RF-81): CPF or CNPJ, digits only; unique, so one account per document.
   document               String?
   /// E-25: Asaas ids. The subscription id is null while there is no subscription.
   billingCustomerId      String?      @unique @map("billing_customer_id")
@@ -69,6 +69,13 @@ model Tenant {
   billingOverageThrough  DateTime?    @map("billing_overage_through") @db.Date
   /// Cancelled subscription: the assistant works until here (end of the paid period), then stops.
   billingEndsAt          DateTime?    @map("billing_ends_at") @db.Timestamptz
+  /// Setup fee (owner decision, 30/11/2026): due once, with the first month; waived for tenants
+  /// that existed before the decision.
+  setupFee               SetupFee     @default(due) @map("setup_fee")
+  /// The one-off Asaas charge of the fee's first installment + first month; null until the client subscribes.
+  setupFeePaymentId      String?      @unique @map("setup_fee_payment_id")
+  /// The second installment of the fee, its own one-off charge due with the second month.
+  setupFeeSecondPaymentId String?     @unique @map("setup_fee_second_payment_id")
   /// E-26 (RF-63): when the status became cancelled (set by a trigger); the 30-day deletion clock starts here.
   cancelledAt            DateTime?    @map("cancelled_at") @db.Timestamptz
   /// E-26: when the deletion job erased this tenant's business data; null = not yet.
@@ -112,6 +119,7 @@ model Tenant {
   calendarIntegration  CalendarIntegration?
   featureSettings      FeatureSetting[]
   depositSettings      DepositSettings?
+  imageReadings        ImageReading[]
 
   @@map("tenants")
 }
@@ -141,6 +149,12 @@ enum IdentityMode {
   professional
 }
 
+enum SetupFee {
+  due
+  paid
+  waived
+}
+
 enum Autonomy {
   auto
   approve
@@ -148,9 +162,10 @@ enum Autonomy {
 }
 
 enum TenantStatus {
-  /// Invite-only signup (owner decision, 25/11/2026): created by an onboarding invite, no trial clock
-  /// yet. The 14-day trial starts when a channel first connects (trigger on channels, H-24).
+  /// Invite-only signup (owner decision, 25/11/2026): created by an onboarding invite. The panel
+  /// works; the assistant stays off until the first payment (setup fee + first month) is confirmed.
   setup
+  /// Legacy: the free trial ended on 30/11/2026; only tenants already in it keep it until its end.
   trial
   active
   restricted
