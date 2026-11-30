@@ -70,4 +70,6 @@ for (const name of names) {
       console.log(`${wrong.length ? 'FALHOU' : 'ok    '} ${name} ${item.id} ${wrong.join('; ')}`);
     }
 }
-console.log(`falhas: ${String(failed)} · custo: US$ ${(spent() / MICRO_PER_USD).toFixed(COST_DIGITS)}`);
+console.log(
+  `falhas: ${String(failed)} · custo: US$ ${(spent() / MICRO_PER_USD).toFixed(COST_DIGITS)}`,
+);
