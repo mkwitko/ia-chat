@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Tx } from '@app/db';
+import { Plan, type Tx } from '@app/db';
 import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
 import { Period } from '../period.ts';
 import { readResults } from './results-view.ts';
@@ -91,6 +91,8 @@ beforeAll(async () => {
   ctx = await startTestApp();
   tenantA = await createTenant(ctx, await signUpVerified(ctx));
   tenantB = await createTenant(ctx, await signUpVerified(ctx));
+  // H-56: the recovered-money report is Pro.
+  await ctx.db.client.tenant.updateMany({ where: { id: { in: [tenantA, tenantB] } }, data: { plan: Plan.pro } });
   await seedTenant(tenantA);
   await seedTenant(tenantB); // identical data: any leak doubles a number
 });
