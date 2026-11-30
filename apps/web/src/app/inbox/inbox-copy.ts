@@ -121,6 +121,8 @@ export const ConversationCopy = defineMessages({
     composerLabel: 'Responder ao paciente',
     composerPlaceholder: 'Escreva sua resposta',
     composerHint: 'Ao enviar por aqui, você assume a conversa.',
+    replyMyWay: 'Responder do meu jeito',
+    replyMyWayHint: 'Enviar a sua resposta assume a conversa: o assistente para de responder.',
     send: 'Enviar',
     sendMineAndTakeOver: 'Enviar a minha e assumir',
     sending: 'Enviando…',

@@ -83,12 +83,12 @@ function WeekStrip({ days, value, counts, onPick }: Readonly<StripProps>) {
 
 /** The day's number of appointments; a blank keeps the row aligned on empty days. */
 function CountMark({ count, on }: Readonly<{ count: number; on: boolean }>) {
-  if (count === 0) return <span className="h-4" aria-hidden="true" />;
+  if (count === 0) return <span className="h-5" aria-hidden="true" />;
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'min-w-4 rounded-full px-1 text-xs leading-4 font-semibold tabular-nums',
+        'min-w-5 rounded-full px-1.5 text-xs leading-5 font-semibold tabular-nums',
         on ? 'bg-primary-foreground text-primary' : 'bg-muted text-foreground',
       )}
     >

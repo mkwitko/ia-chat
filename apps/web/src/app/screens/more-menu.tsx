@@ -1,6 +1,7 @@
 import { LogOut } from 'lucide-react';
 import { MoreCopy } from '@/copy';
 import { Route } from '@/routes';
+import { useCanSeeResults } from '../results/results-access';
 import { SetupCopy, useSetupProgress } from '../shell/setup-progress';
 import { useSignOut } from '../shell/use-sign-out';
 import { MoreItemLink, type MoreRow } from './more-item-link';
@@ -12,9 +13,10 @@ const GROUP = 'divide-y border-y bg-card md:rounded-xl md:border md:shadow-card'
 function useRows(): MoreRow[] {
   const setup = useSetupProgress();
   const rows = useSettingsRows();
-  if (!setup) return rows;
+  const results: MoreRow[] = useCanSeeResults() ? [{ ...MoreCopy.results, to: Route.results }] : [];
+  if (!setup) return [...results, ...rows];
   const label = SetupCopy.label(setup.done, setup.total);
-  return [{ label, hint: setup.currentTitle, to: Route.onboarding }, ...rows];
+  return [{ label, hint: setup.currentTitle, to: Route.onboarding }, ...results, ...rows];
 }
 
 /** The settings list of "Mais" on the phone (the sidebar carries it from md up). */

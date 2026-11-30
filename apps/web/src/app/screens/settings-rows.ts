@@ -8,7 +8,7 @@ import { TeamRole } from '../team/team-copy';
 import type { MoreRow } from './more-item-link';
 
 /**
- * The settings pages, shared by "Mais" on the phone and "Configurações" in the sidebar. Equipe is
+ * The settings pages, shared by "Mais" on the phone and "Mais" in the sidebar. Equipe is
  * the owner's: the others do not see the row; the operator also gets the operator area.
  */
 export function useSettingsRows(): MoreRow[] {

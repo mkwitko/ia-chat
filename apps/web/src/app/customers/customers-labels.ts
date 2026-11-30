@@ -97,6 +97,11 @@ export const AppointmentStatusLabel: Record<string, string> = defineMessages({
   [Locale.enUS]: {},
 });
 
+const PastUnmarkedLabel = defineMessages({
+  [Locale.ptBR]: { text: 'Já passou: veio ou faltou?' },
+  [Locale.enUS]: {},
+});
+
 const OPEN_STATUSES = new Set(['scheduled', 'confirmed']);
 const MARKED_STATUSES = new Set(['completed', 'no_show']);
 
@@ -108,4 +113,15 @@ export function canMarkAttendance(
   const started = Date.parse(appointment.startsAt) <= now.getTime();
   const markable = OPEN_STATUSES.has(appointment.status) || MARKED_STATUSES.has(appointment.status);
   return started && markable;
+}
+
+/** The one status line for an appointment, in Agenda, Clientes and Início: a past one nobody marked asks. */
+export function appointmentStateLabel(
+  appointment: { startsAt: string; status: string },
+  now = new Date(),
+): string {
+  if (OPEN_STATUSES.has(appointment.status) && canMarkAttendance(appointment, now)) {
+    return PastUnmarkedLabel.text;
+  }
+  return AppointmentStatusLabel[appointment.status] ?? appointment.status;
 }

@@ -55,6 +55,8 @@ export const StatusCopy = defineMessages({
     optional: 'Opcional',
     edit: 'Editar',
     setUp: 'Configurar',
+    open: 'Abrir',
+    test: 'Testar',
     waiting: (count: number) => (count === 1 ? 'Falta 1 item' : `Faltam ${String(count)} itens`),
     allDone: 'Tudo pronto por aqui.',
   },

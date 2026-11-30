@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
 import { timeLabel } from '../agenda/agenda-dates';
-import { AppointmentStatusLabel } from '../customers/customers-labels';
+import { appointmentStateLabel } from '../customers/customers-labels';
 import { CardList, Note, Section } from '../screens/section';
 import { ROW_LINK } from './attention-section';
 import { HomeCopy as Copy } from './home-copy';
@@ -31,7 +31,7 @@ export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
                     {item.patientName ?? Copy.noPatient}
                   </span>
                   <span className="block truncate text-sm text-muted-foreground">
-                    {item.serviceName} · {AppointmentStatusLabel[item.status] ?? item.status}
+                    {item.serviceName} · {appointmentStateLabel(item)}
                   </span>
                 </span>
               </Link>

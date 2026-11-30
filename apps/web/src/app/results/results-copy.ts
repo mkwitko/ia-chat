@@ -16,6 +16,8 @@ export const ResultsCopy = defineMessages({
     periods: { month: 'Este mês', last_month: 'Mês passado', last_90_days: 'Últimos 90 dias' },
     insufficient: 'Ainda poucos dados',
     howTitle: 'Como calculamos',
+    bookedNote:
+      'Agendamentos podem passar as conversas: contam também os que você marcou e os de quem já conversava antes do período.',
     conversations: {
       title: 'Conversas',
       formula: 'Pessoas diferentes que conversaram com você no período.',

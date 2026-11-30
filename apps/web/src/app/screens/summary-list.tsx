@@ -9,6 +9,8 @@ export interface SummaryItem {
   to: string;
   icon: LucideIcon;
   summary: TopicSummary | null | undefined;
+  /** What the row does when it is not an editor ("Testar"); rows without a status say "Abrir". */
+  verb?: string;
 }
 
 const ROW =
@@ -25,16 +27,19 @@ export function SummaryList({ items }: Readonly<{ items: readonly SummaryItem[] 
     <ul className="divide-y overflow-hidden border-y bg-card md:rounded-xl md:border md:shadow-card">
       {shown.map((item) => (
         <li key={item.to}>
-          <SummaryRow item={item} next={item === next} />
+          <SummaryRow item={item} next={item === next} showDone={next !== undefined} />
         </li>
       ))}
     </ul>
   );
 }
 
-function SummaryRow({ item, next }: Readonly<{ item: SummaryItem; next: boolean }>) {
+function SummaryRow({
+  item,
+  next,
+  showDone,
+}: Readonly<{ item: SummaryItem; next: boolean; showDone: boolean }>) {
   const Icon = item.icon;
-  const status = item.summary?.status;
   return (
     <Link to={item.to} className={ROW}>
       <Icon
@@ -44,19 +49,24 @@ function SummaryRow({ item, next }: Readonly<{ item: SummaryItem; next: boolean 
       />
       <span className="grid min-w-0 flex-1 gap-1">
         <span className="text-base font-medium">{item.label}</span>
-        <Value summary={item.summary} />
+        <Value summary={item.summary} showDone={showDone} />
       </span>
-      <Action next={next} status={status} loading={item.summary === undefined} />
+      <Action next={next} verb={verbOf(item)} loading={item.summary === undefined} />
     </Link>
   );
 }
 
-function Value({ summary }: Readonly<{ summary: TopicSummary | undefined | null }>) {
+function Value({
+  summary,
+  showDone,
+}: Readonly<{ summary: TopicSummary | undefined | null; showDone: boolean }>) {
   if (!summary) return <span className="h-4 w-40 animate-pulse rounded bg-muted" />;
   return (
     <>
       <span className="line-clamp-2 text-sm text-muted-foreground">{summary.value}</span>
-      {summary.status && <StatusBadge status={summary.status} />}
+      {summary.status && (showDone || summary.status !== TopicStatus.done) && (
+        <StatusBadge status={summary.status} />
+      )}
     </>
   );
 }
@@ -88,19 +98,23 @@ export function StatusBadge({ status }: Readonly<{ status: TopicStatus }>) {
   }
 }
 
-/** Always "Editar" (one verb on every row); "Configurar" only where something is missing. */
-const actionLabel = (status: TopicStatus | undefined): string =>
-  status === TopicStatus.todo ? StatusCopy.setUp : StatusCopy.edit;
+/** The verb says what the row does: "Editar" for an editor, "Abrir" for a page, "Configurar" when missing. */
+function verbOf(item: SummaryItem): string {
+  if (item.verb) return item.verb;
+  const status = item.summary?.status;
+  if (status === undefined) return StatusCopy.open;
+  return status === TopicStatus.todo ? StatusCopy.setUp : StatusCopy.edit;
+}
 
 interface ActionProps {
   next: boolean;
-  status: TopicStatus | undefined;
+  verb: string;
   /** The row's summary has not arrived: a placeholder, not a verb that changes on arrival. */
   loading: boolean;
 }
 
-/** "Editar" on every row; the next topic to set up gets the filled "Configurar". */
-function Action({ next, status, loading }: Readonly<ActionProps>) {
+/** The verb on every row; the next topic to set up gets the filled "Configurar". */
+function Action({ next, verb, loading }: Readonly<ActionProps>) {
   if (loading)
     return <span className="h-4 w-14 shrink-0 animate-pulse rounded bg-muted" aria-hidden="true" />;
   if (next)
@@ -111,7 +125,7 @@ function Action({ next, status, loading }: Readonly<ActionProps>) {
     );
   return (
     <span className="flex shrink-0 items-center gap-0.5 text-sm font-medium text-muted-foreground group-hover:text-foreground">
-      {actionLabel(status)}
+      {verb}
       <ChevronRight className="size-4" aria-hidden="true" />
     </span>
   );

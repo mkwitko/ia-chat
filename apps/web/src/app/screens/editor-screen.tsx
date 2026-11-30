@@ -1,10 +1,11 @@
 import { cn } from '@/lib/utils';
-import { ChevronDown, ChevronLeft } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { CommonCopy } from '../setup/setup-copy';
 import { EditorCopy } from '../clinic/clinic-copy';
+import { BackLink } from './back-link';
 import { MoreItemLink, type MoreRow } from './more-item-link';
 
 interface EditorScreenProps {
@@ -24,13 +25,7 @@ export function EditorScreen({ title, intro, back, children }: Readonly<EditorSc
     <section className="w-full px-4 pt-3 pb-16 md:px-8 md:pt-6 xl:px-12">
       <div className="grid max-w-[35rem] grid-cols-[minmax(0,1fr)] gap-6">
         <div className="grid gap-1">
-          <Link
-            to={back.to}
-            className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
-          >
-            <ChevronLeft className="size-4" aria-hidden="true" />
-            {back.label}
-          </Link>
+          <BackLink {...back} className="" />
           <h1 className="text-xl">{title}</h1>
           {intro && <p className="text-base text-muted-foreground">{intro}</p>}
         </div>

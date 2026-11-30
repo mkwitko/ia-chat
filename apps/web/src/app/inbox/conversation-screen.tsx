@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { LoadingCopy } from '@/copy';
 import { ApiError } from '@/lib/api';
 import { Route } from '@/routes';
-import { Composer } from './composer';
+import { ReplySlot } from './composer';
 import { ControlBar } from './control-bar';
 import { displayName } from './conversation-row';
 import { HandoffBanner } from './handoff-banner';
@@ -90,7 +90,7 @@ function Body({ detail }: Readonly<{ detail: ConversationDetail }>) {
       {detail.draft && (
         <DraftCard key={detail.draft.turnId} conversationId={detail.id} draft={detail.draft} />
       )}
-      <Composer conversationId={detail.id} hasDraft={detail.draft !== null} />
+      <ReplySlot conversationId={detail.id} hasDraft={detail.draft !== null} />
     </>
   );
 }

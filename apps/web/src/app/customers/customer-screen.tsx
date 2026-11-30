@@ -14,7 +14,7 @@ import { CrmSections } from './customer-crm';
 import { PackagesSection } from './customer-packages';
 import { ReadingsSection } from './customer-readings';
 import { ExamsSection } from './customer-exams';
-import { customerName, formatPhone } from './customer-format';
+import { customerName, dayTimeLabel, formatPhone } from './customer-format';
 import { OriginSection } from './customer-origin';
 import { StageSection } from './customer-stage';
 import { useCustomer } from './customers-api';
@@ -50,20 +50,7 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
   const crmOn = useFeatureOn(FeatureKey.crm);
   return (
     <div className="grid pb-10">
-      <div className="grid gap-2 px-4 pb-2 md:px-0">
-        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          {customer.phone && <span className="tabular-nums">{formatPhone(customer.phone)}</span>}
-          <StageBadge stage={customer.stage} />
-        </p>
-        {customer.conversationId && (
-          <Button asChild className="w-full sm:w-fit">
-            <Link to={conversationPath(customer.conversationId)}>
-              <MessageCircle aria-hidden="true" />
-              {Copy.openConversation}
-            </Link>
-          </Button>
-        )}
-      </div>
+      <CustomerHeader customer={customer} />
       <AppointmentsSection appointments={customer.appointments} />
       {packagesOn && <PackagesSection customerId={customer.id} />}
       <ReadingsSection customerId={customer.id} />
@@ -81,6 +68,30 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
           <StageSection customerId={customer.id} stage={customer.stage} entries={customer.stages} />
         </MoreOptions>
       </div>
+    </div>
+  );
+}
+
+function CustomerHeader({ customer }: Readonly<{ customer: CustomerDetail }>) {
+  return (
+    <div className="grid gap-2 px-4 pb-2 md:px-0">
+      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        {customer.phone && <span className="tabular-nums">{formatPhone(customer.phone)}</span>}
+        <StageBadge stage={customer.stage} />
+      </p>
+      {customer.nextAppointmentAt && (
+        <p className="text-base font-medium">
+          {Copy.nextAppointment}: {dayTimeLabel(customer.nextAppointmentAt)}
+        </p>
+      )}
+      {customer.conversationId && (
+        <Button asChild className="w-full sm:w-fit">
+          <Link to={conversationPath(customer.conversationId)}>
+            <MessageCircle aria-hidden="true" />
+            {Copy.openConversation}
+          </Link>
+        </Button>
+      )}
     </div>
   );
 }
