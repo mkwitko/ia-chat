@@ -14,10 +14,10 @@ modules:
       - name: "Missing customer intelligence and sales playbook remain explicitly unknown"
         result: passed
       - name: "Registry runtime validation"
-        result: not_run
-    risks: ["Artifact freshness CLI has not yet been run from a local checkout."]
+        result: passed
+    risks: ["Registry dates are hand-edited; foundry check now compares them with git history."]
     rollback: "Remove only the new .foundry registry and evidence files; preserve all product documents."
-    next_action: "Run foundry artifacts validate . and foundry artifacts status . locally."
+    next_action: "Keep foundry check green on every PR; read the weekly strict run."
     owner: founder
   - id: cross-skill-orchestration
     outcome: "Recorded dependency relationships and owner-aware handoff boundaries for the existing project documents."
@@ -29,10 +29,10 @@ modules:
       - name: "Project JSON schemas parse"
         result: passed
       - name: "Runtime transitive handoff plan"
-        result: not_run
-    risks: ["CLI runtime execution remains pending."]
+        result: passed
+    risks: ["Handoff plan is advisory; owners still decide."]
     rollback: "Revert the project-local registry and report; no application code or production data changed."
-    next_action: "Run foundry artifacts plan . --changed business-strategy and review the output."
+    next_action: "Run artifacts plan for every change to an owner-controlled artifact."
     owner: founder
   - id: continuous-improvement-engine
     outcome: "Created an evidence ledger and two proposed commercial experiments; no outcomes or customer intelligence were fabricated."
@@ -44,10 +44,10 @@ modules:
       - name: "Evidence JSON schema parses"
         result: passed
       - name: "Improvement CLI report"
-        result: not_run
+        result: passed
     risks: ["No sanitized customer feedback aggregate or production analytics was available."]
     rollback: "Mark proposed experiments stopped if the owner rejects them; preserve the historical evidence ledger."
-    next_action: "Run foundry improve report . and review proposed next action."
+    next_action: "Owner selects one proposed experiment and sets baseline, window and decision date."
     owner: founder
   - id: revenue-acquisition-engine
     outcome: "Created an empty company-level pipeline and recorded the existing permission-based referral, demo and Instagram channel hypotheses."
@@ -59,8 +59,72 @@ modules:
       - name: "Revenue pipeline JSON schema parses"
         result: passed
       - name: "Revenue report CLI"
-        result: not_run
+        result: passed
     risks: ["No qualified B2B prospects or real conversion records have been supplied."]
     rollback: "Keep the pipeline empty until company-level prospect evidence is available; do not copy patient contacts into it."
-    next_action: "Run foundry revenue report . and add only permission-safe company-level records."
+    next_action: "Record the first real, permission-safe company-level prospects with tag-only fields."
+    owner: founder
+  - id: foundry-validation-ci
+    outcome: "One deterministic gate (foundry check) validates every .foundry ledger against the Foundry schemas, registry drift against git history, acceptance results, evidence freshness and pipeline privacy."
+    evidence: "Before this change CI was green while evidence.yaml violated its schema (revalidate_on as string in 3 claims). foundry check at Saas-Foundry 77615d9 found it; fixed here. Local run on 2026-11-30: PASS."
+    artifacts: [.github/workflows/foundry-validation.yml, .foundry/evidence.yaml, .foundry/artifacts.yaml]
+    checks:
+      - name: "foundry check . (local, 2026-11-30)"
+        result: passed
+      - name: "Workflow run on this pull request"
+        result: not_run
+      - name: "Weekly strict run"
+        result: not_run
+    risks: ["The Foundry pin points to the unmerged Saas-Foundry PR #17; re-pin to the merge commit after it lands."]
+    rollback: "Restore the previous workflow file; ledgers stay valid under both versions."
+    next_action: "Merge Saas-Foundry PR #17, re-pin, confirm the workflow run is green."
+    owner: founder
+  - id: p0-m05-permissions
+    outcome: "Customers and Results permissions exist in access.ts with role tests; receptionist reads and updates customers, cannot export, cannot read Results."
+    evidence: "ia-chat PR #124 (fix/m05-permissions): customers-roles.test.ts passes locally."
+    artifacts: [apps/api/src/auth/access.ts, apps/api/src/customers/customers-roles.test.ts]
+    checks:
+      - name: "Role tests (local)"
+        result: passed
+      - name: "Panel hides Results for roles without permission"
+        result: not_run
+      - name: "PR CI"
+        result: not_run
+    risks: ["No contact export endpoint exists yet (RF-60); the export permission is declared only."]
+    rollback: "Revert PR #124; previous guards (any member reads, agendaBook writes) return."
+    next_action: "Owner reviews the receptionist policy hypothesis and merges PR #124."
+    owner: founder
+  - id: p0-m07-results-reconciliation
+    outcome: "Every number currently shown on Resultados is reconciled with an independent spec 11 reference query over fictitious data; three mismatches were fixed."
+    evidence: "ia-chat PR #125 (fix/m07-results-reconciliation): results-reconciliation.test.ts 4/4 passes locally; failed 3/4 before the fix."
+    artifacts: [apps/api/src/results/results-sql.ts, apps/api/src/results/results-reconciliation.test.ts]
+    checks:
+      - name: "Reconciliation test with tenant isolation and month boundary (local)"
+        result: passed
+      - name: "Metrics 2, 4, 7, 11 and 15 shown on Resultados"
+        result: not_run
+      - name: "PR CI"
+        result: not_run
+    risks: ["Five metrics required by the task are still not on the screen; M-07 stays open."]
+    rollback: "Revert PR #125; the old counting rules return."
+    next_action: "Owner decides which of metrics 2, 4, 7, 11, 15 the pilot needs before building UI."
+    owner: founder
+  - id: p0-external-readiness
+    outcome: "External dependencies and legal gates are mapped with code status and the exact external action missing."
+    evidence: "Static inspection on 2026-11-30; see .foundry/reports/operational-readiness-2026-11-30.md."
+    artifacts: [.foundry/reports/operational-readiness-2026-11-30.md]
+    checks:
+      - name: "Meta business verification and test number (E-00b)"
+        result: not_run
+      - name: "Google OAuth consent screen and verification request (E-00c)"
+        result: not_run
+      - name: "Asaas account and sandbox (E-00d)"
+        result: not_run
+      - name: "ANPD clauses with each foreign suboperator (E-00e)"
+        result: not_run
+      - name: "Real pilot number connected and message received by webhook"
+        result: not_run
+    risks: ["Code paths are off without credentials; none of them has run against a real provider account."]
+    rollback: "Not applicable; documentation only."
+    next_action: "Owner completes E-00b and E-00c first; they block the pilot."
     owner: founder

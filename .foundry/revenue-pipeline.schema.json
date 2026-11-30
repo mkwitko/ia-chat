@@ -28,6 +28,23 @@
           "stage": { "enum": ["identified", "researched", "qualified", "permissioned", "contacted", "conversation", "demo", "proposal", "won", "lost", "disqualified"] },
           "next_action": { "type": ["string", "null"] },
           "next_action_due": { "type": ["string", "null"], "format": "date" },
+          "source_channel": { "type": ["string", "null"], "description": "Channel id from channels[] that produced this prospect." },
+          "problem_tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,40}$" }, "description": "Slug tags for the observed or reported problem; no free text." },
+          "current_solution_tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,40}$" }, "description": "Slug tags for the current workaround or competitor." },
+          "objection_tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,40}$" }, "description": "Slug tags for objections raised in real conversations." },
+          "interest": { "enum": ["high", "medium", "low", "none", "unknown"] },
+          "demo_at": { "type": ["string", "null"], "format": "date" },
+          "price_discussed": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["amount_cents", "currency"],
+            "properties": {
+              "plan": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,40}$" },
+              "amount_cents": { "type": "integer", "minimum": 0 },
+              "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+            }
+          },
+          "outcome_reason": { "type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9-]{1,40}$" },
           "stage_history": {
             "type": "array",
             "items": {

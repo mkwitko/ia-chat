@@ -1,5 +1,5 @@
 schema_version: "0.1"
-updated_at: "2026-11-27T09:00:00-03:00"
+updated_at: "2026-11-30T01:00:00-03:00"
 claims:
   - id: EVID-STRATEGY-001
     claim: "The current owner-defined target is small service businesses with appointment-based workflows; the first pilot is a chiropractor and expansion to other segments is deferred until evidence supports it."
@@ -89,7 +89,7 @@ claims:
   - id: EVID-ANALYTICS-001
     claim: "The project defines pilot metrics and has operational observability, but the reviewed sources do not yet establish a complete privacy-safe funnel from marketing visit through paid subscription and retention."
     evidence_class: E3
-    status: current
+    status: superseded
     source_type: repository
     source: .foundry/reports/first-cycle-2026-11-27.md
     checked_at: "2026-11-27T09:00:00-03:00"
@@ -102,6 +102,23 @@ claims:
       - "Existing first-party tables may cover additional milestones; source mapping remains an open task."
     falsifier: "A complete tested event/query map already exists and reconciles every funnel stage."
     review_after_days: 14
+    revalidate_on: [event_schema_change, funnel_definition_change, analytics_source_change]
+  - id: EVID-FUNNEL-001
+    claim: "First-party data covers invite, onboarding steps, WhatsApp and Calendar state, first assistant reply, first assistant booking, trial, paid and cancellation; visitor and support are absent, lead source stops at the waitlist, and there are no stored timestamps for WhatsApp connection, trial start or first payment."
+    evidence_class: E3
+    status: current
+    source_type: repository
+    source: .foundry/funnel-events.md
+    checked_at: "2026-11-30T01:00:00-03:00"
+    published_at: null
+    segment: SaaS acquisition and activation funnel
+    sample_size: null
+    confidence: medium
+    limitations:
+      - "Static code inspection at main f0339e4; no production database, analytics or logs were read."
+      - "Coverage means the data is written, not that it has been reconciled with production behaviour."
+    falsifier: "A milestone listed as derivable cannot be computed from the named table on a fictitious dataset."
+    review_after_days: 30
     revalidate_on: [event_schema_change, funnel_definition_change, analytics_source_change]
   - id: EVID-M05-001
     claim: "The project task ledger still lists explicit Customers and Results permission definitions and role tests as incomplete."
@@ -134,7 +151,7 @@ claims:
       - "A documented pending verification is not evidence that the calculations are wrong."
     falsifier: "A verified test fixture proves every Results value matches its reference query."
     review_after_days: 7
-    revalidate_on: results_query_change, metric_definition_change
+    revalidate_on: [results_query_change, metric_definition_change]
   - id: EVID-WAITLIST-001
     claim: "The public waitlist route validates Turnstile, applies rate limiting, normalizes email and stores a referral code only when it matches an existing business."
     evidence_class: E3
@@ -151,7 +168,7 @@ claims:
       - "Email and optional name fields are personal data and must remain outside Foundry reports and prospect files."
     falsifier: "A code change removes one of these controls or tests fail."
     review_after_days: 30
-    revalidate_on: waitlist_route_change, privacy_policy_change
+    revalidate_on: [waitlist_route_change, privacy_policy_change]
   - id: EVID-REFERRAL-001
     claim: "The product referral route exposes a business code/link and counts waitlist signups; the owner shares the link manually and the module does not send messages."
     evidence_class: E3
@@ -167,7 +184,7 @@ claims:
       - "Referral signup counts do not establish activation, paid conversion or repeatability."
     falsifier: "The referral module is changed to include additional lifecycle attribution or sending."
     review_after_days: 30
-    revalidate_on: referral_flow_change
+    revalidate_on: [referral_flow_change]
 
 decisions:
   - id: DEC-ICP-001

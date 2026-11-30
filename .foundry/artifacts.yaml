@@ -1,5 +1,5 @@
 schema_version: "1.0"
-updated_at: "2026-11-27T09:00:00-03:00"
+updated_at: "2026-11-30T01:00:00-03:00"
 artifacts:
   - id: business-strategy
     contract_id: business-strategy
@@ -63,8 +63,8 @@ artifacts:
     path: DESIGN.md
     owner: design
     status: current
-    version: 1
-    updated_at: "2026-11-25T12:00:00-03:00"
+    version: 2
+    updated_at: "2026-11-26T15:07:06-03:00"
     review_after_days: 45
     sensitivity: internal
     change_policy: safe_additive
@@ -167,12 +167,16 @@ artifacts:
     producers: [analytics-instrumentation, customer-intelligence-loop, foundry]
     consumers: [founder-skill, marketing-skills, sales-pipeline, product-strategy, retention-and-customer-success]
     depends_on: [icp-and-buyer, product-brief]
-    evidence_ids: [EVID-ANALYTICS-001, EVID-M05-001, EVID-M07-001]
+    evidence_ids: [EVID-FUNNEL-001, EVID-M05-001, EVID-M07-001]
     sources:
       - kind: repository
         reference: docs/spec/11-pequenos-negocios.md
         checked_at: "2026-11-27T09:00:00-03:00"
         note: "Pilot metrics are defined; end-to-end event and query mapping remains incomplete."
+      - kind: repository
+        reference: .foundry/funnel-events.md
+        checked_at: "2026-11-30T01:00:00-03:00"
+        note: "B2B funnel source map; activation definition (F-1) and lead source (F-4) await owner decisions."
   - id: customer-intelligence
     contract_id: customer-intelligence
     path: null
@@ -213,8 +217,8 @@ artifacts:
     path: docs/spec/README.md
     owner: founder
     status: current
-    version: 1
-    updated_at: "2026-11-26T12:00:00-03:00"
+    version: 2
+    updated_at: "2026-11-30T00:43:19-03:00"
     review_after_days: 90
     sensitivity: confidential
     change_policy: propose_only
@@ -227,3 +231,7 @@ artifacts:
         reference: docs/spec/README.md
         checked_at: "2026-11-27T09:00:00-03:00"
         note: "Canonical product decisions and assumptions; includes a recorded history of owner decisions."
+      - kind: repository
+        reference: docs/spec/README.md
+        checked_at: "2026-11-30T01:00:00-03:00"
+        note: "Reviewed after PR #115: additive owner decision H-52 (Pix deposit with manual key); no existing decision was changed."

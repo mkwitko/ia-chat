@@ -8,13 +8,17 @@ stage: pre_pilot
 selected_task: growth
 current_bottleneck: acquisition_and_activation_measurement
 status: ready
-updated_at: "2026-11-27T09:00:00-03:00"
+updated_at: "2026-11-30T01:00:00-03:00"
 last_run: null
 next_action:
-  title: "Complete the first-party funnel source map and verify pilot-readiness gates"
-  reason: "The product has substantial functionality and a documented founder-led channel plan; the next constraint is connecting real prospect activity to activation and paid outcomes while closing explicit P0 acceptance gaps."
+  title: "Close the pilot gates that need the owner: Meta and Google accounts, activation definition, review of PRs #124 and #125"
+  reason: "Code-side P0 work is done or in review; the remaining blockers are external accounts (E-00b, E-00c) and owner decisions (F-1 activation, receptionist access to Results, which missing Results metrics the pilot needs). Commercial learning starts with the first real, permission-safe prospects in the pipeline."
   owner: founder
   due_date: null
-  requires_approval: false
-pending_approvals: []
-completed_modules: []
+  requires_approval: true
+pending_approvals:
+  - "F-1: activation definition (.foundry/funnel-events.md)"
+  - "Receptionist cannot read Results (hypothesis in PR #124)"
+  - "Metrics 2, 4, 7, 11, 15 on Resultados: build or drop for the pilot (PR #125)"
+  - "Re-pin Foundry after Saas-Foundry PR #17 merges"
+completed_modules: [shared-knowledge-contracts, cross-skill-orchestration, continuous-improvement-engine, revenue-acquisition-engine]
