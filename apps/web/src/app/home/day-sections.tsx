@@ -12,7 +12,7 @@ export const NEW_BOOKING_PATH = `${Route.agenda}?novo=1`;
 
 /** Today's appointments, in the tenant's timezone. */
 export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
-  // Same as Agenda: past ones nobody marked stay listed, with "veio ou faltou?" as their state.
+  // Same as Agenda: past ones nobody marked stay listed, as "Já passou" (the buttons are above).
   const upcoming = home.today;
   return (
     <Section title={Copy.todayHeading}>

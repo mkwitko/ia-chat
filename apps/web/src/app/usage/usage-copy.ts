@@ -1,6 +1,7 @@
 import { Locale, locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 import { formatCents } from '@/lib/money';
+import { PLAN_LABEL } from '../billing/billing-copy';
 
 // Panel copy in pt-BR (spec 10, "Plano e uso"; spec 01, "Controle de custo imprevisível").
 
@@ -33,7 +34,7 @@ export const UsageCopy = defineMessages({
       body: 'Quando os pacientes escreverem, o uso aparece aqui, com quanto ainda resta das conversas do seu plano.',
     },
     planLine: (plan: string, monthlyCents: number) =>
-      `Plano ${plan} · ${formatCents(monthlyCents)} por mês`,
+      `Plano ${PLAN_LABEL[plan] ?? plan} · ${formatCents(monthlyCents)} por mês`,
     usedLine: (used: number, franchise: number) =>
       `${used.toLocaleString(locale)} de ${franchise.toLocaleString(locale)} conversas`,
     percentLine: (percent: number) => `${String(percent)}% das conversas do plano`,

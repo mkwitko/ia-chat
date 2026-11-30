@@ -46,13 +46,16 @@ export function LoadingFrame({
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index);
 
-/** Conversation, customer or deposit rows: avatar, two lines (72 px, like `ConversationRow`). */
-export function ListSkeleton({ rows = LIST_ROWS }: Readonly<{ rows?: number }>) {
+/** Conversation, customer or deposit rows: two lines (72 px), with the avatar only where the rows have one. */
+export function ListSkeleton({
+  rows = LIST_ROWS,
+  avatar = true,
+}: Readonly<{ rows?: number; avatar?: boolean }>) {
   return (
     <LoadingFrame className="divide-y border-y bg-card md:rounded-xl md:border">
       {range(rows).map((index) => (
         <div key={index} className="flex min-h-[72px] items-center gap-3 px-4 py-2">
-          <Skeleton className="size-11 shrink-0 rounded-full" />
+          {avatar && <Skeleton className="size-11 shrink-0 rounded-full" />}
           <span className="grid flex-1 gap-2">
             <Skeleton className="h-3.5 w-1/2" />
             <Skeleton className="h-3 w-4/5" />

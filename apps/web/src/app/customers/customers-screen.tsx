@@ -4,32 +4,21 @@ import { Button } from '@/components/ui/button';
 import { Route } from '@/routes';
 import { FeatureKey, useFeatureOn } from '../features/features-api';
 import { ReactivationCopy } from '../reactivation/reactivation-copy';
-import { Input } from '@/components/ui/input';
 import { useLocation } from 'react-router';
-import { SEARCH_FIELD, SHORTCUT_ATTR } from '@/lib/shortcuts';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { EmptyState, GhostRows } from '../screens/empty-state';
 import { CardList } from '../screens/section';
-import { ChoicePills } from '../screens/choice-pills';
 import { Screen } from '../screens/screen';
 import { HelpArticle } from '../screens/screen-help';
+import { CustomerFilters } from './customer-filters';
 import { CustomerRow } from './customer-row';
 import { useCustomerTags, useCustomers, type CustomerFilter } from './customers-api';
-import { TagFilter } from './customer-tag-filter';
 import { CustomersCopy as Copy } from './customers-copy';
-import { StageHelp, StageLabel } from './customers-labels';
 import { Stage } from './customers-types';
 import { useDebounced } from './use-debounced';
 
 const SEARCH_DELAY_MS = 300;
 const ALL = null;
-const FILTERS: readonly { value: Stage | null; label: string }[] = [
-  { value: ALL, label: Copy.filterAll },
-  ...[Stage.newContact, Stage.booked, Stage.attended, Stage.notBooked, Stage.lost].map((stage) => ({
-    value: stage,
-    label: StageLabel[stage],
-  })),
-];
 
 /** Spec 10, "Clientes": every contact with its automatic status. */
 export function CustomersScreen() {
@@ -57,9 +46,16 @@ export function CustomersScreen() {
         ) : undefined
       }
     >
-      <SearchField value={text} onChange={setText} autoFocus={focusSearch} />
-      <FilterBar value={stage} onChange={setStage} />
-      {crmOn && <TagFilter tags={tags} value={tag} onChange={setTag} />}
+      <CustomerFilters
+        text={text}
+        onText={setText}
+        autoFocus={focusSearch}
+        stage={stage}
+        onStage={setStage}
+        tags={crmOn ? tags : []}
+        tag={tag}
+        onTag={setTag}
+      />
       <Results filter={{ q: query, stage, tag: crmOn ? tag : null }} />
     </Screen>
   );
@@ -68,7 +64,7 @@ export function CustomersScreen() {
 function Results({ filter }: Readonly<{ filter: CustomerFilter }>) {
   const customers = useCustomers(filter);
   const filtered = Boolean(filter.q) || filter.stage !== ALL || filter.tag !== ALL;
-  if (customers.isPending) return <ListSkeleton />;
+  if (customers.isPending) return <ListSkeleton avatar={false} />;
   if (customers.isError)
     return <LoadError message={Copy.loadFailed} onRetry={() => void customers.refetch()} />;
   if (customers.data.length === 0)
@@ -85,47 +81,5 @@ function Results({ filter }: Readonly<{ filter: CustomerFilter }>) {
         </li>
       ))}
     </CardList>
-  );
-}
-
-function FilterBar({
-  value,
-  onChange,
-}: Readonly<{ value: Stage | null; onChange: (stage: Stage | null) => void }>) {
-  return (
-    <>
-      <ChoicePills
-        name="customer-stage"
-        legend={Copy.filterLabel}
-        options={FILTERS}
-        value={value}
-        onChange={onChange}
-      />
-      <p className="px-4 pb-2 text-sm text-pretty text-muted-foreground md:px-0">
-        {value ? StageHelp[value] : Copy.stagesHelp}
-      </p>
-    </>
-  );
-}
-
-function SearchField({
-  value,
-  onChange,
-  autoFocus,
-}: Readonly<{ value: string; onChange: (text: string) => void; autoFocus: boolean }>) {
-  return (
-    <div className="grid gap-1 px-4 pb-1 md:px-0">
-      <Input
-        {...{ [SHORTCUT_ATTR]: SEARCH_FIELD }}
-        autoFocus={autoFocus}
-        type="search"
-        aria-label={Copy.searchLabel}
-        placeholder={Copy.searchLabel}
-        value={value}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-      />
-    </div>
   );
 }

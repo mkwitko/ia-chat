@@ -10,7 +10,7 @@ export const MoreRowCopy = defineMessages({
 });
 
 const ROW =
-  'flex min-h-16 items-center gap-3 px-4 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
+  'flex min-h-16 items-center gap-3 px-4 transition-colors hover:bg-muted active:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
 const ICON = 'size-4 shrink-0 text-muted-foreground';
 
 export interface MoreRow {

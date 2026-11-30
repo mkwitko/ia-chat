@@ -79,15 +79,16 @@ function Content({
   const skipConversation = next.kind === NextKind.conversation ? next.item.id : undefined;
   const skipMark = next.kind === NextKind.toMark ? next.item.id : undefined;
   return (
-    <div className="grid gap-x-12 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <div>
+    // minmax(0,…) on every breakpoint: an auto track grows to the truncated rows' min-content.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="min-w-0">
         <AttentionSection home={home} skipId={skipConversation} />
-        <ToMarkSection home={home} skipId={skipMark} />
         <FirstBookingMoment home={home} />
+        <ToMarkSection home={home} skipId={skipMark} />
         {/* The wide column: a tip or step title in the narrow one wrapped to three lines. */}
         <BelowStatus status={below} />
       </div>
-      <div>
+      <div className="min-w-0">
         <TodaySection home={home} />
         <ServiceSection />
         <ResultsLink />

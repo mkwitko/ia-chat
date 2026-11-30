@@ -23,7 +23,7 @@ export function ResultsScreen() {
   const results = useResults(period);
   return (
     <Screen
-      back={{ to: Route.home, label: Copy.back, className: 'mt-3 -mb-3 px-4 md:hidden' }}
+      back={{ to: Route.more, label: Copy.back, className: 'mt-3 -mb-3 px-4 md:hidden' }}
       title={Copy.title}
       help={HelpArticle.results}
       hint={Copy.hint}
@@ -50,6 +50,7 @@ function PeriodPicker({
       options={PERIODS.map((period) => ({ value: period, label: Copy.periods[period] }))}
       value={value}
       onChange={onChange}
+      compact
     />
   );
 }

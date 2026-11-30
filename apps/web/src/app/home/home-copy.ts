@@ -54,6 +54,14 @@ export const HomeCopy = defineMessages({
       plural(count, '1 pessoa conversou e não agendou', '# pessoas conversaram e não agendaram'),
     toMarkHeading: 'Veio ou faltou?',
     allCame: 'Todos compareceram',
+    allCameTitle: (count: number) =>
+      plural(
+        count,
+        'Marcar 1 atendimento como "Compareceu"?',
+        'Marcar os # atendimentos como "Compareceu"?',
+      ),
+    allCameBody:
+      'Se alguém faltou, toque em Voltar e marque um por um. Depois, só dá para corrigir na ficha de cada cliente.',
     ending: (count: number) =>
       plural(count, '1 cliente com o pacote no fim', '# clientes com o pacote no fim'),
     todayHeading: 'Hoje',

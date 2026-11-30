@@ -12,8 +12,10 @@ import {
   setControl,
   TurnState,
 } from '@app/db';
+import { AgentCopy } from '@app/agent';
 import { afterAll, describe, expect, it } from 'vitest';
 import { applyInboundEvents } from '../inbound/apply.ts';
+import { realClock } from './clock.ts';
 import { handOff, needsHandoffReminder } from './handoff.ts';
 import { turnDelayMs, type TurnRequest } from './schedule.ts';
 import { DeliveryMode, runTurn, TurnOutcome, type TurnDeps } from './turn.ts';
@@ -220,6 +222,41 @@ describe('human control (E-12)', () => {
     );
     expect(await conversation()).toMatchObject({ controlReason: ControlReason.safety });
     expect(await db.withTenant(tenantId, (tx) => needsHandoffReminder(tx, id))).toBe(true);
+  });
+
+  // The panel's urgency banner says the patient was already sent to SAMU 192 (inbox-copy.ts):
+  // that only holds because the safety mark is written after the emergency message went out.
+  it('marks safety only after the emergency message was sent; a failed send leaves no mark', async () => {
+    const urgent = (send: TurnDeps['send']): TurnDeps => ({
+      respond: () =>
+        Promise.resolve({
+          text: AgentCopy.emergency(false),
+          model: 'none',
+          costMicroUsd: 0n,
+          mode: DeliveryMode.send,
+          handoff: true,
+          urgent: true,
+        }),
+      send,
+      // No real pacing wait: the emergency text is long.
+      clock: { ...realClock, sleep: () => Promise.resolve() },
+    });
+    const failing = await setup();
+    const [first] = await failing.patient('dor no peito');
+    await expect(
+      run(
+        failing.tenantId,
+        first,
+        urgent(() => Promise.reject(new Error('down'))),
+      ),
+    ).rejects.toThrow();
+    expect(await failing.conversation()).toMatchObject({ controlReason: null });
+    const { tenantId, patient, conversation } = await setup();
+    const [request] = await patient('dor no peito');
+    const { deps, sent } = fakeAssistant();
+    await run(tenantId, request, urgent(deps.send));
+    expect(sent.join(' ')).toContain('SAMU no 192');
+    expect(await conversation()).toMatchObject({ controlReason: ControlReason.safety });
   });
 
   it('hands off to the professional and reminds while nobody answers (RF-35, RF-36)', async () => {

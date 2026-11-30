@@ -18,6 +18,8 @@ const Copy = defineMessages({
   [Locale.enUS]: {},
 });
 
+const HEADING_ID = 'first-booking-heading';
+
 export function FirstBookingMoment({ home }: Readonly<{ home: HomeView }>) {
   // Hidden at once on tap; the server keeps it closed for everyone of the account.
   const [open, setOpen] = useState(true);
@@ -30,14 +32,16 @@ export function FirstBookingMoment({ home }: Readonly<{ home: HomeView }>) {
   };
   return (
     <section
-      aria-label={Copy.title}
+      aria-labelledby={HEADING_ID}
       className="mx-4 mt-8 grid gap-4 rounded-xl border bg-card p-5 shadow-card sm:flex sm:items-start md:mx-0"
     >
       <span className="moment-in grid size-10 shrink-0 place-items-center rounded-full bg-ok text-card">
         <Check className="size-5" strokeWidth={2.5} aria-hidden="true" />
       </span>
       <div className="grid flex-1 gap-1">
-        <p className="font-semibold text-pretty">{Copy.title}</p>
+        <h2 id={HEADING_ID} className="text-lg text-pretty">
+          {Copy.title}
+        </h2>
         <p className="text-pretty text-muted-foreground">{Copy.body}</p>
       </div>
       <Button variant="outline" className="justify-self-start" onClick={close}>

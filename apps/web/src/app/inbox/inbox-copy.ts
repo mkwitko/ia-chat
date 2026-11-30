@@ -28,13 +28,16 @@ export const HandoffCopy: Record<
       chip: 'Possível urgência',
       call: CALL_PATIENT,
       banner: 'Possível urgência. Veja a conversa agora.',
-      told: 'O assistente já orientou o paciente a ligar para o SAMU (192) ou ir ao pronto-socorro e avisou você.',
+      // Backed by the worker: the safety mark is only written after the fixed emergency message
+      // (SAMU 192, pronto-socorro) was sent (turn.ts `deliver`, tested in turn.test.ts).
+      told: 'O assistente já mandou o paciente ligar para o SAMU (192) ou ir ao pronto-socorro.',
     },
     [HandoffReason.askedHuman]: {
       chip: 'Pediu para falar com você',
       call: CALL_PATIENT,
       banner: 'Pediu para falar com você.',
-      told: 'O assistente avisou o paciente que você responde por aqui assim que puder.',
+      // The model writes this answer, so nothing guarantees what it said: point at the thread.
+      told: 'Leia abaixo o que o assistente respondeu.',
     },
   },
   [Locale.enUS]: {},
@@ -68,7 +71,6 @@ export const FilterCopy = defineMessages({
     all: 'Todas',
     needsYou: 'Para você',
     assistant: 'Assistente',
-    count: (label: string, count: number) => `${label} (${String(count)})`,
   },
   [Locale.enUS]: {},
 });
