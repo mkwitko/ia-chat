@@ -11,8 +11,8 @@ interface ChoicePillsProps<T> {
 }
 
 /**
- * The one filter pattern of the panel (Conversas, Clientes, Resultados): pills that wrap to a
- * new line, never a sideways scroll that hides choices; the chosen one in ink.
+ * The one filter pattern of the panel (Conversas, Clientes, Resultados): one row of pills that
+ * scrolls sideways on a phone (snap, no scrollbar) and wraps from md up; the chosen one in ink.
  */
 export function ChoicePills<T>({
   name,
@@ -22,13 +22,13 @@ export function ChoicePills<T>({
   onChange,
 }: Readonly<ChoicePillsProps<T>>) {
   return (
-    <fieldset className="flex flex-wrap gap-2 px-4 py-2 md:px-0">
+    <fieldset className="flex snap-x gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
       <legend className="sr-only">{legend}</legend>
       {options.map((option) => (
         <label
           key={option.label}
           className={cn(
-            'flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+            'flex min-h-11 shrink-0 cursor-pointer snap-start items-center rounded-full border px-4 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
             value === option.value
               ? 'border-primary bg-primary text-primary-foreground'
               : 'bg-card text-muted-foreground hover:border-line-strong hover:text-foreground',
