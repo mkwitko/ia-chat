@@ -1,4 +1,4 @@
-import { PLANS, PlanId } from '@app/core';
+import { PLANS, PlanId, usageStatus } from '@app/core';
 import { META_PROFILES } from './meta-estimate.ts';
 import { formatBrl, formatBrlShort, formatCount } from './money.ts';
 
@@ -38,5 +38,34 @@ export function exampleBill(plan: PlanId = PlanId.agenda): ExampleBill {
     totalAbout: roundedReais(planCents + profile.metaCents),
     freeReplies: formatCount(META_FREE_REPLIES),
     planPercent: Math.round((planCents / (planCents + profile.metaCents)) * PERCENT),
+  };
+}
+
+/** Conversations above the franchise in the overage example: a busy month, not a typical one. */
+const OVER_BY = 100;
+
+export interface OverageExample {
+  conversations: string;
+  franchise: string;
+  over: string;
+  unit: string;
+  overage: string;
+  planPrice: string;
+  total: string;
+}
+
+/** A month that goes past the franchise, computed with the same rule the billing uses. */
+export function overageExample(plan: PlanId = PlanId.agenda): OverageExample {
+  const { franchise, overageCents, monthlyCents } = PLANS[plan];
+  const conversations = franchise + OVER_BY;
+  const usage = usageStatus({ plan, conversations, capCents: null });
+  return {
+    conversations: formatCount(conversations),
+    franchise: formatCount(franchise),
+    over: formatCount(usage.overageConversations),
+    unit: formatBrl(overageCents),
+    overage: formatBrl(usage.overageCents),
+    planPrice: formatBrl(monthlyCents),
+    total: formatBrl(monthlyCents + usage.overageCents),
   };
 }

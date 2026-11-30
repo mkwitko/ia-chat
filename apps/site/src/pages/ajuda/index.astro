@@ -30,6 +30,8 @@ const groups = Object.entries(HELP_CATEGORIES)
     </div>
   </section>
 
+  <div class="help-layout">
+  <div>
   {
     groups.map((group) => {
       const Tag = group.id === STEPS_GROUP ? 'ol' : 'ul';
@@ -52,16 +54,46 @@ const groups = Object.entries(HELP_CATEGORIES)
       );
     })
   }
-  <p class="muted small prose">
-    Não achou? Veja o <a href="/status">status do serviço</a> ou escreva para
-    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-  </p>
+  </div>
+  <aside class="contact" aria-label="Contato">
+    <h2>Não achou?</h2>
+    <p class="muted">
+      Veja o <a href="/status">status do serviço</a> ou escreva para{' '}
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
+  </aside>
+  </div>
   <script>
     import '../../scripts/help-search.ts';
   </script>
 </Base>
 
 <style>
+  .contact {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .contact h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+  }
+  .contact p {
+    margin: 0;
+  }
+  @media (min-width: 1024px) {
+    .help-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 64px;
+      align-items: start;
+    }
+    .contact {
+      position: sticky;
+      top: 96px;
+      margin-top: 48px;
+    }
+  }
   .soon {
     margin-left: 8px;
     padding: 1px 8px;

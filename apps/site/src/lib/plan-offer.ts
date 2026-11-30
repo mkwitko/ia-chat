@@ -25,19 +25,17 @@ interface PlanCopy {
   audience: string;
   /** One line for the compact summary on the landing. */
   tagline: string;
-  /** "Inclui tudo do X: a, b, c": the plan card reads on its own on a phone. */
-  recap?: string;
   includes: readonly PlanItem[];
 }
 
 const COPY = {
   [PlanId.essencial]: {
     audience: 'Quem quer só responder',
-    tagline: 'Responde a qualquer hora e chama você.',
+    tagline: 'Responde a qualquer hora e chama você quando precisa.',
     includes: [
       { label: 'Responde a qualquer hora' },
       { label: 'Entende áudio' },
-      { label: 'Chama você' },
+      { label: 'Chama você quando precisa' },
       { label: 'Aprovar antes de enviar' },
       { label: 'Simulador' },
       { label: 'Resultados do mês' },
@@ -46,8 +44,6 @@ const COPY = {
   [PlanId.agenda]: {
     audience: 'Quem trabalha com hora marcada',
     tagline: 'Marca no Google Agenda, lembra e pede o sinal.',
-    recap:
-      'Inclui tudo do Essencial: responde a qualquer hora, entende áudio, aprovar antes de enviar.',
     includes: [
       { label: 'Google Agenda' },
       { label: 'Lembretes' },
@@ -58,7 +54,6 @@ const COPY = {
   [PlanId.pro]: {
     audience: 'Quem quer automatizar mais',
     tagline: 'Lista de espera, pacotes e leitura de documentos.',
-    recap: 'Inclui tudo do Agenda: Google Agenda, lembretes, sinal por Pix.',
     includes: [
       { label: 'Lista de espera' },
       { label: 'Saldo de pacotes' },
@@ -71,7 +66,6 @@ const COPY = {
   [PlanId.clinica]: {
     audience: 'Equipe com 2 ou mais profissionais',
     tagline: 'Para equipe: uma agenda por profissional.',
-    recap: 'Inclui tudo do Pro: lista de espera, saldo de pacotes, leitura de documentos.',
     includes: [
       { label: 'Uma agenda por profissional' },
       { label: 'Caixa de entrada compartilhada' },
@@ -87,6 +81,9 @@ export interface PlanOffer extends PlanCopy {
   conversations: string;
   professionals: string;
   featured: boolean;
+  /** "Tudo do Essencial e do Agenda, mais:": names every cheaper plan, so no card sends the reader
+   * to another one to find out what it includes. */
+  recap: string | undefined;
 }
 
 const extra = formatBrlShort(EXTRA_PROFESSIONAL.monthlyCents);
@@ -101,14 +98,23 @@ function professionals(id: PlanId): string {
   return `${String(CLINICA_INCLUDED_PROFESSIONALS)} profissionais. Cada extra: +${extra}/mês e +${more} conversas.`;
 }
 
+const LIST = new Intl.ListFormat('pt-BR', { type: 'conjunction' });
+
+function recap(index: number): string | undefined {
+  if (index === 0) return undefined;
+  const before = PLAN_ORDER.slice(0, index).map((id) => `do ${PLAN_NAMES[id]}`);
+  return `Tudo ${LIST.format(before)}, mais:`;
+}
+
 export function planOffers(): PlanOffer[] {
-  return PLAN_ORDER.map((id) => ({
+  return PLAN_ORDER.map((id, index) => ({
     id,
     name: PLAN_NAMES[id],
     price: formatBrlShort(PLANS[id].monthlyCents),
     conversations: conversations(id),
     professionals: professionals(id),
     featured: id === FEATURED_PLAN,
+    recap: recap(index),
     ...COPY[id],
   }));
 }

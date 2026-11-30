@@ -4,6 +4,8 @@ import { formatBrl } from '../lib/money.ts';
 // Progressive enhancement: the form works as plain inputs, this only recomputes the result.
 
 const FORM = '[data-calculator]';
+const BAR = '[data-calc-bar]';
+const RESULT = '[data-calc-result]';
 const OUTPUT = (name: string) => `[data-out="${name}"]`;
 const FORMULA = (name: string) => `[data-formula="${name}"]`;
 const HINT = (name: string) => `[data-clamp="${name}"]`;
@@ -57,6 +59,7 @@ function update(form: HTMLFormElement): void {
   text(form, OUTPUT('unanswered'), formatBrl(result.unansweredCents));
   text(form, OUTPUT('noShows'), formatBrl(result.noShowCents));
   text(form, OUTPUT('total'), formatBrl(result.totalCents));
+  text(form, OUTPUT('bar'), formatBrl(result.totalCents));
   text(
     form,
     FORMULA('unanswered'),
@@ -65,7 +68,19 @@ function update(form: HTMLFormElement): void {
   text(form, FORMULA('noShows'), `${plural(input.noShows, 'falta', 'faltas')} × ${ticket}`);
 }
 
+/** Shows the bottom bar only while the result card is still below the screen (phones; CSS hides it
+ * on wide screens). */
+function followTotal(form: HTMLFormElement): void {
+  const bar = form.querySelector<HTMLElement>(BAR);
+  const result = form.querySelector(RESULT);
+  if (!bar || !result) return;
+  new IntersectionObserver(([entry]) => {
+    bar.hidden = !entry || entry.isIntersecting || entry.boundingClientRect.top < 0;
+  }).observe(result);
+}
+
 for (const form of document.querySelectorAll<HTMLFormElement>(FORM)) {
+  followTotal(form);
   form.addEventListener('input', () => {
     update(form);
   });

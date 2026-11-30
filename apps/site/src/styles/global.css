@@ -200,7 +200,7 @@ a:hover {
 }
 .top .btn {
   margin-left: 4px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   font-size: 15px;
 }
@@ -272,11 +272,11 @@ a:hover {
   .menu {
     display: none;
   }
+  /* A short divider drawn as a background, so the link keeps its 44px touch height. */
   .top nav a.nav-in {
     margin-left: 8px;
     padding-left: 16px;
-    border-left: 1px solid var(--line);
-    min-height: 24px;
+    background: linear-gradient(var(--line), var(--line)) left center / 1px 24px no-repeat;
   }
 }
 footer.foot {
@@ -611,6 +611,8 @@ summary::after {
   height: 10px;
   border-right: 1.75px solid var(--ink-2);
   border-bottom: 1.75px solid var(--ink-2);
+  /* The rotated square reaches ~2px past its box: keep the chevron inside the content edge. */
+  margin-right: 3px;
   transform: rotate(45deg) translateY(-3px);
   transition: transform 200ms var(--ease-out);
 }
@@ -674,15 +676,37 @@ input::placeholder {
 .articles .summary {
   max-width: 60ch;
 }
+/* Wide legal tables (suboperadores) scroll inside their own box on a phone, never the page. */
+@media (max-width: 719px) {
+  .doc table {
+    display: block;
+    overflow-x: auto;
+  }
+  .doc th,
+  .doc td {
+    min-width: 160px;
+  }
+}
+/* Geist runs narrow: 50ch holds a line under 75 characters, measured at 1280. */
 .doc p,
 .doc li {
-  max-width: 70ch;
+  max-width: 50ch;
 }
+/* Long legal pages: the way back up follows the reader down the article. */
 .to-top {
-  display: inline-flex;
+  position: sticky;
+  bottom: 16px;
+  display: flex;
+  width: fit-content;
   align-items: center;
   min-height: 44px;
-  margin-top: 40px;
+  margin: 40px 0 0 auto;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--elevation);
+  font-weight: 500;
 }
 .prose table {
   width: 100%;

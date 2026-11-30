@@ -127,9 +127,25 @@ export function snippetFor(item: SearchItem, query: string): string {
     .map((word) => normalized.indexOf(word))
     .filter((position) => position >= 0);
   if (hits.length === 0 || item.text.length !== normalized.length) return item.summary;
-  const start = Math.max(0, Math.min(...hits) - SNIPPET_BEFORE);
-  const cut = item.text.slice(start, start + SNIPPET_LENGTH).trim();
-  return `${start > 0 ? ELLIPSIS : ''}${cut}${start + SNIPPET_LENGTH < item.text.length ? ELLIPSIS : ''}`;
+  const { text } = item;
+  const start = wordStart(text, Math.max(0, Math.min(...hits) - SNIPPET_BEFORE));
+  const end = wordEnd(text, start + SNIPPET_LENGTH);
+  const cut = text.slice(start, end).trim();
+  return `${start > 0 ? ELLIPSIS : ''}${cut}${end < text.length ? ELLIPSIS : ''}`;
+}
+
+/** Moves a cut forward to the next word start, so a snippet never opens mid-word. */
+function wordStart(text: string, at: number): number {
+  if (at === 0) return 0;
+  const space = text.indexOf(' ', at - 1);
+  return space < 0 ? at : space + 1;
+}
+
+/** Moves a cut back to the last space, so a snippet never ends mid-word. */
+function wordEnd(text: string, at: number): number {
+  if (at >= text.length) return text.length;
+  const space = text.lastIndexOf(' ', at);
+  return space > 0 ? space : at;
 }
 
 const ONE_RESULT = '1 artigo encontrado.';
