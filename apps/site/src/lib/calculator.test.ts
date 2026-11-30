@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lostRevenue } from './calculator.ts';
+import { fieldHint, lostRevenue, readField } from './calculator.ts';
 import { formatBrl } from './money.ts';
 
 describe('lostRevenue', () => {
@@ -34,5 +34,34 @@ describe('lostRevenue', () => {
 describe('formatBrl', () => {
   it('formats cents in Brazilian reais', () => {
     expect(formatBrl(19_700).replace(/\s/g, ' ')).toBe('R$ 197,00');
+  });
+});
+
+describe('readField', () => {
+  it('floors fractions so counts stay whole', () => {
+    expect(readField(2.7, 2_000)).toEqual({ value: 2, issue: 'none' });
+  });
+
+  it('flags negatives and uses 0', () => {
+    expect(readField(-3, 100)).toEqual({ value: 0, issue: 'negative' });
+  });
+
+  it('flags empty or non-numeric input and uses 0', () => {
+    expect(readField(Number.NaN, 100)).toEqual({ value: 0, issue: 'invalid' });
+  });
+
+  it('clamps to the limit', () => {
+    expect(readField(5_000, 2_000)).toEqual({ value: 2_000, issue: 'over' });
+  });
+});
+
+describe('fieldHint', () => {
+  const plain = (limit: string) => limit;
+  it('writes a separate sentence per issue, with the limit in pt-BR', () => {
+    expect(fieldHint('none', 10, plain)).toBe('');
+    expect(fieldHint('negative', 10, plain)).toBe('Use um número a partir de 0.');
+    expect(fieldHint('invalid', 10, plain)).toBe('Digite só números.');
+    expect(fieldHint('over', 2_000, plain)).toBe('Usamos no máximo 2.000.');
+    expect(fieldHint('over', 100_000, (l) => `R$ ${l}`)).toBe('Usamos no máximo R$ 100.000.');
   });
 });

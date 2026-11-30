@@ -24,6 +24,9 @@ const SECTIONS = [
   { href: '/calculadora', label: 'Calculadora' },
   { href: '/ajuda', label: 'Ajuda' },
 ] as const;
+/** The section's own page is marked; anchors on the landing ("/#recursos") never are. */
+const isCurrent = (href: string) =>
+  !href.includes('#') && (path === href || path.startsWith(`${href}/`));
 ---
 
 <!doctype html>
@@ -56,7 +59,7 @@ const SECTIONS = [
         <a class="brand" href="/" aria-label="Consultório Aberto"><BrandMark /><span class="brand-name">Consultório Aberto</span></a>
         <nav aria-label="Principal">
           <span class="nav-wide">
-            {SECTIONS.map((link) => <a href={link.href}>{link.label}</a>)}
+            {SECTIONS.map((link) => <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a>)}
           </span>
           <a class="nav-in" href={APP_URL}>Entrar</a>
           <a class="btn" href="/#convite">Pedir convite</a>
@@ -67,7 +70,7 @@ const SECTIONS = [
               </svg>
             </summary>
             <div class="menu-panel">
-              {SECTIONS.map((link) => <a href={link.href}>{link.label}</a>)}
+              {SECTIONS.map((link) => <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a>)}
               <a class="menu-in" href={APP_URL}>Entrar</a>
             </div>
           </details>

@@ -9,6 +9,11 @@ import Waitlist from '../Waitlist.astro';
     <div class="pitch">
       <h2 id="lista-titulo">Peça seu convite.</h2>
       <p>Mostramos o assistente com os seus serviços antes de você pagar.</p>
+      <ol class="next" aria-label="O que acontece depois">
+        <li>Você deixa o seu e-mail.</li>
+        <li>Mandamos o convite e combinamos a configuração.</li>
+        <li>Você vê o simulador com os seus serviços e só então decide.</li>
+      </ol>
     </div>
     <Waitlist />
   </div>
@@ -40,6 +45,15 @@ import Waitlist from '../Waitlist.astro';
     max-width: 30ch;
   }
 
+  .next {
+    margin: 24px 0 0;
+    padding: 0 0 0 1.4em;
+    color: var(--ink-2);
+    max-width: 44ch;
+  }
+  .next li {
+    padding: 2px 0 2px 4px;
+  }
   @media (min-width: 960px) {
     .invite {
       margin-top: 160px;

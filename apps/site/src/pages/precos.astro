@@ -9,11 +9,12 @@ import { META_ESTIMATE_DATE, META_PROFILES } from '../lib/meta-estimate.ts';
 import { formatBrl, formatCount } from '../lib/money.ts';
 import { exampleBill } from '../lib/example-bill.ts';
 import { CONTACT_EMAIL } from '../lib/contact.ts';
-import { setupTerms } from '../lib/plan-offer.ts';
+import { planOffers, setupTerms } from '../lib/plan-offer.ts';
 
 const bill = exampleBill();
 const mediumProfile = META_PROFILES[1];
 const setup = setupTerms();
+const example = planOffers().find((plan) => plan.featured);
 ---
 
 <Base
@@ -26,25 +27,32 @@ const setup = setupTerms();
     <h1>Escolha seu plano.</h1>
     <p class="lede prose">
       Preço aberto. Implantação única de {setup.fee}, em {setup.installments}x sem juros. Sem
-      fidelidade. O que cada plano inclui, o que passa da franquia e o que a Meta cobra à parte
-      estão logo abaixo.
+      fidelidade. O que cada plano inclui, o que acontece se passar das conversas do plano e o que a
+      Meta cobra à parte estão logo abaixo.
     </p>
   </section>
 
   <section class="block wrap" aria-labelledby="planos">
     <h2 id="planos" class="sr-only">Planos</h2>
     <PlanGrid />
-    <SetupTerms />
+    <SetupTerms overage={false} />
   </section>
 
   <section class="block wrap split" aria-labelledby="franquia">
     <div class="prose">
-      <h2 id="franquia">Franquia e excedente</h2>
+      <h2 id="franquia">E se passar das conversas do plano?</h2>
       <p>
-        Com {String(WARNING_PERCENT)}% da franquia usada, você recebe um aviso no painel e no
-        WhatsApp. Passou de 100%, o atendimento continua e o excedente entra na fatura seguinte.
-        Você define um teto: ao atingi-lo, o assistente avisa o paciente que você responde em
-        breve e notifica você. A conta abaixo mostra um mês de exemplo.
+        Exemplo: o plano {example?.name} inclui {example?.conversations} conversas por mês. Num mês
+        com mais conversas que isso, cada conversa a mais custa {setup.overageLow} no Essencial e no
+        Agenda, ou {setup.overageHigh} no Pro e na Clínica. Esse valor a mais é o excedente, e a
+        quantidade que o plano já inclui é a franquia.
+      </p>
+      <p>
+        Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas. Com{' '}
+        {String(WARNING_PERCENT)}% da franquia usada, você recebe um aviso no painel e no WhatsApp.
+        Passou de 100%, o atendimento continua e o excedente entra na fatura seguinte. Você define
+        um teto: ao atingi-lo, o assistente avisa o paciente que você responde em breve e notifica
+        você. A conta ao lado mostra um mês de exemplo.
       </p>
     </div>
     <MonthBill />
@@ -53,8 +61,8 @@ const setup = setupTerms();
   <section class="block wrap" aria-labelledby="meta">
     <h2 id="meta">Custo da Meta, pago por você</h2>
     <p class="prose">
-      As mensagens que o assistente envia ativamente pelo WhatsApp oficial, como lembretes, têm
-      custo da Meta, cobrado direto no seu cartão. Respostas enviadas por você no celular não são
+      A Meta, empresa dona do WhatsApp, cobra à parte pelas mensagens que o assistente envia
+      ativamente pelo WhatsApp oficial, como lembretes. O valor vai direto no seu cartão. Respostas enviadas por você no celular não são
       cobradas. Estimativa para três perfis de uso, em {META_ESTIMATE_DATE}:
     </p>
     <div class="scroll">
@@ -84,7 +92,7 @@ const setup = setupTerms();
     </div>
     <p class="muted small prose">
       Como ler: a Meta não cobra as primeiras {bill.freeReplies} respostas do mês, e a tabela já
-      considera isso. O perfil Médio dá {mediumProfile ? formatBrl(mediumProfile.metaCents) : ''}
+      considera isso. O perfil Médio dá {mediumProfile ? formatBrl(mediumProfile.metaCents) : ''}{' '}
       por mês, o que arredondamos para cerca de {bill.metaAbout} na conta de exemplo. É
       estimativa, não cotação: depende da tabela da Meta, que pode mudar, e do seu volume real. No
       cadastro mostramos a estimativa para o volume que você informar.
