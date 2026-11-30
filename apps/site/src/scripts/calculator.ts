@@ -1,4 +1,4 @@
-import { lostRevenue, MAX_COUNT, MAX_REAIS } from '../lib/calculator.ts';
+import { fieldHint, lostRevenue, MAX_COUNT, MAX_REAIS, readField } from '../lib/calculator.ts';
 import { formatBrl } from '../lib/money.ts';
 
 // Progressive enhancement: the form works as plain inputs, this only recomputes the result.
@@ -7,29 +7,37 @@ const FORM = '[data-calculator]';
 const OUTPUT = (name: string) => `[data-out="${name}"]`;
 const FORMULA = (name: string) => `[data-formula="${name}"]`;
 const HINT = (name: string) => `[data-clamp="${name}"]`;
+const INVALID_ATTR = 'aria-invalid';
 const MAX_PERCENT = 100;
 const CENTS = 100;
 
-const LIMITS: Record<string, { max: number; hint: string }> = {
-  unanswered: { max: MAX_COUNT, hint: `Usamos no máximo ${String(MAX_COUNT)}.` },
-  booking: { max: MAX_PERCENT, hint: 'Usamos no máximo 100%.' },
-  noShows: { max: MAX_COUNT, hint: `Usamos no máximo ${String(MAX_COUNT)}.` },
-  consult: { max: MAX_REAIS, hint: `Usamos no máximo R$ ${MAX_REAIS.toLocaleString('pt-BR')}.` },
+const plain = (limit: string) => limit;
+const LIMITS: Record<string, { max: number; unit: (limit: string) => string }> = {
+  unanswered: { max: MAX_COUNT, unit: plain },
+  booking: { max: MAX_PERCENT, unit: (limit) => `${limit}%` },
+  noShows: { max: MAX_COUNT, unit: plain },
+  consult: { max: MAX_REAIS, unit: (limit) => `R$ ${limit}` },
 };
 
-/** Reads a field, clamps it to its limit and shows the inline hint when it had to. */
+/** Reads a field into a whole number inside its limits and says why when it had to change it. */
 function numberOf(form: HTMLFormElement, name: string): number {
   const field = form.elements.namedItem(name);
-  if (!(field instanceof HTMLInputElement)) return 0;
-  const raw = field.valueAsNumber || 0;
   const limit = LIMITS[name];
-  const clamped = Math.min(limit ? limit.max : raw, Math.max(0, raw));
+  if (!(field instanceof HTMLInputElement) || !limit) return 0;
+  const { value, issue } = readField(field.valueAsNumber, limit.max);
+  const message = fieldHint(issue, limit.max, limit.unit);
   const hint = form.querySelector<HTMLElement>(HINT(name));
-  if (hint && limit) {
-    hint.hidden = clamped === raw;
-    hint.textContent = limit.hint;
+  if (hint) {
+    hint.hidden = !message;
+    hint.textContent = message;
   }
-  return clamped;
+  if (message) field.setAttribute(INVALID_ATTR, 'true');
+  else field.removeAttribute(INVALID_ATTR);
+  return value;
+}
+
+function plural(count: number, one: string, many: string): string {
+  return `${String(count)} ${count === 1 ? one : many}`;
 }
 
 function text(form: HTMLFormElement, selector: string, value: string): void {
@@ -52,9 +60,9 @@ function update(form: HTMLFormElement): void {
   text(
     form,
     FORMULA('unanswered'),
-    `${String(input.unansweredMessages)} mensagens × ${String(input.bookingPercent)}% × ${ticket}`,
+    `${plural(input.unansweredMessages, 'mensagem', 'mensagens')} × ${String(input.bookingPercent)}% × ${ticket}`,
   );
-  text(form, FORMULA('noShows'), `${String(input.noShows)} faltas × ${ticket}`);
+  text(form, FORMULA('noShows'), `${plural(input.noShows, 'falta', 'faltas')} × ${ticket}`);
 }
 
 for (const form of document.querySelectorAll<HTMLFormElement>(FORM)) {

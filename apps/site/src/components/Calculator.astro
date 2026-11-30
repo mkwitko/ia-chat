@@ -23,24 +23,24 @@ const start = lostRevenue({
   <p class="muted">Troque os números de exemplo pelos seus. A conta é só multiplicação.</p>
   <div class="field">
     <label for="c-unanswered">Mensagens de pacientes novos sem resposta rápida, por mês</label>
-    <input id="c-unanswered" name="unanswered" type="number" inputmode="numeric" min="0" max={MAX_COUNT} step="1" value={DEFAULTS.unanswered} />
-    <p class="hint" data-clamp="unanswered" hidden></p>
+    <input id="c-unanswered" name="unanswered" aria-describedby="h-unanswered" type="number" inputmode="numeric" min="0" max={MAX_COUNT} step="1" value={DEFAULTS.unanswered} />
+    <p class="hint" id="h-unanswered" data-clamp="unanswered" hidden></p>
   </div>
   <div class="field">
     <label for="c-booking">Dessas, quantas % marcariam se fossem respondidas na hora</label>
-    <input id="c-booking" name="booking" type="number" inputmode="numeric" min="0" max="100" step="1" value={DEFAULTS.booking} />
-    <p class="hint" data-clamp="booking" hidden></p>
+    <input id="c-booking" name="booking" aria-describedby="h-booking" type="number" inputmode="numeric" min="0" max="100" step="1" value={DEFAULTS.booking} />
+    <p class="hint" id="h-booking" data-clamp="booking" hidden></p>
     <p class="hint">Estime com cuidado. Não é um resultado garantido.</p>
   </div>
   <div class="field">
     <label for="c-noshows">Faltas por mês</label>
-    <input id="c-noshows" name="noShows" type="number" inputmode="numeric" min="0" max={MAX_COUNT} step="1" value={DEFAULTS.noShows} />
-    <p class="hint" data-clamp="noShows" hidden></p>
+    <input id="c-noshows" name="noShows" aria-describedby="h-noShows" type="number" inputmode="numeric" min="0" max={MAX_COUNT} step="1" value={DEFAULTS.noShows} />
+    <p class="hint" id="h-noShows" data-clamp="noShows" hidden></p>
   </div>
   <div class="field">
     <label for="c-consult">Valor de uma consulta, em reais</label>
-    <input id="c-consult" name="consult" type="number" inputmode="numeric" min="0" max={MAX_REAIS} step="1" value={DEFAULTS.consult} />
-    <p class="hint" data-clamp="consult" hidden></p>
+    <input id="c-consult" name="consult" aria-describedby="h-consult" type="number" inputmode="numeric" min="0" max={MAX_REAIS} step="1" value={DEFAULTS.consult} />
+    <p class="hint" id="h-consult" data-clamp="consult" hidden></p>
   </div>
   </div>
   <div class="result card">

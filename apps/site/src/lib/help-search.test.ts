@@ -33,9 +33,27 @@ describe('help search', () => {
   });
 
   it('matches any word and ranks items with more matching words first', () => {
-    expect(searchHelp(index, 'ativacao excedente')).toHaveLength(2);
+    expect(searchHelp(index, 'ativacao aviso')).toHaveLength(2);
     expect(searchHelp(index, 'ativar assistente excedente')[0]?.id).toBe('passo-ativacao');
     expect(searchHelp(index, '  ')).toEqual([]);
+  });
+
+  it('drops a lone body hit when the query has several words', () => {
+    expect(searchHelp(index, 'ativacao excedente').map((i) => i.id)).toEqual(['passo-ativacao']);
+  });
+
+  it('indexes FAQ items with their own link', () => {
+    const faq = buildSearchIndex([
+      {
+        id: 'faq-0',
+        title: 'Quem paga a Meta?',
+        summary: 'Você.',
+        category: 'Perguntas',
+        body: '',
+        href: '/#perguntas',
+      },
+    ]);
+    expect(searchHelp(faq, 'meta')[0]?.href).toBe('/#perguntas');
   });
 
   it('understands synonyms', () => {

@@ -136,10 +136,8 @@
     padding-bottom: 36px;
     background: var(--surface);
     border-left-color: transparent;
-    border-radius: var(--radius-lg);
-    box-shadow:
-      0 0 0 1.5px var(--ink),
-      var(--elevation);
+    border-radius: 0;
+    box-shadow: 0 0 0 1.5px var(--ink);
   }
   .plan-grid .featured + .plan {
     border-left-color: transparent;

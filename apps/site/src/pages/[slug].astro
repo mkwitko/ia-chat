@@ -12,25 +12,32 @@ export async function getStaticPaths() {
 }
 
 const { page, entry } = Astro.props;
-const { Content, headings } = await render(entry);
+const { headings } = await render(entry);
 const MIN_TOC_SECTIONS = 6;
 const sections = headings.filter((h) => h.depth === 2);
+// The contents list goes after the title and the version line, which are the first two blocks.
+const html = entry.rendered?.html ?? '';
+const AFTER_VERSION = '</p>';
+const cut = html.indexOf(AFTER_VERSION) + AFTER_VERSION.length;
+const head = html.slice(0, cut);
+const rest = html.slice(cut);
 ---
 
 <Base title={page.title} description={page.description} path={`/${page.slug}`}>
   <article class="prose doc">
+    <Fragment set:html={head} />
     {
       sections.length >= MIN_TOC_SECTIONS && (
         <nav class="toc" aria-label="Neste documento">
           <p class="eyebrow">Neste documento</p>
-          <ol>
+          <ul>
             {sections.map((h) => (
               <li><a href={`#${h.slug}`}>{h.text}</a></li>
             ))}
-          </ol>
+          </ul>
         </nav>
       )
     }
-    <Content />
+    <Fragment set:html={rest} />
   </article>
 </Base>

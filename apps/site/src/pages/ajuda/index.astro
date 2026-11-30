@@ -6,11 +6,13 @@ import { HELP_CATEGORIES, splitSoon } from '../../lib/help-categories.ts';
 
 const articles = (await getCollection('help')).sort((a, b) => a.data.order - b.data.order);
 const STEPS_GROUP = 'comecar';
-const groups = Object.entries(HELP_CATEGORIES).map(([id, label]) => ({
-  id,
-  label,
-  items: articles.filter((article) => article.data.category === id),
-}));
+const groups = Object.entries(HELP_CATEGORIES)
+  .map(([id, label]) => ({
+    id,
+    label,
+    items: articles.filter((article) => article.data.category === id),
+  }))
+  .filter((group) => group.items.length > 0);
 ---
 
 <Base
@@ -24,7 +26,7 @@ const groups = Object.entries(HELP_CATEGORIES).map(([id, label]) => ({
       <label for="ajuda-busca">Buscar na ajuda</label>
       <input id="ajuda-busca" type="search" autocomplete="off" placeholder="Ex.: o WhatsApp caiu" />
       <p data-status role="status" aria-live="polite" class="muted small"></p>
-      <ul></ul>
+      <ul class="articles"></ul>
     </div>
   </section>
 
@@ -60,22 +62,6 @@ const groups = Object.entries(HELP_CATEGORIES).map(([id, label]) => ({
 </Base>
 
 <style>
-  .articles {
-    margin: 0;
-    padding-left: 1.4em;
-  }
-  ul.articles {
-    list-style: none;
-    padding: 0;
-  }
-  .articles li {
-    padding: 10px 0;
-    border-top: 1px solid var(--line);
-  }
-  .summary {
-    display: block;
-    margin-top: 2px;
-  }
   .soon {
     margin-left: 8px;
     padding: 1px 8px;

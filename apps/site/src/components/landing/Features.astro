@@ -9,6 +9,8 @@ interface Job {
   name: string;
   items: readonly (Feature & { soon?: true })[];
 }
+/** Each group shows its strongest items; the rest sit behind "Ver todos" to keep the page short. */
+const TOP = 3;
 // Four jobs of a reception, strongest first inside each.
 const JOBS: readonly Job[] = [
   {
@@ -63,7 +65,7 @@ const JOBS: readonly Job[] = [
         <div class="job">
           <h3>{job.name}</h3>
           <ul class="list">
-            {job.items.map((item) => (
+            {job.items.slice(0, TOP).map((item) => (
               <li class:list={{ 'soon-item': item.soon }}>
                 <strong>
                   {item.title} {item.soon && <span class="pill">Em breve</span>}
@@ -72,6 +74,21 @@ const JOBS: readonly Job[] = [
               </li>
             ))}
           </ul>
+          {job.items.length > TOP && (
+            <details class="more">
+              <summary>Ver todos ({job.items.length})</summary>
+              <ul class="list">
+                {job.items.slice(TOP).map((item) => (
+              <li class:list={{ 'soon-item': item.soon }}>
+                <strong>
+                  {item.title} {item.soon && <span class="pill">Em breve</span>}
+                </strong>
+                <span>{item.text}</span>
+              </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       ))
     }
@@ -112,6 +129,15 @@ const JOBS: readonly Job[] = [
   }
   .list span:not(.pill) {
     color: var(--ink-2);
+  }
+  .more summary {
+    min-height: 48px;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .more {
+    border-bottom: 0;
   }
   .soon-item strong {
     color: var(--ink-2);

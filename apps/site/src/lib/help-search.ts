@@ -7,6 +7,8 @@ export interface HelpEntry {
   summary: string;
   category: string;
   body: string;
+  /** Where the result links to; defaults to the article page. */
+  href?: string;
 }
 
 export interface SearchItem {
@@ -15,12 +17,18 @@ export interface SearchItem {
   summary: string;
   category: string;
   text: string;
+  href?: string;
 }
 
+/** The landing's FAQ is searchable too; its results link to that section. */
+export const FAQ_CATEGORY = 'Perguntas';
+export const FAQ_HREF = '/#perguntas';
 const MAX_RESULTS = 8;
 const TITLE_WEIGHT = 3;
 const SUMMARY_WEIGHT = 2;
 const BODY_WEIGHT = 1;
+/** With several words, a lone body hit is noise: an item needs at least a summary-level match. */
+const MIN_SCORE_MULTI_WORD = SUMMARY_WEIGHT;
 
 /** Lowercase without accents, so "configuracao" finds "configuração". */
 export function normalize(value: string): string {
@@ -38,12 +46,13 @@ export function stripMarkdown(markdown: string): string {
 }
 
 export function buildSearchIndex(entries: readonly HelpEntry[]): SearchItem[] {
-  return entries.map(({ id, title, summary, category, body }) => ({
+  return entries.map(({ id, title, summary, category, body, href }) => ({
     id,
     title,
     summary,
     category,
     text: stripMarkdown(body),
+    ...(href ? { href } : {}),
   }));
 }
 
@@ -89,7 +98,7 @@ function score(item: SearchItem, terms: readonly string[]): number {
   return terms.reduce((sum, term) => sum + termPoints(fields, term), 0);
 }
 
-/** Items matching any word of the query (more words and the title first). */
+/** Items matching the query (more words and the title first); stray one-word body hits are dropped. */
 export function searchHelp(index: readonly SearchItem[], query: string): SearchItem[] {
   const terms = normalize(query)
     .split(/\s+/)
@@ -97,7 +106,7 @@ export function searchHelp(index: readonly SearchItem[], query: string): SearchI
   if (terms.length === 0) return [];
   return index
     .map((item) => ({ item, points: score(item, terms) }))
-    .filter(({ points }) => points > 0)
+    .filter(({ points }) => points >= (terms.length > 1 ? MIN_SCORE_MULTI_WORD : BODY_WEIGHT))
     .sort((a, b) => b.points - a.points)
     .slice(0, MAX_RESULTS)
     .map(({ item }) => item);
