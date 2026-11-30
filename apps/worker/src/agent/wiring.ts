@@ -1,6 +1,6 @@
 import { aiConfigured, aiEnvSchema, createEnvGateway, startTracing } from '@app/ai';
 import { pushEnvSchema, vapidFrom } from '../notify/push.ts';
-import { createChannelSender, wahaConfig, wahaEnvSchema } from '@app/channels';
+import { createChannelSender, createChannelTyping, wahaConfig, wahaEnvSchema } from '@app/channels';
 import {
   NodeEnv,
   channelTokenReader,
@@ -97,6 +97,13 @@ interface DepsSources {
 
 function turnDeps({ db, boss, notifier, alert, env, nodeEnv, log }: DepsSources): TurnDeps {
   const gateway = createEnvGateway({ db, env, nodeEnv });
+  const senderConfig = {
+    accessToken: env.META_ACCESS_TOKEN,
+    readChannelToken: channelTokenReader(env.META_TOKEN_KEY),
+    waha: wahaConfig(env),
+    devFallback: nodeEnv !== NodeEnv.production,
+    log: log.info,
+  };
   return {
     respond: createConversationAgent({
       db,
@@ -116,13 +123,8 @@ function turnDeps({ db, boss, notifier, alert, env, nodeEnv, log }: DepsSources)
       });
     },
     scheduleReminder: reminderScheduler(boss),
-    send: createChannelSender({
-      accessToken: env.META_ACCESS_TOKEN,
-      readChannelToken: channelTokenReader(env.META_TOKEN_KEY),
-      waha: wahaConfig(env),
-      devFallback: nodeEnv !== NodeEnv.production,
-      log: log.info,
-    }),
+    send: createChannelSender(senderConfig),
+    typing: createChannelTyping(db, senderConfig),
   };
 }
 

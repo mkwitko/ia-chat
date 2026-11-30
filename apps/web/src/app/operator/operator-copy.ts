@@ -16,6 +16,7 @@ const EVENT_LABELS: Record<string, string> = {
   queue_error: 'Erro na fila',
   job_failed: 'Rotina falhou',
   channel_disconnected: 'WhatsApp por QR code desconectado',
+  channel_mass_failure: 'Muitos WhatsApp por QR code caíram juntos: avisar na página de status',
 };
 const shortId = (id: string) => id.slice(0, SHORT_ID);
 

@@ -13,6 +13,7 @@ export {
   type ChannelSendTemplate,
   type SenderConfig,
 } from './sender.ts';
+export { createChannelTyping, type ChannelTyping } from './typing.ts';
 export {
   createMediaDownloadFor,
   type MediaDownload,

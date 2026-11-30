@@ -196,4 +196,5 @@ Regra geral: troque no `.env` (ou `.env.db`) do servidor e `docker compose -f do
 - Atualizar a imagem só depois de testar (RF-29b): trocar tag e digest juntos (`docker buildx imagetools inspect devlikeapro/waha:gows-arm-VERSAO`), subir em desenvolvimento com a `gows-VERSAO` amd64, rodar `pnpm vitest run packages/channels` e ler um QR de teste.
 - Testar sem celular: `docker compose exec api node -e "fetch('http://waha:3000/api/sessions',{headers:{'x-api-key':process.env.WAHA_API_KEY}}).then(r=>r.text()).then(console.log)"` lista as sessões.
 - O volume guarda as credenciais de cada número conectado: não apague. Perder o volume desconecta todos os números por QR (a checagem de 5 minutos avisa cada dono).
-
+- Sessão cifrada em repouso (RF-29): o WAHA Core grava as credenciais em arquivos; o app não as cifra. O volume `wahasessions` precisa ficar em disco cifrado (LUKS) no servidor: confirmar antes do segundo cliente usar o QR.
+- Falha em massa (RF-29b): o alerta `channel_mass_failure` (3 ou mais canais caídos na mesma checagem, metade ou mais dos checados) pede aviso na página de status: edite `apps/site/src/data/status.json` (`state: degraded`, incidente com início e texto) e publique; ao resolver, preencha `resolvedAt`.

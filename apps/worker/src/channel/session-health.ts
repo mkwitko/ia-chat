@@ -8,6 +8,7 @@ import {
 import type { Db } from '@app/db';
 import { AlertEvent, type Alert } from '@app/observability';
 import { applyChannelState } from '../inbound/channel-state.ts';
+import { isMassFailure, MASS_FAILURE_CODE } from './mass-failure.ts';
 import type { Notice } from '../notify/reasons.ts';
 
 // RF-29: the QR code session can drop without a webhook (container restart, missed event).
@@ -68,7 +69,7 @@ export async function checkQrSessions(
     down += 1;
     deps.onDown(route.tenantId);
   }
-  if (unreachable) deps.alert(AlertEvent.channelDisconnected, { code: UNREACHABLE });
+  alertRound(deps.alert, { down, checked: routes.length, unreachable });
   return { checked: routes.length, down };
 }
 
@@ -77,4 +78,14 @@ function missingAsStopped(error: unknown) {
   return error instanceof WahaError && error.status === NOT_FOUND
     ? { status: WahaSessionStatus.stopped, phone: undefined }
     : null;
+}
+
+function alertRound(
+  alert: Alert,
+  { down, checked, unreachable }: { down: number; checked: number; unreachable: boolean },
+) {
+  if (isMassFailure({ down, checked })) {
+    alert(AlertEvent.channelMassFailure, { code: MASS_FAILURE_CODE });
+  }
+  if (unreachable) alert(AlertEvent.channelDisconnected, { code: UNREACHABLE });
 }
