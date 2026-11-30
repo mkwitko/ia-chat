@@ -1,14 +1,14 @@
-import { FeatureKey, type Tx } from './index.ts';
+import { FeatureKey, ReadingKind, type Tx } from './index.ts';
 
 /** Fixture rows of the Recursos tables (H-51): one owner choice. */
-export async function seedFeatures(tx: Tx, tenantId: string): Promise<void> {
+async function seedFeatures(tx: Tx, tenantId: string): Promise<void> {
   await tx.featureSetting.create({
     data: { tenantId, feature: FeatureKey.audio_transcription, enabled: true },
   });
 }
 
 /** Fixture of the deposit settings (H-52): a fictitious random key. */
-export async function seedDeposit(tx: Tx, tenantId: string): Promise<void> {
+async function seedDeposit(tx: Tx, tenantId: string): Promise<void> {
   await tx.depositSettings.create({
     data: {
       tenantId,
@@ -17,4 +17,26 @@ export async function seedDeposit(tx: Tx, tenantId: string): Promise<void> {
       city: 'Sao Paulo',
     },
   });
+}
+
+/** Fixture of an image reading (H-53): a fictitious receipt on the first message. */
+async function seedReading(tx: Tx, ids: { tenantId: string; contactId: string }): Promise<void> {
+  const message = await tx.message.findFirstOrThrow({
+    where: { conversation: { contactId: ids.contactId } },
+  });
+  await tx.imageReading.create({
+    data: {
+      ...ids,
+      messageId: message.id,
+      kind: ReadingKind.pix_receipt,
+      data: { amountCents: 5_000, date: null, payee: null, pixKey: null },
+    },
+  });
+}
+
+/** Rows of the Recursos, deposit and image reading tables for the isolation test. */
+export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
+  await seedFeatures(tx, ids.tenantId);
+  await seedDeposit(tx, ids.tenantId);
+  await seedReading(tx, ids);
 }

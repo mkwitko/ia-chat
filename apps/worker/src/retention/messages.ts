@@ -96,12 +96,15 @@ async function redactBatch(tenant: Tenant, batchSize: number) {
   const keys = rows.flatMap((row) => readMediaInfo(row.media)?.key ?? []);
   // The objects go first: if R2 refuses, the rows still point at them and tomorrow retries.
   for (const key of keys) await requireStore(deps).delete(key);
-  await deps.db.withTenant(tenantId, (tx) =>
-    tx.message.updateMany({
-      where: { id: { in: rows.map((row) => row.id) } },
+  const ids = rows.map((row) => row.id);
+  await deps.db.withTenant(tenantId, async (tx) => {
+    await tx.message.updateMany({
+      where: { id: { in: ids } },
       data: { text: null, media: Prisma.DbNull, redactedAt: deps.now },
-    }),
-  );
+    });
+    // H-53: what was read from the image goes with it (exam summaries are health data).
+    await tx.imageReading.deleteMany({ where: { messageId: { in: ids } } });
+  });
   return { messages: rows.length, media: keys.length };
 }
 

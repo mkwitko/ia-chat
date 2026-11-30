@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { ReadingKind } from '../ocr/reading.ts';
 
 // What `messages.media` holds for audio, image and document (spec 03, RF-24). Location,
 // interactive replies and unsupported content keep their own shapes and are not parsed here.
@@ -28,6 +29,8 @@ export const mediaInfoSchema = z.object({
   key: z.string().optional(),
   /** Audio longer than MAX_AUDIO_SECONDS: only the first minutes were transcribed. */
   truncated: z.boolean().optional(),
+  /** H-53: what the image looked like to the reader; only the receipt changes what the model sees. */
+  reading: z.enum(ReadingKind).optional(),
 });
 export type MediaInfo = z.infer<typeof mediaInfoSchema>;
 
