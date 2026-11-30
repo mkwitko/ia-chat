@@ -17,7 +17,7 @@ const STAT_CELLS = 4;
 const CARD_LINES = 3;
 const ALTERNATE = 2;
 const TALL_BUBBLE = 2;
-const BAR = 'block animate-pulse rounded bg-muted motion-reduce:animate-none';
+const BAR = 'block animate-pulse rounded bg-skeleton motion-reduce:animate-none';
 
 /** One grey block; give it the size of the thing it replaces. */
 export function Skeleton({ className }: Readonly<{ className?: string }>) {

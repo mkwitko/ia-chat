@@ -32,7 +32,9 @@ export function InboxLayout() {
  */
 export function NoConversation() {
   const wide = useMedia(WIDE_QUERY);
-  const first = useConversations().data?.find(needsYou);
+  const { data, isPending } = useConversations();
+  const first = data?.find(needsYou);
+  if (isPending) return null;
   if (wide && first) return <Navigate to={conversationPath(first.id)} replace />;
   return (
     <div className="grid h-full place-items-center px-8">
