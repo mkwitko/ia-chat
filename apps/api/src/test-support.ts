@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import type { AiGateway } from '@app/ai';
-import type { ChannelSend, WahaConfig } from '@app/channels';
+import type { ChannelSend, ChannelSendTemplate, WahaConfig } from '@app/channels';
 import type { BillingProvider } from '@app/core';
 import { createDb, type Db } from '@app/db';
 import { buildApp } from './app.ts';
@@ -50,6 +50,7 @@ export interface TestAppOptions {
   env?: Record<string, string>;
   enqueueInbound?: EnqueueInbound;
   send?: ChannelSend;
+  sendTemplate?: ChannelSendTemplate;
   simulatorGateway?: AiGateway;
   checkQueue?: () => Promise<unknown>;
   calendarFetch?: typeof fetch;
@@ -64,24 +65,11 @@ export async function startTestApp(
   register: (app: FastifyInstance) => void = () => undefined,
   options: TestAppOptions = {},
 ): Promise<TestContext> {
-  const env = parseApiEnv({ ...TEST_ENV, ...options.env });
+  const { env: overrides, ...deps } = options;
+  const env = parseApiEnv({ ...TEST_ENV, ...overrides });
   const db = createDb(env.DATABASE_URL);
   const outbox = new MemoryOutbox();
-  const app = buildApp({
-    env,
-    db,
-    email: outbox,
-    ...(options.enqueueInbound ? { enqueueInbound: options.enqueueInbound } : {}),
-    ...(options.send ? { send: options.send } : {}),
-    ...(options.simulatorGateway ? { simulatorGateway: options.simulatorGateway } : {}),
-    ...(options.checkQueue ? { checkQueue: options.checkQueue } : {}),
-    ...(options.calendarFetch ? { calendarFetch: options.calendarFetch } : {}),
-    ...(options.billing ? { billing: options.billing } : {}),
-    ...(options.metaFetch ? { metaFetch: options.metaFetch } : {}),
-    ...(options.prefillFetch ? { prefillFetch: options.prefillFetch } : {}),
-    ...(options.waha ? { waha: options.waha } : {}),
-    ...(options.verifyTurnstile ? { verifyTurnstile: options.verifyTurnstile } : {}),
-  });
+  const app = buildApp({ env, db, email: outbox, ...deps });
   register(app);
   await app.ready();
   return { app, db, outbox };

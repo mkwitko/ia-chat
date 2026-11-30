@@ -144,6 +144,11 @@ export { logStage, syncStage, withStageSync, type StageSync } from './customers/
 export { ManualStageError, setManualStage, type ManualStage } from './customers/manual.ts';
 export { ConsentActor, recordConsent, type ConsentChange } from './customers/consent.ts';
 export {
+  reactivationCandidates,
+  type CandidateQuery,
+  type ReactivationCandidate,
+} from './reactivation/candidates.ts';
+export {
   GateRefusal,
   MessageCategory,
   proactiveGate,

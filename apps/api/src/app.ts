@@ -1,5 +1,12 @@
 import type { AiGateway } from '@app/ai';
-import { createChannelSender, wahaConfig, type ChannelSend, type WahaConfig } from '@app/channels';
+import {
+  createChannelSender,
+  createTemplateSender,
+  wahaConfig,
+  type ChannelSend,
+  type ChannelSendTemplate,
+  type WahaConfig,
+} from '@app/channels';
 import { NodeEnv, channelTokenReader, whatsappSignupConfig, type BillingProvider } from '@app/core';
 import type { Db } from '@app/db';
 import type { Alert } from '@app/observability';
@@ -14,6 +21,7 @@ import type { HealthDeps } from './health/health-routes.ts';
 import { fastifyObservability, setupObservability } from './observability.ts';
 import { registerControlRoutes } from './conversations/control-routes.ts';
 import { registerInboxRoutes } from './conversations/inbox-routes.ts';
+import { registerReactivationRoutes } from './reactivation/reactivation-routes.ts';
 import { mediaStoreOf, registerMediaRoute } from './conversations/media-route.ts';
 import { registerCustomerRoutes } from './customers/customers-routes.ts';
 import { registerHomeRoutes } from './home/home-routes.ts';
@@ -79,6 +87,8 @@ export interface AppDeps extends HealthDeps {
   enqueueInbound?: EnqueueInbound;
   /** Sends the professional's messages. Defaults to the Cloud API (records only in dev without token). */
   send?: ChannelSend;
+  /** Sends approved templates (reactivation, H-57). Defaults like `send`. */
+  sendTemplate?: ChannelSendTemplate;
   /** Model access of the simulator (spec 10); without it the simulator answers 503. */
   simulatorGateway?: AiGateway;
   /** Checks Turnstile tokens of the public waitlist form. Defaults to Cloudflare's siteverify. */
@@ -148,20 +158,21 @@ function registerWhatsappWebhooks(app: FastifyInstance, { env, enqueueInbound }:
 }
 
 /** The inbox: thread, drafts, sending as the professional, and the patient's media (E-10). */
-function registerInbox(app: FastifyInstance, { env, send }: Pick<AppDeps, 'env' | 'send'>): void {
-  registerInboxRoutes(app, {
-    send:
-      send ??
-      createChannelSender({
-        accessToken: env.META_ACCESS_TOKEN,
-        readChannelToken: channelTokenReader(env.META_TOKEN_KEY),
-        waha: wahaConfig(env),
-        devFallback: env.NODE_ENV !== NodeEnv.production,
-        log: (fields, message) => {
-          app.log.info(fields, message);
-        },
-      }),
-  });
+function registerInbox(
+  app: FastifyInstance,
+  { env, send, sendTemplate }: Pick<AppDeps, 'env' | 'send' | 'sendTemplate'>,
+): void {
+  const config = {
+    accessToken: env.META_ACCESS_TOKEN,
+    readChannelToken: channelTokenReader(env.META_TOKEN_KEY),
+    waha: wahaConfig(env),
+    devFallback: env.NODE_ENV !== NodeEnv.production,
+    log: (fields: object, message: string) => {
+      app.log.info(fields, message);
+    },
+  };
+  registerInboxRoutes(app, { send: send ?? createChannelSender(config) });
+  registerReactivationRoutes(app, { sendTemplate: sendTemplate ?? createTemplateSender(config) });
   registerMediaRoute(app, mediaStoreOf(env));
 }
 

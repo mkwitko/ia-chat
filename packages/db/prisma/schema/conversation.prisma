@@ -33,6 +33,7 @@ model Contact {
   slotWaitlistEntries SlotWaitlistEntry[] @relation("SlotWaitlistEntry_contact")
   stageEvents         ContactStageEvent[] @relation("ContactStageEvent_contact")
   consentEvents       ConsentEvent[]      @relation("ConsentEvent_contact")
+  reactivationSends   ReactivationSend[]  @relation("ReactivationSend_contact")
   clientPackages      ClientPackage[]     @relation("ClientPackage_contact")
 
   @@unique([tenantId, id])

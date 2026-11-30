@@ -19,6 +19,7 @@ const ERASERS: readonly Eraser[] = [
   (tx, tenantId) => tx.payment.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.packageEntry.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.clientPackage.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.reactivationSend.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.slotOffer.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.slotWaitlistEntry.deleteMany({ where: { tenantId } }),
   // The remarcação link points inside the same table: cut it first (Restrict).

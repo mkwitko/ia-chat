@@ -18,6 +18,7 @@ export const FeatureKey = {
   noShowFollowUp: 'no_show_follow_up',
   leadFollowUp: 'lead_follow_up',
   reviewRequest: 'review_request',
+  reactivation: 'reactivation',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 
