@@ -62,7 +62,7 @@ describe('cleanReading', () => {
       cleanReading({ ...blank, kind: ReadingKind.other }, [ReadingKind.pixReceipt]),
     ).toBeNull();
     const raw = { ...blank, kind: ReadingKind.pixReceipt, amountCents: 5_000, date: '31/02' };
-    expect(cleanReading(raw, [ReadingKind.pixReceipt])?.date).toBeNull();
+    expect(cleanReading(raw, [ReadingKind.pixReceipt])).toMatchObject({ date: null });
   });
 });
 

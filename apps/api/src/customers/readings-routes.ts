@@ -21,7 +21,7 @@ export type IdField = (typeof IdField)[keyof typeof IdField];
 
 const params = z.object({ id: z.uuid() });
 const itemParams = z.object({ id: z.uuid(), readingId: z.uuid() });
-const bodySchema = z.object({ accept: z.array(z.enum(IdField)).max(3) }).strict();
+const bodySchema = z.object({ accept: z.array(z.enum(IdField)) }).strict();
 const fieldsSchema = z.object({
   fullName: z.string().nullable(),
   cpf: z.string().nullable(),
@@ -31,10 +31,12 @@ type Fields = z.infer<typeof fieldsSchema>;
 
 export function registerReadingRoutes(app: FastifyInstance): void {
   app.get(READINGS_PATH, { preHandler: requireTenant() }, list);
-  app.post(ITEM_PATH, { preHandler: requireTenant(Permission.agendaBook) }, decide);
+  // CPF and birth date go into the record by the owner or the professional only (conservative).
+  app.post(ITEM_PATH, { preHandler: requireTenant(Permission.agendaManage) }, decide);
 }
 
-const dateOnly = (date: Date | null) => date?.toISOString().slice(0, 10) ?? null;
+const ISO_DAY_LENGTH = 10;
+const dateOnly = (date: Date | null) => date?.toISOString().slice(0, ISO_DAY_LENGTH) ?? null;
 
 async function documents(tx: Tx, contactId: string) {
   const contact = await tx.contact.findUnique({ where: { id: contactId } });
