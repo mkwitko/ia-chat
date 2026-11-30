@@ -73,11 +73,13 @@ modules:
         result: passed
       - name: "Workflow run on PR #128 (actions run 46349916240, PASS, drift detection active)"
         result: passed
+      - name: "Foundry pin at 0eb996b (Saas-Foundry PR #17 merged)"
+        result: passed
       - name: "Weekly strict run"
         result: not_run
-    risks: ["The Foundry pin points to the unmerged Saas-Foundry PR #17; re-pin to the merge commit after it lands."]
+    risks: ["The weekly strict run has not been read yet."]
     rollback: "Restore the previous workflow file; ledgers stay valid under both versions."
-    next_action: "Merge Saas-Foundry PR #17, re-pin, confirm the workflow run is green."
+    next_action: "Read the first weekly strict run."
     owner: founder
   - id: p0-m05-permissions
     outcome: "Customers and Results permissions exist in access.ts with role tests; receptionist reads and updates customers, cannot export, cannot read Results."
@@ -131,17 +133,83 @@ modules:
     evidence: "Static inspection on 2026-11-30; see .foundry/reports/operational-readiness-2026-11-30.md."
     artifacts: [.foundry/reports/operational-readiness-2026-11-30.md]
     checks:
-      - name: "Meta business verification and test number (E-00b)"
-        result: not_run
+      - name: "Meta business verification and test number (E-00b): verified, owner number registered on the Cloud API (owner report 2026-11-30)"
+        result: passed
       - name: "Google OAuth consent screen and verification request (E-00c)"
         result: not_run
-      - name: "Asaas account and sandbox (E-00d)"
-        result: not_run
+      - name: "Asaas account (E-00d): production key live on the server, webhook registered (owner report; no PR)"
+        result: passed
       - name: "ANPD clauses with each foreign suboperator (E-00e)"
         result: not_run
-      - name: "Real pilot number connected and message received by webhook"
+      - name: "Real pilot number connected and message received by webhook (webhook live, assistant drafting in production; owner report)"
+        result: passed
+      - name: "Meta App Review for Embedded Signup (two screencasts and submission are the owner's)"
         result: not_run
-    risks: ["Code paths are off without credentials; none of them has run against a real provider account."]
+      - name: "Message templates reviewed by Meta (4 submitted, pending)"
+        result: not_run
+    risks: ["States are owner-reported, not re-read from the providers; Google verification is not submitted (unverified-app warning, 100-user cap); DPAs are not yet accepted."]
     rollback: "Not applicable; documentation only."
-    next_action: "Owner completes E-00b and E-00c first; they block the pilot."
+    next_action: "Owner records the two Meta screencasts and submits App Review; submits Google verification; accepts the DPAs."
+    owner: founder
+  - id: p1-pilot-ops-hardening
+    outcome: "Daily image prune, e-mail health alerts, automatic deploy, a passing restore drill and a free external uptime check are in place."
+    evidence: "ia-chat PR #143, #144 (image prune), PR #147 (alerts, deploy, restore drill OK 2026-11-30), PR #149 (uptime check on GitHub Actions); docs/ops/producao.md."
+    artifacts: [docs/ops/producao.md, .github/workflows]
+    checks:
+      - name: "Restore drill (PR #147, 2026-11-30)"
+        result: passed
+      - name: "PR #143, #144, #147 and #149 merged after green CI"
+        result: passed
+      - name: "Alert e-mail received during a real incident"
+        result: not_run
+    risks: ["Alerts and uptime were exercised by drills, not by a real outage."]
+    rollback: "Revert each PR; the check workflows are independent."
+    next_action: "Repeat the restore drill on the schedule in docs/ops/producao.md."
+    owner: founder
+  - id: p1-offer-h54
+    outcome: "Setup fee R$ 497 in 2 installments, no free trial, four plans on sale, Essencial at R$ 197 (H-54)."
+    evidence: "ia-chat PR #130; docs/spec/README.md H-54."
+    artifacts: [docs/spec/README.md, packages/core]
+    checks:
+      - name: "PR #130 merged after green CI"
+        result: passed
+      - name: "Real prospect sees the new offer"
+        result: not_run
+      - name: "founder/offer.md, pricing.md and launch.md already reflect H-54"
+        result: passed
+    risks: ["The guarantee-versus-no-guarantee test in founder/launch.md needs the owner to approve the guarantee."]
+    rollback: "Revert PR #130."
+    next_action: "Owner approves the guarantee, then the first real prospects see the offer."
+    owner: founder
+  - id: p1-assistant-eval
+    outcome: "Final evaluation 2026-11-30: Luna 94% (safety 39 of 40), Haiku 84%; fixes, Terra fallback and Voxtral transcription in PR #150."
+    evidence: "docs/eval/2026-11-30.md (PR #146); docs/eval/2026-11-30-ajuste.md (PR #150)."
+    artifacts: [docs/eval/2026-11-30.md, docs/eval/2026-11-30-ajuste.md]
+    checks:
+      - name: "Evaluation battery run on the production candidate models"
+        result: passed
+      - name: "Safety cases scored (39 of 40; one case below the 100% target)"
+        result: passed
+      - name: "Final full paid evaluation after the fixes (needs owner approval of the cost)"
+        result: not_run
+      - name: "Real pilot messages and two voice notes used as cases"
+        result: not_run
+    risks: ["One safety case still fails (39 of 40); synthetic cases only (E6); real messages and voice notes are still missing."]
+    rollback: "Revert PR #150; the previous model routing returns."
+    next_action: "Owner approves the cost of the final paid run; then run it."
+    owner: founder
+  - id: p1-legal-international-transfer
+    outcome: "International transfer analysis drafted and pilot answers H-01 to H-08 recorded."
+    evidence: "ia-chat PR #145; docs/legal/transferencia-internacional.md."
+    artifacts: [docs/legal/transferencia-internacional.md, docs/spec/README.md]
+    checks:
+      - name: "PR #145 merged after green CI"
+        result: passed
+      - name: "Owner accepts the DPAs with each foreign suboperator"
+        result: not_run
+      - name: "Legal review of the drafts"
+        result: not_run
+    risks: ["Drafts only; no lawyer review."]
+    rollback: "Documentation only."
+    next_action: "Owner accepts the DPAs listed in the document."
     owner: founder
