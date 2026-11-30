@@ -239,13 +239,13 @@ a:hover {
   border-top: 1px solid var(--line);
   border-radius: 0 0 8px 8px;
 }
-/* A phone has room for the brand, the invite and the menu; "Entrar" moves into the menu. */
+/* On a phone the header shows only the logo mark, so "Entrar" stays next to the menu button. */
 @media (max-width: 479px) {
-  .top nav a.nav-in {
+  .top .brand-name {
     display: none;
   }
   .top .menu-panel .menu-in {
-    display: inline-flex;
+    display: none;
   }
 }
 @media (min-width: 960px) {
