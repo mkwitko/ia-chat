@@ -2,13 +2,13 @@
 import { PLANS } from '@app/core';
 import { FEATURED_PLAN, PLAN_NAMES } from '../lib/plans-view.ts';
 import { formatBrl } from '../lib/money.ts';
-import { lostRevenue } from '../lib/calculator.ts';
+import { lostRevenue, MAX_COUNT, MAX_REAIS } from '../lib/calculator.ts';
 
-// Defaults reproduce the approved sales example (2 evaluations of R$ 180). They are examples:
+// Defaults reproduce the approved sales example (R$ 250, the pilot's first appointment). They are examples:
 // the visitor replaces them with their own numbers.
 const planName = PLAN_NAMES[FEATURED_PLAN];
 const planPrice = formatBrl(PLANS[FEATURED_PLAN].monthlyCents);
-const DEFAULTS = { unanswered: 20, booking: 10, noShows: 2, consult: 180 };
+const DEFAULTS = { unanswered: 20, booking: 10, noShows: 2, consult: 250 };
 // Server-rendered, so the result is there without JavaScript; the script only recomputes it.
 const start = lostRevenue({
   unansweredMessages: DEFAULTS.unanswered,
@@ -23,30 +23,49 @@ const start = lostRevenue({
   <p class="muted">Troque os números de exemplo pelos seus. A conta é só multiplicação.</p>
   <div class="field">
     <label for="c-unanswered">Mensagens de pacientes novos sem resposta rápida, por mês</label>
-    <input id="c-unanswered" name="unanswered" type="number" min="0" step="1" value={DEFAULTS.unanswered} />
+    <input id="c-unanswered" name="unanswered" type="number" inputmode="numeric" min="0" max={MAX_COUNT} step="1" value={DEFAULTS.unanswered} />
+    <p class="hint" data-clamp="unanswered" hidden></p>
   </div>
   <div class="field">
     <label for="c-booking">Dessas, quantas % marcariam se fossem respondidas na hora</label>
-    <input id="c-booking" name="booking" type="number" min="0" max="100" step="1" value={DEFAULTS.booking} />
+    <input id="c-booking" name="booking" type="number" inputmode="numeric" min="0" max="100" step="1" value={DEFAULTS.booking} />
+    <p class="hint" data-clamp="booking" hidden></p>
     <p class="hint">Estime com cuidado. Não é um resultado garantido.</p>
   </div>
   <div class="field">
     <label for="c-noshows">Faltas por mês</label>
-    <input id="c-noshows" name="noShows" type="number" min="0" step="1" value={DEFAULTS.noShows} />
+    <input id="c-noshows" name="noShows" type="number" inputmode="numeric" min="0" max={MAX_COUNT} step="1" value={DEFAULTS.noShows} />
+    <p class="hint" data-clamp="noShows" hidden></p>
   </div>
   <div class="field">
     <label for="c-consult">Valor de uma consulta, em reais</label>
-    <input id="c-consult" name="consult" type="number" min="0" step="1" value={DEFAULTS.consult} />
+    <input id="c-consult" name="consult" type="number" inputmode="numeric" min="0" max={MAX_REAIS} step="1" value={DEFAULTS.consult} />
+    <p class="hint" data-clamp="consult" hidden></p>
   </div>
   </div>
   <div class="result card">
-    <p class="small muted">Por mensagens sem resposta: <span data-out="unanswered" class="num">{formatBrl(start.unansweredCents)}</span></p>
-    <p class="small muted">Por faltas: <span data-out="noShows" class="num">{formatBrl(start.noShowCents)}</span></p>
     <p class="total-line" role="status" aria-live="polite" aria-atomic="true">
       <strong class="num" data-out="total">{formatBrl(start.totalCents)}</strong>
       <span class="muted"> de receita em risco por mês</span>
     </p>
+    <dl class="parts small">
+      <div>
+        <dt>Mensagens sem resposta</dt>
+        <dd>
+          <span data-out="unanswered" class="num">{formatBrl(start.unansweredCents)}</span>
+          <span class="muted" data-formula="unanswered">{DEFAULTS.unanswered} mensagens × {DEFAULTS.booking}% × {formatBrl(DEFAULTS.consult * 100)}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Faltas</dt>
+        <dd>
+          <span data-out="noShows" class="num">{formatBrl(start.noShowCents)}</span>
+          <span class="muted" data-formula="noShows">{DEFAULTS.noShows} faltas × {formatBrl(DEFAULTS.consult * 100)}</span>
+        </dd>
+      </div>
+    </dl>
     <p class="small muted">Para comparar, o plano {planName} custa {planPrice} por mês.</p>
+    <p class="cta"><a class="btn" href="/#convite">Pedir convite</a> <a href="/precos">Comparar os planos</a></p>
   </div>
 </form>
 
@@ -64,6 +83,30 @@ const start = lostRevenue({
     font-size: clamp(36px, 6vw, 56px);
     line-height: 1;
     letter-spacing: -0.03em;
+  }
+  .parts {
+    margin: 0 0 12px;
+  }
+  .parts div {
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+  .parts dt {
+    font-weight: 600;
+  }
+  .parts dd {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin: 16px 0 0;
   }
   .result {
     border-color: var(--line-strong);

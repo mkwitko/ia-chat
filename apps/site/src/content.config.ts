@@ -20,6 +20,8 @@ const help = defineCollection({
 // links between them (`x.md`) are rewritten to site paths before rendering.
 const LEGAL_DIR = '../../docs/legal';
 const MD_LINK_TARGET = /\]\(([a-z0-9-]+\.md)\)/g;
+/** The header already carries the brand, so the title drops " — Consultório Aberto". */
+const BRAND_TITLE_SUFFIX = / — Consultório Aberto$/m;
 
 const legal = defineCollection({
   loader: {
@@ -29,10 +31,9 @@ const legal = defineCollection({
       store.clear();
       for (const page of LEGAL_PAGES) {
         const file = join(LEGAL_DIR, `${page.id}.md`);
-        const body = (await readFile(file, 'utf8')).replace(
-          MD_LINK_TARGET,
-          (_match, target: string) => `](${legalHref(target)})`,
-        );
+        const body = (await readFile(file, 'utf8'))
+          .replace(MD_LINK_TARGET, (_match, target: string) => `](${legalHref(target)})`)
+          .replace(BRAND_TITLE_SUFFIX, '');
         store.set({ id: page.id, data: {}, body, rendered: await context.renderMarkdown(body) });
       }
     },

@@ -1,7 +1,7 @@
 ---
 import { SETUP_GUARANTEE_BUSINESS_DAYS } from '@app/core';
-// Section 5 (founder/landing-copy.md): three steps; the setup is ours. The deadline line is the
-// same promise the guarantee makes in the price section.
+// Section 5 (founder/landing-copy.md): three steps; the setup is ours. The deadline in the heading is
+// the same promise the guarantee makes in the price section.
 const STEPS = [
   { title: 'Conecte seu WhatsApp.', text: 'Mesmo número. Você segue no app.' },
   { title: 'Mande um áudio.', text: 'Serviços, preços e horários. Nós configuramos.' },
@@ -11,8 +11,8 @@ const STEPS = [
 
 <section class="steps wrap" aria-labelledby="como">
   <header class="l-head">
-    <h2 id="como">Pronto para atender em poucos dias.</h2>
-    <p>Fácil de usar. A configuração é por nossa conta.</p>
+    <h2 id="como">Pronto para atender em até {String(SETUP_GUARANTEE_BUSINESS_DAYS)} dias úteis.</h2>
+    <p>Fácil de usar. A configuração é por nossa conta e a implantação fica pronta nesse prazo.</p>
   </header>
   <ol>
     {
@@ -25,7 +25,6 @@ const STEPS = [
       ))
     }
   </ol>
-  <p class="deadline">Implantação pronta em até {String(SETUP_GUARANTEE_BUSINESS_DAYS)} dias úteis.</p>
 </section>
 
 <style>
@@ -60,11 +59,6 @@ const STEPS = [
   .t {
     color: var(--ink-2);
   }
-  .deadline {
-    margin: 8px 0 0;
-    font-weight: 500;
-  }
-
   @media (min-width: 720px) {
     ol {
       grid-template-columns: repeat(3, minmax(0, 1fr));

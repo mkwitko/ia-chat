@@ -2,10 +2,10 @@
 // Section 6 (founder/landing-copy.md): the approval card, from a real panel screenshot with fictitious data. Each verb is
 // keyed by number to where its button sits on the screenshot (positions in % of the image).
 const verbs = [
-  { name: 'Enviar', text: 'Está certa? Sai como está.', x: 6.5, y: 75.8 },
-  { name: 'Editar', text: 'Ajuste e envie do seu jeito.', x: 29.5, y: 75.8 },
-  { name: 'Descartar', text: 'Não sai nada.', x: 52, y: 75.8 },
-  { name: 'Assumir', text: 'Você entra; o assistente para.', x: 71.5, y: 9.8 },
+  { name: 'Enviar', text: 'Está certa? Sai como está.', x: 4, y: 63.4 },
+  { name: 'Editar', text: 'Ajuste e envie do seu jeito.', x: 54, y: 63.4 },
+  { name: 'Descartar', text: 'Não sai nada.', x: 4, y: 69.9 },
+  { name: 'Assumir', text: 'Você entra; o assistente para.', x: 70, y: 12.1 },
 ] as const;
 ---
 
@@ -37,7 +37,7 @@ const verbs = [
           height="1200"
           loading="lazy"
           decoding="async"
-          alt="Tela do painel no celular: o paciente João Exemplo pergunta quanto custa a avaliação; abaixo, o rascunho do assistente com o preço e os botões Enviar, Editar e Descartar, e no topo o botão Assumir."
+          alt="Tela do painel no celular: a paciente Fernanda pergunta se há horário nesta semana; abaixo, o rascunho do assistente com duas opções de horário e os botões Enviar, Editar e Descartar, e no topo o botão Assumir."
         />
       </picture>
       {
@@ -56,7 +56,7 @@ const verbs = [
   .control {
     display: grid;
     gap: 40px;
-    padding-top: 112px;
+    padding-top: 80px;
   }
   .verbs {
     list-style: none;
@@ -132,7 +132,7 @@ const verbs = [
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       align-items: center;
       gap: 48px;
-      padding-top: 160px;
+      padding-top: 96px;
     }
     .shot {
       width: min(100%, 340px);

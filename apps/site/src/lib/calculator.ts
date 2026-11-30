@@ -1,6 +1,9 @@
 import { reaisToCents } from './money.ts';
 
 const PERCENT = 100;
+/** Upper bounds that keep the result readable; the form tells the visitor when it clamps. */
+export const MAX_COUNT = 2_000;
+export const MAX_REAIS = 100_000;
 
 export interface CalculatorInput {
   /** Messages per month that arrive when nobody can answer quickly. */

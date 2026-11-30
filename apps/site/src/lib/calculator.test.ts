@@ -8,9 +8,9 @@ describe('lostRevenue', () => {
       unansweredMessages: 20,
       bookingPercent: 10,
       noShows: 3,
-      consultReais: 180,
+      consultReais: 250,
     });
-    expect(result).toEqual({ unansweredCents: 36_000, noShowCents: 54_000, totalCents: 90_000 });
+    expect(result).toEqual({ unansweredCents: 50_000, noShowCents: 75_000, totalCents: 125_000 });
   });
 
   it('never goes negative nor above 100% booking', () => {

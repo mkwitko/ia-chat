@@ -4,13 +4,15 @@ import PlanGrid from '../components/PlanGrid.astro';
 import SetupTerms from '../components/SetupTerms.astro';
 import MonthBill from '../components/MonthBill.astro';
 import Invite from '../components/landing/Invite.astro';
-import { PLANS, WARNING_PERCENT } from '@app/core';
+import { WARNING_PERCENT } from '@app/core';
 import { META_ESTIMATE_DATE, META_PROFILES } from '../lib/meta-estimate.ts';
 import { formatBrl, formatCount } from '../lib/money.ts';
-import { FEATURED_PLAN } from '../lib/plans-view.ts';
+import { exampleBill } from '../lib/example-bill.ts';
+import { CONTACT_EMAIL } from '../lib/contact.ts';
 import { setupTerms } from '../lib/plan-offer.ts';
 
-const overage = formatBrl(PLANS[FEATURED_PLAN].overageCents);
+const bill = exampleBill();
+const mediumProfile = META_PROFILES[1];
 const setup = setupTerms();
 ---
 
@@ -24,8 +26,8 @@ const setup = setupTerms();
     <h1>Escolha seu plano.</h1>
     <p class="lede prose">
       Preço aberto. Implantação única de {setup.fee}, em {setup.installments}x sem juros. Sem
-      fidelidade. Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas,
-      não importa quantas mensagens tenha.
+      fidelidade. O que cada plano inclui, o que passa da franquia e o que a Meta cobra à parte
+      estão logo abaixo.
     </p>
   </section>
 
@@ -40,9 +42,9 @@ const setup = setupTerms();
       <h2 id="franquia">Franquia e excedente</h2>
       <p>
         Com {String(WARNING_PERCENT)}% da franquia usada, você recebe um aviso no painel e no
-        WhatsApp. Passou de 100%, o atendimento continua e cada conversa a mais entra na fatura
-        seguinte, por exemplo {overage} no plano Agenda. Você define um teto para o excedente: ao
-        atingi-lo, o assistente avisa o paciente que você responde em breve e notifica você.
+        WhatsApp. Passou de 100%, o atendimento continua e o excedente entra na fatura seguinte.
+        Você define um teto: ao atingi-lo, o assistente avisa o paciente que você responde em
+        breve e notifica você. A conta abaixo mostra um mês de exemplo.
       </p>
     </div>
     <MonthBill />
@@ -81,8 +83,11 @@ const setup = setupTerms();
       </table>
     </div>
     <p class="muted small prose">
-      Estimativa, não é cotação: depende da tabela da Meta, que pode mudar, e do seu volume real.
-      No cadastro mostramos a estimativa para o volume que você informar.
+      Como ler: a Meta não cobra as primeiras {bill.freeReplies} respostas do mês, e a tabela já
+      considera isso. O perfil Médio dá {mediumProfile ? formatBrl(mediumProfile.metaCents) : ''}
+      por mês, o que arredondamos para cerca de {bill.metaAbout} na conta de exemplo. É
+      estimativa, não cotação: depende da tabela da Meta, que pode mudar, e do seu volume real. No
+      cadastro mostramos a estimativa para o volume que você informar.
     </p>
   </section>
 
@@ -95,6 +100,7 @@ const setup = setupTerms();
           <strong>Documentos:</strong> base de conhecimento grande, por faixa de páginas, sob consulta.
         </li>
       </ul>
+      <p>Para pedir um orçamento, escreva para <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
     </div>
   </section>
 
