@@ -20,7 +20,7 @@ let owner: string;
 let tenantId: string;
 let contactId: string;
 
-async function reading(): Promise<string> {
+async function reading(kind: ReadingKind = ReadingKind.id_document, data: object = FIELDS) {
   return ctx.db.withTenant(tenantId, async (tx) => {
     const conversation = await tx.conversation.findFirstOrThrow({ where: { contactId } });
     const message = await tx.message.create({
@@ -39,8 +39,8 @@ async function reading(): Promise<string> {
         tenantId,
         contactId,
         messageId: message.id,
-        kind: ReadingKind.id_document,
-        data: FIELDS,
+        kind,
+        data,
       },
     });
     return row.id;
@@ -105,5 +105,39 @@ describe('document readings', () => {
     expect((await decide(id, [], receptionist)).statusCode).toBe(403);
     expect((await decide(id, [])).statusCode).toBe(200);
     expect((await contact()).name).toBe('Maria');
+  });
+});
+
+describe('exam summaries (health data)', () => {
+  const SUMMARY = 'Pedido de ressonância da coluna lombar, de 02/01/2027.';
+  const exams = (cookie = owner) =>
+    ctx.app.inject({
+      method: 'GET',
+      url: `/api/customers/${contactId}/exams`,
+      headers: { cookie },
+    });
+
+  it('shows the summary to the owner only, never in the audit, and erases it on request', async () => {
+    const id = await reading(ReadingKind.medical_request, { summary: SUMMARY });
+    expect((await exams()).json<{ exams: { summary: string }[] }>().exams[0]?.summary).toBe(
+      SUMMARY,
+    );
+    const receptionist = await joinAs(ctx, {
+      ownerCookie: owner,
+      tenantId,
+      role: Role.receptionist,
+    });
+    expect((await exams(receptionist)).statusCode).toBe(403);
+    const url = `/api/customers/${contactId}/exams/${id}`;
+    const erased = await ctx.app.inject({ method: 'DELETE', url, headers: { cookie: owner } });
+    expect(erased.statusCode).toBe(204);
+    expect((await exams()).json<{ exams: unknown[] }>().exams).toEqual([]);
+    const audits = await ctx.db.withTenant(tenantId, (tx) => tx.auditLog.findMany());
+    expect(JSON.stringify(audits)).not.toContain('ressonância');
+  });
+
+  it('keeps summaries out of the document suggestions', async () => {
+    await reading(ReadingKind.medical_request, { summary: SUMMARY });
+    expect(JSON.stringify((await get()).json())).not.toContain('ressonância');
   });
 });

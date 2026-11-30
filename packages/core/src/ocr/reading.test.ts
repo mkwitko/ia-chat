@@ -33,6 +33,7 @@ describe('cleanReading', () => {
     fullName: null,
     cpf: null,
     birthDate: null,
+    summary: null,
   };
 
   it('keeps a receipt only when its kind is enabled and the amount is a positive integer', () => {
@@ -55,6 +56,14 @@ describe('cleanReading', () => {
     const bad = { ...raw, cpf: '111.111.111-11', birthDate: '2999-01-01' };
     expect(cleanReading(bad, kinds)).toMatchObject({ cpf: null, birthDate: null });
     expect(cleanReading({ ...blank, kind: ReadingKind.idDocument }, kinds)).toBeNull();
+  });
+
+  it('keeps an exam summary short and drops an empty one', () => {
+    const kinds = [ReadingKind.medicalRequest];
+    const raw = { ...blank, kind: ReadingKind.medicalRequest, summary: ` ${'x'.repeat(500)} ` };
+    expect(cleanReading(raw, kinds)).toMatchObject({ summary: 'x'.repeat(400) });
+    expect(cleanReading({ ...raw, summary: '  ' }, kinds)).toBeNull();
+    expect(cleanReading(raw, [ReadingKind.idDocument])).toBeNull();
   });
 
   it('drops "other" and unknown dates', () => {

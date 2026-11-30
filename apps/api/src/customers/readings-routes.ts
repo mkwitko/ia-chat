@@ -5,6 +5,7 @@ import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { notFound, parsed, tenantOf } from '../setup/guarded.ts';
+import { registerExamRoutes } from './exams-routes.ts';
 
 // H-53: what was read from the client's document images, as suggestions for the client record.
 // GET  /api/customers/:id/readings -> { documents: [{ id, createdAt, fields, current }] }
@@ -33,6 +34,7 @@ export function registerReadingRoutes(app: FastifyInstance): void {
   app.get(READINGS_PATH, { preHandler: requireTenant() }, list);
   // CPF and birth date go into the record by the owner or the professional only (conservative).
   app.post(ITEM_PATH, { preHandler: requireTenant(Permission.agendaManage) }, decide);
+  registerExamRoutes(app);
 }
 
 const ISO_DAY_LENGTH = 10;
