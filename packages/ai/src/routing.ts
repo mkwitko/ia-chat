@@ -29,10 +29,12 @@ const SONNET = { provider: Provider.anthropic, model: 'claude-sonnet-5.5' };
 const LUNA = { provider: Provider.openai, model: 'gpt-6-luna' };
 const TERRA = { provider: Provider.openai, model: 'gpt-6.1-terra' };
 const SOL = { provider: Provider.openai, model: 'gpt-6.2-sol' };
-const TRANSCRIBE = { provider: Provider.openai, model: 'gpt-transcribe' };
+// OpenAI gpt-transcribe has no ZDR provider on the gateway (verified 30/11/2026): with ZDR on,
+// every request fails. Voxtral (Mistral, ZDR) transcribes pt-BR and is cheaper.
+const TRANSCRIBE = { provider: Provider.mistral, model: 'voxtral-mini-transcribe-3' };
 
 export const DEFAULT_ROUTES: RouteTable = {
-  conversation: { primary: LUNA, fallback: HAIKU },
+  conversation: { primary: LUNA, fallback: TERRA },
   conversation_escalated: { primary: TERRA, fallback: SONNET },
   summarize: { primary: LUNA, fallback: HAIKU },
   quality_review: { primary: SOL, fallback: SONNET },

@@ -86,5 +86,6 @@ export const PRICE_TABLE: readonly PriceEntry[] = [
 /** Transcription is billed per minute of audio, in micro-dollars (US$ 0.000075 per second). */
 export const TRANSCRIPTION_PRICE_PER_MINUTE: Readonly<Record<string, number>> = {
   'openai/gpt-transcribe': 4_500,
+  'mistral/voxtral-mini-transcribe-3': 3_500,
   'groq/whisper-large-v3-turbo': 0, // free tier, development only
 };

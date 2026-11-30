@@ -3,6 +3,7 @@ export const Provider = {
   anthropic: 'anthropic',
   openai: 'openai',
   google: 'google',
+  mistral: 'mistral',
   /** Development only (free tier): never routed in production. */
   groq: 'groq',
 } as const;
