@@ -1,10 +1,14 @@
 ---
-title: 'Aviso: WhatsApp desconectado (em breve)'
+title: 'Aviso: WhatsApp desconectado'
 category: alertas
 order: 5
-summary: 'O aviso de canal desconectado, previsto para quando a conexão existir.'
+summary: 'O aviso de que o número saiu do ar e o que fazer.'
 ---
 
-**Em breve.** O texto previsto é: "WhatsApp desconectado. Seus pacientes não estão sendo respondidos." Ele só fará sentido quando a conexão com o WhatsApp estiver disponível, o que ainda não acontece.
+A faixa diz: "WhatsApp desconectado. Seus pacientes não estão sendo respondidos." Enquanto ela aparecer, o assistente não responde.
 
-Quando existir, a faixa terá o botão **Reconectar**. Refaça a conexão aceitando todas as permissões pedidas.
+## O que fazer
+
+Toque em **Reconectar** e refaça a conexão aceitando todas as permissões pedidas. Veja [Passo 2: conectar o WhatsApp](/ajuda/passo-whatsapp).
+
+Se aparecer um erro da Meta, veja [Erros da Meta](/ajuda/erros-da-meta).

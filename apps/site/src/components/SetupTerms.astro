@@ -1,12 +1,10 @@
 ---
 import { WARNING_PERCENT } from '@app/core';
-import { exampleBill } from '../lib/example-bill.ts';
 import { setupTerms } from '../lib/plan-offer.ts';
 
 // Under the plan grid, on the landing and on /precos: the one-time setup with its installments
 // and guarantee, the overage, and the Meta cost with a way to the calculator.
 const t = setupTerms();
-const bill = exampleBill();
 ---
 
 <dl class="setup">
@@ -36,8 +34,8 @@ const bill = exampleBill();
     <dt>Meta à parte</dt>
     <dd>
       Os lembretes e as mensagens que o assistente envia ativamente são cobrados pela Meta, direto
-      no seu cartão, não por nós. Cerca de {bill.metaAbout} num mês de {bill.conversations}
-      conversas. <a href="/precos#meta">Veja a tabela da Meta</a>
+      no seu cartão, não por nós.
+      <a href="/precos#meta">Veja quanto costuma dar</a>
     </dd>
   </div>
 </dl>
@@ -73,7 +71,8 @@ const bill = exampleBill();
     max-width: 56ch;
   }
   dd a {
-    display: inline-flex;
+    display: flex;
+    width: fit-content;
     align-items: center;
     min-height: 44px;
     font-weight: 500;

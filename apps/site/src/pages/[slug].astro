@@ -12,11 +12,25 @@ export async function getStaticPaths() {
 }
 
 const { page, entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const MIN_TOC_SECTIONS = 6;
+const sections = headings.filter((h) => h.depth === 2);
 ---
 
 <Base title={page.title} description={page.description} path={`/${page.slug}`}>
-  <article class="prose block">
+  <article class="prose doc">
+    {
+      sections.length >= MIN_TOC_SECTIONS && (
+        <nav class="toc" aria-label="Neste documento">
+          <p class="eyebrow">Neste documento</p>
+          <ol>
+            {sections.map((h) => (
+              <li><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
     <Content />
   </article>
 </Base>

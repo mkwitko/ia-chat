@@ -1,11 +1,11 @@
 ---
-title: 'Erros do Google e o que fazer (em breve)'
+title: 'Erros do Google e o que fazer'
 category: whatsapp
 order: 9
 summary: 'Os avisos do Google que traduzimos para linguagem comum.'
 ---
 
-**Em breve**, junto com a conexão com o Google Agenda. Estes são os avisos que o painel vai mostrar.
+Estes são os avisos que o painel mostra na conexão com o Google Agenda.
 
 | Aviso                                           | O que fazer                                                                |
 | ----------------------------------------------- | -------------------------------------------------------------------------- |
