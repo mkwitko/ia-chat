@@ -104,7 +104,7 @@ Decisão do dono, 26/11/2026 (H-51). Cada recurso que o dono pode ligar ou desli
 
 ### Preços
 
-À venda agora só Essencial e Agenda; Pro e Clínica aparecem em /precos com preço e "em breve", sem assinatura, até as funções existirem (decisão de 25/11/2026, condição do conselho em `founder/board.md`). Não há taxa de implantação: a configuração assistida vem incluída em todo plano.
+À venda agora só Essencial e Agenda; Pro e Clínica aparecem em /precos com preço e "em breve", sem assinatura, até as funções existirem (decisão de 25/11/2026, condição do conselho em `founder/board.md`). **Decisão do dono (30/11/2026), que substitui a anterior (sem taxa e 14 dias grátis): há taxa de implantação de R$ 497,00, cobrada uma vez só, e não há teste grátis; o cliente paga desde o primeiro dia.** O plano de entrada é o Essencial (R$ 197/mês); os demais seguem nos preços atuais. A primeira cobrança soma a taxa e o primeiro mês e vence no dia seguinte à assinatura; a mensalidade seguinte vence um mês depois. Até ela ser paga o painel funciona para terminar a configuração, mas o assistente não atende (H-52). Taxa e mensalidades ficam em `packages/core/src/plans.ts` (`SETUP_FEE`, `PLANS`), fonte única do painel, da API e do site.
 
 O master prompt pede preço fundamentado, não inventado. A proposta com margens está em [07-custos.md](07-custos.md). Os valores são hipótese até a validação com 5 a 10 profissionais.
 

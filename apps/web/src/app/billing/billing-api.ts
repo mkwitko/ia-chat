@@ -14,7 +14,8 @@ export interface Billing {
   /** false: the server has no Asaas key; nothing can be charged. */
   enabled: boolean;
   plan: string;
-  status: 'trial' | 'active' | 'restricted' | 'cancelled';
+  /** setup: no first payment yet (the assistant waits); trial: legacy, until its end date. */
+  status: 'setup' | 'trial' | 'active' | 'restricted' | 'cancelled';
   subscribed: boolean;
   documentSet: boolean;
   /** ISO date of the oldest unpaid invoice, or null. */
@@ -23,12 +24,17 @@ export interface Billing {
   /** Cancelled subscription: ISO moment the assistant stops (end of the paid period), or null. */
   endsAt: string | null;
   plans: BillingPlan[];
+  /** One-time setup fee, charged with the first month while `setupFeeDue`. */
+  setupFeeCents: number;
+  setupFeeDue: boolean;
+  /** Subscribed, first charge (fee + first month) still unpaid. */
+  firstChargeOpen: boolean;
 }
 
 const BILLING_PATH = '/api/billing';
 const SUBSCRIPTION_PATH = '/api/billing/subscription';
 const PLAN_PATH = '/api/billing/plan';
-const DOCUMENT_PATH = '/api/trial/document';
+const DOCUMENT_PATH = '/api/billing/document';
 const Method = { post: 'POST', put: 'PUT', delete: 'DELETE' } as const;
 
 export const useBilling = () =>

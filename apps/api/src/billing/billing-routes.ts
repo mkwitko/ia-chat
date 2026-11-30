@@ -1,4 +1,5 @@
-import { PLANS, SELLABLE_PLANS, trialView, type BillingProvider } from '@app/core';
+import { PLANS, SELLABLE_PLANS, SETUP_FEE, type BillingProvider } from '@app/core';
+import { SetupFee } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
@@ -41,9 +42,9 @@ function readBilling(request: FastifyRequest, enabled: boolean) {
       select: {
         plan: true,
         status: true,
-        trialEndsAt: true,
-        trialEndedAt: true,
         document: true,
+        setupFee: true,
+        setupFeePaymentId: true,
         billingSubscriptionId: true,
         billingOverdueSince: true,
         billingInvoiceUrl: true,
@@ -59,7 +60,11 @@ function readBilling(request: FastifyRequest, enabled: boolean) {
       overdueSince: row.billingOverdueSince,
       invoiceUrl: row.billingInvoiceUrl,
       endsAt: row.billingEndsAt,
-      trial: trialView({ ...row, now: new Date() }),
+      /** The setup fee, charged once with the first month while `setupFeeDue`. */
+      setupFeeCents: SETUP_FEE,
+      setupFeeDue: row.setupFee === SetupFee.due,
+      /** Subscribed, first charge (fee + first month) not paid yet: the assistant waits for it. */
+      firstChargeOpen: row.setupFee === SetupFee.due && row.setupFeePaymentId !== null,
       plans: SELLABLE_PLANS.map((id) => ({ id, ...PLANS[id] })),
     };
   });

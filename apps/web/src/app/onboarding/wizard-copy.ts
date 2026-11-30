@@ -23,7 +23,7 @@ export const WizardCopy = defineMessages({
       [Page.document]: {
         title: 'Qual é o seu CPF ou CNPJ?',
         text: 'Só os números.',
-        why: 'Só para a cobrança da assinatura. Os 14 dias de teste são grátis.',
+        why: 'Só para a cobrança da assinatura.',
       },
       [Page.whatsapp]: {
         title: 'Vamos ligar o seu WhatsApp',

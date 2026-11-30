@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { isUrgent, StatusKind, topStatus, type StatusInputs } from './status-model';
 
 const action = { label: 'Abrir', to: '/x' };
+const payment = { title: 'Falta o primeiro pagamento', body: 'Taxa + primeiro mês', action };
 const base: StatusInputs = {
   problems: [],
   setup: null,
-  trialDaysLeft: null,
-  trialAction: action,
+  payment: null,
   tip: null,
 };
 
@@ -24,19 +24,19 @@ describe('topStatus', () => {
     expect(status.kind).toBe(StatusKind.problem);
   });
 
-  it('shows the setup step before the trial and tips', () => {
+  it('shows the setup step before the first payment and tips', () => {
     const status = topStatus({
       ...base,
       setup: { title: 'Horários', done: 1, total: 6, action },
-      trialDaysLeft: 1,
+      payment,
       tip: { title: 'Tom de voz', action },
     });
     expect(status.kind).toBe(StatusKind.setup);
   });
 
-  it('warns about the trial only in its last days', () => {
-    expect(topStatus({ ...base, trialDaysLeft: 10 }).kind).toBe(StatusKind.ok);
-    expect(topStatus({ ...base, trialDaysLeft: 3 }).kind).toBe(StatusKind.trialEnding);
+  it('asks for the first payment once the setup is done, above tips', () => {
+    const tip = { title: 'Tom de voz', action };
+    expect(topStatus({ ...base, payment, tip }).kind).toBe(StatusKind.payment);
   });
 
   it('offers a tip when everything else is settled', () => {
@@ -48,7 +48,7 @@ describe('isUrgent', () => {
   it('keeps "all fine" and tips out of the top of Início', () => {
     expect(isUrgent(topStatus(base))).toBe(false);
     expect(isUrgent(topStatus({ ...base, tip: { title: 'Tom de voz', action } }))).toBe(false);
-    expect(isUrgent(topStatus({ ...base, trialDaysLeft: 2 }))).toBe(true);
+    expect(isUrgent(topStatus({ ...base, payment }))).toBe(true);
     expect(isUrgent(topStatus({ ...base, problems: [{ title: 'WhatsApp', action }] }))).toBe(true);
   });
 });

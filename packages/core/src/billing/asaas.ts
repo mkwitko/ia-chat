@@ -138,7 +138,7 @@ export class AsaasClient implements BillingProvider {
     return list.data.map(toProviderPayment);
   }
 
-  createCharge(input: NewCharge) {
+  async createCharge(input: NewCharge) {
     const body = {
       customer: input.customerId,
       billingType: BILLING_TYPE,
@@ -148,6 +148,16 @@ export class AsaasClient implements BillingProvider {
       externalReference: input.reference,
     };
     const request = { method: Method.post, path: '/payments', body };
-    return this.call(request, paymentSchema.pick({ id: true }));
+    return toProviderPayment(await this.call(request, paymentSchema));
+  }
+
+  async getPayment(paymentId: string) {
+    const path = `/payments/${paymentId}`;
+    return toProviderPayment(await this.call({ method: Method.get, path }, paymentSchema));
+  }
+
+  async cancelCharge(paymentId: string) {
+    const path = `/payments/${paymentId}`;
+    await this.call({ method: Method.delete, path }, paymentSchema.partial());
   }
 }

@@ -8,7 +8,14 @@ import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { BackLink } from '../screens/back-link';
 import { Screen } from '../screens/screen';
-import { useBilling, useCancel, useChangePlan, useSubscribe, type Billing } from './billing-api';
+import {
+  useBilling,
+  useCancel,
+  useChangePlan,
+  useSubscribe,
+  type Billing,
+  type BillingPlan,
+} from './billing-api';
 import { BillingCopy as Copy, PLAN_LABEL } from './billing-copy';
 import { DocumentForm } from './document-form';
 
@@ -70,35 +77,63 @@ function Plans({ billing }: Readonly<{ billing: Billing }>) {
     const done = billing.subscribed ? Copy.planChanged : Copy.subscribed;
     action.mutate(plan, { onSuccess: () => toast.success(done), onError });
   };
+  const note = billing.firstChargeOpen ? Copy.firstChargeOpen : Copy.changeNote;
   return (
     <section className="grid gap-3 px-4 md:px-0">
       <h2 className="text-lg">{Copy.choosePlan}</h2>
-      {billing.subscribed && <p className="text-sm text-muted-foreground">{Copy.changeNote}</p>}
+      {billing.setupFeeDue && <p className="text-sm">{Copy.setupFee(billing.setupFeeCents)}</p>}
+      {billing.subscribed && <p className="text-sm text-muted-foreground">{note}</p>}
       <ul className="grid gap-3">
         {billing.plans.map((plan) => (
-          <li key={plan.id} className="grid gap-1 rounded-xl border bg-card p-4">
-            <p className="font-semibold">{PLAN_LABEL[plan.id] ?? plan.id}</p>
-            <p className="text-sm tabular-nums">{Copy.price(plan.monthlyCents)}</p>
-            <p className="text-sm text-muted-foreground">
-              {Copy.planLine(plan.franchise, plan.overageCents)}
-            </p>
-            {plan.id === billing.plan && billing.subscribed ? (
-              <p className="pt-2 text-sm font-semibold">{Copy.current}</p>
-            ) : (
-              <Button
-                className="mt-2 justify-self-start"
-                disabled={pending}
-                onClick={() => {
-                  choose(plan.id);
-                }}
-              >
-                {billing.subscribed ? Copy.change : Copy.subscribe}
-              </Button>
-            )}
-          </li>
+          <PlanCard
+            key={plan.id}
+            plan={plan}
+            billing={billing}
+            disabled={pending}
+            onChoose={choose}
+          />
         ))}
       </ul>
     </section>
+  );
+}
+
+interface PlanCardProps {
+  plan: BillingPlan;
+  billing: Billing;
+  disabled: boolean;
+  onChoose: (plan: string) => void;
+}
+
+/** One plan; before the first subscription, the first charge with the setup fee is spelled out. */
+function PlanCard({ plan, billing, disabled, onChoose }: Readonly<PlanCardProps>) {
+  const current = plan.id === billing.plan && billing.subscribed;
+  const firstCharge = billing.setupFeeDue && !billing.subscribed;
+  return (
+    <li className="grid gap-1 rounded-xl border bg-card p-4">
+      <p className="font-semibold">{PLAN_LABEL[plan.id] ?? plan.id}</p>
+      <p className="text-sm tabular-nums">{Copy.price(plan.monthlyCents)}</p>
+      <p className="text-sm text-muted-foreground">
+        {Copy.planLine(plan.franchise, plan.overageCents)}
+      </p>
+      {firstCharge && (
+        <p className="text-sm tabular-nums">
+          {Copy.firstCharge(billing.setupFeeCents + plan.monthlyCents)}
+        </p>
+      )}
+      {current && <p className="pt-2 text-sm font-semibold">{Copy.current}</p>}
+      {!current && !billing.firstChargeOpen && (
+        <Button
+          className="mt-2 justify-self-start"
+          disabled={disabled}
+          onClick={() => {
+            onChoose(plan.id);
+          }}
+        >
+          {billing.subscribed ? Copy.change : Copy.subscribe}
+        </Button>
+      )}
+    </li>
   );
 }
 

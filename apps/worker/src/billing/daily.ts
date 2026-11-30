@@ -1,7 +1,12 @@
 import { AlertEvent } from '@app/observability';
 import { climbLadder } from './ladder.ts';
 import { chargeOverage } from './overage.ts';
-import { endPaidPeriods, reconcileTenant, subscribedTenants } from './reconcile.ts';
+import {
+  endPaidPeriods,
+  reconcileFirstCharge,
+  reconcileTenant,
+  subscribedTenants,
+} from './reconcile.ts';
 import type { BillingDeps, BillingResult } from './types.ts';
 
 const BILLING_FAILED = 'billing_daily';
@@ -21,6 +26,7 @@ export async function runBillingDaily(deps: BillingDeps): Promise<BillingResult>
   // One at a time: a parallel burst would starve the connection pool and hit the provider's rate limit.
   for (const tenant of await subscribedTenants(deps)) {
     try {
+      await reconcileFirstCharge(deps, tenant);
       if (tenant.billingSubscriptionId) await reconcileTenant(deps, tenant.billingSubscriptionId);
       result.reconciled += 1;
       if (await chargeOverage(deps, tenant)) result.overageCharged += 1;

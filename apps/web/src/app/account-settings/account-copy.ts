@@ -2,6 +2,7 @@
 
 import { Locale, locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
+import { formatCents } from '@/lib/money';
 
 export const AccountCopy = defineMessages({
   [Locale.ptBR]: {
@@ -12,11 +13,14 @@ export const AccountCopy = defineMessages({
       `Plano ${plan} · ${used.toLocaleString(locale)} de ${included.toLocaleString(locale)} conversas este mês`,
     billing: 'Assinatura',
     billingStatus: {
-      trial: 'Teste grátis',
+      setup: 'Falta o primeiro pagamento',
+      trial: 'Período de avaliação',
       active: 'Em dia',
       restricted: 'Pagamento pendente',
       cancelled: 'Cancelada',
     },
+    billingFirstPayment: (feeCents: number) =>
+      `Falta o primeiro pagamento: taxa de implantação de ${formatCents(feeCents)} + primeiro mês`,
     notifications: 'Avisos e tema',
     notificationsHint: 'Resumo da semana e tela clara ou escura',
     referral: 'Indique e ganhe',

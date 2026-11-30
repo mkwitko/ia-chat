@@ -24,6 +24,15 @@ export const PLANS = {
   [PlanId.clinica]: { franchise: 1000, overageCents: 35, monthlyCents: 69_700 },
 } as const satisfies Record<PlanId, PlanTerms>;
 
+/**
+ * One-time setup fee (taxa de implantação; owner decision, 30/11/2026), charged once with the first
+ * month when the client subscribes. There is no free trial: the client pays from day one.
+ */
+export const SETUP_FEE = 49_700;
+
+/** The first charge of a new client: the setup fee plus the plan's first month. */
+export const firstChargeCents = (plan: PlanId): number => SETUP_FEE + PLANS[plan].monthlyCents;
+
 /** Plans a customer can subscribe to now; Pro and Clínica wait for their features (spec 01). */
 export const SELLABLE_PLANS = [PlanId.essencial, PlanId.agenda] as const;
 

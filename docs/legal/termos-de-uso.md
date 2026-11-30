@@ -1,6 +1,6 @@
 # Termos de Uso — Consultório Aberto
 
-**Versão 1.0 — vigente a partir de 25/11/2026**
+**Versão 1.1 — vigente a partir de 30/11/2026** (a versão 1.0, de 25/11/2026, previa teste grátis e não tinha taxa de implantação)
 
 ## 1. Quem somos
 
@@ -51,6 +51,8 @@ c) **Mercado Pago ou chave Pix**, quando o Cliente usar o sinal por Pix. O dinhe
 
 Os planos Pro e Clínica só podem ser contratados quando os recursos próprios deles forem lançados; até lá, ficam disponíveis os planos Essencial e Agenda.
 
+Além da mensalidade, há uma **taxa de implantação de R$ 497,00**, paga uma única vez (cláusula 6).
+
 5.2. **Conversa** é a sequência de mensagens com o mesmo contato sem intervalo maior que 24 horas. Uma nova mensagem depois de 24 horas sem mensagens abre nova conversa.
 
 5.3. O uso é contado por mês civil.
@@ -65,17 +67,19 @@ Os planos Pro e Clínica só podem ser contratados quando os recursos próprios 
 
 5.8. Módulos adicionais (por exemplo, resposta em áudio e documentos) são contratados à parte, com preço informado antes da contratação.
 
-## 6. Teste grátis
+## 6. Taxa de implantação e primeira cobrança
 
-6.1. O teste grátis dura **14 dias, contados da conexão do WhatsApp**. Antes da conexão não há contagem de prazo.
+6.1. Não há teste grátis. O serviço é pago desde o primeiro dia.
 
-6.2. Durante o teste há limite de 100 conversas. Acima disso o assistente responde só que o profissional vai responder em breve.
+6.2. A **taxa de implantação é de R$ 497,00**, cobrada **uma única vez**, na primeira cobrança, junto com a primeira mensalidade. Ela cobre a configuração assistida da conta (serviços, horários e base de conhecimento).
 
-6.3. O uso durante o teste não gera cobrança de excedente.
+6.3. A primeira cobrança (taxa de implantação mais a primeira mensalidade) vence no dia seguinte à assinatura. A mensalidade seguinte vence um mês depois.
 
-6.4. Ao fim do teste sem assinatura, o assistente é desligado e o painel fica restrito. Os dados ficam guardados por 30 dias e depois são eliminados, como na cláusula 10.
+6.4. Enquanto a primeira cobrança não é confirmada, o Cliente usa o painel para terminar a configuração, mas o assistente não atende pacientes no WhatsApp. Confirmado o pagamento, o assistente é ligado.
 
-6.5. A primeira fatura vence ao fim do teste, ou no dia seguinte à assinatura se o teste já tiver acabado.
+6.5. A taxa de implantação não é cobrada de novo se o Cliente cancelar e assinar outra vez, nem na troca de plano. Cancelada a assinatura antes do pagamento da primeira cobrança, essa cobrança é cancelada também.
+
+6.6. Quem já usava o serviço antes de 30/11/2026, inclusive em teste grátis, não paga a taxa de implantação; o teste grátis em curso nessa data vai até o fim do prazo combinado, nas condições da versão 1.0 destes Termos.
 
 ## 7. Pagamento
 
@@ -109,7 +113,7 @@ c) **7 dias depois**, o serviço entra em **modo restrito**: o assistente só av
 
 9.2. Com o cancelamento, não são emitidas novas faturas. **O serviço continua até o fim do período já pago.** Não há reembolso proporcional do mês em curso.
 
-9.3. Se não houver fatura paga, o serviço para na hora do cancelamento. Durante o teste, o teste segue até o fim do prazo.
+9.3. Se não houver fatura paga, o serviço para na hora do cancelamento. Um teste grátis anterior a 30/11/2026 segue até o fim do prazo (cláusula 6.6).
 
 9.4. Se o Cliente assinar de novo antes do fim do período pago, o serviço continua e a primeira fatura nova vence nessa data.
 

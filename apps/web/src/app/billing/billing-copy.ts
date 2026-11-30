@@ -17,7 +17,9 @@ export const BillingCopy = defineMessages({
     off: 'A cobrança ainda não está disponível nesta conta. Fale com o suporte.',
     loadFailed: 'Não conseguimos carregar a assinatura. Confira a conexão e tente de novo.',
     status: {
-      trial: 'Você está no teste grátis.',
+      setup:
+        'Falta o primeiro pagamento. O assistente começa a atender assim que ele for confirmado.',
+      trial: 'Período de avaliação em andamento. Assine para o assistente seguir depois dele.',
       active: 'Assinatura ativa.',
       restricted:
         'O assistente está em modo restrito: ele só avisa o paciente que você responde em breve.',
@@ -29,12 +31,16 @@ export const BillingCopy = defineMessages({
     planLine: (franchise: number, overageCents: number) =>
       `${franchise.toLocaleString(locale)} conversas por mês, e ${formatCents(overageCents)} por conversa a mais`,
     price: (cents: number) => `${formatCents(cents)} por mês`,
+    setupFee: (cents: number) =>
+      `Taxa de implantação: ${formatCents(cents)}, cobrada uma vez só, junto com o primeiro mês.`,
+    firstCharge: (cents: number) => `Primeira cobrança: ${formatCents(cents)}`,
+    firstChargeOpen: 'Para trocar de plano antes do primeiro pagamento, cancele e assine de novo.',
     current: 'Plano atual',
     subscribe: 'Assinar este plano',
     change: 'Trocar para este plano',
     changeNote: 'O novo valor vale a partir da próxima fatura; as conversas do plano mudam já.',
     documentLabel: 'CPF ou CNPJ',
-    documentHint: 'Usado só para emitir a cobrança. Só um teste grátis por documento.',
+    documentHint: 'Usado só para emitir a cobrança.',
     documentSave: 'Salvar documento',
     documentSaved: 'Documento salvo.',
     documentTaken: 'Esse documento já tem uma conta.',
@@ -46,11 +52,17 @@ export const BillingCopy = defineMessages({
       `Assinatura cancelada. O assistente atende até ${new Date(iso).toLocaleDateString(locale, { timeZone: 'UTC' })}.`,
     cancelYes: 'Sim, cancelar',
     cancelNo: 'Voltar',
-    subscribed: 'Assinatura criada. A primeira fatura chega por e-mail.',
+    subscribed: 'Assinatura criada. A primeira fatura chega por e-mail e fica aqui para pagar.',
     planChanged: 'Plano trocado.',
     cancelled: 'Assinatura cancelada.',
     failed: 'Não conseguimos concluir agora. Tente de novo em instantes.',
     forbidden: 'Só o dono da conta mexe na assinatura.',
+    awaitingTitle: 'Falta o primeiro pagamento para o assistente começar a atender',
+    awaitingOpen: 'A fatura soma a taxa de implantação e o primeiro mês. Paga, o assistente liga.',
+    awaitingChoose: (cents: number) =>
+      `Escolha o plano. A primeira cobrança soma a taxa de implantação (${formatCents(cents)}, uma vez só) e o primeiro mês.`,
+    choosePlanAction: 'Escolher o plano',
+    awaitingLine: 'Assistente liga após o primeiro pagamento',
   },
   [Locale.enUS]: {},
 });

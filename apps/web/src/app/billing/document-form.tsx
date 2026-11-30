@@ -16,7 +16,7 @@ export function onDocumentError(error: Error) {
   else notifyError(status === Status.forbidden ? Copy.forbidden : Copy.failed);
 }
 
-/** RF-81: CPF or CNPJ, one trial per document. In Assinatura and in the first onboarding step. */
+/** RF-81: CPF or CNPJ, one account per document. In Assinatura and in the first onboarding step. */
 export function DocumentForm({ onSaved }: Readonly<{ onSaved?: () => void }>) {
   const [value, setValue] = useState(EMPTY);
   const save = useSaveDocument();

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { PlanId, canAddProfessional, extraProfessionals, usageStatus } from './plans.ts';
+import {
+  PlanId,
+  SETUP_FEE,
+  canAddProfessional,
+  extraProfessionals,
+  firstChargeCents,
+  usageStatus,
+} from './plans.ts';
 
 const at = (conversations: number, capCents: number | null = null) =>
   usageStatus({ plan: PlanId.essencial, conversations, capCents });
@@ -37,5 +44,13 @@ describe('professionals per plan (founder/pricing.md)', () => {
     expect(extraProfessionals(PlanId.clinica, 2)).toBe(0);
     expect(extraProfessionals(PlanId.clinica, 4)).toBe(2);
     expect(extraProfessionals(PlanId.agenda, 1)).toBe(0);
+  });
+});
+
+describe('setup fee (owner decision, 30/11/2026)', () => {
+  it('is R$ 497,00, charged with the first month', () => {
+    expect(SETUP_FEE).toBe(49_700);
+    expect(firstChargeCents(PlanId.essencial)).toBe(69_400);
+    expect(firstChargeCents(PlanId.agenda)).toBe(79_400);
   });
 });

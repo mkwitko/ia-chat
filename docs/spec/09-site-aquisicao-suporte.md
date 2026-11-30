@@ -34,14 +34,14 @@ Enquanto não saem, o site funciona com lista de espera e convites em lotes. **D
 | Calculadora | Receita perdida por mensagens sem resposta e por faltas |
 | Preços | Tabela pública, franquia, custo estimado da Meta |
 | Perguntas frequentes | As dez dúvidas de compra |
-| Chamada final | Teste grátis |
+| Chamada final | Pedir convite (sem teste grátis desde 30/11/2026) |
 
 | ID | Requisito |
 |---|---|
 | RF-70 | Nenhum depoimento, número de clientes ou resultado inventado. Só entram dados reais, começando pelo piloto com autorização escrita |
 | RF-71 | Nenhuma promessa de resultado clínico nem de aumento garantido de faturamento |
 | RF-72 | Preço e franquia do site lidos da mesma fonte que o painel usa, para nunca divergirem |
-| RF-73 | Ação principal em toda página: demonstração no WhatsApp ou teste grátis |
+| RF-73 | Ação principal em toda página: demonstração no WhatsApp ou pedir convite (sem teste grátis desde 30/11/2026) |
 | RF-74 | Formulários com Turnstile; lista de espera com confirmação por e-mail |
 | RF-74a | Lista de espera (S-01): `POST /api/waitlist` na API, com o site em outra origem (CORS só para `SITE_ORIGIN`). Turnstile verificado no servidor, limite de 10 envios por minuto por endereço (em memória, por processo) e e-mail guardado em minúsculas: repetir o e-mail não duplica nem reenvia a confirmação. Enquanto a demonstração (S-03) e o cadastro (S-05) não existem, a ação principal do site é a lista de espera |
 
@@ -85,15 +85,15 @@ Depois da ativação, o Início mostra uma lista curta: tom de voz, lembretes (j
 
 | ID | Requisito |
 |---|---|
-| RF-80 | Teste grátis de 14 dias, sem cartão, contados a partir da conexão do WhatsApp (H-24); antes disso o consultório fica em configuração, sem prazo. O custo de IA de um teste é da ordem de poucos reais; a franquia gratuita da Meta cobre as mensagens |
-| RF-81 | Limites contra abuso no teste: Turnstile, verificação de e-mail, um teste por CPF ou CNPJ e por número, teto de conversas |
+| RF-80 | ~~Teste grátis de 14 dias~~ Substituído pela decisão do dono (30/11/2026): sem teste grátis; taxa de implantação de R$ 497,00 cobrada uma vez com o primeiro mês, e o assistente liga quando essa primeira cobrança é paga (H-52). Texto antigo: teste grátis de 14 dias, sem cartão, contados a partir da conexão do WhatsApp (H-24); antes disso o consultório fica em configuração, sem prazo. O custo de IA de um teste é da ordem de poucos reais; a franquia gratuita da Meta cobre as mensagens |
+| RF-81 | Um CPF ou CNPJ por conta (continua valendo sem o teste). Texto antigo: limites contra abuso no teste: Turnstile, verificação de e-mail, um teste por CPF ou CNPJ e por número, teto de conversas |
 | RF-82 | ~~O simulador vem antes de conectar o WhatsApp~~ Substituído pela decisão do dono (25/11/2026): o WhatsApp vem logo depois do CPF/CNPJ, porque o teste só começa com ele conectado; o simulador continua antes da ativação |
 | RF-83 | Cada passo tem ajuda no próprio lugar (texto curto e vídeo de até 60 segundos) e botão "preciso de ajuda" |
 | RF-84 | Passo abandonado gera lembrete por e-mail em 1 dia e em 3 dias, e oferta de configuração assistida em 15 minutos |
 | RF-85 | Erros da Meta e do Google traduzidos para linguagem comum, com o que fazer |
 | RF-86 | Funil medido passo a passo; meta inicial: metade dos que chegam ao simulador ativam |
 | RF-87 | Assinatura, troca de plano, notas e cancelamento feitos pelo próprio cliente. Cancelar leva o mesmo número de toques que assinar |
-| RF-88 | Ao fim do teste sem assinatura: assistente passa a "desligado", dados preservados por 30 dias |
+| RF-88 | Só para testes começados antes de 30/11/2026 (H-52): ao fim do teste sem assinatura: assistente passa a "desligado", dados preservados por 30 dias |
 
 ## Central de ajuda
 

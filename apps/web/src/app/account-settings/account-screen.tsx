@@ -15,7 +15,9 @@ import { FeaturesCopy } from '../features/features-copy';
 import { useUsage } from '../usage/usage-api';
 import { AccountCopy as Copy } from './account-copy';
 
+const SETUP = 'setup';
 const RESTRICTED = 'restricted';
+const NEEDS_OWNER: ReadonlySet<Billing['status']> = new Set([SETUP, RESTRICTED]);
 
 const STATIC: readonly SummaryItem[] = [
   {
@@ -35,10 +37,16 @@ const FEATURES_ITEM: SummaryItem = {
   summary: { value: FeaturesCopy.hint },
 };
 
-/** A late payment is the one thing here that needs the owner. */
-export function billingSummary(status: Billing['status']): TopicSummary {
-  const value = Copy.billingStatus[status];
-  return status === RESTRICTED ? { value, status: TopicStatus.todo } : { value };
+/** The first payment (with the setup fee) or a late one is what needs the owner here. */
+export function billingSummary(
+  billing: Pick<Billing, 'status' | 'setupFeeDue' | 'setupFeeCents'>,
+): TopicSummary {
+  const { status } = billing;
+  const value =
+    status === SETUP && billing.setupFeeDue
+      ? Copy.billingFirstPayment(billing.setupFeeCents)
+      : Copy.billingStatus[status];
+  return NEEDS_OWNER.has(status) ? { value, status: TopicStatus.todo } : { value };
 }
 
 /** Conta: plan and use, subscription, notices and look, in the settings summary pattern. */
@@ -59,7 +67,7 @@ export function AccountScreen() {
       label: Copy.billing,
       to: Route.billing,
       icon: CreditCard,
-      summary: summaryOf(billing, (data) => billingSummary(data.status)),
+      summary: summaryOf(billing, billingSummary),
     },
     ...(owner ? [FEATURES_ITEM] : []),
     ...STATIC,
