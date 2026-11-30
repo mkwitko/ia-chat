@@ -9,12 +9,15 @@ export interface SummaryItem {
   to: string;
   icon: LucideIcon;
   summary: TopicSummary | null | undefined;
-  /** What the row does when it is not an editor ("Testar"); rows without a status say "Abrir". */
+  /**
+   * One rule on every summary: a row that opens an editor says "Editar" (or "Configurar" while
+   * missing); a row that only leads to a page to read or act on names that ("Abrir", "Testar").
+   */
   verb?: string;
 }
 
 const ROW =
-  'group flex min-h-20 items-center gap-4 px-4 py-3 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:px-5';
+  'group flex min-h-20 items-center gap-4 px-4 py-3 transition-colors hover:bg-muted active:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:px-5';
 
 /**
  * The settings summary pattern (owner, 26/11/2026): one row per topic with its value in plain words
@@ -98,12 +101,10 @@ export function StatusBadge({ status }: Readonly<{ status: TopicStatus }>) {
   }
 }
 
-/** The verb says what the row does: "Editar" for an editor, "Abrir" for a page, "Configurar" when missing. */
+/** "Configurar" when missing; otherwise the row's own verb, or "Editar" for an editor. */
 function verbOf(item: SummaryItem): string {
-  if (item.verb) return item.verb;
-  const status = item.summary?.status;
-  if (status === undefined) return StatusCopy.open;
-  return status === TopicStatus.todo ? StatusCopy.setUp : StatusCopy.edit;
+  if (item.summary?.status === TopicStatus.todo) return StatusCopy.setUp;
+  return item.verb ?? StatusCopy.edit;
 }
 
 interface ActionProps {
@@ -124,7 +125,7 @@ function Action({ next, verb, loading }: Readonly<ActionProps>) {
       </span>
     );
   return (
-    <span className="flex shrink-0 items-center gap-0.5 text-sm font-medium text-muted-foreground group-hover:text-foreground">
+    <span className="flex shrink-0 items-center gap-0.5 text-sm font-medium text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground">
       {verb}
       <ChevronRight className="size-4" aria-hidden="true" />
     </span>

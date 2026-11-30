@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { confirmThen } from '@/components/ui/confirm-dialog';
 import { dayOf, shortDay, timeLabel } from '../agenda/agenda-dates';
 import { AttendanceButtons } from '../customers/attendance-buttons';
 import { useAttendance } from '../customers/customers-api';
@@ -46,7 +47,7 @@ function ToMarkRow({ item, timezone }: Readonly<{ item: HomeAppointment; timezon
   );
 }
 
-/** Batch mark: everyone came (a wrong mark is corrected in the client's record). */
+/** Batch mark: everyone came. Asks first: a mark cannot be undone from here, only corrected in each record. */
 export function MarkAll({ items }: Readonly<{ items: { id: string }[] }>) {
   const attendance = useAttendance();
   return (
@@ -56,7 +57,16 @@ export function MarkAll({ items }: Readonly<{ items: { id: string }[] }>) {
         pending={attendance.isPending}
         className="w-full sm:w-auto"
         onClick={() => {
-          for (const { id } of items) attendance.mutate({ id, outcome: Outcome.attended });
+          confirmThen(
+            {
+              title: Copy.allCameTitle(items.length),
+              body: Copy.allCameBody,
+              confirm: Copy.allCame,
+            },
+            () => {
+              for (const { id } of items) attendance.mutate({ id, outcome: Outcome.attended });
+            },
+          );
         }}
       >
         {Copy.allCame}

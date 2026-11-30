@@ -98,7 +98,7 @@ export const AppointmentStatusLabel: Record<string, string> = defineMessages({
 });
 
 const PastUnmarkedLabel = defineMessages({
-  [Locale.ptBR]: { text: 'Já passou: veio ou faltou?' },
+  [Locale.ptBR]: { text: 'Já passou' },
   [Locale.enUS]: {},
 });
 
@@ -115,7 +115,11 @@ export function canMarkAttendance(
   return started && markable;
 }
 
-/** The one status line for an appointment, in Agenda, Clientes and Início: a past one nobody marked asks. */
+/**
+ * The one status line for an appointment, in Agenda, Clientes and Início. A past one nobody
+ * marked only says it passed: the "Compareceu/Faltou" buttons next to it (or in "Veio ou
+ * faltou?" on Início) already ask the question.
+ */
 export function appointmentStateLabel(
   appointment: { startsAt: string; status: string },
   now = new Date(),

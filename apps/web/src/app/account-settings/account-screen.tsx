@@ -3,13 +3,13 @@ import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
 import { NightlySummary } from '../agenda/summary-time';
 import { useBilling, type Billing } from '../billing/billing-api';
+import { StatusCopy } from '../clinic/clinic-copy';
 import { summaryOf, TopicStatus, type TopicSummary } from '../clinic/clinic-model';
 import { EditorScreen } from '../screens/editor-screen';
 import type { SummaryItem } from '../screens/summary-list';
 import { HelpArticle } from '../screens/screen-help';
 import { SummaryScreen } from '../screens/summary-screen';
 import { WeeklyReportToggle } from '../screens/weekly-report-toggle';
-import { ThemeToggle } from '../shell/theme-toggle';
 import { TeamRole } from '../team/team-copy';
 import { FeaturesCopy } from '../features/features-copy';
 import { useUsage } from '../usage/usage-api';
@@ -26,7 +26,13 @@ const STATIC: readonly SummaryItem[] = [
     icon: Bell,
     summary: { value: Copy.notificationsHint },
   },
-  { label: Copy.referral, to: Route.referral, icon: Gift, summary: { value: Copy.referralHint } },
+  {
+    label: Copy.referral,
+    to: Route.referral,
+    icon: Gift,
+    summary: { value: Copy.referralHint },
+    verb: StatusCopy.open,
+  },
 ];
 
 /** Recursos (H-51) is the owner's, like the plan; the others do not see the line. */
@@ -62,12 +68,14 @@ export function AccountScreen() {
       summary: summaryOf(usage, (data) => ({
         value: Copy.usageValue(data.plan, data.conversations, data.franchise),
       })),
+      verb: StatusCopy.open,
     },
     {
       label: Copy.billing,
       to: Route.billing,
       icon: CreditCard,
       summary: summaryOf(billing, billingSummary),
+      verb: StatusCopy.open,
     },
     ...(owner ? [FEATURES_ITEM] : []),
     ...STATIC,
@@ -77,7 +85,7 @@ export function AccountScreen() {
   );
 }
 
-/** Conta › Avisos e tema: the weekly report switch and the theme. */
+/** Conta › Avisos: the weekly report switch and the nightly summary (the theme lives in Mais). */
 export function NotificationsScreen() {
   return (
     <EditorScreen
@@ -87,7 +95,6 @@ export function NotificationsScreen() {
     >
       <WeeklyReportToggle />
       <NightlySummary />
-      <ThemeToggle />
     </EditorScreen>
   );
 }

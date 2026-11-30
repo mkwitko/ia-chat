@@ -54,7 +54,8 @@ export function DraftCard({
         <p className="text-base whitespace-pre-wrap">{draft.text}</p>
       )}
       <p className="text-sm text-muted-foreground">{Copy.hint}</p>
-      <div className="flex flex-wrap gap-2">
+      {/* Phone: "Enviar" across the top, the other actions side by side below it (never one alone). */}
+      <div className="grid grid-cols-2 gap-2 *:first:col-span-2 sm:flex sm:flex-wrap">
         {mode === Mode.view && <ViewButtons {...buttons} />}
         {mode === Mode.edit && <EditButtons {...buttons} text={text.trim()} />}
       </div>

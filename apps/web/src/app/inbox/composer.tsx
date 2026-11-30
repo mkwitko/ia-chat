@@ -1,4 +1,4 @@
-import { SendHorizontal } from 'lucide-react';
+import { PenLine, SendHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { notifyError } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
@@ -89,7 +89,7 @@ function ReplyField({
   );
 }
 
-/** With a draft waiting its "Enviar" is the one path; the own reply stays a quiet link until asked for. */
+/** With a draft waiting its "Enviar" is the one path; the own reply is a secondary button until asked for. */
 export function ReplySlot({
   conversationId,
   hasDraft,
@@ -97,16 +97,17 @@ export function ReplySlot({
   const [open, setOpen] = useState(false);
   if (hasDraft && !open) {
     return (
-      <div className="border-t bg-card px-3">
-        <button
-          type="button"
+      <div className="border-t bg-card px-3 py-2">
+        <Button
+          variant="outline"
+          className="max-sm:w-full"
           onClick={() => {
             setOpen(true);
           }}
-          className="flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
+          <PenLine aria-hidden="true" />
           {Copy.replyMyWay}
-        </button>
+        </Button>
       </div>
     );
   }

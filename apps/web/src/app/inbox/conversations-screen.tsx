@@ -75,7 +75,8 @@ interface FilterBarProps {
 function FilterBar({ value, onChange, items }: Readonly<FilterBarProps>) {
   const options = FILTERS.map((option) => ({
     value: option.value,
-    label: FilterCopy.count(option.label, applyFilter(items, option.value).length),
+    label: option.label,
+    count: applyFilter(items, option.value).length,
   }));
   return (
     <ChoicePills

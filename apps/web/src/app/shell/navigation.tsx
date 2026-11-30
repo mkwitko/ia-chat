@@ -5,6 +5,7 @@ import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import { inThread, Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
+import { Skeleton } from '@/components/ui/skeleton';
 import { BrandMark } from '../brand-mark';
 import { NAV_ITEMS, type NavItem } from './nav-items';
 import { ServiceStatus } from './service-status';
@@ -15,9 +16,11 @@ import { ThemeToggle } from './theme-toggle';
 import { useSignOut } from './use-sign-out';
 
 const PHONE_HIDDEN = 'max-md:hidden';
+// The "Mais" tab only shows on the phone, where these screens are reached from it.
+const MORE_CHILDREN = [Route.onboarding, Route.results];
 
 /** "Mais" gives way to the group from md; Resultados is sidebar-only and not for the receptionist. */
-const hiddenClass = (to: string, canSeeResults: boolean) =>
+export const hiddenClass = (to: string, canSeeResults: boolean) =>
   cn(
     to === Route.more && 'md:hidden',
     to === Route.results && (canSeeResults ? PHONE_HIDDEN : 'hidden'),
@@ -65,20 +68,26 @@ export function Navigation({ pending }: Readonly<{ pending: number }>) {
   );
 }
 
-function TenantHeader() {
-  const tenant = authClient.useActiveOrganization().data;
+/** Both lines always there (a bar while the name loads), so nothing below moves when it arrives. */
+export function TenantHeader() {
+  const organization = authClient.useActiveOrganization();
+  const name = organization.data?.name;
   return (
     <div className="hidden items-center gap-2.5 px-2 md:flex">
       <BrandMark size={28} />
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{tenant?.name ?? PRODUCT_NAME}</p>
-        {tenant && <p className="truncate text-xs text-muted-foreground">{PRODUCT_NAME}</p>}
+      <div className="min-w-0 flex-1">
+        {name || !organization.isPending ? (
+          <p className="truncate text-sm font-semibold">{name ?? PRODUCT_NAME}</p>
+        ) : (
+          <Skeleton className="my-1 h-3.5 w-3/4" />
+        )}
+        <p className="truncate text-xs text-muted-foreground">{PRODUCT_NAME}</p>
       </div>
     </div>
   );
 }
 
-const itemClass = ({ isActive }: { isActive: boolean }) =>
+export const itemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
     'relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground',
     'md:min-h-10 md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm md:hover:bg-muted',
@@ -92,11 +101,15 @@ const itemClass = ({ isActive }: { isActive: boolean }) =>
 
 function Item({ item, badge }: Readonly<{ item: NavItem; badge: number }>) {
   const Icon = item.icon;
-  // "Configuração" has no tab of its own: it belongs to "Mais".
+  // "Configuração" and (on the phone) Resultados have no tab of their own: they belong to "Mais".
   const { pathname } = useLocation();
-  const inSetup = item.to === Route.more && pathname.startsWith(Route.onboarding);
+  const underMore =
+    item.to === Route.more && MORE_CHILDREN.some((route) => pathname.startsWith(route));
   return (
-    <NavLink to={item.to} className={(state) => itemClass({ isActive: state.isActive || inSetup })}>
+    <NavLink
+      to={item.to}
+      className={(state) => itemClass({ isActive: state.isActive || underMore })}
+    >
       <Icon className="size-6 md:size-[18px]" strokeWidth={1.75} aria-hidden="true" />
       <span>{item.label}</span>
       {badge > 0 && (

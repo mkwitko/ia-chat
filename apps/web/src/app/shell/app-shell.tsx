@@ -14,6 +14,8 @@ import { useServiceAlerts } from './use-service-alerts';
 /** Signed-in frame: alert strip, navigation and the current screen. */
 export function AppShell() {
   const session = authClient.useSession();
+  // Subscribed here so the organization request starts with the session's, not after it.
+  authClient.useActiveOrganization();
   if (session.isPending) return <AppBootSkeleton />;
   if (!session.data) return <Navigate to={Route.login} replace />;
   // Signed in but no consultório yet (new account): create it first.

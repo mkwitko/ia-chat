@@ -12,10 +12,9 @@ export const CustomersCopy = defineMessages({
     hint: 'Aqui ficam todas as pessoas que falaram com o seu WhatsApp. Procure pelo nome ou telefone, ou toque numa situação para filtrar.',
     loadFailed: 'Não conseguimos carregar os clientes.',
     searchLabel: 'Buscar por nome ou telefone',
-    stagesHelp:
-      'Cada pessoa tem uma etapa, que muda sozinha conforme o que acontece: do primeiro contato ao atendimento.',
     filterLabel: 'Filtrar por situação',
     filterAll: 'Todos',
+    moreFilters: 'Mais filtros',
     emptyFilter: 'Ninguém encontrado com esses filtros.',
     empty: {
       title: 'Nenhum cliente ainda',

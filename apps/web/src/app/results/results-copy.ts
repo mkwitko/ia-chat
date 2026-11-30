@@ -9,11 +9,11 @@ export const ResultsCopy = defineMessages({
     title: 'Resultados',
     mainTitle: 'O principal',
     allNumbers: 'Ver todos os números',
-    back: 'Início',
+    back: 'Mais',
     hint: 'Como foi o atendimento no período escolhido. A conta de cada número fica em "Como calculamos", no fim da página.',
     loadFailed: 'Não conseguimos carregar os resultados.',
     periodLabel: 'Período',
-    periods: { month: 'Este mês', last_month: 'Mês passado', last_90_days: 'Últimos 90 dias' },
+    periods: { month: 'Este mês', last_month: 'Mês passado', last_90_days: '90 dias' },
     insufficient: 'Ainda poucos dados',
     howTitle: 'Como calculamos',
     bookedNote:

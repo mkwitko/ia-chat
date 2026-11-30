@@ -1,11 +1,19 @@
-import { CircleAlert, RotateCw } from 'lucide-react';
+import { ChevronDown, CircleAlert, RotateCw, Settings } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { CardSkeleton, ListSkeleton, Skeleton } from '@/components/ui/skeleton';
-import { BootCopy } from '@/copy';
+import {
+  AgendaSkeleton,
+  CardSkeleton,
+  ListSkeleton,
+  Skeleton,
+  SummaryRowsSkeleton,
+} from '@/components/ui/skeleton';
+import { BootCopy, NavCopy } from '@/copy';
 import { BOOT_STALL_MS, useDelayedFlag } from '@/lib/use-delayed-flag';
-
-const NAV_ITEMS = 6;
-const TAB_ITEMS = 5;
+import { Route } from '@/routes';
+import { MetricGridSkeleton } from '../results/metric';
+import { NAV_ITEMS } from './nav-items';
+import { hiddenClass, itemClass, TenantHeader } from './navigation';
 
 /** The wait went on too long: say so and offer the way out instead of spinning forever. */
 function Stalled() {
@@ -31,35 +39,71 @@ function Stalled() {
   );
 }
 
+// Outside the router's render (and in tests), so the address is read directly.
+const NO_DOM = 'undefined';
+const currentPath = () => (typeof location === NO_DOM ? '' : location.pathname);
+
+const isAt = (path: string, route: string) => path === route || path.startsWith(`${route}/`);
+
+/** Each screen's own skeleton, so the boot frame already has the shape of what is coming. */
+function RouteSkeleton({ path }: Readonly<{ path: string }>): ReactNode {
+  if (isAt(path, Route.conversations)) return <ListSkeleton />;
+  if (isAt(path, Route.agenda)) return <AgendaSkeleton />;
+  if (path === Route.customers) return <ListSkeleton avatar={false} />;
+  if (isAt(path, Route.results)) return <MetricGridSkeleton />;
+  if (isAt(path, Route.more))
+    return (
+      <div className="md:max-w-2xl">
+        <SummaryRowsSkeleton />
+      </div>
+    );
+  return <CardSkeleton />;
+}
+
+/** The real navigation, labels and icons, inert until the session is known. */
+function StaticNav({ path }: Readonly<{ path: string }>) {
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:flex md:w-64 md:shrink-0 md:flex-col md:gap-5 md:border-t-0 md:border-r md:px-3 md:py-4"
+    >
+      <TenantHeader />
+      <div className="md:grid md:gap-0.5">
+        <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-0.5">
+          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+            // Resultados shows for the owner; the rare receptionist sees it go once loaded.
+            <li key={to} className={hiddenClass(to, true)}>
+              <span className={itemClass({ isActive: isAt(path, to) })}>
+                <Icon className="size-6 md:size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                <span>{label}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <span className="hidden min-h-10 items-center gap-3 px-3 text-sm text-muted-foreground md:flex">
+          <Settings className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          <span className="flex-1">{NavCopy.settings}</span>
+          <ChevronDown className="size-4" aria-hidden="true" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /** Same frame as `AppShell` (sidebar from md up, tab bar on the phone), content as a skeleton. */
 export function AppBootSkeleton() {
   const stalled = useDelayedFlag(true, BOOT_STALL_MS);
+  const path = currentPath();
   return (
     <div className="flex h-full flex-col">
       <div className="flex min-h-0 flex-1">
-        <div
-          aria-hidden="true"
-          className="hidden w-64 shrink-0 flex-col gap-2 border-r bg-card px-3 py-4 md:flex"
-        >
-          <Skeleton className="mb-3 h-9 w-3/5" />
-          {Array.from({ length: NAV_ITEMS }, (_, index) => (
-            <Skeleton key={index} className="h-10 w-full" />
-          ))}
-        </div>
+        <StaticNav path={path} />
         <main className="min-w-0 flex-1 overflow-y-auto pb-20 md:px-8 md:pt-8 md:pb-0 xl:px-12">
           <div className="px-4 pt-5 pb-4 md:px-0 md:pt-0 md:pb-6">
             <Skeleton className="h-7 w-40" />
           </div>
-          {stalled ? <Stalled /> : <ListSkeleton />}
+          {stalled ? <Stalled /> : <RouteSkeleton path={path} />}
         </main>
-      </div>
-      <div
-        aria-hidden="true"
-        className="fixed inset-x-0 bottom-0 grid grid-cols-5 gap-2 border-t bg-card px-3 py-3 pb-[env(safe-area-inset-bottom)] md:hidden"
-      >
-        {Array.from({ length: TAB_ITEMS }, (_, index) => (
-          <Skeleton key={index} className="mx-auto size-8" />
-        ))}
       </div>
     </div>
   );
