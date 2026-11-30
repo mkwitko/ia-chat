@@ -2,18 +2,18 @@
 
 **Versão 1.0 — vigente a partir de 25/11/2026**
 
-Lista pública e versionada. Mudanças são avisadas aos clientes conforme o [Contrato de Operador](contrato-de-operador.md), cláusula 7.
+Lista pública e versionada. Para cada fornecedor no exterior, o mecanismo de transferência (cláusulas-padrão da ANPD, Resolução CD/ANPD 19/2024) é acompanhado em `transferencia-internacional.md`, que traz o status de cada DPA. Mudanças são avisadas aos clientes conforme o [Contrato de Operador](contrato-de-operador.md), cláusula 7.
 
 
 ## Suboperadores que tratam dados de pacientes
 
 | Suboperador | Finalidade | Dados | Local | Mecanismo de transferência |
 | --- | --- | --- | --- | --- |
-| [PROVEDOR DE HOSPEDAGEM] | Servidores da API, do processamento em segundo plano, do banco Postgres e do gateway da conexão por QR code | Todos os dados do serviço | Brasil | Não se aplica |
-| Cloudflare, Inc. (R2) | Armazenamento de mídia (áudios, imagens, documentos) e backup contínuo do banco | Mídia e cópia de segurança de todos os dados | Exterior, conforme a região do bucket | Cláusulas-padrão ANPD, se fora do Brasil |
-| Vercel, Inc. (AI Gateway) | Intermediário que encaminha as chamadas aos modelos de IA | Texto das conversas, transcrições, dados de agenda enviados ao modelo | Estados Unidos  | Cláusulas-padrão ANPD |
-| OpenAI (via Vercel AI Gateway) | Modelos de linguagem que geram as respostas; transcrição de áudio | Texto das conversas, áudios, contexto de agenda | Estados Unidos  | Cláusulas-padrão ANPD |
-| Anthropic (via Vercel AI Gateway) | Modelos de linguagem de reserva e de escalada | Texto das conversas, contexto de agenda | Estados Unidos  | Cláusulas-padrão ANPD |
+| Oracle Cloud (servidor) | Servidores da API, do processamento em segundo plano, do banco Postgres e do gateway da conexão por QR code | Todos os dados do serviço | [CONFERIR A REGIÃO DA CONTA; Brasil, se confirmado] | Não se aplica, se for no Brasil |
+| Cloudflare, Inc. (R2 e Tunnel) | Armazenamento de mídia (áudios, imagens, documentos) e backup contínuo do banco | Mídia e cópia de segurança de todos os dados | Exterior, conforme a região do bucket | Cláusulas-padrão ANPD, se fora do Brasil |
+| Vercel, Inc. (AI Gateway) | Intermediário que encaminha as chamadas aos modelos de IA | Texto das conversas, transcrições, dados de agenda enviados ao modelo | Estados Unidos | Cláusulas-padrão ANPD |
+| OpenAI (via Vercel AI Gateway) | Modelos de linguagem que geram as respostas; transcrição de áudio | Texto das conversas, áudios, contexto de agenda | Estados Unidos | Cláusulas-padrão ANPD |
+| Anthropic (via Vercel AI Gateway) | Modelos de linguagem de reserva e de escalada | Texto das conversas, contexto de agenda | Estados Unidos | Cláusulas-padrão ANPD |
 | TypeSafe (modelo Jev) | Verificações automáticas: urgência, confirmação, validação da resposta, presença de dado de saúde | Trechos do texto das conversas | Estados Unidos (informado na documentação do provedor em 24/11/2026) | Cláusulas-padrão ANPD |
 | Langfuse (Langfuse Cloud) | Registro técnico das chamadas de IA, para qualidade e custo | Texto das conversas com nome e telefone mascarados | União Europeia | Cláusulas-padrão ANPD |
 | Functional Software, Inc. (Sentry) | Relatórios de erro | Dados técnicos, **sem conteúdo de mensagem**, com telefone e e-mail removidos | Exterior, conforme a região da conta | Cláusulas-padrão ANPD, se fora do Brasil |
@@ -37,7 +37,7 @@ Nestes casos somos controladores (ver a [Política de Privacidade](politica-de-p
 | Google (login) | Entrar no painel com a conta Google | Nome, e-mail, identificador da conta | Exterior (provedor global) |
 | Cloudflare (Turnstile) | Verificação anti-robô nos formulários do site | Dados técnicos do navegador | Exterior (provedor global) |
 | Serviços de notificação do navegador (Google, Mozilla, Apple) | Entrega de notificações do painel | Endereço de inscrição; a notificação não traz conteúdo de mensagem | Exterior (provedor global) |
-| [PROVEDOR DE E-MAIL] | E-mails de conta, teste e cobrança | Nome, e-mail | [LOCAL DO PROVEDOR] |
+| Resend, Inc. | E-mails de conta e cobrança | Nome, e-mail | Estados Unidos (operação principal, conforme o DPA do provedor) |
 
 ## O que não é suboperador
 
