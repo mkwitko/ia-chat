@@ -5,6 +5,7 @@ import { BillingCopy } from '../billing/billing-copy';
 import { TextField } from '../setup/fields';
 import { WhatsappConnect } from '../whatsapp/whatsapp-section';
 import { ActivationStep } from './activation-step';
+import { FeaturesStep } from './features-step';
 import { FindSection } from './find-section';
 import { HoursStep } from './hours-step';
 import { LiveTest } from './live-test';
@@ -44,6 +45,8 @@ export function PageBody(props: Readonly<PageBodyProps>) {
       return <HoursStep onDone={onDone} />;
     case Page.simulator:
       return <TryChat onGoTo={onGoTo} />;
+    case Page.features:
+      return <FeaturesStep />;
     case Page.activation:
       return <ActivationStep view={view} />;
     case Page.liveTest:
