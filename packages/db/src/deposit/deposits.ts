@@ -35,6 +35,17 @@ export function pendingDepositOf(tx: Tx, appointmentId: string) {
   return tx.payment.findFirst({ where: { appointmentId, status: PaymentStatus.pending } });
 }
 
+/** H-60: a confirmed deposit stays with the client's booking when it moves to a new slot. */
+export async function followPaidDeposit(
+  tx: Tx,
+  move: { from: string; to: string },
+): Promise<void> {
+  await tx.payment.updateMany({
+    where: { appointmentId: move.from, status: PaymentStatus.paid },
+    data: { appointmentId: move.to },
+  });
+}
+
 /** A cancelled appointment leaves no deposit waiting. */
 export async function dropDeposit(tx: Tx, appointmentId: string): Promise<void> {
   await tx.payment.updateMany({
