@@ -106,12 +106,13 @@ O WhatsApp aceita o webhook só depois que `https://PAINEL` responde: a zona da 
 
 ## 5. Deploy automático
 
-`.github/workflows/deploy.yml` roda depois do CI verde na `main`: constrói as imagens `linux/arm64` (api, worker, edge, postgres) no runner `ubuntu-24.04-arm` e publica no GHCR, sempre. O passo seguinte acessa o servidor por SSH para `pull` e `up -d` (o serviço `migrate` roda a cada deploy) e fica **desligado** até existirem os segredos do repositório:
+`.github/workflows/deploy.yml` roda depois do CI verde na `main`: constrói as imagens `linux/arm64` (api, worker, edge, postgres) no runner `ubuntu-24.04-arm` e publica no GHCR, sempre. O passo seguinte acessa o servidor por SSH: copia o `docker-compose.prod.yml` do commit para o servidor, faz `pull` e `up -d` (o serviço `migrate` roda a cada deploy), espera o `/health` responder pelo `edge` (falha o job se não responder em cerca de 3 minutos), mostra o `ps` e apaga só as nossas imagens antigas. Está **ligado** (30/11/2026): os segredos do repositório existem.
 
-- `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_KEY` (chave privada SSH de um usuário no grupo `docker`; num servidor compartilhado, prefira uma chave só para isto).
-- Opcionais: `DEPLOY_KNOWN_HOSTS` (saída de `ssh-keyscan HOST`, conferida por você; sem ele o fluxo confia na primeira conexão), variável `DEPLOY_PATH` (padrão `/opt/consultorio-aberto`), variáveis públicas do build (`VITE_HELP_URL`, `VITE_SENTRY_DSN`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_API_URL=https://app.consultorioaberto.com.br`).
-
-Sem os segredos, o deploy é manual: no servidor, `IMAGE_TAG=<sha>` no `.env`, `pull` e `up -d` como na seção 2.
+- Segredos: `DEPLOY_HOST`, `DEPLOY_USER=ubuntu`, `DEPLOY_KEY` (chave ed25519 só para isto; a pública está em `~ubuntu/.ssh/authorized_keys` com o comentário `gh-deploy-consultorio`), `DEPLOY_KNOWN_HOSTS` (saída de `ssh-keyscan`, conferida contra o `known_hosts` do dono).
+- Opcionais: variável `DEPLOY_PATH` (padrão `/opt/consultorio-aberto`), variáveis públicas do build (`VITE_HELP_URL`, `VITE_SENTRY_DSN`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_API_URL=https://app.consultorioaberto.com.br`).
+- O deploy só reescreve as linhas `IMAGE_PREFIX` e `IMAGE_TAG` do `.env` do servidor. Valores do `.env` com `$` precisam ficar entre aspas simples (a `ASAAS_API_KEY` já está).
+- Gerar a chave de novo: `ssh-keygen -t ed25519 -N '' -C gh-deploy-consultorio -f chave`, anexar `chave.pub` ao `authorized_keys` do servidor, `gh secret set DEPLOY_KEY < chave`, apagar o arquivo local e remover a linha antiga do `authorized_keys`.
+- Sem os segredos, o deploy é manual: no servidor, `IMAGE_TAG=<sha>` no `.env`, `pull` e `up -d` como na seção 2.
 - Crie o ambiente `production` no GitHub (pode exigir aprovação manual).
 
 **Disco (decisão do dono, 30/11/2026):** imagens antigas não ficam no servidor. Em 30/11 o disco encheu (45 GB) com versões antigas e o deploy falhou com `no space left on device`. O deploy automático já apaga as nossas imagens antigas depois do `up -d`; além disso, `ops/docker-prune.sh` roda todo dia em `/etc/cron.daily/docker-prune` e apaga toda imagem que nenhum contêiner (rodando ou parado) usa, de qualquer projeto do servidor (decisão do dono, 30/11/2026), e o cache de build. Para instalar de novo: `sudo install -m 755 ops/docker-prune.sh /etc/cron.daily/docker-prune`. Reverter para uma versão apagada só pede um `pull` (as imagens continuam no GHCR).
@@ -122,7 +123,20 @@ Reverter: no servidor, `IMAGE_TAG=<sha anterior>` no `.env` e `docker compose -f
 
 O que existe: pgBackRest (versão fixada na imagem) arquiva cada WAL no R2 (`archive_timeout` de 5 minutos), faz backup completo aos domingos e diferencial nos outros dias (às 06:00 UTC), mantém 4 completos (cerca de 28 dias de recuperação em ponto no tempo) e 7 diferenciais. Tudo cifrado com AES-256 antes de sair do servidor. Escolhemos pgBackRest em vez de WAL-G porque traz completo, diferencial, retenção e restauração em ponto no tempo no mesmo comando, e a verificação do arquivo (`check`).
 
-**Alerta de WAL atrasado (RN-13):** o healthcheck do serviço `backup` (`wal-health.sh`) fica `unhealthy` se o último WAL arquivado tiver mais de 15 minutos. Aponte um monitor externo para isso (por exemplo um cron que testa `docker inspect -f '{{.State.Health.Status}}'` e chama um serviço de ping). Alerta de disco e de conexões (RN-15): use o monitor do provedor ou `node_exporter`; ainda por fazer.
+**Alerta de WAL atrasado (RN-13):** o healthcheck do serviço `backup` (`wal-health.sh`) fica `unhealthy` se o último WAL arquivado tiver mais de 15 minutos. Quem avisa é o `ops/health-alert.sh` (seção 6.1).
+
+### 6.1 Alertas por e-mail e monitor externo (30/11/2026)
+
+`ops/health-alert.sh` roda a cada 10 minutos no servidor (`/etc/cron.d/health-alert`, usuário `ubuntu`) e avisa por e-mail (API HTTP da Resend, `RESEND_API_KEY` e o primeiro endereço de `OPERATOR_EMAILS`, lidos do `.env` na hora, nunca copiados) quando: o disco raiz chega a 85% (`DISK_THRESHOLD`); um contêiner do projeto Compose está `unhealthy` ou parado (o `migrate` que terminou com código 0 é normal); ou `/health` da API não responde pelo `edge`. Um e-mail por problema a cada 6 horas (estado em `/var/tmp/health-alert/`) e um "Resolvido" quando some. Log em `/var/tmp/health-alert.log`. Teste feito em 30/11: `DISK_THRESHOLD=1` gerou o alerta de disco (Resend HTTP 200), a segunda rodada ficou em silêncio e a rodada normal mandou o "Resolvido". Para instalar de novo:
+
+```bash
+sudo install -m 755 ops/health-alert.sh /usr/local/bin/health-alert.sh
+echo '*/10 * * * * ubuntu /usr/local/bin/health-alert.sh >>/var/tmp/health-alert.log 2>&1' | sudo tee /etc/cron.d/health-alert
+```
+
+Para testar: `DISK_THRESHOLD=1 /usr/local/bin/health-alert.sh` (depois rode sem a variável para limpar o estado). Alerta de conexões do banco (RN-15) ainda por fazer.
+
+**Monitor externo (Sentry Uptime):** criado `Consultório Aberto /health` (id 11110685, organização `futuro-brilhante`, projeto `ia-chat-api`, `https://app.consultorioaberto.com.br/health`, a cada 5 minutos, 3 falhas seguidas para marcar queda), mas ficou **desativado**: o Sentry recusou ativar por falta de orçamento ("pay-as-you-go") para um novo seat de uptime. Passo manual: aumentar o orçamento em Sentry > Billing (ou desativar outro monitor de uptime) e ativar o monitor em https://futuro-brilhante.sentry.io/monitors/11110685/. Enquanto isso, o `health-alert.sh` cobre só o que o servidor enxerga; uma queda do túnel ou do servidor inteiro não gera e-mail.
 
 **Ensaio de restauração (todo mês, RN-12).** Num servidor descartável, ou no próprio servidor (o script usa um contêiner e um volume temporários, sem porta, e apaga tudo no fim):
 
@@ -135,6 +149,12 @@ scripts/restore-pitr.sh --env-file .env.db --image <IMAGE_PREFIX>/postgres:<IMAG
 ```
 
 Sem `--expect-counts` o script exige só que `_prisma_migrations` não esteja vazia e imprime a contagem por tabela. A saída termina em `OK: restored ...`. Se falhar, trate como incidente: backup sem restauração testada não conta.
+
+**Registro dos ensaios:**
+
+| Data (UTC) | Ponto | Duração | Resultado |
+|---|---|---|---|
+| 30/11/2026 14:14 | `--latest`, no próprio servidor, imagem de produção | 160 s | OK: 49 tabelas, `_prisma_migrations` não vazia; contêiner e volume temporários apagados, banco de produção intocado. Sem `--expect-counts` (o banco vivo muda durante o ensaio). Próximo: até 30/12/2026. |
 
 Teste local completo, sem nuvem (MinIO em contêiner, dados fictícios): `docker build -t consultorio/postgres:local docker/postgres && scripts/test-backup-drill.sh`.
 

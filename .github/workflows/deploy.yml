@@ -3,7 +3,8 @@ name: Deploy
 # After CI passes on main: build the linux/arm64 images (the server is ARM), push them to GHCR and
 # deploy over SSH. The images are always built; the SSH deploy stays off until the repository secrets
 # DEPLOY_HOST, DEPLOY_USER and DEPLOY_KEY exist (the `gate` job reports "disabled", docs/ops/producao.md).
-# Optional: secret DEPLOY_KNOWN_HOSTS (output of `ssh-keyscan <host>` checked by you once);
+# The server .env keeps values containing `$` single-quoted (e.g. ASAAS_API_KEY); this job only rewrites
+# the IMAGE_PREFIX and IMAGE_TAG lines. Optional: secret DEPLOY_KNOWN_HOSTS (output of `ssh-keyscan <host>` checked by you once);
 # repository variables VITE_HELP_URL, VITE_SENTRY_DSN, PUBLIC_TURNSTILE_SITE_KEY, PUBLIC_API_URL
 # (public values baked into the panel and site bundles), DEPLOY_PATH (default /opt/consultorio-aberto).
 on:
@@ -137,6 +138,15 @@ jobs:
           printf 'IMAGE_PREFIX=%s\nIMAGE_TAG=%s\n' '$prefix' '$SHA' >> .env
           docker compose -f docker-compose.prod.yml pull
           docker compose -f docker-compose.prod.yml up -d --remove-orphans
+          # Fail the job if the API does not answer through the edge within ~3 minutes.
+          for _ in \$(seq 36); do
+            docker compose -f docker-compose.prod.yml exec -T edge curl -fsS -o /dev/null \\
+              -H 'Host: app.consultorioaberto.com.br' http://127.0.0.1:80/health </dev/null && break
+            sleep 5
+          done
+          docker compose -f docker-compose.prod.yml exec -T edge curl -fsS -o /dev/null \\
+            -H 'Host: app.consultorioaberto.com.br' http://127.0.0.1:80/health </dev/null
+          docker compose -f docker-compose.prod.yml ps  </dev/null
           # Only our old images: other projects share this Docker host.
           docker image ls --filter 'reference=$prefix/*' --format '{{.Repository}}:{{.Tag}}' \
             | grep -v ':$SHA\$' | xargs -r docker rmi || true
