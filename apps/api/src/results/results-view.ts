@@ -3,18 +3,15 @@ import {
   AppointmentStatus,
   ContactOrigin,
   MIN_SAMPLE,
+  activeConversations,
+  firstResponse,
+  handedOffConversations,
   featureEnabledIn,
   recoveredMoney,
   type Tx,
 } from '@app/db';
 import { periodRange, type Period, type Range } from '../period.ts';
-import {
-  activeConversations,
-  firstResponse,
-  handedOffConversations,
-  recoveredContacts,
-  repeatBookings,
-} from './results-sql.ts';
+import { recoveredContacts, repeatBookings } from './results-sql.ts';
 
 export interface ResultsInput {
   tenantId: string;

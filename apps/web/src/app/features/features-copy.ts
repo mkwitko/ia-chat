@@ -13,6 +13,7 @@ export const FeaturesCopy = defineMessages({
     inPlan: (plan: string) => `Disponível no plano ${plan}`,
     status: { on: 'Ligado.', off: 'Desligado.', change: 'Ligar ou desligar em Recursos' },
     configure: 'Configurar',
+    open: 'Abrir relatório',
     items: {
       [FeatureKey.audioTranscription]: {
         label: 'Entender áudios',
@@ -57,6 +58,10 @@ export const FeaturesCopy = defineMessages({
       [FeatureKey.reviewRequest]: {
         label: 'Pedir avaliação',
         hint: 'Depois do "Compareceu", uma mensagem com o seu link de avaliação do Google.',
+      },
+      [FeatureKey.qualityReport]: {
+        label: 'Relatório de qualidade',
+        hint: 'Toda segunda, em Resultados: quantas conversas foram para você, quantas ficaram sem resposta e que perguntas vale a pena ensinar ao assistente.',
       },
     },
   },

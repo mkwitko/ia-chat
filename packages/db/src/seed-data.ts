@@ -34,6 +34,15 @@ export const FIXTURE = {
     startsAt: new Date('2027-01-05T12:00:00Z'),
     expiresAt: new Date('2027-01-05T12:30:00Z'),
   },
+  qualityWeek: {
+    weekStart: new Date('2027-01-04T00:00:00Z'),
+    conversations: 10,
+    handedOff: 2,
+    unanswered: 1,
+    validationBlocks: 0,
+    firstResponseSample: 8,
+    firstResponseMedianSeconds: 60,
+  },
   payment: { amountCents: 5_000, provider: 'pix_manual' },
   clientPackage: {
     name: 'Pacote 4 sessões (exemplo)',

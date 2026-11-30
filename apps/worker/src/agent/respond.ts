@@ -147,7 +147,7 @@ async function generate(
     );
     const checked = await generateChecked({ gateway: deps.gateway, turn, input, tools });
     // Spec 04: failed the checks twice; the professional answers instead.
-    if (!checked.ok) return fixed(AgentCopy.handoffNotice(input.profile), true);
+    if (!checked.ok) return blockedReply(input);
     const { result } = checked;
     const mode = input.autonomy === Autonomy.approve ? DeliveryMode.draft : DeliveryMode.send;
     const text = audioNotice(identified(result.text, input), turn);
@@ -196,6 +196,11 @@ async function canWarn(deps: AgentDeps, tenantId: string): Promise<boolean> {
   if (!deps.pushEnabled) return false;
   const devices = await deps.db.withTenant(tenantId, (tx) => tx.pushSubscription.count());
   return devices > 0;
+}
+
+/** H-59: failed the checks twice; the professional answers, and the quality report counts it. */
+function blockedReply(input: AgentInput): TurnReply {
+  return { ...fixed(AgentCopy.handoffNotice(input.profile), true), validationBlocked: true };
 }
 
 /** Deterministic answers skip approval: an emergency message must not wait for a draft. */
