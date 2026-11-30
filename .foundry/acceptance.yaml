@@ -109,6 +109,21 @@ modules:
     rollback: "Revert PR #125; the old counting rules return."
     next_action: "Owner decides which of metrics 2, 4, 7, 11, 15 the pilot needs before building UI."
     owner: founder
+  - id: p0-smb01-browser-acceptance
+    outcome: "Início, Clientes and Resultados verified in the four RN-53 states at 360 px and 1280 px with fictitious data."
+    evidence: "ia-chat PR #127: docs/qa/smb-01/README.md and 24 screenshots, 2026-11-30."
+    artifacts: [docs/qa/smb-01/README.md, apps/web/src/app/customers/customer-row.tsx]
+    checks:
+      - name: "24 screen, state and width combinations with screenshot"
+        result: passed
+      - name: "No horizontal scroll; touch targets at least 44 px at 360 px"
+        result: passed
+      - name: "Pass with the receptionist role"
+        result: not_run
+    risks: ["Loading and error states were simulated by delaying or failing the data route; the error state appears only after about 10 s of retries."]
+    rollback: "Revert the CSS fix in customer-row.tsx; evidence files are documentation only."
+    next_action: "Merge PR #127; repeat the pass with the receptionist role after PR #124."
+    owner: founder
   - id: p0-external-readiness
     outcome: "External dependencies and legal gates are mapped with code status and the exact external action missing."
     evidence: "Static inspection on 2026-11-30; see .foundry/reports/operational-readiness-2026-11-30.md."
