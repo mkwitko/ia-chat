@@ -27,18 +27,30 @@ let tenantId = '';
 let appointmentId = '';
 let sent: string[] = [];
 const notify = vi.fn(() => Promise.resolve());
+let templates: { name: string; vars: readonly string[] }[] = [];
+const sendTemplate = vi.fn(
+  (_tx: unknown, input: { template: { name: string }; vars: readonly string[] }) => {
+    templates.push({ name: input.template.name, vars: input.vars });
+    return Promise.resolve({ providerMessageId: `fake.${randomUUID()}` });
+  },
+);
+const alert = vi.fn();
 const channel = {
+  sendTemplate,
   send: (_tx: unknown, { text }: { conversationId: string; text: string }) => {
     sent.push(text);
     return Promise.resolve({ providerMessageId: `fake.${randomUUID()}` });
   },
 };
 const sweep = (now: Date) =>
-  sweepDeposits({ db, channel, notify, alert: vi.fn(), now, onlyTenantId: tenantId });
+  sweepDeposits({ db, channel, notify, alert, now, onlyTenantId: tenantId });
 
 beforeEach(async () => {
   sent = [];
+  templates = [];
   notify.mockClear();
+  alert.mockClear();
+  sendTemplate.mockClear();
   const tenant = await db.client.tenant.create({
     data: { name: 'Sinal (fictício)', slug: `dep-${randomUUID()}` },
   });
@@ -113,15 +125,50 @@ describe('deposit sweep (H-52)', () => {
     );
   });
 
-  it('outside the 24 h window sends nothing and tells the professional instead', async () => {
-    await db.withTenant(tenantId, (tx) =>
+  const closeWindow = () =>
+    db.withTenant(tenantId, (tx) =>
       tx.conversation.updateMany({ data: { windowExpiresAt: new Date('2027-01-01T11:00:00Z') } }),
     );
-    expect(await sweep(LATER)).toBe(1);
-    expect((await state()).appointment.status).toBe(AppointmentStatus.cancelled);
-    expect(sent).toHaveLength(0);
+  const professionalTold = () => {
     expect(notify).toHaveBeenCalledWith(
       expect.objectContaining({ tenantId, reason: NotifyReason.depositExpired }),
     );
+  };
+
+  it('outside the window, assistant in control, official channel: sends the template', async () => {
+    await closeWindow();
+    expect(await sweep(LATER)).toBe(1);
+    expect((await state()).appointment.status).toBe(AppointmentStatus.cancelled);
+    expect(sent).toHaveLength(0);
+    expect(templates).toEqual([{ name: 'sinal_vencido', vars: ['04/01', '09:00'] }]);
+    expect(notify).not.toHaveBeenCalledWith(
+      expect.objectContaining({ reason: NotifyReason.depositExpired }),
+    );
+  });
+
+  it('a template failure is logged and falls back to the push, without crashing', async () => {
+    await closeWindow();
+    sendTemplate.mockRejectedValueOnce(new Error('template pending review'));
+    expect(await sweep(LATER)).toBe(1);
+    expect(alert).toHaveBeenCalled();
+    professionalTold();
+  });
+
+  it('with the human in control sends nothing and tells the professional', async () => {
+    await closeWindow();
+    await db.withTenant(tenantId, (tx) =>
+      tx.conversation.updateMany({ data: { control: 'human' } }),
+    );
+    expect(await sweep(LATER)).toBe(1);
+    expect(templates).toHaveLength(0);
+    professionalTold();
+  });
+
+  it('on the QR code channel keeps telling the professional', async () => {
+    await closeWindow();
+    await db.withTenant(tenantId, (tx) => tx.channel.updateMany({ data: { kind: 'qr_gateway' } }));
+    expect(await sweep(LATER)).toBe(1);
+    expect(templates).toHaveLength(0);
+    professionalTold();
   });
 });
