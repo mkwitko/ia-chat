@@ -4,7 +4,7 @@ import { Route } from '@/routes';
 import { TeamRole } from '../team/team-copy';
 import { ResultsScreen } from './results-screen';
 
-/** Mirrors the API (H-53): the receptionist has no `results: read`. Unknown role counts as yes. */
+/** Mirrors the API (H-61): the receptionist has no `results: read`. Unknown role counts as yes. */
 export const useCanSeeResults = () =>
   authClient.useActiveMember().data?.role !== TeamRole.receptionist;
 

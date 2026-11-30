@@ -10,7 +10,7 @@ import {
   type TestContext,
 } from '../test-support.ts';
 
-// M-05 (H-53): customers and results by role. The receptionist reads and updates customers,
+// M-05 (H-61): customers and results by role. The receptionist reads and updates customers,
 // never exports, and does not read results.
 
 let ctx: TestContext;
