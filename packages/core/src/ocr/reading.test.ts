@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Feature } from '../features.ts';
-import { ReadingKind, cleanReading, matchReceipt, readingKindsFor } from './reading.ts';
+import { ReadingKind, cleanReading, readingKindsFor } from './reading.ts';
+import { matchReceipt } from './receipt-match.ts';
 
 // H-53: what the image reader may return, and the receipt-to-deposit match. Fictitious data.
 
@@ -18,18 +19,42 @@ describe('readingKindsFor', () => {
     expect(readingKindsFor([Feature.ocrPixReceipt, Feature.audioTranscription])).toEqual([
       ReadingKind.pixReceipt,
     ]);
+    expect(readingKindsFor([Feature.ocrIdCard])).toEqual([ReadingKind.idDocument]);
     expect(readingKindsFor([])).toEqual([]);
   });
 });
 
 describe('cleanReading', () => {
-  const blank = { amountCents: null, date: null, payee: null, pixKey: null };
+  const blank = {
+    amountCents: null,
+    date: null,
+    payee: null,
+    pixKey: null,
+    fullName: null,
+    cpf: null,
+    birthDate: null,
+  };
 
   it('keeps a receipt only when its kind is enabled and the amount is a positive integer', () => {
     const raw = { ...blank, kind: ReadingKind.pixReceipt, amountCents: 5_000, date: '2027-01-01' };
     expect(cleanReading(raw, [ReadingKind.pixReceipt])).toMatchObject({ amountCents: 5_000 });
     expect(cleanReading(raw, [])).toBeNull();
     expect(cleanReading({ ...raw, amountCents: -1 }, [ReadingKind.pixReceipt])).toBeNull();
+  });
+
+  it('keeps from a document only a valid CPF and a past birth date', () => {
+    const kinds = [ReadingKind.idDocument];
+    const raw = { ...blank, kind: ReadingKind.idDocument, fullName: 'Maria Ficticia' };
+    const good = { ...raw, cpf: '529.982.247-25', birthDate: '1990-05-17' };
+    expect(cleanReading(good, kinds)).toEqual({
+      kind: ReadingKind.idDocument,
+      fullName: 'Maria Ficticia',
+      cpf: '52998224725',
+      birthDate: '1990-05-17',
+    });
+    const bad = { ...raw, cpf: '111.111.111-11', birthDate: '2999-01-01' };
+    expect(cleanReading(bad, kinds)).toMatchObject({ cpf: null, birthDate: null });
+    expect(cleanReading({ ...blank, kind: ReadingKind.idDocument }, kinds)).toBeNull();
   });
 
   it('drops "other" and unknown dates', () => {

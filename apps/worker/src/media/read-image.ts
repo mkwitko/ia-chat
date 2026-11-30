@@ -90,6 +90,7 @@ async function receiptMatch(
   tx: Tx,
   { contactId, reading }: { contactId: string; reading: Reading },
 ) {
+  if (reading.kind !== ReadingKind.pixReceipt) return null;
   const settings = await tx.depositSettings.findFirst();
   if (!settings) return null;
   const deposits = await tx.payment.findMany({
