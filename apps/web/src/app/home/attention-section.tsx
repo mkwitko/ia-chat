@@ -106,18 +106,15 @@ export function ToMarkSection({ home }: Readonly<{ home: HomeView }>) {
       <h2 className="px-4 pt-6 pb-2 text-lg md:px-0">{Copy.toMarkHeading}</h2>
       <CardList>
         {items.map((item) => (
-          <li
-            key={item.id}
-            className="grid gap-2 px-4 py-3 sm:flex sm:items-center sm:justify-between"
-          >
-            <span className="grid">
-              <span className="font-semibold">{item.patientName ?? Copy.noPatient}</span>
-              <span className="text-sm text-muted-foreground tabular-nums">
+          <li key={item.id} className="flex items-center justify-between gap-2 px-4 py-2">
+            <span className="grid min-w-0">
+              <span className="truncate font-semibold">{item.patientName ?? Copy.noPatient}</span>
+              <span className="truncate text-sm text-muted-foreground tabular-nums">
                 {shortDay(dayOf(item.startsAt, timezone))} {timeLabel(item.startsAt, timezone)} ·{' '}
                 {item.serviceName}
               </span>
             </span>
-            <AttendanceButtons appointmentId={item.id} />
+            <AttendanceButtons appointmentId={item.id} className="shrink-0 flex-nowrap gap-1" />
           </li>
         ))}
       </CardList>

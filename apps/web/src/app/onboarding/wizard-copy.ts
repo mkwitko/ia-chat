@@ -61,6 +61,7 @@ export const WizardCopy = defineMessages({
         why: 'Para você ver, com os próprios olhos, o assistente recebendo uma mensagem de verdade.',
       },
     },
+    packagesOptional: 'Opcional: só se você vende pacotes de sessões.',
     featuresOwnerOnly: 'Só o dono da conta escolhe as funções. Toque em Continuar.',
     whyLabel: 'Por que perguntamos isso:',
     leave: 'Sair e continuar depois',

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { useAttendance } from './customers-api';
 import { CustomerCopy as Copy } from './customers-copy';
+import { cn } from '@/lib/utils';
 import { Outcome } from './customers-types';
 
 const OUTCOMES = [
@@ -22,10 +23,15 @@ function failure(error: Error): string {
 export function AttendanceButtons({
   appointmentId,
   current,
-}: Readonly<{ appointmentId: string; current?: Outcome | undefined }>) {
+  className,
+}: Readonly<{ appointmentId: string; current?: Outcome | undefined; className?: string }>) {
   const attendance = useAttendance();
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label={Copy.attendanceAsk}>
+    <div
+      className={cn('flex flex-wrap gap-2', className)}
+      role="group"
+      aria-label={Copy.attendanceAsk}
+    >
       {OUTCOMES.map(({ outcome, label }) => (
         <Button
           key={outcome}
