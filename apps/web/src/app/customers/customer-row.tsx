@@ -19,10 +19,10 @@ export function CustomerRow({ customer }: Readonly<{ customer: CustomerSummary }
   return (
     <Link
       to={customerPath(customer.id)}
-      className="grid min-h-[72px] gap-1 px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      className="grid min-h-[72px] grid-cols-[minmax(0,1fr)] gap-1 px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="truncate font-semibold">{customerName(customer)}</span>
+        <span className="min-w-0 truncate font-semibold">{customerName(customer)}</span>
         <span className="flex shrink-0 items-center gap-1.5">
           {customer.optedOut && (
             <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
