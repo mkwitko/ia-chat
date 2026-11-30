@@ -24,7 +24,7 @@ function numberOf(form: HTMLFormElement, name: string): number {
   const field = form.elements.namedItem(name);
   const limit = LIMITS[name];
   if (!(field instanceof HTMLInputElement) || !limit) return 0;
-  const { value, issue } = readField(field.valueAsNumber, limit.max);
+  const { value, issue } = readField(field.valueAsNumber, limit.max, field.value);
   const message = fieldHint(issue, limit.max, limit.unit);
   const hint = form.querySelector<HTMLElement>(HINT(name));
   if (hint) {

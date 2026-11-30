@@ -42,6 +42,8 @@ function clampPercent(value: number): number {
 export const FieldIssue = {
   none: 'none',
   invalid: 'invalid',
+  empty: 'empty',
+  fraction: 'fraction',
   negative: 'negative',
   over: 'over',
 } as const;
@@ -56,15 +58,21 @@ export interface FieldReading {
 const NO_HINT = '';
 export const NEGATIVE_HINT = 'Use um número a partir de 0.';
 export const INVALID_HINT = 'Digite só números.';
+export const EMPTY_HINT = 'Preencha este campo.';
+export const FRACTION_HINT = 'Usamos só números inteiros.';
 
-/** Turns what the visitor typed (NaN when empty or not a number) into a usable whole number. */
-export function readField(raw: number, max: number): FieldReading {
-  if (Number.isNaN(raw)) return { value: 0, issue: FieldIssue.invalid };
+/**
+ * Turns what the visitor typed into a usable whole number. `raw` is NaN when empty or not a
+ * number; `text` (the field's raw string) tells those two apart.
+ */
+export function readField(raw: number, max: number, text = ''): FieldReading {
+  if (Number.isNaN(raw)) {
+    return { value: 0, issue: text.trim().length === 0 ? FieldIssue.empty : FieldIssue.invalid };
+  }
   if (raw < 0) return { value: 0, issue: FieldIssue.negative };
   const whole = Math.floor(raw);
-  return whole > max
-    ? { value: max, issue: FieldIssue.over }
-    : { value: whole, issue: FieldIssue.none };
+  if (whole > max) return { value: max, issue: FieldIssue.over };
+  return { value: whole, issue: whole === raw ? FieldIssue.none : FieldIssue.fraction };
 }
 
 /** The sentence under a field; empty when the value was accepted as typed. `unit` goes around the limit. */
@@ -74,6 +82,10 @@ export function fieldHint(issue: FieldIssue, max: number, unit: (limit: string) 
       return NO_HINT;
     case FieldIssue.invalid:
       return INVALID_HINT;
+    case FieldIssue.empty:
+      return EMPTY_HINT;
+    case FieldIssue.fraction:
+      return FRACTION_HINT;
     case FieldIssue.negative:
       return NEGATIVE_HINT;
     case FieldIssue.over:

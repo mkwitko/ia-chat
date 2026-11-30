@@ -23,12 +23,17 @@ export interface PlanItem {
 
 interface PlanCopy {
   audience: string;
+  /** One line for the compact summary on the landing. */
+  tagline: string;
+  /** "Inclui tudo do X: a, b, c": the plan card reads on its own on a phone. */
+  recap?: string;
   includes: readonly PlanItem[];
 }
 
 const COPY = {
   [PlanId.essencial]: {
     audience: 'Quem quer só responder',
+    tagline: 'Responde a qualquer hora e chama você.',
     includes: [
       { label: 'Responde a qualquer hora' },
       { label: 'Entende áudio' },
@@ -40,8 +45,10 @@ const COPY = {
   },
   [PlanId.agenda]: {
     audience: 'Quem trabalha com hora marcada',
+    tagline: 'Marca no Google Agenda, lembra e pede o sinal.',
+    recap:
+      'Inclui tudo do Essencial: responde a qualquer hora, entende áudio, aprovar antes de enviar.',
     includes: [
-      { label: 'Tudo do Essencial' },
       { label: 'Google Agenda' },
       { label: 'Lembretes' },
       { label: 'Sinal por Pix' },
@@ -50,11 +57,12 @@ const COPY = {
   },
   [PlanId.pro]: {
     audience: 'Quem quer automatizar mais',
+    tagline: 'Lista de espera, pacotes e leitura de documentos.',
+    recap: 'Inclui tudo do Agenda: Google Agenda, lembretes, sinal por Pix.',
     includes: [
-      { label: 'Tudo do Agenda' },
       { label: 'Lista de espera' },
       { label: 'Saldo de pacotes' },
-      { label: 'Dinheiro recuperado' },
+      { label: 'Consultas marcadas fora do horário, somadas' },
       { label: 'Leitura de documentos' },
       { label: 'Resumo de pedido de exame' },
       { label: 'Confirmação automática do sinal', soon: true },
@@ -62,7 +70,13 @@ const COPY = {
   },
   [PlanId.clinica]: {
     audience: 'Equipe com 2 ou mais profissionais',
-    includes: [{ label: 'Tudo do Pro' }, { label: 'Uma agenda por profissional' }],
+    tagline: 'Para equipe: uma agenda por profissional.',
+    recap: 'Inclui tudo do Pro: lista de espera, saldo de pacotes, leitura de documentos.',
+    includes: [
+      { label: 'Uma agenda por profissional' },
+      { label: 'Caixa de entrada compartilhada' },
+      { label: 'Relatório por profissional' },
+    ],
   },
 } as const satisfies Record<PlanId, PlanCopy>;
 

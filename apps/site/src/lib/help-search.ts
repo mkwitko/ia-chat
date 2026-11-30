@@ -72,20 +72,19 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ['preco', 'valor', 'custo', 'cobran'],
 ];
 
-function alternatives(term: string): string[] {
+function synonymsOf(term: string): string[] {
   const group = SYNONYM_GROUPS.find((words) => words.some((word) => term.startsWith(word)));
-  return group ? [term, ...group] : [term];
+  return group ? group.filter((word) => word !== term) : [];
 }
 
+/** The word itself counts in all fields; a synonym only in the title, and with less weight. */
 function termPoints(fields: Fields, term: string): number {
-  return Math.max(
-    ...alternatives(term).map(
-      (word) =>
-        (fields.title.includes(word) ? TITLE_WEIGHT : 0) +
-        (fields.summary.includes(word) ? SUMMARY_WEIGHT : 0) +
-        (fields.text.includes(word) ? BODY_WEIGHT : 0),
-    ),
-  );
+  const literal =
+    (fields.title.includes(term) ? TITLE_WEIGHT : 0) +
+    (fields.summary.includes(term) ? SUMMARY_WEIGHT : 0) +
+    (fields.text.includes(term) ? BODY_WEIGHT : 0);
+  const synonym = synonymsOf(term).map((word) => (fields.title.includes(word) ? 1 : 0));
+  return Math.max(literal, ...synonym);
 }
 
 /** Sum over the query words: an item matching more words ranks higher. 0 means no match. */
@@ -100,9 +99,7 @@ function score(item: SearchItem, terms: readonly string[]): number {
 
 /** Items matching the query (more words and the title first); stray one-word body hits are dropped. */
 export function searchHelp(index: readonly SearchItem[], query: string): SearchItem[] {
-  const terms = normalize(query)
-    .split(/\s+/)
-    .filter((term) => term.length >= MIN_TERM_LENGTH);
+  const terms = queryTerms(query);
   if (terms.length === 0) return [];
   return index
     .map((item) => ({ item, points: score(item, terms) }))
@@ -110,6 +107,29 @@ export function searchHelp(index: readonly SearchItem[], query: string): SearchI
     .sort((a, b) => b.points - a.points)
     .slice(0, MAX_RESULTS)
     .map(({ item }) => item);
+}
+
+const SNIPPET_BEFORE = 30;
+const SNIPPET_LENGTH = 120;
+const ELLIPSIS = '…';
+
+function queryTerms(query: string): string[] {
+  return normalize(query)
+    .split(/\s+/)
+    .filter((term) => term.length >= MIN_TERM_LENGTH);
+}
+
+/** A short passage of the article around the first query word; the summary when the body has none. */
+export function snippetFor(item: SearchItem, query: string): string {
+  const normalized = normalize(item.text);
+  const hits = queryTerms(query)
+    .flatMap((term) => [term, ...synonymsOf(term)])
+    .map((word) => normalized.indexOf(word))
+    .filter((position) => position >= 0);
+  if (hits.length === 0 || item.text.length !== normalized.length) return item.summary;
+  const start = Math.max(0, Math.min(...hits) - SNIPPET_BEFORE);
+  const cut = item.text.slice(start, start + SNIPPET_LENGTH).trim();
+  return `${start > 0 ? ELLIPSIS : ''}${cut}${start + SNIPPET_LENGTH < item.text.length ? ELLIPSIS : ''}`;
 }
 
 const ONE_RESULT = '1 artigo encontrado.';
