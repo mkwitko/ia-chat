@@ -32,7 +32,7 @@ jobs:
         with:
           repository: mkwitko/Saas-Foundry
           # Update this pin deliberately when the project adopts a newer Foundry release.
-          ref: 77615d94a5eac61fee481854ef4c91c98b3a6308
+          ref: 0eb996b7c54dc049aec2ac3f07f4e7a4d19bc0a3
           path: .tools/Saas-Foundry
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
