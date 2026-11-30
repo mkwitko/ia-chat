@@ -11,7 +11,8 @@ import {
 import type { Alert } from '@app/observability';
 import { NotifyReason, type Notifier } from '../notify/index.ts';
 import type { ReminderChannel } from '../reminders/deliver.ts';
-import { sendProactive, tellsProfessional } from '../waitlist/proactive.ts';
+import { sendExpiredTemplate } from './expired-template.ts';
+import { ProactiveOutcome, sendProactive, tellsProfessional } from '../waitlist/proactive.ts';
 import { forEachTenant } from '../waitlist/tenants.ts';
 
 // H-52 (spec 05, "Sinal via Pix"), every minute: tell the professional about each new deposit
@@ -21,7 +22,7 @@ import { forEachTenant } from '../waitlist/tenants.ts';
 
 export interface DepositSweepDeps {
   db: Db;
-  channel: Pick<ReminderChannel, 'send'>;
+  channel: Pick<ReminderChannel, 'send' | 'sendTemplate'>;
   notify: Notifier;
   alert: Alert;
   now: Date;
@@ -86,11 +87,11 @@ async function release(
       channel: deps.channel,
     });
   });
-  // H-60: no UTILITY template for this notice; outside the window the professional is told.
-  if (result.conversationId && tellsProfessional(result.outcome))
-    await deps.notify({
-      tenantId,
-      conversationId: result.conversationId,
-      reason: NotifyReason.depositExpired,
-    });
+  // H-60: outside the window with the assistant in control the UTILITY template goes out (official
+  // channel only); otherwise, or if it fails, the professional is told.
+  const { conversationId, outcome } = result;
+  if (!conversationId || !tellsProfessional(outcome)) return;
+  const input = { tenantId, conversationId, startsAt: deposit.startsAt };
+  if (outcome === ProactiveOutcome.windowClosed && (await sendExpiredTemplate(deps, input))) return;
+  await deps.notify({ tenantId, conversationId, reason: NotifyReason.depositExpired });
 }
