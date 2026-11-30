@@ -94,6 +94,7 @@ Decisão do dono, 26/11/2026 (H-51). Cada recurso que o dono pode ligar ou desli
 | `no_show_follow_up` | Follow-up: depois de "Faltou", perguntar uma vez quando remarcar (M-09); nasce desligado | Pro |
 | `lead_follow_up` | Recuperação de interessados: uma mensagem a quem parou de responder (M-10); nasce desligado | Pro |
 | `review_request` | Pedido de avaliação depois de "Compareceu" (M-12); nasce desligado | Pro |
+| `reactivation` | Reativar clientes: lista de quem não volta há N dias para o dono revisar e enviar um convite (H-57); nasce ligado porque nada sai sem a revisão e o envio do dono | Pro |
 | `quality_report` | Relatório de qualidade da semana em Resultados (H-59): contagens por lote, sem modelo | Pro |
 
 - Planos decididos pelo dono em 26/11/2026: o sinal manual e a leitura do comprovante entram no Agenda (à venda), porque andam juntos e o fluxo manual não nos custa nada; o Pro ganha a leitura de documento ou carteirinha, o resumo de exame e a confirmação automática do sinal (Mercado Pago, depois). Preços sem mudança.

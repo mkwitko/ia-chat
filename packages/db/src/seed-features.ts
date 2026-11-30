@@ -35,9 +35,24 @@ async function seedReading(tx: Tx, ids: { tenantId: string; contactId: string })
   });
 }
 
-/** Rows of the Recursos, deposit and image reading tables for the isolation test. */
+/** Fixture of the reactivation ledger (H-57). */
+async function seedReactivation(
+  tx: Tx,
+  ids: { tenantId: string; contactId: string },
+): Promise<void> {
+  await tx.reactivationSend.create({
+    data: {
+      tenantId: ids.tenantId,
+      contactId: ids.contactId,
+      providerMessageId: 'wamid.fixture-reactivation',
+    },
+  });
+}
+
+/** Rows of the Recursos, deposit, image reading and reactivation tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
   await seedDeposit(tx, ids.tenantId);
   await seedReading(tx, ids);
+  await seedReactivation(tx, ids);
 }

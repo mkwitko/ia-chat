@@ -12,6 +12,7 @@ import { BusinessEditor } from './app/clinic/business-editor';
 import { FeaturesScreen } from './app/features/features-screen';
 import { DepositSettingsScreen } from './app/deposits/deposit-settings-screen';
 import { DepositsScreen } from './app/deposits/deposits-screen';
+import { ReactivationScreen } from './app/reactivation/reactivation-screen';
 import { ClinicScreen } from './app/clinic/clinic-screen';
 import { legacyRoutes } from './app/clinic/legacy-redirect';
 import {
@@ -74,6 +75,7 @@ export const router = createBrowserRouter([
       { path: Route.home, element: <HomeScreen /> },
       { path: Route.legacyToday, element: <Navigate to={Route.home} replace /> },
       { path: Route.customers, element: <CustomersScreen /> },
+      { path: Route.reactivation, element: <ReactivationScreen /> },
       { path: Route.customer, element: <CustomerScreen /> },
       { path: Route.results, element: <ResultsScreen /> },
       { path: Route.quality, element: <QualityScreen /> },

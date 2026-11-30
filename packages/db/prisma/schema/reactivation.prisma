@@ -1,0 +1,17 @@
+// H-57: reactivation of clients who stopped coming (spec 03 "Templates", spec 10 "Clientes").
+
+/// One row per reactivation template sent (marketing). The ledger: a client with a row newer than
+/// the cooldown is never offered or sent again. Never holds message text.
+model ReactivationSend {
+  id                String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  contactId         String   @map("contact_id") @db.Uuid
+  providerMessageId String   @map("provider_message_id")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  contact Contact @relation("ReactivationSend_contact", fields: [tenantId, contactId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, contactId, createdAt])
+  @@map("reactivation_sends")
+}

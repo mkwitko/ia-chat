@@ -103,6 +103,15 @@ Lista (`/clientes`) e ficha (`/clientes/:id`) de quem já falou com o consultór
 
 - Redesenho de 26/11/2026: busca com "/" no computador; etapas em pílulas que quebram linha (mesmo componente de Conversas e Resultados). Ficha: telefone e etapa, "Abrir a conversa no WhatsApp" como botão principal, Atendimentos e Pacotes; origem, pedido para parar, histórico e "Perdeu este cliente?" ficam dobrados em "Origem, pedido para parar e situação".
 
+### Reativar clientes
+
+`/clientes/reativar` (H-57, recurso `reactivation`, plano Pro). A entrada é o botão "Reativar clientes" no alto de Clientes; com o recurso desligado ele não aparece e a API responde 403 `feature_off`. Uma tarefa por tela: a lista de quem não volta há muito, para o dono revisar e enviar.
+
+- Em cima, "Sem visita há" em pílulas (60, 90 ou 180 dias; padrão 90, `tenants.reactivation_days`, a API aceita de 30 a 730). Depois, "Marcar todos / Desmarcar todos" e uma linha por cliente com caixa (todos nascem marcados), nome, telefone e "Última visita em ...". No fim, quantos estão marcados, o custo estimado (marcados × preço Meta de marketing, `MARKETING_MILLI_CENTS`, arredondado para cima em centavos; é cobrado pela Meta direto ao cliente) e o botão "Enviar N convites", com uma confirmação antes. Sem ninguém na lista, uma frase explica quem aparece.
+- Quem aparece: compareceu (`appointments.status = completed`) e a última visita foi há mais de N dias; **tem aceite de marketing registrado** (último `consent_events` da categoria `marketing` é `opt_in`; H-36); sem pedido para parar (`opt_out_at` e último evento `all`); sem atendimento marcado no futuro; sem convite de reativação nos últimos 180 dias. Mais antigo primeiro, até 200 por tela.
+- Envio: **um** template por cliente marcado (`reativacao_cliente`, [03](03-whatsapp-e-conversa.md)), um cliente por transação, sob a trava da conversa (precisa estar com o assistente). Cada envio grava uma linha em `reactivation_sends` (o livro: nenhum cliente recebe dois dentro do prazo, nem por toque duplo) e a mensagem na conversa. Aceite, pedido para parar, agenda e prazo são conferidos de novo na hora de enviar. Sem template aprovado ou sem WhatsApp oficial conectado, o envio falha de forma explicada e nada é gravado. Não há envio automático nem agendado.
+- API: `GET /api/reactivation` → `{ inactiveDays, defaultDays, unitMilliCents, limit, candidates: [{ id, name, phone, lastVisitAt }], feature }`; `PUT /api/reactivation/settings` com `{ inactiveDays }`; `POST /api/reactivation/send` com `{ contactIds }` → contagem por resultado (`sent`, `not_eligible`, `no_conversation`, `human_control`, `channel_blocked`, `failed`). Ler exige a permissão de agenda (leitura); mudar e enviar, a de marcar na agenda. Cada ação grava auditoria só com contagens; o texto e o nome nunca vão para log.
+
 ### Presença
 
 No atendimento que já começou, o profissional marca "Compareceu" ou "Faltou" (na ficha do cliente e no Início); dá para corrigir. Alimenta o status "Cliente" e a taxa de faltas. Atendimento futuro ou cancelado não pode ser marcado.

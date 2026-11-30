@@ -59,6 +59,10 @@ export const FeaturesCopy = defineMessages({
         label: 'Pedir avaliação',
         hint: 'Depois do "Compareceu", uma mensagem com o seu link de avaliação do Google.',
       },
+      [FeatureKey.reactivation]: {
+        label: 'Reativar clientes',
+        hint: 'Uma lista de quem não volta há meses, para você revisar e enviar um convite. Nada sai sem você escolher.',
+      },
       [FeatureKey.qualityReport]: {
         label: 'Relatório de qualidade',
         hint: 'Toda segunda, em Resultados: quantas conversas foram para você, quantas ficaram sem resposta e que perguntas vale a pena ensinar ao assistente.',

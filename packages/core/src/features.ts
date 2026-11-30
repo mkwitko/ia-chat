@@ -17,6 +17,7 @@ export const Feature = {
   noShowFollowUp: 'no_show_follow_up',
   leadFollowUp: 'lead_follow_up',
   reviewRequest: 'review_request',
+  reactivation: 'reactivation',
   qualityReport: 'quality_report',
 } as const;
 export type Feature = (typeof Feature)[keyof typeof Feature];
@@ -34,6 +35,7 @@ export const FEATURE_PLAN = {
   [Feature.noShowFollowUp]: PlanId.pro,
   [Feature.leadFollowUp]: PlanId.pro,
   [Feature.reviewRequest]: PlanId.pro,
+  [Feature.reactivation]: PlanId.pro,
   [Feature.qualityReport]: PlanId.pro,
 } as const satisfies Record<Feature, PlanId>;
 

@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
+import { Route } from '@/routes';
+import { FeatureKey, useFeatureOn } from '../features/features-api';
+import { ReactivationCopy } from '../reactivation/reactivation-copy';
 import { Input } from '@/components/ui/input';
 import { useLocation } from 'react-router';
 import { SEARCH_FIELD, SHORTCUT_ATTR } from '@/lib/shortcuts';
@@ -31,11 +36,23 @@ export function CustomersScreen() {
   const [stage, setStage] = useState<Stage | null>(ALL);
   const query = useDebounced(text.trim(), SEARCH_DELAY_MS);
   // "/" from another screen lands here with the search ready to type in.
+  const reactivationOn = useFeatureOn(FeatureKey.reactivation);
   const focusSearch = Boolean(
     (useLocation().state as { focusSearch?: boolean } | null)?.focusSearch,
   );
   return (
-    <Screen title={Copy.title} help={HelpArticle.customers} hint={Copy.hint}>
+    <Screen
+      title={Copy.title}
+      help={HelpArticle.customers}
+      hint={Copy.hint}
+      action={
+        reactivationOn ? (
+          <Button asChild variant="outline">
+            <Link to={Route.reactivation}>{ReactivationCopy.title}</Link>
+          </Button>
+        ) : undefined
+      }
+    >
       <div className="grid gap-1 px-4 pb-1 md:px-0">
         <Input
           {...{ [SHORTCUT_ATTR]: SEARCH_FIELD }}

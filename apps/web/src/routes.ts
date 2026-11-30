@@ -13,6 +13,7 @@ export const Route = {
   legacyToday: '/hoje',
   customers: '/clientes',
   customer: '/clientes/:id',
+  reactivation: '/clientes/reativar',
   results: '/resultados',
   quality: '/resultados/qualidade',
   more: '/mais',

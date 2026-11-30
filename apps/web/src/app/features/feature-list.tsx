@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { Route } from '@/routes';
 import { DepositsCopy } from '../deposits/deposits-copy';
+import { ReactivationCopy } from '../reactivation/reactivation-copy';
 import { PLAN_LABEL } from '../billing/billing-copy';
 import { SwitchRow } from '../growth/switch-row';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
@@ -60,6 +61,7 @@ const CONFIG_LINKS: Partial<Record<FeatureKey, readonly { to: string; label: str
   [FeatureKey.qualityReport]: [{ to: Route.quality, label: Copy.open }],
   [FeatureKey.leadFollowUp]: [{ to: Route.growth, label: Copy.configure }],
   [FeatureKey.reviewRequest]: [{ to: Route.growth, label: Copy.configure }],
+  [FeatureKey.reactivation]: [{ to: Route.reactivation, label: ReactivationCopy.title }],
 };
 
 function ConfigLinks({ feature }: Readonly<{ feature: FeatureKey }>) {

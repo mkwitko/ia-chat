@@ -239,6 +239,7 @@ Implementação (E-11 e E-12, 24/11/2026):
 - Templates são cadastrados por nós em cada WABA no onboarding, com texto padrão por especialidade.
 - Opt-out: palavras como "parar" ou "sair" marcam `contacts.opt_out` e bloqueiam mensagens ativas. Regra determinística, antes do modelo. Cada mudança de consentimento (opt-in na primeira mensagem, opt-out por palavra ou pelo painel) também grava uma linha em `consent_events` (tipo, categoria, origem, quem, quando); ver H-32.
 - Mensagem ativa dentro da janela de 24 horas vai como texto livre, sem template.
+- **Template de reativação** (H-57, categoria MARKETING, idioma `pt_BR`; nome e texto em `ReactivationTemplate`, `packages/core/src/growth/reactivation.ts`): `reativacao_cliente`, corpo "Olá, {{1}}! Aqui é do {{2}}. Faz um tempo que não nos vemos. Se quiser voltar a agendar, é só responder esta mensagem. Para não receber mais avisos como este, responda PARAR." `{{1}}` é o primeiro nome (ou "tudo bem" sem nome) e `{{2}}` o nome do consultório. **Precisa ser cadastrado e aprovado na Meta em cada WABA antes do primeiro envio**; sem aprovação o envio falha e o painel diz que nada foi cobrado. Sempre vai como template, mesmo dentro da janela de 24 horas (é marketing e tem o seu preço). Só no canal oficial: na conexão por QR code o envio é bloqueado.
 
 ## Onboarding do canal
 
