@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Step } from './onboarding-api';
-import { Page, PAGES, resumePage, settlesStep, stepOf } from './wizard-model';
+import { Page, PAGES, resumePage, settlesStep, SKIPPABLE, stepOf } from './wizard-model';
 
 const view = (current: Step | null, specialty: string | null = null) => ({
   current,
@@ -18,6 +18,12 @@ describe('setup wizard', () => {
     // The live test comes after activation and saves nothing.
     expect(settlesStep(Page.liveTest)).toBe(false);
     expect(PAGES.at(-1)).toBe(Page.liveTest);
+  });
+
+  it('has a skippable Recursos screen before activation that settles no server step', () => {
+    expect(PAGES.indexOf(Page.features)).toBe(PAGES.indexOf(Page.activation) - 1);
+    expect(SKIPPABLE.has(Page.features)).toBe(true);
+    expect(settlesStep(Page.features)).toBe(false);
   });
 
   it('resumes where the owner stopped', () => {
