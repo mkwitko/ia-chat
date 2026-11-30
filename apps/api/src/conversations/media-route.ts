@@ -14,7 +14,7 @@ const FOUND = 302;
 const NO_STORE = 'private, no-store';
 const paramsSchema = z.object({ id: z.uuid(), messageId: z.uuid() });
 
-type Signer = Pick<MediaStore, 'signedUrl'> | undefined;
+type Signer = Pick<MediaStore, 'signedUrl' | 'delete'> | undefined;
 
 /** Undefined until every R2 variable is set: the route then answers 503. */
 export function mediaStoreOf(env: Parameters<typeof r2Config>[0]): Signer {

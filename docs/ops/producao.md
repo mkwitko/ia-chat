@@ -185,6 +185,7 @@ Regra geral: troque no `.env` (ou `.env.db`) do servidor e `docker compose -f do
 
 ## 8. Dia a dia
 
+- Incidente de segurança ou queda grave: [incidentes.md](incidentes.md). Teste de carga: [teste-de-carga.md](teste-de-carga.md).
 - Logs: `docker compose -f docker-compose.prod.yml logs -f api worker` (sem conteúdo de mensagem). Erros recentes: painel do operador.
 - Painel do pg-boss: `pg-boss-dashboard` em processo separado, só em localhost, por túnel SSH (E-27).
 - Eliminação de contas encerradas (30 dias): rotina diária do worker, descrita na spec 06; o log `tenant deletion done` traz a contagem.

@@ -69,7 +69,7 @@ O contrato de operador precisa cobrir, no mínimo: objeto e finalidade do tratam
 | ID | Requisito |
 |---|---|
 | RF-60 | Exportar todos os dados de um contato em formato legível, pelo painel |
-| RF-61 | Eliminar um contato: apaga mensagens, mídia e cadastro; mantém registros financeiros e de auditoria sem conteúdo de conversa |
+| RF-61 | Eliminar um contato: apaga mensagens, mídia e cadastro; mantém registros financeiros e de auditoria sem conteúdo de conversa (implementado: texto e mídia das mensagens, leituras de imagem e resumo, por `DELETE /api/customers/:id/messages`; o cadastro continua com o profissional) |
 | RF-62 | Retenção configurável de mensagens e mídia por tenant (padrão: texto e mídia 90 dias após a última mensagem da conversa, H-34), com job de expurgo (implementado: ver "Retenção do texto das mensagens") |
 | RF-63 | Encerramento de conta: exportação disponível por 30 dias, depois eliminação completa |
 | RF-64 | Registro de consentimento e de opt-out por contato, com data e origem |
@@ -100,4 +100,4 @@ O prazo de guarda de prontuário não se aplica aqui: o sistema não é prontuá
 
 ## Resposta a incidente
 
-Procedimento escrito antes do primeiro cliente pagante: quem decide, como isolar, como avaliar o alcance por tenant (a auditoria e o RLS permitem), modelo de comunicação ao controlador e à ANPD.
+Escrito em [`docs/ops/incidentes.md`](../ops/incidentes.md). Procedimento antes do primeiro cliente pagante: quem decide, como isolar, como avaliar o alcance por tenant (a auditoria e o RLS permitem), modelo de comunicação ao controlador e à ANPD.

@@ -23,6 +23,7 @@ import { registerControlRoutes } from './conversations/control-routes.ts';
 import { registerInboxRoutes } from './conversations/inbox-routes.ts';
 import { registerReactivationRoutes } from './reactivation/reactivation-routes.ts';
 import { mediaStoreOf, registerMediaRoute } from './conversations/media-route.ts';
+import { registerEraseMessagesRoute } from './customers/erase-messages.ts';
 import { registerCustomerRoutes } from './customers/customers-routes.ts';
 import { registerHomeRoutes } from './home/home-routes.ts';
 import { registerResultsRoutes } from './results/results-routes.ts';
@@ -97,6 +98,8 @@ export interface AppDeps extends HealthDeps {
   billing?: BillingProvider;
   /** Test seam; defaults to log + Sentry + ops_events. */
   alert?: Alert;
+  /** Test seam: the R2 media store; defaults to the one in the env. */
+  mediaStore?: ReturnType<typeof mediaStoreOf>;
   /** Test seam: the `fetch` used for Google (OAuth and Calendar). */
   calendarFetch?: typeof fetch;
   /** Test seam: the `fetch` used for the Graph API in Embedded Signup (E-24). */
@@ -160,7 +163,12 @@ function registerWhatsappWebhooks(app: FastifyInstance, { env, enqueueInbound }:
 /** The inbox: thread, drafts, sending as the professional, and the patient's media (E-10). */
 function registerInbox(
   app: FastifyInstance,
-  { env, send, sendTemplate }: Pick<AppDeps, 'env' | 'send' | 'sendTemplate'>,
+  {
+    env,
+    send,
+    sendTemplate,
+    mediaStore,
+  }: Pick<AppDeps, 'env' | 'send' | 'sendTemplate' | 'mediaStore'>,
 ): void {
   const config = {
     accessToken: env.META_ACCESS_TOKEN,
@@ -173,7 +181,9 @@ function registerInbox(
   };
   registerInboxRoutes(app, { send: send ?? createChannelSender(config) });
   registerReactivationRoutes(app, { sendTemplate: sendTemplate ?? createTemplateSender(config) });
-  registerMediaRoute(app, mediaStoreOf(env));
+  const store = mediaStore ?? mediaStoreOf(env);
+  registerMediaRoute(app, store);
+  registerEraseMessagesRoute(app, store);
 }
 
 /** Panel routes that call the model: the simulator and the onboarding prefill (spec 09, 10). */
