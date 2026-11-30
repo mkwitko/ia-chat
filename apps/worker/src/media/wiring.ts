@@ -7,6 +7,7 @@ import type { PgBoss } from 'pg-boss';
 import * as z from 'zod';
 import { turnScheduler } from '../conversation/turn-scheduler.ts';
 import { processMedia } from './media-job.ts';
+import { gatewayImageReader } from './read-image-model.ts';
 
 const NO_R2 = 'R2 variables missing: inbound media is not downloaded';
 const NO_AI_KEY = 'VERCEL_API_KEY missing: audio is stored but not transcribed';
@@ -29,6 +30,7 @@ interface MediaWiring {
     warn: (fields: object, message: string) => void;
     info: (fields: object, message: string) => void;
   };
+  onReceipt?: (tenantId: string) => Promise<void>;
 }
 
 /** Queued by the inbound job after commit: the download starts right away (Meta URLs expire). */
@@ -44,7 +46,8 @@ export function mediaScheduler(boss: PgBoss) {
 }
 
 /** E-10: the media.fetch consumer. Off (with a warning) until R2 is configured. */
-export async function startMediaWorker({ boss, db, nodeEnv, source, log }: MediaWiring) {
+export async function startMediaWorker(wiring: MediaWiring) {
+  const { boss, db, nodeEnv, source, log } = wiring;
   const env = mediaEnvSchema.parse(source);
   const r2 = r2Config(env);
   if (!r2) {
@@ -64,6 +67,8 @@ export async function startMediaWorker({ boss, db, nodeEnv, source, log }: Media
     transcribe: gateway
       ? (input: Parameters<typeof gateway.transcribe>[0]) => gateway.transcribe(input)
       : undefined,
+    readImage: gateway ? gatewayImageReader(gateway) : undefined,
+    onReceipt: wiring.onReceipt,
     scheduleTurn: turnScheduler(boss),
     log: log.warn,
   };

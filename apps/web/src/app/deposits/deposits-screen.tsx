@@ -57,6 +57,11 @@ function DepositCard({ deposit }: Readonly<{ deposit: PendingDeposit }>) {
         {Copy.line(deposit.serviceName, WHEN.format(new Date(deposit.startsAt)))}
       </p>
       <p className="text-lg font-semibold">{formatCents(deposit.amountCents)}</p>
+      {deposit.receipt && (
+        <p className="rounded-md bg-muted p-2 text-sm">
+          {Copy.receipt(formatCents(deposit.amountCents))}
+        </p>
+      )}
       <p className="text-sm text-muted-foreground">
         {Copy.until(TIME.format(new Date(deposit.expiresAt)))}
       </p>

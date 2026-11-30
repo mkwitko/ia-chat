@@ -15,6 +15,8 @@ export const NotifyReason = {
   reviewRequest: 'review_request',
   /** H-52: a Pix deposit waits for the professional's confirmation. */
   depositPending: 'deposit_pending',
+  /** H-53: the patient sent what looks like the receipt of a pending deposit. */
+  receiptReceived: 'receipt_received',
 } as const;
 export type NotifyReason = (typeof NotifyReason)[keyof typeof NotifyReason];
 
@@ -84,6 +86,10 @@ const COPY: Record<NotifyReason, Copy> = {
     title: 'Sinal para confirmar',
     body: 'Um cliente marcou e vai pagar o sinal por Pix. Confira sua conta e confirme com um toque.',
   },
+  receipt_received: {
+    title: 'Comprovante de sinal recebido',
+    body: 'Um cliente mandou o que parece o comprovante do sinal. Confira na sua conta e confirme com um toque.',
+  },
   no_show: {
     title: 'Cliente faltou',
     body: 'O assistente não pôde perguntar sobre a remarcação. Toque para falar com o cliente.',
@@ -102,7 +108,7 @@ export function buildNotice(reason: NotifyReason, conversationId: string): Notic
   const urgent = reason === NotifyReason.urgency;
   // About the account (or a list), not one conversation.
   if (USAGE_REASONS.has(reason)) return { ...COPY[reason], url: USAGE_PATH, tag: reason, urgent };
-  if (reason === NotifyReason.depositPending)
+  if (reason === NotifyReason.depositPending || reason === NotifyReason.receiptReceived)
     return { ...COPY[reason], url: DEPOSITS_PATH, tag: reason, urgent };
   return {
     ...COPY[reason],

@@ -31,6 +31,7 @@ export {
 export * from './plans.ts';
 export * from './features.ts';
 export * from './deposit/index.ts';
+export * from './ocr/index.ts';
 export * from './onboarding/steps.ts';
 export * from './onboarding/templates.ts';
 export {

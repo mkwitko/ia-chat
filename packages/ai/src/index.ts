@@ -50,3 +50,4 @@ export {
   type ToolFacts,
   type ToolOutput,
 } from './agent/validate.ts';
+export { OCR_INSTRUCTIONS, kindsPrompt, ocrRequest, type ImageRequest } from './ocr.ts';

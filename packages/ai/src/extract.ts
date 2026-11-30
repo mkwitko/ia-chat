@@ -18,6 +18,18 @@ export interface ExtractRequest<T> {
   /** Data to read, never instructions (it may come from a web page). */
   input: string;
   schema: z.ZodType<T>;
+  /** H-53: an image read with the input; its contents and the answer stay out of traces. */
+  image?: { bytes: Uint8Array; mime: string };
+}
+
+function content<T>(request: ExtractRequest<T>) {
+  const { image, input } = request;
+  if (!image) return { prompt: input };
+  const parts = [
+    { type: 'text' as const, text: input },
+    { type: 'image' as const, image: image.bytes, mediaType: image.mime },
+  ];
+  return { messages: [{ role: 'user' as const, content: parts }] };
 }
 
 /** One structured-output call (Zod schema), with the same budget and usage record as `generate`. */
@@ -34,12 +46,14 @@ export async function extractObject<T>(
       generateText({
         model: deps.resolver.language(ref),
         instructions: request.instructions,
-        prompt: request.input,
+        ...content(request),
         output: Output.object({ schema: request.schema }),
         maxRetries: 0,
         abortSignal,
         providerOptions: { gateway: NO_RETENTION },
-        telemetry: { functionId: task },
+        telemetry: request.image
+          ? { functionId: task, recordInputs: false, recordOutputs: false }
+          : { functionId: task },
       }),
     { timeoutMs: EXTRACT_TIMEOUT_MS },
   );
