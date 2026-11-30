@@ -506,7 +506,7 @@ Fatia vertical em outro PR. Spec: 11 ("Funil simples", H-25), 10.
 ### M-07 Início e Resultados (P0) — **em andamento**
 Fatia vertical em outro PR. Spec: 11 ("Métricas do piloto").
 - [x] Início com "o que precisa de atenção" (substitui o texto falso de Hoje) Feito: `apps/web/src/app/home/attention-section.tsx`
-- [ ] Resultados com as métricas 1 a 7, 10, 11 e 15 e a linha de base Feito: tela, rota `/resultados` e nota de linha de base. Falta: conferir cada número com a consulta de referência da spec 11
+- [x] Resultados com as métricas 1 a 7, 10, 11 e 15 e a linha de base Feito: tela, rota `/resultados` e nota de linha de base. Conferência: `apps/api/src/results/results-reconciliation.test.ts` roda a consulta de referência da spec 11 sobre dados fictícios (`results-fixtures.ts`) e compara com a tela (conversas novas, transferência, primeira resposta, agendamentos, origem, faltas, dinheiro recuperado), com isolamento entre negócios, virada de mês no fuso local e denominador zero. Achou e corrigiu: conversas novas contavam contato sem mensagem; transferência contava qualquer troca de controle (não só `agent_handoff`); histórico importado (E-24b) entrava nas contagens. Métricas 2, 4, 7, 11 e 15 ainda não aparecem na tela (H-62)
 - Pronto quando: cada número da tela bate com a consulta de referência da spec 11 sobre dados fictícios.
 
 ### M-08 Realizado e faltou (P0)

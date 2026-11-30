@@ -8,6 +8,16 @@ interface One {
   n: number;
 }
 
+/** Spec 11, metric 3: contacts created in the period that wrote at least once (imported history does not count). */
+export async function newConversations(tx: Tx, { start, end }: Range): Promise<number> {
+  const [row] = await tx.$queryRaw<One[]>`
+    select count(*)::int as n from contacts c
+    where c.created_at >= ${start} and c.created_at < ${end}
+      and exists (select 1 from messages m join conversations v on v.id = m.conversation_id
+        where v.contact_id = c.id and m.direction = 'inbound' and not m.imported)`;
+  return row?.n ?? 0;
+}
+
 /**
  * Contacts that were "não agendou" and then booked in the period: a booking entry in the history
  * preceded by a "não agendou" entry with no booking in between.
