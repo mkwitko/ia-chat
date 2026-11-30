@@ -4,21 +4,21 @@ repository: "https://github.com/mkwitko/ia-chat"
 project_mode: existing
 workflow: foundry-run
 initialized_at: "2026-11-27T09:00:00-03:00"
-stage: pre_pilot
+stage: pilot_live
 selected_task: growth
-current_bottleneck: acquisition_and_activation_measurement
-status: ready
-updated_at: "2026-11-30T01:00:00-03:00"
+current_bottleneck: prospecting
+status: needs_owner
+updated_at: "2026-11-30T16:00:00-03:00"
 last_run: null
 next_action:
-  title: "Close the pilot gates that need the owner: Meta and Google accounts, activation definition, review of PRs #124 and #125"
-  reason: "Code-side P0 work is done or in review; the remaining blockers are external accounts (E-00b, E-00c) and owner decisions (F-1 activation, receptionist access to Results, which missing Results metrics the pilot needs). Commercial learning starts with the first real, permission-safe prospects in the pipeline."
+  title: "List the first 10 permission-safe prospects (company-level, tags only) and book demos; answer the three open owner questions"
+  reason: "The product side is live for the pilot (Cloud API number verified, webhook live, assistant drafting replies, Asaas live, ops alerts and restore drill OK). The revenue report shows 0 prospects: nothing in the pipeline limits growth before any technical gate does. Report: .foundry/reports/cycle-2026-11-30b.md."
   owner: founder
-  due_date: null
+  due_date: "2026-12-07"
   requires_approval: true
 pending_approvals:
-  - "F-1: activation definition (.foundry/funnel-events.md)"
-  - "Receptionist cannot read Results (hypothesis in PR #124)"
-  - "Metrics 2, 4, 7, 11, 15 on Resultados: build or drop for the pilot (PR #125)"
-  - "Re-pin Foundry after Saas-Foundry PR #17 merges"
-completed_modules: [shared-knowledge-contracts, cross-skill-orchestration, continuous-improvement-engine, revenue-acquisition-engine]
+  - "F-1 activation definition (.foundry/funnel-events.md). Recommended: (c) first assistant booking within 7 days of connection, with (b) first approved reply as an intermediate milestone."
+  - "Receptionist access to Resultados (hypothesis in PR #124). Recommended: keep it blocked; Resultados shows revenue and conversion, which a receptionist does not need for the pilot."
+  - "Resultados metrics 2, 4, 7, 11, 15 (PR #125): build or drop. Recommended: drop all five for the pilot and add one only when a paying customer asks; the pilot has one professional and 5 new people a day."
+  - "Start EXP-REFERRAL-001 (first 10 permission-based prospects). Recommended: yes, from 2026-12-01 with decision on 2027-01-10."
+completed_modules: [shared-knowledge-contracts, cross-skill-orchestration, continuous-improvement-engine, revenue-acquisition-engine, foundry-validation-ci]

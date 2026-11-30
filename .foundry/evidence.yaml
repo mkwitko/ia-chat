@@ -1,5 +1,5 @@
 schema_version: "0.1"
-updated_at: "2026-11-30T01:00:00-03:00"
+updated_at: "2026-11-30T16:00:00-03:00"
 claims:
   - id: EVID-STRATEGY-001
     claim: "The current owner-defined target is small service businesses with appointment-based workflows; the first pilot is a chiropractor and expansion to other segments is deferred until evidence supports it."
@@ -38,7 +38,7 @@ claims:
   - id: EVID-PRICE-001
     claim: "The owner decision is to keep current plan prices, sell only Essencial and Agenda for now, include assisted setup at no fee, and test Agenda at R$ 247 versus R$ 297 with real prospects."
     evidence_class: E3
-    status: current
+    status: superseded
     source_type: repository
     source: founder/pricing.md
     checked_at: "2026-11-27T09:00:00-03:00"
@@ -186,6 +186,125 @@ claims:
     review_after_days: 30
     revalidate_on: [referral_flow_change]
 
+  - id: EVID-PRICE-002
+    claim: "Owner decision H-54 (30/11/2026): setup fee of R$ 497 in 2 interest-free installments, no free trial, all four plans on sale, entry through Essencial at R$ 197 per month. It replaces the 14-day trial, the free assisted setup and the Agenda R$ 247 versus R$ 297 test; founder/offer.md, founder/pricing.md and founder/launch.md already reflect it."
+    evidence_class: E3
+    status: current
+    source_type: repository
+    source: docs/spec/README.md
+    checked_at: "2026-11-30T16:00:00-03:00"
+    published_at: "2026-11-30T12:00:00-03:00"
+    segment: small appointment-based service businesses
+    sample_size: null
+    confidence: high
+    limitations:
+      - "Records a pricing decision (ia-chat PR #130), not validated price acceptance."
+      - "No real buyer has seen this offer yet; the only reaction is the simulated panel (EVID-SIMULATION-002, E6)."
+    falsifier: "Real prospects repeatedly decline at the setup fee or the missing trial, or paid conversion data contradicts the offer economics."
+    review_after_days: 30
+    revalidate_on: [new_pricing, repeated_sales_objection, paid_conversion_data]
+  - id: EVID-SIMULATION-002
+    claim: "The simulated buyer panel re-run on 30/11/2026 with the setup-fee offer recorded 0 purchases from 20 responses; the most frequent objection was paying R$ 497 before seeing it work (15 of 20). The guarantee and the live demo were not tested in the panel."
+    evidence_class: E6
+    status: current
+    source_type: simulation
+    source: founder/offer.md
+    checked_at: "2026-11-30T16:00:00-03:00"
+    published_at: "2026-11-30T00:48:18-03:00"
+    segment: solo health and wellness professionals
+    sample_size: 20
+    confidence: high
+    limitations:
+      - "Synthetic buyer panel; not real interviews, purchases, conversion or willingness-to-pay evidence."
+      - "The panel results file is not in the repository; the counts come from founder/offer.md."
+    falsifier: null
+    review_after_days: 3650
+    revalidate_on: [offer_change, segment_change, real_buyer_evidence]
+  - id: EVID-PILOT-LIVE-001
+    claim: "On 30/11/2026 the owner's number +55 48 98825-7423 is registered on the WhatsApp Cloud API, verified, with the webhook live and the assistant drafting replies in production through a manual channel link. Embedded Signup for other businesses still needs Meta App Review (answers in docs/ops/meta-app-review.md; two screencasts and the submission are the owner's). Templates agendamento_confirmado, lembrete_agendamento, reativacao_cliente and sinal_vencido are submitted and pending Meta review."
+    evidence_class: E3
+    status: current
+    source_type: repository
+    source: docs/ops/meta-app-review.md
+    checked_at: "2026-11-30T16:00:00-03:00"
+    published_at: null
+    segment: pilot chiropractor
+    sample_size: 1
+    confidence: medium
+    limitations:
+      - "Owner-reported state of the Meta account (2026-11-30); not re-read from the provider in this run."
+      - "One pilot business that is also the product owner's own number; says nothing about other businesses connecting."
+    falsifier: "The Meta Business Manager shows the number unverified or the webhook failing."
+    review_after_days: 14
+    revalidate_on: [meta_review_result, template_review_result, channel_change]
+  - id: EVID-OPS-001
+    claim: "Operations on 30/11/2026: daily image prune (PR #143, #144), e-mail health alerts, automatic deploy and a restore drill that passed (PR #147), and a free external uptime check on GitHub Actions (PR #149). Asaas production key is live on the server with the webhook registered (no PR; operations change)."
+    evidence_class: E3
+    status: current
+    source_type: repository
+    source: docs/ops/producao.md
+    checked_at: "2026-11-30T16:00:00-03:00"
+    published_at: null
+    segment: production operations
+    sample_size: null
+    confidence: medium
+    limitations:
+      - "Repository and owner statements; production was not inspected in this run."
+      - "The Asaas production key and webhook are not verifiable from the repository."
+    falsifier: "An uptime check, health alert or restore test fails, or the Asaas webhook returns errors in production."
+    review_after_days: 30
+    revalidate_on: [infrastructure_change, billing_provider_change]
+  - id: EVID-EVAL-001
+    claim: "Final assistant evaluation on 2026-11-30: Luna 94% (safety 39 of 40), Haiku 84% (docs/eval/2026-11-30.md, PR #146). Fixes, Terra as conversation fallback and transcription moved to Mistral Voxtral followed in PR #150 (docs/eval/2026-11-30-ajuste.md). A final full paid eval is planned after this cycle and has not run."
+    evidence_class: E6
+    status: current
+    source_type: simulation
+    source: docs/eval/2026-11-30.md
+    checked_at: "2026-11-30T16:00:00-03:00"
+    published_at: "2026-11-30T12:00:00-03:00"
+    segment: assistant quality on the project's own synthetic cases
+    sample_size: null
+    confidence: medium
+    limitations:
+      - "Synthetic benchmark: cases written by the project, not real patient messages; the pilot's real messages and two voice notes are still missing."
+      - "The fixes in PR #150 were not re-scored on the full battery."
+    falsifier: "A re-run on the final models scores below the safety threshold, or real pilot messages expose failures the battery lacks."
+    review_after_days: 14
+    revalidate_on: [model_change, prompt_change, real_pilot_messages]
+  - id: EVID-LEGAL-001
+    claim: "International data transfer documents are drafted (docs/legal/transferencia-internacional.md, PR #145) and the DPAs with foreign suboperators are for the owner to accept; pilot answers are recorded in H-01 to H-08 (PR #145). Google OAuth verification is not submitted: the app shows the unverified warning and is capped at 100 users."
+    evidence_class: E3
+    status: current
+    source_type: repository
+    source: docs/legal/transferencia-internacional.md
+    checked_at: "2026-11-30T16:00:00-03:00"
+    published_at: null
+    segment: legal and platform gates
+    sample_size: null
+    confidence: medium
+    limitations:
+      - "Drafts, not reviewed by a lawyer; acceptance of the DPAs is not recorded."
+      - "The Google verification status is an owner statement."
+    falsifier: "The owner records DPA acceptance or submits Google verification."
+    review_after_days: 14
+    revalidate_on: [dpa_accepted, google_verification_submitted]
+  - id: EVID-PIPELINE-001
+    claim: "The revenue pipeline holds 0 company-level prospects on 30/11/2026; the revenue report names prospecting as the bottleneck."
+    evidence_class: E3
+    status: current
+    source_type: repository
+    source: .foundry/revenue/pipeline.yaml
+    checked_at: "2026-11-30T16:00:00-03:00"
+    published_at: null
+    segment: acquisition pipeline
+    sample_size: 0
+    confidence: high
+    limitations:
+      - "An empty file may only mean nobody recorded them; conversations may have happened that are not written down."
+    falsifier: "The owner confirms prospects or conversations already exist and records them."
+    review_after_days: 7
+    revalidate_on: [prospect_recorded, channel_started]
+
 decisions:
   - id: DEC-ICP-001
     decision: "Start with small appointment-based service businesses and use the chiropractor as the first pilot vertical; defer expansion until real paid-retention evidence supports it."
@@ -214,7 +333,7 @@ decisions:
   - id: DEC-OFFER-001
     decision: "Keep the documented plan prices and fourteen-day connected trial; offer only Essencial and Agenda for now, with assisted setup included and no setup fee."
     owner: founder
-    status: accepted
+    status: superseded
     decided_at: "2026-11-25T12:00:00-03:00"
     evidence_ids: [EVID-PRICE-001, EVID-SIMULATION-001]
     alternatives:
@@ -247,13 +366,25 @@ decisions:
     expected_outcome: "Reduce integration cost and keep the acquisition funnel privacy-safe."
     review_on: "2026-12-04"
     review_trigger: "Review after the source inventory identifies unmeasurable milestones."
+  - id: DEC-OFFER-002
+    decision: "Charge a R$ 497 setup fee in 2 interest-free installments, no free trial, all four plans on sale, entry through Essencial at R$ 197 per month."
+    owner: founder
+    status: accepted
+    decided_at: "2026-11-30T12:00:00-03:00"
+    evidence_ids: [EVID-PRICE-002, EVID-SIMULATION-002]
+    alternatives:
+      - "Keep the 14-day connected trial and free assisted setup."
+      - "Sell only Essencial and Agenda."
+    expected_outcome: "Filter for prospects who commit from day one and cover onboarding effort; to be tested with the first real prospects."
+    review_on: "2027-01-20"
+    review_trigger: "Review after ten real sales conversations or the first paid cohort."
 experiments:
   - id: EXP-REFERRAL-001
     hypothesis: "Permission-based introductions and live demonstrations can produce qualified discovery conversations and WhatsApp-connected trials in the initial appointment-based segment."
     status: proposed
     owner: founder
     target_segment: "Small appointment-based service businesses, beginning with warm introductions from the chiropractor pilot."
-    intervention: "Run up to ten real prospect conversations from permission-based referrals and the documented live-demo channel; record source, fit, pain evidence, buying role, demo outcome, WhatsApp connection and next step."
+    intervention: "Baseline on 2026-11-30: 0 prospects in pipeline.yaml and 0 demos (EVID-PIPELINE-001). Run up to ten real prospect conversations from permission-based referrals and the documented live-demo channel, showing the current offer (H-54: setup fee, no trial, four plans); record source, fit, pain evidence, buying role, demo outcome, WhatsApp connection and next step."
     primary_metric: "Count of qualified prospects who complete a demo and connect WhatsApp; report every count with its denominator."
     guardrails:
       - "The launch plan's 6 connected trials and 3 paid customers from 10 invited prospects are targets, not forecasts or achieved results."
@@ -266,7 +397,7 @@ experiments:
     decision: null
   - id: EXP-PRICE-001
     hypothesis: "Real buyer behaviour may differ between R$ 247 and R$ 297 for the Agenda plan; simulated panel responses are insufficient to choose a price."
-    status: proposed
+    status: stopped
     owner: founder
     target_segment: "The first ten qualified real prospects who complete a sales conversation."
     intervention: "Use the owner-documented R$ 247 versus R$ 297 Agenda price comparison only after the owner reconfirms the test; keep the offer and terms identical and record the price shown."
@@ -279,4 +410,4 @@ experiments:
     started_at: null
     decision_date: "2027-01-16"
     result: null
-    decision: null
+    decision: "Stopped 2026-11-30: DEC-OFFER-002 (H-54) removed the trial and the Agenda price split. founder/launch.md now plans a guarantee-versus-no-guarantee split instead, pending the owner approving the guarantee."
