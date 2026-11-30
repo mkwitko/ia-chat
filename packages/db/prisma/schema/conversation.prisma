@@ -22,6 +22,10 @@ model Contact {
   stageOverride   PipelineStage? @map("stage_override")
   stageOverrideAt DateTime?      @map("stage_override_at") @db.Timestamptz
   lostReason      LostReason?    @map("lost_reason")
+  /// H-58 (Feature crm): the owner's own short labels. Free text, never health data; never read by the model.
+  tags            String[]       @default([])
+  /// H-58 (Feature crm): private note of the owner. Never sent to the model, a report or a log.
+  notes           String?
   createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 

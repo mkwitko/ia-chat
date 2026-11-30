@@ -14,7 +14,8 @@ import { ChoicePills } from '../screens/choice-pills';
 import { Screen } from '../screens/screen';
 import { HelpArticle } from '../screens/screen-help';
 import { CustomerRow } from './customer-row';
-import { useCustomers } from './customers-api';
+import { useCustomerTags, useCustomers, type CustomerFilter } from './customers-api';
+import { TagFilter } from './customer-tag-filter';
 import { CustomersCopy as Copy } from './customers-copy';
 import { StageLabel } from './customers-labels';
 import { Stage } from './customers-types';
@@ -34,6 +35,9 @@ const FILTERS: readonly { value: Stage | null; label: string }[] = [
 export function CustomersScreen() {
   const [text, setText] = useState('');
   const [stage, setStage] = useState<Stage | null>(ALL);
+  const [tag, setTag] = useState<string | null>(ALL);
+  const crmOn = useFeatureOn(FeatureKey.crm);
+  const tags = useCustomerTags(crmOn).data ?? [];
   const query = useDebounced(text.trim(), SEARCH_DELAY_MS);
   // "/" from another screen lands here with the search ready to type in.
   const reactivationOn = useFeatureOn(FeatureKey.reactivation);
@@ -53,28 +57,17 @@ export function CustomersScreen() {
         ) : undefined
       }
     >
-      <div className="grid gap-1 px-4 pb-1 md:px-0">
-        <Input
-          {...{ [SHORTCUT_ATTR]: SEARCH_FIELD }}
-          autoFocus={focusSearch}
-          type="search"
-          aria-label={Copy.searchLabel}
-          placeholder={Copy.searchLabel}
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-        />
-      </div>
+      <SearchField value={text} onChange={setText} autoFocus={focusSearch} />
       <FilterBar value={stage} onChange={setStage} />
-      <Results query={query} stage={stage} />
+      {crmOn && <TagFilter tags={tags} value={tag} onChange={setTag} />}
+      <Results filter={{ q: query, stage, tag: crmOn ? tag : null }} />
     </Screen>
   );
 }
 
-function Results({ query, stage }: Readonly<{ query: string; stage: Stage | null }>) {
-  const customers = useCustomers(query, stage);
-  const filtered = Boolean(query) || stage !== ALL;
+function Results({ filter }: Readonly<{ filter: CustomerFilter }>) {
+  const customers = useCustomers(filter);
+  const filtered = Boolean(filter.q) || filter.stage !== ALL || filter.tag !== ALL;
   if (customers.isPending) return <ListSkeleton />;
   if (customers.isError)
     return <LoadError message={Copy.loadFailed} onRetry={() => void customers.refetch()} />;
@@ -107,5 +100,27 @@ function FilterBar({
       value={value}
       onChange={onChange}
     />
+  );
+}
+
+function SearchField({
+  value,
+  onChange,
+  autoFocus,
+}: Readonly<{ value: string; onChange: (text: string) => void; autoFocus: boolean }>) {
+  return (
+    <div className="grid gap-1 px-4 pb-1 md:px-0">
+      <Input
+        {...{ [SHORTCUT_ATTR]: SEARCH_FIELD }}
+        autoFocus={autoFocus}
+        type="search"
+        aria-label={Copy.searchLabel}
+        placeholder={Copy.searchLabel}
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+      />
+    </div>
   );
 }

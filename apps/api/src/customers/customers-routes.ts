@@ -1,3 +1,4 @@
+import { CRM_TAG_MAX_LENGTH, Feature } from '@app/core';
 import {
   ConsentActor,
   ConsentCategory,
@@ -7,6 +8,7 @@ import {
   LostReason,
   ManualStageError,
   PipelineStage,
+  featureEnabledIn,
   recordConsent,
   setManualStage,
 } from '@app/db';
@@ -18,6 +20,7 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { notFound, parsed, tenantOf } from '../setup/guarded.ts';
 import { listCustomers, readCustomer } from './customers-view.ts';
+import { registerCrmRoutes } from './crm-routes.ts';
 import { registerPackageRoutes } from './packages-routes.ts';
 import { registerReadingRoutes } from './readings-routes.ts';
 
@@ -34,6 +37,7 @@ const idParams = z.object({ id: z.uuid() });
 const listQuery = z.object({
   q: z.string().trim().max(MAX_QUERY).default(''),
   stage: z.enum(PipelineStage).optional(),
+  tag: z.string().trim().min(1).max(CRM_TAG_MAX_LENGTH).optional(),
 });
 const editSchema = z
   .object({
@@ -60,6 +64,7 @@ export function registerCustomerRoutes(app: FastifyInstance): void {
   app.patch(ITEM_PATH, change, edit);
   app.post(`${ITEM_PATH}/stage`, change, setStage);
   app.post(`${ITEM_PATH}/consent`, change, setConsent);
+  registerCrmRoutes(app);
   registerPackageRoutes(app);
   registerReadingRoutes(app);
 }
@@ -68,16 +73,24 @@ function list(request: FastifyRequest, reply: FastifyReply) {
   const query = listQuery.safeParse(request.query);
   if (!query.success)
     return reply.code(HttpStatus.badRequest).send({ error: ErrorCode.invalidRequest });
-  const now = new Date();
-  return tenantOf(request).withTenant((tx) => listCustomers(tx, { ...query.data, now }));
+  const tenant = tenantOf(request);
+  return tenant.withTenant(async (tx) => {
+    const crm = await featureEnabledIn(tx, tenant.tenantId, Feature.crm);
+    // The tag filter belongs to the CRM feature (H-58).
+    if (query.data.tag && !crm)
+      return reply.code(HttpStatus.forbidden).send({ error: ErrorCode.featureOff });
+    return listCustomers(tx, { ...query.data, crm, now: new Date() });
+  });
 }
 
 async function detail(request: FastifyRequest, reply: FastifyReply) {
   const params = idParams.safeParse(request.params);
   if (!params.success) return notFound(reply);
-  const found = await tenantOf(request).withTenant((tx) =>
-    readCustomer(tx, params.data.id, new Date()),
-  );
+  const tenant = tenantOf(request);
+  const found = await tenant.withTenant(async (tx) => {
+    const crm = await featureEnabledIn(tx, tenant.tenantId, Feature.crm);
+    return readCustomer(tx, params.data.id, { crm, now: new Date() });
+  });
   return found ?? notFound(reply);
 }
 

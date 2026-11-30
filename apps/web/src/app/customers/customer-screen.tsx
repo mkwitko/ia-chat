@@ -11,6 +11,7 @@ import { Note } from '../screens/section';
 import { AppointmentsSection } from './customer-appointments';
 import { ConsentSection } from './customer-consent';
 import { FeatureKey, useFeatureOn } from '../features/features-api';
+import { CrmSections } from './customer-crm';
 import { PackagesSection } from './customer-packages';
 import { ReadingsSection } from './customer-readings';
 import { ExamsSection } from './customer-exams';
@@ -47,6 +48,7 @@ export function CustomerScreen() {
 
 function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
   const packagesOn = useFeatureOn(FeatureKey.packageBalance);
+  const crmOn = useFeatureOn(FeatureKey.crm);
   return (
     <div className="grid pb-10">
       <div className="grid gap-2 px-4 pb-2 md:px-0">
@@ -67,6 +69,7 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
       {packagesOn && <PackagesSection customerId={customer.id} />}
       <ReadingsSection customerId={customer.id} />
       <ExamsSection customerId={customer.id} />
+      {crmOn && <CrmSections customer={customer} />}
       <div className="px-4 pt-8 md:px-0">
         <MoreOptions flush label={Copy.moreLabel}>
           <Note>{Copy.autoStatus}</Note>

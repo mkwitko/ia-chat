@@ -18,15 +18,23 @@ export const CUSTOMER_KEY = ['customer'];
 const BASE = '/api/customers';
 const Method = { post: 'POST', patch: 'PATCH' } as const;
 
-export function useCustomers(q: string, stage: Stage | null) {
+export function useCustomers({ q, stage, tag }: CustomerFilter) {
   const params = new URLSearchParams();
   if (q) params.set('q', q);
   if (stage) params.set('stage', stage);
+  if (tag) params.set('tag', tag);
   return useQuery({
-    queryKey: [...CUSTOMERS_KEY, q, stage],
+    queryKey: [...CUSTOMERS_KEY, q, stage, tag],
     placeholderData: keepPreviousData,
     queryFn: () => api<CustomerSummary[]>(`${BASE}?${params}`),
   });
+}
+
+export interface CustomerFilter {
+  q: string;
+  stage: Stage | null;
+  /** H-58: only with the CRM feature on. */
+  tag: string | null;
 }
 
 export const useCustomer = (id: string) =>
@@ -82,3 +90,30 @@ export const useAttendance = () =>
   useWrite(({ id, outcome }: AttendanceInput) =>
     api(`${AgendaPath.appointments}/${id}/attendance`, { method: Method.post, body: { outcome } }),
   );
+
+export const CUSTOMER_TAGS_KEY = ['customer-tags'];
+
+/** H-58: every tag in use, for the filter. Only asked for while the CRM feature is on. */
+export const useCustomerTags = (enabled: boolean) =>
+  useQuery({
+    queryKey: CUSTOMER_TAGS_KEY,
+    enabled,
+    queryFn: () => api<string[]>(`${BASE}/tags`),
+  });
+
+export interface CrmPatch {
+  tags?: string[];
+  notes?: string | null;
+}
+
+export function useSaveCrm(id: string) {
+  const refresh = useRefreshCustomers();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CrmPatch) => api(`${BASE}/${id}/crm`, { method: Method.patch, body }),
+    onSuccess: async () => {
+      await refresh();
+      await client.invalidateQueries({ queryKey: CUSTOMER_TAGS_KEY });
+    },
+  });
+}
