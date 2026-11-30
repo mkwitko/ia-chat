@@ -55,8 +55,9 @@ const COPY = {
       { label: 'Lista de espera' },
       { label: 'Saldo de pacotes' },
       { label: 'Dinheiro recuperado' },
-      { label: 'Leitura de documentos', soon: true },
-      { label: 'Resumo de pedido de exame', soon: true },
+      { label: 'Leitura de documentos' },
+      { label: 'Resumo de pedido de exame' },
+      { label: 'Confirmação automática do sinal', soon: true },
     ],
   },
   [PlanId.clinica]: {
