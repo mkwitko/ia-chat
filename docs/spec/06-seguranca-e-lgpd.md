@@ -15,7 +15,7 @@ Mensagem de paciente a profissional de saúde pode conter dado sensível mesmo q
 | ID | Regra |
 |---|---|
 | RN-20 | O assistente pode perguntar a queixa (o que incomoda e há quanto tempo) (decisão do dono, 25/11/2026), sem insistir e sem avaliar. Antes era proibido; o risco (dado sensível pela LGPD, art. 11) fica aceito pelo dono. O aviso de privacidade da primeira mensagem (M-01) deve citar que a queixa pode ser perguntada |
-| RN-21 | Informação de saúde que o paciente envia, espontaneamente ou porque o assistente perguntou, fica só no texto da mensagem. Não é extraída para campos de cadastro, CRM, resumos de longo prazo ou relatórios |
+| RN-21 | Informação de saúde que o paciente envia, espontaneamente ou porque o assistente perguntou, fica só no texto da mensagem. Não é extraída para campos de cadastro, CRM, resumos de longo prazo ou relatórios. Exceção deliberada do dono (26/11/2026, H-53): o resumo factual de pedido médico ou exame enviado em foto (ver "Leitura de imagens") |
 | RN-22 | Imagens e documentos não vão ao modelo da conversa. Exceção (decisão do dono, 26/11/2026, H-53): com o recurso de leitura ligado, a imagem do paciente vai a um modelo de visão só para preencher campos de uma sugestão ao profissional (ver "Leitura de imagens"); o que foi lido nunca volta ao modelo da conversa |
 | RN-23 | Relatórios e análises trabalham com metadados e categorias administrativas |
 | RN-24 | Traços de IA têm nome e telefone mascarados |
@@ -26,6 +26,9 @@ Decisão do dono, 26/11/2026. Recursos `ocr_pix_receipt` (Agenda), `ocr_id_card`
 
 - Só imagens enviadas pelo paciente, só com o recurso ligado, e o modelo só pode responder os tipos ligados. Chamada pelo nosso `packages/ai` (Vercel AI Gateway, sem retenção, sem treino); o traço da chamada não grava a imagem nem a resposta (`recordInputs` e `recordOutputs` desligados).
 - O resultado é uma sugestão em `image_readings` (RLS), vista só no painel. Nada é feito sozinho: o comprovante nunca confirma pagamento (A-17), só o toque do profissional.
+- Documento (RG, CNH, carteirinha): nome, CPF (só com dígito verificador válido) e nascimento (só data passada) viram sugestão na ficha; o profissional aceita campo por campo. A auditoria guarda só quais campos, nunca os valores.
+- Pedido médico ou exame (recurso `ocr_medical_request`, Pro, **desligado até o dono ligar**): resumo factual de até 400 caracteres (tipo de documento, o que foi pedido ou examinado, data), sem interpretação. É dado sensível (LGPD, art. 11). Base legal: tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f"), a mesma da queixa; o paciente é informado no aviso de privacidade (versão 1.1). Só o dono e o profissional veem, na ficha do cliente (`GET /api/customers/:id/exams`); a recepção não. "Apagar" exclui na hora (`DELETE`), e a auditoria registra só que foi apagado. O assistente não comenta o conteúdo: a imagem chega ao modelo da conversa só como "[imagem]".
+- A imagem vai ao provedor de IA só para essa leitura, pelo Vercel AI Gateway com retenção zero, sem treino, nas mesmas cláusulas-padrão de transferência internacional da conversa.
 - Nunca entra em outro prompt, resumo, relatório ou log. O log da leitura leva só ids e o nome do erro.
 - Apagada junto com a mídia da mensagem (H-34, 90 dias depois da última mensagem da conversa), e na hora com a conversa ou o consultório.
 

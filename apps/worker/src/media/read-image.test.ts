@@ -24,7 +24,16 @@ const NOW = new Date('2027-01-01T12:00:00Z');
 const MONDAY_9 = new Date('2027-01-04T12:00:00Z');
 const at = (time: string) => new Date(`1970-01-01T${time}:00Z`);
 const IMAGE = { bytes: new Uint8Array([1, 2, 3]), mime: 'image/jpeg' };
-const blank = { amountCents: null, date: null, payee: null, pixKey: null };
+const blank = {
+  amountCents: null,
+  date: null,
+  payee: null,
+  pixKey: null,
+  fullName: null,
+  cpf: null,
+  birthDate: null,
+  summary: null,
+};
 const receipt: RawReading = { ...blank, kind: ReadingKind.pixReceipt, amountCents: 5_000 };
 
 let scope = { tenantId: '', messageId: '', conversationId: '', paymentId: '' };
@@ -143,5 +152,53 @@ describe('outside the plan', () => {
     const reader = vi.fn(() => Promise.resolve(receipt));
     expect(await run(reader)).toBeUndefined();
     expect(reader).not.toHaveBeenCalled();
+  });
+});
+
+describe('documents (Pro)', () => {
+  const document: RawReading = {
+    ...blank,
+    kind: ReadingKind.idDocument,
+    fullName: 'Maria Ficticia',
+    cpf: '529.982.247-25',
+  };
+
+  it('stores a document reading on Pro and asks for both kinds', async () => {
+    await setup(Plan.pro);
+    const reader = vi.fn<ReadImage>(() => Promise.resolve(document));
+    expect(await run(reader)).toBe(ReadingKind.idDocument);
+    expect(reader.mock.calls[0]?.[0].kinds).toEqual([
+      ReadingKind.pixReceipt,
+      ReadingKind.idDocument,
+    ]);
+    expect((await readings())[0]).toMatchObject({ kind: 'id_document', paymentId: null });
+  });
+
+  it('drops a document on Agenda, where only receipts are read', async () => {
+    await setup(Plan.agenda);
+    expect(await run(() => Promise.resolve(document))).toBeUndefined();
+    expect(await readings()).toEqual([]);
+  });
+});
+
+describe('exams (Pro, off by default)', () => {
+  const exam: RawReading = {
+    ...blank,
+    kind: ReadingKind.medicalRequest,
+    summary: 'Pedido de raio X.',
+  };
+
+  it('is not asked for until the owner turns it on, then stored for the professional', async () => {
+    await setup(Plan.pro);
+    const reader = vi.fn<ReadImage>(() => Promise.resolve(exam));
+    expect(await run(reader)).toBeUndefined();
+    expect(reader.mock.calls[0]?.[0].kinds).not.toContain(ReadingKind.medicalRequest);
+    await db.withTenant(scope.tenantId, (tx) =>
+      tx.featureSetting.create({
+        data: { tenantId: scope.tenantId, feature: FeatureKey.ocr_medical_request, enabled: true },
+      }),
+    );
+    expect(await run(reader)).toBe(ReadingKind.medicalRequest);
+    expect((await readings())[0]).toMatchObject({ kind: 'medical_request' });
   });
 });

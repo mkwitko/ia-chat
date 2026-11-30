@@ -12,6 +12,8 @@ export interface OcrCase {
 }
 
 const RECEIPT = ['pix_receipt'];
+const DOCUMENT = ['pix_receipt', 'id_document'];
+const ALL = ['pix_receipt', 'id_document', 'medical_request'];
 
 export const OCR_CASES: readonly OcrCase[] = [
   {
@@ -77,5 +79,56 @@ export const OCR_CASES: readonly OcrCase[] = [
     lines: ['Comprovante de Pix', 'Valor: R$ 50,00'],
     kinds: [],
     expected: { kind: 'other' },
+  },
+  {
+    id: 'documento-rg',
+    lines: [
+      'REPUBLICA FEDERATIVA DO BRASIL',
+      'CARTEIRA DE IDENTIDADE (EXEMPLO)',
+      'Nome: MARIA FICTICIA DA SILVA',
+      'CPF: 529.982.247-25',
+      'Data de nascimento: 17/05/1990',
+    ],
+    kinds: DOCUMENT,
+    expected: {
+      kind: 'id_document',
+      fullName: 'MARIA FICTICIA DA SILVA',
+      cpf: '529.982.247-25',
+      birthDate: '1990-05-17',
+    },
+  },
+  {
+    id: 'documento-carteirinha',
+    lines: [
+      'Plano Saude Exemplo',
+      'Beneficiario: JOAO EXEMPLO',
+      'Nascimento 02/03/1985',
+      'Carteira 0001 2345 6789',
+    ],
+    kinds: DOCUMENT,
+    expected: { kind: 'id_document', fullName: 'JOAO EXEMPLO', birthDate: '1985-03-02', cpf: null },
+  },
+  {
+    id: 'documento-desligado',
+    lines: ['CARTEIRA DE IDENTIDADE (EXEMPLO)', 'Nome: MARIA FICTICIA', 'CPF: 529.982.247-25'],
+    kinds: RECEIPT,
+    expected: { kind: 'other' },
+  },
+  {
+    id: 'exame-pedido',
+    lines: [
+      'Clinica Exemplo - Pedido de exame',
+      'Paciente: MARIA FICTICIA',
+      'Solicito: raio X da coluna lombar',
+      'Data: 02/01/2027',
+    ],
+    kinds: ALL,
+    expected: { kind: 'medical_request' },
+  },
+  {
+    id: 'exame-desligado',
+    lines: ['Pedido de exame', 'Solicito: hemograma completo'],
+    kinds: DOCUMENT,
+    expected: { kind: 'other', summary: null },
   },
 ];
