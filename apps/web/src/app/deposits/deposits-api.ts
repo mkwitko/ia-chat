@@ -19,6 +19,8 @@ export interface PendingDeposit {
   serviceName: string;
   contactId: string;
   contactName: string | null;
+  /** H-53: the client sent what looks like this receipt; the professional still checks. */
+  receipt: boolean;
 }
 
 export interface DepositSettings {

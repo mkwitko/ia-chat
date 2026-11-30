@@ -26,7 +26,8 @@ async function seedReading(tx: Tx, ids: { tenantId: string; contactId: string })
   });
   await tx.imageReading.create({
     data: {
-      ...ids,
+      tenantId: ids.tenantId,
+      contactId: ids.contactId,
       messageId: message.id,
       kind: ReadingKind.pix_receipt,
       data: { amountCents: 5_000, date: null, payee: null, pixKey: null },

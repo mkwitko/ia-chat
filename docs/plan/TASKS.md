@@ -603,3 +603,12 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] API de configuração (só o dono), lista e "Recebi o Pix" (`apps/api/src/deposits/deposits.test.ts`); telas `/mais/conta/recursos/sinal` e `/sinais`
 - Pronto quando: os testes acima passam.
 
+### REC-03a Leitura do comprovante de Pix (decisão do dono, 26/11/2026, H-53)
+- [x] **(teste primeiro)** Tipos por recurso, limpeza da resposta do modelo e combinação comprovante–sinal (`packages/core/src/ocr/reading.test.ts`)
+- [x] Tabela `image_readings` com RLS, apagada com a mídia (H-34) e com a conversa
+- [x] Job de mídia lê a imagem do paciente só com o recurso ligado; leitor falso nos testes (`apps/worker/src/media/read-image.test.ts`); tarefa `ocr` no gateway sem gravar imagem nem resposta no traço
+- [x] `/sinais` mostra a sugestão; push "Comprovante de sinal recebido"; confirmar marca a leitura como aceita
+- [x] Casos de imagem fictícios (`packages/ai/eval/data/cases-ocr.ts`, PNG em `eval/data/ocr/`) e `eval/run-ocr.ts` com teto de gasto
+- [ ] Rodar a bateria de imagem (Luna e Haiku, 2 rodadas): estimativa abaixo de US$ 0,10; aguarda aprovação do dono
+- Pronto quando: os testes acima passam.
+

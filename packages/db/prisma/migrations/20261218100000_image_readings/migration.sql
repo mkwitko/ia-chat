@@ -34,8 +34,14 @@ CREATE UNIQUE INDEX "image_readings_tenant_id_message_id_key" ON "image_readings
 ALTER TABLE "image_readings" ADD CONSTRAINT "image_readings_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- Hand-written: the message and the contact of the same tenant; the reading goes with them.
+-- The FK validation reads messages and contacts: lift their forced RLS until the end.
+alter table "messages" no force row level security;
+alter table "contacts" no force row level security;
 ALTER TABLE "image_readings" ADD CONSTRAINT "image_readings_message_fkey" FOREIGN KEY ("message_id") REFERENCES "messages"("id") ON DELETE CASCADE;
 ALTER TABLE "image_readings" ADD CONSTRAINT "image_readings_contact_fkey" FOREIGN KEY ("tenant_id", "contact_id") REFERENCES "contacts"("tenant_id", "id") ON DELETE CASCADE;
+
+alter table "messages" force row level security;
+alter table "contacts" force row level security;
 
 -- Hand-written: RLS (RN-01).
 alter table "image_readings" enable row level security;

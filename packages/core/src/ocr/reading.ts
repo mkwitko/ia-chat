@@ -47,7 +47,10 @@ const MAX_TEXT = 120;
 
 const validDate = (text: string | null) =>
   text && ISO_DATE.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`)) ? text : null;
-const short = (text: string | null) => text?.trim().slice(0, MAX_TEXT) || null;
+function short(text: string | null): string | null {
+  const kept = text?.trim().slice(0, MAX_TEXT);
+  return kept?.length ? kept : null;
+}
 
 /** The reading the code trusts enough to show, or null (kind off, "other", nonsense values). */
 export function cleanReading(raw: RawReading, kinds: readonly ReadingKind[]): Reading | null {

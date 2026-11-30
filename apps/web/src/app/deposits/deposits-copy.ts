@@ -18,6 +18,8 @@ export const DepositsCopy = defineMessages({
     line: (service: string, when: string) => `${service} · ${when}`,
     until: (time: string) => `Horário reservado até ${time}`,
     unnamed: 'Cliente sem nome',
+    receipt: (amount: string) =>
+      `Parece o comprovante do sinal de ${amount}. Confira na sua conta e confirme o recebimento.`,
     settingsTitle: 'Sinal por Pix',
     settingsIntro:
       'O cliente paga direto na sua conta, pela sua chave Pix. Você confirma o recebimento com um toque.',
