@@ -57,6 +57,7 @@ const CONFIG_LINKS: Partial<Record<FeatureKey, readonly { to: string; label: str
     { to: Route.depositSettings, label: DepositsCopy.settingsLink },
     { to: Route.deposits, label: DepositsCopy.title },
   ],
+  [FeatureKey.qualityReport]: [{ to: Route.quality, label: Copy.open }],
   [FeatureKey.leadFollowUp]: [{ to: Route.growth, label: Copy.configure }],
   [FeatureKey.reviewRequest]: [{ to: Route.growth, label: Copy.configure }],
 };

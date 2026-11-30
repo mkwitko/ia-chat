@@ -179,6 +179,7 @@ async function seedSchedule(tx: Tx, ids: Ids): Promise<void> {
       reason: PackageEntryReason.attended,
     },
   });
+  await tx.qualityWeek.create({ data: { tenantId, ...FIXTURE.qualityWeek } });
   await tx.contactStageEvent.create({
     data: { tenantId, contactId, toStage: PipelineStage.new_contact, source: StageSource.derived },
   });

@@ -1,0 +1,23 @@
+// H-59: the weekly quality summary (Pro feature quality_report, spec 01 "Recursos"). Counts only:
+// no message text, no patient. Suggestions point at knowledge items, the text is read live.
+
+model QualityWeek {
+  id                         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId                   String   @map("tenant_id") @db.Uuid
+  /// First local day of the week (Monday), in the tenant's timezone.
+  weekStart                  DateTime @map("week_start") @db.Date
+  conversations              Int
+  handedOff                  Int      @map("handed_off")
+  unanswered                 Int
+  validationBlocks           Int      @map("validation_blocks")
+  firstResponseSample        Int      @map("first_response_sample")
+  firstResponseMedianSeconds Int?     @map("first_response_median_seconds")
+  /// [{knowledgeItemId, count}], most frequent first.
+  suggestions                Json     @default("[]")
+  createdAt                  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, weekStart])
+  @@map("quality_weeks")
+}

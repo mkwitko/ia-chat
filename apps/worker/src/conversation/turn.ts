@@ -206,6 +206,7 @@ async function finish(tx: Tx, turnId: string, { state, reply, draftText }: Finis
       state,
       finishedAt: new Date(),
       draftText: draftText ?? null,
+      validationBlocked: reply?.validationBlocked ?? false,
       ...(reply ? { model: reply.model, costMicroUsd: reply.costMicroUsd } : {}),
     },
   });

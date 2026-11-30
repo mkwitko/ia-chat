@@ -114,6 +114,7 @@ model Tenant {
   pushSubscriptions    PushSubscription[]
   calendarIntegration  CalendarIntegration?
   featureSettings      FeatureSetting[]
+  qualityWeeks         QualityWeek[]
   depositSettings      DepositSettings?
   imageReadings        ImageReading[]
 

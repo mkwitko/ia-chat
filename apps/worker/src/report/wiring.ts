@@ -1,9 +1,10 @@
-import type { EmailSender } from '@app/core';
-import { WEEKLY_REPORT_QUEUE, workTenantQueue, type Db } from '@app/db';
+import { Feature, type EmailSender } from '@app/core';
+import { WEEKLY_REPORT_QUEUE, featureEnabledIn, workTenantQueue, type Db } from '@app/db';
 import type { PgBoss } from 'pg-boss';
 import { tenantOf } from '../conversation/reminder-job.ts';
 import type { Deliver } from '../notify/push.ts';
 import { ownerEmail } from '../trial/owner-email.ts';
+import { recordQualityWeek } from './quality-week.ts';
 import { readWeeklyReport } from './weekly-report.ts';
 import { weeklyEmail, weeklyNotice } from './weekly-text.ts';
 
@@ -40,7 +41,11 @@ export async function startWeeklyReport({ boss, db, email, deliver, panelUrl }: 
     queue: WEEKLY_REPORT_QUEUE.name,
     handler: async (tx, _data, job) => {
       const tenantId = tenantOf(job);
-      const report = await readWeeklyReport(tx, { tenantId, now: new Date() });
+      const now = new Date();
+      // H-59: the quality summary is stored whatever the owner chose for the e-mail.
+      if (await featureEnabledIn(tx, tenantId, Feature.qualityReport))
+        await recordQualityWeek(tx, { tenantId, now });
+      const report = await readWeeklyReport(tx, { tenantId, now });
       if (!report) return undefined;
       return async () => {
         const to = await ownerEmail(db, tenantId);

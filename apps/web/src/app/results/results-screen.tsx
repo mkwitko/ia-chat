@@ -9,6 +9,7 @@ import { Screen } from '../screens/screen';
 import { HelpArticle } from '../screens/screen-help';
 import { CardList, Note, Section } from '../screens/section';
 import { CountMetric, DurationMetric, MetricGrid, RateMetric } from './metric';
+import { QualityLink } from './quality-screen';
 import { RecoveredCard, RecoveredWeeks } from './recovered';
 import { RecoveredCopy } from './recovered-copy';
 import { Period, useResults, type ResultsView } from './results-api';
@@ -25,6 +26,7 @@ export function ResultsScreen() {
     <Screen title={Copy.title} help={HelpArticle.results} hint={Copy.hint}>
       <BackLink to={Route.home} label={Copy.back} />
       <PeriodPicker value={period} onChange={setPeriod} />
+      <QualityLink />
       {results.isPending && <ListSkeleton />}
       {results.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void results.refetch()} />
