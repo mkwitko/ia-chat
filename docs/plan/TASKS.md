@@ -33,10 +33,10 @@ Podem correr em paralelo: E-05 com E-06; E-08 com E-02 a E-07; E-09 com E-09b; E
 Não é código. Quem faz é você; começa já.
 
 ### E-00a Entrevista com o piloto
-- [ ] Fazer as 10 perguntas de `docs/spec/08-roadmap-e-aceite.md`
-- [ ] Pedir 10 a 15 mensagens reais dele e as perguntas mais frequentes
-- [ ] Registrar as respostas nas hipóteses H-01 a H-08 de `docs/spec/README.md`
-- [ ] Combinar com ele qual conexão de WhatsApp usar no piloto, com o risco explicado
+- [x] Fazer as 10 perguntas de `docs/spec/08-roadmap-e-aceite.md` (respondidas em 25/11/2026; ver `founder/piloto.md`)
+- [ ] Pedir 10 a 15 mensagens reais dele e as perguntas mais frequentes (falta: as mensagens reais e a transcrição dos dois áudios, perguntas 10 e 12)
+- [x] Registrar as respostas nas hipóteses H-01 a H-08 de `docs/spec/README.md` (H-06 segue pendente do áudio)
+- [x] Combinar com ele qual conexão de WhatsApp usar no piloto, com o risco explicado (Cloud API oficial; o número do dono está conectado)
 
 ### E-00b Meta
 - [ ] Criar conta Business e aplicativo; iniciar a verificação do negócio (exige CNPJ)
@@ -55,7 +55,7 @@ Não é código. Quem faz é você; começa já.
 
 ### E-00e Jurídico
 - [x] Minutas: termos de uso, aviso de privacidade, contrato de operador, lista de suboperadores (versão 1.0 aprovada pelo dono em 25/11/2026, sem advogado)
-- [ ] Cláusulas-padrão da ANPD com cada provedor de IA
+- [ ] Cláusulas-padrão da ANPD com cada provedor de IA (pesquisa e checklist prontos em `docs/legal/transferencia-internacional.md`; falta o dono aceitar os DPAs e pedir os aditivos)
 - [x] Termo de ciência da conexão por QR code
 - [x] Termo de consentimento do piloto para depoimento e uso de números
 

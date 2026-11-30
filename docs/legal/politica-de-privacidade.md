@@ -54,7 +54,7 @@ b) **visitantes do site** e quem entra na lista de espera.
 
 ## 6. Transferência internacional
 
-6.1. Alguns prestadores ficam fora do Brasil (por exemplo, Estados Unidos e União Europeia). Nesses casos usamos os mecanismos do art. 33 da LGPD, preferindo as cláusulas-padrão contratuais aprovadas pela ANPD (Resolução CD/ANPD 19/2024). A lista de suboperadores indica o local de cada um.
+6.1. Alguns prestadores ficam fora do Brasil (por exemplo, Estados Unidos e União Europeia). Nesses casos usamos os mecanismos do art. 33 da LGPD, preferindo as cláusulas-padrão contratuais aprovadas pela ANPD (Resolução CD/ANPD 19/2024, Anexo II). A lista de suboperadores indica o local de cada um.
 
 ## 7. Por quanto tempo guardamos
 
