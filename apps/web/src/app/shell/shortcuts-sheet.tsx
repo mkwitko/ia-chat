@@ -49,10 +49,11 @@ export function ShortcutsSheet() {
       <Dialog.Trigger asChild>
         <button
           type="button"
-          className="flex min-h-10 items-center gap-3 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          title={ShortcutsCopy.title}
+          className="flex min-h-11 items-center gap-3 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rail:size-11 rail:justify-center rail:px-0"
         >
-          <Keyboard className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-          {ShortcutsCopy.title}
+          <Keyboard className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span className="rail:sr-only">{ShortcutsCopy.title}</span>
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>

@@ -124,7 +124,7 @@ function PlanCard({ plan, billing, disabled, onChoose }: Readonly<PlanCardProps>
   const current = plan.id === billing.plan && billing.subscribed;
   const firstCharge = billing.setupFeeDue && !billing.subscribed;
   return (
-    <li className="grid gap-1 rounded-xl border bg-card p-4">
+    <li className="grid gap-1 rounded-xl bg-card shadow-card p-4">
       <p className="font-semibold">{PLAN_LABEL[plan.id] ?? plan.id}</p>
       <p className="text-sm tabular-nums">{Copy.price(plan.monthlyCents)}</p>
       <p className="text-sm text-muted-foreground">

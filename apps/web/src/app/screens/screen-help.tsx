@@ -79,7 +79,7 @@ export function FirstVisitHint({ text }: Readonly<{ text: string }>) {
       <button
         type="button"
         onClick={close}
-        className="-my-1.5 -mr-2 inline-flex min-h-9 shrink-0 items-center rounded-md px-3 text-sm font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+        className="-my-2.5 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
       >
         {Copy.dismiss}
       </button>

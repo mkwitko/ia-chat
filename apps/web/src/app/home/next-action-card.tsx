@@ -16,7 +16,7 @@ import { NextKind, type NextAction } from './next-action';
 import { StatusCard } from './status-card';
 
 const Copy = HomeCopy.next;
-const CARD = 'mx-4 mb-8 grid gap-4 rounded-xl border bg-card p-5 shadow-card md:mx-0';
+const CARD = 'mx-4 mb-6 grid gap-5 rounded-3xl bg-card p-5 shadow-card sm:p-6 md:mx-0';
 
 /** Início's one "next thing to do" (owner, 30/11/2026): everything else waits below it. */
 export function NextActionCard({
@@ -43,7 +43,7 @@ function ConversationNext({ item, more }: Readonly<{ item: ConversationSummary; 
   return (
     <section
       aria-label={Copy.label}
-      className={cn(CARD, urgent && 'border-danger/40 bg-danger-soft')}
+      className={cn(CARD, urgent ? 'bg-danger-soft ring-2 ring-danger' : 'bg-attention-soft')}
     >
       <div className="grid gap-2">
         <div>
@@ -53,7 +53,7 @@ function ConversationNext({ item, more }: Readonly<{ item: ConversationSummary; 
             <StateBadge state={item.state} />
           )}
         </div>
-        <h2 className="text-lg text-pretty">{displayName(item)}</h2>
+        <h2 className="text-xl text-pretty">{displayName(item)}</h2>
         <p className="line-clamp-2 text-muted-foreground">{previewOf(item.lastMessage)}</p>
         {item.handoffReason && <p className="text-sm">{HandoffCopy[item.handoffReason].told}</p>}
       </div>

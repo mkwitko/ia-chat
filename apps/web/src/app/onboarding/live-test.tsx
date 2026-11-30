@@ -48,7 +48,7 @@ export function LiveTest() {
   if (!phone) return <p className="text-base">{Copy.noNumber}</p>;
   return (
     <div className="grid gap-5">
-      <div className="grid gap-1 rounded-xl border bg-card p-4">
+      <div className="grid gap-1 rounded-xl bg-card shadow-card p-4">
         <span className="text-sm text-muted-foreground">{Copy.sendTo}</span>
         <span className="text-xl font-semibold whitespace-nowrap tabular-nums sm:text-2xl">
           {phone}

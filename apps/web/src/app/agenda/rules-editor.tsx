@@ -63,7 +63,7 @@ export function RulesEditor(props: Readonly<EditorProps>) {
 function WeekList({ rules, onChange }: Readonly<Omit<RowProps, 'weekday'>>) {
   return (
     <MoreOptions flush label={Copy.dayByDay}>
-      <ul className="divide-y border-y md:rounded-xl md:border">
+      <ul className="panel divide-y">
         {WEEK_ORDER.map((weekday) => (
           <WeekdayRow key={weekday} weekday={weekday} rules={rules} onChange={onChange} />
         ))}

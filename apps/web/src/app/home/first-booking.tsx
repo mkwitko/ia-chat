@@ -33,7 +33,7 @@ export function FirstBookingMoment({ home }: Readonly<{ home: HomeView }>) {
   return (
     <section
       aria-labelledby={HEADING_ID}
-      className="mx-4 mt-8 grid gap-4 rounded-xl border bg-card p-5 shadow-card sm:flex sm:items-start md:mx-0"
+      className="mx-4 mt-8 grid gap-4 rounded-xl bg-card shadow-card p-5 sm:flex sm:items-start md:mx-0"
     >
       <span className="moment-in grid size-10 shrink-0 place-items-center rounded-full bg-ok text-card">
         <Check className="size-5" strokeWidth={2.5} aria-hidden="true" />

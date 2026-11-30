@@ -5,22 +5,22 @@ primary_target: "apps/web"
 related_targets: []
 ---
 
-Scope: the signed-in panel (apps/web), all screens. Mode: Operate.
+Scope: the signed-in panel (apps/web), all screens, plus sign-in and invite pages. Mode: Operate.
 
 Audience and job: the health professional (phone, one hand, between patients) and the secretary (desktop). See what needs them, answer, approve, book, finish setup.
 
 ## Direction contract
 
-seed: none (direction pinned by the owner, 25/11/2026: direction B, "premium")
+seed: seed:81f87188e16079ae (roll overridden: direction pinned by the owner, 30/11/2026, Dribbble dashboards "Healthy", "Meely", "Lisso")
 
-THESIS: A working tool in the Linear / Cal.com / Vercel register: graphite monochrome that recedes, so the one colour on screen always means "the assistant is here". Refuses the default component kit (tinted teal everywhere, icon tiles, centred 720 px column).
+THESIS: A calm waiting room, not a terminal. Soft white cards on warm stone, the day told in big numbers, one drawing per screen. Refuses the graphite Linear look (now anti-reference) and the copied Dribbble shot.
 
-OWN-WORLD: Neutral graphite ground (#FAFAFA / #09090B), white or #141417 surfaces separated by hairline borders and a soft elevation, ink buttons (#111214, inverted in dark), Geist with tabular numerals, scale 13/15/16/20/28/40. Jade #00A389 only on the assistant: its bubble, the "Com o assistente" status, the active nav mark, setup progress.
+OWN-WORLD: Stone ground #F1EFEA / #111312, white cards #FFF / #1B1E1C with soft warm shadow, 20-28 px radii, pill buttons and nav. Ink #191C1A actions. Three fixed roles: jade #0E9F7E = assistant, sun #F4BC3A = you, red #C0261C = urgency. Geist, numbers at 500 weight, tight tracking, 40-52 px.
 
-STORY: Open the panel and the first read is what needs you (attention/approval states), then the day. Setup that is unfinished is always one tap away.
+STORY: Greeting, then the one next thing to do (urgency wins), then the day in numbers, then the rest.
 
-FIRST VIEWPORT: Desktop: sidebar (tenant, setup progress, nav, status, appearance) + full-width work area; Conversas as list + thread side by side. Phone: content plus bottom bar, setup strip on top.
+FIRST VIEWPORT: Desktop: floating sidebar card + work area; Conversas as two cards side by side. Phone: greeting, next-action card, number tiles, bottom bar with ink pill.
 
-SIGNATURE: the jade mark: a thin jade indicator that marks where the assistant is working, and nowhere else.
+SIGNATURE: the day ring on Início (how much of today's agenda has passed) and the jade/sun ring of who answered in Resultados.
 
-RISK: Monochrome can read cold or flat; separation must come from surface steps and borders, verified in both themes.
+RISK: Soft and warm can read as decoration; every colour must keep its single meaning, and urgency must stay louder than the sun tiles.

@@ -2,32 +2,43 @@
 @import '@fontsource-variable/geist';
 
 /*
- * Tokens from DESIGN.md: graphite monochrome, ink actions, and jade only where the assistant is.
- * The theme lives on <html data-theme>, set before paint by index.html and by src/lib/theme.ts.
+ * Tokens from DESIGN.md ("Sala de espera clara", owner decision 30/11/2026): warm stone ground,
+ * soft white cards, ink actions, jade only where the assistant is, sun where you are needed,
+ * red only for urgency and errors. The theme lives on <html data-theme>, set before paint.
  */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Inside the desktop sidebar folded to its icon rail (`<nav data-collapsed="true">`, md and up). */
+@custom-variant rail {
+  @media (width >= 48rem) {
+    &:where([data-collapsed='true'] *) {
+      @slot;
+    }
+  }
+}
 
 :root {
-  --bg: #fafafa;
+  --bg: #f1efea;
   --surface: #ffffff;
-  --surface-2: #f1f1f2;
-  --skeleton: #e6e6e9;
-  --ink: #111214;
-  --ink-2: #63636b;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
-  --action: #111214;
+  --surface-2: #f4f2ee;
+  --skeleton: #e6e2da;
+  --ink: #191c1a;
+  --ink-2: #5b5f5a;
+  --line: #e9e6e0;
+  --line-strong: #d2cec5;
+  --action: #191c1a;
   --action-ink: #ffffff;
-  --jade: #00a389;
-  --jade-ink: #007a66;
-  --jade-soft: #ddf5ef;
-  --attention: #b54708;
-  --attention-soft: #fef0e1;
-  --ok: #067647;
-  --danger: #b3201a;
-  --danger-soft: #fdecea;
-  --elevation: 0 1px 2px rgb(17 18 20 / 0.05), 0 1px 1px rgb(17 18 20 / 0.03);
-  --radius: 10px;
+  --jade: #0e9f7e;
+  --jade-ink: #08705a;
+  --jade-soft: #dcf2e9;
+  --sun: #f4bc3a;
+  --sun-ink: #191c1a;
+  --attention: #8a4f00;
+  --attention-soft: #fcefcc;
+  --ok: #17784d;
+  --danger: #c0261c;
+  --danger-soft: #fce8e5;
+  --elevation: 0 1px 2px rgb(38 32 20 / 0.04), 0 8px 24px -12px rgb(38 32 20 / 0.14);
+  --radius: 14px;
   color-scheme: light;
 
   /* shadcn/ui variable names, pointed at our tokens. */
@@ -52,31 +63,33 @@
 }
 
 [data-theme='dark'] {
-  --bg: #09090b;
-  --surface: #141417;
-  --surface-2: #1c1c20;
-  --skeleton: #2a2a30;
-  --ink: #f2f2f3;
-  --ink-2: #a1a1aa;
-  --line: #27272a;
-  --line-strong: #3f3f46;
-  --action: #f2f2f3;
-  --action-ink: #111214;
-  --jade: #2bc9a8;
-  --jade-ink: #2bc9a8;
-  --jade-soft: #0e2e28;
-  --attention: #f5a05a;
-  --attention-soft: #2e1e10;
-  --ok: #4ed08a;
-  --danger: #ff8a80;
-  --danger-soft: #3a1715;
-  --elevation: 0 0 0 1px rgb(255 255 255 / 0.02), 0 1px 2px rgb(0 0 0 / 0.5);
+  --bg: #111312;
+  --surface: #1b1e1c;
+  --surface-2: #242826;
+  --skeleton: #2e322f;
+  --ink: #f0f1ee;
+  --ink-2: #a5a9a3;
+  --line: #2b2f2c;
+  --line-strong: #434844;
+  --action: #f0f1ee;
+  --action-ink: #191c1a;
+  --jade: #34cfa8;
+  --jade-ink: #52d9b6;
+  --jade-soft: #123a2f;
+  --sun: #f4bc3a;
+  --sun-ink: #191c1a;
+  --attention: #f6c860;
+  --attention-soft: #36290c;
+  --ok: #5fd396;
+  --danger: #ff8d82;
+  --danger-soft: #3f1a17;
+  --elevation: 0 0 0 1px rgb(255 255 255 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.7);
   color-scheme: dark;
 }
 
 @theme inline {
   --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Scale 13/15/16/20/28/40 (DESIGN.md). */
+  /* Scale 13/15/16/20/28/40/52 (DESIGN.md). */
   --text-xs: 13px;
   --text-xs--line-height: 18px;
   --text-sm: 15px;
@@ -91,6 +104,10 @@
   --text-2xl: 40px;
   --text-2xl--line-height: 44px;
   --text-2xl--letter-spacing: -0.03em;
+  /* The big numbers of the day (Início, Resultados): light weight, tight, tabular. */
+  --text-3xl: 52px;
+  --text-3xl--line-height: 52px;
+  --text-3xl--letter-spacing: -0.045em;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -120,14 +137,17 @@
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-sun: var(--sun);
+  --color-sun-ink: var(--sun-ink);
 
   --shadow-card: var(--elevation);
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
   --radius-lg: var(--radius);
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
 }
 
 @layer base {
@@ -202,6 +222,18 @@
 }
 @utility fade-in {
   animation: ca-fade-in 200ms ease-out;
+}
+
+/* A soft card on the stone ground: inset 16 px on the phone, flush with the column from md. */
+@utility panel {
+  margin-inline: 1rem;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--elevation);
+  @media (width >= 48rem) {
+    margin-inline: 0;
+  }
 }
 
 /* Set by lib/theme.ts for the frame of a live theme switch. */

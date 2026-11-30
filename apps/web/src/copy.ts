@@ -34,6 +34,8 @@ export const NavCopy = defineMessages({
     more: 'Mais',
     settings: 'Mais',
     label: 'Navegação principal',
+    collapse: 'Recolher o menu',
+    expand: 'Abrir o menu',
   },
   [Locale.enUS]: {},
 });

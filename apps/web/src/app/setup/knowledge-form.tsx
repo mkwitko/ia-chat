@@ -22,7 +22,7 @@ export function KnowledgeForm({
   const [answer, setAnswer] = useState(initial?.answer ?? '');
   return (
     <form
-      className="grid gap-4 rounded-xl border bg-card p-4"
+      className="grid gap-4 rounded-xl bg-card shadow-card p-4"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit({ question, answer });

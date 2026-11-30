@@ -3,10 +3,13 @@ import { Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
 import { timeLabel } from '../agenda/agenda-dates';
 import { appointmentStateLabel } from '../customers/customers-labels';
-import { CardList, Note, Section } from '../screens/section';
-import { ROW_LINK } from './attention-section';
+import { Note, Section } from '../screens/section';
 import { HomeCopy as Copy } from './home-copy';
 import type { HomeView } from './home-api';
+
+// Today as a stack of soft cards: the time in its own tile, then who and what (DESIGN.md, "Início").
+const TODAY_CARD =
+  'flex min-h-[72px] items-center gap-3 rounded-2xl bg-card p-3 shadow-card transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 export const NEW_BOOKING_PATH = `${Route.agenda}?novo=1`;
 
@@ -18,11 +21,11 @@ export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
     <Section title={Copy.todayHeading}>
       {upcoming.length === 0 && <Note>{Copy.todayEmpty}</Note>}
       {upcoming.length > 0 && (
-        <CardList>
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 px-4 md:px-0">
           {upcoming.map((item) => (
             <li key={item.id}>
-              <Link to={Route.agenda} className={ROW_LINK}>
-                <span className="w-14 shrink-0 font-semibold tabular-nums">
+              <Link to={Route.agenda} className={TODAY_CARD}>
+                <span className="grid h-12 w-16 shrink-0 place-items-center rounded-xl bg-muted font-semibold tabular-nums">
                   {timeLabel(item.startsAt, home.timezone)}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -36,7 +39,7 @@ export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
               </Link>
             </li>
           ))}
-        </CardList>
+        </ul>
       )}
     </Section>
   );

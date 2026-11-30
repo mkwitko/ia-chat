@@ -11,6 +11,19 @@ const plural = (count: number, one: string, many: string) =>
 export const HomeCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Início',
+    greeting: { morning: 'Bom dia', afternoon: 'Boa tarde', evening: 'Boa noite' },
+    greet: (hello: string, name: string | undefined) => (name ? `${hello}, ${name}` : hello),
+    stats: {
+      label: 'Seu dia em números',
+      forYou: 'Para você',
+      forYouNone: 'Nada esperando',
+      forYouSome: 'Esperando você',
+      today: 'Hoje na agenda',
+      todayDone: (done: number, total: number) => `${String(done)} de ${String(total)} já passaram`,
+      month: 'Conversas no mês',
+      monthBooked: (count: number) =>
+        plural(count, '1 horário marcado no mês', '# horários marcados no mês'),
+    },
     hint: 'A primeira coisa aqui é o que precisa de você agora.',
     loadFailed: 'Não conseguimos carregar o início.',
     loadFailedHint: 'Confira a internet e tente de novo.',

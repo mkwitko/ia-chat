@@ -8,6 +8,16 @@ export const ResultsCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Resultados',
     mainTitle: 'O principal',
+    charts: {
+      title: 'O período em dois desenhos',
+      whoAnswered: 'Quem respondeu as conversas',
+      byAssistant: 'Resolvidas pelo assistente',
+      toYou: 'Passadas para você',
+      attendance: 'Como foram os atendimentos',
+      attended: 'Vieram',
+      noShow: 'Faltaram',
+      unmarked: 'Sem marcar',
+    },
     allNumbers: 'Ver todos os números',
     back: 'Mais',
     hint: 'Como foi o atendimento no período escolhido. A conta de cada número fica em "Como calculamos", no fim da página.',

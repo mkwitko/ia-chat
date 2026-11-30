@@ -42,7 +42,7 @@ export function MoreOptions({
   flush = false,
 }: Readonly<{ children: ReactNode; label?: string; flush?: boolean }>) {
   return (
-    <details className="group rounded-xl border bg-card">
+    <details className="group rounded-xl bg-card shadow-card">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-medium [&::-webkit-details-marker]:hidden">
         {label}
         <ChevronDown
@@ -60,7 +60,7 @@ export function MoreOptions({
 /** The neighbour topics of an editor, each on its own page (round 3: one task per editor). */
 export function SubPages({ rows }: Readonly<{ rows: MoreRow[] }>) {
   return (
-    <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+    <ul className="divide-y overflow-hidden rounded-xl bg-card shadow-card">
       {rows.map((row) => (
         <li key={row.label}>
           <MoreItemLink row={row} />

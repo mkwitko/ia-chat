@@ -110,7 +110,7 @@ function List({ items }: Readonly<{ items: readonly ConversationSummary[] }>) {
       <p className="px-4 py-6 text-sm text-muted-foreground md:px-0">{InboxCopy.emptyFilter}</p>
     );
   return (
-    <ul className="divide-y overflow-hidden border-y bg-card md:rounded-xl md:border md:shadow-card lg:-mx-4 lg:rounded-none lg:border-x-0 lg:shadow-none">
+    <ul className="panel divide-y lg:mx-0 lg:rounded-none lg:bg-transparent lg:shadow-none">
       {items.map((item) => (
         <li key={item.id}>
           <ConversationRow item={item} />

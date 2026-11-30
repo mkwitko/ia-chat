@@ -36,9 +36,9 @@ function useShownProgress(): SetupProgress | null {
 
 const linkState = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'grid gap-2 rounded-lg border bg-card p-3 shadow-card transition-colors hover:border-line-strong',
+    'grid gap-2 rounded-2xl bg-muted p-3.5 transition-colors rail:p-2 hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-    isActive && 'border-line-strong',
+    isActive && 'ring-1 ring-line-strong',
   );
 
 /** Desktop sidebar: "Configuração · X de N", the bar and the step that is next. */
@@ -47,10 +47,12 @@ export function SetupProgressCard() {
   if (!progress) return null;
   const label = SetupCopy.label(progress.done, progress.total);
   return (
-    <NavLink to={Route.onboarding} className={linkState}>
-      <span className="text-xs font-semibold">{label}</span>
+    <NavLink to={Route.onboarding} className={linkState} title={label}>
+      <span className="text-xs font-semibold rail:sr-only">{label}</span>
       <ProgressBar value={progress.done} total={progress.total} label={label} />
-      <span className="truncate text-xs text-muted-foreground">{progress.currentTitle}</span>
+      <span className="truncate text-xs text-muted-foreground rail:sr-only">
+        {progress.currentTitle}
+      </span>
     </NavLink>
   );
 }

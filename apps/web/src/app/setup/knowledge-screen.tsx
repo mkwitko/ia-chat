@@ -93,7 +93,7 @@ function KnowledgeRow({
       />
     );
   return (
-    <div className="grid gap-1 rounded-xl border bg-card p-4">
+    <div className="grid gap-1 rounded-xl bg-card shadow-card p-4">
       <p className="font-semibold">{item.question}</p>
       <p className="text-sm whitespace-pre-line text-muted-foreground">{item.answer}</p>
       <RowActions

@@ -21,7 +21,7 @@ export function BookingForm({ target, timezone, onClose }: Readonly<FormProps>) 
   const form = useBookingForm({ target, onClose });
   return (
     <form
-      className="mx-4 mb-4 grid gap-4 rounded-xl border bg-card p-4 md:mx-0"
+      className="mx-4 mb-4 grid gap-4 rounded-xl bg-card shadow-card p-4 md:mx-0"
       onSubmit={(event) => {
         event.preventDefault();
         form.submit();

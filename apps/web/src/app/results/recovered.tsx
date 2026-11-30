@@ -25,7 +25,7 @@ export function RecoveredCard({
   const isOk = money.kind === Shown.ok;
   return (
     <section aria-labelledby={headingId} className="pb-6">
-      <div className="grid gap-1 border-y bg-card px-4 py-4 md:rounded-xl md:border md:px-5 md:py-5 md:shadow-card">
+      <div className="grid gap-1 panel px-4 py-4 md:px-5 md:py-5">
         <h2 id={headingId} className="text-sm text-muted-foreground">
           {title}
         </h2>

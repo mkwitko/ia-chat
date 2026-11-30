@@ -9,6 +9,8 @@ export type ScreenWidth = (typeof ScreenWidth)[keyof typeof ScreenWidth];
 
 interface ScreenProps {
   title: string;
+  /** A quiet line under the title (Início: today's date). */
+  subtitle?: string | undefined;
   children: ReactNode;
   /** Full width by default; forms and long text keep a reading measure (DESIGN.md). */
   width?: ScreenWidth;
@@ -25,7 +27,17 @@ interface ScreenProps {
 
 /** Screen frame: title, help, and content across the whole work area, fluid side padding. */
 export function Screen(props: Readonly<ScreenProps>) {
-  const { title, children, width = ScreenWidth.full, className, help, hint, action, back } = props;
+  const {
+    title,
+    subtitle,
+    children,
+    width = ScreenWidth.full,
+    className,
+    help,
+    hint,
+    action,
+    back,
+  } = props;
   // During setup the first screen already holds the next step: the tips wait until it is done.
   const setupDone = useOnboarding().data?.current === null;
   return (
@@ -40,6 +52,7 @@ export function Screen(props: Readonly<ScreenProps>) {
       <div className="flex flex-wrap items-center gap-x-2 gap-y-3 px-4 pt-5 pb-4 md:px-0 md:pt-0 md:pb-6">
         <h1 className="text-xl">{title}</h1>
         {help && <HelpLink article={help} />}
+        {subtitle && <Subtitle text={subtitle} />}
         {action && (
           <div className="basis-full sm:ml-auto sm:basis-auto [&>*]:w-full sm:[&>*]:w-auto">
             {action}
@@ -51,3 +64,7 @@ export function Screen(props: Readonly<ScreenProps>) {
     </section>
   );
 }
+
+const Subtitle = ({ text }: Readonly<{ text: string }>) => (
+  <p className="-mt-2 basis-full text-sm text-muted-foreground first-letter:uppercase">{text}</p>
+);

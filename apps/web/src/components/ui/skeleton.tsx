@@ -17,7 +17,7 @@ const STAT_CELLS = 4;
 const CARD_LINES = 3;
 const ALTERNATE = 2;
 const TALL_BUBBLE = 2;
-const BAR = 'block animate-pulse rounded bg-skeleton motion-reduce:animate-none';
+const BAR = 'block animate-pulse rounded-full bg-skeleton motion-reduce:animate-none';
 
 /** One grey block; give it the size of the thing it replaces. */
 export function Skeleton({ className }: Readonly<{ className?: string }>) {
@@ -52,7 +52,7 @@ export function ListSkeleton({
   avatar = true,
 }: Readonly<{ rows?: number; avatar?: boolean }>) {
   return (
-    <LoadingFrame className="divide-y border-y bg-card md:rounded-xl md:border">
+    <LoadingFrame className="divide-y panel">
       {range(rows).map((index) => (
         <div key={index} className="flex min-h-[72px] items-center gap-3 px-4 py-2">
           {avatar && <Skeleton className="size-11 shrink-0 rounded-full" />}
@@ -69,7 +69,7 @@ export function ListSkeleton({
 /** A form or detail card: a title and a few lines of text. */
 export function CardSkeleton({ lines = CARD_LINES }: Readonly<{ lines?: number }>) {
   return (
-    <LoadingFrame className="mx-4 grid gap-3 rounded-xl border bg-card p-5 md:mx-0">
+    <LoadingFrame className="mx-4 mb-6 grid gap-3 rounded-3xl bg-card p-5 shadow-card sm:p-6 md:mx-0">
       <Skeleton className="h-5 w-2/5" />
       {range(lines).map((index) => (
         <Skeleton key={index} className={index === lines - 1 ? 'h-4 w-3/5' : 'h-4 w-full'} />
@@ -82,7 +82,7 @@ export function CardSkeleton({ lines = CARD_LINES }: Readonly<{ lines?: number }
 /** A settings summary: icon, label, value and the verb at the right (80 px rows, like `SummaryList`). */
 export function SummaryRowsSkeleton({ rows = SUMMARY_ROWS }: Readonly<{ rows?: number }>) {
   return (
-    <LoadingFrame className="divide-y overflow-hidden border-y bg-card md:rounded-xl md:border md:shadow-card">
+    <LoadingFrame className="divide-y overflow-hidden panel">
       {range(rows).map((index) => (
         <div key={index} className="flex min-h-20 items-center gap-4 px-4 py-3 md:px-5">
           <Skeleton className="size-5 shrink-0" />
@@ -121,10 +121,10 @@ export function AgendaSkeleton() {
     <LoadingFrame className="grid gap-4">
       <div className="grid grid-cols-7 gap-1 px-4 md:px-0">
         {range(WEEK_DAYS).map((index) => (
-          <Skeleton key={index} className="h-14 rounded-lg" />
+          <Skeleton key={index} className="h-16 rounded-2xl" />
         ))}
       </div>
-      <div className="divide-y border-y bg-card md:rounded-xl md:border">
+      <div className="divide-y panel">
         {range(AGENDA_ROWS).map((index) => (
           <div key={index} className="flex min-h-[64px] items-center gap-3 px-4 py-2">
             <Skeleton className="h-4 w-14 shrink-0" />
@@ -139,14 +139,18 @@ export function AgendaSkeleton() {
   );
 }
 
-/** A band of numbers (label over value), like the Início and Resultados cells. */
+/** The tiles of numbers (label, big value, a line), like Início's day in numbers. */
 export function StatSkeleton({ cells = STAT_CELLS }: Readonly<{ cells?: number }>) {
   return (
-    <LoadingFrame className="grid grid-cols-2 gap-px border-y bg-border md:grid-cols-4 md:rounded-xl md:border">
+    <LoadingFrame className="grid grid-cols-2 gap-3 px-4 pb-8 md:auto-cols-fr md:grid-flow-col md:grid-cols-none md:px-0">
       {range(cells).map((index) => (
-        <span key={index} className="grid content-start gap-2 bg-card px-4 py-4 md:px-5">
+        <span
+          key={index}
+          className="grid min-h-32 content-start gap-3 rounded-2xl bg-card p-4 shadow-card last:odd:col-span-2 md:p-5 md:last:odd:col-span-1"
+        >
           <Skeleton className="h-3.5 w-1/2" />
-          <Skeleton className="h-7 w-1/3" />
+          <Skeleton className="h-10 w-1/3" />
+          <Skeleton className="h-3.5 w-2/3" />
         </span>
       ))}
     </LoadingFrame>

@@ -17,7 +17,7 @@ export function AccessPanel({ client }: Readonly<{ client: ClientRow }>) {
   const [granted, setGranted] = useState(false);
   const detail = useTenantConversations(client.id, granted);
   return (
-    <section className="grid gap-4 rounded-xl border bg-card p-4">
+    <section className="grid gap-4 rounded-xl bg-card shadow-card p-4">
       <h2 className="text-lg">{Copy.access.heading(client.name)}</h2>
       <AccessForm
         tenantId={client.id}

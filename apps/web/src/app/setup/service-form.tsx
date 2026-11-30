@@ -22,7 +22,7 @@ export function ServiceForm(props: Readonly<ServiceFormProps>) {
   const form = useServiceForm(props.initial);
   return (
     <form
-      className="grid gap-4 rounded-xl border bg-card p-4"
+      className="grid gap-4 rounded-xl bg-card shadow-card p-4"
       onSubmit={(event) => {
         event.preventDefault();
         const input = form.input();

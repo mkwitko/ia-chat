@@ -9,10 +9,9 @@ import { MoreRowCopy } from '../screens/more-item-link';
 import { useSettingsRows } from '../screens/settings-rows';
 
 const ROW =
-  'relative flex min-h-9 items-center gap-2 rounded-md pr-3 pl-[2.625rem] text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-// The jade mark on the left edge, as on the main items (DESIGN.md, "Navegação").
-const ACTIVE =
-  "font-medium text-foreground bg-muted before:absolute before:top-1/2 before:left-0 before:h-4 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-jade before:content-['']";
+  'relative flex min-h-11 items-center gap-2 rounded-full pr-3 pl-[2.625rem] text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+// A quiet pill for the active page: the ink pill belongs to the main items (DESIGN.md, "Navegação").
+const ACTIVE = 'font-semibold text-foreground bg-muted';
 
 const isSettingsPath = (pathname: string) =>
   pathname.startsWith(Route.more) || pathname.startsWith(Route.operator);
@@ -28,38 +27,33 @@ function useOpen(active: boolean) {
   return [open, setOpen] as const;
 }
 
+interface GroupProps {
+  /** The sidebar is folded to its rail: the group shows as its icon, and opening it opens the sidebar. */
+  collapsed: boolean;
+  onExpand: () => void;
+}
+
 /** Sidebar "Configurações": the settings pages, folded under the main items (owner, 26/11/2026). */
-export function SettingsGroup() {
+export function SettingsGroup({ collapsed, onExpand }: Readonly<GroupProps>) {
   const active = isSettingsPath(useLocation().pathname);
   const [open, setOpen] = useOpen(active);
   const listId = useId();
   const rows = useSettingsRows();
+  const waiting = rows.some((row) => Boolean(row.badge));
+  const toggle = () => {
+    if (collapsed) onExpand();
+    setOpen(collapsed || !open);
+  };
   return (
     <div className="grid gap-0.5">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => {
-          setOpen(!open);
-        }}
-        className={cn(
-          'flex min-h-10 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          active && 'font-medium text-foreground',
-        )}
-      >
-        <Settings className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-        <span className="flex-1 text-left">{NavCopy.settings}</span>
-        <ChevronDown
-          className={cn(
-            'size-4 transition-transform motion-reduce:transition-none',
-            open && 'rotate-180',
-          )}
-          aria-hidden="true"
-        />
-      </button>
-      <ul id={listId} hidden={!open} className="grid gap-0.5">
+      <GroupButton
+        expanded={open && !collapsed}
+        listId={listId}
+        active={active}
+        waiting={waiting}
+        onClick={toggle}
+      />
+      <ul id={listId} hidden={!open} className="grid gap-0.5 rail:hidden">
         {rows.map((row) => (
           <li key={row.label}>
             <SettingsLink row={row} />
@@ -70,13 +64,55 @@ export function SettingsGroup() {
   );
 }
 
+interface GroupButtonProps {
+  expanded: boolean;
+  listId: string;
+  active: boolean;
+  /** A settings page has something waiting: a sun dot on the gear in the rail. */
+  waiting: boolean;
+  onClick: () => void;
+}
+
+function GroupButton({ expanded, listId, active, waiting, onClick }: Readonly<GroupButtonProps>) {
+  return (
+    <button
+      type="button"
+      aria-expanded={expanded}
+      aria-controls={listId}
+      title={NavCopy.settings}
+      onClick={onClick}
+      className={cn(
+        'relative flex min-h-11 items-center gap-3 rounded-full px-3.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground rail:justify-center rail:px-0',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        active && 'font-medium text-foreground',
+      )}
+    >
+      <Settings className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <span className="flex-1 text-left rail:sr-only">{NavCopy.settings}</span>
+      {waiting && (
+        <span
+          aria-hidden="true"
+          className="absolute top-2 right-3 hidden size-2.5 rounded-full bg-sun ring-2 ring-card rail:block"
+        />
+      )}
+      <ChevronDown
+        className={cn(
+          'size-4 transition-transform motion-reduce:transition-none rail:hidden',
+          expanded && 'rotate-180',
+        )}
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
 function SettingsLink({ row }: Readonly<{ row: MoreRow }>) {
   if (!row.to) return null;
   return (
     <NavLink to={row.to} className={({ isActive }) => cn(ROW, isActive && ACTIVE)}>
       <span className="min-w-0 flex-1 truncate">{row.label}</span>
       {row.badge ? (
-        <span className="rounded-full bg-attention-soft px-1.5 text-xs leading-5 font-semibold text-foreground">
+        <span className="rounded-full bg-sun px-1.5 text-xs leading-5 font-semibold text-sun-ink">
           <span className="sr-only">{MoreRowCopy.waiting} </span>
           {row.badge}
         </span>

@@ -21,7 +21,7 @@ const MAX_NAME = 80;
 export function InvitesPanel() {
   const [link, setLink] = useState<string | null>(null);
   return (
-    <section aria-label={Copy.heading} className="grid gap-4 rounded-xl border bg-card p-4">
+    <section aria-label={Copy.heading} className="grid gap-4 rounded-xl bg-card shadow-card p-4">
       <div className="grid gap-1">
         <h2 className="text-base font-semibold">{Copy.heading}</h2>
         <p className="text-sm text-muted-foreground">{Copy.hint}</p>

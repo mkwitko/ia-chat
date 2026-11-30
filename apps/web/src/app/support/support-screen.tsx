@@ -77,7 +77,7 @@ function Results({
   if (!searched) return null;
   if (items.length === 0) return <p className="px-4 pt-3 md:px-0">{Copy.noResults}</p>;
   return (
-    <ul className="mt-3 divide-y border-y bg-card md:rounded-xl md:border">
+    <ul className="mt-3 divide-y panel">
       {items.map((item) => (
         <li key={item.id}>
           <a

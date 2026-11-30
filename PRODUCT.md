@@ -37,8 +37,8 @@ O profissional mantém o controle: começa em "aprovar antes de enviar", assume 
 
 ## Brand Commitments
 
-- Nome **Consultório Aberto**; marca em grafite com o jade como cor de assinatura, só onde o assistente está (o azul-petróleo foi aposentado, decisão do dono em 25/11/2026); promessa, voz e brief do logo em `docs/brand.md`. Logo ainda por desenhar.
-- Direção visual escolhida pelo dono em 25/11/2026 (substitui a de 24/11): **grafite monocromático com uma cor de assinatura**, no registro de **Linear / Cal.com / Vercel**: ferramenta de trabalho precisa, claro e escuro, largura total no computador. A lista de conversas e as bolhas continuam no jeito do **WhatsApp Business**, que o profissional já conhece.
+- Nome **Consultório Aberto**; jade é a cor de assinatura e, no painel, marca só onde o assistente está (o azul-petróleo foi aposentado, decisão do dono em 25/11/2026); promessa, voz e brief do logo em `docs/brand.md`. Logo ainda por desenhar.
+- Painel: direção escolhida pelo dono em 30/11/2026 (substitui a "grafite monocromático, registro Linear / Cal.com / Vercel" de 25/11, agora antirreferência): **sala de espera clara**, inspirada em painéis do Dribbble ("Healthy", "Meely", "Lisso") sem copiar nenhum: pedra quente, cartões brancos macios, saudação e números grandes do dia, um desenho por tela, jade = assistente, sol = você, vermelho = urgência. A lista de conversas e as bolhas continuam no jeito do **WhatsApp Business**. O site público (`apps/site`) mantém a identidade grafite com jade.
 
 ## Evidence on Hand
 

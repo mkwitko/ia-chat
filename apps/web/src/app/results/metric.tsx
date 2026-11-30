@@ -17,13 +17,13 @@ interface MetricProps {
 /** One number and, when needed, the plain counts behind it; the formula lives in "Como calculamos". */
 export function Metric({ title, value, detail, note, missing }: Readonly<MetricProps>) {
   return (
-    <li className="grid content-start gap-1 bg-card px-4 py-4 shadow-[1px_1px_0_0_var(--line)] md:px-5">
+    <li className="grid content-start gap-1 bg-card px-4 py-5 shadow-[1px_1px_0_0_var(--line)] md:px-5">
       <p className="text-sm text-muted-foreground">{title}</p>
       <p
         className={
           missing
             ? 'py-1 text-base font-medium text-muted-foreground'
-            : 'text-xl font-semibold tabular-nums'
+            : 'text-[40px] leading-[44px] font-medium tracking-tight tabular-nums'
         }
       >
         {value}
@@ -36,11 +36,7 @@ export function Metric({ title, value, detail, note, missing }: Readonly<MetricP
 
 /** Hairline grid of metrics: one column on the phone, two from sm. */
 export function MetricGrid({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <ul className="grid overflow-hidden border-y bg-card sm:grid-cols-2 md:rounded-xl md:border md:shadow-card">
-      {children}
-    </ul>
-  );
+  return <ul className="panel grid sm:grid-cols-2">{children}</ul>;
 }
 
 export const CountMetric = ({ title, count }: Readonly<{ title: string; count: number }>) => (

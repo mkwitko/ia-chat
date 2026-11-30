@@ -106,7 +106,7 @@ function TimeOffRow({ off, timezone }: Readonly<{ off: TimeOffItem; timezone: st
   const kind = off.kind === TimeOffKind.vacation ? Copy.kindVacation : Copy.kindBlock;
   if (gone) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border bg-card p-4">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-card shadow-card p-4">
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{kind}</p>
         <p className="text-sm text-muted-foreground">

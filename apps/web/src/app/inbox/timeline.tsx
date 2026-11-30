@@ -66,7 +66,7 @@ export function Timeline(props: Readonly<Pick<ConversationDetail, 'messages' | '
 }
 
 const SIDE: Record<Author, string> = {
-  [Author.patient]: 'justify-self-start bg-card border',
+  [Author.patient]: 'justify-self-start bg-card shadow-card',
   [Author.assistant]: 'justify-self-end bg-jade-soft',
   [Author.professional]: 'justify-self-end bg-primary text-primary-foreground',
   [Author.system]: 'justify-self-center bg-muted text-muted-foreground',
@@ -92,7 +92,9 @@ const LABEL: Record<Author, string> = {
 
 function Bubble({ message }: Readonly<{ message: MessageView }>) {
   return (
-    <div className={cn('max-w-[85%] rounded-2xl px-3 py-2 lg:max-w-xl', SIDE[message.author])}>
+    <div
+      className={cn('max-w-[85%] rounded-[20px] px-3.5 py-2.5 lg:max-w-xl', SIDE[message.author])}
+    >
       <p className={cn('text-xs font-semibold', LABEL[message.author])}>
         {message.sentFromPhone ? Copy.fromPhone : AuthorCopy[message.author]}
         {message.imported && <span className="font-normal"> · {Copy.imported}</span>}

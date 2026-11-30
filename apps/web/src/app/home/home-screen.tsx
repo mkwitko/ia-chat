@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CardSkeleton } from '@/components/ui/skeleton';
+import { CardSkeleton, StatSkeleton } from '@/components/ui/skeleton';
 import { LoadError } from '../inbox/query-states';
 import { EmptyState } from '../screens/empty-state';
 import { HelpArticle } from '../screens/screen-help';
@@ -8,6 +8,7 @@ import { ServiceStatus } from '../shell/service-status';
 import { SimulatorLink } from '../simulator/simulator-link';
 import { AttentionSection, hasAttention, useOthers } from './attention-section';
 import { ResultsLink, TodaySection } from './day-sections';
+import { DayStats, useGreeting } from './day-stats';
 import { FirstBookingMoment } from './first-booking';
 import { useHome, type HomeView } from './home-api';
 import { HomeCopy as Copy } from './home-copy';
@@ -16,6 +17,8 @@ import { NextKind, nextActionOf, type NextAction } from './next-action';
 import { StatusCard, useTopStatus } from './status-card';
 import { isUrgent, StatusKind, type TopStatus } from './status-model';
 import { ToMarkSection } from './to-mark-section';
+
+const STAT_TILES = 3;
 
 const isEmptyAccount = (home: HomeView) =>
   home.month.contacts === 0 && home.today.length === 0 && !hasAttention(home);
@@ -28,11 +31,22 @@ export function HomeScreen() {
   const home = useHome();
   const status = useTopStatus();
   const next = home.data ? nextActionOf({ home: home.data, status }) : null;
+  const greeting = useGreeting(home.data?.timezone);
   return (
-    <Screen title={Copy.title} help={HelpArticle.home} hint={Copy.hint}>
+    <Screen
+      title={greeting.title}
+      subtitle={greeting.today}
+      help={HelpArticle.home}
+      hint={Copy.hint}
+    >
       {/* While the home loads, only a problem that stops the service is worth showing. */}
       {!home.data && isUrgent(status) && <StatusCard status={status} />}
-      {home.isPending && <CardSkeleton />}
+      {home.isPending && (
+        <>
+          <CardSkeleton />
+          <StatSkeleton cells={STAT_TILES} />
+        </>
+      )}
       {home.isError && (
         <LoadError
           message={Copy.loadFailed}
@@ -66,6 +80,7 @@ function Loaded({
   return (
     <>
       <NextActionCard next={next} timezone={home.timezone} others={others.total} />
+      <DayStats home={home} />
       <Content home={home} next={next} below={below} />
     </>
   );

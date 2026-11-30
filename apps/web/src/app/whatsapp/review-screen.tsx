@@ -50,7 +50,7 @@ function Review({ contacts }: Readonly<{ contacts: StagedContact[] }>) {
         onClear={selection.clear}
       />
       {visible.length === 0 && <Note text={Copy.emptyFilter} />}
-      <ul className="divide-y border-y bg-card empty:hidden md:rounded-xl md:border">
+      <ul className="panel divide-y empty:hidden">
         {visible.map((contact) => (
           <ReviewRow
             key={contact.id}

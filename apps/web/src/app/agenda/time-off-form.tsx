@@ -22,7 +22,7 @@ export function TimeOffForm({ pending, onSubmit, onCancel }: Readonly<FormProps>
   const times = block ? { ...(fromTime && { fromTime }), ...(toTime && { toTime }) } : {};
   return (
     <form
-      className="grid gap-4 rounded-xl border bg-card p-4"
+      className="grid gap-4 rounded-xl bg-card shadow-card p-4"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit({ kind, fromDay, toDay, reason: reason.trim() || null, ...times });

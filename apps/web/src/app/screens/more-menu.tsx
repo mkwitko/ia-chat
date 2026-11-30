@@ -9,7 +9,7 @@ import { useSignOut } from '../shell/use-sign-out';
 import { MoreItemLink, type MoreRow } from './more-item-link';
 import { useSettingsRows } from './settings-rows';
 
-const GROUP = 'divide-y border-y bg-card md:rounded-xl md:border md:shadow-card';
+const GROUP = 'divide-y panel';
 
 /** "Configuração · X de N" first while setup is unfinished, then the settings pages. */
 function useRows(): MoreRow[] {

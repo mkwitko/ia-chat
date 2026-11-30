@@ -5,8 +5,11 @@ import { StateCopy } from './inbox-copy';
 
 // DESIGN.md: state never depends on color alone: every badge has text and its own icon shape.
 const LOOK: Record<InboxState, { icon: LucideIcon; tone: string }> = {
-  [InboxState.needsYou]: { icon: Bell, tone: 'bg-attention-soft text-attention' },
-  [InboxState.awaitingApproval]: { icon: FilePen, tone: 'border bg-muted text-foreground' },
+  [InboxState.needsYou]: { icon: Bell, tone: 'bg-sun text-sun-ink' },
+  [InboxState.awaitingApproval]: {
+    icon: FilePen,
+    tone: 'border border-line-strong bg-card text-foreground',
+  },
   [InboxState.human]: { icon: UserRound, tone: 'bg-muted text-foreground' },
   [InboxState.assistant]: { icon: Bot, tone: 'bg-jade-soft text-jade-ink' },
 };

@@ -10,7 +10,7 @@ interface Props {
 /** Clients with plan, channel, month usage, real AI cost and margin (spec 07). */
 export function ClientsTable({ rows, onRequest }: Readonly<Props>) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto rounded-xl bg-card shadow-card">
       <table className="w-full text-left text-sm tabular-nums">
         <thead className="border-b text-muted-foreground">
           <tr>

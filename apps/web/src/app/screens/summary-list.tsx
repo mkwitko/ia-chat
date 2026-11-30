@@ -27,7 +27,7 @@ export function SummaryList({ items }: Readonly<{ items: readonly SummaryItem[] 
   const shown = items.filter((item) => item.summary !== null);
   const next = shown.find((item) => item.summary?.status === TopicStatus.todo);
   return (
-    <ul className="divide-y overflow-hidden border-y bg-card md:rounded-xl md:border md:shadow-card">
+    <ul className="divide-y overflow-hidden panel">
       {shown.map((item) => (
         <li key={item.to}>
           <SummaryRow item={item} next={item === next} showDone={next !== undefined} />
