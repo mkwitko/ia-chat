@@ -41,7 +41,7 @@ import { CONTACT_EMAIL as CONTACT } from '../lib/contact.ts';
       />
       <p class="hint" id="wl-specialty-hint">Por exemplo: quiropraxia, fisioterapia, psicologia.</p>
     </div>
-    {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} />}
+    {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-error-callback="waitlistCheckFailed" />}
     <button class="btn" type="submit" data-submit>Pedir convite</button>
     <div class="send-error" data-send-error role="alert" hidden>
       <p data-send-message></p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exampleBill } from './example-bill.ts';
+import { exampleBill, overageExample } from './example-bill.ts';
 
 const NBSP = /\s/g;
 const PERCENT = 100;
@@ -14,5 +14,14 @@ describe('exampleBill', () => {
     expect(bill.freeReplies).toBe('1.000');
     expect(bill.planPercent).toBeGreaterThan(80);
     expect(bill.planPercent).toBeLessThan(PERCENT);
+  });
+
+  it('builds an overage month that really passes the Agenda franchise', () => {
+    const example = overageExample();
+    expect(example.conversations).toBe('600');
+    expect(example.franchise).toBe('500');
+    expect(example.over).toBe('100');
+    expect(example.overage.replace(NBSP, ' ')).toBe('R$ 40,00');
+    expect(example.total.replace(NBSP, ' ')).toBe('R$ 337,00');
   });
 });

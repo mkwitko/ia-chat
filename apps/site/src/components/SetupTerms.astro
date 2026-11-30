@@ -1,16 +1,13 @@
 ---
-import { WARNING_PERCENT } from '@app/core';
 import { setupTerms } from '../lib/plan-offer.ts';
 
-// Under the plan grid, on the landing and on /precos: the one-time setup with its installments
-// and guarantee, the overage, and the Meta cost with a way to the calculator.
+// Around the plan grid on /precos: the one-time setup with its installments and guarantee, and a
+// one-line pointer to the Meta cost (explained once, in its own section on the same page).
 interface Props {
-  /** /precos explains the overage in its own section, so it hides this block. */
-  overage?: boolean;
   /** "guarantee": only the guarantee line, to sit next to the prices; "rest": everything else. */
   part?: 'guarantee' | 'rest';
 }
-const { overage = true, part = 'rest' } = Astro.props;
+const { part = 'rest' } = Astro.props;
 const t = setupTerms();
 ---
 
@@ -29,21 +26,9 @@ const t = setupTerms();
       Configuração feita por nós e simulador conferido com você.
     </dd>
   </div>)}
-  {part === 'rest' && overage && (<div>
-    <dt>Excedente</dt>
-    <dd>
-      Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas. Passou da franquia (as conversas incluídas no plano)? Cada conversa a mais custa{' '}
-      {t.overageLow} (Essencial e Agenda) ou {t.overageHigh} (Pro e Clínica). Aviso aos{' '}
-      {String(WARNING_PERCENT)}%. Você define um teto.
-    </dd>
-  </div>)}
   {part === 'rest' && (<div>
-    <dt>Meta à parte</dt>
-    <dd>
-      Os lembretes e as mensagens que o assistente envia ativamente são cobrados pela Meta, direto
-      no seu cartão, não por nós.
-      <a href="/precos#meta">Veja quanto costuma dar</a>
-    </dd>
+    <dt>Custo da Meta à parte</dt>
+    <dd><a href="#meta">Veja quanto a Meta cobra e por quê</a></dd>
   </div>)}
 </dl>
 

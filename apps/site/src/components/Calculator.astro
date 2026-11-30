@@ -43,7 +43,11 @@ const start = lostRevenue({
     <p class="hint" id="h-consult" data-clamp="consult" hidden></p>
   </div>
   </div>
-  <div class="result card">
+  <p class="calc-bar" data-calc-bar aria-hidden="true" hidden>
+    <span class="muted">Receita em risco por mês</span>
+    <strong class="num" data-out="bar">{formatBrl(start.totalCents)}</strong>
+  </p>
+  <div class="result card" data-calc-result>
     <p class="total-line" role="status" aria-live="polite" aria-atomic="true">
       <strong class="num" data-out="total">{formatBrl(start.totalCents)}</strong>
       <span class="muted"> de receita em risco por mês</span>
@@ -101,6 +105,11 @@ const start = lostRevenue({
     gap: 4px 12px;
     justify-content: space-between;
   }
+  .cta a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
   .cta {
     display: flex;
     flex-wrap: wrap;
@@ -111,7 +120,33 @@ const start = lostRevenue({
   .result {
     border-color: var(--line-strong);
   }
+  /* Phones: while the inputs are on screen, the total rides at the bottom (the live region stays
+     on the result card, so it is announced once). */
+  .calc-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line-strong);
+    background: var(--surface);
+    box-shadow: var(--elevation);
+  }
+  .calc-bar[hidden] {
+    display: none;
+  }
+  .calc-bar strong {
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
   @media (min-width: 1024px) {
+    .calc-bar {
+      display: none;
+    }
     .calc {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: 48px;

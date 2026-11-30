@@ -2,19 +2,16 @@
 import Base from '../layouts/Base.astro';
 import PlanGrid from '../components/PlanGrid.astro';
 import SetupTerms from '../components/SetupTerms.astro';
-import MonthBill from '../components/MonthBill.astro';
+import MetaCost from '../components/MetaCost.astro';
 import Invite from '../components/landing/Invite.astro';
 import { WARNING_PERCENT } from '@app/core';
-import { META_ESTIMATE_DATE, META_PROFILES } from '../lib/meta-estimate.ts';
-import { formatBrl, formatCount } from '../lib/money.ts';
-import { exampleBill } from '../lib/example-bill.ts';
+import { overageExample } from '../lib/example-bill.ts';
 import { CONTACT_EMAIL } from '../lib/contact.ts';
-import { planOffers, setupTerms } from '../lib/plan-offer.ts';
+import { setupTerms } from '../lib/plan-offer.ts';
+import '../components/month-bill.css';
 
-const bill = exampleBill();
-const mediumProfile = META_PROFILES[1];
 const setup = setupTerms();
-const example = planOffers().find((plan) => plan.featured);
+const over = overageExample();
 ---
 
 <Base
@@ -39,72 +36,46 @@ const example = planOffers().find((plan) => plan.featured);
       <strong>Franquia:</strong> as conversas que o plano já inclui por mês.
       {' '}<strong>Excedente:</strong> cada conversa além disso, cobrada à parte.
     </p>
-    <SetupTerms overage={false} />
+    <SetupTerms />
   </section>
 
   <section class="block wrap split" aria-labelledby="franquia">
     <div class="prose">
       <h2 id="franquia">E se passar das conversas do plano?</h2>
       <p>
-        Exemplo: o plano {example?.name} inclui {example?.conversations} conversas por mês. Num mês
-        com mais conversas que isso, cada conversa a mais custa {setup.overageLow} no Essencial e no
-        Agenda, ou {setup.overageHigh} no Pro e na Clínica. Esse valor a mais é o excedente, e a
-        quantidade que o plano já inclui é a franquia.
+        Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas. Cada
+        conversa além da franquia custa {setup.overageLow} no Essencial e no Agenda, ou{' '}
+        {setup.overageHigh} no Pro e na Clínica.
       </p>
-      <p>
-        Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas. Com{' '}
-        {String(WARNING_PERCENT)}% da franquia usada, você recebe um aviso no painel e no WhatsApp.
-        Passou de 100%, o atendimento continua e o excedente entra na fatura seguinte. Você define
-        um teto: ao atingi-lo, o assistente avisa o paciente que você responde em breve e notifica
-        você. A conta ao lado mostra um mês de exemplo.
-      </p>
+      <ul class="rules">
+        <li>
+          <strong>Aviso em {String(WARNING_PERCENT)}%:</strong> com {String(WARNING_PERCENT)}% da
+          franquia usada, você recebe um aviso no painel e no WhatsApp.
+        </li>
+        <li>
+          <strong>Depois de 100%:</strong> o atendimento continua e o excedente entra na fatura
+          seguinte.
+        </li>
+        <li>
+          <strong>Teto de gasto:</strong> você define quanto aceita pagar de excedente. Ao chegar
+          nele, o assistente avisa o paciente que você responde em breve e chama você.
+        </li>
+      </ul>
     </div>
-    <MonthBill />
+    <div class="bill">
+      <h3>Um mês de {over.conversations} conversas no Agenda</h3>
+      <dl>
+        <div><dt>Plano Agenda, {over.franchise} conversas</dt><dd>{over.planPrice}</dd></div>
+        <div><dt>Excedente: {over.over} × {over.unit}</dt><dd>{over.overage}</dd></div>
+        <div class="total"><dt>Total do mês</dt><dd>{over.total}</dd></div>
+      </dl>
+      <p class="fine">Sem o custo da Meta, que é à parte: <a href="#meta">veja quanto costuma dar</a>.</p>
+    </div>
   </section>
 
   <section class="block wrap" aria-labelledby="meta">
     <h2 id="meta">Custo da Meta, pago por você</h2>
-    <div class="prose">
-      <p>
-        <strong>Por que a Meta cobra?</strong> O WhatsApp oficial pertence à Meta, e ela cobra de
-        qualquer empresa que envia mensagens ativas pela plataforma, como lembretes e
-        confirmações. Não é taxa nossa: o valor vai direto no seu cartão. Respostas enviadas por
-        você no celular não são cobradas.
-      </p>
-      <p>Estimativa do valor mensal para três perfis de uso, em {META_ESTIMATE_DATE}:</p>
-    </div>
-    <div class="scroll">
-      <table>
-        <caption class="sr-only">Estimativa mensal do custo da Meta por perfil de uso</caption>
-        <thead>
-          <tr>
-            <th scope="col">Perfil</th>
-            <th scope="col">Conversas</th>
-            <th scope="col">Agendamentos</th>
-            <th scope="col">Meta, por mês</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            META_PROFILES.map((profile) => (
-              <tr>
-                <th scope="row">{profile.name}</th>
-                <td class="num">{formatCount(profile.conversations)}</td>
-                <td class="num">{formatCount(profile.appointments)}</td>
-                <td class="num">{formatBrl(profile.metaCents)}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-    <p class="muted small prose">
-      Como ler: a Meta não cobra as primeiras {bill.freeReplies} respostas do mês, e a tabela já
-      considera isso. O perfil Médio dá {mediumProfile ? formatBrl(mediumProfile.metaCents) : ''}{' '}
-      por mês, o que arredondamos para cerca de {bill.metaAbout} na conta de exemplo. É
-      estimativa, não cotação: depende da tabela da Meta, que pode mudar, e do seu volume real. No
-      cadastro mostramos a estimativa para o volume que você informar.
-    </p>
+    <MetaCost />
   </section>
 
   <section class="block wrap" aria-labelledby="extras">
@@ -139,6 +110,9 @@ const example = planOffers().find((plan) => plan.featured);
     font-size: clamp(28px, 3.6vw, 40px);
     line-height: 1.1;
     letter-spacing: -0.03em;
+  }
+  .rules li + li {
+    margin-top: 8px;
   }
   .legend {
     margin: 16px 0 0;

@@ -122,4 +122,14 @@ describe('help search', () => {
     expect(item && snippetFor(item, 'aprovar')).toContain('aprovar antes de enviar');
     expect(item && snippetFor(item, 'ativacao')).toBe(item?.summary);
   });
+
+  it('cuts snippets at word boundaries', () => {
+    const words = Array.from({ length: 60 }, (_, i) => `palavra${String(i)}`).join(' ');
+    const [item] = buildSearchIndex([
+      { id: 'x', title: 'T', summary: 'S', category: 'c', body: `${words} alvo ${words}` },
+    ]);
+    const snippet = item ? snippetFor(item, 'alvo') : '';
+    const inner = snippet.slice(1, -1).split(' ');
+    expect(inner.every((word) => /^(alvo|palavra\d+)$/.test(word))).toBe(true);
+  });
 });

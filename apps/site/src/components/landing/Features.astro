@@ -10,7 +10,7 @@ interface Job {
   items: readonly (Feature & { soon?: true })[];
 }
 /** Each group shows its strongest items; the rest sit behind "Ver todos" to keep the page short. */
-const TOP = 3;
+const TOP = 2;
 // Four jobs of a reception, strongest first inside each.
 const JOBS: readonly Job[] = [
   {
@@ -45,7 +45,7 @@ const JOBS: readonly Job[] = [
     items: [
       { title: 'Aprove antes de enviar', text: 'Ou deixe automático. Você escolhe.' },
       { title: 'Assuma com um toque', text: 'Você entra na conversa; o assistente para ali.' },
-      { title: 'Chama você', text: 'Aviso no celular quando a conversa precisa de você.' },
+      { title: 'Chama você quando precisa', text: 'Dúvida que ele não sabe responder? Aviso no seu celular.' },
       { title: 'Simulador', text: 'Teste com seus serviços antes de ligar.' },
       { title: 'Resultados', text: 'Respostas fora do horário e agendamentos do mês.' },
       { title: 'Dinheiro recuperado', text: 'O valor das consultas marcadas fora do horário.' },

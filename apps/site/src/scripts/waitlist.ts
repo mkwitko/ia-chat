@@ -4,6 +4,8 @@
 declare global {
   interface Window {
     turnstile?: { reset(): void };
+    /** Turnstile calls it by name (data-error-callback) when the check cannot run. */
+    waitlistCheckFailed?: () => void;
   }
 }
 
@@ -29,6 +31,8 @@ const MESSAGES = {
   invalid: 'Não conseguimos validar o envio. Confira o e-mail e envie de novo.',
   tooMany: 'Muitas tentativas seguidas. Espere um minuto e envie de novo.',
   failed: 'Sem conexão com o nosso servidor agora. Confira a internet e envie de novo.',
+  checkFailed:
+    'A verificação de segurança não carregou. Recarregue a página ou peça o convite por e-mail.',
 } as const;
 
 type SendResult = typeof DONE | keyof Pick<typeof MESSAGES, 'invalid' | 'tooMany' | 'failed'>;
@@ -165,8 +169,15 @@ function partsOf(box: HTMLElement): Parts {
   };
 }
 
+const allParts: Parts[] = [];
+// The error box already carries the contact e-mail, so a failed check still leaves a way in.
+window.waitlistCheckFailed = () => {
+  for (const parts of allParts) showSendError(parts, MESSAGES.checkFailed);
+};
+
 for (const box of document.querySelectorAll<HTMLElement>(BOX)) {
   const parts = partsOf(box);
+  allParts.push(parts);
   parts.submit.dataset.label = parts.submit.textContent;
   parts.form.addEventListener('submit', (event) => {
     event.preventDefault();

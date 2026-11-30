@@ -3,9 +3,8 @@ import { PlanId } from '@app/core';
 import { exampleBill } from '../lib/example-bill.ts';
 import './month-bill.css';
 
-// The example month (founder/landing-brief.md, section 8), on the landing and on /precos: the
-// featured plan plus the Meta estimate, drawn as one ruler. Extra content (terms, action) goes in
-// the slot.
+// The example month (founder/landing-brief.md, section 8), inside the Meta section of /precos: the
+// featured plan plus the Meta estimate, drawn as one ruler. The section around it explains Meta.
 const bill = exampleBill(PlanId.agenda);
 ---
 
@@ -22,9 +21,5 @@ const bill = exampleBill(PlanId.agenda);
     </div>
     <div class="total"><dt>Total do mês</dt><dd>cerca de {bill.totalAbout}</dd></div>
   </dl>
-  <p class="fine">
-    As primeiras {bill.freeReplies} respostas do mês são grátis na Meta. É estimativa: depende do
-    seu volume. <a href="/precos#meta">Veja a tabela da Meta</a>.
-  </p>
   <slot />
 </div>
