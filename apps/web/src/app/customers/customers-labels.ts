@@ -17,7 +17,7 @@ export const StageLabel: Record<Stage, string> = defineMessages({
     [Stage.booked]: 'Agendado',
     [Stage.attended]: 'Cliente',
     [Stage.notBooked]: 'Não agendou',
-    [Stage.lost]: 'Perdido',
+    [Stage.lost]: 'Sem retorno',
   },
   [Locale.enUS]: {},
 });
@@ -29,7 +29,7 @@ export const StageHelp: Record<Stage, string> = defineMessages({
     [Stage.booked]: 'Agendado: tem um atendimento marcado.',
     [Stage.attended]: 'Cliente: já veio a pelo menos um atendimento.',
     [Stage.notBooked]: 'Não agendou: conversou, mas não marcou, ou só cancelou ou faltou.',
-    [Stage.lost]: 'Perdido: você marcou que a pessoa não vai voltar.',
+    [Stage.lost]: 'Sem retorno: você marcou que a pessoa não vai voltar.',
   },
   [Locale.enUS]: {},
 });

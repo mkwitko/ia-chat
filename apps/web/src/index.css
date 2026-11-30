@@ -11,6 +11,7 @@
   --bg: #fafafa;
   --surface: #ffffff;
   --surface-2: #f1f1f2;
+  --skeleton: #e6e6e9;
   --ink: #111214;
   --ink-2: #63636b;
   --line: #e4e4e7;
@@ -54,6 +55,7 @@
   --bg: #09090b;
   --surface: #141417;
   --surface-2: #1c1c20;
+  --skeleton: #2a2a30;
   --ink: #f2f2f3;
   --ink-2: #a1a1aa;
   --line: #27272a;
@@ -101,6 +103,7 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
+  --color-skeleton: var(--skeleton);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -129,7 +132,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   html,
   body,

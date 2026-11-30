@@ -12,12 +12,11 @@ export const NEW_BOOKING_PATH = `${Route.agenda}?novo=1`;
 
 /** Today's appointments, in the tenant's timezone. */
 export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
-  const asked = new Set(home.attention.toMark.map((item) => item.id));
-  const upcoming = home.today.filter((item) => !asked.has(item.id));
-  const empty = home.today.length === 0 ? Copy.todayEmpty : Copy.todayDone;
+  // Same as Agenda: past ones nobody marked stay listed, with "veio ou faltou?" as their state.
+  const upcoming = home.today;
   return (
     <Section title={Copy.todayHeading}>
-      {upcoming.length === 0 && <Note>{empty}</Note>}
+      {upcoming.length === 0 && <Note>{Copy.todayEmpty}</Note>}
       {upcoming.length > 0 && (
         <CardList>
           {upcoming.map((item) => (

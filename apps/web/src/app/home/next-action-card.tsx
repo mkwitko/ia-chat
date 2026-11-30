@@ -22,10 +22,11 @@ const CARD = 'mx-4 mb-8 grid gap-4 rounded-xl border bg-card p-5 shadow-card md:
 export function NextActionCard({
   next,
   timezone,
-}: Readonly<{ next: NextAction; timezone: string }>) {
+  others,
+}: Readonly<{ next: NextAction; timezone: string; others: number }>) {
   switch (next.kind) {
     case NextKind.conversation:
-      return <ConversationNext item={next.item} more={next.more} />;
+      return <ConversationNext item={next.item} more={others} />;
     case NextKind.status:
       return <StatusCard status={next.status} />;
     case NextKind.toMark:

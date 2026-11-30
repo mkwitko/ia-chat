@@ -33,7 +33,7 @@ export function ThemeToggle({ className }: Readonly<{ className?: string }>) {
           <label
             key={value}
             className={cn(
-              'flex min-h-9 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1 text-xs font-medium text-muted-foreground transition-colors',
+              'flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1 text-xs font-medium text-muted-foreground transition-colors',
               'has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring',
               choice === value && 'bg-card text-foreground shadow-card',
             )}

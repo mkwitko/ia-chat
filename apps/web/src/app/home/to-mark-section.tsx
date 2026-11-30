@@ -47,7 +47,7 @@ function ToMarkRow({ item, timezone }: Readonly<{ item: HomeAppointment; timezon
 }
 
 /** Batch mark: everyone came (a wrong mark is corrected in the client's record). */
-function MarkAll({ items }: Readonly<{ items: HomeAppointment[] }>) {
+export function MarkAll({ items }: Readonly<{ items: { id: string }[] }>) {
   const attendance = useAttendance();
   return (
     <li className="px-4 py-3">

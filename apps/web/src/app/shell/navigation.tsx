@@ -3,7 +3,7 @@ import { LogOut } from 'lucide-react';
 import { MoreCopy, NavCopy, PRODUCT_NAME } from '@/copy';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
-import { Route } from '@/routes';
+import { inThread, Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
 import { BrandMark } from '../brand-mark';
 import { NAV_ITEMS, type NavItem } from './nav-items';
@@ -34,7 +34,7 @@ export function Navigation({ pending }: Readonly<{ pending: number }>) {
     <nav
       aria-label={NavCopy.label}
       className={cn(
-        inSetup && PHONE_HIDDEN,
+        (inSetup || inThread(pathname)) && PHONE_HIDDEN,
         'fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:inset-auto md:flex md:w-64 md:shrink-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:gap-5 md:border-t-0 md:border-r md:px-3 md:py-4',
       )}
     >

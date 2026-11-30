@@ -23,7 +23,7 @@ export function ResultsScreen() {
   const results = useResults(period);
   return (
     <Screen
-      back={{ to: Route.home, label: Copy.back }}
+      back={{ to: Route.home, label: Copy.back, className: 'mt-3 -mb-3 px-4 md:hidden' }}
       title={Copy.title}
       help={HelpArticle.results}
       hint={Copy.hint}

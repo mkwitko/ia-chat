@@ -78,7 +78,7 @@ function EditField({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="w-full rounded-lg border border-input bg-card p-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="w-full rounded-lg border border-input bg-card p-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring"
       />
     </>
   );

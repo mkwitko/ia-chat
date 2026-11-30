@@ -8,6 +8,8 @@ interface ChoicePillsProps<T> {
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  /** Tighter pills for a narrow column (Conversas list beside the thread). */
+  compact?: boolean;
 }
 
 /**
@@ -20,15 +22,17 @@ export function ChoicePills<T>({
   options,
   value,
   onChange,
+  compact = false,
 }: Readonly<ChoicePillsProps<T>>) {
   return (
-    <fieldset className="flex flex-wrap gap-2 px-4 py-2 md:px-0">
+    <fieldset className={cn('flex flex-wrap px-4 py-2 md:px-0', compact ? 'gap-1.5' : 'gap-2')}>
       <legend className="sr-only">{legend}</legend>
       {options.map((option) => (
         <label
           key={option.label}
           className={cn(
-            'flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+            compact ? 'px-3' : 'px-4',
+            'flex min-h-11 cursor-pointer items-center rounded-full border text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
             value === option.value
               ? 'border-primary bg-primary text-primary-foreground'
               : 'bg-card text-muted-foreground hover:border-line-strong hover:text-foreground',

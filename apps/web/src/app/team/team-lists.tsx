@@ -15,7 +15,7 @@ import {
 import { ROLE_LABEL, TeamCopy as Copy, TeamRole } from './team-copy';
 
 const SELECT =
-  'h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30';
+  'h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring dark:bg-input/30';
 const ROW = 'flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4';
 const PICKABLE = [TeamRole.receptionist, TeamRole.professional];
 const fail = () => notifyError(Copy.failed);

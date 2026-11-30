@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { authClient } from '@/lib/auth-client';
-import { Route } from '@/routes';
+import { cn } from '@/lib/utils';
+import { inThread, Route } from '@/routes';
 import { useConversations } from '../inbox/inbox-api';
 import { InboxCopy } from '../inbox/inbox-copy';
 import { needsYou } from '../inbox/conversations-screen';
@@ -25,7 +26,8 @@ function Frame() {
   const conversations = useConversations();
   const [alert = null] = useServiceAlerts();
   // Início shows the same alert inside its status card: one status area per screen.
-  const onHome = useLocation().pathname === Route.home;
+  const { pathname } = useLocation();
+  const onHome = pathname === Route.home;
   const pending = conversations.data?.filter(needsYou).length ?? 0;
   return (
     <div className="flex h-full flex-col">
@@ -38,7 +40,9 @@ function Frame() {
       )}
       <div className="flex min-h-0 flex-1">
         <Navigation pending={pending} />
-        <main className="min-w-0 flex-1 overflow-y-auto pb-20 md:pb-0">
+        <main
+          className={cn('min-w-0 flex-1 overflow-y-auto md:pb-0', !inThread(pathname) && 'pb-20')}
+        >
           <Outlet />
         </main>
       </div>

@@ -67,5 +67,8 @@ export type LegacyRoute = (typeof LegacyRoute)[keyof typeof LegacyRoute];
 
 export const invitePath = (token: string) => `/convite/${token}`;
 export const teamInvitePath = (id: string) => `/convite-equipe/${id}`;
+/** An open conversation: on the phone the thread owns the whole screen (no bottom bar). */
+export const inThread = (pathname: string) => pathname.startsWith(`${Route.conversations}/`);
+
 export const conversationPath = (id: string) => `${Route.conversations}/${id}`;
 export const customerPath = (id: string) => `${Route.customers}/${id}`;

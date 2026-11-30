@@ -84,6 +84,7 @@ function FilterBar({ value, onChange, items }: Readonly<FilterBarProps>) {
       options={options}
       value={value}
       onChange={onChange}
+      compact
     />
   );
 }

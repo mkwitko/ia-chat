@@ -10,7 +10,7 @@ export const AssistantSummaryCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Assistente',
     intro: 'Como o assistente conversa com os pacientes e o que ele sabe responder.',
-    autonomy: 'Quanto ele faz sozinho',
+    autonomy: 'Quanto o assistente faz sozinho',
     identity: 'Como ele se apresenta',
     tone: 'Jeito de escrever',
     knowledge: 'O que ele sabe responder',

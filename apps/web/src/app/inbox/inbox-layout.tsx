@@ -1,6 +1,9 @@
-import { Outlet, useParams } from 'react-router';
+import { Navigate, Outlet, useParams } from 'react-router';
+import { useMedia, WIDE_QUERY } from '@/lib/use-media';
+import { conversationPath } from '@/routes';
 import { cn } from '@/lib/utils';
-import { ConversationsScreen } from './conversations-screen';
+import { ConversationsScreen, needsYou } from './conversations-screen';
+import { useConversations } from './inbox-api';
 import { InboxCopy } from './inbox-copy';
 
 /**
@@ -23,8 +26,16 @@ export function InboxLayout() {
   );
 }
 
-/** Right pane with no conversation open (lg only). */
+/**
+ * Right pane with no conversation open (lg only): opens the first one that needs the
+ * professional, so the wide screen starts at work instead of at an instruction.
+ */
 export function NoConversation() {
+  const wide = useMedia(WIDE_QUERY);
+  const { data, isPending } = useConversations();
+  const first = data?.find(needsYou);
+  if (isPending) return null;
+  if (wide && first) return <Navigate to={conversationPath(first.id)} replace />;
   return (
     <div className="grid h-full place-items-center px-8">
       <p className="max-w-xs text-center text-sm text-balance text-muted-foreground">

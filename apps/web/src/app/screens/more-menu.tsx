@@ -1,5 +1,7 @@
 import { LogOut } from 'lucide-react';
 import { MoreCopy } from '@/copy';
+import { cn } from '@/lib/utils';
+import { ThemeToggle } from '../shell/theme-toggle';
 import { Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
 import { SetupCopy, useSetupProgress } from '../shell/setup-progress';
@@ -31,6 +33,9 @@ export function MoreMenu() {
           </li>
         ))}
       </ul>
+      <div className={cn(GROUP, 'p-4')}>
+        <ThemeToggle />
+      </div>
       <SignOutRow />
     </div>
   );

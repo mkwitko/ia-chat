@@ -3,7 +3,8 @@ import { EmptyState } from '../screens/empty-state';
 import { AgendaCopy as Copy } from './agenda-copy';
 import { addDaysIso, dayOf, dayTitle, lastDayOf } from './agenda-dates';
 import type { AgendaView } from './agenda-api';
-import { AppointmentRow } from './appointment-row';
+import { MarkAll } from '../home/to-mark-section';
+import { AppointmentRow, isUnmarkedPast } from './appointment-row';
 import { BookingKind, type BookingTarget } from './booking-form';
 import { TimeOffNote } from './time-off-note';
 import { WaitlistSection } from './waitlist-section';
@@ -90,21 +91,35 @@ function DaySection({ day, agenda, showTitle, onNew, names }: Readonly<DayProps>
           {Copy.emptyWeek}
         </p>
       )}
-      {items.length > 0 && (
-        <ul className="divide-y border-y bg-card md:rounded-xl md:border md:shadow-card">
-          {items.map((item) => (
-            <AppointmentRow
-              key={item.id}
-              item={item}
-              timezone={timezone}
-              onMove={onNew}
-              professional={names?.get(item.professionalId)}
-            />
-          ))}
-        </ul>
-      )}
+      <DayList items={items} agenda={agenda} onMove={onNew} names={names} />
       <WaitlistSection items={waiting} timezone={timezone} compact={showTitle} />
     </section>
+  );
+}
+
+interface ListProps {
+  items: AgendaView['appointments'];
+  agenda: AgendaView;
+  onMove: BodyProps['onNew'];
+  names: BodyProps['names'];
+}
+
+function DayList({ items, agenda, onMove, names }: Readonly<ListProps>) {
+  const past = items.filter((item) => isUnmarkedPast(item));
+  if (items.length === 0) return null;
+  return (
+    <ul className="divide-y border-y bg-card md:rounded-xl md:border md:shadow-card">
+      {items.map((item) => (
+        <AppointmentRow
+          key={item.id}
+          item={item}
+          timezone={agenda.timezone}
+          onMove={onMove}
+          professional={names?.get(item.professionalId)}
+        />
+      ))}
+      {past.length > 1 && <MarkAll items={past} />}
+    </ul>
   );
 }
 
