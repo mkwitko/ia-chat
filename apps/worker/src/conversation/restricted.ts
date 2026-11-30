@@ -6,18 +6,24 @@ import { DeliveryMode, type TurnReply } from './turn-types.ts';
 export const RESTRICTED_MESSAGE =
   'Recebi a sua mensagem. O profissional vai te responder em breve.';
 
+/** The assistant is off: before the first payment (setup), the overdue ladder, a cancellation. */
+const SILENT: ReadonlySet<TenantStatus> = new Set([
+  TenantStatus.setup,
+  TenantStatus.restricted,
+  TenantStatus.cancelled,
+]);
+
 /**
- * True when no model call may be made (E-18): this month's overage passed the owner's cap, or a
- * trial reached its conversation cap (RF-81).
+ * True when no model call may be made (E-18): the tenant is not paying (no setup fee and first
+ * month yet, overdue, cancelled), this month's overage passed the owner's cap, or a legacy trial
+ * reached its conversation cap (RF-81).
  */
 export async function isRestricted(tx: Tx, tenantId: string): Promise<boolean> {
   const tenant = await tx.tenant.findUniqueOrThrow({
     where: { id: tenantId },
     select: { plan: true, overageCapCents: true, status: true },
   });
-  // E-25: the overdue ladder (restricted) and a cancelled subscription also stop the model.
-  if (tenant.status === TenantStatus.restricted || tenant.status === TenantStatus.cancelled)
-    return true;
+  if (SILENT.has(tenant.status)) return true;
   const counter = await tx.usageCounter.findUnique({
     where: { tenantId_month: { tenantId, month: monthOf(new Date()) } },
   });

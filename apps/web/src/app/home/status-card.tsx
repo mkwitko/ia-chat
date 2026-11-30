@@ -11,10 +11,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
 import { ProgressBar } from '../screens/progress-bar';
+import { usePaymentStatus } from './use-payment-status';
 import { ServiceStatus } from '../shell/service-status';
 import { useSetupProgress } from '../shell/setup-progress';
-import { TrialCopy } from '../shell/trial-copy';
-import { useTrial, TrialPhase } from '../shell/trial-api';
 import { useServiceAlerts } from '../shell/use-service-alerts';
 import { HomeCopy } from './home-copy';
 import { StatusKind, topStatus, type StatusAction, type TopStatus } from './status-model';
@@ -25,7 +24,7 @@ const Copy = HomeCopy.status;
 export function useTopStatus(): TopStatus {
   const alerts = useServiceAlerts();
   const setup = useSetupProgress();
-  const trial = useTrial().data;
+  const payment = usePaymentStatus();
   const tip = useNextTip();
   return topStatus({
     problems: alerts.map((alert) => ({
@@ -38,8 +37,7 @@ export function useTopStatus(): TopStatus {
       total: setup.total,
       action: { label: Copy.setupAction, to: Route.onboarding },
     },
-    trialDaysLeft: trial?.phase === TrialPhase.active ? trial.daysLeft : null,
-    trialAction: { label: TrialCopy.action, to: Route.usage },
+    payment,
     tip: tip && { title: tip.title, action: { label: TipCopy.open, to: tip.to } },
   });
 }
@@ -47,7 +45,7 @@ export function useTopStatus(): TopStatus {
 const ICON: Record<StatusKind, LucideIcon> = {
   [StatusKind.problem]: CircleAlert,
   [StatusKind.setup]: ListChecks,
-  [StatusKind.trialEnding]: Clock,
+  [StatusKind.payment]: Clock,
   [StatusKind.tip]: Lightbulb,
   [StatusKind.ok]: CircleCheck,
 };
@@ -56,9 +54,8 @@ function titleOf(status: TopStatus): string {
   switch (status.kind) {
     case StatusKind.problem:
     case StatusKind.setup:
+    case StatusKind.payment:
       return status.title;
-    case StatusKind.trialEnding:
-      return TrialCopy.endingTitle(status.daysLeft);
     case StatusKind.tip:
       return Copy.tipTitle;
     case StatusKind.ok:
@@ -83,8 +80,8 @@ function Detail({ status }: Readonly<{ status: TopStatus }>) {
       </div>
     );
   }
-  if (status.kind === StatusKind.trialEnding)
-    return <p className="text-muted-foreground">{TrialCopy.endingBody}</p>;
+  if (status.kind === StatusKind.payment)
+    return <p className="text-muted-foreground">{status.body}</p>;
   if (status.kind === StatusKind.tip) return <p>{status.title}</p>;
   return null;
 }

@@ -3,12 +3,14 @@ import { CLINICA_INCLUDED_PROFESSIONALS, EXTRA_PROFESSIONAL, PLANS, PlanId, SELL
 import { FEATURED_PLAN, PLAN_NAMES, PLAN_ORDER } from '../lib/plans-view.ts';
 import { formatBrl, formatBrlShort, formatCount } from '../lib/money.ts';
 
-// The four plans; only SELLABLE_PLANS take an invite now, the others show "em breve".
+// The four plans; SELLABLE_PLANS take an invite (all four since 30/11/2026).
 const SUMMARIES = {
   [PlanId.essencial]: 'Responde na hora, no seu tom, e passa a conversa para você.',
   [PlanId.agenda]: 'Tudo do Essencial, e marca, remarca e lembra no seu Google Agenda.',
-  [PlanId.pro]: 'Sinal por Pix, lista de espera e retorno de pacientes.',
-  [PlanId.clinica]: 'Vários profissionais, equipe e permissões.',
+  [PlanId.pro]:
+    'Tudo do Agenda, e lista de espera, saldo de pacotes e dinheiro recuperado. Leitura de documento: em breve.',
+  [PlanId.clinica]:
+    'Tudo do Pro, com vários profissionais, equipe e permissões. Salas e relatórios por profissional: em breve.',
 } as const satisfies Record<PlanId, string>;
 
 const sellable: readonly PlanId[] = SELLABLE_PLANS;
