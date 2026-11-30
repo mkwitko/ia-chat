@@ -74,13 +74,21 @@
 .plan-grid .btn {
   width: 100%;
 }
+.plan-grid .incl {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.plan-grid .recap {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 20px;
+}
 .plan-grid .inc {
   display: grid;
   align-content: start;
   gap: 8px;
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
   font-size: 15px;
   line-height: 22px;
 }
@@ -131,14 +139,9 @@
   }
   .plan-grid .plan.featured {
     z-index: 1;
-    margin: -12px 0;
-    padding-top: 36px;
-    padding-bottom: 36px;
-    background: var(--surface);
-    border-left-color: transparent;
-    border-radius: 0;
-    box-shadow: 0 0 0 1.5px var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
   }
+  .plan-grid .plan.featured,
   .plan-grid .featured + .plan {
     border-left-color: transparent;
   }

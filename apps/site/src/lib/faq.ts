@@ -1,5 +1,4 @@
 import { exampleBill } from './example-bill.ts';
-import { setupTerms } from './plan-offer.ts';
 
 export interface Faq {
   question: string;
@@ -7,7 +6,6 @@ export interface Faq {
 }
 
 const bill = exampleBill();
-const setup = setupTerms();
 
 /**
  * The remaining objections (founder/landing-copy.md, section 10, with the owner's decisions of
@@ -31,19 +29,11 @@ export const FAQS: readonly Faq[] = [
     answer: 'Não. Antes de pagar, você vê o simulador com os seus serviços.',
   },
   {
-    question: 'O que a implantação inclui?',
-    answer: `Configuração por áudio e simulador conferido com você. Se, por motivo nosso, o assistente não estiver atendendo em até ${setup.guaranteeDays} dias úteis, devolvemos os ${setup.fee}.`,
-  },
-  {
     question: 'Quem paga a Meta?',
     answer: `Você, direto à Meta. Cerca de ${bill.metaAbout} em ${bill.conversations} conversas.`,
   },
   {
     question: 'E se eu quiser parar?',
     answer: 'Cancela no painel, sem multa. Usa até o fim do mês pago.',
-  },
-  {
-    question: 'E numa urgência?',
-    answer: 'Indica o SAMU 192 e avisa você na hora.',
   },
 ];

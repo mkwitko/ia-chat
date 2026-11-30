@@ -29,19 +29,22 @@ const plans = planOffers();
         <a class:list={['btn', { ghost: !plan.featured }]} href="/#convite">
           Pedir convite
         </a>
-        <ul class="inc" aria-label={`O que o ${plan.name} inclui`}>
-          {plan.includes.map((item) => (
-            <li>
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M3.5 8.5l3 3 6-7" />
-              </svg>
-              <span>
-                {item.label}
-                {'soon' in item && item.soon && <span class="pill">Em breve</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div class="incl">
+          {plan.recap && <p class="recap">{plan.recap}</p>}
+          <ul class="inc" aria-label={`O que o ${plan.name} inclui`}>
+            {plan.includes.map((item) => (
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3.5 8.5l3 3 6-7" />
+                </svg>
+                <span>
+                  {item.label}
+                  {'soon' in item && item.soon && <span class="pill">Em breve</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </article>
     ))
   }

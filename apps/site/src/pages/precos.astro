@@ -26,15 +26,19 @@ const example = planOffers().find((plan) => plan.featured);
   <section class="p-hero wrap">
     <h1>Escolha seu plano.</h1>
     <p class="lede prose">
-      Preço aberto. Implantação única de {setup.fee}, em {setup.installments}x sem juros. Sem
-      fidelidade. O que cada plano inclui, o que acontece se passar das conversas do plano e o que a
-      Meta cobra à parte estão logo abaixo.
+      Preço aberto, sem fidelidade. O que cada plano inclui, o que acontece se passar das conversas
+      do plano e o que a Meta cobra à parte estão logo abaixo.
     </p>
   </section>
 
   <section class="block wrap" aria-labelledby="planos">
     <h2 id="planos" class="sr-only">Planos</h2>
+    <SetupTerms part="guarantee" />
     <PlanGrid />
+    <p class="legend muted small">
+      <strong>Franquia:</strong> as conversas que o plano já inclui por mês.
+      {' '}<strong>Excedente:</strong> cada conversa além disso, cobrada à parte.
+    </p>
     <SetupTerms overage={false} />
   </section>
 
@@ -60,11 +64,15 @@ const example = planOffers().find((plan) => plan.featured);
 
   <section class="block wrap" aria-labelledby="meta">
     <h2 id="meta">Custo da Meta, pago por você</h2>
-    <p class="prose">
-      A Meta, empresa dona do WhatsApp, cobra à parte pelas mensagens que o assistente envia
-      ativamente pelo WhatsApp oficial, como lembretes. O valor vai direto no seu cartão. Respostas enviadas por você no celular não são
-      cobradas. Estimativa para três perfis de uso, em {META_ESTIMATE_DATE}:
-    </p>
+    <div class="prose">
+      <p>
+        <strong>Por que a Meta cobra?</strong> O WhatsApp oficial pertence à Meta, e ela cobra de
+        qualquer empresa que envia mensagens ativas pela plataforma, como lembretes e
+        confirmações. Não é taxa nossa: o valor vai direto no seu cartão. Respostas enviadas por
+        você no celular não são cobradas.
+      </p>
+      <p>Estimativa do valor mensal para três perfis de uso, em {META_ESTIMATE_DATE}:</p>
+    </div>
     <div class="scroll">
       <table>
         <caption class="sr-only">Estimativa mensal do custo da Meta por perfil de uso</caption>
@@ -131,6 +139,10 @@ const example = planOffers().find((plan) => plan.featured);
     font-size: clamp(28px, 3.6vw, 40px);
     line-height: 1.1;
     letter-spacing: -0.03em;
+  }
+  .legend {
+    margin: 16px 0 0;
+    max-width: 60ch;
   }
   .block {
     padding: 72px var(--gutter) 0;

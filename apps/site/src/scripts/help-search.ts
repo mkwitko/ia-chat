@@ -3,6 +3,7 @@ import {
   POPULAR_ARTICLE_IDS,
   resultsMessage,
   searchHelp,
+  snippetFor,
   type SearchItem,
 } from '../lib/help-search.ts';
 
@@ -20,14 +21,14 @@ async function load(): Promise<SearchItem[]> {
   return index;
 }
 
-function resultItem(item: SearchItem): HTMLLIElement {
+function resultItem(item: SearchItem, query = ''): HTMLLIElement {
   const li = document.createElement('li');
   const link = document.createElement('a');
   link.href = item.href ?? `${ARTICLE_BASE}${item.id}`;
   link.textContent = item.title;
   const small = document.createElement('span');
   small.className = 'summary muted small';
-  small.textContent = item.category;
+  small.textContent = query ? snippetFor(item, query) : item.category;
   li.append(link, small);
   return li;
 }
@@ -54,7 +55,9 @@ function render(items: SearchItem[], query: string) {
     return;
   }
   const results = searchHelp(items, query);
-  list?.replaceChildren(...(results.length > 0 ? results.map(resultItem) : fallbackItems(items)));
+  list?.replaceChildren(
+    ...(results.length > 0 ? results.map((item) => resultItem(item, query)) : fallbackItems(items)),
+  );
   if (status) status.textContent = resultsMessage(results.length);
 }
 

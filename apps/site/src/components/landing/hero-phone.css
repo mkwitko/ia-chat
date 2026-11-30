@@ -129,6 +129,7 @@
   line-height: 18px;
   color: var(--ink-2);
   text-align: center;
+  text-wrap: balance;
 }
 
 @media (prefers-color-scheme: dark) {

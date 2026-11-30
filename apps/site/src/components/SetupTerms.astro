@@ -7,27 +7,29 @@ import { setupTerms } from '../lib/plan-offer.ts';
 interface Props {
   /** /precos explains the overage in its own section, so it hides this block. */
   overage?: boolean;
+  /** "guarantee": only the guarantee line, to sit next to the prices; "rest": everything else. */
+  part?: 'guarantee' | 'rest';
 }
-const { overage = true } = Astro.props;
+const { overage = true, part = 'rest' } = Astro.props;
 const t = setupTerms();
 ---
 
-<dl class="setup">
-  <div class="key guarantee">
+<dl class:list={['setup', { solo: part === 'guarantee' }]}>
+  {part === 'guarantee' && (<div class="key guarantee">
     <dt>Atendendo em {t.guaranteeDays} dias úteis, ou devolvemos.</dt>
     <dd>
       Se, por motivo nosso, o assistente não estiver atendendo em até {t.guaranteeDays} dias úteis
-      depois do pagamento, devolvemos os {t.fee} da implantação.
+      depois do pagamento, devolvemos o valor da implantação.
     </dd>
-  </div>
-  <div class="key">
+  </div>)}
+  {part === 'rest' && (<div class="key">
     <dt>Implantação: {t.fee}, uma vez.</dt>
     <dd>
       Em {t.installments}x sem juros de {t.installment}, junto com as duas primeiras mensalidades.
       Configuração feita por nós e simulador conferido com você.
     </dd>
-  </div>
-  {overage && (<div>
+  </div>)}
+  {part === 'rest' && overage && (<div>
     <dt>Excedente</dt>
     <dd>
       Uma conversa é a troca de mensagens com um paciente sem pausa maior que 24 horas. Passou da franquia (as conversas incluídas no plano)? Cada conversa a mais custa{' '}
@@ -35,14 +37,14 @@ const t = setupTerms();
       {String(WARNING_PERCENT)}%. Você define um teto.
     </dd>
   </div>)}
-  <div>
+  {part === 'rest' && (<div>
     <dt>Meta à parte</dt>
     <dd>
       Os lembretes e as mensagens que o assistente envia ativamente são cobrados pela Meta, direto
       no seu cartão, não por nós.
       <a href="/precos#meta">Veja quanto costuma dar</a>
     </dd>
-  </div>
+  </div>)}
 </dl>
 
 <style>
@@ -82,8 +84,15 @@ const t = setupTerms();
     min-height: 44px;
     font-weight: 500;
   }
+  .setup.solo {
+    margin: 0 0 24px;
+  }
+  .setup.solo div {
+    padding: 0 0 16px;
+    border-top: 0;
+  }
   @media (min-width: 720px) {
-    .setup {
+    .setup:not(.solo) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       margin-top: 56px;
     }

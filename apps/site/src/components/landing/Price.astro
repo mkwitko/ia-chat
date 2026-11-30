@@ -1,28 +1,105 @@
 ---
-import PlanGrid from '../PlanGrid.astro';
-import SetupTerms from '../SetupTerms.astro';
-import { setupTerms } from '../../lib/plan-offer.ts';
+import { planOffers } from '../../lib/plan-offer.ts';
 
-// Section 9 (founder/landing-copy.md): every plan side by side, then the setup terms.
-const { fee } = setupTerms();
+// Section 9 (founder/landing-copy.md), compact: one row per plan. The full grid, the guarantee,
+// the setup fee and the Meta notes live on /precos.
+const plans = planOffers();
 ---
 
 <section class="pricing wrap" id="planos" aria-labelledby="planos-titulo">
   <header class="l-head">
     <h2 id="planos-titulo">Escolha seu plano.</h2>
-    <p>Preço aberto. Implantação única de {fee}. Sem fidelidade.</p>
+    <p>Preço aberto. Sem fidelidade.</p>
   </header>
-  <PlanGrid />
-  <SetupTerms />
+  <ul class="rows">
+    {
+      plans.map((plan) => (
+        <li>
+          <h3>
+            {plan.name}
+            {plan.featured && <span class="badge">Recomendado</span>}
+          </h3>
+          <p class="amount">
+            <span class="n">{plan.price}</span><span class="per">/mês</span>
+          </p>
+          <p class="line">
+            {plan.tagline} <span class="conv">{plan.conversations} conversas/mês.</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <a class="btn ghost" href="/precos">Comparar os planos</a>
 </section>
 
 <style>
   .pricing {
-    padding-top: 112px;
+    padding-top: 80px;
+  }
+  .rows {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .rows li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 18px;
+  }
+  .badge {
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--action);
+    color: var(--action-ink);
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+  .amount {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin: 0;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  .per {
+    color: var(--ink-2);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  .line {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .conv {
+    white-space: nowrap;
+  }
+  @media (min-width: 720px) {
+    .rows li {
+      grid-template-columns: 200px 140px 1fr;
+      align-items: baseline;
+      gap: 16px 24px;
+    }
+    .line {
+      grid-column: auto;
+    }
   }
   @media (min-width: 1100px) {
     .pricing {
-      padding-top: 160px;
+      padding-top: 120px;
     }
   }
 </style>

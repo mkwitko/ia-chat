@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchIndex, resultsMessage, searchHelp, stripMarkdown } from './help-search.ts';
+import {
+  buildSearchIndex,
+  resultsMessage,
+  searchHelp,
+  snippetFor,
+  stripMarkdown,
+} from './help-search.ts';
 
 const index = buildSearchIndex([
   {
@@ -67,12 +73,53 @@ describe('help search', () => {
       },
     ]);
     expect(searchHelp(more, 'caiu').map((i) => i.id)).toEqual(['aviso-desconectado']);
-    expect(searchHelp(index, 'robô').map((i) => i.id)).toEqual(['passo-ativacao']);
+    expect(searchHelp(more, 'robô')).toEqual([]);
+    expect(
+      searchHelp(
+        buildSearchIndex([
+          { id: 'a', title: 'Tela do assistente', summary: '', category: '', body: '' },
+        ]),
+        'robô',
+      ),
+    ).toHaveLength(1);
   });
 
   it('writes the result count for the status region', () => {
     expect(resultsMessage(1)).toBe('1 artigo encontrado.');
     expect(resultsMessage(3)).toBe('3 artigos encontrados.');
     expect(resultsMessage(0)).toContain('Nenhum artigo');
+  });
+
+  it('ranks the item that says the word over items that only share a synonym', () => {
+    const faq = buildSearchIndex([
+      {
+        id: 'passo-x',
+        title: 'A tela Assistente',
+        summary: 'Quando o assistente atende.',
+        category: 'Começar',
+        body: 'O assistente usa estes horários.',
+      },
+      {
+        id: 'passo-y',
+        title: 'Passo 4: endereço',
+        summary: 'Onde fica.',
+        category: 'Começar',
+        body: 'O assistente informa o endereço.',
+      },
+      {
+        id: 'faq-0',
+        title: 'O paciente fala com um robô?',
+        summary: 'Com o assistente do consultório.',
+        category: 'Perguntas',
+        body: '',
+      },
+    ]);
+    expect(searchHelp(faq, 'robo').map((i) => i.id)).toEqual(['faq-0', 'passo-x']);
+  });
+
+  it('shows a short passage around the match, or the summary when the body has none', () => {
+    const [item] = index;
+    expect(item && snippetFor(item, 'aprovar')).toContain('aprovar antes de enviar');
+    expect(item && snippetFor(item, 'ativacao')).toBe(item?.summary);
   });
 });
