@@ -47,8 +47,8 @@ function ResetForm({ token }: Readonly<{ token: string | null }>) {
     >
       <NewPasswordField id="reset-password" value={password} onChange={setPassword} />
       <FormAlert message={failed ? Copy.invalid : null} />
-      <Button type="submit" disabled={action.pending || !token}>
-        {action.pending ? Copy.submitting : Copy.submit}
+      <Button type="submit" pending={action.pending} disabled={!token}>
+        {Copy.submit}
       </Button>
     </form>
   );

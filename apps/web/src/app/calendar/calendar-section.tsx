@@ -94,12 +94,12 @@ function ConnectButton({ label }: Readonly<{ label: string }>) {
   return (
     <Button
       className="justify-self-start"
-      disabled={connect.isPending}
+      pending={connect.isPending}
       onClick={() => {
         connect.mutate(undefined, { onError: () => notifyError(Copy.connectFailed) });
       }}
     >
-      {connect.isPending ? Copy.connecting : label}
+      {label}
     </Button>
   );
 }
@@ -162,7 +162,7 @@ function DisconnectButton() {
     <Button
       variant="outline"
       className="justify-self-start"
-      disabled={disconnect.isPending}
+      pending={disconnect.isPending}
       onClick={() => {
         confirmThen(
           {

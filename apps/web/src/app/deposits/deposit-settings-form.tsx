@@ -7,7 +7,6 @@ import { ApiError } from '@/lib/api';
 import { centsToInput, parseReais } from '@/lib/money';
 import { notifyError } from '@/lib/notify';
 import { feedback } from '../setup/feedback';
-import { CommonCopy } from '../setup/setup-copy';
 import { useSaveDepositSettings, type DepositSettingsView } from './deposits-api';
 import { DepositsCopy as Copy } from './deposits-copy';
 
@@ -100,8 +99,8 @@ export function DepositSettingsForm({ view }: Readonly<{ view: DepositSettingsVi
         <Textarea id="pix-refund" {...text('refundPolicy')} />
       </div>
       <ServiceAmounts view={view} amounts={amounts} onChange={setAmounts} />
-      <Button type="submit" className="justify-self-start" disabled={save.isPending}>
-        {save.isPending ? CommonCopy.saving : Copy.save}
+      <Button type="submit" className="justify-self-start" pending={save.isPending}>
+        {Copy.save}
       </Button>
     </form>
   );

@@ -60,11 +60,12 @@ function SendButton({
     <Button
       type="submit"
       variant={hasDraft ? 'outline' : 'default'}
-      disabled={pending || empty}
+      pending={pending}
+      disabled={empty}
       className="max-sm:w-full"
     >
       <SendHorizontal aria-hidden="true" />
-      {pending ? Copy.sending : idle}
+      {idle}
     </Button>
   );
 }

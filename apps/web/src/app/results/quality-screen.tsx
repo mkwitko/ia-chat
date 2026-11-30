@@ -1,8 +1,9 @@
 import { ChevronRight } from 'lucide-react';
+import { CardSkeleton } from '@/components/ui/skeleton';
 import { Link } from 'react-router';
 import { Route } from '@/routes';
 import { FeatureKey, useFeatureOn } from '../features/features-api';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { Screen } from '../screens/screen';
 import { CardList, Note, Section } from '../screens/section';
 import { CountMetric, DurationMetric, MetricGrid, RateMetric } from './metric';
@@ -29,7 +30,7 @@ export function QualityScreen() {
   const quality = useQuality();
   return (
     <Screen back={{ to: Route.results, label: Copy.back }} title={Copy.title} hint={Copy.hint}>
-      {quality.isPending && <ListSkeleton />}
+      {quality.isPending && <CardSkeleton />}
       {quality.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void quality.refetch()} />
       )}

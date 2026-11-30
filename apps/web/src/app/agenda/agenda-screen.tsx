@@ -1,11 +1,12 @@
 import { useEffect, useState, type ComponentProps } from 'react';
+import { AgendaSkeleton } from '@/components/ui/skeleton';
 import { CalendarPlus } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { HelpArticle } from '../screens/screen-help';
 import { NavCopy } from '@/copy';
 import { useMedia, WIDE_QUERY } from '@/lib/use-media';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { Screen } from '../screens/screen';
 import { PendingDepositsLink } from '../deposits/pending-deposits-link';
 import { AgendaBody } from './agenda-body';
@@ -92,7 +93,7 @@ export function AgendaScreen() {
           }}
         />
       )}
-      {agenda.isPending && <ListSkeleton />}
+      {agenda.isPending && <AgendaSkeleton />}
       {agenda.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void agenda.refetch()} />
       )}

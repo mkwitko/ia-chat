@@ -97,8 +97,8 @@ function InviteForm() {
         roles={[TeamRole.receptionist, TeamRole.professional]}
         onChange={setRole}
       />
-      <Button type="submit" className="w-fit" disabled={invite.pending}>
-        {invite.pending ? Copy.sending : Copy.send}
+      <Button type="submit" className="w-fit" pending={invite.pending}>
+        {Copy.send}
       </Button>
     </form>
   );

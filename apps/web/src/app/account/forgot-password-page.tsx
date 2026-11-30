@@ -42,8 +42,8 @@ function ForgotForm() {
       <EmailField id="forgot-email" value={email} onChange={setEmail} />
       <FormNote message={sent ? Copy.sent : null} />
       <FormAlert message={action.error} />
-      <Button type="submit" disabled={action.pending}>
-        {action.pending ? Copy.submitting : Copy.submit}
+      <Button type="submit" pending={action.pending}>
+        {Copy.submit}
       </Button>
     </form>
   );

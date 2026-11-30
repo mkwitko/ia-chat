@@ -36,7 +36,7 @@ export function ConsentSection({
         {optedOut ? (
           <Note>{Copy.optedOutNote}</Note>
         ) : (
-          <Button variant="outline" disabled={record.isPending} onClick={onClick}>
+          <Button variant="outline" pending={record.isPending} onClick={onClick}>
             {Copy.recordOptOut}
           </Button>
         )}

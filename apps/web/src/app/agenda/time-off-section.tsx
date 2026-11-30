@@ -117,7 +117,7 @@ function TimeOffRow({ off, timezone }: Readonly<{ off: TimeOffItem; timezone: st
       <Button
         variant="ghost"
         className="text-danger"
-        disabled={remove.isPending}
+        pending={remove.isPending}
         onClick={() => {
           leave({
             message: Copy.removed,

@@ -39,9 +39,10 @@ function SummaryForm({ minute }: Readonly<{ minute: number }>) {
         type="submit"
         variant="outline"
         className="justify-self-start"
-        disabled={save.isPending || !time}
+        pending={save.isPending}
+        disabled={!time}
       >
-        {save.isPending ? CommonCopy.saving : CommonCopy.save}
+        {CommonCopy.save}
       </Button>
     </form>
   );

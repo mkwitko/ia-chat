@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { feedback } from '../setup/feedback';
 import { AreaField } from '../setup/fields';
-import { CommonCopy } from '../setup/setup-copy';
 import { useSaveLeadFollowUp, type LeadFollowUpView } from './growth-api';
 import { FeatureStatus } from '../features/feature-status';
 import { FOLLOW_UP_DAY_OPTIONS, GrowthCopy, MAX_FOLLOW_UP_TEXT } from './growth-copy';
@@ -36,9 +35,10 @@ export function LeadFollowUpSection({ view }: Readonly<{ view: LeadFollowUpView 
       <Button
         type="submit"
         className="justify-self-start"
-        disabled={save.isPending || !text.trim() || !changed}
+        pending={save.isPending}
+        disabled={!text.trim() || !changed}
       >
-        {save.isPending ? CommonCopy.saving : Copy.save}
+        {Copy.save}
       </Button>
     </form>
   );

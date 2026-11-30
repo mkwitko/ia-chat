@@ -1,11 +1,12 @@
 import { AccountCopy } from '../account-settings/account-copy';
+import { CardSkeleton } from '@/components/ui/skeleton';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { Route } from '@/routes';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { Screen } from '../screens/screen';
 import {
   useBilling,
@@ -32,7 +33,7 @@ export function BillingScreen() {
   const billing = useBilling();
   return (
     <Screen back={{ to: Route.account, label: AccountCopy.title }} title={Copy.title}>
-      {billing.isPending && <ListSkeleton />}
+      {billing.isPending && <CardSkeleton />}
       {billing.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void billing.refetch()} />
       )}
@@ -185,7 +186,7 @@ function CancelConfirm({ onBack }: Readonly<{ onBack: () => void }>) {
       <div className="flex gap-2">
         <Button
           variant="destructive"
-          disabled={cancel.isPending}
+          pending={cancel.isPending}
           onClick={() => {
             cancel.mutate(undefined, { onSuccess: () => toast.success(Copy.cancelled), onError });
           }}

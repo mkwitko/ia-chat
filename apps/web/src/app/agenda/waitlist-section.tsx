@@ -64,7 +64,7 @@ function WaitlistRow({ item, timezone }: Readonly<{ item: WaitlistItem; timezone
         variant="ghost"
         className="min-h-11"
         aria-label={Copy.removeLabel(name)}
-        disabled={remove.isPending}
+        pending={remove.isPending}
         onClick={() => {
           leave({
             message: Copy.removed,

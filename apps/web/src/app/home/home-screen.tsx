@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { CardSkeleton } from '@/components/ui/skeleton';
+import { LoadError } from '../inbox/query-states';
 import { EmptyState } from '../screens/empty-state';
 import { HelpArticle } from '../screens/screen-help';
 import { Screen } from '../screens/screen';
@@ -31,7 +32,7 @@ export function HomeScreen() {
     <Screen title={Copy.title} help={HelpArticle.home} hint={Copy.hint}>
       {/* While the home loads, only a problem that stops the service is worth showing. */}
       {!home.data && isUrgent(status) && <StatusCard status={status} />}
-      {home.isPending && <ListSkeleton />}
+      {home.isPending && <CardSkeleton />}
       {home.isError && (
         <LoadError
           message={Copy.loadFailed}

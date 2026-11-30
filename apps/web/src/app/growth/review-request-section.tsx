@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Route } from '@/routes';
 import { feedback } from '../setup/feedback';
-import { CommonCopy } from '../setup/setup-copy';
 import { useSaveReviewRequest, type ReviewRequestView } from './growth-api';
 import { GrowthCopy, REVIEW_HOUR_OPTIONS } from './growth-copy';
 import { FeatureStatus } from '../features/feature-status';
@@ -32,8 +31,13 @@ export function ReviewRequestSection({ view }: Readonly<{ view: ReviewRequestVie
       <p className="text-sm text-muted-foreground">{Copy.toggleHint}</p>
       <FeatureStatus state={view.feature} />
       <HoursSelect value={hours} onChange={setHours} />
-      <Button type="submit" className="justify-self-start" disabled={save.isPending || !changed}>
-        {save.isPending ? CommonCopy.saving : Copy.save}
+      <Button
+        type="submit"
+        className="justify-self-start"
+        pending={save.isPending}
+        disabled={!changed}
+      >
+        {Copy.save}
       </Button>
     </form>
   );

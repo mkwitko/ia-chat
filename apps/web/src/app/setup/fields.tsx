@@ -97,8 +97,8 @@ export function FormActions(props: Readonly<FormActionsProps>) {
   } = props;
   return (
     <div className="flex flex-wrap gap-2">
-      <Button type="submit" disabled={pending || disabled}>
-        {pending ? CommonCopy.saving : saveLabel}
+      <Button type="submit" pending={pending} disabled={disabled}>
+        {saveLabel}
       </Button>
       {onCancel && (
         <Button type="button" variant="ghost" onClick={onCancel}>

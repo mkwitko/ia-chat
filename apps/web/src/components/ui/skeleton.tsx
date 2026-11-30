@@ -1,0 +1,151 @@
+import type { ReactNode } from 'react';
+import { LoadingCopy } from '@/copy';
+import { cn } from '@/lib/utils';
+import { useDelayedFlag } from '@/lib/use-delayed-flag';
+
+/**
+ * RN-53: loading is a skeleton shaped like the content, with a text for screen readers.
+ * Each skeleton keeps the size of what it stands in for, so the content arriving moves nothing.
+ */
+
+const LIST_ROWS = 5;
+const SUMMARY_ROWS = 6;
+const BUBBLES = 5;
+const WEEK_DAYS = 7;
+const AGENDA_ROWS = 4;
+const STAT_CELLS = 4;
+const CARD_LINES = 3;
+const ALTERNATE = 2;
+const TALL_BUBBLE = 2;
+const BAR = 'block animate-pulse rounded bg-muted motion-reduce:animate-none';
+
+/** One grey block; give it the size of the thing it replaces. */
+export function Skeleton({ className }: Readonly<{ className?: string }>) {
+  return <span aria-hidden="true" className={cn(BAR, className)} />;
+}
+
+/**
+ * The status wrapper every skeleton shares. The screen-reader text is there from the first frame;
+ * the grey blocks wait ~150 ms (kept invisible, so the space is already taken) and a fast load never
+ * flashes them.
+ */
+export function LoadingFrame({
+  className,
+  children,
+}: Readonly<{ className?: string; children: ReactNode }>) {
+  const visible = useDelayedFlag(true);
+  return (
+    <div role="status" aria-busy="true">
+      <span className="sr-only">{LoadingCopy}</span>
+      <div aria-hidden="true" className={cn(className, !visible && 'invisible')}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const range = (count: number) => Array.from({ length: count }, (_, index) => index);
+
+/** Conversation, customer or deposit rows: avatar, two lines (72 px, like `ConversationRow`). */
+export function ListSkeleton({ rows = LIST_ROWS }: Readonly<{ rows?: number }>) {
+  return (
+    <LoadingFrame className="divide-y border-y bg-card md:rounded-xl md:border">
+      {range(rows).map((index) => (
+        <div key={index} className="flex min-h-[72px] items-center gap-3 px-4 py-2">
+          <Skeleton className="size-11 shrink-0 rounded-full" />
+          <span className="grid flex-1 gap-2">
+            <Skeleton className="h-3.5 w-1/2" />
+            <Skeleton className="h-3 w-4/5" />
+          </span>
+        </div>
+      ))}
+    </LoadingFrame>
+  );
+}
+
+/** A form or detail card: a title and a few lines of text. */
+export function CardSkeleton({ lines = CARD_LINES }: Readonly<{ lines?: number }>) {
+  return (
+    <LoadingFrame className="mx-4 grid gap-3 rounded-xl border bg-card p-5 md:mx-0">
+      <Skeleton className="h-5 w-2/5" />
+      {range(lines).map((index) => (
+        <Skeleton key={index} className={index === lines - 1 ? 'h-4 w-3/5' : 'h-4 w-full'} />
+      ))}
+      <Skeleton className="mt-2 h-11 w-full sm:w-40" />
+    </LoadingFrame>
+  );
+}
+
+/** A settings summary: icon, label, value and the verb at the right (80 px rows, like `SummaryList`). */
+export function SummaryRowsSkeleton({ rows = SUMMARY_ROWS }: Readonly<{ rows?: number }>) {
+  return (
+    <LoadingFrame className="divide-y overflow-hidden border-y bg-card md:rounded-xl md:border md:shadow-card">
+      {range(rows).map((index) => (
+        <div key={index} className="flex min-h-20 items-center gap-4 px-4 py-3 md:px-5">
+          <Skeleton className="size-5 shrink-0" />
+          <span className="grid flex-1 gap-2">
+            <Skeleton className="h-4 w-2/5" />
+            <Skeleton className="h-3.5 w-3/5" />
+          </span>
+          <Skeleton className="h-4 w-14 shrink-0" />
+        </div>
+      ))}
+    </LoadingFrame>
+  );
+}
+
+/** Chat bubbles, patient on the left and answers on the right, at the real 85% width. */
+export function ThreadSkeleton() {
+  return (
+    <LoadingFrame className="grid gap-3 px-4 py-4 md:px-6">
+      {range(BUBBLES).map((index) => (
+        <Skeleton
+          key={index}
+          className={cn(
+            'h-12 w-[70%] max-w-xl rounded-2xl',
+            index % ALTERNATE === 1 && 'justify-self-end',
+            index === TALL_BUBBLE && 'h-20',
+          )}
+        />
+      ))}
+    </LoadingFrame>
+  );
+}
+
+/** The week strip (7 days) above the appointment rows (64 px, like `AppointmentRow`). */
+export function AgendaSkeleton() {
+  return (
+    <LoadingFrame className="grid gap-4">
+      <div className="grid grid-cols-7 gap-1 px-4 md:px-0">
+        {range(WEEK_DAYS).map((index) => (
+          <Skeleton key={index} className="h-14 rounded-lg" />
+        ))}
+      </div>
+      <div className="divide-y border-y bg-card md:rounded-xl md:border">
+        {range(AGENDA_ROWS).map((index) => (
+          <div key={index} className="flex min-h-[64px] items-center gap-3 px-4 py-2">
+            <Skeleton className="h-4 w-14 shrink-0" />
+            <span className="grid flex-1 gap-2">
+              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="h-3.5 w-1/3" />
+            </span>
+          </div>
+        ))}
+      </div>
+    </LoadingFrame>
+  );
+}
+
+/** A band of numbers (label over value), like the Início and Resultados cells. */
+export function StatSkeleton({ cells = STAT_CELLS }: Readonly<{ cells?: number }>) {
+  return (
+    <LoadingFrame className="grid grid-cols-2 gap-px border-y bg-border md:grid-cols-4 md:rounded-xl md:border">
+      {range(cells).map((index) => (
+        <span key={index} className="grid content-start gap-2 bg-card px-4 py-4 md:px-5">
+          <Skeleton className="h-3.5 w-1/2" />
+          <Skeleton className="h-7 w-1/3" />
+        </span>
+      ))}
+    </LoadingFrame>
+  );
+}

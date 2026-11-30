@@ -67,7 +67,7 @@ function DepositCard({ deposit }: Readonly<{ deposit: PendingDeposit }>) {
       </p>
       <Button
         className="justify-self-start"
-        disabled={confirm.isPending}
+        pending={confirm.isPending}
         onClick={() => {
           confirm.mutate(deposit.id, {
             onSuccess: () => toast.success(Copy.confirmed),
@@ -78,7 +78,7 @@ function DepositCard({ deposit }: Readonly<{ deposit: PendingDeposit }>) {
           });
         }}
       >
-        {confirm.isPending ? Copy.confirming : Copy.confirm}
+        {Copy.confirm}
       </Button>
     </div>
   );

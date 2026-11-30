@@ -1,3 +1,4 @@
+import { PageBootSkeleton } from '../shell/boot-skeleton';
 import { labelOf } from '@/i18n/messages';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
@@ -22,8 +23,7 @@ export function TeamInvitePage() {
     queryFn: () => readPublicInvite(id),
     retry: false,
   });
-  if (invite.isPending || session.isPending)
-    return <p className="p-6 text-sm text-muted-foreground">{Copy.loading}</p>;
+  if (invite.isPending || session.isPending) return <PageBootSkeleton />;
   if (invite.isError) return <InviteOnly message={Copy.invalid} />;
   const { state } = invite.data;
   if (state !== PENDING)
@@ -72,12 +72,12 @@ function Accept({ id, invite, accountEmail }: Readonly<AcceptProps>) {
           <FormAlert message={accept.isError ? Copy.failed : null} />
           <Button
             type="button"
-            disabled={accept.isPending}
+            pending={accept.isPending}
             onClick={() => {
               accept.mutate();
             }}
           >
-            {accept.isPending ? Copy.accepting : Copy.accept}
+            {Copy.accept}
           </Button>
         </>
       ) : (

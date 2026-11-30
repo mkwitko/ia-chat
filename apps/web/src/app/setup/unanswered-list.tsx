@@ -108,8 +108,8 @@ function CardActions({ pending, draft, onDismiss }: Readonly<CardActionsProps>) 
         cancelLabel={Copy.ignore}
         onCancel={onDismiss}
       />
-      <Button type="button" variant="outline" disabled={draft.pending} onClick={draft.run}>
-        {draft.pending ? Copy.suggesting : Copy.suggest}
+      <Button type="button" variant="outline" pending={draft.pending} onClick={draft.run}>
+        {Copy.suggest}
       </Button>
     </div>
   );

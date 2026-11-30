@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { CardSkeleton } from '@/components/ui/skeleton';
 import { dateFormat } from '@/i18n/locale';
 import { Route } from '@/routes';
-import { ListSkeleton, LoadError } from '../inbox/query-states';
+import { LoadError } from '../inbox/query-states';
 import { ChoicePills } from '../screens/choice-pills';
 import { EditorScreen } from '../screens/editor-screen';
 import { notifySaveError } from '../setup/feedback';
@@ -30,7 +31,7 @@ export function ReactivationScreen() {
       intro={Copy.intro}
       back={{ to: Route.customers, label: Copy.back }}
     >
-      {view.isPending && <ListSkeleton />}
+      {view.isPending && <CardSkeleton />}
       {view.isError && <LoadError message={Copy.loadFailed} onRetry={() => void view.refetch()} />}
       {view.data && <Content view={view.data} />}
     </EditorScreen>

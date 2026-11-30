@@ -53,7 +53,7 @@ function MarkAll({ items }: Readonly<{ items: HomeAppointment[] }>) {
     <li className="px-4 py-3">
       <Button
         variant="outline"
-        disabled={attendance.isPending}
+        pending={attendance.isPending}
         className="w-full sm:w-auto"
         onClick={() => {
           for (const { id } of items) attendance.mutate({ id, outcome: Outcome.attended });

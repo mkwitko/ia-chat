@@ -111,7 +111,7 @@ function RowActions({
       </Button>
       <Button
         variant="destructive"
-        disabled={cancel.isPending}
+        pending={cancel.isPending}
         onClick={() => {
           // Desfazer instead of "Tem certeza?": the patient is only told once the toast closes.
           onCancel({
