@@ -32,7 +32,7 @@ export function ReviewServices({ services, onChange }: Readonly<ServicesProps>) 
       {services.length === 0 ? (
         <p className="text-sm text-muted-foreground">{Copy.servicesNone}</p>
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y rounded-xl bg-card shadow-card">
           {services.map((service, index) => (
             <ServiceRow
               key={`${service.name}-${String(index)}`}

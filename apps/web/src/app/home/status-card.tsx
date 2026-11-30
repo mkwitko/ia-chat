@@ -110,8 +110,8 @@ export function StatusCard({ status }: Readonly<{ status: TopStatus }>) {
       aria-label={Copy.label}
       role={problem ? 'alert' : undefined}
       className={cn(
-        '@container mx-4 mb-8 grid gap-4 rounded-xl border bg-card p-5 shadow-card md:mx-0',
-        problem && 'border-danger/40 bg-danger-soft',
+        '@container mx-4 mb-6 grid gap-4 rounded-3xl bg-card p-5 shadow-card sm:p-6 md:mx-0',
+        problem && 'bg-danger-soft ring-2 ring-danger',
       )}
     >
       <div className="grid gap-4 @lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-center @lg:gap-x-8">

@@ -74,7 +74,7 @@ export function ConversationRow({
     >
       <span
         aria-hidden="true"
-        className="grid size-11 shrink-0 place-items-center rounded-full border bg-muted text-sm font-semibold text-foreground"
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-foreground"
       >
         {initials(name)}
       </span>
@@ -105,7 +105,7 @@ export function ConversationRow({
 function UnreadCount({ count }: Readonly<{ count: number }>) {
   if (count === 0) return null;
   return (
-    <span className="rounded-full bg-attention px-1.5 text-xs leading-5 font-semibold text-card tabular-nums">
+    <span className="rounded-full bg-sun px-1.5 text-xs leading-5 font-semibold text-sun-ink tabular-nums">
       <span className="sr-only">{InboxCopy.unread(count)}</span>
       <span aria-hidden="true">{count}</span>
     </span>

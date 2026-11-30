@@ -9,6 +9,7 @@ import { HelpArticle } from '../screens/screen-help';
 import { CardList, Note, Section } from '../screens/section';
 import { CountMetric, DurationMetric, MetricGrid, MetricGridSkeleton, RateMetric } from './metric';
 import { QualityLink } from './quality-screen';
+import { ResultsCharts } from './results-charts';
 import { RecoveredCard, RecoveredWeeks } from './recovered';
 import { RecoveredCopy } from './recovered-copy';
 import { Period, useResults, type ResultsView } from './results-api';
@@ -61,6 +62,7 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
       {results.recoveredMoney && (
         <RecoveredSection money={results.recoveredMoney} minSample={results.minSample} />
       )}
+      <ResultsCharts results={results} />
       <Section title={Copy.mainTitle}>
         <MetricGrid>
           <CountMetric {...Copy.conversations} count={results.conversations} />
@@ -163,7 +165,10 @@ function OriginSection({ results }: Readonly<{ results: ResultsView }>) {
             <span className="font-semibold tabular-nums">{count}</span>
           </li>
         ))}
-        <CountMetric {...Copy.referrals} count={results.referrals} />
+        <li className="flex min-h-11 items-center justify-between px-4 py-2">
+          <span>{Copy.referrals.title}</span>
+          <span className="font-semibold tabular-nums">{results.referrals}</span>
+        </li>
       </CardList>
     </Section>
   );

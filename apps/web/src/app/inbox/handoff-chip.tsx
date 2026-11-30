@@ -7,9 +7,9 @@ import { HandoffCopy } from './inbox-copy';
 export const HANDOFF_LOOK: Record<HandoffReason, { icon: LucideIcon; tone: string }> = {
   [HandoffReason.urgent]: {
     icon: Siren,
-    tone: 'border border-danger/50 bg-danger-soft text-danger',
+    tone: 'bg-danger text-card',
   },
-  [HandoffReason.askedHuman]: { icon: Hand, tone: 'bg-attention-soft text-attention' },
+  [HandoffReason.askedHuman]: { icon: Hand, tone: 'bg-sun text-sun-ink' },
 };
 
 /** Why the assistant passed the conversation on; replaces the generic "Precisa de você". */

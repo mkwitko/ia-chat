@@ -104,9 +104,9 @@ function Line({
   inline,
 }: Readonly<{ line: StatusLine; inline: boolean }>) {
   return (
-    <li className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+    <li className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground rail:justify-center">
       <Icon className="size-4 shrink-0" aria-hidden="true" />
-      <span className={cn('min-w-0 text-pretty', !inline && 'flex-1')}>{text}</span>
+      <span className={cn('min-w-0 text-pretty rail:sr-only', !inline && 'flex-1')}>{text}</span>
       <span className={cn('size-2 shrink-0 rounded-full', DOT[tone])} aria-hidden="true" />
     </li>
   );

@@ -38,10 +38,10 @@ export function LoginPage() {
         {LoginCopy.google}
       </Button>
       <div className="flex justify-between text-sm font-semibold">
-        <Link to={Route.signUp} className="text-primary">
+        <Link to={Route.signUp} className="inline-flex min-h-11 items-center text-primary">
           {AccountCopy.createAccount}
         </Link>
-        <Link to={Route.forgotPassword} className="text-primary">
+        <Link to={Route.forgotPassword} className="inline-flex min-h-11 items-center text-primary">
           {AccountCopy.forgotPassword}
         </Link>
       </div>
@@ -78,7 +78,7 @@ function EmailForm() {
         />
       </div>
       {error && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-foreground">
+        <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-foreground">
           {error}
         </p>
       )}

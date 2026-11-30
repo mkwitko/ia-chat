@@ -9,7 +9,7 @@ export function MetaPanel() {
   if (!meta) return null;
   const { totals } = meta;
   return (
-    <section aria-label={Copy.heading} className="rounded-xl border bg-card p-4">
+    <section aria-label={Copy.heading} className="rounded-xl bg-card shadow-card p-4">
       <h2 className="mb-1 text-base font-semibold">{Copy.heading}</h2>
       <p className="mb-3 text-sm text-muted-foreground">{Copy.hint}</p>
       <ul className="grid gap-1 text-sm tabular-nums">

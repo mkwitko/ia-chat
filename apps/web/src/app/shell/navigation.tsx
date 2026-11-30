@@ -1,21 +1,25 @@
 import { NavLink, useLocation } from 'react-router';
-import { LogOut } from 'lucide-react';
-import { MoreCopy, NavCopy, PRODUCT_NAME } from '@/copy';
-import { authClient } from '@/lib/auth-client';
+import { NavCopy } from '@/copy';
 import { cn } from '@/lib/utils';
 import { inThread, Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
-import { Skeleton } from '@/components/ui/skeleton';
-import { BrandMark } from '../brand-mark';
 import { NAV_ITEMS, type NavItem } from './nav-items';
 import { ServiceStatus } from './service-status';
 import { SettingsGroup } from './settings-group';
 import { SetupProgressCard } from './setup-progress';
 import { ShortcutsSheet } from './shortcuts-sheet';
+import { SignOutButton, TenantHeader } from './sidebar-parts';
 import { ThemeToggle } from './theme-toggle';
+import { useSidebar } from './use-sidebar';
 import { useSignOut } from './use-sign-out';
 
+export { TenantHeader } from './sidebar-parts';
+
 const PHONE_HIDDEN = 'max-md:hidden';
+/** A soft bar on the phone; from md a floating card on the stone ground (DESIGN.md, "Navegação"). */
+export const NAV_FRAME =
+  'fixed inset-x-0 bottom-0 z-10 rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(0_0_0/0.25)] md:static md:inset-auto md:m-3 md:mr-0 md:flex md:w-64 md:shrink-0 md:flex-col md:gap-5 md:rounded-3xl md:px-3 md:py-5 md:shadow-card md:transition-[width] md:duration-200 motion-reduce:transition-none md:data-[collapsed=true]:w-[4.5rem]';
+const ACTIVE_MARK = 'is-active';
 // The "Mais" tab only shows on the phone, where these screens are reached from it.
 const MORE_CHILDREN = [Route.onboarding, Route.results];
 
@@ -26,78 +30,98 @@ export const hiddenClass = (to: string, canSeeResults: boolean) =>
     to === Route.results && (canSeeResults ? PHONE_HIDDEN : 'hidden'),
   );
 
-/** Bottom bar on the phone, sidebar from md up (spec 10, "Navegação"). */
+/** Bottom bar on the phone, sidebar from md up (spec 10, "Navegação"); the sidebar folds to a rail. */
 export function Navigation({ pending }: Readonly<{ pending: number }>) {
   const { pathname } = useLocation();
-  const onHome = pathname === Route.home;
   // The guided setup is one task per screen: on the phone the tab bar steps aside.
   const inSetup = pathname.startsWith(Route.onboarding);
-  const canSeeResults = useCanSeeResults();
+  const { collapsed, setCollapsed } = useSidebar(pathname);
+  const fold = {
+    collapsed,
+    onToggle: () => {
+      setCollapsed(!collapsed);
+    },
+  };
   return (
     <nav
       aria-label={NavCopy.label}
+      data-collapsed={collapsed}
       className={cn(
         (inSetup || inThread(pathname)) && PHONE_HIDDEN,
-        'fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:inset-auto md:flex md:w-64 md:shrink-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:gap-5 md:border-t-0 md:border-r md:px-3 md:py-4',
+        NAV_FRAME,
+        'md:overflow-x-hidden md:overflow-y-auto',
       )}
     >
-      <TenantHeader />
+      <TenantHeader fold={fold} />
       <div className="hidden md:block">
         <SetupProgressCard />
       </div>
-      <div className="md:grid md:gap-0.5">
-        <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-0.5">
-          {NAV_ITEMS.map((item) => (
-            // From md "Mais" gives way to the "Configurações" group below.
-            <li key={item.to} className={hiddenClass(item.to, canSeeResults)}>
-              <Item item={item} badge={item.to === Route.conversations ? pending : 0} />
-            </li>
-          ))}
-        </ul>
-        <div className="hidden md:block">
-          <SettingsGroup />
-        </div>
-      </div>
-      <div className="mt-auto hidden min-w-0 grid-cols-[minmax(0,1fr)] gap-4 border-t px-1 pt-4 md:grid">
-        {!onHome && <ServiceStatus />}
-        <ThemeToggle />
-        <ShortcutsSheet />
-        <SignOutButton />
-      </div>
+      <NavList
+        pending={pending}
+        collapsed={collapsed}
+        onExpand={() => {
+          setCollapsed(false);
+        }}
+      />
+      <SidebarFooter onHome={pathname === Route.home} />
     </nav>
   );
 }
 
-/** Both lines always there (a bar while the name loads), so nothing below moves when it arrives. */
-export function TenantHeader() {
-  const organization = authClient.useActiveOrganization();
-  const name = organization.data?.name;
+interface NavListProps {
+  pending: number;
+  collapsed: boolean;
+  onExpand: () => void;
+}
+
+function NavList({ pending, collapsed, onExpand }: Readonly<NavListProps>) {
+  const canSeeResults = useCanSeeResults();
   return (
-    <div className="hidden items-center gap-2.5 px-2 md:flex">
-      <BrandMark size={28} />
-      <div className="min-w-0 flex-1">
-        {name || !organization.isPending ? (
-          <p className="truncate text-sm font-semibold">{name ?? PRODUCT_NAME}</p>
-        ) : (
-          <Skeleton className="my-1 h-3.5 w-3/4" />
-        )}
-        <p className="truncate text-xs text-muted-foreground">{PRODUCT_NAME}</p>
+    <div className="md:grid md:gap-0.5">
+      <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-0.5">
+        {NAV_ITEMS.map((item) => (
+          // From md "Mais" gives way to the "Mais" group below.
+          <li key={item.to} className={hiddenClass(item.to, canSeeResults)}>
+            <Item item={item} badge={item.to === Route.conversations ? pending : 0} />
+          </li>
+        ))}
+      </ul>
+      <div className="hidden md:block">
+        <SettingsGroup collapsed={collapsed} onExpand={onExpand} />
       </div>
+    </div>
+  );
+}
+
+function SidebarFooter({ onHome }: Readonly<{ onHome: boolean }>) {
+  const signOut = useSignOut();
+  return (
+    <div className="mt-auto hidden min-w-0 grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl bg-muted p-3 md:grid rail:justify-items-center rail:p-1.5">
+      {!onHome && <ServiceStatus />}
+      <ThemeToggle />
+      <ShortcutsSheet />
+      <SignOutButton onSignOut={signOut} />
     </div>
   );
 }
 
 export const itemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground',
-    'md:min-h-10 md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm md:hover:bg-muted',
+    'group relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground',
+    'md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-full md:px-3.5 md:text-sm md:hover:bg-muted rail:justify-center rail:px-0',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-    // The jade mark: top edge on the phone, left edge in the sidebar.
-    "before:absolute before:rounded-full before:bg-jade before:opacity-0 before:content-['']",
-    'before:top-0 before:left-1/2 before:h-0.5 before:w-6 before:-translate-x-1/2',
-    'md:before:top-1/2 md:before:left-0 md:before:h-4 md:before:w-0.5 md:before:translate-x-0 md:before:-translate-y-1/2',
-    isActive && 'font-medium text-foreground before:opacity-100 md:bg-muted',
+    // Active: an ink pill (behind the icon on the phone, the whole row in the sidebar). Jade stays
+    // the assistant's alone.
+    isActive &&
+      cn(
+        ACTIVE_MARK,
+        'font-semibold text-foreground md:bg-primary md:text-primary-foreground md:hover:bg-primary',
+      ),
   );
+
+/** The icon's pill: ink when the item is active on the phone; transparent in the sidebar. */
+export const ICON_PILL =
+  'grid h-8 w-14 place-items-center rounded-full transition-colors group-[.is-active]:bg-primary group-[.is-active]:text-primary-foreground md:h-auto md:w-auto md:group-[.is-active]:bg-transparent md:group-[.is-active]:text-inherit';
 
 function Item({ item, badge }: Readonly<{ item: NavItem; badge: number }>) {
   const Icon = item.icon;
@@ -108,30 +132,18 @@ function Item({ item, badge }: Readonly<{ item: NavItem; badge: number }>) {
   return (
     <NavLink
       to={item.to}
+      title={item.label}
       className={(state) => itemClass({ isActive: state.isActive || underMore })}
     >
-      <Icon className="size-6 md:size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-      <span>{item.label}</span>
+      <span className={ICON_PILL}>
+        <Icon className="size-[22px] md:size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <span className="rail:sr-only">{item.label}</span>
       {badge > 0 && (
-        <span className="absolute top-1.5 left-[calc(50%+6px)] min-w-5 rounded-full bg-attention px-1.5 text-center text-xs leading-5 font-semibold text-card md:static md:ml-auto">
+        <span className="absolute top-1 left-[calc(50%+8px)] min-w-5 rounded-full bg-sun px-1.5 text-center text-xs leading-5 font-semibold text-sun-ink ring-2 ring-card md:static md:ml-auto md:ring-0 rail:absolute rail:top-0 rail:right-0 rail:left-auto rail:ml-0 rail:ring-2">
           {badge}
         </span>
       )}
     </NavLink>
-  );
-}
-
-/** Sair, at the foot of the sidebar: quiet until hovered, then the danger tone. */
-function SignOutButton() {
-  const signOut = useSignOut();
-  return (
-    <button
-      type="button"
-      onClick={signOut}
-      className="flex min-h-10 items-center gap-3 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-danger-soft hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <LogOut className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-      {MoreCopy.signOut}
-    </button>
   );
 }

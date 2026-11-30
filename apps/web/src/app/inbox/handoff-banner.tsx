@@ -6,6 +6,11 @@ import { HandoffReason } from './inbox-api';
 import { HandoffCopy } from './inbox-copy';
 
 const NON_DIGITS = /\D/g;
+// The banner is a field, not a chip: soft ground, the icon in the state colour, text in ink.
+const BANNER_TONE: Record<HandoffReason, string> = {
+  [HandoffReason.urgent]: 'border-b-2 border-danger bg-danger-soft text-danger',
+  [HandoffReason.askedHuman]: 'bg-attention-soft text-attention',
+};
 
 interface BannerProps {
   reason: HandoffReason;
@@ -15,7 +20,8 @@ interface BannerProps {
 
 /** Top of the thread: why it needs you, what the patient was told, and a way to call them. */
 export function HandoffBanner({ reason, phone }: Readonly<BannerProps>) {
-  const { icon: Icon, tone } = HANDOFF_LOOK[reason];
+  const { icon: Icon } = HANDOFF_LOOK[reason];
+  const tone = BANNER_TONE[reason];
   const copy = HandoffCopy[reason];
   const urgent = reason === HandoffReason.urgent;
   return (

@@ -48,7 +48,7 @@ Antes e depois de uma frase de venda:
 
 ## Cores
 
-As mesmas do `DESIGN.md`. Decisão do dono em 25/11/2026: o azul-petróleo sai; a marca passa a ser **grafite com uma cor de assinatura, o jade**.
+Decisão do dono em 25/11/2026: o azul-petróleo sai; a marca passa a ser **grafite com uma cor de assinatura, o jade**. A tabela abaixo vale para o site público e para o símbolo. O painel ganhou identidade própria em 30/11/2026 (pedra quente, jade = assistente, sol = você, vermelho = urgência), com os tokens no `DESIGN.md`.
 
 | Cor | Hex (claro / escuro) | Função | Contraste |
 |---|---|---|---|

@@ -18,7 +18,7 @@ export function QualityLink() {
   return (
     <Link
       to={Route.quality}
-      className="mx-4 mt-4 flex min-h-11 items-center justify-between rounded-xl border bg-card px-4 text-sm font-medium md:mx-0"
+      className="mx-4 mt-4 flex min-h-11 items-center justify-between rounded-xl bg-card shadow-card px-4 text-sm font-medium md:mx-0"
     >
       {Copy.link}
       <ChevronRight className="size-4" aria-hidden="true" />

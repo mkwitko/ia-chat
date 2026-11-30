@@ -108,7 +108,7 @@ function DayList({ items, agenda, onMove, names }: Readonly<ListProps>) {
   const past = items.filter((item) => isUnmarkedPast(item));
   if (items.length === 0) return null;
   return (
-    <ul className="divide-y border-y bg-card md:rounded-xl md:border md:shadow-card">
+    <ul className="divide-y panel">
       {items.map((item) => (
         <AppointmentRow
           key={item.id}

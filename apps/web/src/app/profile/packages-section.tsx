@@ -57,7 +57,7 @@ interface ListProps {
 function PackageList({ packages, pending, onRemove }: Readonly<ListProps>) {
   if (packages.length === 0) return null;
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className="divide-y rounded-xl bg-card shadow-card">
       {packages.map((item, index) => (
         <li
           key={`${item.name}-${String(index)}`}
@@ -152,7 +152,7 @@ function PackageForm({ pending, onAdd, onCancel }: Readonly<AddProps & { onCance
   const { name, setName, price, setPrice, invalid, ready, submit } = form;
   return (
     <form
-      className="grid grid-cols-2 items-end gap-3 rounded-xl border bg-card p-4"
+      className="grid grid-cols-2 items-end gap-3 rounded-xl bg-card shadow-card p-4"
       onSubmit={(event) => {
         event.preventDefault();
         submit();

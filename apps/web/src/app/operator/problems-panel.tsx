@@ -6,7 +6,7 @@ export function ProblemsPanel() {
   const problems = useProblems();
   if (!problems.data) return null;
   return (
-    <section aria-label={Copy.problems.heading} className="rounded-xl border bg-card p-4">
+    <section aria-label={Copy.problems.heading} className="rounded-xl bg-card shadow-card p-4">
       <h2 className="mb-1 text-base font-semibold">{Copy.problems.heading}</h2>
       <p className="mb-3 text-sm text-muted-foreground">{Copy.problems.hint}</p>
       {problems.data.length === 0 && <p className="text-sm">{Copy.problems.none}</p>}

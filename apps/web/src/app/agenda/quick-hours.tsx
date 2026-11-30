@@ -33,7 +33,7 @@ export function QuickHours({ rules, onChange }: Readonly<QuickHoursProps>) {
       onChange(applyQuick(rules, { before: days, after: nextDays }, nextWindow));
   };
   return (
-    <fieldset className="grid gap-3 rounded-xl border bg-card p-4">
+    <fieldset className="grid gap-3 rounded-xl bg-card shadow-card p-4">
       <legend className="sr-only">{Copy.quickTitle}</legend>
       <p className="font-semibold">{Copy.quickTitle}</p>
       <DayChips

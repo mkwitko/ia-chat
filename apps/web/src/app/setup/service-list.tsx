@@ -67,7 +67,7 @@ function ServiceItem({
       />
     );
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border bg-card p-4">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-card shadow-card p-4">
       <div className="min-w-48 flex-1">
         <p className="font-semibold">{service.name}</p>
         <p className="text-sm text-muted-foreground">

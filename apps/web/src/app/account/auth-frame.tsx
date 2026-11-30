@@ -14,18 +14,24 @@ interface AuthFrameProps {
 export function AuthFrame({ title, subtitle, children, footer }: Readonly<AuthFrameProps>) {
   return (
     <main className="flex min-h-full items-start justify-center px-4 py-10 sm:items-center">
-      <div className="flex w-full max-w-sm flex-col gap-8">
-        <div className="flex items-center gap-3">
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <div className="flex items-center gap-3 px-1">
           <BrandMark size={40} />
-          <span className="text-lg">{PRODUCT_NAME}</span>
+          <span className="text-lg font-semibold">{PRODUCT_NAME}</span>
         </div>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl">{title}</h1>
-          {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+        {/* The form on one soft card over the stone ground (DESIGN.md, "Entrar e convites"). */}
+        <div className="flex flex-col gap-6 rounded-3xl bg-card p-5 shadow-card sm:p-8">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-xl">{title}</h1>
+            {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+          </div>
+          {children}
         </div>
-        {children}
         {footer && (
-          <Link to={footer.to} className="text-sm font-semibold text-primary">
+          <Link
+            to={footer.to}
+            className="inline-flex min-h-11 items-center self-start px-1 text-sm font-semibold text-primary"
+          >
             {footer.label}
           </Link>
         )}
@@ -37,7 +43,7 @@ export function AuthFrame({ title, subtitle, children, footer }: Readonly<AuthFr
 export function FormAlert({ message }: Readonly<{ message: string | null }>) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-foreground">
+    <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-foreground">
       {message}
     </p>
   );
@@ -46,7 +52,7 @@ export function FormAlert({ message }: Readonly<{ message: string | null }>) {
 export function FormNote({ message }: Readonly<{ message: string | null }>) {
   if (!message) return null;
   return (
-    <p role="status" className="rounded-lg bg-muted px-3 py-2 text-sm">
+    <p role="status" className="rounded-2xl bg-muted px-4 py-3 text-sm">
       {message}
     </p>
   );

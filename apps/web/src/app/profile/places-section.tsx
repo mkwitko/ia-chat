@@ -81,7 +81,7 @@ function PlaceRow({ place, main, edit }: Readonly<RowProps>) {
       />
     );
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border bg-card p-4">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-card shadow-card p-4">
       <div className="min-w-48 flex-1">
         <p className="font-semibold">
           {place.name}
@@ -114,7 +114,7 @@ function PlaceForm({ initial, pending, onSubmit, onCancel, onRemove }: Readonly<
   const [arrival, setArrival] = useState(initial?.arrivalInstructions ?? '');
   return (
     <form
-      className="grid gap-4 rounded-xl border bg-card p-4"
+      className="grid gap-4 rounded-xl bg-card shadow-card p-4"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit({ name, address, arrivalInstructions: arrival.trim() || null });

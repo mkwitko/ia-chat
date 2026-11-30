@@ -26,7 +26,7 @@ function rangeLabel(day: string, view: View, short: boolean): string {
 /** One row: previous, the day or week in words, next, "Hoje"; day/week on the computer. */
 export function AgendaToolbar({ day, view, onChange }: Readonly<ToolbarProps>) {
   return (
-    <div className="flex items-center gap-2 border-b bg-card px-2 pb-2 md:mb-6 md:border-0 md:bg-transparent md:px-0 md:pb-0">
+    <div className="flex items-center gap-2 px-2 pb-2 md:mb-6 md:px-0 md:pb-0">
       <DayNav day={day} view={view} onChange={onChange} />
       <Button
         variant="outline"
@@ -87,13 +87,13 @@ const OPTIONS = [
 
 function ViewSwitch({ view, onChange }: Readonly<Pick<ToolbarProps, 'view' | 'onChange'>>) {
   return (
-    <div role="group" aria-label={Copy.viewLabel} className="flex rounded-lg border bg-muted p-0.5">
+    <div role="group" aria-label={Copy.viewLabel} className="flex rounded-full bg-muted p-1">
       {OPTIONS.map((option) => (
         <Button
           key={option.value}
           variant={view === option.value ? 'default' : 'ghost'}
           aria-pressed={view === option.value}
-          className="h-10"
+          className="h-11"
           onClick={() => {
             onChange({ [VIEW_PARAM]: option.value });
           }}

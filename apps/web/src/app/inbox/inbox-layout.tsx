@@ -15,11 +15,21 @@ const ONLY_WIDE = 'hidden lg:block';
 export function InboxLayout() {
   const { id } = useParams();
   return (
-    <div className="h-full lg:grid lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
-      <div className={cn('lg:h-full lg:overflow-y-auto lg:border-r lg:bg-card', id && ONLY_WIDE)}>
+    <div className="h-full lg:grid lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)] lg:gap-3 lg:p-3">
+      <div
+        className={cn(
+          'lg:h-full lg:overflow-y-auto lg:rounded-xl lg:bg-card lg:shadow-card',
+          id && ONLY_WIDE,
+        )}
+      >
         <ConversationsScreen />
       </div>
-      <div className={cn('h-full min-h-0', !id && ONLY_WIDE)}>
+      <div
+        className={cn(
+          'h-full min-h-0 lg:overflow-hidden lg:rounded-xl lg:shadow-card',
+          !id && ONLY_WIDE,
+        )}
+      >
         <Outlet />
       </div>
     </div>

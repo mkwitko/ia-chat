@@ -13,14 +13,15 @@ import { BOOT_STALL_MS, useDelayedFlag } from '@/lib/use-delayed-flag';
 import { Route } from '@/routes';
 import { MetricGridSkeleton } from '../results/metric';
 import { NAV_ITEMS } from './nav-items';
-import { hiddenClass, itemClass, TenantHeader } from './navigation';
+import { readCollapsed } from './use-sidebar';
+import { hiddenClass, ICON_PILL, itemClass, NAV_FRAME, TenantHeader } from './navigation';
 
 /** The wait went on too long: say so and offer the way out instead of spinning forever. */
 function Stalled() {
   return (
     <div
       role="alert"
-      className="mx-4 mt-4 grid justify-items-start gap-3 rounded-xl border bg-card p-5"
+      className="mx-4 mt-4 grid justify-items-start gap-3 rounded-xl bg-card shadow-card p-5"
     >
       <p className="flex items-start gap-2.5 font-semibold">
         <CircleAlert className="mt-0.5 size-5 shrink-0 text-attention" aria-hidden="true" />
@@ -63,10 +64,7 @@ function RouteSkeleton({ path }: Readonly<{ path: string }>): ReactNode {
 /** The real navigation, labels and icons, inert until the session is known. */
 function StaticNav({ path }: Readonly<{ path: string }>) {
   return (
-    <div
-      aria-hidden="true"
-      className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:flex md:w-64 md:shrink-0 md:flex-col md:gap-5 md:border-t-0 md:border-r md:px-3 md:py-4"
-    >
+    <div aria-hidden="true" data-collapsed={readCollapsed(path)} className={NAV_FRAME}>
       <TenantHeader />
       <div className="md:grid md:gap-0.5">
         <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-0.5">
@@ -74,16 +72,22 @@ function StaticNav({ path }: Readonly<{ path: string }>) {
             // Resultados shows for the owner; the rare receptionist sees it go once loaded.
             <li key={to} className={hiddenClass(to, true)}>
               <span className={itemClass({ isActive: isAt(path, to) })}>
-                <Icon className="size-6 md:size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-                <span>{label}</span>
+                <span className={ICON_PILL}>
+                  <Icon
+                    className="size-[22px] md:size-[18px]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="rail:sr-only">{label}</span>
               </span>
             </li>
           ))}
         </ul>
-        <span className="hidden min-h-10 items-center gap-3 px-3 text-sm text-muted-foreground md:flex">
+        <span className="hidden min-h-11 items-center gap-3 px-3.5 text-sm text-muted-foreground md:flex rail:justify-center rail:px-0">
           <Settings className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-          <span className="flex-1">{NavCopy.settings}</span>
-          <ChevronDown className="size-4" aria-hidden="true" />
+          <span className="flex-1 rail:hidden">{NavCopy.settings}</span>
+          <ChevronDown className="size-4 rail:hidden" aria-hidden="true" />
         </span>
       </div>
     </div>
