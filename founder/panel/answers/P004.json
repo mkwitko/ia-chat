@@ -3,11 +3,11 @@
   "buys": false,
   "purchases_first_month": 0,
   "reason_code": "trust",
-  "reason": "Já pago um sistema de agenda que funciona e meus clientes gostam de ser atendidos por gente. Uma recepcionista de IA no meu WhatsApp, marcando horário sozinha, me parece arriscado e ainda cobra R$ 497 de implantação para testar.",
-  "objection": "Medo de a IA responder algo errado ou marcar errado para uma paciente que já reclamou de robô e não volta mais.",
-  "would_change_my_mind": "Ver funcionando com o meu número e a minha agenda, com clientes reais aceitando bem o atendimento e sem eu precisar revisar cada resposta.",
-  "price_too_cheap": 97,
-  "price_cheap": 147,
-  "price_expensive": 297,
-  "price_too_expensive": 397
+  "reason": "Eu atendo sozinha e já tive chatbot que respondeu errado e me deu dor de cabeça. Não quero um robô falando com paciente meu no meu número, ainda mais sabendo que pode inventar preço ou horário.",
+  "objection": "E se a IA responder errado ou inventar preço para o meu cliente? Isso me faz perder paciente e reputação, e eu não vou estar ali para corrigir na hora.",
+  "would_change_my_mind": "Ver funcionando com meus próprios dados e poder aprovar cada resposta antes de sair, por um período de teste sem pagar a implantação de R$ 497.",
+  "price_too_cheap": 49,
+  "price_cheap": 97,
+  "price_expensive": 147,
+  "price_too_expensive": 197
 }

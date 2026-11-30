@@ -3,11 +3,11 @@
   "buys": false,
   "purchases_first_month": 0,
   "reason_code": "trust",
-  "reason": "Ninguém da minha área me indicou isso ainda, e eu já tenho WhatsApp Business com resposta automática que cobre o básico. Pagar R$ 197 para uma IA responder pelo meu número, sem ter visto um colega usar, é um risco que não corro numa semana normal.",
-  "objection": "Medo de a IA falar besteira com paciente, marcar errado ou cobrar errado, e eu só descobrir depois que o cliente sumiu.",
-  "would_change_my_mind": "Uma colega de profissão que já usa me contar que funciona na prática e que ela não perdeu nenhum paciente com a IA respondendo.",
-  "price_too_cheap": 49,
-  "price_cheap": 99,
-  "price_expensive": 197,
-  "price_too_expensive": 250
+  "reason": "Eu não compro nada que eu não tenha visto funcionando por alguém da minha área. Essa IA mexe com a agenda e com a conversa dos meus pacientes, e a oferta não me mostra nenhum colega usando.",
+  "objection": "E se a IA responder errado ou inventar preço para o meu cliente? Se ela marcar horário errado ou falar uma coisa que eu não disse, quem leva a culpa sou eu, e o paciente não volta.",
+  "would_change_my_mind": "Uma colega de profissão que eu respeito me indicar e me mostrar as conversas reais dela funcionando por umas semanas.",
+  "price_too_cheap": 97,
+  "price_cheap": 147,
+  "price_expensive": 297,
+  "price_too_expensive": 497
 }

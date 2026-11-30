@@ -1,5 +1,7 @@
 # Resumo (25/11/2026)
 
+> **Atualização 30/11/2026:** implantação R$ 497 e sem teste grátis (decisão do dono). Painel v3: 0 de 20 compram; 15 citam a implantação. Veredito continua Not yet. Números novos em `cfo.md` (caixa R$ 4.397 e retorno no mês 8 com a implantação, se a conversão não cair); recomendações em `offer.md`; texto da landing em `landing-copy.md`. O texto abaixo é de 25/11.
+
 **Veredito: Not yet (ainda não).** O que precisa mudar: **prova de confiança.** 0 de 18 compradores simulados compraram (a barra é 25%), e 11 deles passaram por não confiar numa IA falando com paciente. A resposta não é baixar preço: é o piloto medido, um depoimento autorizado e a oferta v2 testada com 10 convidados reais (`/founder-offer` refeito com dados reais e `/founder-launch`).
 
 O Consultório Aberto é uma recepcionista com IA no WhatsApp que responde, marca no Google Agenda e lembra pacientes, no mesmo número, com o dono aprovando cada resposta no começo. É para profissionais de saúde e bem-estar que atendem sozinhos; piloto com um quiropraxista em Florianópolis.

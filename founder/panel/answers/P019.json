@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Já uso o WhatsApp Business com resposta automática e resolve o básico. Não quero um robô conversando com a minha cliente; quem marca hora é gente, e a cliente percebe quando está falando com máquina.",
+  "objection": "Cliente que escreve às 21h e recebe resposta de IA pode achar que o salão é impessoal, e eu não tenho como controlar o que o robô fala com ela.",
+  "would_change_my_mind": "Ver conversas reais de salões parecidos com o meu, com a cliente sem perceber que é IA e sem nenhuma resposta estranha, e poder aprovar cada mensagem antes de sair nas primeiras semanas.",
+  "price_too_cheap": 79,
+  "price_cheap": 127,
+  "price_expensive": 247,
+  "price_too_expensive": 297
+}
