@@ -33,6 +33,9 @@ export function CustomerRow({ customer }: Readonly<{ customer: CustomerSummary }
         </span>
       </span>
       <span className="text-sm text-muted-foreground">{details.join(' · ')}</span>
+      {customer.tags.length > 0 && (
+        <span className="truncate text-sm text-muted-foreground">{customer.tags.join(' · ')}</span>
+      )}
     </Link>
   );
 }

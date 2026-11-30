@@ -28,6 +28,7 @@ enum FeatureKey {
   lead_follow_up
   review_request
   reactivation
+  crm
   quality_report
 }
 

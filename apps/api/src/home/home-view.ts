@@ -85,7 +85,12 @@ async function appointmentLists(tx: Tx, { now, day }: { now: Date; day: Range })
 
 /** "Não agendou" contacts, and the ones still worth a message: not opted out, active in 30 days. */
 async function notBookedSummary(tx: Tx, now: Date) {
-  const notBooked = await listCustomers(tx, { q: '', stage: PipelineStage.not_booked, now });
+  const notBooked = await listCustomers(tx, {
+    q: '',
+    stage: PipelineStage.not_booked,
+    crm: false,
+    now,
+  });
   const since = now.getTime() - RECOVERY_DAYS * MS_PER_DAY;
   const recoverable = notBooked.filter(
     (item) => !item.optedOut && (item.lastContactAt?.getTime() ?? 0) >= since,

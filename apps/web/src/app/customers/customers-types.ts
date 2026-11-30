@@ -63,6 +63,8 @@ export interface CustomerSummary {
   nextAppointmentAt: string | null;
   conversationId: string | null;
   attendedCount: number;
+  /** H-58: the owner's tags; empty while the CRM feature is off. */
+  tags: string[];
 }
 
 export interface CustomerAppointment {
@@ -93,6 +95,8 @@ export interface StageEntry {
 
 export interface CustomerDetail extends CustomerSummary {
   createdAt: string;
+  /** H-58: the private note; null while the CRM feature is off. */
+  notes: string | null;
   conversations: number;
   appointments: CustomerAppointment[];
   consent: ConsentEntry[];

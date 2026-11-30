@@ -1,3 +1,4 @@
+import { sameTag } from '@app/core';
 import { loadFacts, stageOf, type ContactFacts, type PipelineStage, type Tx } from '@app/db';
 
 // Spec 10, "Clientes": name, phone, origin, administrative history and one simple status.
@@ -23,11 +24,17 @@ export interface CustomerSummary {
   conversationId: string | null;
   /** Recurrence is a count, not a stage. */
   attendedCount: number;
+  /** H-58: the owner's tags; always empty while the CRM feature is off. */
+  tags: string[];
 }
 
 export interface CustomerQuery {
   q: string;
   stage?: PipelineStage | undefined;
+  /** H-58: only with the CRM feature on (the route answers 403 otherwise). */
+  tag?: string | undefined;
+  /** Whether Feature.crm runs: tags and notes are shown only then. */
+  crm: boolean;
   now: Date;
 }
 
@@ -40,22 +47,24 @@ const summaryOf = (
     originRef: string | null;
     lostReason: string | null;
     optOutAt: Date | null;
+    tags: string[];
   },
   row: ContactFacts,
-  now: Date,
+  query: Pick<CustomerQuery, 'now' | 'crm'>,
 ): CustomerSummary => ({
   id: contact.id,
   name: contact.name,
   phone: contact.phoneE164,
   origin: contact.origin,
   originRef: contact.originRef,
-  stage: stageOf(row, now),
+  stage: stageOf(row, query.now),
   lostReason: contact.lostReason,
   optedOut: contact.optOutAt !== null,
   lastContactAt: row.facts.lastMessageAt,
   nextAppointmentAt: row.nextAppointmentAt,
   conversationId: row.conversationId,
   attendedCount: row.facts.attended,
+  tags: query.crm ? contact.tags : [],
 });
 
 export async function listCustomers(tx: Tx, query: CustomerQuery): Promise<CustomerSummary[]> {
@@ -72,9 +81,12 @@ export async function listCustomers(tx: Tx, query: CustomerQuery): Promise<Custo
   const facts = new Map((await loadFacts(tx)).map((row) => [row.contactId, row]));
   const items = contacts.flatMap((contact) => {
     const row = facts.get(contact.id);
-    return row ? [summaryOf(contact, row, query.now)] : [];
+    return row ? [summaryOf(contact, row, query)] : [];
   });
-  const wanted = query.stage ? items.filter((item) => item.stage === query.stage) : items;
+  const { stage, tag } = query;
+  const wanted = items
+    .filter((item) => !stage || item.stage === stage)
+    .filter((item) => !tag || item.tags.some((own) => sameTag(own, tag)));
   return wanted.toSorted(byLastContact).slice(0, LIST_LIMIT);
 }
 
@@ -130,12 +142,14 @@ const stageView = (e: ContactStageEvent) => ({
   at: e.createdAt,
 });
 
-export async function readCustomer(tx: Tx, id: string, now: Date) {
+export async function readCustomer(tx: Tx, id: string, query: Pick<CustomerQuery, 'now' | 'crm'>) {
   const contact = await tx.contact.findUnique({ where: { id } });
   const [row] = contact ? await loadFacts(tx, id) : [];
   if (!contact || !row) return null;
   return {
-    ...summaryOf(contact, row, now),
+    ...summaryOf(contact, row, query),
+    /** H-58: the private note; null while the CRM feature is off. Never in the list. */
+    notes: query.crm ? contact.notes : null,
     createdAt: contact.createdAt,
     ...(await history(tx, id)),
   };
