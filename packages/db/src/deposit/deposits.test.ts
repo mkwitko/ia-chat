@@ -133,6 +133,24 @@ describe('deposit hold (H-52)', () => {
     expect(payments[0]?.status).toBe(PaymentStatus.expired);
   });
 
+  it('a paid deposit follows the appointment on reschedule, with no new deposit', async () => {
+    const first = await held();
+    await confirmDeposit(db, { tenantId, paymentId: first.paymentId, now: NOW });
+    const moved = await rescheduleAppointment(db, {
+      ...request(MONDAY_10),
+      appointmentId: first.appointmentId,
+      deposit: undefined,
+    });
+    if (!moved.ok) throw new Error(moved.error);
+    const after = await read();
+    expect(after.payments).toHaveLength(1);
+    expect(after.payments[0]).toMatchObject({
+      status: PaymentStatus.paid,
+      appointmentId: moved.value.id,
+    });
+    expect(after.messages).toBeGreaterThan(0);
+  });
+
   it('tells the professional about each pending deposit once', async () => {
     const { paymentId } = await held();
     const first = await db.withTenant(tenantId, (tx) => claimUnnotifiedDeposits(tx, NOW));

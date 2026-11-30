@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { FeatureKey, useFeatureOn } from '../features/features-api';
 
 // Mirrors apps/api/src/deposits/*-routes.ts (H-52, spec 05 "Sinal via Pix").
 
@@ -48,11 +49,18 @@ export type DepositSettingsInput = DepositSettings & {
   services: { id: string; depositCents: number | null }[];
 };
 
-export const usePendingDeposits = () =>
+export const usePendingDeposits = (enabled = true) =>
   useQuery({
     queryKey: [DepositPath.list],
     queryFn: () => api<PendingDeposit[]>(DepositPath.list),
+    enabled,
   });
+
+/** How many deposits wait for the professional's tap; 0 while the feature is off (no request). */
+export function usePendingDepositCount(): number {
+  const on = useFeatureOn(FeatureKey.pixDeposit);
+  return usePendingDeposits(on).data?.length ?? 0;
+}
 
 export function useConfirmDeposit() {
   const client = useQueryClient();

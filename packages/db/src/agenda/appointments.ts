@@ -15,6 +15,7 @@ import { rebookSource, settleWaitlist } from './waitlist.ts';
 import { cancelPendingMessages, scheduleMessages } from '../reminders/schedule.ts';
 import {
   dropDeposit,
+  followPaidDeposit,
   holdDeposit,
   pendingDepositOf,
   type DepositHold,
@@ -177,12 +178,14 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
   });
   await cancelPendingMessages(tx, old.id);
   const waiting = await pendingDepositOf(tx, old.id);
-  return bookIn(tx, {
+  const moved = await bookIn(tx, {
     ...req,
     deposit: waiting ? { paymentId: waiting.id } : undefined,
     serviceId: old.serviceId,
     professionalId: req.professionalId ?? old.professionalId,
   });
+  await followPaidDeposit(tx, { from: old.id, to: moved.id });
+  return moved;
 }
 
 async function cancelIn(tx: Tx, req: CancelRequest): Promise<AppointmentView> {

@@ -5,6 +5,8 @@ import { AttendanceButtons } from '../customers/attendance-buttons';
 import { dayOf, shortDay, timeLabel } from '../agenda/agenda-dates';
 import { ConversationRow } from '../inbox/conversation-row';
 import { InboxState } from '../inbox/inbox-api';
+import { DepositsCopy } from '../deposits/deposits-copy';
+import { usePendingDepositCount } from '../deposits/deposits-api';
 import { CardList, Note, Section } from '../screens/section';
 import { HomeCopy as Copy } from './home-copy';
 import type { HomeView } from './home-api';
@@ -35,7 +37,7 @@ function CountLink({ to, label }: Readonly<{ to: string; label: string }>) {
 }
 
 /** The count lines under the conversations, only those with something in them. */
-function countsOf({ attention, toConfirm, notBooked }: HomeView) {
+function countsOf({ attention, toConfirm, notBooked }: HomeView, deposits: number) {
   const ending = attention.endingPackages;
   // Drafts already listed as conversation rows are not counted twice.
   const listedDrafts = attention.conversations.filter(
@@ -47,6 +49,7 @@ function countsOf({ attention, toConfirm, notBooked }: HomeView) {
       show: attention.drafts > listedDrafts,
       label: Copy.drafts(attention.drafts - listedDrafts),
     },
+    { to: Route.deposits, show: deposits > 0, label: DepositsCopy.pending(deposits) },
     { to: Route.agenda, show: toConfirm.length > 0, label: Copy.toConfirm(toConfirm.length) },
     {
       to: Route.knowledge,
@@ -70,7 +73,7 @@ function countsOf({ attention, toConfirm, notBooked }: HomeView) {
 /** Spec 10, "Início": only what needs the owner, one list; empty items are not shown. */
 export function AttentionSection({ home }: Readonly<{ home: HomeView }>) {
   const { attention } = home;
-  const counts = countsOf(home);
+  const counts = countsOf(home, usePendingDepositCount());
   if (attention.conversations.length === 0 && counts.length === 0)
     return (
       <Section title={Copy.attentionHeading}>

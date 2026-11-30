@@ -186,7 +186,7 @@ Contrato da API (estável; o assistente de configuração também usa):
 ### Sinal por Pix
 
 - `/mais/conta/recursos/sinal` (H-52), aberto pelo link abaixo do interruptor "Sinal por Pix" em Recursos: chave Pix, nome de quem recebe, cidade, prazo de reserva, regra de devolução e o valor do sinal por serviço. Só o dono. Com o recurso desligado, um aviso leva a Recursos.
-- `/sinais` ("Sinais para confirmar"), aberto pela notificação e pelo outro link em Recursos: um cartão por sinal pendente (cliente, serviço e horário, valor, "reservado até") com o botão "Recebi o Pix". Recepção também confirma (permissão de marcar agenda). Entrada pelo Início ou pela Agenda fica para depois, para não mexer nessas telas agora.
+- `/sinais` ("Sinais para confirmar"), aberto pela notificação e pelo outro link em Recursos: um cartão por sinal pendente (cliente, serviço e horário, valor, "reservado até") com o botão "Recebi o Pix". Recepção também confirma (permissão de marcar agenda). Entradas (H-60), só com o recurso `pix_deposit` ligado e sinais pendentes: em Início › "Precisa de você", a linha "N sinais esperando você confirmar o Pix"; no topo da Agenda, a mesma frase como link. Sem sinal pendente, nenhuma das duas aparece. Sinal vencido que o paciente não pôde ser avisado chega como notificação "Sinal não pago, horário liberado" (abre a conversa).
 
 ### Plano e uso
 

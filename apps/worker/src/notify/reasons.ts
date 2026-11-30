@@ -15,6 +15,8 @@ export const NotifyReason = {
   reviewRequest: 'review_request',
   /** H-52: a Pix deposit waits for the professional's confirmation. */
   depositPending: 'deposit_pending',
+  /** H-60: an unpaid deposit expired and the patient could not be told (window closed or human). */
+  depositExpired: 'deposit_expired',
   /** H-53: the patient sent what looks like the receipt of a pending deposit. */
   receiptReceived: 'receipt_received',
 } as const;
@@ -89,6 +91,10 @@ const COPY: Record<NotifyReason, Copy> = {
   receipt_received: {
     title: 'Comprovante de sinal recebido',
     body: 'Um cliente mandou o que parece o comprovante do sinal. Confira na sua conta e confirme com um toque.',
+  },
+  deposit_expired: {
+    title: 'Sinal não pago, horário liberado',
+    body: 'O prazo do sinal acabou e o horário foi liberado, mas o assistente não pôde avisar o cliente. Toque para falar com ele.',
   },
   no_show: {
     title: 'Cliente faltou',
