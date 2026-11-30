@@ -2,21 +2,21 @@
 
 **Verdict: Not yet**
 
-- ✓ Each cliente-mês pagante earns $227.70 before fixed costs (81% contribution).
-- ✓ Year 1 operating profit: $17,623.
+- ✓ Each cliente-mês pagante earns $199.50 before fixed costs (80% contribution).
+- ✓ Year 1 operating profit: $13,731.
 - ✓ Break-even is 6 cliente-mês pagantes a day against a capacity of 60.
-- ✗ 0 of 18 simulated buyers buy (0%, the bar is 25%).
+- ✗ 0 of 20 simulated buyers buy (0%, the bar is 25%).
 
 | key number | |
 | --- | ---: |
-| Price | $280.00 a cliente-mês pagante |
-| Profit margin at plan | 68% per cliente-mês pagante |
+| Price | $250.00 a cliente-mês pagante |
+| Profit margin at plan | 64% per cliente-mês pagante |
 | Break-even | 6 cliente-mês pagantes a day |
-| Year 1 operating profit | $17,623 |
+| Year 1 operating profit | $13,731 |
 | Startup spend | $3,540 |
-| Cash needed before it pays for itself | $5,863 |
-| Startup money earned back | month 9 |
-| Buyer panel | 0 buy · 18 pass |
+| Cash needed before it pays for itself | $6,145 |
+| Startup money earned back | month 10 |
+| Buyer panel | 0 buy · 20 pass |
 
 ## The idea
 
@@ -52,6 +52,10 @@ Para o dono de um pequeno negócio com hora marcada, que perde clientes porque n
 ### Atualização da suíte (25/11/2026)
 
 Preços: Essencial R$ 197, Agenda R$ 297, Pro R$ 497, Clínica R$ 697 (2 profissionais; do 3º, R$ 147/mês cada). Implantação: removida (configuração assistida incluída). Teste: 14 dias da conexão do WhatsApp, até 100 conversas. Entrada por convite com onboarding guiado de cerca de 9 minutos. Cada cliente paga a Meta no próprio cartão (1.000 respostas/mês grátis por número). Detalhes em `pricing.md`; linha de posicionamento final em `marketing.md`.
+
+### Atualização (30/11/2026)
+
+Decisão do dono: implantação R$ 497 (uma vez), sem teste grátis, entrada pelo Essencial R$ 197; Agenda R$ 297, Pro R$ 497 e Clínica R$ 697 (+R$ 147 por profissional a partir do 3º). Entrada continua por convite. Detalhes em `pricing.md`; texto da landing em `landing-copy.md`.
 
 ## Summary
 
@@ -109,6 +113,16 @@ Memos em `board/offers.md`, `board/monopoly.md`, `board/product.md`; brief em `b
 ### A versão mais forte que o conselho enxerga
 
 Não é "recepcionista de IA para pequenos negócios". É: **a recepção de WhatsApp para quiropraxistas, acupunturistas e terapeutas que atendem sozinhos, configurada por quem entende a rotina deles, que marca no Google Agenda sem o dono digitar e prova isso no primeiro dia do teste.** Um nicho, um plano principal (Agenda), uma promessa medida no piloto e contada por um colega. Ampliar para salões e clínicas só depois de 10 pagantes no nicho. É mais estreita que a proposta original, de propósito.
+
+### Re-checagem rápida (30/11/2026): implantação R$ 497, sem teste grátis
+
+Sem novos memos; leitura das três lentes sobre a mudança de preço do dono.
+
+- **Ofertas:** cobrar implantação é coerente quando ela tem entregável claro (configuração por áudio, histórico importado, simulador conferido, prazo). Sem teste, a oferta precisa de reversão de risco: **garantia da implantação** (devolve se não estiver atendendo no prazo). Nota 5 → 5; sobe para 6 com a garantia.
+- **Monopólio:** a implantação feita por nós é o começo do ativo que cresce (base de respostas por especialidade). Cobrar por ela é defensável. Nota 4 → 4.
+- **Produto:** mostrar mais recursos, inclusive "em breve", só funciona se o "em breve" estiver sempre marcado e o topo continuar com uma promessa. Quatro planos visíveis aumentam a escolha; o destaque continua no Agenda e a entrada no Essencial. Nota 6 → 6.
+- **Voto:** 3 FUND IF (média 5,0), mesmas condições. Nova condição: **a página nunca mostra recurso não construído sem "em breve"**, e a implantação tem prazo e entregáveis escritos.
+- **Painel de 30/11:** 0 de 20; confiança 15, preço 5; 15 citam a implantação. O bloqueio continua sendo confiança, agora somado ao pagamento adiantado.
 
 ## The competition
 
@@ -201,9 +215,7 @@ Cloudia, Botconversa e Clinicorp podem lançar um plano "solo" barato; Botconver
 
 ## The buyer panel
 
-**0 buy · 18 pass** (0% buy) out of 18 simulated buyers. Seed 594702, so the same cards can be dealt again.
-
-2 of 20 buyers have no valid answer and are left out: P019 (missing), P020 (missing).
+**0 buy · 20 pass** (0% buy) out of 20 simulated buyers. Seed 275747, so the same cards can be dealt again.
 
 These are simulated buyers, not customers. Use this to find objections and weak spots, then confirm the big ones with real people before you spend.
 
@@ -212,35 +224,34 @@ These are simulated buyers, not customers. Use this to find objections and weak 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
 | Clínica ou espaço com 2 a 4 profissionais e secretária (faturamento mensal em R$) | 5 | 0%  (thin) |
-| Autônomo de saúde e bem-estar que atende sozinho (faturamento mensal em R$) | 8 | 0% |
-| Dono de salão, estúdio ou estética pequeno (faturamento mensal em R$) | 5 | 0%  (thin) |
+| Autônomo de saúde e bem-estar que atende sozinho (faturamento mensal em R$) | 9 | 0% |
+| Dono de salão, estúdio ou estética pequeno (faturamento mensal em R$) | 6 | 0%  (thin) |
 
 ### By buying behaviour
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
+| Caçador de preço | 3 | 0%  (thin) |
 | Responde tudo pelo celular | 5 | 0%  (thin) |
 | Compra por indicação | 3 | 0%  (thin) |
-| Ama ferramenta nova | 2 | 0%  (thin) |
-| Desconfiado de robô | 3 | 0%  (thin) |
-| Caçador de preço | 2 | 0%  (thin) |
+| Desconfiado de robô | 4 | 0%  (thin) |
 | Tem secretária ou ajudante | 3 | 0%  (thin) |
+| Ama ferramenta nova | 2 | 0%  (thin) |
 
 ### By income
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
-| $40,000 and up | 6 | 0%  (thin) |
-| under $18,000 | 6 | 0%  (thin) |
-| $18,000 to $40,000 | 6 | 0%  (thin) |
+| $36,000 and up | 7 | 0%  (thin) |
+| under $17,000 | 6 | 0%  (thin) |
+| $17,000 to $36,000 | 7 | 0%  (thin) |
 
 ### Why they pass
 
 | reason | buyers | in their words |
 | --- | ---: | --- |
-| trust | 11 | "A ideia de uma recepcionista de IA no meu WhatsApp, o mesmo número onde eu falo com paciente, me deixa com o pé atrás. Não sei o total que vou pagar no fim do mês com a Meta somada ao plano, e não fecho nada assim." (P001) · "Eu já respondo o WhatsApp no celular entre um atendimento e outro e dou conta. Não confio que uma IA fale com meus pacientes sem eu ver o que ela escreveu, e já pago um sistema de agenda, então não sei o que isso acrescenta." (P002) |
-| habit | 4 | "Eu atendo sozinha e já dou conta do WhatsApp entre um atendimento e outro, mesmo que seja corrido. Não quero mexer na forma como eu trabalho agora nem aprender mais um sistema, e uma recepcionista de IA no meu número parece coisa que eu ia ter que ficar vigiando." (P006) · "Eu compro por indicação. Ninguém da minha área recomendou isso, então não tenho por que trocar a rotina. Minha primeira reação é que não quero aprender mais um sistema." (P014) |
-| price | 3 | "Com 2 a 4 profissionais e a secretária, o plano Agenda mais a implantação já pesam demais para mim. Além disso, não confio em recepcionista de robô falando com meus pacientes; quem marca e responde quero que seja gente." (P010) · "Eu sei que perdi cliente por responder no dia seguinte, mas R$ 497 de implantação mais R$ 197 por mês pesa muito pra quem fatura pouco. E meus clientes preferem falar com gente, não com um robô no WhatsApp." (P012) |
+| trust | 15 | "Tenho duas clínicas de conhecidos que nunca ouvi falar disso. Com a secretária e mais dois profissionais, eu não troco o WhatsApp por uma IA que ninguém usa ainda, e ainda pago R$ 497 de implantação sem testar antes." (P001) · "Eu não compro nada que eu não tenha visto funcionando por alguém da minha área. Essa IA mexe com a agenda e com a conversa dos meus pacientes, e a oferta não me mostra nenhum colega usando." (P003) |
+| price | 5 | "R$ 297 por mês mais R$ 497 de implantação é muito para mim. Ganho pouco e ainda não sei se o robô vai funcionar com os meus pacientes, então não pago isso adiantado." (P002) · "Eu já pago alguém para responder o WhatsApp e a conta de R$ 297 por mês mais R$ 497 de implantação pesa demais para o que sobra no mês. Não sei se a IA vai responder direito o que as minhas clientes perguntam." (P005) |
 
 ### Why they buy
 
@@ -249,167 +260,125 @@ These are simulated buyers, not customers. Use this to find objections and weak 
 
 ### What would flip a no
 
-- Um exemplo real de conta mensal com o plano Agenda, a Meta e as conversas a mais já somados, e um teste em que eu possa ver a IA respondendo antes de pagar a implantação.
-- Ver outro autônomo de saúde, da minha área, usando por dois meses e dizendo que perdeu menos pacientes e que não precisou ajustar nada depois.
-- Uma colega de profissão que já usa me contar que funciona na prática e que ela não perdeu nenhum paciente com a IA respondendo.
-- Ver funcionando com o meu número e a minha agenda, com clientes reais aceitando bem o atendimento e sem eu precisar revisar cada resposta.
-- Ver uma clínica parecida usando por uns meses, com resultado comprovado (menos faltas ou mais horários preenchidos), e poder testar sem pagar a implantação.
-- Se eu visse que a agenda dela me tira de verdade horas de WhatsApp por semana, com o meu número, sem eu precisar mexer em nada e com um período de teste sem risco.
-- Ver dez ou quinze conversas reais de outro profissional da minha área, com agenda marcada certinha, antes de pagar.
-- Ver outro salão ou estúdio parecido com o meu usando e com as clientes elogiando, sem reclamação, e poder cancelar sem multa logo no começo.
-- Testar de graça e ver na prática que ela só responde com o preço e o horário que eu cadastrei e que nada sai sem eu aprovar.
-- Ver funcionando de verdade por um mês, com preço menor ou sem a taxa de implantação, e poder assumir a conversa sempre que quiser sem perder nada.
-- Ver a IA atendendo de verdade no meu número, com a minha agenda e os meus preços, e eu aprovando cada resposta por um tempo sem nenhum erro.
-- Testar com meus próprios clientes por uns dias, sem pagar a implantação antes, e ver que os pacientes não percebem que é robô.
+- Ver três clínicas parecidas com a minha usando há pelo menos 3 meses, com o relatório mostrando desmarcações recuperadas de verdade, e poder cancelar se não funcionar.
+- Um teste grátis de algumas semanas, ou um plano de uns R$ 97 a R$ 147 sem implantação cobrada.
+- Uma colega de profissão que eu respeito me indicar e me mostrar as conversas reais dela funcionando por umas semanas.
+- Ver funcionando com meus próprios dados e poder aprovar cada resposta antes de sair, por um período de teste sem pagar a implantação de R$ 497.
+- Um teste de algumas semanas sem a implantação de R$ 497, mostrando que as clientes não percebem a diferença e que a agenda cresceu.
+- Ver funcionando antes de pagar: uma semana de teste com os meus horários e um reembolso se eu não gostar.
+- Testar no simulador com os meus dados e ver, por algumas semanas, que ela não erra nenhum horário nem preço e que os pacientes não percebem que é robô.
+- Um colega de profissão que eu conheço usando há alguns meses e dizendo que o relatório mostrou dinheiro recuperado de desmarcações de verdade. Com indicação e sem a taxa de implantação, eu consideraria o plano Essencial.
+- Ver uma conversa real de uma clínica parecida, sem cara de robô, e poder aprovar cada resposta antes de sair durante o primeiro mês.
+- Testar no simulador com os meus dados, ver ela responder certo as perguntas de preço e horário, e poder aprovar cada resposta antes de sair por um tempo sem pagar a implantação.
+- Uma explicação clara e por escrito de onde os dados ficam, quem tem acesso e como apago ou exporto as conversas de um paciente, e um período de uso com a aprovação de cada resposta por mim.
+- Testar no simulador com os meus dados e ver que ela remarca um paciente sem ninguém notar, e que eu consigo aprovar cada resposta antes de sair.
 
-18 buyers gave all four price answers. Run founder-pricing's van_westendorp.py on the answers folder.
+20 buyers gave all four price answers. Run founder-pricing's van_westendorp.py on the answers folder.
 
 ## Pricing
 
-Base: painel SIMULADO de 20 compradores (18 respostas válidas, `panel/results.md`), curva de preço (`pricing-curve.md`), concorrentes relidos em 25/11/2026 (`competitors.md`) e CFO (`cfo.md`). Preço de comprador simulado escolhe o que testar; não prova nada. Valores em R$ (as ferramentas imprimem "$").
+Substitui a decisão de 25/11 (sem implantação, 14 dias grátis). O dono decidiu: **implantação R$ 497 uma vez, sem teste grátis, paga desde o primeiro mês**. Este arquivo registra a decisão, o que o painel simulado disse sobre ela e como reduzir o atrito sem mudar o preço. Valores em R$ (as ferramentas imprimem "$").
 
-### 1. O que os compradores simulados disseram
+### 1. A tabela
 
-- **0 compram, 18 passam.** Motivos: confiança 11, hábito 4, preço 3. O bloqueio principal é confiança ("não confio que uma IA fale com meus pacientes sem eu ver"), não preço.
-- Van Westendorp (simulado): faixa aceitável **R$ 89,60 a R$ 249,91**; menor resistência R$ 97,65; indiferença R$ 150,17. Medianas: barato R$ 127, começa a ficar caro R$ 220, caro demais R$ 297.
-- Leitura honesta: o Agenda (R$ 297) fica acima da faixa simulada; o Essencial (R$ 197) fica dentro.
+| Plano | Mensal | Conversas/mês | Excedente | Profissionais | À venda |
+|---|---:|---:|---:|---|---|
+| Essencial | R$ 197 | 300 | R$ 0,40 | 1 | sim (entrada) |
+| Agenda | R$ 297 | 500 | R$ 0,40 | 1 | sim (destaque) |
+| Pro | R$ 497 | 1.000 | R$ 0,35 | 1 | em breve |
+| Clínica | R$ 697 | 1.000 (+250 por profissional extra) | R$ 0,35 | 2 incluídos; +R$ 147/mês cada | em breve |
 
-### 2. O que o mercado cobra (lido em 25/11/2026)
+- **Implantação:** R$ 497, uma vez, em qualquer plano. Inclui configuração feita com o dono a partir de um áudio, importação do histórico de conversas e ajuste no simulador.
+- **Sem teste grátis.** Sem fidelidade: cancela quando quiser e usa até o fim do mês pago.
+- **Meta:** paga pelo cliente direto à Meta. Exemplo: 400 conversas no mês ≈ R$ 55.
+- Fonte única dos valores mensais: `packages/core/src/plans.ts`. A implantação ainda não está em código (ver "Onde entra").
 
-Plano de entrada com WhatsApp e IA, 1 profissional: GPT Maker R$ 147, Botconversa R$ 199, Zaia R$ 250, JaAtende R$ 397 (secundário). Mediana ~R$ 225. **Ninguém verificado cobra implantação** (Botconversa: "sem taxa de adesão"; iClinic: "livre de taxas de entrada"). Teste de 5 a 14 dias. Profissional extra: R$ 99 a R$ 299 por profissional nos sistemas de gestão; "sob proposta" nas ofertas de IA.
+### 2. O que o painel simulado disse (20 compradores, 30/11/2026)
 
-### 3. O que o negócio precisa (CFO)
+- **0 compram, 20 passam** (v2, 25/11: 0 de 18). Motivos: confiança 15, preço 5.
+- **15 de 20 citaram a implantação de R$ 497**; 11 de 20 pediram teste, reembolso ou período de aprovação. Ex.: "R$ 297 por mês mais R$ 497 de implantação é muito para mim... não pago isso adiantado." (P002)
+- Van Westendorp: faixa aceitável **R$ 97,63 a R$ 295,77**; indiferença R$ 149,41. Medianas: barato R$ 127, caro R$ 247, caro demais R$ 350.
+- Leitura: Essencial (R$ 197) dentro da faixa; Agenda (R$ 297) no limite de cima. A implantação soma ao "caro": o primeiro pagamento do Agenda é R$ 794 (R$ 297 + R$ 497), mais que o dobro do "caro demais" mediano.
+- Compradores simulados exageram objeção de preço de entrada e não preveem conversão. Serve para saber o que responder, não para decidir.
 
-Custo variável por cliente-mês (perfil médio): R$ 52,30 (IA R$ 33,51 + cobrança R$ 1,99 + imposto estimado R$ 16,80). Fixo R$ 1.150/mês. Equilíbrio: 6 clientes pagantes.
+### 3. Recomendação (sem mudar o preço do dono)
 
-| ticket médio | margem no plano (30 clientes) |
-|---|---:|
-| R$ 280 (base) | 68% |
-| R$ 250 | 64% |
-| R$ 247 | 63% |
+1. **Garantia da implantação:** "Se em 7 dias úteis depois do seu áudio o assistente não estiver atendendo, devolvemos os R$ 497." Custo esperado baixo (a configuração é nossa); ataca a objeção n.º 1. **Precisa de decisão do dono.**
+2. **Ver antes de pagar:** na conversa de convite, mostrar o simulador respondendo com o serviço e o preço do próprio profissional (cadastro rápido feito pelo fundador). Já é o que o painel pede ("ver funcionando com meus próprios dados"). Custo: 15 minutos do fundador.
+3. **Aprovar antes de enviar como recurso padrão do primeiro mês**, apresentado como controle, não como "fase". Responde a "e se errar?".
+4. **Implantação em 2x sem juros** (cartão ou Pix). Primeiro pagamento do Essencial cai de R$ 694 para R$ 445,50. **Precisa de decisão do dono.**
+5. Na página, ancorar o primeiro mês do **Essencial: R$ 197 + R$ 497**. Não usar "de R$ X por R$ Y".
 
-Qualquer preço da faixa testada paga a operação: o que decide a viabilidade é a confiança, não o preço.
+### 4. Teste com compradores reais
 
-### 4. Decisões
+Nas 10 primeiras conversas de convite: metade com garantia da implantação, metade sem (se o dono aprovar a garantia). Medir quem paga a implantação. Linha de sucesso: 3 de 10 pagam. Abaixo disso, revisar a implantação antes de mexer na mensalidade.
 
-| Item | Decisão | Por quê |
-|---|---|---|
-| **Mensalidades** | **Mantidas:** Essencial R$ 197, Agenda R$ 297, Pro R$ 497, Clínica R$ 697; excedente R$ 0,40 / R$ 0,35 | Preço explica 3 de 18 "não"; confiança explica 11. Cortar sem dado real tira receita e não resolve o motivo principal. Testar R$ 247 no Agenda com compradores reais (item 6) antes de mexer nas mensalidades |
-| **Implantação** | **Sai.** R$ 0; a configuração assistida (o operador preenche serviços, horários e base a partir de áudio ou vídeo do dono, que só aprova) vem incluída em todo plano | Nenhum concorrente verificado cobra; metade das frases de "o que me faria mudar" pede testar sem pagar implantação; a maior queixa do mercado é implantação (Cloudia). Custo real: horas do fundador, limitadas pelo convite |
-| **Teste** | **Mantido:** 14 dias a partir da conexão do WhatsApp, até 100 conversas, um por CPF/CNPJ | Já está no topo do mercado (5 a 14 dias) e responde a "quero ver funcionando antes de pagar" |
-| **Linha de planos** | **4 planos no código e em /precos (sem migração do enum `Plan`), mas só 2 à venda agora: Essencial e Agenda.** Pro e Clínica aparecem com preço e "em breve", sem assinatura, até as funções existirem (condição do conselho, `board.md`). Agenda é o destaque | Vender recurso não construído quebra a confiança, que é o bloqueio principal. Simplificar o código exigiria migração de banco e de termos. Rever com 10 pagantes: se ninguém escolher Essencial, fundir Essencial e Agenda |
-| **Profissional adicional** | **Clínica inclui 2 profissionais; do 3º em diante, R$ 147/mês por profissional, com +250 conversas de franquia cada.** Essencial, Agenda e Pro: 1 profissional, sem adicional; para o 2º, sobe para Clínica | Mercado: R$ 99 a R$ 299 por profissional em gestão; JaAtende cobra R$ 100 a mais pelo 2º. R$ 147 fica no meio e cobre o custo (250 conversas ≈ R$ 21 de IA, spec 07). Preço aberto vira diferencial. Só se vende quando o multiprofissional existir |
-| **Garantia** | Sem garantia de devolução além da lei; cancelamento vale até o fim do período pago | O teste de 14 dias já cobre o risco; evita custo e dúvida jurídica |
+### Onde entra
 
-### 5. Escada
-
-Essencial R$ 197 (só responde; para quem não usa Google Agenda) → **Agenda R$ 297 (marca e lembra; o plano principal)** → Pro R$ 497 (recuperação de interessados, lista de espera, sinal Pix: "em breve") → Clínica R$ 697 (2 profissionais e equipe, "em breve"; R$ 147 por profissional a partir do 3º).
-
-### 6. Oferta de abertura e teste com compradores reais
-
-- **Abertura (convite):** condição de fundador para os 10 primeiros pagantes: mensalidade travada por 12 meses, em troca de feedback e de autorização por escrito para usar números reais. Sem "de R$ X por R$ Y".
-- **Teste de preço:** nas 10 primeiras conversas de venda, oferecer o Agenda a R$ 297 para metade e R$ 247 para a outra metade. Medir quem conecta o WhatsApp no teste e quem paga no dia 15. Se R$ 247 converter pelo menos o dobro, mudar `plans.ts`.
-
-### 7. Objeções de preço do painel (simuladas, para o marketing responder)
-
-1. "Não sei o total que vou pagar no fim do mês com a Meta somada ao plano, e não fecho nada assim." (P001)
-2. "R$ 497 de implantação mais R$ 197 por mês pesa muito pra quem fatura pouco." (P012)
-3. "O plano Agenda mais a implantação já pesam demais para mim." (P010)
-
-Resposta: a implantação saiu, e a página de preços mostra uma conta mensal de exemplo com a Meta somada.
-
-### Onde a decisão entra
-
-`packages/core/src/plans.ts` (profissional adicional), `apps/site` (implantação removida), `docs/spec/01` e `07`. As edições necessárias em `docs/legal` (fora deste PR) estão listadas no PR.
+`packages/core/src/plans.ts` (adicionar `SETUP_FEE_CENTS = 49_700` e remover o teste), `apps/site` (/precos, FAQ, landing via `landing-copy.md`), `docs/spec/01` (linha "Não há taxa de implantação" e teste de 14 dias) e `docs/legal` (termos: implantação e ausência de teste). Fora deste PR: aqui só `founder/`.
 
 ## The offer
 
-Base: painel SIMULADO (`panel/results.md`, 0 de 18 compram; confiança 11, hábito 4, preço 3), queixas do mercado (`competitors.md`), números do CFO (`cfo.md`) e decisões de preço (`pricing.md`). Método: a lente de Ofertas em `founder-board/lenses.md` (resumo de um framework publicado, não palavras do autor).
+Revisão com as decisões do dono de 30/11 (implantação R$ 497, sem teste grátis, mais recursos na vitrine, incluindo "em breve"). Base: painel simulado de 30/11 (`panel/results.md`: 0 de 20; confiança 15, preço 5; 15 citam a implantação), `pricing.md`, `cfo.md`. Método: lente de Ofertas (`founder-board/lenses.md`), resumo de framework publicado.
 
-### Lista de problemas do comprador (palavras do painel e do mercado)
+### Problemas do comprador que a oferta precisa resolver (do painel)
 
-Antes de comprar:
-1. "Não confio que uma IA fale com meus pacientes sem eu ver o que ela escreveu."
+1. "Pago R$ 497 antes de ver funcionar." (15 de 20)
 2. "E se ela inventar preço ou marcar errado?"
-3. "Não sei o total do mês com a Meta somada ao plano."
-4. "R$ 497 de implantação mais a mensalidade pesa."
-5. "Ninguém da minha área recomendou."
-6. "Já uso WhatsApp Business e dou conta."
-7. "Meus clientes preferem falar com gente."
-8. "Vou ter que trocar de número?"
-9. "Meus pacientes contam coisas pessoais; é seguro?"
-Durante a implantação:
-10. "Não quero aprender mais um sistema."
-11. "Implantação demora e não entregam" (queixa n.º 1 da Cloudia).
-12. "Vou ter que digitar tudo."
-13. "E se o suporte sumir?" (queixa n.º 2 do mercado)
-Depois:
-14. "Vou ter que vigiar o robô o tempo todo."
-15. "Como sei que valeu a pena?"
-16. "E se eu quiser parar?"
-17. "E se o paciente perceber que é robô e não gostar?"
+3. "Ninguém da minha área usa."
+4. "Meus pacientes contam coisas pessoais (LGPD)."
+5. "Quanto vou pagar no total, com a Meta?"
+6. "Já tenho alguém respondendo / já uso WhatsApp Business."
 
-### Soluções, pontuadas
+### A oferta: "Recepção no seu WhatsApp, pronta em 7 dias úteis"
 
-| # | Solução | Valor (1-5) | Custo (1-5) | Fica? |
-|---|---|---:|---:|---|
-| 1, 2, 14 | Começa em "aprovar antes de enviar"; preço e horário só do cadastro; passa a automático quando o dono quiser | 5 | 1 | sim, núcleo |
-| 1, 2 | Simulador com os dados do dono antes de ligar, com 3 perguntas sugeridas ("quanto custa?", "tem horário amanhã?", "onde fica?") | 5 | 1 | sim, bônus |
-| 3 | Conta mensal de exemplo com a Meta somada, na página de preços e no onboarding | 4 | 1 | sim |
-| 4, 10, 11, 12 | Configuração feita com você por áudio, sem taxa; pronto em um dia útil depois do áudio (meta a medir no piloto) | 5 | 3 (horas do fundador) | sim, bônus |
-| 5 | Piloto real documentado (só com autorização escrita) | 4 | 2 | depois do piloto |
-| 6 | Mesmo número (coexistência); o dono continua no app | 5 | 1 | sim, núcleo |
-| 7, 17 | Assumir com um toque; identidade configurável; diz a verdade se perguntado | 3 | 1 | sim |
-| 9 | Queixa fica só na mensagem; nada de saúde em cadastro ou relatório; LGPD por escrito | 4 | 1 | sim |
-| 13 | Suporte pelo WhatsApp com o fundador nos primeiros 30 dias | 4 | 3 | sim, bônus, limitado pelo convite |
-| 15 | Tela Resultados: respostas fora do horário, agendamentos feitos, tempo de resposta (sem promessa de ganho) | 4 | 2 | sim |
-| 16 | Sem fidelidade; usa até o fim do mês pago | 4 | 1 | sim |
-| — | Garantia de devolução de 30 dias | 3 | 2 | **não**: o teste de 14 dias cobre o mesmo medo sem custo e sem dúvida jurídica |
+- **Núcleo:** assistente no seu número que responde a qualquer hora, marca, remarca e cancela no Google Agenda, lembra 1 dia e 2 horas antes, entende áudio, oferece a vaga da lista de espera e controla saldo de pacotes. Plano Essencial R$ 197 (entrada) ou Agenda R$ 297 (destaque).
+- **Implantação R$ 497 (uma vez), com entregáveis claros:** configuração feita por nós a partir do seu áudio; importação do histórico de conversas; serviços, preços e horários conferidos no simulador com você; pronto em até 7 dias úteis depois do áudio (meta a confirmar no piloto).
+- **Controle:** modo "aprovar antes de enviar" ligado no começo; você desliga quando quiser. Assume qualquer conversa com um toque.
+- **Prova sem teste grátis:** antes de pagar, você vê o simulador respondendo com o seu serviço e o seu preço (15 minutos na conversa de convite).
+- **Resultado visível:** relatório com conversas fora do horário respondidas, agendamentos feitos e dinheiro recuperado de desmarcações.
+- **Sem fidelidade.** Indicação: quem indica um colega que assina ganha benefício (valor a definir pelo dono).
+- **Urgência verdadeira:** entrada por convite; poucas implantações por semana (suposição: 3).
 
-### A oferta: "Recepção no seu WhatsApp, configurada com você"
+### Ajustes recomendados (precisam do dono)
 
-- **Núcleo:** recepcionista com IA no seu número de WhatsApp que responde na hora, marca no Google Agenda e lembra o paciente. Começa com você aprovando cada resposta. Plano Agenda, R$ 297/mês.
-- **Bônus 1, configuração feita com você:** você manda um áudio; nós preenchemos serviços, preços, horários e perguntas frequentes; você só aprova. Sem taxa (antes era R$ 497, que nunca foi cobrado: não usar como âncora).
-- **Bônus 2, veja antes de ligar:** respostas de exemplo com os seus dados no simulador, antes de qualquer paciente falar com o assistente.
-- **Bônus 3, 30 dias de suporte direto** com quem construiu o produto, pelo WhatsApp.
-- **Risco:** teste grátis de 14 dias a partir da conexão (até 100 conversas). Sem fidelidade.
-- **Urgência verdadeira:** entrada só por convite; vagas limitadas a quantas configurações assistidas o fundador consegue fazer por semana (número a fixar pelo dono; suposição: 3 por semana). Sem contador falso.
+| # | Ajuste | Por quê | Custo |
+|---|---|---|---|
+| 1 | **Garantia da implantação**: não está atendendo em 7 dias úteis, devolvemos os R$ 497 | Objeção n.º 1 do painel; troca "teste grátis" por risco nosso no que controlamos | Baixo: a configuração é nossa |
+| 2 | Implantação em 2x sem juros | Primeiro pagamento menor sem baixar preço | Caixa um mês depois |
+| 3 | Demonstração com os dados do profissional antes do pagamento | 8 de 20 pediram ver com os próprios dados | 15 min do fundador |
+| 4 | Benefício de indicação concreto (ex.: um mês grátis para quem indica) | 3 de 20 citam colega ou indicação | 1 mensalidade por cliente indicado |
 
-Custo dos bônus: horas do fundador (estimativa: 1 a 2 h por cliente na configuração e 1 h/mês de suporte no primeiro mês). Não entra como custo em dinheiro no CFO; é o que limita o ritmo de entrada (`ops.md`).
+### Equação de valor (1 a 10, estimativa)
 
-### Equação de valor (1 a 10, estimativa minha)
-
-| Elemento | Antes (pitch v1) | Depois | O que move |
+| Elemento | v2 (25/11) | v3 (30/11) | O que move |
 |---|---:|---:|---|
-| Resultado desejado | 6 | 6 | igual |
-| Probabilidade percebida | 3 | 6 | aprovar antes, simulador com os dados do dono, teste sem pagar nada |
-| Tempo até o resultado | 4 | 6 | configuração por áudio, pronto em um dia útil (meta) |
-| Esforço e sacrifício | 4 | 7 | sem implantação paga, sem digitar, mesmo número |
+| Resultado desejado | 6 | 7 | mais recursos visíveis (lista de espera, pacotes, relatório de dinheiro recuperado) |
+| Probabilidade percebida | 6 | 5 | sem teste grátis; sobe para 6-7 com garantia da implantação e demonstração com dados próprios |
+| Tempo até o resultado | 6 | 6 | prazo de 7 dias úteis na implantação |
+| Esforço e sacrifício | 7 | 5 | R$ 497 de entrada; sobe com 2x e garantia |
 
 ### Re-teste
 
-**Não rodei o painel de novo** com `pitch.md` v2 (o v1 está em `pitch-v1.md`). Motivo: o painel v1 mostrou que o bloqueio é confiança, e confiança não se resolve com texto de oferta para compradores simulados (que tendem a concordar). O re-teste certo é com donos reais: apresentar a oferta v2 nas 10 conversas de campo (`launch.md`) e anotar o que travou. Suposição registrada.
+Painel rodado em 30/11 com o pitch v3 (`pitch.md`; v2 em `pitch-v2.md`): 0 de 20. A garantia e a demonstração não foram testadas no painel; o teste certo são os 10 convites reais (`launch.md`).
 
 ### Conformidade
 
-Sem promessa de mais clientes, faturamento ou resultado clínico. Sem depoimento, número ou logotipo de cliente que não exista. Não é parecer jurídico.
+"Em breve" sempre marcado. Sem promessa de mais pacientes, faturamento ou resultado clínico. Sem depoimento, número ou logotipo que não exista. Não é parecer jurídico.
 
 ## The numbers
 
-Valores em R$ (a ferramenta imprime "$"). "Cliente-mês pagante a day" = clientes pagantes no mês (dias por mês = 1). Fontes de cada número em `cfo-sources.md`. Projeção, não resultado. Não é aconselhamento financeiro, fiscal ou jurídico: um contador deve checar regime tributário, pró-labore e impostos antes de qualquer dinheiro mudar de mão.
+Revisão com as decisões do dono de 30/11/2026: **implantação de R$ 497 (uma vez), sem teste grátis**, Essencial R$ 197 como entrada. Valores em R$ (a ferramenta imprime "$"). "Cliente-mês pagante a day" = clientes pagantes no mês (dias por mês = 1). Fontes em `cfo-sources.md`. Projeção, não resultado. Não é aconselhamento financeiro, fiscal ou jurídico: um contador confere regime, pró-labore e impostos antes de qualquer dinheiro mudar de mão.
 
 ### Nota do CFO
 
-- **Margem:** cada cliente deixa R$ 227,70 (81%) depois dos custos dele. Com 30 clientes, a margem depois de tudo é 68%.
-- **Equilíbrio:** 6 clientes pagantes. Com o ritmo previsto (convite, 1 cliente no mês 1, 30 no mês 12), o mês 5 é o primeiro positivo e o gasto inicial volta no mês 9.
-- **Caixa necessário:** R$ 5.863 até se pagar (R$ 3.540 iniciais + prejuízo dos meses 1 a 4).
-- **A linha a vigiar: o ritmo de entrada.** Volume -20% tira R$ 6.285 do ano 1 (R$ 17.623 → R$ 11.338); preço -10% tira R$ 3.864; custo +15% tira R$ 1.083. O painel simulado não comprou nada (0 de 18), então o ritmo é a premissa mais fraca; ela só se confirma com pagantes reais.
-- **Fora da conta:** salário do fundador (zero), aquisição paga (zero até validar), horas da configuração assistida (tempo, não dinheiro). Sem implantação, a receita única de R$ 497 por cliente some; isso tira até R$ 14.900 do ano 1 se os 30 clientes pagassem, troca aceita por menos atrito.
-- **Três jeitos de melhorar a margem (rodados na ferramenta):**
-  1. Ticket médio R$ 280 → R$ 297 (mais clientes no Agenda): margem 68% → 69%.
-  2. Contador e servidor mais baratos (fixo R$ 1.150 → R$ 850): equilíbrio continua 6, ano 1 + R$ 3.600.
-  3. Pagamento anual (a testar): reduz a taxa de cobrança de 12 boletos para 1 e antecipa caixa.
-- **Condições do conselho:** ver `board.md`.
+- **Ticket médio:** R$ 250 (antes R$ 280). Com o Essencial como porta de entrada, a mistura tende a ficar entre R$ 197 e R$ 297. Suposição; medir com os 10 primeiros pagantes.
+- **Margem mensal:** cada cliente deixa R$ 199,50 (80%) depois dos custos dele. Com 30 clientes, 64% depois de tudo. Equilíbrio: 6 clientes.
+- **Implantação (calculada fora da ferramenta, que só aceita um preço por unidade):** R$ 497 por cliente novo; líquido R$ 465,19 (imposto ~6% e taxa de cobrança R$ 1,99). Mesmo ritmo (1 cliente no mês 1, 30 no mês 12, 30 clientes novos no ano): **R$ 13.956 no ano 1**. Custo real: 1 a 2 horas do fundador por cliente (tempo, não dinheiro).
+- **Com a implantação, mesmo ritmo:** caixa necessário cai de R$ 6.145 para **R$ 4.397**; o gasto inicial volta no **mês 8** (sem implantação, mês 10); lucro operacional do ano 1 vai de R$ 13.731 para **R$ 27.688**.
+- **Sem teste grátis:** some o custo de IA dos testes que não convertem (até 100 conversas, ~R$ 8 cada). Pouco dinheiro; o que importa é o efeito na conversão.
+- **A linha a vigiar continua sendo o ritmo de entrada.** O painel simulado de 30/11 (20 compradores) não comprou nada e 15 de 20 citaram a implantação. A taxa só melhora o ano se não derrubar a conversão: com volume -20%, a parte mensal cai para R$ 8.225 e a implantação para ~R$ 11.165. Se o ritmo cair pela metade, o ano 1 fica no prejuízo da parte mensal e a implantação não cobre a diferença. Medir nos 10 primeiros convites antes de concluir.
+- **Três jeitos de reduzir o risco sem mexer no preço:** 1. Garantia da implantação (devolve os R$ 497 se não estiver atendendo no prazo combinado): custo esperado baixo, ataca a objeção n.º 1. 2. Implantação em 2x sem juros. 3. Plano anual com implantação inclusa (antecipa caixa). As três precisam de decisão do dono.
 
 ## Unit economics: Consultório Aberto (assinatura mensal por cliente)
 
@@ -419,50 +388,50 @@ Every number below comes from the input file. Nothing is looked up or guessed.
 
 | line | per cliente-mês pagante |
 | --- | ---: |
-| Price | $280.00 |
+| Price | $250.00 |
 | IA + transcrição + mensagens utility, perfil médio 400 conversas (spec 07) | -$33.51 |
 | Taxa de cobrança Asaas por boleto/Pix (spec 07, não verificada) | -$1.99 |
-| Imposto sobre receita, Simples Nacional ~6% (estimativa, confirmar com contador) | -$16.80 |
-| **Contribution** (what each cliente-mês pagante leaves to pay the fixed costs) | **$227.70** (81%) |
+| Imposto sobre receita, Simples Nacional ~6% de R$ 250 (estimativa, confirmar com contador) | -$15.00 |
+| **Contribution** (what each cliente-mês pagante leaves to pay the fixed costs) | **$199.50** (80%) |
 
 ### The margin that matters
 
 Fixed costs: $1,150 a month (Outros custos fixos: domínio, e-mail, monitoramento (spec 07, US$ 100 a R$ 5,50) $550, Servidor Postgres próprio + backup R2 (estimativa, sem cotação) $300, Contador (estimativa, sem cotação) $300).
 
 - **Break-even: 6 cliente-mês pagantes a day.** Below that you lose money every month.
-- **Profit margin at your plan** (30 a day): **68%** of every sale, after every cost.
+- **Profit margin at your plan** (30 a day): **64%** of every sale, after every cost.
 - Capacity: 60 a day.
 
-### Year 1, month by month
+### Year 1, month by month (mensalidade apenas; implantação na última coluna)
 
-| month | cliente-mês pagantes a day | revenue | profit | cumulative (after $3,540 startup) |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | $280 | -$922 | -$4,462 |
-| 2 | 2 | $560 | -$695 | -$5,157 |
-| 3 | 3 | $840 | -$467 | -$5,624 |
-| 4 | 4 | $1,120 | -$239 | -$5,863 |
-| 5 | 6 | $1,680 | $216 | -$5,647 |
-| 6 | 8 | $2,240 | $672 | -$4,975 |
-| 7 | 10 | $2,800 | $1,127 | -$3,848 |
-| 8 | 13 | $3,640 | $1,810 | -$2,038 |
-| 9 | 16 | $4,480 | $2,493 | $455 |
-| 10 | 20 | $5,600 | $3,404 | $3,859 |
-| 11 | 25 | $7,000 | $4,542 | $8,402 |
-| 12 | 30 | $8,400 | $5,681 | $14,083 |
+| month | cliente-mês pagantes a day | revenue | profit | cumulative (after $3,540 startup) | cumulative com implantação |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | $250 | -$950 | -$4,490 | -$4,025 |
+| 2 | 2 | $500 | -$751 | -$5,242 | -$4,311 |
+| 3 | 3 | $750 | -$552 | -$5,793 | -$4,397 |
+| 4 | 4 | $1,000 | -$352 | -$6,145 | -$4,284 |
+| 5 | 6 | $1,500 | $47 | -$6,098 | -$3,307 |
+| 6 | 8 | $2,000 | $446 | -$5,652 | -$1,930 |
+| 7 | 10 | $2,500 | $845 | -$4,807 | -$155 |
+| 8 | 13 | $3,250 | $1,444 | -$3,364 | $2,684 |
+| 9 | 16 | $4,000 | $2,042 | -$1,322 | $6,122 |
+| 10 | 20 | $5,000 | $2,840 | $1,518 | $10,823 |
+| 11 | 25 | $6,250 | $3,838 | $5,356 | $16,987 |
+| 12 | 30 | $7,500 | $4,835 | $10,191 | $24,148 |
 
-- **Year 1 operating profit: $17,623** on $38,640 of revenue.
-- After the $3,540 startup spend: $14,083.
-- Startup money earned back: month 9.
-- Cash you need before it pays for itself: **$5,863**.
+- **Year 1 operating profit: $13,731** on $34,500 of revenue (com implantação: $27,688).
+- After the $3,540 startup spend: $10,191 (com implantação: $24,148).
+- Startup money earned back: month 10 (com implantação: month 8).
+- Cash you need before it pays for itself: **$6,145** (com implantação: $4,397).
 
 ### What if
 
 | scenario | margin at plan | break-even a day | year 1 profit |
 | --- | ---: | ---: | ---: |
-| Base plan | 68% | 6 | $17,623 |
-| Price -10% | 64% | 6 | $13,759 |
-| Volume -20% | 64% | 6 | $11,338 |
-| Unit costs +15% | 65% | 6 | $16,540 |
+| Base plan | 64% | 6 | $13,731 |
+| Price -10% | 61% | 7 | $10,281 |
+| Volume -20% | 61% | 6 | $8,225 |
+| Unit costs +15% | 61% | 6 | $12,686 |
 
 No red flags in these numbers. They are only as good as the inputs: check every cost against a real quote.
 
@@ -516,12 +485,12 @@ Sem novidade: bastidores, pergunta da semana, uma regra do produto explicada ("p
 ### Dez ganchos (cada um responde a uma objeção; só o que o produto faz)
 
 1. "Você atende. Quem responde o WhatsApp?" (perder paciente)
-2. "Nada sai sem você aprovar. Até você querer." (confiança)
+2. "Aprove antes de enviar. Ou deixe automático." (confiança)
 3. "Preço e horário vêm do seu cadastro, não da cabeça da IA." (erro)
 4. "Seu número continua o mesmo." (trocar número)
 5. "Veja ela respondendo com os seus dados antes de ligar." (quero ver antes)
 6. "Você manda um áudio. A gente configura. Você aprova." (aprender sistema)
-7. "Sem taxa de implantação. 14 dias grátis." (preço)
+7. "Pronto em 7 dias úteis, ou devolvemos a implantação." (preço; só se o dono aprovar a garantia)
 8. "A conta do mês, com a Meta, antes de você assinar." (custo total)
 9. "Você assume a conversa com um toque." (pacientes preferem gente)
 10. "A queixa do paciente fica só na conversa." (privacidade)
@@ -537,6 +506,14 @@ Verba paga: **zero** até 10 pagantes (suposição conservadora; o dono não def
 ### Regras
 
 Sem depoimento, número, logotipo ou "antes e depois" que não exista. Frases do painel são pesquisa simulada, nunca citação de cliente. Sem prometer mais pacientes ou faturamento. Sem alegar ser pessoa. Saúde: sem promessa de resultado clínico. Parceria paga: avisar. Não é parecer jurídico.
+
+### Revisão (30/11/2026): implantação paga, sem teste, vitrine maior
+
+- **Frase curta (título) nova:** "Seu WhatsApp atende. Você cuida do paciente." Apoio: "Responde, marca e lembra no seu Google Agenda. A qualquer hora." Deck em `landing-copy.md`.
+- **Posicionamento** continua o n.º 1, trocando "começando com você aprovando cada resposta" por "com aprovação antes de enviar, se você quiser".
+- **Funil sem teste:** demonstração com os dados do profissional → convite aceito → implantação paga. Gatilho: 5 demonstrações seguidas sem implantação paga, revisar a garantia ou a implantação em 2x.
+- **Canal previsto:** indicação com benefício (o recurso de indicação existe no produto); valor do benefício a definir pelo dono.
+- **Teto de aquisição:** R$ 199,50 × 3 meses + R$ 465 líquidos da implantação = **R$ 1.064** por cliente, enquanto não houver cancelamento medido.
 
 ## Brand
 
@@ -667,6 +644,23 @@ O dono manteve **Consultório Aberto**: as rodadas acima soaram leves demais. `c
 ### Nota (25/11/2026): direção visual mudou
 
 O dono manteve o nome **Consultório Aberto**. A direção visual do painel mudou para **grafite monocromático com jade** como única cor de assinatura (jade = "o assistente está aqui"), substituindo o azul-petróleo de 24/11. Fonte de verdade: `DESIGN.md`. Cores, tipografia e primeiras telas descritas acima neste arquivo que conflitem com `DESIGN.md` ficam valendo só como histórico; a landing nova segue `DESIGN.md` e `landing-brief.md`.
+
+### Voz da landing (30/11/2026): premium e curta
+
+O dono achou a página verbosa e pouco premium. Regras para todo texto público:
+
+- **Frases de até 8 palavras no título; até 15 no apoio.** Uma ideia por linha.
+- **Afirma, não explica.** "Responde às 21h." e não "A mensagem chega enquanto você está com um paciente...".
+- **Recurso, não fase.** "Aprove antes de enviar. Ou deixe automático." e não "Nos primeiros dias...".
+- **Fácil, não "sem aprender".** Todo sistema se aprende; dizemos que o nosso é fácil e que configuramos para você.
+- **Verbos no presente, segunda pessoa, sem exclamação, sem gíria.** "Assistente", nunca "robô" ou "bot".
+- **Números só os que existem:** preços, franquias, lembretes 1 dia e 2 horas. Nada de "X% menos faltas".
+- **"Em breve" sempre visível** no que não foi entregue.
+
+Antes: "A mensagem chega enquanto você está com um paciente. Quando você vê, ele já marcou com outro."
+Depois: "Você atende. Ele responde."
+
+Deck completo em `landing-copy.md`.
 
 ## Operations
 
@@ -807,5 +801,12 @@ Números por semana: testes com WhatsApp conectado; pagantes (equilíbrio: 6, CF
 | 7 | Quanto tempo levou o onboarding de verdade? Alguém travou no WhatsApp? Quantas respostas o dono editou? |
 | 14 | Quantos testes viraram pagantes no dia 15? Qual objeção se repetiu? R$ 247 ou R$ 297 converteu melhor? |
 | 30 | Ritmo está perto de 1-2 pagantes/mês (CFO, meses 1-2)? Algum incidente com paciente? Mudar oferta, preço ou segmento? |
+
+### Revisão (30/11/2026)
+
+- **Pré-venda muda:** sem teste de 14 dias. Os 10 primeiros convites pagam implantação (R$ 497) e mensalidade desde o primeiro mês. Linha de sucesso nova, escrita antes: de 10 demonstrações com os dados do profissional, **pelo menos 3 pagam a implantação** e 2 continuam no mês 2.
+- **Teste real:** metade com garantia da implantação, metade sem (se o dono aprovar a garantia). Substitui o teste R$ 247 x R$ 297.
+- **Antes da abertura:** site com o deck de `landing-copy.md` (vitrine completa, "em breve" marcado, quatro planos, implantação, link "Entrar"); termos de uso atualizados para implantação e ausência de teste (revisão jurídica no caminho crítico).
+- **Dias 14 e 30:** trocar "testes que viraram pagantes" por "demonstrações que viraram implantação paga" e "pedidos de reembolso da garantia".
 
 _The panel is simulated buyers and the numbers are projections from your inputs. Confirm demand with real customers and costs with real quotes before you spend. Not financial, legal or tax advice._

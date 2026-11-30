@@ -3,11 +3,11 @@
   "buys": false,
   "purchases_first_month": 0,
   "reason_code": "trust",
-  "reason": "Já levei atendimento ruim de chatbot e não quero robô falando com minha cliente. Pagar R$ 497 de implantação e R$ 197 por mês sem ver funcionar com meus próprios olhos é muito para mim.",
-  "objection": "E se a IA responder errado ou inventar preço para o meu cliente?",
-  "would_change_my_mind": "Testar de graça e ver na prática que ela só responde com o preço e o horário que eu cadastrei e que nada sai sem eu aprovar.",
-  "price_too_cheap": 49,
-  "price_cheap": 97,
-  "price_expensive": 197,
-  "price_too_expensive": 247
+  "reason": "Já pago um sistema de agenda e a clínica tem 2 a 4 profissionais com secretária. Não quero um robô respondendo paciente por mim: já tomei atendimento ruim de chatbot e acho que o paciente quer falar com gente.",
+  "objection": "Medo de a IA responder errado sobre horário ou preço e eu só perceber depois, com paciente irritado. E ainda não sei quanto vai custar no total, com a Meta no meu cartão.",
+  "would_change_my_mind": "Ver uma conversa real de uma clínica parecida, sem cara de robô, e poder aprovar cada resposta antes de sair durante o primeiro mês.",
+  "price_too_cheap": 97,
+  "price_cheap": 147,
+  "price_expensive": 397,
+  "price_too_expensive": 697
 }

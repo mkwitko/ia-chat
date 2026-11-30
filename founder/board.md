@@ -36,3 +36,13 @@ Memos em `board/offers.md`, `board/monopoly.md`, `board/product.md`; brief em `b
 ## A versão mais forte que o conselho enxerga
 
 Não é "recepcionista de IA para pequenos negócios". É: **a recepção de WhatsApp para quiropraxistas, acupunturistas e terapeutas que atendem sozinhos, configurada por quem entende a rotina deles, que marca no Google Agenda sem o dono digitar e prova isso no primeiro dia do teste.** Um nicho, um plano principal (Agenda), uma promessa medida no piloto e contada por um colega. Ampliar para salões e clínicas só depois de 10 pagantes no nicho. É mais estreita que a proposta original, de propósito.
+
+## Re-checagem rápida (30/11/2026): implantação R$ 497, sem teste grátis
+
+Sem novos memos; leitura das três lentes sobre a mudança de preço do dono.
+
+- **Ofertas:** cobrar implantação é coerente quando ela tem entregável claro (configuração por áudio, histórico importado, simulador conferido, prazo). Sem teste, a oferta precisa de reversão de risco: **garantia da implantação** (devolve se não estiver atendendo no prazo). Nota 5 → 5; sobe para 6 com a garantia.
+- **Monopólio:** a implantação feita por nós é o começo do ativo que cresce (base de respostas por especialidade). Cobrar por ela é defensável. Nota 4 → 4.
+- **Produto:** mostrar mais recursos, inclusive "em breve", só funciona se o "em breve" estiver sempre marcado e o topo continuar com uma promessa. Quatro planos visíveis aumentam a escolha; o destaque continua no Agenda e a entrada no Essencial. Nota 6 → 6.
+- **Voto:** 3 FUND IF (média 5,0), mesmas condições. Nova condição: **a página nunca mostra recurso não construído sem "em breve"**, e a implantação tem prazo e entregáveis escritos.
+- **Painel de 30/11:** 0 de 20; confiança 15, preço 5; 15 citam a implantação. O bloqueio continua sendo confiança, agora somado ao pagamento adiantado.

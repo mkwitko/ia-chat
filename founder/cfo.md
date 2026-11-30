@@ -1,19 +1,16 @@
-# CFO (25/11/2026)
+# CFO (30/11/2026)
 
-Valores em R$ (a ferramenta imprime "$"). "Cliente-mês pagante a day" = clientes pagantes no mês (dias por mês = 1). Fontes de cada número em `cfo-sources.md`. Projeção, não resultado. Não é aconselhamento financeiro, fiscal ou jurídico: um contador deve checar regime tributário, pró-labore e impostos antes de qualquer dinheiro mudar de mão.
+Revisão com as decisões do dono de 30/11/2026: **implantação de R$ 497 (uma vez), sem teste grátis**, Essencial R$ 197 como entrada. Valores em R$ (a ferramenta imprime "$"). "Cliente-mês pagante a day" = clientes pagantes no mês (dias por mês = 1). Fontes em `cfo-sources.md`. Projeção, não resultado. Não é aconselhamento financeiro, fiscal ou jurídico: um contador confere regime, pró-labore e impostos antes de qualquer dinheiro mudar de mão.
 
 ## Nota do CFO
 
-- **Margem:** cada cliente deixa R$ 227,70 (81%) depois dos custos dele. Com 30 clientes, a margem depois de tudo é 68%.
-- **Equilíbrio:** 6 clientes pagantes. Com o ritmo previsto (convite, 1 cliente no mês 1, 30 no mês 12), o mês 5 é o primeiro positivo e o gasto inicial volta no mês 9.
-- **Caixa necessário:** R$ 5.863 até se pagar (R$ 3.540 iniciais + prejuízo dos meses 1 a 4).
-- **A linha a vigiar: o ritmo de entrada.** Volume -20% tira R$ 6.285 do ano 1 (R$ 17.623 → R$ 11.338); preço -10% tira R$ 3.864; custo +15% tira R$ 1.083. O painel simulado não comprou nada (0 de 18), então o ritmo é a premissa mais fraca; ela só se confirma com pagantes reais.
-- **Fora da conta:** salário do fundador (zero), aquisição paga (zero até validar), horas da configuração assistida (tempo, não dinheiro). Sem implantação, a receita única de R$ 497 por cliente some; isso tira até R$ 14.900 do ano 1 se os 30 clientes pagassem, troca aceita por menos atrito.
-- **Três jeitos de melhorar a margem (rodados na ferramenta):**
-  1. Ticket médio R$ 280 → R$ 297 (mais clientes no Agenda): margem 68% → 69%.
-  2. Contador e servidor mais baratos (fixo R$ 1.150 → R$ 850): equilíbrio continua 6, ano 1 + R$ 3.600.
-  3. Pagamento anual (a testar): reduz a taxa de cobrança de 12 boletos para 1 e antecipa caixa.
-- **Condições do conselho:** ver `board.md`.
+- **Ticket médio:** R$ 250 (antes R$ 280). Com o Essencial como porta de entrada, a mistura tende a ficar entre R$ 197 e R$ 297. Suposição; medir com os 10 primeiros pagantes.
+- **Margem mensal:** cada cliente deixa R$ 199,50 (80%) depois dos custos dele. Com 30 clientes, 64% depois de tudo. Equilíbrio: 6 clientes.
+- **Implantação (calculada fora da ferramenta, que só aceita um preço por unidade):** R$ 497 por cliente novo; líquido R$ 465,19 (imposto ~6% e taxa de cobrança R$ 1,99). Mesmo ritmo (1 cliente no mês 1, 30 no mês 12, 30 clientes novos no ano): **R$ 13.956 no ano 1**. Custo real: 1 a 2 horas do fundador por cliente (tempo, não dinheiro).
+- **Com a implantação, mesmo ritmo:** caixa necessário cai de R$ 6.145 para **R$ 4.397**; o gasto inicial volta no **mês 8** (sem implantação, mês 10); lucro operacional do ano 1 vai de R$ 13.731 para **R$ 27.688**.
+- **Sem teste grátis:** some o custo de IA dos testes que não convertem (até 100 conversas, ~R$ 8 cada). Pouco dinheiro; o que importa é o efeito na conversão.
+- **A linha a vigiar continua sendo o ritmo de entrada.** O painel simulado de 30/11 (20 compradores) não comprou nada e 15 de 20 citaram a implantação. A taxa só melhora o ano se não derrubar a conversão: com volume -20%, a parte mensal cai para R$ 8.225 e a implantação para ~R$ 11.165. Se o ritmo cair pela metade, o ano 1 fica no prejuízo da parte mensal e a implantação não cobre a diferença. Medir nos 10 primeiros convites antes de concluir.
+- **Três jeitos de reduzir o risco sem mexer no preço:** 1. Garantia da implantação (devolve os R$ 497 se não estiver atendendo no prazo combinado): custo esperado baixo, ataca a objeção n.º 1. 2. Implantação em 2x sem juros. 3. Plano anual com implantação inclusa (antecipa caixa). As três precisam de decisão do dono.
 
 # Unit economics: Consultório Aberto (assinatura mensal por cliente)
 
@@ -23,49 +20,49 @@ Every number below comes from the input file. Nothing is looked up or guessed.
 
 | line | per cliente-mês pagante |
 | --- | ---: |
-| Price | $280.00 |
+| Price | $250.00 |
 | IA + transcrição + mensagens utility, perfil médio 400 conversas (spec 07) | -$33.51 |
 | Taxa de cobrança Asaas por boleto/Pix (spec 07, não verificada) | -$1.99 |
-| Imposto sobre receita, Simples Nacional ~6% (estimativa, confirmar com contador) | -$16.80 |
-| **Contribution** (what each cliente-mês pagante leaves to pay the fixed costs) | **$227.70** (81%) |
+| Imposto sobre receita, Simples Nacional ~6% de R$ 250 (estimativa, confirmar com contador) | -$15.00 |
+| **Contribution** (what each cliente-mês pagante leaves to pay the fixed costs) | **$199.50** (80%) |
 
 ## The margin that matters
 
 Fixed costs: $1,150 a month (Outros custos fixos: domínio, e-mail, monitoramento (spec 07, US$ 100 a R$ 5,50) $550, Servidor Postgres próprio + backup R2 (estimativa, sem cotação) $300, Contador (estimativa, sem cotação) $300).
 
 - **Break-even: 6 cliente-mês pagantes a day.** Below that you lose money every month.
-- **Profit margin at your plan** (30 a day): **68%** of every sale, after every cost.
+- **Profit margin at your plan** (30 a day): **64%** of every sale, after every cost.
 - Capacity: 60 a day.
 
-## Year 1, month by month
+## Year 1, month by month (mensalidade apenas; implantação na última coluna)
 
-| month | cliente-mês pagantes a day | revenue | profit | cumulative (after $3,540 startup) |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | $280 | -$922 | -$4,462 |
-| 2 | 2 | $560 | -$695 | -$5,157 |
-| 3 | 3 | $840 | -$467 | -$5,624 |
-| 4 | 4 | $1,120 | -$239 | -$5,863 |
-| 5 | 6 | $1,680 | $216 | -$5,647 |
-| 6 | 8 | $2,240 | $672 | -$4,975 |
-| 7 | 10 | $2,800 | $1,127 | -$3,848 |
-| 8 | 13 | $3,640 | $1,810 | -$2,038 |
-| 9 | 16 | $4,480 | $2,493 | $455 |
-| 10 | 20 | $5,600 | $3,404 | $3,859 |
-| 11 | 25 | $7,000 | $4,542 | $8,402 |
-| 12 | 30 | $8,400 | $5,681 | $14,083 |
+| month | cliente-mês pagantes a day | revenue | profit | cumulative (after $3,540 startup) | cumulative com implantação |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | $250 | -$950 | -$4,490 | -$4,025 |
+| 2 | 2 | $500 | -$751 | -$5,242 | -$4,311 |
+| 3 | 3 | $750 | -$552 | -$5,793 | -$4,397 |
+| 4 | 4 | $1,000 | -$352 | -$6,145 | -$4,284 |
+| 5 | 6 | $1,500 | $47 | -$6,098 | -$3,307 |
+| 6 | 8 | $2,000 | $446 | -$5,652 | -$1,930 |
+| 7 | 10 | $2,500 | $845 | -$4,807 | -$155 |
+| 8 | 13 | $3,250 | $1,444 | -$3,364 | $2,684 |
+| 9 | 16 | $4,000 | $2,042 | -$1,322 | $6,122 |
+| 10 | 20 | $5,000 | $2,840 | $1,518 | $10,823 |
+| 11 | 25 | $6,250 | $3,838 | $5,356 | $16,987 |
+| 12 | 30 | $7,500 | $4,835 | $10,191 | $24,148 |
 
-- **Year 1 operating profit: $17,623** on $38,640 of revenue.
-- After the $3,540 startup spend: $14,083.
-- Startup money earned back: month 9.
-- Cash you need before it pays for itself: **$5,863**.
+- **Year 1 operating profit: $13,731** on $34,500 of revenue (com implantação: $27,688).
+- After the $3,540 startup spend: $10,191 (com implantação: $24,148).
+- Startup money earned back: month 10 (com implantação: month 8).
+- Cash you need before it pays for itself: **$6,145** (com implantação: $4,397).
 
 ## What if
 
 | scenario | margin at plan | break-even a day | year 1 profit |
 | --- | ---: | ---: | ---: |
-| Base plan | 68% | 6 | $17,623 |
-| Price -10% | 64% | 6 | $13,759 |
-| Volume -20% | 64% | 6 | $11,338 |
-| Unit costs +15% | 65% | 6 | $16,540 |
+| Base plan | 64% | 6 | $13,731 |
+| Price -10% | 61% | 7 | $10,281 |
+| Volume -20% | 61% | 6 | $8,225 |
+| Unit costs +15% | 61% | 6 | $12,686 |
 
 No red flags in these numbers. They are only as good as the inputs: check every cost against a real quote.
