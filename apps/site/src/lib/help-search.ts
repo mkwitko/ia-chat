@@ -35,13 +35,15 @@ export function normalize(value: string): string {
   return value.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
 }
 
-/** Plain text from Markdown: drops link targets and formatting marks. */
+/** Plain text from Markdown: drops link targets and formatting marks, and the space a dropped
+ * mark leaves before punctuation ("**forte**." reads "forte."). */
 export function stripMarkdown(markdown: string): string {
   return markdown
     .replaceAll(/\]\([^)]*\)/g, '')
     .replaceAll('[', ' ')
     .replaceAll(/[#*|>`_-]+/g, ' ')
     .replaceAll(/\s+/g, ' ')
+    .replaceAll(/ ([.,;:!?)])/g, '$1')
     .trim();
 }
 

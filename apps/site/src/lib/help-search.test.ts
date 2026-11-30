@@ -27,6 +27,9 @@ const index = buildSearchIndex([
 describe('help search', () => {
   it('strips markdown marks and link targets', () => {
     expect(stripMarkdown('## Oi\n[teto](/ajuda/x) **forte**')).toBe('Oi teto forte');
+    expect(stripMarkdown('Veja o **teto**. Use [o painel](/x), _depois_ ; salve!')).toBe(
+      'Veja o teto. Use o painel, depois; salve!',
+    );
   });
 
   it('ignores accents and case', () => {
