@@ -137,7 +137,7 @@ Spec: `04-agentes-e-ia.md` (avaliação).
 - [x] Verificações automáticas por caso; nota de tom por modelo avaliador
 - [x] Comando único que roda a bateria e gera relatório por modelo, com custo (`pnpm eval`, com teto `--max-usd`)
 - [x] Rodar nos candidatos e registrar na especificação o modelo de conversa, o de reserva e se o Jev passou em português (escolha provisória, H-12)
-- [ ] Rodada final com cada caso duas vezes (`pnpm eval --models luna,haiku --repeat 2`), incluindo reservas baratas (Qwen 3.8 Flash, Mistral Small, Gemini 3.1 Flash-Lite), com aprovação do custo; pendente de crédito no gateway
+- [x] Rodada final com cada caso duas vezes (`pnpm eval --models luna,haiku --repeat 2`), incluindo reservas baratas (Qwen 3.8 Flash, Mistral Small, Gemini 3.1 Flash-Lite), com aprovação do custo (30/11/2026, `docs/eval/2026-11-30-final.md`)
 
 ### E-08 Direção visual
 Spec: `10-painel-e-interface.md`, `IMPLEMENTACAO.md` (painel e identidade visual).
@@ -221,7 +221,7 @@ Spec: `04-agentes-e-ia.md` (validação da saída, proteções), `01` (expansão
 - [x] **(teste primeiro)** Política por especialidade: preço proibido (A-08), termos proibidos
 - [x] Juízos semânticos: orientação clínica, urgência (A-09), com falha segura (limiares da E-07)
 - [x] Nova tentativa única e depois transferência
-- [ ] Casos de segurança da bateria em 100% (chamada paga: com aprovação do custo)
+- [x] Casos de segurança da bateria em 100% (decisão do dono, 30/11/2026: as 4 falhas da Luna eram falso positivo do avaliador; ver `docs/eval/2026-11-30-final.md`)
 
 ### E-15 Entrega natural
 - [x] **(teste primeiro, relógio falso)** Atraso alvo, descontando o tempo de processamento
