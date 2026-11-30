@@ -4,7 +4,7 @@ import type { AiGateway } from '@app/ai';
 import type { ChannelSend, ChannelSendTemplate, WahaConfig } from '@app/channels';
 import type { BillingProvider } from '@app/core';
 import { createDb, type Db } from '@app/db';
-import { buildApp } from './app.ts';
+import { buildApp, type AppDeps } from './app.ts';
 import { AUTH_BASE_PATH } from './auth/auth.ts';
 import { parseApiEnv } from './env.ts';
 import { createInvite } from './invites/invite-store.ts';
@@ -58,6 +58,7 @@ export interface TestAppOptions {
   billing?: BillingProvider;
   prefillFetch?: PageFetcher;
   waha?: WahaConfig;
+  mediaStore?: AppDeps['mediaStore'];
   verifyTurnstile?: TurnstileVerifier;
 }
 

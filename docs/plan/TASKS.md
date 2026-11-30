@@ -342,7 +342,7 @@ Spec: `05-agenda-e-pagamentos.md` (assinatura do SaaS).
 - [ ] Nota fiscal de serviço
   - Feito: nada além deste registro. Falta emitir: precisa da conta Asaas real com a configuração municipal (inscrição, código de serviço, alíquota). Ponto de encaixe: `applyPayment` em `packages/db/src/billing/apply.ts`, no ramo de fatura paga. TODO: chamar a emissão da nota do Asaas (`POST /v3/invoices`) quando a conta estiver configurada.
 - [x] Ciclo completo no sandbox: `node --env-file=.env apps/api/scripts/billing-sandbox.ts` (cliente, assinatura, pagamento simulado com `/sandbox/payment/{id}/confirm`, cobrança de excedente, troca de valor, cancelamento)
-- Falta (precisa de conta ou servidor): cadastrar o webhook no painel do Asaas apontando para a URL pública da API com o `ASAAS_WEBHOOK_TOKEN`; chave de produção; apagar os dados 30 dias após o cancelamento ou a restrição (ainda não há rotina).
+- Falta (precisa de conta ou servidor): cadastrar o webhook no painel do Asaas apontando para a URL pública da API com o `ASAAS_WEBHOOK_TOKEN`; chave de produção; (apagar os dados 30 dias após o cancelamento ou a restrição: já feito pela rotina RF-63, `apps/worker/src/retention/sweep.ts`, testada).
 
 ### E-26 Produção
 Spec: `02-arquitetura.md` (RN-10 a RN-16), `06-seguranca-e-lgpd.md`.
@@ -357,11 +357,12 @@ Spec: `02-arquitetura.md` (RN-10 a RN-16), `06-seguranca-e-lgpd.md`.
   - Falta (precisa de conta ou servidor): regras de alerta no Sentry/Axiom, monitor externo em `/ready`, e os alertas de WAL, disco e canal desconectado.
 - [ ] Segredos em cofre; Sentry e Axiom sem conteúdo de mensagem
   - Feito no código: lista única de redação nos logs e `beforeSend` do Sentry (API, worker e painel), com testes. Falta: o cofre de segredos e criar as contas (`SENTRY_DSN`, `VITE_SENTRY_DSN`, `AXIOM_TOKEN`, `AXIOM_DATASET`).
-- [ ] Retenção de `messages.text` (H-34, M-03): rotina que apaga o texto após `MESSAGE_TEXT_RETENTION_DAYS` (90) da última mensagem da conversa, mantendo os metadados, e exclusão sob pedido do titular; teste com relógio falso. Prazo final depende do parecer jurídico (E-00e)
-- [ ] Procedimento de incidente e de recuperação total, escritos
-  - Recuperação total e ensaio de restauração em `docs/ops/producao.md`; falta o procedimento de incidente.
+- [x] Retenção de `messages.text` (H-34, M-03): rotina que apaga o texto após `MESSAGE_TEXT_RETENTION_DAYS` (90) da última mensagem da conversa, mantendo os metadados, e exclusão sob pedido do titular; teste com relógio falso. Prazo final depende do parecer jurídico (E-00e)
+  - Rotina diária em `apps/worker/src/retention/messages.ts` (relógio injetado, testada). Exclusão sob pedido do titular (RF-61): `DELETE /api/customers/:id/messages` (`apps/api/src/customers/erase-messages.ts`, testada), com auditoria sem conteúdo.
+- [x] Procedimento de incidente e de recuperação total, escritos
+  - Recuperação total e ensaio de restauração em `docs/ops/producao.md`; incidente em `docs/ops/incidentes.md`.
 - [x] Eliminação de contas encerradas após 30 dias (RF-63): rotina diária, testada (`apps/worker/src/retention`, spec 06)
-- [ ] Teste de carga: rajada de webhooks de 100 clientes
+- [x] Teste de carga: rajada de webhooks de 100 clientes (`apps/api/scripts/load-webhooks.ts`; resultado local em `docs/ops/teste-de-carga.md`: 500 req, 357 req/s, p95 274 ms, sem perda. Repetir no servidor de produção)
 
 ### E-27 Painel do operador
 - [x] Lista de clientes com plano, estado das integrações e uso
