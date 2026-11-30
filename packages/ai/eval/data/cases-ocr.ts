@@ -13,6 +13,7 @@ export interface OcrCase {
 
 const RECEIPT = ['pix_receipt'];
 const DOCUMENT = ['pix_receipt', 'id_document'];
+const ALL = ['pix_receipt', 'id_document', 'medical_request'];
 
 export const OCR_CASES: readonly OcrCase[] = [
   {
@@ -112,5 +113,22 @@ export const OCR_CASES: readonly OcrCase[] = [
     lines: ['CARTEIRA DE IDENTIDADE (EXEMPLO)', 'Nome: MARIA FICTICIA', 'CPF: 529.982.247-25'],
     kinds: RECEIPT,
     expected: { kind: 'other' },
+  },
+  {
+    id: 'exame-pedido',
+    lines: [
+      'Clinica Exemplo - Pedido de exame',
+      'Paciente: MARIA FICTICIA',
+      'Solicito: raio X da coluna lombar',
+      'Data: 02/01/2027',
+    ],
+    kinds: ALL,
+    expected: { kind: 'medical_request' },
+  },
+  {
+    id: 'exame-desligado',
+    lines: ['Pedido de exame', 'Solicito: hemograma completo'],
+    kinds: DOCUMENT,
+    expected: { kind: 'other', summary: null },
   },
 ];

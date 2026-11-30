@@ -12,6 +12,7 @@ import { AppointmentsSection } from './customer-appointments';
 import { ConsentSection } from './customer-consent';
 import { PackagesSection } from './customer-packages';
 import { ReadingsSection } from './customer-readings';
+import { ExamsSection } from './customer-exams';
 import { customerName, formatPhone } from './customer-format';
 import { OriginSection } from './customer-origin';
 import { StageSection } from './customer-stage';
@@ -63,6 +64,7 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
       <AppointmentsSection appointments={customer.appointments} />
       <PackagesSection customerId={customer.id} />
       <ReadingsSection customerId={customer.id} />
+      <ExamsSection customerId={customer.id} />
       <div className="px-4 pt-8 md:px-0">
         <MoreOptions flush label={Copy.moreLabel}>
           <Note>{Copy.autoStatus}</Note>

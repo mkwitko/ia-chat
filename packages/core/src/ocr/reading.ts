@@ -9,6 +9,8 @@ export const ReadingKind = {
   pixReceipt: 'pix_receipt',
   /** RG, CNH or health-plan card: name, CPF and birth date for the client record. */
   idDocument: 'id_document',
+  /** Medical request, exam or report: a short factual summary for the professional only. */
+  medicalRequest: 'medical_request',
   other: 'other',
 } as const;
 export type ReadingKind = (typeof ReadingKind)[keyof typeof ReadingKind];
@@ -16,6 +18,7 @@ export type ReadingKind = (typeof ReadingKind)[keyof typeof ReadingKind];
 const KIND_BY_FEATURE: Partial<Record<Feature, ReadingKind>> = {
   [Feature.ocrPixReceipt]: ReadingKind.pixReceipt,
   [Feature.ocrIdCard]: ReadingKind.idDocument,
+  [Feature.ocrMedicalRequest]: ReadingKind.medicalRequest,
 };
 
 /** The kinds worth asking the model about, from the tenant's enabled features. */
@@ -36,6 +39,7 @@ export const rawReadingSchema = z.object({
   fullName: z.string().nullable().describe('nome completo da pessoa do documento'),
   cpf: z.string().nullable().describe('CPF da pessoa do documento'),
   birthDate: z.string().nullable().describe('data de nascimento, AAAA-MM-DD'),
+  summary: z.string().nullable().describe('resumo factual do pedido médico ou exame'),
 });
 export type RawReading = z.infer<typeof rawReadingSchema>;
 
@@ -54,10 +58,17 @@ export interface IdReading {
   birthDate: string | null;
 }
 
-export type Reading = ReceiptReading | IdReading;
+/** Health data (LGPD art. 11): shown only to the professional, never to a prompt or a log. */
+export interface MedicalReading {
+  kind: typeof ReadingKind.medicalRequest;
+  summary: string;
+}
+
+export type Reading = ReceiptReading | IdReading | MedicalReading;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_TEXT = 120;
+const MAX_SUMMARY = 400;
 
 const validDate = (text: string | null) =>
   text && ISO_DATE.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`)) ? text : null;
@@ -103,6 +114,10 @@ export function cleanReading(raw: RawReading, kinds: readonly ReadingKind[]): Re
       };
     case ReadingKind.idDocument:
       return idReading(raw);
+    case ReadingKind.medicalRequest: {
+      const summary = raw.summary?.trim().slice(0, MAX_SUMMARY);
+      return summary ? { kind: raw.kind, summary } : null;
+    }
     case ReadingKind.other:
       return null;
     default: {

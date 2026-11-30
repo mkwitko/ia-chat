@@ -1,6 +1,6 @@
 # Aviso de Privacidade ao Paciente — modelo
 
-**Versão 1.0 — vigente a partir de 25/11/2026**
+**Versão 1.1 — vigente a partir de 30/11/2026**
 
 Este é um **modelo** que o profissional (cliente do Consultório Aberto) adapta e publica. O aviso é **do profissional**, que é o controlador dos dados do paciente. Nós somos operadores.
 
@@ -45,7 +45,15 @@ Observações para o profissional:
 
 3.2. **Sua queixa.** Para nos preparar para o atendimento, o assistente pode perguntar o que te incomoda e há quanto tempo. Responder é opcional. Essa informação é dado de saúde (dado sensível, LGPD art. 11). Ela fica **só no texto da conversa**: não vai para cadastro, ficha, resumo ou relatório.
 
-3.3. Fotos e documentos que você enviar não são analisados pela inteligência artificial.
+3.3. **Fotos que você enviar.** Quando o profissional ativa a leitura de imagens, a inteligência artificial lê fotos que você mandar para facilitar o atendimento, e o resultado só é usado depois que o profissional confere:
+
+a) comprovante de Pix: valor, data e quem recebeu, para o profissional conferir o pagamento do sinal. Quem confirma o pagamento é sempre o profissional;
+
+b) documento de identidade ou carteirinha do plano de saúde: nome, CPF e data de nascimento, que o profissional pode levar para o seu cadastro;
+
+c) pedido médico ou exame: um resumo curto do que está escrito, visto só pelo profissional. Esse resumo é dado de saúde (dado sensível, LGPD art. 11), não vai para o assistente, para relatórios nem para registros técnicos, e é apagado junto com a foto.
+
+O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras fotos e documentos não são analisados.
 
 **4. Para que usamos**
 
@@ -53,6 +61,8 @@ Observações para o profissional:
 | --- | --- |
 | Responder, agendar, confirmar e lembrar o atendimento | Procedimentos preliminares e execução de contrato (art. 7º, V) |
 | Saber o motivo da consulta para preparar o atendimento | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
+| Ler comprovante de Pix e documento enviados por foto, para conferir o sinal e o cadastro | Procedimentos preliminares e execução de contrato (art. 7º, V) |
+| Resumir pedido médico ou exame enviado por foto, para o profissional se preparar | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
 | Mensagens de novidades, retorno ou campanhas | Só com seu consentimento (art. 7º, I), que você pode retirar |
 | Cumprir obrigações legais e defender direitos | Arts. 7º, II e VI; 11, II, "a" e "d" |
 
@@ -68,7 +78,7 @@ Observações para o profissional:
 
 **7. Por quanto tempo guardamos**
 
-7.1. O texto das mensagens fica guardado enquanto a conversa estiver ativa e por até 90 dias após a última mensagem. Fotos, áudios e documentos, até 90 dias. Depois disso ficam só dados técnicos sem conteúdo (data, hora, tipo da mensagem).
+7.1. O texto das mensagens fica guardado enquanto a conversa estiver ativa e por até 90 dias após a última mensagem. Fotos, áudios e documentos, até 90 dias, junto com o que foi lido deles (inclusive o resumo de exame). O que o profissional levou para o cadastro (nome, CPF, data de nascimento) segue o item 7.2. Depois disso ficam só dados técnicos sem conteúdo (data, hora, tipo da mensagem).
 
 7.2. Agendamentos e cadastro ficam enquanto você for nosso paciente ou cliente, ou até você pedir a exclusão, salvo guarda exigida por lei.
 
@@ -82,4 +92,4 @@ Observações para o profissional:
 
 8.3. Você também pode reclamar à ANPD (www.gov.br/anpd).
 
-Modelo versão 1.0, de 25/11/2026.
+Modelo versão 1.1, de 30/11/2026.

@@ -45,6 +45,7 @@ Requisitos têm identificador (`RF-` funcional, `RN-` não funcional). Hipótese
 | Telefonia | Fora do roadmap inicial | Calling API é incompatível com coexistência |
 | Documentos legais | Versão 1.0 em `docs/legal/`, vigente a partir de 25/11/2026, aprovada pelo dono sem revisão de advogado ("pode aprovar tudo sem advogado"). Titular: Mauricio de Oliveira Kwitko, CNPJ 40.585.767/0001-44, também encarregado. O site publica os textos direto de `docs/legal/` | Decisão do dono em 25/11/2026; o risco jurídico fica com ele. Pendências operacionais em `docs/legal/README.md` |
 | Recursos por plano | Agenda (à venda) ganha sinal por Pix com chave manual e a leitura do comprovante de Pix (andam juntos). Pro ganha leitura de documento ou carteirinha, resumo de pedido médico ou exame (nasce desligado) e o sinal com confirmação automática (Mercado Pago, depois). Preços iguais. Ver [01](01-produto-e-planos.md), "Recursos" | Decisão do dono, 26/11/2026: o Pro não está à venda e o fluxo manual não nos custa nada |
+| Resumo de exame (exceção à regra da queixa) | O resumo factual de pedido médico ou exame enviado em foto fica na ficha, visível só ao dono e ao profissional, fora de prompt, relatório e log, apagado com a mídia em 90 dias; recurso do Pro, desligado até o dono ligar. Avisos legais na versão 1.1 | Decisão do dono, 26/11/2026; ver [06](06-seguranca-e-lgpd.md), "Leitura de imagens" |
 
 ## Onde discordo do master prompt
 
