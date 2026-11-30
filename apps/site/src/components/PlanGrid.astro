@@ -23,7 +23,10 @@ const plans = planOffers();
           <span class="per">/mês</span>
         </p>
         <ul class="facts">
-          <li>{plan.conversations} conversas/mês</li>
+          <li>
+            <strong>{plan.conversations} conversas</strong> por mês
+          </li>
+          <li>Depois disso, {plan.overage} cada</li>
           <li>{plan.professionals}</li>
         </ul>
         <a class:list={['btn', { ghost: !plan.featured }]} href="/#convite">

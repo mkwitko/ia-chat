@@ -5,6 +5,7 @@ import './waitlist.css';
 const api = import.meta.env.PUBLIC_API_URL ?? '';
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 import { CONTACT_EMAIL as CONTACT } from '../lib/contact.ts';
+const MAIL_SUBJECT = 'Pedido de convite';
 ---
 
 <div class="card waitlist" data-waitlist-box>
@@ -37,15 +38,17 @@ import { CONTACT_EMAIL as CONTACT } from '../lib/contact.ts';
         name="specialty"
         type="text"
         maxlength="120"
-        aria-describedby="wl-specialty-hint"
+        placeholder="Por exemplo: quiropraxia"
       />
-      <p class="hint" id="wl-specialty-hint">Por exemplo: quiropraxia, fisioterapia, psicologia.</p>
     </div>
     {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-error-callback="waitlistCheckFailed" />}
     <button class="btn" type="submit" data-submit>Pedir convite</button>
     <div class="send-error" data-send-error role="alert" hidden>
       <p data-send-message></p>
-      <p class="fallback">
+      <a class="btn ghost mail" data-mail href={`mailto:${CONTACT}?subject=${encodeURIComponent(MAIL_SUBJECT)}`} hidden>
+        Pedir o convite por e-mail
+      </a>
+      <p class="fallback" data-fallback>
         Se não der certo de novo, escreva para <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
     </div>

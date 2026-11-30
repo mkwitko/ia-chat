@@ -18,13 +18,13 @@ const fullTitle = path === '/' ? title : `${title} | Consultório Aberto`;
 /** The panel, for existing clients ("Entrar"). */
 const APP_URL = 'https://app.consultorioaberto.com.br';
 const SECTIONS = [
-  { href: '/#recursos', label: 'Recursos' },
+  { href: '/#como-funciona', label: 'Como funciona' },
   { href: '/precos', label: 'Planos' },
   { href: '/#perguntas', label: 'Perguntas' },
   { href: '/calculadora', label: 'Calculadora' },
   { href: '/ajuda', label: 'Ajuda' },
 ] as const;
-/** The section's own page is marked; anchors on the landing ("/#recursos") never are. */
+/** The section's own page is marked; anchors on the landing ("/#como-funciona") never are. */
 const isCurrent = (href: string) =>
   !href.includes('#') && (path === href || path.startsWith(`${href}/`));
 ---

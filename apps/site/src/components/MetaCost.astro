@@ -1,66 +1,56 @@
 ---
-import MonthBill from './MonthBill.astro';
 import { META_ESTIMATE_DATE, META_PROFILES } from '../lib/meta-estimate.ts';
 import { formatBrl, formatCount } from '../lib/money.ts';
 import { exampleBill } from '../lib/example-bill.ts';
 
-// The one place on /precos that explains what Meta charges (the page holds the heading): why, the estimate per profile (a table,
-// or one line per profile on a phone) and the example month with Meta added.
+// The one place on /precos that explains what Meta charges (the page holds the heading): why, and
+// the estimate per profile (a table, or one line per profile on a phone).
 const bill = exampleBill();
-const mediumProfile = META_PROFILES[1];
 ---
 
-<div class="meta-split">
-    <div class="prose">
-      <p>
-        <strong>Por que a Meta cobra?</strong> O WhatsApp oficial pertence à Meta, e ela cobra de
-        qualquer empresa que envia mensagens ativas pela plataforma, como lembretes e confirmações.
-        Não é taxa nossa: o valor vai direto no seu cartão. Respostas enviadas por você no celular
-        não são cobradas.
-      </p>
-      <p>Estimativa do valor mensal para três perfis de uso, em {META_ESTIMATE_DATE}:</p>
-      <table class="meta-table">
-        <caption class="sr-only">Estimativa mensal do custo da Meta por perfil de uso</caption>
-        <thead>
+<div class="meta prose">
+  <p>
+    A Meta, dona do WhatsApp oficial, cobra pelas mensagens que a empresa inicia, como lembretes.
+    Não é taxa nossa: vai direto no seu cartão. Estimativa por mês:
+  </p>
+  <table class="meta-table">
+    <caption class="sr-only">Estimativa mensal do custo da Meta por perfil de uso</caption>
+    <thead>
+      <tr>
+        <th scope="col">Perfil</th>
+        <th scope="col">Conversas</th>
+        <th scope="col">Agendamentos</th>
+        <th scope="col">Meta, por mês</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        META_PROFILES.map((profile) => (
           <tr>
-            <th scope="col">Perfil</th>
-            <th scope="col">Conversas</th>
-            <th scope="col">Agendamentos</th>
-            <th scope="col">Meta, por mês</th>
+            <th scope="row">{profile.name}</th>
+            <td class="num">{formatCount(profile.conversations)}</td>
+            <td class="num">{formatCount(profile.appointments)}</td>
+            <td class="num">{formatBrl(profile.metaCents)}</td>
           </tr>
-        </thead>
-        <tbody>
-          {
-            META_PROFILES.map((profile) => (
-              <tr>
-                <th scope="row">{profile.name}</th>
-                <td class="num">{formatCount(profile.conversations)}</td>
-                <td class="num">{formatCount(profile.appointments)}</td>
-                <td class="num">{formatBrl(profile.metaCents)}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-      <ul class="meta-lines">
-        {
-          META_PROFILES.map((profile) => (
-            <li>
-              <strong>{profile.name}</strong> · {formatCount(profile.conversations)} conversas →{' '}
-              <strong class="num">{formatBrl(profile.metaCents)}</strong>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="muted small">
-        A Meta não cobra as primeiras {bill.freeReplies} respostas do mês, e a estimativa já
-        considera isso. O perfil Médio dá {mediumProfile ? formatBrl(mediumProfile.metaCents) : ''},
-        cerca de {bill.metaAbout} na conta de exemplo. É estimativa, não cotação: depende da tabela da
-        Meta, que pode mudar, e do seu volume real. No cadastro mostramos a estimativa para o volume
-        que você informar.
-      </p>
-    </div>
-    <MonthBill />
+        ))
+      }
+    </tbody>
+  </table>
+  <ul class="meta-lines">
+    {
+      META_PROFILES.map((profile) => (
+        <li>
+          <strong>{profile.name}</strong>
+          <span>{formatCount(profile.conversations)} conversas</span>
+          <strong class="num">{formatBrl(profile.metaCents)}</strong>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="muted small">
+    Estimativa de {META_ESTIMATE_DATE}, já sem as {bill.freeReplies} respostas grátis do mês. Muda com
+    a tabela da Meta e com o seu volume real.
+  </p>
 </div>
 
 <style>
@@ -74,15 +64,14 @@ const mediumProfile = META_PROFILES[1];
     border-top: 1px solid var(--line);
   }
   .meta-lines li {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 12px;
     padding: 12px 0;
     border-bottom: 1px solid var(--line);
   }
-  .meta-split .small {
-    max-width: 56ch;
-  }
-  .meta-split {
-    display: grid;
-    gap: 32px;
+  .meta-lines span {
+    color: var(--ink-2);
   }
   @media (min-width: 480px) {
     .meta-table {
@@ -91,13 +80,6 @@ const mediumProfile = META_PROFILES[1];
     }
     .meta-lines {
       display: none;
-    }
-  }
-  @media (min-width: 960px) {
-    .meta-split {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: 48px;
-      align-items: start;
     }
   }
 </style>

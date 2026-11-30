@@ -1,54 +1,50 @@
 ---
 import HeroPhone from './HeroPhone.astro';
-// Sections 2 and 3 (founder/landing-copy.md): the promise, the two actions, the terms line, the
-// conversation that proves it, and the three quick proofs right under it.
+// The promise in two short lines, one line of support, the two actions, and then the conversation
+// that proves it: on a 360×780 phone the price answer and the Google Agenda card sit in the first
+// screen. The terms ride under the phone.
 const TERMS = ['WhatsApp oficial', 'Mesmo número', 'Sem fidelidade'] as const;
-const PROOFS = [
-  { title: 'Responde às 21h', text: 'e no fim de semana' },
-  { title: 'Marca no Google Agenda', text: 'sem você digitar' },
-  { title: 'Lembra o paciente', text: '1 dia e 2 horas antes' },
-] as const;
 ---
 
 <section class="hero" aria-labelledby="titulo">
   <div class="wrap grid">
     <div class="copy">
       <h1 id="titulo">Seu WhatsApp atende. <span>Você cuida do paciente.</span></h1>
-      <p class="support">
-        Responde, marca e lembra no seu Google Agenda. A qualquer hora, no mesmo número.
-      </p>
+      <p class="support">Responde, marca e lembra a qualquer hora.</p>
       <div class="cta">
         <a class="btn" href="#convite">Pedir convite</a>
         <a class="btn ghost" href="#planos">Ver planos</a>
       </div>
+    </div>
+    <div class="proof">
+      <HeroPhone />
       <ul class="terms" aria-label="Condições">
-        {TERMS.map((term) => <li>{term}</li>)}
+        {
+          TERMS.map((term) => (
+            <li>
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 8.5l3 3 6-7" />
+              </svg>
+              {term}
+            </li>
+          ))
+        }
       </ul>
     </div>
-    <HeroPhone />
   </div>
-  <ul class="wrap proofs" aria-label="Em resumo">
-    {
-      PROOFS.map((proof) => (
-        <li>
-          <strong>{proof.title}</strong> <span>{proof.text}</span>
-        </li>
-      ))
-    }
-  </ul>
 </section>
 
 <style>
   .hero {
-    padding: 40px 0 0;
+    padding: 20px 0 0;
   }
   .grid {
     display: grid;
-    gap: 48px;
+    gap: 16px;
   }
   h1 {
-    font-size: clamp(38px, 9vw, 64px);
-    line-height: 0.98;
+    font-size: clamp(30px, 8.4vw, 60px);
+    line-height: 1;
     letter-spacing: -0.04em;
     margin: 0;
     text-wrap: balance;
@@ -58,61 +54,67 @@ const PROOFS = [
     color: var(--ink-2);
   }
   .support {
-    margin: 24px 0 0;
-    font-size: clamp(18px, 1.7vw, 21px);
+    margin: 10px 0 0;
+    font-size: clamp(16px, 1.7vw, 21px);
     line-height: 1.45;
     color: var(--ink-2);
-    max-width: 36ch;
   }
   .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
   }
   .terms {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 20px;
+    justify-content: center;
+    gap: 4px 18px;
     list-style: none;
     padding: 0;
-    margin: 20px 0 0;
+    margin: 14px 0 0;
     font-size: 14px;
     color: var(--ink-2);
   }
-  .proofs {
-    list-style: none;
-    display: grid;
-    margin-top: 72px;
-    margin-bottom: 0;
+  .terms li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
-  .proofs li {
-    padding: 18px 0;
-    border-top: 1px solid var(--line);
-    color: var(--ink-2);
-  }
-  .proofs strong {
-    color: var(--ink);
-    font-weight: 600;
+  .terms svg {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
+  @media (min-width: 560px) {
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  }
   @media (min-width: 720px) {
-    .proofs {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: 32px;
+    .hero {
+      padding-top: 48px;
+    }
+    .support {
+      margin-top: 20px;
+    }
+    .cta {
+      margin-top: 32px;
     }
   }
   @media (min-width: 1024px) {
     .hero {
-      padding-top: 72px;
+      padding-top: 80px;
     }
     .grid {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       align-items: center;
       gap: 64px;
-    }
-    .proofs {
-      margin-top: 96px;
     }
   }
 </style>

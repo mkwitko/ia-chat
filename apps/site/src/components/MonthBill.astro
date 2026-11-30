@@ -1,25 +1,47 @@
 ---
-import { PlanId } from '@app/core';
-import { exampleBill } from '../lib/example-bill.ts';
+import { exampleBill, overageExample } from '../lib/example-bill.ts';
+import { formatBrl } from '../lib/money.ts';
 import './month-bill.css';
 
-// The example month (founder/landing-brief.md, section 8), inside the Meta section of /precos: the
-// featured plan plus the Meta estimate, drawn as one ruler. The section around it explains Meta.
-const bill = exampleBill(PlanId.agenda);
+// "Seu mês" on /precos: ONE example bill (Agenda, the "Médio" profile), with the Meta line on by
+// default and a switch to take it out (CSS only, works without JS), and one line showing what a
+// month past the franchise adds, computed with the billing rule.
+const bill = exampleBill();
+const over = overageExample();
 ---
 
 <div class="bill">
-  <h3>Um mês de {bill.conversations} conversas no Agenda</h3>
+  <h3>Um mês de {bill.conversations} conversas no plano Agenda</h3>
   <div class="ruler" aria-hidden="true" style={`--plan: ${String(bill.planPercent)}%`}>
     <span class="seg s-plan"></span><span class="seg s-meta"></span>
   </div>
   <dl>
-    <div><dt><i class="key k-plan"></i>Plano Agenda</dt><dd>{bill.planPrice}</dd></div>
     <div>
-      <dt><i class="key k-meta"></i>Meta, pago direto no seu cartão</dt>
+      <dt><i class="key k-plan"></i>Plano Agenda</dt>
+      <dd>{bill.planPrice}</dd>
+    </div>
+    <div>
+      <dt>Excedente ({bill.conversations} de {over.franchise})</dt>
+      <dd>{formatBrl(0)}</dd>
+    </div>
+    <div class="meta-row">
+      <dt><i class="key k-meta"></i>Meta, à parte</dt>
       <dd>cerca de {bill.metaAbout}</dd>
     </div>
-    <div class="total"><dt>Total do mês</dt><dd>cerca de {bill.totalAbout}</dd></div>
+    <div class="total">
+      <dt>Total do mês</dt>
+      <dd>
+        <span class="with-meta">cerca de {bill.totalAbout}</span>
+        <span class="no-meta">{bill.planPrice}</span>
+      </dd>
+    </div>
   </dl>
-  <slot />
+  <label class="toggle">
+    <input type="checkbox" checked />
+    Somar o custo da Meta
+  </label>
+  <p class="fine">
+    Com {over.conversations} conversas, entram {over.over} × {over.unit} ={' '}
+    <strong>{over.overage}</strong> de excedente.
+  </p>
 </div>

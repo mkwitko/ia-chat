@@ -1,16 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/landing/Hero.astro';
-import Features from '../components/landing/Features.astro';
-import Steps from '../components/landing/Steps.astro';
+import Week from '../components/landing/Week.astro';
 import Control from '../components/landing/Control.astro';
 import Rules from '../components/landing/Rules.astro';
 import Price from '../components/landing/Price.astro';
 import Faq from '../components/landing/Faq.astro';
-import Founder from '../components/landing/Founder.astro';
 import Invite from '../components/landing/Invite.astro';
 
-// Sections and order from founder/landing-copy.md (30/11/2026).
+// The conversation proves it (hero), a week shows every job being done, then control, the rules,
+// the plans, the last questions and the invite (structural pass of 30/11/2026).
 ---
 
 <Base
@@ -20,12 +19,10 @@ import Invite from '../components/landing/Invite.astro';
   bleed
 >
   <Hero />
-  <Features />
-  <Steps />
+  <Week />
   <Control />
   <Rules />
   <Price />
   <Faq />
-  <Founder />
   <Invite />
 </Base>

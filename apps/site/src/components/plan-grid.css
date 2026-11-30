@@ -71,6 +71,9 @@
 .plan-grid .facts li + li {
   color: var(--ink-2);
 }
+.plan-grid .facts strong {
+  font-weight: 600;
+}
 .plan-grid .btn {
   width: 100%;
 }
@@ -111,6 +114,53 @@
   vertical-align: 1px;
 }
 
+/* Phones: a tighter card, and what the plan includes flows as short items instead of a column. */
+@media (max-width: 719px) {
+  .plan-grid .plan {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding: 20px;
+  }
+  .plan-grid .plan > * {
+    grid-column: 1 / -1;
+  }
+  .plan-grid .plan > h3 {
+    grid-column: 1;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .plan-grid .plan > .amount {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  .plan-grid .n {
+    font-size: 32px;
+  }
+  .plan-grid .inc {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .plan-grid .inc svg {
+    margin-top: 2px;
+  }
+  .plan-grid .facts {
+    margin: 12px 0 16px;
+  }
+  .plan-grid .incl {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+  .plan-grid .recap {
+    margin-bottom: 8px;
+  }
+  .plan-grid .inc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+}
 @media (min-width: 720px) {
   .plan-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -59,7 +59,36 @@ const NO_HINT = '';
 export const NEGATIVE_HINT = 'Use um número a partir de 0.';
 export const INVALID_HINT = 'Digite só números.';
 export const EMPTY_HINT = 'Preencha este campo.';
-export const FRACTION_HINT = 'Usamos só números inteiros.';
+export const FRACTION_HINT = 'Use só números inteiros.';
+/** In the result card and the bottom bar while any field has a problem: never a total from it. */
+export const FIX_FIELD = 'Corrija o campo destacado';
+
+const CURRENCY = /R\$|\s/g;
+const DECIMAL_COMMA = ',';
+const THOUSANDS_DOT = /\./g;
+const DOTTED_THOUSANDS = /^\d{1,3}(\.\d{3})+$/;
+const PLAIN_NUMBER = /^-?\d+(\.\d+)?$/;
+
+/**
+ * Reads a Brazilian amount as typed: "250", "250,00", "1.250,50", "R$ 250". NaN when it is not a
+ * number.
+ */
+export function parseReais(text: string): number {
+  let value = text.replace(CURRENCY, '');
+  if (value.includes(DECIMAL_COMMA)) {
+    value = value.replace(THOUSANDS_DOT, '').replace(DECIMAL_COMMA, '.');
+  } else if (DOTTED_THOUSANDS.test(value)) {
+    value = value.replace(THOUSANDS_DOT, '');
+  }
+  return PLAIN_NUMBER.test(value) ? Number(value) : Number.NaN;
+}
+
+/** An amount in reais: cents are fine, so only empty, invalid, negative and over are problems. */
+export function readReais(text: string, max: number): FieldReading {
+  const reading = readField(parseReais(text), max, text);
+  if (reading.issue !== FieldIssue.fraction) return reading;
+  return { value: parseReais(text), issue: FieldIssue.none };
+}
 
 /**
  * Turns what the visitor typed into a usable whole number. `raw` is NaN when empty or not a
@@ -89,7 +118,7 @@ export function fieldHint(issue: FieldIssue, max: number, unit: (limit: string) 
     case FieldIssue.negative:
       return NEGATIVE_HINT;
     case FieldIssue.over:
-      return `Usamos no máximo ${unit(formatCount(max))}.`;
+      return `Use no máximo ${unit(formatCount(max))}.`;
     default:
       return issue satisfies never;
   }

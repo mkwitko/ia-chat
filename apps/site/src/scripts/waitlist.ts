@@ -1,5 +1,7 @@
 // Waitlist form: checks the e-mail before sending, posts to the API with the Turnstile token the
 // widget put in the form, and never clears what the visitor typed unless the request went through.
+// When the security check cannot run, the e-mail button becomes the way in.
+import { isCompleteEmail, WAITLIST_MESSAGES as MESSAGES } from '../lib/waitlist-copy.ts';
 
 declare global {
   interface Window {
@@ -22,19 +24,6 @@ const REF_PARAM = 'ref';
 const REF_STORAGE_KEY = 'referral-code';
 const MAX_REF = 16;
 
-const MESSAGES = {
-  sending: 'Enviando...',
-  emailMissing: 'Escreva o seu e-mail para receber o convite.',
-  emailInvalid: 'Esse e-mail parece incompleto. Confira o @ e o final, como nome@exemplo.com.br.',
-  check:
-    'Falta a verificação de segurança logo acima do botão. Espere ela carregar e envie de novo.',
-  invalid: 'Não conseguimos validar o envio. Confira o e-mail e envie de novo.',
-  tooMany: 'Muitas tentativas seguidas. Espere um minuto e envie de novo.',
-  failed: 'Sem conexão com o nosso servidor agora. Confira a internet e envie de novo.',
-  checkFailed:
-    'A verificação de segurança não carregou. Recarregue a página ou peça o convite por e-mail.',
-} as const;
-
 type SendResult = typeof DONE | keyof Pick<typeof MESSAGES, 'invalid' | 'tooMany' | 'failed'>;
 
 interface Parts {
@@ -45,6 +34,8 @@ interface Parts {
   submit: HTMLButtonElement;
   sendError: HTMLElement;
   sendMessage: HTMLElement;
+  mail: HTMLElement;
+  fallback: HTMLElement;
   status: HTMLElement;
   done: HTMLElement;
 }
@@ -67,7 +58,7 @@ function field(data: FormData, name: string): string | undefined {
 
 function emailProblem(email: HTMLInputElement): string | undefined {
   if (email.validity.valueMissing || !email.value.trim()) return MESSAGES.emailMissing;
-  if (email.validity.typeMismatch) return MESSAGES.emailInvalid;
+  if (email.validity.typeMismatch || !isCompleteEmail(email.value)) return MESSAGES.emailInvalid;
   return undefined;
 }
 
@@ -78,9 +69,12 @@ function showFieldError(parts: Parts, message: string | undefined): void {
   parts.email.setAttribute('aria-invalid', String(Boolean(message)));
 }
 
-function showSendError(parts: Parts, message: string | undefined): void {
+/** `mail`: the e-mail button is the main way out (the security check did not load). */
+function showSendError(parts: Parts, message: string | undefined, mail = false): void {
   parts.sendMessage.textContent = message ?? '';
   parts.sendError.hidden = !message;
+  parts.mail.hidden = !mail;
+  parts.fallback.hidden = mail;
 }
 
 function setSending(parts: Parts, sending: boolean): void {
@@ -131,7 +125,7 @@ async function submit(parts: Parts): Promise<void> {
   const data = new FormData(parts.form);
   const token = field(data, TOKEN_FIELD);
   if (!token) {
-    showSendError(parts, MESSAGES.check);
+    showSendError(parts, MESSAGES.check, true);
     return;
   }
   setSending(parts, true);
@@ -164,6 +158,8 @@ function partsOf(box: HTMLElement): Parts {
     submit: need(box, '[data-submit]', HTMLButtonElement),
     sendError: need(box, '[data-send-error]', HTMLElement),
     sendMessage: need(box, '[data-send-message]', HTMLElement),
+    mail: need(box, '[data-mail]', HTMLElement),
+    fallback: need(box, '[data-fallback]', HTMLElement),
     status: need(box, '[data-status]', HTMLElement),
     done: need(box, '[data-done]', HTMLElement),
   };
@@ -172,7 +168,7 @@ function partsOf(box: HTMLElement): Parts {
 const allParts: Parts[] = [];
 // The error box already carries the contact e-mail, so a failed check still leaves a way in.
 window.waitlistCheckFailed = () => {
-  for (const parts of allParts) showSendError(parts, MESSAGES.checkFailed);
+  for (const parts of allParts) showSendError(parts, MESSAGES.check, true);
 };
 
 for (const box of document.querySelectorAll<HTMLElement>(BOX)) {

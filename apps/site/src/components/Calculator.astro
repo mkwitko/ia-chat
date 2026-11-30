@@ -2,7 +2,7 @@
 import { PLANS } from '@app/core';
 import { FEATURED_PLAN, PLAN_NAMES } from '../lib/plans-view.ts';
 import { formatBrl } from '../lib/money.ts';
-import { lostRevenue, MAX_COUNT, MAX_REAIS } from '../lib/calculator.ts';
+import { lostRevenue, MAX_COUNT } from '../lib/calculator.ts';
 
 // Defaults reproduce the approved sales example (R$ 250, the pilot's first appointment). They are examples:
 // the visitor replaces them with their own numbers.
@@ -39,7 +39,7 @@ const start = lostRevenue({
   </div>
   <div class="field">
     <label for="c-consult">Valor de uma consulta, em reais</label>
-    <input id="c-consult" name="consult" aria-describedby="h-consult" type="number" inputmode="numeric" min="0" max={MAX_REAIS} step="1" value={DEFAULTS.consult} />
+    <input id="c-consult" name="consult" aria-describedby="h-consult" type="text" inputmode="decimal" autocomplete="off" value={DEFAULTS.consult} />
     <p class="hint" id="h-consult" data-clamp="consult" hidden></p>
   </div>
   </div>
@@ -136,7 +136,20 @@ const start = lostRevenue({
     background: var(--surface);
     box-shadow: var(--elevation);
   }
-  .calc-bar[hidden] {
+  /* Hidden while a field has focus: with the keyboard open it would cover what is being typed. */
+  .calc-bar[hidden],
+  .calc:has(input:focus) .calc-bar {
+    display: none;
+  }
+  /* A field has a problem: the result asks for the fix instead of showing a total. */
+  .calc[data-state='invalid'] .total-line strong,
+  .calc[data-state='invalid'] .calc-bar strong {
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+    color: var(--danger);
+  }
+  .calc[data-state='invalid'] .total-line .muted {
     display: none;
   }
   .calc-bar strong {

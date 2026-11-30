@@ -1,0 +1,236 @@
+/* Week.astro: four moments on hairlines. Phone: time, title, the chat, the panel line, stacked.
+   Wide: one row per moment, read across (time | what happened | WhatsApp | panel). Jade only on
+   the assistant's bubble and on what the assistant did in the panel. */
+.week {
+  padding-top: 64px;
+}
+.week .moments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.week .moment {
+  display: grid;
+  gap: 8px;
+  padding: 20px 0 24px;
+  border-top: 1px solid var(--line-strong);
+}
+.week .when {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+}
+.week .when time {
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.week .when span {
+  color: var(--ink-2);
+}
+.week h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 25px;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.week .what p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  max-width: 44ch;
+}
+
+.week .chat {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.week .b {
+  max-width: 88%;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.week .patient {
+  justify-self: start;
+  background: var(--surface);
+  border-top-left-radius: 4px;
+}
+.week .assistant {
+  justify-self: end;
+  background: var(--jade-soft);
+  border-top-right-radius: 4px;
+}
+.week .audio,
+.week .photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+.week .audio svg {
+  fill: var(--ink);
+}
+.week .photo svg {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.week .wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+}
+.week .wave i {
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ink-2);
+}
+
+.week .panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.week .screen {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+}
+.week .row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.week .row.urgent {
+  background: var(--danger-soft);
+}
+.week .avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface);
+}
+.week .who {
+  display: grid;
+  min-width: 0;
+  line-height: 20px;
+}
+.week .who strong {
+  font-weight: 600;
+}
+.week .who span {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.week .urgent .who span {
+  color: var(--danger);
+  font-weight: 500;
+}
+.week .tag {
+  justify-self: end;
+  white-space: nowrap;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  text-align: center;
+}
+.week .tag.assistant {
+  background: var(--jade-soft);
+  color: var(--jade-ink);
+}
+.week .tag.action,
+.week .tag.danger {
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  background: var(--action);
+  color: var(--action-ink);
+}
+.week .note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Phones: the chat and the panel line read as one block (what happened, then what you see). */
+@media (max-width: 719px) {
+  /* The title runs into its sentence, one paragraph per moment. */
+  .week h3,
+  .week .what p {
+    display: inline;
+    font-size: 17px;
+    line-height: 25px;
+  }
+  .week .moment {
+    padding: 18px 0 22px;
+  }
+  .week .chat {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .week .panel {
+    margin-top: -8px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+}
+@media (min-width: 720px) {
+  .week .moment {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .week .when,
+  .week .what {
+    grid-column: 1 / -1;
+  }
+  .week .chat,
+  .week .panel {
+    align-self: start;
+  }
+}
+@media (min-width: 1100px) {
+  .week {
+    padding-top: 160px;
+  }
+  .week .moment {
+    grid-template-columns: 96px minmax(0, 4fr) minmax(0, 5fr) minmax(0, 5fr);
+    column-gap: 32px;
+    padding: 32px 0;
+  }
+  .week .when {
+    grid-column: auto;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .week .when time {
+    font-size: 36px;
+  }
+  .week .what {
+    grid-column: auto;
+  }
+  .week h3 {
+    font-size: 21px;
+    line-height: 28px;
+  }
+}

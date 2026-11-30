@@ -1,85 +1,56 @@
 ---
 import { setupTerms } from '../lib/plan-offer.ts';
 
-// Around the plan grid on /precos: the one-time setup with its installments and guarantee, and a
-// one-line pointer to the Meta cost (explained once, in its own section on the same page).
+// /precos: the one-time setup fee right under the plans ("fee"), and the guarantee right before
+// the invite ("guarantee").
 interface Props {
-  /** "guarantee": only the guarantee line, to sit next to the prices; "rest": everything else. */
-  part?: 'guarantee' | 'rest';
+  part: 'fee' | 'guarantee';
 }
-const { part = 'rest' } = Astro.props;
+const { part } = Astro.props;
 const t = setupTerms();
 ---
 
-<dl class:list={['setup', { solo: part === 'guarantee' }]}>
-  {part === 'guarantee' && (<div class="key guarantee">
-    <dt>Atendendo em {t.guaranteeDays} dias úteis, ou devolvemos.</dt>
-    <dd>
-      Se, por motivo nosso, o assistente não estiver atendendo em até {t.guaranteeDays} dias úteis
-      depois do pagamento, devolvemos o valor da implantação.
-    </dd>
-  </div>)}
-  {part === 'rest' && (<div class="key">
-    <dt>Implantação: {t.fee}, uma vez.</dt>
-    <dd>
-      Em {t.installments}x sem juros de {t.installment}, junto com as duas primeiras mensalidades.
-      Configuração feita por nós e simulador conferido com você.
-    </dd>
-  </div>)}
-  {part === 'rest' && (<div>
-    <dt>Custo da Meta à parte</dt>
-    <dd><a href="#meta">Veja quanto a Meta cobra e por quê</a></dd>
-  </div>)}
-</dl>
+{
+  part === 'fee' ? (
+    <p class="setup">
+      <strong>Implantação: {t.fee}, uma vez,</strong> em {t.installments}x sem juros de{' '}
+      {t.installment} junto com as duas primeiras mensalidades. Nós configuramos tudo.
+    </p>
+  ) : (
+    <div class="setup guarantee">
+      <strong>Atendendo em {t.guaranteeDays} dias úteis, ou devolvemos.</strong>
+      <p>
+        Se, por motivo nosso, o assistente não estiver atendendo nesse prazo depois do pagamento,
+        devolvemos o valor da implantação.
+      </p>
+    </div>
+  )
+}
 
 <style>
   .setup {
-    display: grid;
-    gap: 0 40px;
-    margin: 40px 0 0;
-  }
-  .setup div {
-    padding: 18px 0 20px;
+    margin: 20px 0 0;
+    padding-top: 16px;
     border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    max-width: 64ch;
   }
-  dt {
+  .setup strong {
+    color: var(--ink);
     font-weight: 600;
   }
-  .key dt {
-    font-size: 20px;
-    line-height: 28px;
-    letter-spacing: -0.01em;
+  .guarantee {
+    margin: 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line-strong);
   }
-  .guarantee dt {
-    font-size: 24px;
-    line-height: 30px;
+  .guarantee strong {
+    display: block;
+    font-size: clamp(22px, 2.6vw, 28px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
-  .guarantee dd {
-    color: var(--ink);
-  }
-  dd {
-    margin: 4px 0 0;
-    color: var(--ink-2);
-    max-width: 56ch;
-  }
-  dd a {
-    display: flex;
-    width: fit-content;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 500;
-  }
-  .setup.solo {
-    margin: 0 0 24px;
-  }
-  .setup.solo div {
-    padding: 0 0 16px;
-    border-top: 0;
-  }
-  @media (min-width: 720px) {
-    .setup:not(.solo) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin-top: 56px;
-    }
+  .guarantee p {
+    margin: 8px 0 0;
   }
 </style>

@@ -1,19 +1,47 @@
 ---
+import { Picture } from 'astro:assets';
+import { SETUP_GUARANTEE_BUSINESS_DAYS } from '@app/core';
 import Waitlist from '../Waitlist.astro';
+import photo from '../../assets/founder.jpeg';
+import { CONTACT_EMAIL as CONTACT } from '../../lib/contact.ts';
 
-// Section 12 (founder/landing-copy.md): the closing call, with the invite form and its states.
+// The closing call: the promise, what happens next, who configures it (with his face) and the
+// invite form with its states. One portrait, avif/webp at 1x and 2x.
+const PHOTO_SIZE = 64;
+interface Props {
+  /** The founder's line belongs to the landing; /precos ends on the form alone. */
+  founder?: boolean;
+}
+const { founder = true } = Astro.props;
 ---
 
 <section class="invite" id="convite" aria-labelledby="lista-titulo">
   <div class="wrap">
     <div class="pitch">
       <h2 id="lista-titulo">Peça seu convite.</h2>
-      <p>Mostramos o assistente com os seus serviços antes de você pagar.</p>
-      <ol class="next" aria-label="O que acontece depois">
-        <li>Você deixa o seu e-mail.</li>
-        <li>Mandamos o convite e combinamos a configuração.</li>
-        <li>Você vê o simulador com os seus serviços e só então decide.</li>
-      </ol>
+      <p>
+        Antes de pagar, você vê o assistente no simulador, com os seus serviços. Depois,
+        configuramos tudo e ele começa a atender em até {String(SETUP_GUARANTEE_BUSINESS_DAYS)} dias
+        úteis.
+      </p>
+      {founder && (<div class="founder">
+        <Picture
+          src={photo}
+          formats={['avif', 'webp']}
+          width={PHOTO_SIZE}
+          height={PHOTO_SIZE}
+          densities={[1, 2]}
+          alt="Retrato de Mauricio de Oliveira Kwitko, de terno escuro, olhando para a câmera."
+          class="photo"
+          loading="lazy"
+          decoding="async"
+        />
+        <p>
+          <strong>Quem configura é quem constrói.</strong>
+          <span>Mauricio de Oliveira Kwitko, fundador</span>
+        </p>
+        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+      </div>)}
     </div>
     <Waitlist />
   </div>
@@ -21,8 +49,8 @@ import Waitlist from '../Waitlist.astro';
 
 <style>
   .invite {
-    margin-top: 112px;
-    padding: 64px 0 72px;
+    margin-top: 64px;
+    padding: 48px 0 56px;
     background: var(--surface-2);
     border-top: 1px solid var(--line);
     scroll-margin-top: 64px;
@@ -35,24 +63,49 @@ import Waitlist from '../Waitlist.astro';
     font-size: clamp(40px, 8vw, 72px);
     line-height: 0.98;
     letter-spacing: -0.04em;
-    margin: 0 0 20px;
+    margin: 0 0 16px;
   }
-  .pitch p {
+  .pitch > p {
     margin: 0;
-    font-size: clamp(18px, 1.7vw, 21px);
+    font-size: clamp(17px, 1.7vw, 21px);
     line-height: 1.45;
     color: var(--ink-2);
-    max-width: 30ch;
+    max-width: 40ch;
   }
-
-  .next {
-    margin: 24px 0 0;
-    padding: 0 0 0 1.4em;
+  .founder {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    row-gap: 4px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-strong);
+  }
+  .founder :global(.photo) {
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+    background: var(--stage);
+  }
+  .founder p {
+    display: grid;
+    margin: 0;
     color: var(--ink-2);
-    max-width: 44ch;
   }
-  .next li {
-    padding: 2px 0 2px 4px;
+  .founder strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .founder a {
+    grid-column: 1 / -1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    overflow-wrap: anywhere;
   }
   @media (min-width: 960px) {
     .invite {

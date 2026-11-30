@@ -48,6 +48,7 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
+  min-width: 0;
   color: var(--ink-2);
 }
 .bill .key {
@@ -63,12 +64,44 @@
 }
 .bill .total {
   border-bottom: 0;
-  font-size: 20px;
+  font-size: 19px;
+}
+.bill .total dt {
+  white-space: nowrap;
 }
 .bill .total dt,
 .bill .total dd {
   color: var(--ink);
   font-weight: 600;
+}
+/* The Meta switch: on by default; off hides the Meta line and its share of the ruler. */
+.bill .no-meta,
+.bill:has(.toggle input:not(:checked)) .meta-row,
+.bill:has(.toggle input:not(:checked)) .s-meta,
+.bill:has(.toggle input:not(:checked)) .with-meta {
+  display: none;
+}
+.bill:has(.toggle input:not(:checked)) .no-meta {
+  display: inline;
+}
+.bill:has(.toggle input:not(:checked)) .s-plan {
+  width: 100%;
+}
+.bill .toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 4px 0 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.bill .toggle input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--action);
 }
 .bill .fine {
   margin: 0;

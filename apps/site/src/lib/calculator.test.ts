@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldHint, lostRevenue, readField } from './calculator.ts';
+import { fieldHint, lostRevenue, parseReais, readField, readReais } from './calculator.ts';
 import { formatBrl } from './money.ts';
 
 describe('lostRevenue', () => {
@@ -64,8 +64,35 @@ describe('fieldHint', () => {
     expect(fieldHint('negative', 10, plain)).toBe('Use um número a partir de 0.');
     expect(fieldHint('invalid', 10, plain)).toBe('Digite só números.');
     expect(fieldHint('empty', 10, plain)).toBe('Preencha este campo.');
-    expect(fieldHint('fraction', 10, plain)).toBe('Usamos só números inteiros.');
-    expect(fieldHint('over', 2_000, plain)).toBe('Usamos no máximo 2.000.');
-    expect(fieldHint('over', 100_000, (l) => `R$ ${l}`)).toBe('Usamos no máximo R$ 100.000.');
+    expect(fieldHint('fraction', 10, plain)).toBe('Use só números inteiros.');
+    expect(fieldHint('over', 2_000, plain)).toBe('Use no máximo 2.000.');
+    expect(fieldHint('over', 100_000, (l) => `R$ ${l}`)).toBe('Use no máximo R$ 100.000.');
+  });
+});
+
+describe('parseReais', () => {
+  it('reads amounts the way people type them in Brazil', () => {
+    expect(parseReais('250')).toBe(250);
+    expect(parseReais('250,00')).toBe(250);
+    expect(parseReais('250,5')).toBe(250.5);
+    expect(parseReais('1.250,50')).toBe(1250.5);
+    expect(parseReais('1.250')).toBe(1250);
+    expect(parseReais('R$ 250')).toBe(250);
+    expect(parseReais('-3')).toBe(-3);
+  });
+
+  it('rejects what is not a number', () => {
+    expect(parseReais('')).toBeNaN();
+    expect(parseReais('abc')).toBeNaN();
+    expect(parseReais('2,5,0')).toBeNaN();
+  });
+});
+
+describe('readReais', () => {
+  it('keeps cents and still flags empty, invalid and over', () => {
+    expect(readReais('250,50', 100_000)).toEqual({ value: 250.5, issue: 'none' });
+    expect(readReais('', 100_000).issue).toBe('empty');
+    expect(readReais('dez', 100_000).issue).toBe('invalid');
+    expect(readReais('200.000', 100_000).issue).toBe('over');
   });
 });

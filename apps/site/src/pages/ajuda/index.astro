@@ -31,7 +31,7 @@ const groups = Object.entries(HELP_CATEGORIES)
   </section>
 
   <div class="help-layout">
-  <div>
+  <div data-help-browse>
   {
     groups.map((group) => {
       const Tag = group.id === STEPS_GROUP ? 'ol' : 'ul';
