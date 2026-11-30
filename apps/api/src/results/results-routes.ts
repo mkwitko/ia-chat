@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
+import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { Period } from '../period.ts';
@@ -13,7 +14,7 @@ const query = z.object({ period: z.enum(Period).default(Period.month) });
 
 /** Spec 10, "Resultados do mês": the pilot's numbers from real rows. Any member. */
 export function registerResultsRoutes(app: FastifyInstance): void {
-  app.get(PATH, { preHandler: requireTenant() }, results);
+  app.get(PATH, { preHandler: requireTenant(Permission.resultsRead) }, results);
   registerReportRoutes(app);
   registerQualityRoutes(app);
 }

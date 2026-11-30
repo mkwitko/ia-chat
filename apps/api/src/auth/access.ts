@@ -7,6 +7,8 @@ import { defaultStatements, memberAc, ownerAc } from 'better-auth/plugins/organi
 // Agenda: the receptionist views and books; availability, blocks and vacation are the owner's
 // and the professional's (hypothesis H-18). Connecting the WhatsApp number is the owner's alone:
 // it binds the clinic's number to us; the clinic pays Meta with its own card (H-05, E-24).
+// Customers: the receptionist reads and updates (stage, consent, packages) but does not export
+// the data; results (money, rates) are the owner's and the professional's (hypothesis H-52, M-05).
 
 export const Role = {
   owner: 'owner',
@@ -16,7 +18,13 @@ export const Role = {
 
 export type Role = (typeof Role)[keyof typeof Role];
 
-const Action = { read: 'read', book: 'book', manage: 'manage' } as const;
+const Action = {
+  read: 'read',
+  book: 'book',
+  manage: 'manage',
+  update: 'update',
+  export: 'export',
+} as const;
 
 const statement = {
   ...defaultStatements,
@@ -26,6 +34,8 @@ const statement = {
   agenda: [Action.read, Action.book, Action.manage],
   whatsapp: [Action.manage],
   features: [Action.manage],
+  customers: [Action.read, Action.update, Action.export],
+  results: [Action.read],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -39,18 +49,23 @@ export const roles = {
     agenda: [Action.read, Action.book, Action.manage],
     whatsapp: [Action.manage],
     features: [Action.manage],
+    customers: [Action.read, Action.update, Action.export],
+    results: [Action.read],
   }),
   [Role.professional]: ac.newRole({
     ...memberAc.statements,
     integrations: [Action.read, Action.manage],
     assistant: [Action.read, Action.manage],
     agenda: [Action.read, Action.book, Action.manage],
+    customers: [Action.read, Action.update, Action.export],
+    results: [Action.read],
   }),
   [Role.receptionist]: ac.newRole({
     ...memberAc.statements,
     integrations: [Action.read],
     assistant: [Action.read],
     agenda: [Action.read, Action.book],
+    customers: [Action.read, Action.update],
   }),
 };
 
@@ -66,6 +81,10 @@ export const Permission = {
   agendaRead: { agenda: [Action.read] },
   agendaBook: { agenda: [Action.book] },
   agendaManage: { agenda: [Action.manage] },
+  customersRead: { customers: [Action.read] },
+  customersUpdate: { customers: [Action.update] },
+  customersExport: { customers: [Action.export] },
+  resultsRead: { results: [Action.read] },
   whatsappManage: { whatsapp: [Action.manage] },
   /** Recursos (H-51): which features run is the owner's, like the plan. */
   featuresManage: { features: [Action.manage] },
