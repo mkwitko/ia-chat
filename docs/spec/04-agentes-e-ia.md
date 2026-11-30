@@ -201,11 +201,11 @@ Preços por milhão de tokens (entrada / cache lido / saída), conforme a pesqui
 
 | Tarefa | Candidato principal | Reserva | Observação |
 |---|---|---|---|
-| Conversa | GPT-6 Luna (0,10 / 0,01 / 0,50) | Claude Haiku 5.5 (0,10 / 0,01 / 0,50) | Escolha provisória da E-07. Reserva em outro provedor e com o mesmo preço (dono, 24/11/2026): queda da OpenAI não multiplica a conta. A segurança mais fraca do Haiku fica coberta pelas travas que não dependem do modelo |
+| Conversa | GPT-6 Luna (0,10 / 0,01 / 0,50) | GPT-6.1 Terra (30/11/2026: Haiku falhou em segurança, Terra passou 17/17 nos mesmos casos; custa cerca de 2,5 vezes mais por conversa, só em queda da OpenAI-Luna) | Escolha provisória da E-07. Reserva em outro provedor e com o mesmo preço (dono, 24/11/2026): queda da OpenAI não multiplica a conta. A segurança mais fraca do Haiku fica coberta pelas travas que não dependem do modelo |
 | Conversa escalada | GPT-6.1 Terra (1,00 / 0,05 / 5,00) | Claude Sonnet 5.5 (2,00 / 0,10 / 10,00) | Ver gatilhos abaixo |
 | Resumo de histórico | GPT-6 Luna | Claude Haiku 5.5 (0,10 / 0,01 / 0,50) | |
 | Avaliação de qualidade e insights | GPT-6.2 Sol (2,00 / 0,10 / 10,00) | Claude Sonnet 5.5 | Candidato incluído pelo dono em 24/11/2026; amostragem |
-| Transcrição | `openai/gpt-transcribe` pelo gateway (US$ 0,0045 por minuto; adotado na E-10, o custo é registrado por minuto em `ai_usage`) | — | O Groq Whisper turbo custa US$ 0,00067 por minuto mas não está no gateway; reavaliar na E-10 com o volume de áudio do piloto |
+| Transcrição | `mistral/voxtral-mini-transcribe-3` pelo gateway (US$ 0,0035 por minuto; custo por minuto em `ai_usage`) | — | Trocado em 30/11/2026: o `openai/gpt-transcribe` não tem provedor com ZDR no gateway e falha com `zeroDataRetention: true` (ver "Retenção zero de dados") |
 | Embeddings | Adiado | — | Só com o módulo de documentos |
 | Síntese de voz | Adiado | — | Módulo de voz |
 | Áudio em tempo real | Fora do escopo | — | Telefonia |
@@ -273,3 +273,13 @@ O limiar é o meio da faixa de maior acerto (mais margem dos dois lados). Com 10
 - No onboarding o profissional cola de 5 a 15 mensagens reais dele e responde a 4 perguntas (formal ou informal, usa emoji, como cumprimenta, como se despede).
 - Isso vira um bloco de estilo com exemplos. Não se faz fine-tuning.
 - O painel tem um simulador: o profissional conversa com o assistente antes de ativar.
+
+
+## Retenção zero de dados (ZDR) no AI Gateway
+
+Verificado em 30/11/2026 na documentação da Vercel (`ai-gateway/security-and-compliance/zdr`) e com chamadas reais com dados fictícios. Toda chamada já envia `providerOptions.gateway.zeroDataRetention: true` (`NO_RETENTION` em `packages/ai/src/providers.ts`), então o ZDR do time só reforça o que o código pede (custo do ZDR do time: US$ 0,10 por 1.000 requisições).
+
+- Modelo sem ZDR no provedor: o gateway pula o provedor; se não sobrar nenhum, a requisição **falha** (`no_zdr_providers_available`), não é roteada sem ZDR.
+- A OpenAI declara ZDR para modelos de texto, mas **não** para imagem (geração), transcrição, realtime, embedding e fala. Luna, Terra e Sol (texto, e leitura de imagem enviada pelo paciente no `ocr`), Haiku e Sonnet passam: confirmado com chamada real de OCR em Luna e Haiku. A OpenAI retém imagens sinalizadas por CSAM para revisão manual (exceção do próprio ZDR).
+- `openai/gpt-transcribe` falhava com "No provider ... supports ZDR": a rota `transcribe` estava quebrada. Trocada por `mistral/voxtral-mini-transcribe-3` (Mistral tem ZDR; chamada real com áudio fictício transcreveu certo). `google/gemini-3.5-transcribe` também falha no ZDR.
+- Tarefas e modelos: conversa (Luna/Terra), escalada (Terra/Sonnet), avaliação e insights (Sol/Sonnet), resumo, prefill, sugestão de FAQ e OCR (Luna/Haiku), transcrição (Voxtral): todos compatíveis com ZDR.
