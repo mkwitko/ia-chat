@@ -11,12 +11,13 @@ import {
 import type { Alert } from '@app/observability';
 import { NotifyReason, type Notifier } from '../notify/index.ts';
 import type { ReminderChannel } from '../reminders/deliver.ts';
-import { sendProactive } from '../waitlist/proactive.ts';
+import { sendProactive, tellsProfessional } from '../waitlist/proactive.ts';
 import { forEachTenant } from '../waitlist/tenants.ts';
 
 // H-52 (spec 05, "Sinal via Pix"), every minute: tell the professional about each new deposit
 // waiting for confirmation, and release the slots whose deadline passed. The patient hears about
-// it only inside the 24 h window with the assistant in control (same path as the waitlist offer).
+// it only inside the 24 h window with the assistant in control (same path as the waitlist offer);
+// otherwise the professional is told (H-60).
 
 export interface DepositSweepDeps {
   db: Db;
@@ -70,7 +71,7 @@ async function release(
     calendar,
   });
   if (!cancelled.ok) return;
-  await db.withTenant(tenantId, async (tx) => {
+  const result = await db.withTenant(tenantId, async (tx) => {
     const { timezone } = await tx.tenant.findUniqueOrThrow({
       where: { id: tenantId },
       select: { timezone: true },
@@ -80,9 +81,16 @@ async function release(
       timezone,
       serviceName: cancelled.value.serviceName,
     });
-    await sendProactive(tx, {
+    return sendProactive(tx, {
       message: { tenantId, contactId: deposit.contactId, text, now },
       channel: deps.channel,
     });
   });
+  // H-60: no UTILITY template for this notice; outside the window the professional is told.
+  if (result.conversationId && tellsProfessional(result.outcome))
+    await deps.notify({
+      tenantId,
+      conversationId: result.conversationId,
+      reason: NotifyReason.depositExpired,
+    });
 }

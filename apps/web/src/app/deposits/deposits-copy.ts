@@ -10,6 +10,10 @@ export const DepositsCopy = defineMessages({
       'Confira na sua conta se o Pix chegou e confirme. Só então o cliente recebe a confirmação do horário.',
     empty: 'Nenhum sinal esperando confirmação.',
     loadFailed: 'Não conseguimos carregar os sinais. Confira a conexão e tente de novo.',
+    pending: (count: number) =>
+      count === 1
+        ? '1 sinal esperando você confirmar o Pix'
+        : `${String(count)} sinais esperando você confirmar o Pix`,
     confirm: 'Recebi o Pix',
     confirming: 'Confirmando…',
     backHome: 'Início',
