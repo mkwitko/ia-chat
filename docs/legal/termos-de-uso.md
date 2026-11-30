@@ -6,7 +6,7 @@
 
 1.1. O Consultório Aberto é um serviço oferecido por Mauricio de Oliveira Kwitko, CNPJ 40.585.767/0001-44, com sede em Rua Castro Alves, 1015, Independência, Porto Alegre (RS), CEP 90430-131 ("nós").
 
-1.2. Contato: mauriciokwt@gmail.com. Encarregado pelo tratamento de dados pessoais: Mauricio de Oliveira Kwitko, mauriciokwt@gmail.com.
+1.2. Contato: contato@consultorioaberto.com.br. Encarregado pelo tratamento de dados pessoais: Mauricio de Oliveira Kwitko, privacidade@consultorioaberto.com.br.
 
 ## 2. O que é o serviço
 
@@ -173,7 +173,7 @@ h) não tentar acessar dados de outros clientes, contornar limites técnicos ou 
 
 13.3. Manutenções planejadas são avisadas com pelo menos 48 horas e feitas, quando possível, fora do horário comercial.
 
-13.4. Suporte por e-mail mauriciokwt@gmail.com, em dias úteis, das 9h às 18h (horário de Brasília). Meta de primeira resposta: 1 dia útil.
+13.4. Suporte por e-mail contato@consultorioaberto.com.br, em dias úteis, das 9h às 18h (horário de Brasília). Meta de primeira resposta: 1 dia útil.
 
 13.5. A meta da cláusula 13.1 não gera multa nem crédito automático.
 

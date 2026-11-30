@@ -1,6 +1,6 @@
 ---
 title: 'Passo 2: conectar o WhatsApp'
-category: whatsapp
+category: comecar
 order: 2
 summary: 'Conecte o número do consultório pela janela da Meta e cadastre lá o seu cartão.'
 ---

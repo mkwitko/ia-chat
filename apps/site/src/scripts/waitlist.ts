@@ -23,7 +23,7 @@ const MAX_REF = 16;
 const MESSAGES = {
   sending: 'Enviando...',
   emailMissing: 'Escreva o seu e-mail para receber o convite.',
-  emailInvalid: 'Esse e-mail parece incompleto. Confira o @ e o final, como nome@gmail.com.',
+  emailInvalid: 'Esse e-mail parece incompleto. Confira o @ e o final, como nome@exemplo.com.br.',
   check:
     'Falta a verificação de segurança logo acima do botão. Espere ela carregar e envie de novo.',
   invalid: 'Não conseguimos validar o envio. Confira o e-mail e envie de novo.',

@@ -1,10 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { HELP_CATEGORIES } from '../../lib/help-categories.ts';
+import { CONTACT_EMAIL } from '../../lib/contact.ts';
+import { HELP_CATEGORIES, splitSoon } from '../../lib/help-categories.ts';
 
 const articles = (await getCollection('help')).sort((a, b) => a.data.order - b.data.order);
+const STEPS_GROUP = 'comecar';
 const groups = Object.entries(HELP_CATEGORIES).map(([id, label]) => ({
+  id,
   label,
   items: articles.filter((article) => article.data.category === id),
 }));
@@ -16,36 +19,70 @@ const groups = Object.entries(HELP_CATEGORIES).map(([id, label]) => ({
   path="/ajuda"
 >
   <section class="hero prose">
-    <p class="eyebrow">Central de ajuda</p>
     <h1>Como podemos ajudar?</h1>
     <div data-help-search>
       <label for="ajuda-busca">Buscar na ajuda</label>
-      <input id="ajuda-busca" type="search" autocomplete="off" placeholder="Ex.: notificações" />
+      <input id="ajuda-busca" type="search" autocomplete="off" placeholder="Ex.: o WhatsApp caiu" />
       <p data-status role="status" aria-live="polite" class="muted small"></p>
       <ul></ul>
     </div>
   </section>
 
   {
-    groups.map((group) => (
-      <section class="block prose" aria-label={group.label}>
-        <h2>{group.label}</h2>
-        <ul>
-          {group.items.map((article) => (
-            <li>
-              <a href={`/ajuda/${article.id}`}>{article.data.title}</a>
-              <span class="muted small"> {article.data.summary}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
+    groups.map((group) => {
+      const Tag = group.id === STEPS_GROUP ? 'ol' : 'ul';
+      return (
+        <section class="block prose" aria-label={group.label}>
+          <h2>{group.label}</h2>
+          <Tag class="articles">
+            {group.items.map((article) => {
+              const { title, soon } = splitSoon(article.data.title);
+              return (
+                <li>
+                  <a href={`/ajuda/${article.id}`}>{title}</a>
+                  {soon && <span class="soon">Em breve</span>}
+                  <span class="summary muted small">{article.data.summary}</span>
+                </li>
+              );
+            })}
+          </Tag>
+        </section>
+      );
+    })
   }
   <p class="muted small prose">
-    Não achou? Veja o <a href="/status">status do serviço</a> ou escreva para a gente pelo botão
-    "preciso de ajuda" no painel.
+    Não achou? Veja o <a href="/status">status do serviço</a> ou escreva para
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
   </p>
   <script>
     import '../../scripts/help-search.ts';
   </script>
 </Base>
+
+<style>
+  .articles {
+    margin: 0;
+    padding-left: 1.4em;
+  }
+  ul.articles {
+    list-style: none;
+    padding: 0;
+  }
+  .articles li {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .summary {
+    display: block;
+    margin-top: 2px;
+  }
+  .soon {
+    margin-left: 8px;
+    padding: 1px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+</style>

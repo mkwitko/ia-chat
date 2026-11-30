@@ -326,8 +326,13 @@ h3 {
   letter-spacing: -0.01em;
   margin: 0 0 8px;
 }
-p {
+p,
+li,
+dd {
   text-wrap: pretty;
+}
+html {
+  scroll-padding-top: 88px;
 }
 .eyebrow {
   font-size: 14px;
