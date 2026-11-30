@@ -49,7 +49,7 @@ c) **Mercado Pago ou chave Pix**, quando o Cliente usar o sinal por Pix. O dinhe
 | Pro | 1.000 | R$ 497,00 |
 | Clínica | 1.000, com 2 profissionais incluídos | R$ 697,00 (do 3º profissional em diante: R$ 147,00 por mês e 250 conversas a mais por profissional) |
 
-Os planos Pro e Clínica só podem ser contratados quando os recursos próprios deles forem lançados; até lá, ficam disponíveis os planos Essencial e Agenda.
+Todos os planos podem ser contratados. Recurso ainda não lançado aparece como "em breve" na descrição do plano e só passa a valer quando for lançado; não há desconto enquanto isso.
 
 Além da mensalidade, há uma **taxa de implantação de R$ 497,00**, paga uma única vez (cláusula 6).
 
@@ -71,15 +71,17 @@ Além da mensalidade, há uma **taxa de implantação de R$ 497,00**, paga uma �
 
 6.1. Não há teste grátis. O serviço é pago desde o primeiro dia.
 
-6.2. A **taxa de implantação é de R$ 497,00**, cobrada **uma única vez**, na primeira cobrança, junto com a primeira mensalidade. Ela cobre a configuração assistida da conta (serviços, horários e base de conhecimento).
+6.2. A **taxa de implantação é de R$ 497,00**, cobrada **uma única vez**, em **2 parcelas sem juros de R$ 248,50**: a 1ª junto com a primeira mensalidade e a 2ª junto com a segunda. Ela cobre a configuração assistida da conta (serviços, horários e base de conhecimento).
 
-6.3. A primeira cobrança (taxa de implantação mais a primeira mensalidade) vence no dia seguinte à assinatura. A mensalidade seguinte vence um mês depois.
+6.3. A primeira cobrança (1ª parcela da taxa mais a primeira mensalidade) vence no dia seguinte à assinatura. A segunda mensalidade e a 2ª parcela da taxa vencem um mês depois. Cancelada a assinatura depois da primeira cobrança paga, a 2ª parcela da taxa continua devida, salvo a garantia da cláusula 6.7.
 
 6.4. Enquanto a primeira cobrança não é confirmada, o Cliente usa o painel para terminar a configuração, mas o assistente não atende pacientes no WhatsApp. Confirmado o pagamento, o assistente é ligado.
 
-6.5. A taxa de implantação não é cobrada de novo se o Cliente cancelar e assinar outra vez, nem na troca de plano. Cancelada a assinatura antes do pagamento da primeira cobrança, essa cobrança é cancelada também.
+6.5. A taxa de implantação não é cobrada de novo se o Cliente cancelar e assinar outra vez, nem na troca de plano. Cancelada a assinatura antes do pagamento da primeira cobrança, as duas parcelas da taxa são canceladas também.
 
 6.6. Quem já usava o serviço antes de 30/11/2026, inclusive em teste grátis, não paga a taxa de implantação; o teste grátis em curso nessa data vai até o fim do prazo combinado, nas condições da versão 1.0 destes Termos.
+
+6.7. **Garantia da implantação.** Se o assistente não estiver atendendo pacientes em até **7 dias úteis** depois do pagamento da 1ª parcela da taxa de implantação, por motivo atribuível a nós, devolvemos o que foi pago da taxa e cancelamos a parcela em aberto, a pedido do Cliente pelo contato da cláusula 1.2. Não contam atrasos causados pelo Cliente ou por terceiros que ele controla (por exemplo, não conectar o WhatsApp, não responder às perguntas da configuração ou pendência na conta da Meta). A devolução é feita pelo mesmo meio do pagamento, em até 10 dias úteis do pedido.
 
 ## 7. Pagamento
 

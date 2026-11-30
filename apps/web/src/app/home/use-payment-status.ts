@@ -15,7 +15,7 @@ export function usePaymentStatus(): StatusInputs['payment'] {
   const open = billing.firstChargeOpen;
   return {
     title: Copy.awaitingTitle,
-    body: open ? Copy.awaitingOpen : Copy.awaitingChoose(billing.setupFeeCents),
+    body: open ? Copy.awaitingOpen : Copy.awaitingChoose(billing.setupFeeInstallmentCents),
     action: { label: open ? Copy.payInvoice : Copy.choosePlanAction, to: Route.billing },
   };
 }

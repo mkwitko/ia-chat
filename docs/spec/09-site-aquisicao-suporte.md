@@ -85,7 +85,7 @@ Depois da ativação, o Início mostra uma lista curta: tom de voz, lembretes (j
 
 | ID | Requisito |
 |---|---|
-| RF-80 | ~~Teste grátis de 14 dias~~ Substituído pela decisão do dono (30/11/2026): sem teste grátis; taxa de implantação de R$ 497,00 cobrada uma vez com o primeiro mês, e o assistente liga quando essa primeira cobrança é paga (H-53). Texto antigo: teste grátis de 14 dias, sem cartão, contados a partir da conexão do WhatsApp (H-24); antes disso o consultório fica em configuração, sem prazo. O custo de IA de um teste é da ordem de poucos reais; a franquia gratuita da Meta cobre as mensagens |
+| RF-80 | ~~Teste grátis de 14 dias~~ Substituído pela decisão do dono (30/11/2026): sem teste grátis; taxa de implantação de R$ 497,00, uma vez só, em 2 parcelas sem juros com os dois primeiros meses, e o assistente liga quando essa primeira cobrança é paga (H-53). Texto antigo: teste grátis de 14 dias, sem cartão, contados a partir da conexão do WhatsApp (H-24); antes disso o consultório fica em configuração, sem prazo. O custo de IA de um teste é da ordem de poucos reais; a franquia gratuita da Meta cobre as mensagens |
 | RF-81 | Um CPF ou CNPJ por conta (continua valendo sem o teste). Texto antigo: limites contra abuso no teste: Turnstile, verificação de e-mail, um teste por CPF ou CNPJ e por número, teto de conversas |
 | RF-82 | ~~O simulador vem antes de conectar o WhatsApp~~ Substituído pela decisão do dono (25/11/2026): o WhatsApp vem logo depois do CPF/CNPJ, porque o teste só começa com ele conectado; o simulador continua antes da ativação |
 | RF-83 | Cada passo tem ajuda no próprio lugar (texto curto e vídeo de até 60 segundos) e botão "preciso de ajuda" |

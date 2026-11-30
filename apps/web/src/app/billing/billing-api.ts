@@ -26,6 +26,11 @@ export interface Billing {
   plans: BillingPlan[];
   /** One-time setup fee, charged with the first month while `setupFeeDue`. */
   setupFeeCents: number;
+  /** The fee is paid in this many interest-free installments, one with each of the first months. */
+  setupFeeInstallments: number;
+  setupFeeInstallmentCents: number;
+  /** Fee refunded if the assistant is not answering within these business days of paying it. */
+  setupGuaranteeBusinessDays: number;
   setupFeeDue: boolean;
   /** Subscribed, first charge (fee + first month) still unpaid. */
   firstChargeOpen: boolean;

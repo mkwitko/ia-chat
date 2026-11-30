@@ -39,12 +39,12 @@ const FEATURES_ITEM: SummaryItem = {
 
 /** The first payment (with the setup fee) or a late one is what needs the owner here. */
 export function billingSummary(
-  billing: Pick<Billing, 'status' | 'setupFeeDue' | 'setupFeeCents'>,
+  billing: Pick<Billing, 'status' | 'setupFeeDue' | 'setupFeeCents' | 'setupFeeInstallments'>,
 ): TopicSummary {
   const { status } = billing;
   const value =
     status === SETUP && billing.setupFeeDue
-      ? Copy.billingFirstPayment(billing.setupFeeCents)
+      ? Copy.billingFirstPayment(billing.setupFeeCents, billing.setupFeeInstallments)
       : Copy.billingStatus[status];
   return NEEDS_OWNER.has(status) ? { value, status: TopicStatus.todo } : { value };
 }

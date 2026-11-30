@@ -81,7 +81,7 @@ function Plans({ billing }: Readonly<{ billing: Billing }>) {
   return (
     <section className="grid gap-3 px-4 md:px-0">
       <h2 className="text-lg">{Copy.choosePlan}</h2>
-      {billing.setupFeeDue && <p className="text-sm">{Copy.setupFee(billing.setupFeeCents)}</p>}
+      {billing.setupFeeDue && <SetupFeeNote billing={billing} />}
       {billing.subscribed && <p className="text-sm text-muted-foreground">{note}</p>}
       <ul className="grid gap-3">
         {billing.plans.map((plan) => (
@@ -95,6 +95,21 @@ function Plans({ billing }: Readonly<{ billing: Billing }>) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** The fee, its installments and the guarantee (owner decisions, 30/11/2026). */
+function SetupFeeNote({ billing }: Readonly<{ billing: Billing }>) {
+  const fee = {
+    total: billing.setupFeeCents,
+    count: billing.setupFeeInstallments,
+    each: billing.setupFeeInstallmentCents,
+  };
+  return (
+    <div className="grid gap-1 text-sm">
+      <p>{Copy.setupFee(fee)}</p>
+      <p className="text-muted-foreground">{Copy.guarantee(billing.setupGuaranteeBusinessDays)}</p>
+    </div>
   );
 }
 
@@ -118,7 +133,10 @@ function PlanCard({ plan, billing, disabled, onChoose }: Readonly<PlanCardProps>
       </p>
       {firstCharge && (
         <p className="text-sm tabular-nums">
-          {Copy.firstCharge(billing.setupFeeCents + plan.monthlyCents)}
+          {Copy.firstCharge(
+            billing.setupFeeInstallmentCents + plan.monthlyCents,
+            billing.setupFeeInstallmentCents + plan.monthlyCents,
+          )}
         </p>
       )}
       {current && <p className="pt-2 text-sm font-semibold">{Copy.current}</p>}

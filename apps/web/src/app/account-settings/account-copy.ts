@@ -19,8 +19,8 @@ export const AccountCopy = defineMessages({
       restricted: 'Pagamento pendente',
       cancelled: 'Cancelada',
     },
-    billingFirstPayment: (feeCents: number) =>
-      `Falta o primeiro pagamento: taxa de implantação de ${formatCents(feeCents)} + primeiro mês`,
+    billingFirstPayment: (feeCents: number, installments: number) =>
+      `Falta o primeiro pagamento. Taxa de implantação de ${formatCents(feeCents)} em ${String(installments)}x sem juros, com as primeiras mensalidades`,
     notifications: 'Avisos e tema',
     notificationsHint: 'Resumo da semana e tela clara ou escura',
     referral: 'Indique e ganhe',

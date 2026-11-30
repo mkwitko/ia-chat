@@ -4,6 +4,7 @@ import {
   SETUP_FEE,
   SETUP_FEE_INSTALLMENT,
   SETUP_FEE_INSTALLMENTS,
+  SETUP_GUARANTEE_BUSINESS_DAYS,
   type BillingProvider,
 } from '@app/core';
 import { SetupFee } from '@app/db';
@@ -71,6 +72,7 @@ function readBilling(request: FastifyRequest, enabled: boolean) {
       setupFeeCents: SETUP_FEE,
       setupFeeInstallments: SETUP_FEE_INSTALLMENTS,
       setupFeeInstallmentCents: SETUP_FEE_INSTALLMENT,
+      setupGuaranteeBusinessDays: SETUP_GUARANTEE_BUSINESS_DAYS,
       setupFeeDue: row.setupFee === SetupFee.due,
       /** Subscribed, first charge (fee + first month) not paid yet: the assistant waits for it. */
       firstChargeOpen: row.setupFee === SetupFee.due && row.setupFeePaymentId !== null,

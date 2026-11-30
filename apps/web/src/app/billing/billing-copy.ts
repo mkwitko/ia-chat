@@ -31,9 +31,12 @@ export const BillingCopy = defineMessages({
     planLine: (franchise: number, overageCents: number) =>
       `${franchise.toLocaleString(locale)} conversas por mês, e ${formatCents(overageCents)} por conversa a mais`,
     price: (cents: number) => `${formatCents(cents)} por mês`,
-    setupFee: (cents: number) =>
-      `Taxa de implantação: ${formatCents(cents)}, cobrada uma vez só, junto com o primeiro mês.`,
-    firstCharge: (cents: number) => `Primeira cobrança: ${formatCents(cents)}`,
+    setupFee: (fee: { total: number; count: number; each: number }) =>
+      `Taxa de implantação: ${formatCents(fee.total)}, uma vez só, em ${String(fee.count)} parcelas sem juros de ${formatCents(fee.each)}: a 1ª com o primeiro mês e a 2ª com o segundo.`,
+    guarantee: (days: number) =>
+      `Garantia: se o assistente não estiver atendendo em ${String(days)} dias úteis depois do pagamento, por motivo nosso, devolvemos a taxa.`,
+    firstCharge: (first: number, second: number) =>
+      `Primeira cobrança: ${formatCents(first)}. Segunda: ${formatCents(second)}.`,
     firstChargeOpen: 'Para trocar de plano antes do primeiro pagamento, cancele e assine de novo.',
     current: 'Plano atual',
     subscribe: 'Assinar este plano',
@@ -58,9 +61,10 @@ export const BillingCopy = defineMessages({
     failed: 'Não conseguimos concluir agora. Tente de novo em instantes.',
     forbidden: 'Só o dono da conta mexe na assinatura.',
     awaitingTitle: 'Falta o primeiro pagamento para o assistente começar a atender',
-    awaitingOpen: 'A fatura soma a taxa de implantação e o primeiro mês. Paga, o assistente liga.',
+    awaitingOpen:
+      'A fatura soma a 1ª parcela da taxa de implantação e o primeiro mês. Paga, o assistente liga.',
     awaitingChoose: (cents: number) =>
-      `Escolha o plano. A primeira cobrança soma a taxa de implantação (${formatCents(cents)}, uma vez só) e o primeiro mês.`,
+      `Escolha o plano. A primeira cobrança soma a 1ª parcela da taxa de implantação (${formatCents(cents)}) e o primeiro mês.`,
     choosePlanAction: 'Escolher o plano',
     awaitingLine: 'Assistente liga após o primeiro pagamento',
   },
