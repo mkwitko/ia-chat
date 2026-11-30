@@ -17,6 +17,17 @@ export interface DepositCharge {
   confirmsAutomatically: boolean;
 }
 
+/**
+ * What a provider that confirms by itself (Mercado Pago, `confirmsAutomatically: true`) hands to
+ * the confirmation path: its webhook, once the signature is checked, yields one of these, matched
+ * to our payment by `reference`. Not implemented: that path is `confirmDeposit` (packages/db).
+ */
+export interface DepositConfirmation {
+  reference: string;
+  amountCents: number;
+  paidAt: Date;
+}
+
 export interface DepositProvider {
   createCharge(request: DepositRequest): Promise<DepositCharge>;
 }

@@ -7,6 +7,7 @@ import { NavCopy } from '@/copy';
 import { useMedia, WIDE_QUERY } from '@/lib/use-media';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { Screen } from '../screens/screen';
+import { PendingDepositsLink } from '../deposits/pending-deposits-link';
 import { AgendaBody } from './agenda-body';
 import { AgendaCopy as Copy } from './agenda-copy';
 import { useAgenda, type AgendaView } from './agenda-api';
@@ -79,6 +80,7 @@ export function AgendaScreen() {
   );
   return (
     <Screen title={NavCopy.agenda} help={HelpArticle.agenda} hint={Copy.hint} action={newBooking}>
+      <PendingDepositsLink />
       <AgendaToolbar day={day} view={view} onChange={change} />
       {team.length > 1 && <TeamFilter team={team} value={professionalId} onChange={change} />}
       {booking && agenda.data && (

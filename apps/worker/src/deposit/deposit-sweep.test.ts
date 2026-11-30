@@ -108,5 +108,20 @@ describe('deposit sweep (H-52)', () => {
     expect(sent[0]).toContain('foi liberado porque o sinal não foi confirmado');
     expect(await sweep(LATER)).toBe(0);
     expect(sent).toHaveLength(1);
+    expect(notify).not.toHaveBeenCalledWith(
+      expect.objectContaining({ reason: NotifyReason.depositExpired }),
+    );
+  });
+
+  it('outside the 24 h window sends nothing and tells the professional instead', async () => {
+    await db.withTenant(tenantId, (tx) =>
+      tx.conversation.updateMany({ data: { windowExpiresAt: new Date('2027-01-01T11:00:00Z') } }),
+    );
+    expect(await sweep(LATER)).toBe(1);
+    expect((await state()).appointment.status).toBe(AppointmentStatus.cancelled);
+    expect(sent).toHaveLength(0);
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({ tenantId, reason: NotifyReason.depositExpired }),
+    );
   });
 });
