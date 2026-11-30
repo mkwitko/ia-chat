@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Só a implantação de R$ 497 mais R$ 297 por mês já é muito para o meu bolso. Não tenho margem para pagar isso desde o primeiro mês sem teste grátis.",
+  "objection": "Não sei se compensa pagar R$ 297 por mês mais R$ 497 de entrada sem ter testado antes. Se não marcar tanto paciente assim, o custo não volta.",
+  "would_change_my_mind": "Um teste grátis de uma ou duas semanas com o meu próprio número, e um plano de entrada perto de R$ 150 sem a taxa de implantação.",
+  "price_too_cheap": 30,
+  "price_cheap": 80,
+  "price_expensive": 150,
+  "price_too_expensive": 200
+}

@@ -32,3 +32,7 @@ Para o dono de um pequeno negócio com hora marcada, que perde clientes porque n
 ## Atualização da suíte (25/11/2026)
 
 Preços: Essencial R$ 197, Agenda R$ 297, Pro R$ 497, Clínica R$ 697 (2 profissionais; do 3º, R$ 147/mês cada). Implantação: removida (configuração assistida incluída). Teste: 14 dias da conexão do WhatsApp, até 100 conversas. Entrada por convite com onboarding guiado de cerca de 9 minutos. Cada cliente paga a Meta no próprio cartão (1.000 respostas/mês grátis por número). Detalhes em `pricing.md`; linha de posicionamento final em `marketing.md`.
+
+## Atualização (30/11/2026)
+
+Decisão do dono: implantação R$ 497 (uma vez), sem teste grátis, entrada pelo Essencial R$ 197; Agenda R$ 297, Pro R$ 497 e Clínica R$ 697 (+R$ 147 por profissional a partir do 3º). Entrada continua por convite. Detalhes em `pricing.md`; texto da landing em `landing-copy.md`.

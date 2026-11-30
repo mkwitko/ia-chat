@@ -48,12 +48,12 @@ Sem novidade: bastidores, pergunta da semana, uma regra do produto explicada ("p
 ## Dez ganchos (cada um responde a uma objeção; só o que o produto faz)
 
 1. "Você atende. Quem responde o WhatsApp?" (perder paciente)
-2. "Nada sai sem você aprovar. Até você querer." (confiança)
+2. "Aprove antes de enviar. Ou deixe automático." (confiança)
 3. "Preço e horário vêm do seu cadastro, não da cabeça da IA." (erro)
 4. "Seu número continua o mesmo." (trocar número)
 5. "Veja ela respondendo com os seus dados antes de ligar." (quero ver antes)
 6. "Você manda um áudio. A gente configura. Você aprova." (aprender sistema)
-7. "Sem taxa de implantação. 14 dias grátis." (preço)
+7. "Pronto em 7 dias úteis, ou devolvemos a implantação." (preço; só se o dono aprovar a garantia)
 8. "A conta do mês, com a Meta, antes de você assinar." (custo total)
 9. "Você assume a conversa com um toque." (pacientes preferem gente)
 10. "A queixa do paciente fica só na conversa." (privacidade)
@@ -69,3 +69,11 @@ Verba paga: **zero** até 10 pagantes (suposição conservadora; o dono não def
 ## Regras
 
 Sem depoimento, número, logotipo ou "antes e depois" que não exista. Frases do painel são pesquisa simulada, nunca citação de cliente. Sem prometer mais pacientes ou faturamento. Sem alegar ser pessoa. Saúde: sem promessa de resultado clínico. Parceria paga: avisar. Não é parecer jurídico.
+
+## Revisão (30/11/2026): implantação paga, sem teste, vitrine maior
+
+- **Frase curta (título) nova:** "Seu WhatsApp atende. Você cuida do paciente." Apoio: "Responde, marca e lembra no seu Google Agenda. A qualquer hora." Deck em `landing-copy.md`.
+- **Posicionamento** continua o n.º 1, trocando "começando com você aprovando cada resposta" por "com aprovação antes de enviar, se você quiser".
+- **Funil sem teste:** demonstração com os dados do profissional → convite aceito → implantação paga. Gatilho: 5 demonstrações seguidas sem implantação paga, revisar a garantia ou a implantação em 2x.
+- **Canal previsto:** indicação com benefício (o recurso de indicação existe no produto); valor do benefício a definir pelo dono.
+- **Teto de aquisição:** R$ 199,50 × 3 meses + R$ 465 líquidos da implantação = **R$ 1.064** por cliente, enquanto não houver cancelamento medido.

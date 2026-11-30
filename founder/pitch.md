@@ -1,6 +1,5 @@
-Consultório Aberto: uma recepcionista com IA no seu WhatsApp, no mesmo número. Responde na hora, marca no seu Google Agenda, manda lembrete e entende áudio. Preço e horário vêm do seu cadastro, nunca da cabeça da IA.
-Nos primeiros dias nada sai sem você aprovar com um toque. Você assume qualquer conversa quando quiser.
-A gente configura com você: você manda um áudio contando serviços, preços e horários, e só aprova. Sem taxa de implantação.
-Teste grátis de 14 dias, contados de quando o WhatsApp conecta, com até 100 conversas. Antes de ligar, você vê respostas de exemplo com os seus dados.
-Planos: Essencial R$ 197 (responde), Agenda R$ 297 (responde, marca e lembra; o plano para quem trabalha com hora marcada). Conta de exemplo: Agenda + Meta num mês de 400 conversas ≈ R$ 297 + R$ 55 pagos direto à Meta no seu cartão.
-Sem fidelidade: cancela quando quiser e usa até o fim do mês pago.
+Consultório Aberto: assistente com IA no seu WhatsApp, no mesmo número. Responde a qualquer hora (inclusive 21h e fim de semana), marca, remarca e cancela no seu Google Agenda, lembra o paciente 1 dia e 2 horas antes, entende áudio, oferece a vaga da lista de espera quando alguém desmarca e controla saldo de pacotes. Preço e horário vêm do seu cadastro, nunca da cabeça da IA. Em breve: sinal por Pix copia e cola e leitura de comprovante, documento e pedido de exame por foto.
+Você escolhe: aprovar cada resposta antes de sair, ou deixar automático. Assume qualquer conversa com um toque; quando precisa de você, ele chama no seu celular. Antes de ligar, você testa no simulador com os seus dados.
+Implantação R$ 497 (uma vez): a gente configura com você a partir de um áudio, importa o histórico de conversas e deixa pronto para atender. Sem teste grátis: você paga desde o primeiro mês.
+Planos: Essencial R$ 197/mês (responde, 300 conversas), Agenda R$ 297/mês (responde, marca e lembra, 500 conversas), Pro R$ 497/mês (1.000 conversas, recursos avançados, em breve), Clínica R$ 697/mês (2 profissionais; R$ 147 por profissional a mais, em breve). A Meta cobra à parte no seu cartão: num mês de 400 conversas, cerca de R$ 55.
+Relatório mostra conversas fora do horário respondidas, agendamentos feitos e dinheiro recuperado de desmarcações. Sem fidelidade: cancela quando quiser e usa até o fim do mês pago. Entrada por convite.

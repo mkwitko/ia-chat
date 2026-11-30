@@ -47,3 +47,10 @@ Números por semana: testes com WhatsApp conectado; pagantes (equilíbrio: 6, CF
 | 7 | Quanto tempo levou o onboarding de verdade? Alguém travou no WhatsApp? Quantas respostas o dono editou? |
 | 14 | Quantos testes viraram pagantes no dia 15? Qual objeção se repetiu? R$ 247 ou R$ 297 converteu melhor? |
 | 30 | Ritmo está perto de 1-2 pagantes/mês (CFO, meses 1-2)? Algum incidente com paciente? Mudar oferta, preço ou segmento? |
+
+## Revisão (30/11/2026)
+
+- **Pré-venda muda:** sem teste de 14 dias. Os 10 primeiros convites pagam implantação (R$ 497) e mensalidade desde o primeiro mês. Linha de sucesso nova, escrita antes: de 10 demonstrações com os dados do profissional, **pelo menos 3 pagam a implantação** e 2 continuam no mês 2.
+- **Teste real:** metade com garantia da implantação, metade sem (se o dono aprovar a garantia). Substitui o teste R$ 247 x R$ 297.
+- **Antes da abertura:** site com o deck de `landing-copy.md` (vitrine completa, "em breve" marcado, quatro planos, implantação, link "Entrar"); termos de uso atualizados para implantação e ausência de teste (revisão jurídica no caminho crítico).
+- **Dias 14 e 30:** trocar "testes que viraram pagantes" por "demonstrações que viraram implantação paga" e "pedidos de reembolso da garantia".

@@ -1,57 +1,43 @@
-# Preço (decisão, 25/11/2026)
+# Preço (decisão do dono, 30/11/2026)
 
-Base: painel SIMULADO de 20 compradores (18 respostas válidas, `panel/results.md`), curva de preço (`pricing-curve.md`), concorrentes relidos em 25/11/2026 (`competitors.md`) e CFO (`cfo.md`). Preço de comprador simulado escolhe o que testar; não prova nada. Valores em R$ (as ferramentas imprimem "$").
+Substitui a decisão de 25/11 (sem implantação, 14 dias grátis). O dono decidiu: **implantação R$ 497 uma vez, sem teste grátis, paga desde o primeiro mês**. Este arquivo registra a decisão, o que o painel simulado disse sobre ela e como reduzir o atrito sem mudar o preço. Valores em R$ (as ferramentas imprimem "$").
 
-## 1. O que os compradores simulados disseram
+## 1. A tabela
 
-- **0 compram, 18 passam.** Motivos: confiança 11, hábito 4, preço 3. O bloqueio principal é confiança ("não confio que uma IA fale com meus pacientes sem eu ver"), não preço.
-- Van Westendorp (simulado): faixa aceitável **R$ 89,60 a R$ 249,91**; menor resistência R$ 97,65; indiferença R$ 150,17. Medianas: barato R$ 127, começa a ficar caro R$ 220, caro demais R$ 297.
-- Leitura honesta: o Agenda (R$ 297) fica acima da faixa simulada; o Essencial (R$ 197) fica dentro.
+| Plano | Mensal | Conversas/mês | Excedente | Profissionais | À venda |
+|---|---:|---:|---:|---|---|
+| Essencial | R$ 197 | 300 | R$ 0,40 | 1 | sim (entrada) |
+| Agenda | R$ 297 | 500 | R$ 0,40 | 1 | sim (destaque) |
+| Pro | R$ 497 | 1.000 | R$ 0,35 | 1 | sim (desde 30/11; recursos não lançados aparecem como "em breve" no plano) |
+| Clínica | R$ 697 | 1.000 (+250 por profissional extra) | R$ 0,35 | 2 incluídos; +R$ 147/mês cada | sim (desde 30/11; idem) |
 
-## 2. O que o mercado cobra (lido em 25/11/2026)
+- **Implantação:** R$ 497, uma vez, em qualquer plano. Inclui configuração feita com o dono a partir de um áudio, importação do histórico de conversas e ajuste no simulador.
+- **Sem teste grátis.** Sem fidelidade: cancela quando quiser e usa até o fim do mês pago.
+- **Meta:** paga pelo cliente direto à Meta. Exemplo: 400 conversas no mês ≈ R$ 55.
+- **Implantação em 2x sem juros** (decisão do dono, 30/11/2026): R$ 248,50 com o 1º mês e R$ 248,50 com o 2º. Primeiro pagamento do Essencial: R$ 445,50.
+- **Garantia da implantação** (decisão do dono, 30/11/2026): se o assistente não estiver atendendo pacientes em 7 dias úteis depois do pagamento da implantação, por motivo nosso, devolvemos os R$ 497. Devolução manual pelo operador.
+- Fonte única de mensalidades, implantação, parcelas e prazo da garantia: `packages/core/src/plans.ts` (`PLANS`, `SETUP_FEE`, `SETUP_FEE_INSTALLMENT`, `SETUP_GUARANTEE_BUSINESS_DAYS`).
 
-Plano de entrada com WhatsApp e IA, 1 profissional: GPT Maker R$ 147, Botconversa R$ 199, Zaia R$ 250, JaAtende R$ 397 (secundário). Mediana ~R$ 225. **Ninguém verificado cobra implantação** (Botconversa: "sem taxa de adesão"; iClinic: "livre de taxas de entrada"). Teste de 5 a 14 dias. Profissional extra: R$ 99 a R$ 299 por profissional nos sistemas de gestão; "sob proposta" nas ofertas de IA.
+## 2. O que o painel simulado disse (20 compradores, 30/11/2026)
 
-## 3. O que o negócio precisa (CFO)
+- **0 compram, 20 passam** (v2, 25/11: 0 de 18). Motivos: confiança 15, preço 5.
+- **15 de 20 citaram a implantação de R$ 497**; 11 de 20 pediram teste, reembolso ou período de aprovação. Ex.: "R$ 297 por mês mais R$ 497 de implantação é muito para mim... não pago isso adiantado." (P002)
+- Van Westendorp: faixa aceitável **R$ 97,63 a R$ 295,77**; indiferença R$ 149,41. Medianas: barato R$ 127, caro R$ 247, caro demais R$ 350.
+- Leitura: Essencial (R$ 197) dentro da faixa; Agenda (R$ 297) no limite de cima. A implantação soma ao "caro": o primeiro pagamento do Agenda é R$ 794 (R$ 297 + R$ 497), mais que o dobro do "caro demais" mediano.
+- Compradores simulados exageram objeção de preço de entrada e não preveem conversão. Serve para saber o que responder, não para decidir.
 
-Custo variável por cliente-mês (perfil médio): R$ 52,30 (IA R$ 33,51 + cobrança R$ 1,99 + imposto estimado R$ 16,80). Fixo R$ 1.150/mês. Equilíbrio: 6 clientes pagantes.
+## 3. Recomendação (sem mudar o preço do dono)
 
-| ticket médio | margem no plano (30 clientes) |
-|---|---:|
-| R$ 280 (base) | 68% |
-| R$ 250 | 64% |
-| R$ 247 | 63% |
+1. **Garantia da implantação:** "Se em 7 dias úteis depois do seu áudio o assistente não estiver atendendo, devolvemos os R$ 497." Custo esperado baixo (a configuração é nossa); ataca a objeção n.º 1. **Decidido pelo dono (30/11/2026), contando 7 dias úteis do pagamento da implantação.**
+2. **Ver antes de pagar:** na conversa de convite, mostrar o simulador respondendo com o serviço e o preço do próprio profissional (cadastro rápido feito pelo fundador). Já é o que o painel pede ("ver funcionando com meus próprios dados"). Custo: 15 minutos do fundador.
+3. **Aprovar antes de enviar como recurso padrão do primeiro mês**, apresentado como controle, não como "fase". Responde a "e se errar?".
+4. **Implantação em 2x sem juros** (cartão ou Pix). Primeiro pagamento do Essencial cai de R$ 694 para R$ 445,50. **Decidido pelo dono (30/11/2026).**
+5. Na página, ancorar o primeiro mês do **Essencial: R$ 197 + R$ 497**. Não usar "de R$ X por R$ Y".
 
-Qualquer preço da faixa testada paga a operação: o que decide a viabilidade é a confiança, não o preço.
+## 4. Teste com compradores reais
 
-## 4. Decisões
+Nas 10 primeiras conversas de convite: metade com garantia da implantação, metade sem (se o dono aprovar a garantia). Medir quem paga a implantação. Linha de sucesso: 3 de 10 pagam. Abaixo disso, revisar a implantação antes de mexer na mensalidade.
 
-| Item | Decisão | Por quê |
-|---|---|---|
-| **Mensalidades** | **Mantidas:** Essencial R$ 197, Agenda R$ 297, Pro R$ 497, Clínica R$ 697; excedente R$ 0,40 / R$ 0,35 | Preço explica 3 de 18 "não"; confiança explica 11. Cortar sem dado real tira receita e não resolve o motivo principal. Testar R$ 247 no Agenda com compradores reais (item 6) antes de mexer nas mensalidades |
-| **Implantação** | **Decisão do dono (30/11/2026): volta, R$ 497,00, uma vez só, com o primeiro mês** (`SETUP_FEE` em `packages/core/src/plans.ts`). Texto anterior: **Sai.** R$ 0; a configuração assistida (o operador preenche serviços, horários e base a partir de áudio ou vídeo do dono, que só aprova) vem incluída em todo plano | Nenhum concorrente verificado cobra; metade das frases de "o que me faria mudar" pede testar sem pagar implantação; a maior queixa do mercado é implantação (Cloudia). Custo real: horas do fundador, limitadas pelo convite |
-| **Teste** | **Decisão do dono (30/11/2026): sai.** Sem teste grátis; o cliente paga desde o primeiro dia e o assistente liga quando a primeira cobrança é paga. Quem estava em teste nessa data segue até o fim dele. Texto anterior: **Mantido:** 14 dias a partir da conexão do WhatsApp, até 100 conversas, um por CPF/CNPJ | Já está no topo do mercado (5 a 14 dias) e responde a "quero ver funcionando antes de pagar" |
-| **Linha de planos** | **4 planos no código e em /precos (sem migração do enum `Plan`), mas só 2 à venda agora: Essencial e Agenda.** Pro e Clínica aparecem com preço e "em breve", sem assinatura, até as funções existirem (condição do conselho, `board.md`). Agenda é o destaque | Vender recurso não construído quebra a confiança, que é o bloqueio principal. Simplificar o código exigiria migração de banco e de termos. Rever com 10 pagantes: se ninguém escolher Essencial, fundir Essencial e Agenda |
-| **Profissional adicional** | **Clínica inclui 2 profissionais; do 3º em diante, R$ 147/mês por profissional, com +250 conversas de franquia cada.** Essencial, Agenda e Pro: 1 profissional, sem adicional; para o 2º, sobe para Clínica | Mercado: R$ 99 a R$ 299 por profissional em gestão; JaAtende cobra R$ 100 a mais pelo 2º. R$ 147 fica no meio e cobre o custo (250 conversas ≈ R$ 21 de IA, spec 07). Preço aberto vira diferencial. Só se vende quando o multiprofissional existir |
-| **Garantia** | Sem garantia de devolução além da lei; cancelamento vale até o fim do período pago | Evita custo e dúvida jurídica (o argumento antigo, "o teste de 14 dias cobre o risco", caiu com o teste em 30/11/2026; fica o direito de arrependimento da lei) |
+## Onde entra
 
-## 5. Escada
-
-Essencial R$ 197 (só responde; para quem não usa Google Agenda) → **Agenda R$ 297 (marca e lembra; o plano principal)** → Pro R$ 497 (recuperação de interessados, lista de espera, sinal Pix: "em breve") → Clínica R$ 697 (2 profissionais e equipe, "em breve"; R$ 147 por profissional a partir do 3º).
-
-## 6. Oferta de abertura e teste com compradores reais
-
-- **Abertura (convite):** condição de fundador para os 10 primeiros pagantes: mensalidade travada por 12 meses, em troca de feedback e de autorização por escrito para usar números reais. Sem "de R$ X por R$ Y".
-- **Teste de preço:** nas 10 primeiras conversas de venda, oferecer o Agenda a R$ 297 para metade e R$ 247 para a outra metade. Medir quem conecta o WhatsApp no teste e quem paga no dia 15. Se R$ 247 converter pelo menos o dobro, mudar `plans.ts`.
-
-## 7. Objeções de preço do painel (simuladas, para o marketing responder)
-
-1. "Não sei o total que vou pagar no fim do mês com a Meta somada ao plano, e não fecho nada assim." (P001)
-2. "R$ 497 de implantação mais R$ 197 por mês pesa muito pra quem fatura pouco." (P012)
-3. "O plano Agenda mais a implantação já pesam demais para mim." (P010)
-
-Resposta (25/11/2026): a implantação saiu, e a página de preços mostra uma conta mensal de exemplo com a Meta somada. Revertido pelo dono em 30/11/2026: taxa de R$ 497,00 e sem teste; essas objeções voltam a valer e devem ser medidas com compradores reais.
-
-## Onde a decisão entra
-
-`packages/core/src/plans.ts` (profissional adicional), `apps/site` (implantação removida), `docs/spec/01` e `07`. As edições necessárias em `docs/legal` (fora deste PR) estão listadas no PR.
+Feito em 30/11/2026: `packages/core/src/plans.ts` (taxa, parcelas, garantia, os 4 planos à venda), cobrança no Asaas (`apps/api/src/billing`), painel (Assinatura, Conta, Início), `docs/spec/01`, `05`, `09`, `10`, `README` (H-53) e `docs/legal/termos-de-uso.md` (versão 1.1). O site lê os valores de `plans.ts`.
