@@ -86,10 +86,10 @@ modules:
     checks:
       - name: "Role tests (local)"
         result: passed
-      - name: "Panel hides Results for roles without permission"
+      - name: "Panel hides Results link and redirects /resultados for the receptionist (implemented; not browser-verified)"
         result: not_run
-      - name: "PR CI"
-        result: not_run
+      - name: "PR #124 CI (application check and Foundry validation)"
+        result: passed
     risks: ["No contact export endpoint exists yet (RF-60); the export permission is declared only."]
     rollback: "Revert PR #124; previous guards (any member reads, agendaBook writes) return."
     next_action: "Owner reviews the receptionist policy hypothesis and merges PR #124."
@@ -103,8 +103,8 @@ modules:
         result: passed
       - name: "Metrics 2, 4, 7, 11 and 15 shown on Resultados"
         result: not_run
-      - name: "PR CI"
-        result: not_run
+      - name: "PR #125 CI (application check and Foundry validation)"
+        result: passed
     risks: ["Five metrics required by the task are still not on the screen; M-07 stays open."]
     rollback: "Revert PR #125; the old counting rules return."
     next_action: "Owner decides which of metrics 2, 4, 7, 11, 15 the pilot needs before building UI."
@@ -117,6 +117,8 @@ modules:
       - name: "24 screen, state and width combinations with screenshot"
         result: passed
       - name: "No horizontal scroll; touch targets at least 44 px at 360 px"
+        result: passed
+      - name: "PR #127 CI (application check and Foundry validation)"
         result: passed
       - name: "Pass with the receptionist role"
         result: not_run
