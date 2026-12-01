@@ -18,6 +18,8 @@ export interface ExampleBill {
   metaAbout: string;
   totalAbout: string;
   freeReplies: string;
+  /** The overage line of this month, which stays inside the franchise. */
+  overage: string;
   /** Share of the month's total that is the plan (the rest is Meta), for the bill's bar. */
   planPercent: number;
 }
@@ -37,6 +39,7 @@ export function exampleBill(plan: PlanId = PlanId.agenda): ExampleBill {
     metaAbout: roundedReais(profile.metaCents),
     totalAbout: roundedReais(planCents + profile.metaCents),
     freeReplies: formatCount(META_FREE_REPLIES),
+    overage: `nenhum (usou ${formatCount(profile.conversations)} de ${formatCount(PLANS[plan].franchise)})`,
     planPercent: Math.round((planCents / (planCents + profile.metaCents)) * PERCENT),
   };
 }

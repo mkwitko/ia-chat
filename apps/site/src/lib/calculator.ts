@@ -49,18 +49,17 @@ export const FieldIssue = {
 } as const;
 export type FieldIssue = (typeof FieldIssue)[keyof typeof FieldIssue];
 
-export interface FieldReading {
-  /** The value the calculation uses: a whole number inside 0..max. */
-  value: number;
-  issue: FieldIssue;
-}
+/** Only an accepted field carries a value, so a field with a problem can never feed the total. */
+export type FieldReading =
+  | { issue: typeof FieldIssue.none; value: number }
+  | { issue: Exclude<FieldIssue, typeof FieldIssue.none> };
 
 const NO_HINT = '';
 export const NEGATIVE_HINT = 'Use um número a partir de 0.';
 export const INVALID_HINT = 'Digite só números.';
 export const EMPTY_HINT = 'Preencha este campo.';
 export const FRACTION_HINT = 'Use só números inteiros.';
-/** In the result card and the bottom bar while any field has a problem: never a total from it. */
+/** In the bottom bar while any field has a problem; the last valid total stays beside it, dimmed. */
 export const FIX_FIELD = 'Corrija o campo destacado';
 
 const CURRENCY = /R\$|\s/g;
@@ -90,18 +89,65 @@ export function readReais(text: string, max: number): FieldReading {
   return { value: parseReais(text), issue: FieldIssue.none };
 }
 
+/** What a number field holds; `badInput` is the browser saying the text typed is not a number. */
+export interface TypedNumber {
+  valueAsNumber: number;
+  text: string;
+  badInput: boolean;
+}
+
+/** A count field: letters the browser rejected read as invalid, not as empty. */
+export function readCount(typed: TypedNumber, max: number): FieldReading {
+  if (typed.badInput) return { issue: FieldIssue.invalid };
+  return readField(typed.valueAsNumber, max, typed.text);
+}
+
 /**
- * Turns what the visitor typed into a usable whole number. `raw` is NaN when empty or not a
- * number; `text` (the field's raw string) tells those two apart.
+ * Accepts what the visitor typed only as a whole number inside 0..max. `raw` is NaN when empty or
+ * not a number; `text` (the field's raw string) tells those two apart.
  */
 export function readField(raw: number, max: number, text = ''): FieldReading {
   if (Number.isNaN(raw)) {
-    return { value: 0, issue: text.trim().length === 0 ? FieldIssue.empty : FieldIssue.invalid };
+    return { issue: text.trim().length === 0 ? FieldIssue.empty : FieldIssue.invalid };
   }
-  if (raw < 0) return { value: 0, issue: FieldIssue.negative };
-  const whole = Math.floor(raw);
-  if (whole > max) return { value: max, issue: FieldIssue.over };
-  return { value: whole, issue: whole === raw ? FieldIssue.none : FieldIssue.fraction };
+  if (raw < 0) return { issue: FieldIssue.negative };
+  if (raw > max) return { issue: FieldIssue.over };
+  return Number.isInteger(raw)
+    ? { value: raw, issue: FieldIssue.none }
+    : { issue: FieldIssue.fraction };
+}
+
+export type CalculatorReadings = Record<keyof CalculatorInput, FieldReading>;
+
+export interface CalculatorSnapshot {
+  input: CalculatorInput;
+  result: CalculatorResult;
+}
+
+/**
+ * What the total, the bottom bar and the breakdown show. Computed only when every field was
+ * accepted as typed; otherwise the last valid snapshot stays, marked stale (shown dimmed).
+ */
+export function nextSnapshot(
+  readings: CalculatorReadings,
+  last: CalculatorSnapshot,
+): { snapshot: CalculatorSnapshot; stale: boolean } {
+  const { unansweredMessages, bookingPercent, noShows, consultReais } = readings;
+  if (
+    unansweredMessages.issue !== FieldIssue.none ||
+    bookingPercent.issue !== FieldIssue.none ||
+    noShows.issue !== FieldIssue.none ||
+    consultReais.issue !== FieldIssue.none
+  ) {
+    return { snapshot: last, stale: true };
+  }
+  const input = {
+    unansweredMessages: unansweredMessages.value,
+    bookingPercent: bookingPercent.value,
+    noShows: noShows.value,
+    consultReais: consultReais.value,
+  };
+  return { snapshot: { input, result: lostRevenue(input) }, stale: false };
 }
 
 /** The sentence under a field; empty when the value was accepted as typed. `unit` goes around the limit. */

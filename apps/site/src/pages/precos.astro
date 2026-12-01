@@ -7,11 +7,14 @@ import MetaCost from '../components/MetaCost.astro';
 import Invite from '../components/landing/Invite.astro';
 import { WARNING_PERCENT } from '@app/core';
 import { CONTACT_EMAIL } from '../lib/contact.ts';
+import { overageExample } from '../lib/example-bill.ts';
 
 // A decision flow in one column on a phone: choose the plan (with the setup fee and the guarantee
 // right under it), see one example month, the three rules past the franchise, what Meta charges and
-// the modules, then the invite. Wide screens pair each step in two columns.
+// the modules (a note under it), then the invite. Wide screens pair each step in two columns.
 const warn = String(WARNING_PERCENT);
+// The busy-month example belongs to the overage rule, not to the typical month beside it.
+const over = overageExample();
 ---
 
 <Base
@@ -19,6 +22,7 @@ const warn = String(WARNING_PERCENT);
   description="Quatro planos com conversas incluídas por mês e implantação única, com garantia. Veja um mês de exemplo, com o custo da Meta somado."
   path="/precos"
   bleed
+  invite
 >
   <section class="p-hero wrap">
     <h1>Escolha seu plano.</h1>
@@ -48,7 +52,8 @@ const warn = String(WARNING_PERCENT);
         <li><strong>Em {warn}%</strong>, você recebe um aviso no painel e no WhatsApp.</li>
         <li>
           <strong>Depois de 100%</strong>, o atendimento continua e o excedente entra na fatura
-          seguinte.
+          seguinte. Se fossem {over.conversations} conversas no Agenda: {over.over} × {over.unit} ={' '}
+          <strong>{over.overage}</strong>.
         </li>
         <li>
           <strong>Teto de gasto:</strong> você define o máximo de excedente. Chegou nele, o assistente
@@ -58,16 +63,13 @@ const warn = String(WARNING_PERCENT);
     </div>
   </section>
 
-  <section class="step wrap" aria-label="Custo da Meta e módulos à parte">
+  <section class="step single wrap" aria-labelledby="meta">
     <div class="col">
       <h2 id="meta">Custo da Meta</h2>
       <MetaCost />
-    </div>
-    <div class="col">
-      <h2 id="extras">Módulos à parte</h2>
-      <p class="prose muted">
-        Resposta em áudio e base de documentos grande, sob consulta. Peça um orçamento em{' '}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      <p class="prose muted small" id="extras">
+        <strong>Módulos à parte:</strong> resposta em áudio e base de documentos grande, sob consulta.
+        Peça um orçamento em <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
     </div>
   </section>
@@ -99,6 +101,10 @@ const warn = String(WARNING_PERCENT);
   .step {
     padding-top: 40px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .col {
+    min-width: 0;
   }
   .col + .col {
     margin-top: 40px;
@@ -144,6 +150,10 @@ const warn = String(WARNING_PERCENT);
     }
     .col + .col {
       margin-top: 0;
+    }
+    /* Meta stands alone at the width of the left column, with the modules as its last note. */
+    .step.single {
+      padding-top: 96px;
     }
     .terms {
       grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);

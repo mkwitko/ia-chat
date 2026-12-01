@@ -1,5 +1,10 @@
 ---
-import { META_ESTIMATE_DATE, META_PROFILES } from '../lib/meta-estimate.ts';
+import {
+  META_ESTIMATE_DATE,
+  META_PROFILES,
+  META_RATE_LABEL,
+  META_RATE_SINCE,
+} from '../lib/meta-estimate.ts';
 import { formatBrl, formatCount } from '../lib/money.ts';
 import { exampleBill } from '../lib/example-bill.ts';
 
@@ -10,8 +15,9 @@ const bill = exampleBill();
 
 <div class="meta prose">
   <p>
-    A Meta, dona do WhatsApp oficial, cobra pelas mensagens que a empresa inicia, como lembretes.
-    Não é taxa nossa: vai direto no seu cartão. Estimativa por mês:
+    A Meta, dona do WhatsApp oficial, cobra por mensagem que a empresa envia: lembretes sempre,
+    respostas só acima de {bill.freeReplies} no mês. Não é taxa nossa: vai direto no seu cartão.
+    Estimativa por mês:
   </p>
   <table class="meta-table">
     <caption class="sr-only">Estimativa mensal do custo da Meta por perfil de uso</caption>
@@ -48,8 +54,9 @@ const bill = exampleBill();
     }
   </ul>
   <p class="muted small">
-    Estimativa de {META_ESTIMATE_DATE}, já sem as {bill.freeReplies} respostas grátis do mês. Muda com
-    a tabela da Meta e com o seu volume real.
+    Tabela da Meta para o Brasil em vigor desde {META_RATE_SINCE}: {META_RATE_LABEL} por lembrete e
+    por resposta além das {bill.freeReplies} grátis do mês. Atualizado em {META_ESTIMATE_DATE}. Muda
+    com a tabela da Meta e com o seu volume real.
   </p>
 </div>
 

@@ -1,13 +1,11 @@
 ---
-import { exampleBill, overageExample } from '../lib/example-bill.ts';
-import { formatBrl } from '../lib/money.ts';
+import { exampleBill } from '../lib/example-bill.ts';
 import './month-bill.css';
 
 // "Seu mês" on /precos: ONE example bill (Agenda, the "Médio" profile), with the Meta line on by
-// default and a switch to take it out (CSS only, works without JS), and one line showing what a
-// month past the franchise adds, computed with the billing rule.
+// default and a switch to take it out (CSS only, works without JS). A month past the franchise is
+// shown with the overage rules beside it, so the two scenarios never mix.
 const bill = exampleBill();
-const over = overageExample();
 ---
 
 <div class="bill">
@@ -21,8 +19,8 @@ const over = overageExample();
       <dd>{bill.planPrice}</dd>
     </div>
     <div>
-      <dt>Excedente ({bill.conversations} de {over.franchise})</dt>
-      <dd>{formatBrl(0)}</dd>
+      <dt>Excedente</dt>
+      <dd>{bill.overage}</dd>
     </div>
     <div class="meta-row">
       <dt><i class="key k-meta"></i>Meta, à parte</dt>
@@ -40,8 +38,4 @@ const over = overageExample();
     <input type="checkbox" checked />
     Somar o custo da Meta
   </label>
-  <p class="fine">
-    Com {over.conversations} conversas, entram {over.over} × {over.unit} ={' '}
-    <strong>{over.overage}</strong> de excedente.
-  </p>
 </div>

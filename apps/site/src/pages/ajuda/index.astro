@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { CONTACT_EMAIL } from '../../lib/contact.ts';
 import { HELP_CATEGORIES, splitSoon } from '../../lib/help-categories.ts';
+import { POPULAR_ARTICLE_IDS } from '../../lib/help-search.ts';
 
 const articles = (await getCollection('help')).sort((a, b) => a.data.order - b.data.order);
 const STEPS_GROUP = 'comecar';
@@ -13,6 +14,8 @@ const groups = Object.entries(HELP_CATEGORIES)
     items: articles.filter((article) => article.data.category === id),
   }))
   .filter((group) => group.items.length > 0);
+// "Mais lidos" opens the index, so the usual answers sit above the full list.
+const popular = POPULAR_ARTICLE_IDS.flatMap((id) => articles.filter((article) => article.id === id));
 ---
 
 <Base
@@ -26,12 +29,24 @@ const groups = Object.entries(HELP_CATEGORIES)
       <label for="ajuda-busca">Buscar na ajuda</label>
       <input id="ajuda-busca" type="search" autocomplete="off" placeholder="Ex.: o WhatsApp caiu" />
       <p data-status role="status" aria-live="polite" class="muted small"></p>
+      <p class="muted small list-label" id="ajuda-mais-lidos" data-list-label hidden>Mais lidos</p>
       <ul class="articles"></ul>
     </div>
   </section>
 
   <div class="help-layout">
-  <div data-help-browse>
+  <section class="block prose popular" aria-labelledby="mais-lidos" data-help-browse>
+    <h2 id="mais-lidos">Mais lidos</h2>
+    <ul class="articles">
+      {popular.map((article) => (
+        <li>
+          <a href={`/ajuda/${article.id}`}>{splitSoon(article.data.title).title}</a>
+          <span class="summary muted small">{article.data.summary}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <div class="groups" data-help-browse>
   {
     groups.map((group) => {
       const Tag = group.id === STEPS_GROUP ? 'ol' : 'ul';
@@ -85,13 +100,22 @@ const groups = Object.entries(HELP_CATEGORIES)
     .help-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 280px;
-      gap: 64px;
+      gap: 0 64px;
       align-items: start;
     }
+    /* Beside "Mais lidos", level with it; the categories run below, in the left column. It
+       scrolls with the page, never floats over it. */
+    .popular {
+      grid-area: 1 / 1;
+    }
+    .groups {
+      grid-area: 2 / 1;
+    }
     .contact {
-      position: sticky;
-      top: 96px;
-      margin-top: 48px;
+      grid-area: 1 / 2;
+      margin-top: 0;
+      padding-top: 48px;
+      border-top: 0;
     }
   }
   .soon {

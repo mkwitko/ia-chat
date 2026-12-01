@@ -10,8 +10,12 @@ interface Props {
   path: string;
   /** Sections manage their own width (the landing's full-bleed bands). */
   bleed?: boolean;
+  /** The page renders the invite section, so the header button scrolls to it in place. */
+  invite?: boolean;
 }
-const { title, description, path, bleed = false } = Astro.props;
+const { title, description, path, bleed = false, invite = false } = Astro.props;
+const INVITE_ANCHOR = '#convite';
+const inviteHref = invite ? INVITE_ANCHOR : `/${INVITE_ANCHOR}`;
 const canonical = new URL(path, Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
 const fullTitle = path === '/' ? title : `${title} | Consultório Aberto`;
@@ -64,7 +68,7 @@ const isCurrent = (href: string) =>
             {SECTIONS.map((link) => <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a>)}
           </span>
           <a class="nav-in" href={APP_URL}>Entrar</a>
-          <a class="btn" href="/#convite">Pedir convite</a>
+          <a class="btn" href={inviteHref}>Pedir convite</a>
           <details class="menu" data-menu>
             <summary aria-label="Menu">
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
