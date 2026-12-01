@@ -16,62 +16,62 @@ export interface SummaryItem {
   verb?: string;
 }
 
-const ROW =
-  'group flex h-full min-h-24 items-center gap-4 px-4 py-3 transition-colors hover:bg-muted active:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:px-5';
+const CARD =
+  'group flex h-full flex-col gap-5 p-5 transition-colors hover:bg-muted/60 active:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:p-6';
+
+/** The icon tile: jade when settled, amber while the topic still waits for setup. */
+const TILE = {
+  calm: 'bg-jade-soft text-jade-ink',
+  todo: 'bg-attention-soft text-attention',
+} as const;
 
 /**
  * The settings summary pattern (owner, 26/11/2026; cards since 01/12/2026): one card per topic with
- * its value in plain words and a status. The first topic still to set up carries the page's one filled button.
+ * its value in plain words and a status. The first topic still to set up carries the page's one
+ * filled button.
  */
 export function SummaryList({ items }: Readonly<{ items: readonly SummaryItem[] }>) {
   const shown = items.filter((item) => item.summary !== null);
   const next = shown.find((item) => item.summary?.status === TopicStatus.todo);
   return (
-    <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+    <ul className="grid gap-4 md:grid-cols-2 md:gap-5 2xl:grid-cols-3">
       {shown.map((item) => (
         <li key={item.to} className="panel">
-          <SummaryRow item={item} next={item === next} showDone={next !== undefined} />
+          <SummaryCard item={item} next={item === next} showDone={next !== undefined} />
         </li>
       ))}
     </ul>
   );
 }
 
-function SummaryRow({
+function SummaryCard({
   item,
   next,
   showDone,
 }: Readonly<{ item: SummaryItem; next: boolean; showDone: boolean }>) {
   const Icon = item.icon;
+  const status = item.summary?.status;
+  const tile = status === TopicStatus.todo ? TILE.todo : TILE.calm;
   return (
-    <Link to={item.to} className={ROW}>
-      <Icon
-        className="size-5 shrink-0 text-muted-foreground"
-        strokeWidth={1.75}
-        aria-hidden="true"
-      />
-      <span className="grid min-w-0 flex-1 gap-1">
-        <span className="text-base font-medium">{item.label}</span>
-        <Value summary={item.summary} showDone={showDone} />
+    <Link to={item.to} className={CARD}>
+      <span className="flex items-start justify-between gap-3">
+        <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${tile}`}>
+          <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        {status && (showDone || status !== TopicStatus.done) && <StatusBadge status={status} />}
+      </span>
+      <span className="grid flex-1 content-start gap-1.5">
+        <span className="text-lg font-medium">{item.label}</span>
+        <Value summary={item.summary} />
       </span>
       <Action next={next} verb={verbOf(item)} loading={item.summary === undefined} />
     </Link>
   );
 }
 
-function Value({
-  summary,
-  showDone,
-}: Readonly<{ summary: TopicSummary | undefined | null; showDone: boolean }>) {
+function Value({ summary }: Readonly<{ summary: TopicSummary | undefined | null }>) {
   if (!summary) return <span className="h-4 w-40 animate-pulse rounded bg-muted" />;
-  return (
-    <>
-      <span className="line-clamp-2 text-sm text-muted-foreground">{summary.value}</span>
-      {summary.status && (showDone || summary.status !== TopicStatus.done) && (
-        <StatusBadge status={summary.status} />
-      )}
-    </>
-  );
+  return <span className="line-clamp-3 text-sm text-muted-foreground">{summary.value}</span>;
 }
 
 export function StatusBadge({ status }: Readonly<{ status: TopicStatus }>) {
@@ -117,15 +117,15 @@ interface ActionProps {
 /** The verb on every row; the next topic to set up gets the filled "Configurar". */
 function Action({ next, verb, loading }: Readonly<ActionProps>) {
   if (loading)
-    return <span className="h-4 w-14 shrink-0 animate-pulse rounded bg-muted" aria-hidden="true" />;
+    return <span className="h-4 w-14 animate-pulse rounded bg-muted" aria-hidden="true" />;
   if (next)
     return (
-      <span className="shrink-0 rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground">
+      <span className="self-start rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground">
         {StatusCopy.setUp}
       </span>
     );
   return (
-    <span className="flex shrink-0 items-center gap-0.5 text-sm font-medium text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground">
+    <span className="flex items-center gap-0.5 self-start text-sm font-medium text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground">
       {verb}
       <ChevronRight className="size-4" aria-hidden="true" />
     </span>

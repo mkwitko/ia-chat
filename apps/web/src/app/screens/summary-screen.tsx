@@ -19,12 +19,12 @@ export function SummaryScreen({ title, intro, items, help }: Readonly<SummaryScr
   const loaded = items.every((item) => item.summary !== undefined);
   const tracked = items.some((item) => item.summary?.status);
   return (
-    <section className="w-full pb-16 md:px-8 xl:px-12">
+    <section className="w-full pb-20 md:px-8 xl:px-12">
       <BackLink to={Route.more} label={MoreCopy.title} className="mt-3 px-4 md:mt-6 md:px-0" />
-      <div className="mt-2 grid gap-5">
-        <div className="grid gap-1 px-4 md:px-0">
+      <div className="mt-4 grid gap-8 md:mt-6 md:gap-10">
+        <div className="grid max-w-2xl gap-2 px-4 md:px-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-xl">{title}</h1>
+            <h1 className="text-2xl md:text-3xl">{title}</h1>
             {help && <HelpLink article={help} />}
           </div>
           <p className="text-base text-muted-foreground">{intro}</p>
