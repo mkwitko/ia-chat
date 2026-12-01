@@ -6,9 +6,7 @@ import { Screen } from './screen';
 export function MoreScreen() {
   return (
     <Screen title={MoreCopy.title}>
-      <div className="md:max-w-2xl">
-        <MoreMenu />
-      </div>
+      <MoreMenu />
     </Screen>
   );
 }

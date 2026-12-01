@@ -1,5 +1,6 @@
 import { Check, Smartphone } from 'lucide-react';
 import { useEffect } from 'react';
+import { maskDocument } from '@/lib/document-mask';
 import { useWhatsappStatus } from '../whatsapp/whatsapp-api';
 import { BillingCopy } from '../billing/billing-copy';
 import { TextField } from '../setup/fields';
@@ -71,7 +72,9 @@ function DocumentField({ view, document }: Readonly<Pick<PageBodyProps, 'view' |
       id="onboarding-document"
       label={BillingCopy.documentLabel}
       value={document.value}
-      onChange={document.onChange}
+      onChange={(next) => {
+        document.onChange(maskDocument(next));
+      }}
       inputMode="numeric"
       autoComplete="off"
     />

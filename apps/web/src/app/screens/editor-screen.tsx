@@ -17,13 +17,13 @@ interface EditorScreenProps {
 }
 
 /**
- * A focused editor (owner, 26/11/2026): one topic, one readable column, a way back on top. Opens
+ * A focused editor (owner, 26/11/2026): one topic, one full-width column (owner, 01/12/2026), a way back on top. Opens
  * from a settings summary and returns to it after saving.
  */
 export function EditorScreen({ title, intro, back, children }: Readonly<EditorScreenProps>) {
   return (
     <section className="w-full px-4 pt-3 pb-16 md:px-8 md:pt-6 xl:px-12">
-      <div className="grid max-w-[35rem] grid-cols-[minmax(0,1fr)] gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <div className="grid gap-1">
           <BackLink {...back} className="" />
           <h1 className="text-xl">{title}</h1>

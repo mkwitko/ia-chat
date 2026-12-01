@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/notify';
 import { ApiError } from '@/lib/api';
+import { maskDocument } from '@/lib/document-mask';
 import { FormActions, TextField } from '../setup/fields';
 import { useSaveDocument } from './billing-api';
 import { BillingCopy as Copy } from './billing-copy';
@@ -38,7 +39,9 @@ export function DocumentForm({ onSaved }: Readonly<{ onSaved?: () => void }>) {
         id="billing-document"
         label={Copy.documentLabel}
         value={value}
-        onChange={setValue}
+        onChange={(next) => {
+          setValue(maskDocument(next));
+        }}
         inputMode="numeric"
         hint={Copy.documentHint}
       />

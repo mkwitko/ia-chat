@@ -42,7 +42,7 @@ function TeamContent() {
       />
     );
   return (
-    <div className="grid gap-10 pt-4 pb-10 md:max-w-2xl">
+    <div className="grid gap-10 pt-4 pb-10">
       <MemberRows items={members.data} />
       <InviteRows items={invitations.data} />
       <InviteForm />
@@ -72,7 +72,7 @@ function InviteForm() {
   });
   return (
     <form
-      className="grid max-w-2xl gap-3 px-4 md:px-0"
+      className="grid gap-3 px-4 md:px-0"
       onSubmit={(event) => {
         event.preventDefault();
         invite.send({ email: email.trim().toLowerCase(), role });
