@@ -53,7 +53,8 @@ export const ProfileCopy = defineMessages({
       'Cada profissional tem os próprios horários, bloqueios e serviços. O assistente marca na agenda de quem o cliente pedir, ou oferece os horários de quem faz o serviço.',
     teamName: 'Nome',
     addProfessional: 'Adicionar profissional',
-    agendaOwner: 'Usa o Google Agenda conectado',
+    extraPrice:
+      'O plano Clínica inclui dois profissionais. Cada um a mais soma R$ 147 por mês à assinatura, a partir da próxima fatura; remover tira o valor da próxima fatura.',
     hours: 'Horários e serviços',
     inUse: 'Não dá para remover: há agendamentos ligados a este profissional, ou é o primeiro.',
     planLimit:

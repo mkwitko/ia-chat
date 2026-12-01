@@ -6,7 +6,7 @@ import {
   loadScope,
   localDayRange,
   slotsAcross,
-  type CalendarLink,
+  type Calendars,
   type Tx,
 } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -143,7 +143,7 @@ async function freeSlots(request: FastifyRequest, reply: FastifyReply) {
 /** One day of free slots of a service, every professional who performs it (or the one asked). */
 async function slotsOfDay(
   tx: Tx,
-  { query, calendar }: { query: z.infer<typeof slotsQuery>; calendar: CalendarLink | undefined },
+  { query, calendar }: { query: z.infer<typeof slotsQuery>; calendar: Calendars | undefined },
 ) {
   if ((await tx.professional.count()) === 0) return [];
   const scope = await loadScope(tx);

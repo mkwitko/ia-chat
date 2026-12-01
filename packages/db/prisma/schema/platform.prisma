@@ -115,7 +115,7 @@ model Tenant {
   importMessages       ImportMessage[]
   packageEntries       PackageEntry[]
   pushSubscriptions    PushSubscription[]
-  calendarIntegration  CalendarIntegration?
+  calendars            CalendarIntegration[]
   featureSettings      FeatureSetting[]
   qualityWeeks         QualityWeek[]
   depositSettings      DepositSettings?

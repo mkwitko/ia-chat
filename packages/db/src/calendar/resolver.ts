@@ -11,11 +11,12 @@ import {
 import { AlertEvent, type Alert } from '@app/observability';
 import { CalendarStatus } from '../../generated/prisma/enums.ts';
 import type { Db } from '../index.ts';
-import type { CalendarLink, CalendarResolver } from './link.ts';
+import type { CalendarLink, CalendarOwner, CalendarResolver, Calendars } from './link.ts';
 
-// Turns the stored (encrypted) integration into a ready CalendarLink. A dead token flips the
-// integration to `needs_reconnect` once and tells the operator; from then on the link refuses
-// every call, so the assistant offers no slots until the professional reconnects (A-13).
+// Turns the stored (encrypted) integrations, one per professional (H-45), into ready CalendarLinks.
+// A dead token flips that integration to `needs_reconnect` once and tells the operator; from then
+// on its link refuses every call, so the assistant offers none of that professional's slots until
+// they reconnect (A-13). The other professionals keep working.
 
 const EXPIRY_MARGIN_MS = 60_000;
 
@@ -29,7 +30,9 @@ export interface ResolverOptions {
 }
 
 interface Stored {
+  id: string;
   tenantId: string;
+  professionalId: string;
   refreshTokenEnc: string;
   accessTokenEnc: string | null;
   accessExpiresAt: Date | null;
@@ -47,19 +50,26 @@ const refusing: CalendarProvider = {
 
 export function createCalendarResolver(options: ResolverOptions): CalendarResolver {
   return async (tenantId) => {
-    const row = await options.db.withTenant(tenantId, (tx) =>
-      tx.calendarIntegration.findUnique({ where: { tenantId } }),
-    );
-    if (!row) return null;
-    // Connected but no calendar chosen yet counts as unavailable: Google is the source of availability.
-    if (!row.calendarId || row.status !== CalendarStatus.connected)
-      return linkFor(row.calendarId ?? '', refusing, noop);
-    const provider = new GoogleCalendar({
-      getAccessToken: () => accessToken(options, row),
-      ...(options.fetch ? { fetch: options.fetch } : {}),
-    });
-    return linkFor(row.calendarId, provider, (error) => markIfRevoked(options, tenantId, error));
+    const rows = await options.db.withTenant(tenantId, (tx) => tx.calendarIntegration.findMany());
+    if (rows.length === 0) return null;
+    const links = new Map(rows.map((row) => [row.professionalId, linkOf(options, row)]));
+    const calendars: Calendars = (professionalId) => links.get(professionalId);
+    return calendars;
   };
+}
+
+function linkOf(
+  options: ResolverOptions,
+  row: Stored & { status: CalendarStatus; calendarId: string | null },
+): CalendarLink {
+  // Connected but no calendar chosen yet counts as unavailable: Google is the source of availability.
+  if (!row.calendarId || row.status !== CalendarStatus.connected)
+    return linkFor(row.calendarId ?? '', refusing, noop);
+  const provider = new GoogleCalendar({
+    getAccessToken: () => accessToken(options, row),
+    ...(options.fetch ? { fetch: options.fetch } : {}),
+  });
+  return linkFor(row.calendarId, provider, (error) => markIfRevoked(options, row, error));
 }
 
 /** OAuth client of the Google app, with the test seam `fetch`. */
@@ -89,7 +99,7 @@ async function accessToken(options: ResolverOptions, row: Stored): Promise<strin
   });
   await options.db.withTenant(row.tenantId, (tx) =>
     tx.calendarIntegration.update({
-      where: { tenantId: row.tenantId },
+      where: { id: row.id },
       data: {
         accessTokenEnc: encryptToken(tokens.accessToken, config.tokenKey),
         accessExpiresAt: tokens.expiresAt,
@@ -99,11 +109,12 @@ async function accessToken(options: ResolverOptions, row: Stored): Promise<strin
   return tokens.accessToken;
 }
 
-async function markIfRevoked(options: ResolverOptions, tenantId: string, error: unknown) {
+async function markIfRevoked(options: ResolverOptions, row: Stored, error: unknown) {
   if (!(error instanceof CalendarAuthError)) return;
+  const { tenantId } = row;
   const changed = await options.db.withTenant(tenantId, (tx) =>
     tx.calendarIntegration.updateMany({
-      where: { tenantId, status: CalendarStatus.connected },
+      where: { id: row.id, status: CalendarStatus.connected },
       data: { status: CalendarStatus.needs_reconnect },
     }),
   );
@@ -113,16 +124,18 @@ async function markIfRevoked(options: ResolverOptions, tenantId: string, error: 
 /** A valid access token for the panel's own calls (listing calendars); null when not connected. */
 export async function calendarAccessToken(
   options: ResolverOptions,
-  tenantId: string,
+  { tenantId, professionalId }: CalendarOwner,
 ): Promise<string | null> {
   const row = await options.db.withTenant(tenantId, (tx) =>
-    tx.calendarIntegration.findUnique({ where: { tenantId } }),
+    tx.calendarIntegration.findUnique({
+      where: { tenantId_professionalId: { tenantId, professionalId } },
+    }),
   );
   if (row?.status !== CalendarStatus.connected) return null;
   try {
     return await accessToken(options, row);
   } catch (error) {
-    await markIfRevoked(options, tenantId, error);
+    await markIfRevoked(options, row, error);
     throw error;
   }
 }

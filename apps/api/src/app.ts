@@ -129,7 +129,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerOperatorRoutes(app);
   registerControlRoutes(app);
   registerModelRoutes(app, deps);
-  registerSettingsRoutes(app);
+  registerSettingsRoutes(app, deps.billing);
   registerWaitlistIfConfigured(app, deps);
   registerReferralRoutes(app, { siteOrigin: env.SITE_ORIGIN });
   registerInbox(app, deps);
@@ -197,12 +197,12 @@ function registerModelRoutes(app: FastifyInstance, deps: AppDeps): void {
 }
 
 /** Panel settings and agenda: each module registers its own guarded routes. */
-function registerSettingsRoutes(app: FastifyInstance): void {
+function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider): void {
   registerAssistantSettingsRoutes(app);
   registerServiceRoutes(app);
   registerLocationRoutes(app);
   registerPlacesRoutes(app);
-  registerProfessionalRoutes(app);
+  registerProfessionalRoutes(app, billing);
   registerProfessionalServiceRoutes(app);
   registerProfileRoutes(app);
   registerLeadFollowUpRoutes(app);

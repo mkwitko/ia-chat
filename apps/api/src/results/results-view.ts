@@ -24,6 +24,7 @@ import {
   recoveredContacts,
   repeatBookings,
 } from './results-sql.ts';
+import { resultsByProfessional } from './results-professionals.ts';
 
 export interface ResultsInput {
   tenantId: string;
@@ -131,5 +132,6 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     repeatBookings: repeat,
     recoveredMoney: money,
     ...pilot,
+    byProfessional: await resultsByProfessional(tx, range),
   };
 }

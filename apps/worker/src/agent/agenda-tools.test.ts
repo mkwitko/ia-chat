@@ -268,8 +268,8 @@ describe('Google Calendar as the source of availability (E-21)', () => {
   const HOUR_MS = 3_600_000;
   const run = async (google: FakeCalendar) => {
     const effects = { handoff: false };
-    const calendar = () =>
-      Promise.resolve({ provider: google, calendarId: 'c', onFailure: () => Promise.resolve() });
+    const link = { provider: google, calendarId: 'c', onFailure: () => Promise.resolve() };
+    const calendar = () => Promise.resolve(() => link);
     const tools = conversationTools(
       { ...base, now: OFFER_TIME, turnId: 't', effects, calendar },
       Plan.agenda,

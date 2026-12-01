@@ -94,7 +94,7 @@ async function seedSetup(tx: Tx, tenantId: string): Promise<Ids> {
 }
 
 async function seedConversation(tx: Tx, ids: Ids): Promise<void> {
-  const { tenantId, channelId, conversationId } = ids;
+  const { tenantId, channelId, conversationId, professionalId } = ids;
   const message = await tx.message.create({
     data: {
       tenantId,
@@ -135,7 +135,9 @@ async function seedConversation(tx: Tx, ids: Ids): Promise<void> {
   await tx.pushSubscription.create({
     data: { tenantId, userId: user.id, endpoint: `${endpoint}${tenantId}`, ...keys },
   });
-  await tx.calendarIntegration.create({ data: { tenantId, ...FIXTURE.calendarIntegration } });
+  await tx.calendarIntegration.create({
+    data: { tenantId, professionalId, ...FIXTURE.calendarIntegration },
+  });
   await tx.auditLog.create({ data: { tenantId, entityId: tenantId, ...FIXTURE.audit } });
 }
 

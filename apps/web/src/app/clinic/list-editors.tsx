@@ -1,6 +1,8 @@
 import { Route } from '@/routes';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { CalendarConnect } from '../calendar/calendar-section';
+import { TeamSwitch, useChosenProfessional } from '../agenda/hours-editor';
+import { ProfessionalCopy } from '../agenda/professional-copy';
 import { LoadError } from '../inbox/query-states';
 import { PackagesSection } from '../profile/packages-section';
 import { PlacesSection } from '../profile/places-section';
@@ -77,10 +79,16 @@ export function TeamEditor() {
   );
 }
 
+/** H-45: with a team, each professional connects their own Google; the switch picks whose. */
 export function CalendarEditor() {
+  const chooser = useChosenProfessional();
+  const { chosen } = chooser;
+  const several = chooser.team.length > 1 && chosen;
   return (
     <EditorScreen title={ClinicCopy.calendar} intro={EditorCopy.calendarIntro} back={BACK}>
-      <CalendarConnect />
+      <TeamSwitch chooser={chooser} />
+      {several && <h2 className="text-lg">{ProfessionalCopy.calendarOf(chosen.name)}</h2>}
+      <CalendarConnect key={chosen?.id} />
     </EditorScreen>
   );
 }

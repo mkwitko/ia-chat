@@ -34,6 +34,7 @@ export async function isRestricted(tx: Tx, tenantId: string): Promise<boolean> {
     plan: PlanId[tenant.plan],
     conversations,
     capCents: tenant.overageCapCents,
+    professionals: await tx.professional.count(),
   }).restricted;
 }
 

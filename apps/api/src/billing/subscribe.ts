@@ -2,10 +2,11 @@ import {
   dateKey,
   MS_PER_DAY,
   SETUP_FEE,
-  PLANS,
   PlanId,
   previousMonth,
   SELLABLE_PLANS,
+  subscriptionCents,
+  canAddProfessional,
   type BillingProvider,
 } from '@app/core';
 import { SetupFee, TenantStatus, type Tx } from '@app/db';
@@ -39,7 +40,13 @@ export interface RemoteInput {
   document: string;
   plan: PlanId;
   now: Date;
+  /** Professionals of the tenant: Clínica extras are priced in (H-67). */
+  professionals: number;
 }
+
+/** A plan takes the team as it is: one professional outside Clínica (H-67). */
+export const fitsPlan = (plan: PlanId, professionals: number): boolean =>
+  professionals === 0 || canAddProfessional(plan, professionals - 1);
 
 /**
  * With the setup fee due, the first charge (fee + first month) falls due tomorrow and the
@@ -63,7 +70,7 @@ async function createRemote(provider: BillingProvider, row: TenantRow, input: Re
   const subscription = await provider
     .createSubscription({
       customerId,
-      cents: PLANS[input.plan].monthlyCents,
+      cents: subscriptionCents(input.plan, input.professionals),
       firstDueDate: firstDueDate(row, tomorrow),
       description: DESCRIPTION,
       tenantId: row.id,
@@ -141,6 +148,9 @@ export async function subscribe(
   if (row.billingSubscriptionId)
     return fail(reply, HttpStatus.conflict, ErrorCode.alreadySubscribed);
   if (!row.document) return fail(reply, HttpStatus.badRequest, ErrorCode.documentRequired);
+  const professionals = await tenant.withTenant((tx) => tx.professional.count());
+  if (!fitsPlan(body.plan, professionals))
+    return fail(reply, HttpStatus.conflict, ErrorCode.planLimit);
   const { email } = await request.server.db.client.user.findUniqueOrThrow({
     where: { id: tenant.userId },
     select: { email: true },
@@ -148,7 +158,13 @@ export async function subscribe(
   const now = new Date();
   try {
     const { document } = row;
-    const remote = await createRemote(provider, row, { email, document, plan: body.plan, now });
+    const remote = await createRemote(provider, row, {
+      email,
+      document,
+      plan: body.plan,
+      now,
+      professionals,
+    });
     await tenant.withTenant((tx) => save(tx, tenant, { row, plan: body.plan, now, remote }));
   } catch (error) {
     return providerFailed(request, reply, error);
