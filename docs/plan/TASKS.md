@@ -176,7 +176,8 @@ Spec: `03-whatsapp-e-conversa.md` (duas formas de conexão, motor).
 - [x] Alerta de sessão caída e pedido de novo QR code (RF-29): webhook e checagem a cada 5 minutos, alerta ao operador e push ao dono
 - [x] A mesma suíte de contrato do E-09 passa neste adaptador
 - [x] Aviso de falha em massa (RF-29b): alerta `channel_mass_failure` ao operador, que publica o aviso em `status.json`
-- [ ] Sessão cifrada em repouso (RF-29): WAHA Core só grava em arquivo; falta confirmar o disco cifrado (LUKS) no servidor (docs/ops/producao.md, seção 9)
+- [x] Sessão cifrada em repouso (RF-29): WAHA Core só grava em arquivo; coberto pela cifra AES-256 em repouso que a Oracle aplica a todo boot volume (01/12/2026) (docs/ops/producao.md, seção 9)
+- [ ] Depois de 06/12/2026: remover `cross-spawn@7.1.2` de `minimumReleaseAgeExclude` em `pnpm-workspace.yaml` (exceção do #175)
 - [x] "Visto" e "digitando" pelo canal real nos dois adaptadores, ligado no worker (`createChannelTyping`)
 
 ### E-10 Mídia e áudio
