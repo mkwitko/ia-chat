@@ -83,7 +83,10 @@ function Loaded({
     );
   return (
     <>
-      <NextActionCard next={next} timezone={home.timezone} others={others.total} />
+      {/* Nothing next: the "Para você" tile already says so; a second strip only repeated it. */}
+      {next.kind !== NextKind.none && (
+        <NextActionCard next={next} timezone={home.timezone} others={others.total} />
+      )}
       <DayStats home={home} />
       <Content home={home} next={next} below={below} />
     </>

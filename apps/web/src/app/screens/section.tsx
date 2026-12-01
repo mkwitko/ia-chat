@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
 
 /** Titled block of a screen; children bring their own side padding. */
-export function Section({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
+export function Section({
+  title,
+  children,
+  className,
+}: Readonly<{ title: string; children: ReactNode; className?: string }>) {
   return (
-    <section>
+    <section className={className}>
       <h2 className="px-4 pt-6 pb-2 text-lg md:px-0">{title}</h2>
       {children}
     </section>
