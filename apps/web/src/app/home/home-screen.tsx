@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { CardSkeleton, StatSkeleton } from '@/components/ui/skeleton';
 import { LoadError } from '../inbox/query-states';
 import { EmptyState } from '../screens/empty-state';
@@ -99,20 +100,17 @@ function Content({
   return (
     // minmax(0,…) on every breakpoint: an auto track grows to the truncated rows' min-content.
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <div className="min-w-0">
+      {/* Nothing waiting: the left column empties and "Hoje" takes the wide track (peer-empty). */}
+      <div className="peer min-w-0 empty:hidden">
         <AttentionSection home={home} skipId={skipConversation} />
         <FirstBookingMoment home={home} />
         <ToMarkSection home={home} skipId={skipMark} />
         {/* The wide column: a step title in the narrow one wrapped to three lines. */}
         <BelowStatus status={isTip(below) ? null : below} />
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 xl:peer-empty:contents">
         <TodaySection home={home} />
-        {/* Round 6: the phone's story ends at "Hoje" (the status lives in Mais, the month in the tile). */}
-        <div className="max-md:hidden">
-          <ServiceSection tip={isTip(below) ? below : null} />
-          <ResultsLink />
-        </div>
+        <SidePanel tip={isTip(below) ? below : null} />
       </div>
     </div>
   );
@@ -127,13 +125,31 @@ function BelowStatus({ status }: Readonly<{ status: TopStatus | null }>): ReactN
   );
 }
 
+/**
+ * The service and the way to the month, held in one card so they do not float on the ground.
+ * Round 6: the phone's story ends at "Hoje" (the status lives in Mais, the month in the tile).
+ */
+function SidePanel({ tip }: Readonly<{ tip: Tip | null }>) {
+  return (
+    <div className="pt-6 max-md:hidden">
+      <div className="rounded-2xl bg-card p-5 shadow-card">
+        <ServiceSection tip={tip} className="p-0" />
+        <ResultsLink />
+      </div>
+    </div>
+  );
+}
+
 type Tip = Extract<TopStatus, { kind: typeof StatusKind.tip }>;
 const isTip = (status: TopStatus | null): status is Tip => status?.kind === StatusKind.tip;
 
 /** The service in words and, when there is one, the suggestion folded in as its last line. */
-function ServiceSection({ tip = null }: Readonly<{ tip?: Tip | null }>) {
+function ServiceSection({
+  tip = null,
+  className,
+}: Readonly<{ tip?: Tip | null; className?: string }>) {
   return (
-    <section aria-label={Copy.serviceHeading} className="px-4 pt-6 md:px-0">
+    <section aria-label={Copy.serviceHeading} className={cn('px-4 pt-6 md:px-0', className)}>
       <h2 className="pb-2 text-lg">{Copy.serviceHeading}</h2>
       <ServiceStatus inline className="[&_li]:text-sm" />
       {tip && <TipLine tip={tip} />}
