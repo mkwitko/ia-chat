@@ -7,6 +7,9 @@ packages:
 # Urgent security fix younger than that (pnpm audit failing in CI): list only that
 # exact version under minimumReleaseAgeExclude, e.g. `- some-pkg@1.2.4`, and remove it later.
 minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  # GHSA-ghv9-86vm-4v8m fix (2026-11-29). Remove after 2026-12-06.
+  - cross-spawn@7.1.2
 # Fail if a package's publishing trust level drops (e.g. lost provenance).
 trustPolicy: no-downgrade
 # Transitive deps may not come from git or tarball URLs.
@@ -27,3 +30,5 @@ overrides:
   deepmerge-ts: 8.0.2
   # Lint-only path (pnpm audit).
   eslint-plugin-sonarjs>minimatch: 11.0.9
+  # GHSA-ghv9-86vm-4v8m via prisma > @prisma/dev > foreground-child (pnpm audit).
+  cross-spawn: 7.1.2
