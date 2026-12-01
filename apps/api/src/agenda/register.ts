@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { registerBusyRoute } from './busy-route.ts';
 import { registerAvailabilityRoutes } from './availability-routes.ts';
 import { registerAttendanceRoute } from './attendance-route.ts';
 import { registerBookingRoutes } from './booking-routes.ts';
@@ -9,6 +10,7 @@ import { registerWaitlistRoutes } from './waitlist-routes.ts';
 /** E-22b, E-23 and M-09: agenda view, manual booking, availability, blocks, vacation, waitlist. */
 export function registerAgendaRoutes(app: FastifyInstance): void {
   registerAgendaViewRoutes(app);
+  registerBusyRoute(app);
   registerBookingRoutes(app);
   registerAttendanceRoute(app);
   registerAvailabilityRoutes(app);

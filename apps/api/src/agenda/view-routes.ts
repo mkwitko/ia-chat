@@ -29,7 +29,7 @@ const MAX_DAYS = 14;
 const PATIENT_LIMIT = 20;
 const MAX_QUERY = 80;
 
-const rangeQuery = z.object({
+export const rangeQuery = z.object({
   /** Local day the view starts on; today (tenant zone) when omitted. */
   from: daySchema.optional(),
   days: z.coerce.number().int().min(1).max(MAX_DAYS).default(1),
@@ -58,16 +58,25 @@ function listAgenda(request: FastifyRequest, reply: FastifyReply) {
   if (!query.success) return invalid(reply);
   const tenant = tenantOf(request);
   return tenant.withTenant(async (tx) => {
-    const { timezone } = await tx.tenant.findUniqueOrThrow({
-      where: { id: tenant.tenantId },
-      select: { timezone: true },
+    const { timezone, from, start, end } = await viewRange(tx, {
+      tenantId: tenant.tenantId,
+      ...query.data,
     });
-    const from = query.data.from ?? localDayRange(new Date(), timezone).day;
-    const first = toLocalDate(from);
-    const start = dayBounds(first, timezone).start;
-    const end = dayBounds(addDays(first, query.data.days - 1), timezone).end;
     return { timezone, from, ...(await agendaBetween(tx, { start, end })) };
   });
+}
+
+/** The instants the view covers: `days` local days from `from` (today when omitted). */
+export async function viewRange(tx: Tx, query: z.infer<typeof rangeQuery> & { tenantId: string }) {
+  const { timezone } = await tx.tenant.findUniqueOrThrow({
+    where: { id: query.tenantId },
+    select: { timezone: true },
+  });
+  const from = query.from ?? localDayRange(new Date(), timezone).day;
+  const first = toLocalDate(from);
+  const start = dayBounds(first, timezone).start;
+  const end = dayBounds(addDays(first, query.days - 1), timezone).end;
+  return { timezone, from, start, end };
 }
 
 const TIME_OFF_SELECT = {

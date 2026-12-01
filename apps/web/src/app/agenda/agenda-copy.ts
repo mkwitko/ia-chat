@@ -23,6 +23,8 @@ export const AgendaCopy = defineMessages({
       body: 'Quando o assistente marcar uma consulta, ela aparece aqui. Você também pode marcar um paciente agora.',
     },
     emptyWeek: 'Nada marcado neste dia.',
+    googleBusy: 'Ocupado no Google Agenda',
+    busyUntil: (time: string) => `até ${time}`,
     weekStrip: 'Escolha o dia',
     dayCount: (day: string, count: number) => {
       if (count === 0) return `${day}: nada marcado`;
