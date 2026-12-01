@@ -17,6 +17,7 @@ import { BookingForm, BookingKind, type BookingTarget } from './booking-form';
 import { PROFESSIONAL_PARAM } from './professional-api';
 import { ProfessionalFilter } from './professional-controls';
 import { PhoneWeek } from './week-strip';
+import { useWithBusy } from './google-busy';
 
 const NEW_PARAM = 'novo';
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -70,7 +71,7 @@ export function AgendaScreen() {
   const day = agenda.data?.from ?? requested;
   const [booking, setBooking] = useBooking(day, professionalId);
   const team = agenda.data?.professionals ?? [];
-  const shown = agenda.data && onlyOf(agenda.data, professionalId);
+  const shown = onlyOf(useWithBusy(agenda.data, days), professionalId);
   const names = team.length > 1 && !professionalId ? namesOf(team) : undefined;
   const newBooking = (
     <NewBookingButton
@@ -125,13 +126,14 @@ function NewBookingButton({ onClick }: Readonly<{ onClick: () => void }>) {
 }
 
 /** One professional's appointments and time offs; '' keeps everyone's. */
-function onlyOf(agenda: AgendaView, professionalId: string): AgendaView {
-  if (!professionalId) return agenda;
+function onlyOf(agenda: AgendaView | undefined, professionalId: string) {
+  if (!agenda || !professionalId) return agenda;
   const mine = (item: { professionalId: string }) => item.professionalId === professionalId;
   return {
     ...agenda,
     appointments: agenda.appointments.filter(mine),
     timeOffs: agenda.timeOffs.filter(mine),
+    googleBusy: agenda.googleBusy?.filter(mine),
   };
 }
 

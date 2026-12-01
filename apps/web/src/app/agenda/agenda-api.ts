@@ -41,6 +41,12 @@ export interface WaitlistItem {
   windowStart: string;
   windowEnd: string;
 }
+/** A busy time in the professional's Google calendar, outside our own appointments. */
+export interface GoogleBusyItem {
+  professionalId: string;
+  startsAt: string;
+  endsAt: string;
+}
 export interface ProfessionalRef {
   id: string;
   name: string;
@@ -53,6 +59,8 @@ export interface AgendaView {
   appointments: AppointmentItem[];
   timeOffs: TimeOffItem[];
   waitlist: WaitlistItem[];
+  /** From its own call (`useGoogleBusy`), merged in by the screen. */
+  googleBusy?: GoogleBusyItem[] | undefined;
 }
 export interface Slot {
   startsAt: string;

@@ -24,6 +24,7 @@ interface Sent {
 }
 const sent: Sent[] = [];
 let insertStatus = 200;
+let busy: { start: string; end: string }[] = [];
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -40,7 +41,7 @@ const fakeGoogle: typeof fetch = async (url, init) => {
       json({ items: [{ id: 'cal-1', summary: 'Atendimentos', accessRole: 'owner' }] }),
     );
   if (target.endsWith('/freeBusy'))
-    return Promise.resolve(json({ calendars: { 'cal-1': { busy: [] } } }));
+    return Promise.resolve(json({ calendars: { 'cal-1': { busy } } }));
   if (target.endsWith('/events')) return Promise.resolve(json({}, insertStatus));
   return Promise.resolve(json({}));
 };
@@ -223,6 +224,21 @@ describe('panel booking goes through the same calendar path', () => {
     insertStatus = 200;
     expect(failed.statusCode).toBe(409);
     expect(failed.json()).toEqual({ error: 'agendamento_nao_sincronizado' });
+  });
+
+  it("the agenda shows Google's busy times outside our own appointments", async () => {
+    const day = monday();
+    busy = [{ start: `${day}T08:00:00-03:00`, end: `${day}T10:00:00-03:00` }];
+    const reply = await call('GET', `/api/agenda/google-busy?from=${day}&days=1`);
+    busy = [];
+    const blocks = reply.json<{ busy: { startsAt: string; endsAt: string }[] }>().busy;
+    // 09:00 to 10:00 is the appointment booked above, whose event we wrote.
+    expect(blocks.map(({ startsAt, endsAt }) => [startsAt, endsAt])).toEqual([
+      [`${day}T11:00:00.000Z`, `${day}T12:00:00.000Z`],
+    ]);
+    expect(
+      (await off.app.inject({ method: 'GET', url: '/api/agenda/google-busy' })).statusCode,
+    ).toBe(401);
   });
 });
 

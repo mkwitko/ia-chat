@@ -21,6 +21,7 @@ function dayOnly(agenda: AgendaView, day: string): AgendaView {
     from: day,
     appointments: agenda.appointments.filter((item) => dayOf(item.startsAt, timezone) === day),
     timeOffs: agenda.timeOffs.filter((off) => covers(off, day, timezone)),
+    googleBusy: agenda.googleBusy?.filter((busy) => covers(busy, day, timezone)),
     waitlist: agenda.waitlist.filter((item) =>
       covers({ startsAt: item.windowStart, endsAt: item.windowEnd }, day, timezone),
     ),

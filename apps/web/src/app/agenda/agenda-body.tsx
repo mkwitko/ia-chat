@@ -2,7 +2,8 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '../screens/empty-state';
 import { AgendaCopy as Copy } from './agenda-copy';
 import { addDaysIso, dayOf, dayTitle, lastDayOf } from './agenda-dates';
-import type { AgendaView } from './agenda-api';
+import type { AgendaView, GoogleBusyItem } from './agenda-api';
+import { GoogleBusyRow } from './google-busy';
 import { MarkAll } from '../home/to-mark-section';
 import { AppointmentRow, isUnmarkedPast } from './appointment-row';
 import { BookingKind, type BookingTarget } from './booking-form';
@@ -20,9 +21,8 @@ interface BodyProps {
 /** One section per day; a single day shows the "empty" state with the next step (RN-53). */
 export function AgendaBody({ agenda, days, onNew, names }: Readonly<BodyProps>) {
   const sections = Array.from({ length: days }, (_, index) => addDaysIso(agenda.from, index));
-  const nothing = [agenda.appointments, agenda.timeOffs, agenda.waitlist].every(
-    (list) => list.length === 0,
-  );
+  const lists = [agenda.appointments, agenda.timeOffs, agenda.waitlist, agenda.googleBusy ?? []];
+  const nothing = lists.every((list) => list.length === 0);
   if (days === 1 && nothing)
     return (
       <EmptyState
@@ -72,6 +72,7 @@ interface DayProps extends Omit<BodyProps, 'days'> {
 function DaySection({ day, agenda, showTitle, onNew, names }: Readonly<DayProps>) {
   const { timezone } = agenda;
   const items = agenda.appointments.filter((item) => dayOf(item.startsAt, timezone) === day);
+  const busy = (agenda.googleBusy ?? []).filter((item) => covers(item, day, timezone));
   const offs = agenda.timeOffs.filter((off) => covers(off, day, timezone));
   const waiting = agenda.waitlist.filter((item) =>
     covers({ startsAt: item.windowStart, endsAt: item.windowEnd }, day, timezone),
@@ -86,12 +87,12 @@ function DaySection({ day, agenda, showTitle, onNew, names }: Readonly<DayProps>
       {offs.map((off) => (
         <TimeOffNote key={off.id} off={off} timezone={timezone} />
       ))}
-      {items.length === 0 && (showTitle || waiting.length > 0) && (
+      {items.length + busy.length === 0 && (showTitle || waiting.length > 0) && (
         <p className="mx-4 rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground md:mx-0">
           {Copy.emptyWeek}
         </p>
       )}
-      <DayList items={items} agenda={agenda} onMove={onNew} names={names} />
+      <DayList items={items} busy={busy} agenda={agenda} onMove={onNew} names={names} />
       <WaitlistSection items={waiting} timezone={timezone} compact={showTitle} />
     </section>
   );
@@ -99,25 +100,40 @@ function DaySection({ day, agenda, showTitle, onNew, names }: Readonly<DayProps>
 
 interface ListProps {
   items: AgendaView['appointments'];
+  busy: GoogleBusyItem[];
   agenda: AgendaView;
   onMove: BodyProps['onNew'];
   names: BodyProps['names'];
 }
 
-function DayList({ items, agenda, onMove, names }: Readonly<ListProps>) {
+function DayList({ items, busy, agenda, onMove, names }: Readonly<ListProps>) {
   const past = items.filter((item) => isUnmarkedPast(item));
-  if (items.length === 0) return null;
+  if (items.length + busy.length === 0) return null;
+  // Google's busy blocks sit among the appointments, in time order.
+  const rows = [
+    ...items.map((item) => ({ item, busy: false as const })),
+    ...busy.map((item) => ({ item, busy: true as const })),
+  ].sort((a, b) => Date.parse(a.item.startsAt) - Date.parse(b.item.startsAt));
   return (
     <ul className="divide-y panel">
-      {items.map((item) => (
-        <AppointmentRow
-          key={item.id}
-          item={item}
-          timezone={agenda.timezone}
-          onMove={onMove}
-          professional={names?.get(item.professionalId)}
-        />
-      ))}
+      {rows.map((row) =>
+        row.busy ? (
+          <GoogleBusyRow
+            key={`busy-${row.item.professionalId}-${row.item.startsAt}`}
+            item={row.item}
+            timezone={agenda.timezone}
+            professional={names?.get(row.item.professionalId)}
+          />
+        ) : (
+          <AppointmentRow
+            key={row.item.id}
+            item={row.item}
+            timezone={agenda.timezone}
+            onMove={onMove}
+            professional={names?.get(row.item.professionalId)}
+          />
+        ),
+      )}
       {past.length > 1 && <MarkAll items={past} />}
     </ul>
   );
