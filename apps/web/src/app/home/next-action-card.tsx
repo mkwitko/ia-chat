@@ -58,7 +58,11 @@ function ConversationNext({ item, more }: Readonly<{ item: ConversationSummary; 
         {item.handoffReason && <p className="text-sm">{HandoffCopy[item.handoffReason].told}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button asChild className="w-full sm:w-auto">
+        {/* Urgency's CTA in full red (text in --surface): a pale ink pill on the dark red read as off. */}
+        <Button
+          asChild
+          className={cn('w-full sm:w-auto', urgent && 'bg-danger text-card hover:bg-danger/90')}
+        >
           <Link to={conversationPath(item.id)}>{Copy.openConversation}</Link>
         </Button>
         {more > 0 && <p className="text-sm text-muted-foreground">{Copy.more(more)}</p>}

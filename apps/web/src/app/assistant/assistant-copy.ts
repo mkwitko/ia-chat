@@ -52,7 +52,7 @@ export const AssistantCopy = defineMessages({
     truthNote:
       'Em qualquer opção, se o paciente perguntar se está falando com um robô, o assistente diz a verdade.',
     nameLabel: 'Nome do assistente',
-    nameHint: 'Aparece na apresentação. Deixe em branco para usar "assistente virtual".',
+    nameHint: 'Aparece na apresentação. Deixe em branco para usar “assistente virtual”.',
     save: 'Salvar alterações',
     saving: 'Salvando…',
     saved: 'Alterações salvas.',

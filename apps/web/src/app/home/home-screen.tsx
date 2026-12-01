@@ -10,6 +10,7 @@ import { AttentionSection, hasAttention, useOthers } from './attention-section';
 import { ResultsLink, TodaySection } from './day-sections';
 import { DayStats, useGreeting } from './day-stats';
 import { FirstBookingMoment } from './first-booking';
+import { TipLine } from './tip-line';
 import { useHome, type HomeView } from './home-api';
 import { HomeCopy as Copy } from './home-copy';
 import { NextActionCard } from './next-action-card';
@@ -19,6 +20,8 @@ import { isUrgent, StatusKind, type TopStatus } from './status-model';
 import { ToMarkSection } from './to-mark-section';
 
 const STAT_TILES = 3;
+/** The tiles' real heights (the day ring makes the first two taller), so nothing jumps on load. */
+const TILE_HEIGHTS = 'min-h-[174px] last:odd:min-h-[124px] md:min-h-40 md:last:odd:min-h-40';
 
 const isEmptyAccount = (home: HomeView) =>
   home.month.contacts === 0 && home.today.length === 0 && !hasAttention(home);
@@ -44,7 +47,7 @@ export function HomeScreen() {
       {home.isPending && (
         <>
           <CardSkeleton />
-          <StatSkeleton cells={STAT_TILES} />
+          <StatSkeleton cells={STAT_TILES} cellClassName={TILE_HEIGHTS} />
         </>
       )}
       {home.isError && (
@@ -100,13 +103,16 @@ function Content({
         <AttentionSection home={home} skipId={skipConversation} />
         <FirstBookingMoment home={home} />
         <ToMarkSection home={home} skipId={skipMark} />
-        {/* The wide column: a tip or step title in the narrow one wrapped to three lines. */}
-        <BelowStatus status={below} />
+        {/* The wide column: a step title in the narrow one wrapped to three lines. */}
+        <BelowStatus status={isTip(below) ? null : below} />
       </div>
       <div className="min-w-0">
         <TodaySection home={home} />
-        <ServiceSection />
-        <ResultsLink />
+        {/* Round 6: the phone's story ends at "Hoje" (the status lives in Mais, the month in the tile). */}
+        <div className="max-md:hidden">
+          <ServiceSection tip={isTip(below) ? below : null} />
+          <ResultsLink />
+        </div>
       </div>
     </div>
   );
@@ -121,11 +127,16 @@ function BelowStatus({ status }: Readonly<{ status: TopStatus | null }>): ReactN
   );
 }
 
-function ServiceSection() {
+type Tip = Extract<TopStatus, { kind: typeof StatusKind.tip }>;
+const isTip = (status: TopStatus | null): status is Tip => status?.kind === StatusKind.tip;
+
+/** The service in words and, when there is one, the suggestion folded in as its last line. */
+function ServiceSection({ tip = null }: Readonly<{ tip?: Tip | null }>) {
   return (
     <section aria-label={Copy.serviceHeading} className="px-4 pt-6 md:px-0">
       <h2 className="pb-2 text-lg">{Copy.serviceHeading}</h2>
       <ServiceStatus inline className="[&_li]:text-sm" />
+      {tip && <TipLine tip={tip} />}
     </section>
   );
 }
@@ -134,8 +145,8 @@ function ServiceSection() {
 function Secondary({ status }: Readonly<{ status: TopStatus | null }>): ReactNode {
   return (
     <>
-      <BelowStatus status={status} />
-      <ServiceSection />
+      <BelowStatus status={isTip(status) ? null : status} />
+      <ServiceSection tip={isTip(status) ? status : null} />
     </>
   );
 }

@@ -8,7 +8,7 @@ export const ReviewCopy = defineMessages({
     title: 'Revisar importação',
     back: 'WhatsApp',
     intro:
-      'Escolha quem vira cliente. As mensagens são opcionais: marque "Trazer as mensagens" só nas conversas que você quer consultar. O que você não escolher é apagado.',
+      'Escolha quem vira cliente. As mensagens são opcionais: marque “Trazer as mensagens” só nas conversas que você quer consultar. O que você não escolher é apagado.',
     searchLabel: 'Buscar por nome ou telefone',
     selectAll: 'Selecionar todos',
     selectNone: 'Limpar seleção',

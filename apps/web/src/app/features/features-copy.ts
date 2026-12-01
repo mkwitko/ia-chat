@@ -41,7 +41,7 @@ export const FeaturesCopy = defineMessages({
       },
       [FeatureKey.packageBalance]: {
         label: 'Saldo de pacotes',
-        hint: 'Você registra o pacote na ficha do cliente; cada "Compareceu" desconta uma sessão e o assistente informa o saldo quando perguntam.',
+        hint: 'Você registra o pacote na ficha do cliente; cada “Compareceu” desconta uma sessão e o assistente informa o saldo quando perguntam.',
       },
       [FeatureKey.recoveredReport]: {
         label: 'Dinheiro recuperado',
@@ -49,7 +49,7 @@ export const FeaturesCopy = defineMessages({
       },
       [FeatureKey.noShowFollowUp]: {
         label: 'Mensagem depois de uma falta',
-        hint: 'Quando você marca "Faltou", o assistente pergunta uma vez quando o cliente quer remarcar.',
+        hint: 'Quando você marca “Faltou”, o assistente pergunta uma vez quando o cliente quer remarcar.',
       },
       [FeatureKey.leadFollowUp]: {
         label: 'Retomar quem não marcou',
@@ -57,7 +57,7 @@ export const FeaturesCopy = defineMessages({
       },
       [FeatureKey.reviewRequest]: {
         label: 'Pedir avaliação',
-        hint: 'Depois do "Compareceu", uma mensagem com o seu link de avaliação do Google.',
+        hint: 'Depois do “Compareceu”, uma mensagem com o seu link de avaliação do Google.',
       },
       [FeatureKey.reactivation]: {
         label: 'Reativar clientes',

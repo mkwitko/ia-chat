@@ -13,9 +13,9 @@ export const OnboardingCopy = defineMessages({
     allDone: 'Configuração concluída. Toque num passo para revisar.',
     documentSaved: 'CPF ou CNPJ já informado.',
     activationNeedsWhatsapp:
-      'Para ativar, conecte o WhatsApp (passo 4, "Vamos ligar o seu WhatsApp"). O assistente começa a atender depois do primeiro pagamento.',
+      'Para ativar, conecte o WhatsApp (passo 4, “Vamos ligar o seu WhatsApp”). O assistente começa a atender depois do primeiro pagamento.',
     documentRequired: 'Informe o CPF ou CNPJ antes de seguir.',
-    whatsappRequired: 'O WhatsApp ainda não está conectado. Conecte ou toque em "Conectar depois".',
+    whatsappRequired: 'O WhatsApp ainda não está conectado. Conecte ou toque em “Conectar depois”.',
     hoursRequired: 'Confirme pelo menos uma faixa de horário antes de seguir.',
     loadFailed: 'Não conseguimos carregar. Confira a conexão e tente de novo.',
     statusDone: 'Feito',
@@ -69,6 +69,6 @@ export const STEP_INFO: Record<Step, StepInfo> = {
   },
   [Step.activation]: {
     title: 'Ativar',
-    text: 'O assistente começa em "aprovar antes de enviar": cada resposta vira um rascunho e só sai com o seu toque.',
+    text: 'O assistente começa em “aprovar antes de enviar”: cada resposta vira um rascunho e só sai com o seu toque.',
   },
 };

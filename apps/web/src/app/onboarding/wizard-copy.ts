@@ -17,7 +17,7 @@ export const WizardCopy = defineMessages({
       },
       [Page.find]: {
         title: 'Onde seus pacientes acham você?',
-        text: 'Cole o endereço do seu site ou do Google Maps, ou o texto do seu Instagram. A gente lê e você confere. Não tem? Toque em "Pular por agora".',
+        text: 'Cole o endereço do seu site ou do Google Maps, ou o texto do seu Instagram. A gente lê e você confere. Não tem? Toque em “Pular por agora”.',
         why: 'Assim você não precisa digitar endereço, serviços e horários do zero.',
       },
       [Page.document]: {
@@ -47,7 +47,7 @@ export const WizardCopy = defineMessages({
       },
       [Page.features]: {
         title: 'Quais funções você quer?',
-        text: 'Ligue só o que faz sentido para você. Dá para mudar depois, em Conta › Recursos. Não sabe? Toque em "Pular por agora".',
+        text: 'Ligue só o que faz sentido para você. Dá para mudar depois, em Conta › Recursos. Não sabe? Toque em “Pular por agora”.',
         why: 'Cada função muda o que o assistente faz sozinho; o que fica desligado não é usado.',
       },
       [Page.activation]: {
@@ -57,7 +57,7 @@ export const WizardCopy = defineMessages({
       },
       [Page.liveTest]: {
         title: 'Teste agora: mande um alô',
-        text: 'Pegue outro celular e mande "alô" para o seu número no WhatsApp. A mensagem aparece aqui assim que chegar.',
+        text: 'Pegue outro celular e mande “alô” para o seu número no WhatsApp. A mensagem aparece aqui assim que chegar.',
         why: 'Para você ver, com os próprios olhos, o assistente recebendo uma mensagem de verdade.',
       },
     },
@@ -67,7 +67,7 @@ export const WizardCopy = defineMessages({
     leave: 'Sair e continuar depois',
     needArea: 'Escolha a sua área acima para continuar.',
     needDocument: 'Escreva o seu CPF ou CNPJ para continuar.',
-    needWhatsapp: 'Conecte o WhatsApp para continuar, ou toque em "Pular por agora".',
+    needWhatsapp: 'Conecte o WhatsApp para continuar, ou toque em “Pular por agora”.',
     progress: (index: number, total: number) => `Passo ${String(index)} de ${String(total)}`,
     skip: 'Pular por agora',
     back: 'Voltar',

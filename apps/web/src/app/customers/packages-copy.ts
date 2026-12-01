@@ -38,7 +38,7 @@ export const PackagesCopy = defineMessages({
     heading: 'Pacotes',
     registerFold: 'Registrar um pacote',
     intro:
-      'Cada "Compareceu" usa uma sessão do pacote mais antigo que ainda tem saldo. Se a presença for desfeita, a sessão volta.',
+      'Cada “Compareceu” usa uma sessão do pacote mais antigo que ainda tem saldo. Se a presença for desfeita, a sessão volta.',
     empty: 'Nenhum pacote registrado.',
     balance: (name: string, used: number, sessions: number) =>
       `${name}: ${String(used)} de ${String(sessions)} usadas`,

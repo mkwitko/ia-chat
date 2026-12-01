@@ -10,7 +10,7 @@ export const MoreRowCopy = defineMessages({
 });
 
 const ROW =
-  'flex min-h-16 items-center gap-3 px-4 transition-colors hover:bg-muted active:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
+  'flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted active:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
 const ICON = 'size-4 shrink-0 text-muted-foreground';
 
 export interface MoreRow {
@@ -25,7 +25,7 @@ function RowText({ row }: Readonly<{ row: MoreRow }>) {
   return (
     <span className="min-w-0 flex-1">
       <span className="block text-base font-medium">{row.label}</span>
-      <span className="block truncate text-sm text-muted-foreground">{row.hint}</span>
+      <span className="line-clamp-2 text-sm text-pretty text-muted-foreground">{row.hint}</span>
     </span>
   );
 }

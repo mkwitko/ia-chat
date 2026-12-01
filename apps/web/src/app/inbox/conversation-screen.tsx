@@ -5,7 +5,7 @@ import { ThreadSkeleton } from '@/components/ui/skeleton';
 import { ApiError } from '@/lib/api';
 import { Route } from '@/routes';
 import { ReplySlot } from './composer';
-import { ControlBar } from './control-bar';
+import { ControlBar, ControlHint } from './control-bar';
 import { displayName } from './conversation-row';
 import { HandoffBanner } from './handoff-banner';
 import { DraftCard } from './draft-card';
@@ -54,8 +54,16 @@ function Header({ detail }: Readonly<{ detail: ConversationDetail | undefined }>
       </Link>
       {detail && (
         <>
-          <h1 className="min-w-0 flex-1 truncate text-lg">{displayName(detail)}</h1>
-          {showBadge(detail) && <StateBadge state={detail.state} />}
+          <div className="grid min-w-0 flex-1">
+            <h1 className="truncate text-lg">{displayName(detail)}</h1>
+            <ControlHint control={detail.control} />
+          </div>
+          {showBadge(detail) && (
+            <span className="max-sm:hidden">
+              <StateBadge state={detail.state} />
+            </span>
+          )}
+          <ControlBar conversationId={detail.id} control={detail.control} />
         </>
       )}
     </header>
@@ -77,7 +85,6 @@ function Body({ detail }: Readonly<{ detail: ConversationDetail }>) {
   return (
     <>
       {detail.handoffReason && <HandoffBanner reason={detail.handoffReason} phone={detail.phone} />}
-      <ControlBar conversationId={detail.id} control={detail.control} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Timeline messages={detail.messages} events={detail.events} />
         <div ref={end} />

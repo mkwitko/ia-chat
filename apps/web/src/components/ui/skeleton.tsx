@@ -140,13 +140,20 @@ export function AgendaSkeleton() {
 }
 
 /** The tiles of numbers (label, big value, a line), like Início's day in numbers. */
-export function StatSkeleton({ cells = STAT_CELLS }: Readonly<{ cells?: number }>) {
+/** `cellClassName` sizes the cells like the real ones (Início's tiles carry the day ring). */
+export function StatSkeleton({
+  cells = STAT_CELLS,
+  cellClassName,
+}: Readonly<{ cells?: number; cellClassName?: string }>) {
   return (
     <LoadingFrame className="grid grid-cols-2 gap-3 px-4 pb-8 md:auto-cols-fr md:grid-flow-col md:grid-cols-none md:px-0">
       {range(cells).map((index) => (
         <span
           key={index}
-          className="grid min-h-32 content-start gap-3 rounded-2xl bg-card p-4 shadow-card last:odd:col-span-2 md:p-5 md:last:odd:col-span-1"
+          className={cn(
+            'grid min-h-32 content-start gap-3 rounded-2xl bg-card p-4 shadow-card last:odd:col-span-2 md:p-5 md:last:odd:col-span-1',
+            cellClassName,
+          )}
         >
           <Skeleton className="h-3.5 w-1/2" />
           <Skeleton className="h-10 w-1/3" />

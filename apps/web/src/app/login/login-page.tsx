@@ -82,7 +82,7 @@ function EmailForm() {
           {error}
         </p>
       )}
-      <Button type="submit" pending={pending}>
+      <Button type="submit" pending={pending} pendingLabel={LoginCopy.submitting}>
         {LoginCopy.submit}
       </Button>
     </form>

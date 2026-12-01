@@ -62,7 +62,7 @@ export const CustomerCopy = defineMessages({
     consentCategory: (category: string) => `para ${category}`,
     recordOptOut: 'Registrar que pediu para parar',
     optedOutNote:
-      'Esta pessoa pediu para parar. Só ela pode voltar a receber mensagens, escrevendo "voltar" no WhatsApp.',
+      'Esta pessoa pediu para parar. Só ela pode voltar a receber mensagens, escrevendo “voltar” no WhatsApp.',
     optOutConfirm:
       'Registrar que esta pessoa pediu para parar? O assistente deixa de mandar mensagens por iniciativa própria.',
     consentSaved: 'Pedido registrado.',

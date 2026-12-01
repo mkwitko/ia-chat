@@ -19,7 +19,10 @@ export const HomeCopy = defineMessages({
       forYouNone: 'Nada esperando',
       forYouSome: 'Esperando você',
       today: 'Hoje na agenda',
-      todayDone: (done: number, total: number) => `${String(done)} de ${String(total)} já passaram`,
+      todayDone: (done: number, total: number) =>
+        total === 0 ? 'Ninguém marcado' : `${String(done)} de ${String(total)} já passaram`,
+      nextAt: 'Próximo às ',
+      ringCenter: { free: 'Livre', running: '', done: 'Fim do dia' },
       month: 'Conversas no mês',
       monthBooked: (count: number) =>
         plural(count, '1 horário marcado no mês', '# horários marcados no mês'),
@@ -38,6 +41,7 @@ export const HomeCopy = defineMessages({
         `${String(done)} de ${String(total)} passos feitos`,
       setupAction: 'Continuar configuração',
       tipTitle: 'Sugestão para melhorar o atendimento',
+      tipLabel: 'Sugestão:',
       okTitle: 'Tudo funcionando',
     },
     next: {
@@ -70,8 +74,8 @@ export const HomeCopy = defineMessages({
     allCameTitle: (count: number) =>
       plural(
         count,
-        'Marcar 1 atendimento como "Compareceu"?',
-        'Marcar os # atendimentos como "Compareceu"?',
+        'Marcar 1 atendimento como “Compareceu”?',
+        'Marcar os # atendimentos como “Compareceu”?',
       ),
     allCameBody:
       'Se alguém faltou, toque em Voltar e marque um por um. Depois, só dá para corrigir na ficha de cada cliente.',

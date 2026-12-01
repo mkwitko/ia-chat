@@ -15,11 +15,12 @@ import { CrmSections } from './customer-crm';
 import { PackagesSection } from './customer-packages';
 import { ReadingsSection } from './customer-readings';
 import { ExamsSection } from './customer-exams';
-import { customerName, dayLabel, dayTimeLabel, formatPhone } from './customer-format';
+import { CustomerFacts } from './customer-facts-card';
+import { customerName, formatPhone } from './customer-format';
 import { OriginSection } from './customer-origin';
 import { StageSection } from './customer-stage';
 import { useCustomer } from './customers-api';
-import { CustomerCopy as Copy, CustomersCopy } from './customers-copy';
+import { CustomerCopy as Copy } from './customers-copy';
 import type { CustomerDetail } from './customers-types';
 import { StageBadge } from './stage-badge';
 
@@ -52,6 +53,7 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
   return (
     <div className="grid pb-10">
       <CustomerHeader customer={customer} />
+      <CustomerFacts customer={customer} />
       <AppointmentsSection appointments={customer.appointments} />
       {packagesOn && <PackagesSection customerId={customer.id} />}
       <ReadingsSection customerId={customer.id} />
@@ -80,16 +82,6 @@ function CustomerHeader({ customer }: Readonly<{ customer: CustomerDetail }>) {
         {customer.phone && <span className="tabular-nums">{formatPhone(customer.phone)}</span>}
         <StageBadge stage={customer.stage} />
       </p>
-      {customer.nextAppointmentAt && (
-        <p className="text-base font-medium">
-          {Copy.nextAppointment}: {dayTimeLabel(customer.nextAppointmentAt)}
-        </p>
-      )}
-      {customer.lastContactAt && (
-        <p className="text-sm text-muted-foreground">
-          {CustomersCopy.lastContact}: {dayLabel(customer.lastContactAt)}
-        </p>
-      )}
       {customer.tags.length > 0 && (
         <p className="text-sm text-muted-foreground">{customer.tags.join(' · ')}</p>
       )}

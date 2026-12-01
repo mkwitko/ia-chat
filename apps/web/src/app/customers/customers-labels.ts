@@ -36,12 +36,12 @@ export const StageHelp: Record<Stage, string> = defineMessages({
 
 export const OriginLabel: Record<Origin, string> = defineMessages({
   [Locale.ptBR]: {
-    [Origin.whatsappDirect]: 'WhatsApp direto',
-    [Origin.referral]: 'Indicação',
-    [Origin.site]: 'Site',
-    [Origin.adClick]: 'Anúncio',
+    [Origin.whatsappDirect]: 'Veio direto pelo WhatsApp',
+    [Origin.referral]: 'Veio por indicação',
+    [Origin.site]: 'Veio pelo site',
+    [Origin.adClick]: 'Veio por anúncio',
     [Origin.imported]: 'Importado',
-    [Origin.manual]: 'Cadastro manual',
+    [Origin.manual]: 'Cadastrado por você',
   },
   [Locale.enUS]: {},
 });
