@@ -121,7 +121,7 @@ Lista (`/clientes`) e ficha (`/clientes/:id`) de quem já falou com o consultór
 
 ### Presença
 
-No atendimento que já começou, o profissional marca "Compareceu" ou "Faltou" (na ficha do cliente e no Início); dá para corrigir. Alimenta o status "Cliente" e a taxa de faltas. Atendimento futuro ou cancelado não pode ser marcado.
+No atendimento que já começou, o profissional marca "Compareceu" ou "Faltou" (na ficha do cliente, no Início e na Agenda); dá para corrigir. Alimenta o status "Cliente" e a taxa de faltas. Atendimento futuro ou cancelado não pode ser marcado.
 
 ### Resultados do mês
 
@@ -138,11 +138,16 @@ No atendimento que já começou, o profissional marca "Compareceu" ou "Faltou" (
 | Recuperados | contatos que estavam em "Não agendou" e agendaram no período |
 | Retornos | atendimentos criados no período para quem já tinha comparecido antes |
 | Indicações | contatos criados no período com origem indicação |
+| Sem resposta agora (métrica 2) | conversas esperando resposta há mais de 2 h, no momento (não depende do período) |
+| Resolvidas só pelo assistente (métrica 4) | das conversas que o assistente respondeu no período, as que não passaram pelo profissional (mesmos caminhos de "Passaram para você") |
+| Contatos novos que agendaram (métrica 7) | contatos novos com ao menos um atendimento não cancelado ÷ contatos novos |
+| Contatos por status (métrica 11) | todos os contatos pelo status de hoje (o mesmo de Clientes) e há quantos dias estão nele (mediana) |
+| Custo do assistente por conversa (métrica 15) | custo de IA do período em reais (H-09) ÷ conversas |
 | Dinheiro recuperado (H-41) | atendimentos agendados pelo assistente, marcados "Compareceu" e com início no período, somados pelo preço do serviço; quantos foram agendados com o consultório fechado; detalhe por semana (segunda a domingo, hora local). Estimativa pela tabela de preços, não valor recebido |
 
 Aviso fixo de linha de base: os números começam na data do primeiro registro; para comparar com antes do assistente, o profissional anota hoje o que tem. Pedidos de agendamento ainda não são medidos (nada os registra).
 
-- Redesenho de 26/11/2026: o dinheiro recuperado e "O principal" (conversas, agendamentos, faltas, tempo de resposta, conversas que passaram para você) ficam à vista; o resto (por semana, contatos novos, remarcações, cancelamentos, retomados, de quem já era cliente, origem) fica em "Ver todos os números".
+- Redesenho de 26/11/2026: o dinheiro recuperado e "O principal" (conversas, agendamentos, faltas, tempo de resposta, conversas que passaram para você) ficam à vista; o resto (por semana, contatos novos, remarcações, cancelamentos, retomados, de quem já era cliente, sem resposta agora, resolvidas só pelo assistente, contatos novos que agendaram, custo por conversa, origem, contatos por status) fica em "Ver todos os números".
 
 ### Qualidade da semana
 

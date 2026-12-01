@@ -1,3 +1,4 @@
+import { Prisma } from '../generated/prisma/client.ts';
 import { ControlReason } from './conversation/control.ts';
 import type { Tx } from './index.ts';
 
@@ -49,13 +50,20 @@ const WITH_YOU_REASONS: string[] = [
  * state when that change falls in the period), they wrote (an edited draft included), or they
  * approved a draft of the assistant.
  */
-export async function withYouConversations(tx: Tx, { start, end }: TimeRange): Promise<number> {
+export async function withYouConversations(tx: Tx, range: TimeRange): Promise<number> {
+  const { start, end } = range;
   const [row] = await tx.$queryRaw<One[]>`
     select count(*)::int as n from conversations c
     where exists (select 1 from messages m where m.conversation_id = c.id
         and m.direction = 'inbound' and not m.imported
         and m.created_at >= ${start} and m.created_at < ${end})
-      and (
+      and ${touchedByYou(range)}`;
+  return row?.n ?? 0;
+}
+
+/** Conversation `c` had the professional during the period (metric 5's paths; metric 4 reuses it). */
+export function touchedByYou({ start, end }: TimeRange): Prisma.Sql {
+  return Prisma.sql`(
         exists (select 1 from audit_log a where a.entity = 'conversation'
           and a.action = 'conversation.control_changed' and a.entity_id = c.id::text
           and a.after ->> 'control' = 'human' and a.after ->> 'reason' = any(${WITH_YOU_REASONS})
@@ -68,7 +76,6 @@ export async function withYouConversations(tx: Tx, { start, end }: TimeRange): P
         or exists (select 1 from turns t where t.conversation_id = c.id
           and t.state = 'sent' and t.draft_text is not null
           and t.started_at >= ${start} and t.started_at < ${end}))`;
-  return row?.n ?? 0;
 }
 
 export interface ResponseTime {

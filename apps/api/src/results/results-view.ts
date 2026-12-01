@@ -4,12 +4,19 @@ import {
   ContactOrigin,
   MIN_SAMPLE,
   activeConversations,
+  aiCostMicroUsd,
+  leadConversion,
+  leadsByStage,
+  resolvedByAssistant,
+  UNANSWERED_AFTER_HOURS,
+  waitingConversations,
   firstResponse,
   featureEnabledIn,
   recoveredMoney,
   type Tx,
   withYouConversations,
 } from '@app/db';
+import { microUsdToCents } from '../operator/overview.ts';
 import { periodRange, type Period, type Range } from '../period.ts';
 import {
   newConversations,
@@ -66,11 +73,30 @@ async function recoveredReport(
   return on ? recoveredMoney(tx, { range, timezone }) : null;
 }
 
+/** Spec 11 metrics 2, 4, 7, 11 and 15 (H-62). Cost per conversation stays a numerator and a base. */
+async function pilotMetrics(tx: Tx, { range, now }: { range: Range; now: Date }) {
+  const [waiting, resolved, conversion, costMicroUsd, stages] = await Promise.all([
+    waitingConversations(tx, now),
+    resolvedByAssistant(tx, range),
+    leadConversion(tx, range),
+    aiCostMicroUsd(tx, range),
+    leadsByStage(tx, now),
+  ]);
+  return {
+    waiting: { count: waiting, afterHours: UNANSWERED_AFTER_HOURS },
+    resolvedByAssistant: resolved,
+    leadConversion: conversion,
+    aiCostCents: microUsdToCents(costMicroUsd),
+    byStage: stages,
+  };
+}
+
+const timezoneOf = async (tx: Tx, id: string) =>
+  (await tx.tenant.findUniqueOrThrow({ where: { id }, select: { timezone: true } })).timezone;
+
+/** `dataSince` is the first record in the account: results only exist from there on (the baseline note). */
 export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInput) {
-  const { timezone } = await tx.tenant.findUniqueOrThrow({
-    where: { id: tenantId },
-    select: { timezone: true },
-  });
+  const timezone = await timezoneOf(tx, tenantId);
   const range = periodRange(period, now, timezone);
   const [conversations, handedOff, response, recovered, repeat] = await Promise.all([
     activeConversations(tx, range),
@@ -79,19 +105,19 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     recoveredContacts(tx, range),
     repeatBookings(tx, range),
   ]);
-  const [newContacts, origins, appointments, first, money] = await Promise.all([
+  const [newContacts, origins, appointments, first, money, pilot] = await Promise.all([
     newConversations(tx, range),
     newConversationsByOrigin(tx, range),
     appointmentCounts(tx, { range, now }),
     tx.contact.findFirst({ orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
     recoveredReport(tx, { tenantId, range, timezone }),
+    pilotMetrics(tx, { range, now }),
   ]);
   return {
     period,
     range,
     timezone,
     minSample: MIN_SAMPLE,
-    /** First record in the account: results only exist from here on (the baseline note). */
     dataSince: first?.createdAt ?? null,
     conversations,
     newContacts,
@@ -104,5 +130,6 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     recovered,
     repeatBookings: repeat,
     recoveredMoney: money,
+    ...pilot,
   };
 }
