@@ -16,6 +16,7 @@ import { Period, useResults, type ResultsView } from './results-api';
 import { ResultsCopy as Copy } from './results-copy';
 import { durationOf, rateOf } from './results-model';
 import { HowWeCount } from './results-how';
+import { PilotMetrics, StageSection } from './pilot-metrics';
 
 const PERIODS = [Period.month, Period.lastMonth, Period.last90Days] as const;
 /** Spec 10, "Resultados": counts first; rates only with enough sample, always with the formula. */
@@ -84,8 +85,10 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
             <CountMetric {...Copy.newContacts} count={results.newContacts} />
             <EscalationMetric results={results} />
             <AgendaMetrics results={results} />
+            <PilotMetrics results={results} />
           </MetricGrid>
           <OriginSection results={results} />
+          <StageSection results={results} />
         </MoreOptions>
       </div>
       <div className="px-4 pt-4 md:px-0">

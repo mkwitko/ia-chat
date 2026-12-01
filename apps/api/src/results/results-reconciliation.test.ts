@@ -160,6 +160,12 @@ describe('Resultados against the spec 11 reference queries (month of Nov 2026, A
     expect(results.byOrigin.reduce((sum, row) => sum + row.count, 0)).toBe(results.newContacts);
     expect(results.referrals).toBe(1); // metric 10
     expect(results.attendance).toEqual({ attended: 2, noShow: 1, unmarked: 1 });
+    // H-62: metric 4 (both AI-answered conversations had the professional), metric 7 (only the
+    // first lead booked), metric 2 (nothing pending), metric 15 (no AI usage rows).
+    expect(results.resolvedByAssistant).toEqual({ part: 0, total: 2 });
+    expect(results.leadConversion).toEqual({ part: 1, total: results.newContacts });
+    expect(results.waiting.count).toBe(0);
+    expect(results.aiCostCents).toBe(0);
     expect(results.recoveredMoney).toMatchObject({
       count: 1,
       valueCents: PRICE_CENTS,
