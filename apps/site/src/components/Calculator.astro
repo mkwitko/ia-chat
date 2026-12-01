@@ -22,7 +22,15 @@ const start = lostRevenue({
 });
 ---
 
-<form data-calculator class="calc" aria-label="Calculadora de receita perdida">
+<form
+  data-calculator
+  class="calc"
+  aria-label="Calculadora de receita perdida"
+  data-unanswered={DEFAULTS.unanswered}
+  data-booking={DEFAULTS.booking}
+  data-no-shows={DEFAULTS.noShows}
+  data-consult={DEFAULTS.consult}
+>
   <div class="inputs card">
   <p class="muted">Troque os números de exemplo pelos seus. A conta é só multiplicação.</p>
   <div class="field">

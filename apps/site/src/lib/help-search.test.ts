@@ -65,6 +65,28 @@ describe('help search', () => {
     expect(searchHelp(faq, 'meta')[0]?.href).toBe('/#perguntas');
   });
 
+  it('keeps only items matching every word when there are some', () => {
+    const more = buildSearchIndex([
+      {
+        id: 'passo-simulador',
+        title: 'Passo 7: simulador e mensagem de teste',
+        summary: 'Converse com o assistente sem WhatsApp e sem cartão.',
+        category: 'Começar',
+        body: 'O simulador deixa você conversar com o assistente.',
+      },
+      {
+        id: 'aviso-whatsapp-desconectado',
+        title: 'Aviso: WhatsApp desconectado',
+        summary: 'O aviso de que o número saiu do ar e o que fazer.',
+        category: 'Avisos',
+        body: 'Toque em Reconectar.',
+      },
+    ]);
+    expect(searchHelp(more, 'whatsapp caiu').map((i) => i.id)).toEqual([
+      'aviso-whatsapp-desconectado',
+    ]);
+  });
+
   it('understands synonyms', () => {
     const more = buildSearchIndex([
       {

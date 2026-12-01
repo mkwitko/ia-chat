@@ -16,7 +16,7 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 2px 0;
+  padding: 2px 0 2px 10px;
   color: var(--ink-2);
   text-decoration: none;
 }
@@ -24,6 +24,11 @@
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
+}
+.toc li a[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--action);
 }
 .to-top {
   display: inline-flex;

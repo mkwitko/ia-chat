@@ -65,6 +65,8 @@ const verbs = [
   .verbs li {
     display: grid;
     align-items: start;
+    /* A taller neighbour in the row must not push this name down. */
+    align-content: start;
     gap: 2px 16px;
     padding: 12px 0;
     border-bottom: 1px solid var(--line);

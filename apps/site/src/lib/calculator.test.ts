@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { fieldHint, lostRevenue, parseReais, readField, readReais } from './calculator.ts';
+import {
+  fieldHint,
+  lostRevenue,
+  nextSnapshot,
+  parseReais,
+  readCount,
+  readField,
+  readReais,
+  type CalculatorReadings,
+  type CalculatorSnapshot,
+} from './calculator.ts';
 import { formatBrl } from './money.ts';
 
 describe('lostRevenue', () => {
@@ -38,23 +48,86 @@ describe('formatBrl', () => {
 });
 
 describe('readField', () => {
-  it('floors fractions so counts stay whole, and says so', () => {
-    expect(readField(2.7, 2_000)).toEqual({ value: 2, issue: 'fraction' });
+  it('accepts whole numbers and flags fractions without a value', () => {
+    expect(readField(2.7, 2_000)).toEqual({ issue: 'fraction' });
     expect(readField(3, 2_000)).toEqual({ value: 3, issue: 'none' });
   });
 
-  it('flags negatives and uses 0', () => {
-    expect(readField(-3, 100)).toEqual({ value: 0, issue: 'negative' });
+  it('flags negatives without a value', () => {
+    expect(readField(-3, 100)).toEqual({ issue: 'negative' });
   });
 
-  it('tells an empty field from a non-numeric one and uses 0', () => {
-    expect(readField(Number.NaN, 100, '')).toEqual({ value: 0, issue: 'empty' });
-    expect(readField(Number.NaN, 100, '1e')).toEqual({ value: 0, issue: 'invalid' });
+  it('tells an empty field from a non-numeric one, without a value', () => {
+    expect(readField(Number.NaN, 100, '')).toEqual({ issue: 'empty' });
+    expect(readField(Number.NaN, 100, '1e')).toEqual({ issue: 'invalid' });
   });
 
-  it('clamps to the limit', () => {
-    expect(readField(5_000, 2_000)).toEqual({ value: 2_000, issue: 'over' });
+  it('flags a value over the limit without clamping it into the total', () => {
+    expect(readField(5_000, 2_000)).toEqual({ issue: 'over' });
+    expect(readField(2_000, 2_000)).toEqual({ value: 2_000, issue: 'none' });
   });
+});
+
+describe('readCount', () => {
+  it('reads letters the browser rejected as invalid, not empty', () => {
+    expect(readCount({ valueAsNumber: Number.NaN, text: '', badInput: true }, 100)).toEqual({
+      issue: 'invalid',
+    });
+    expect(readCount({ valueAsNumber: Number.NaN, text: '', badInput: false }, 100)).toEqual({
+      issue: 'empty',
+    });
+    expect(readCount({ valueAsNumber: 7, text: '7', badInput: false }, 100)).toEqual({
+      value: 7,
+      issue: 'none',
+    });
+  });
+});
+
+describe('nextSnapshot', () => {
+  const input = { unansweredMessages: 20, bookingPercent: 10, noShows: 2, consultReais: 250 };
+  const last: CalculatorSnapshot = { input, result: lostRevenue(input) };
+  const valid: CalculatorReadings = {
+    unansweredMessages: readField(30, 2_000),
+    bookingPercent: readField(10, 100),
+    noShows: readField(1, 2_000),
+    consultReais: readReais('200', 100_000),
+  };
+
+  it('computes a new snapshot when every field is accepted', () => {
+    const { snapshot, stale } = nextSnapshot(valid, last);
+    expect(stale).toBe(false);
+    expect(snapshot.result.totalCents).toBe(80_000);
+  });
+
+  const invalidStates: [string, Partial<CalculatorReadings>][] = [
+    ['negative', { noShows: readField(-1, 2_000) }],
+    [
+      'letters in a count',
+      {
+        unansweredMessages: readCount(
+          { valueAsNumber: Number.NaN, text: '', badInput: true },
+          2_000,
+        ),
+      },
+    ],
+    ['letters in the price', { consultReais: readReais('dez', 100_000) }],
+    ['empty', { consultReais: readReais('', 100_000) }],
+    ['empty count', { bookingPercent: readField(Number.NaN, 100, '') }],
+    ['over the limit', { unansweredMessages: readField(5_000, 2_000) }],
+    ['price over the limit', { consultReais: readReais('200.000', 100_000) }],
+    ['fraction', { noShows: readField(1.5, 2_000) }],
+  ];
+
+  it.each(invalidStates)(
+    'keeps the last valid snapshot, marked stale, when %s',
+    (_name, broken) => {
+      const { snapshot, stale } = nextSnapshot({ ...valid, ...broken }, last);
+      expect(stale).toBe(true);
+      expect(snapshot).toBe(last);
+      expect(snapshot.result.totalCents).toBe(100_000);
+      expect(formatBrl(snapshot.result.totalCents)).not.toMatch(/R\$\s0,00/);
+    },
+  );
 });
 
 describe('fieldHint', () => {

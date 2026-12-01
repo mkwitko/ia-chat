@@ -89,24 +89,33 @@ function termPoints(fields: Fields, term: string): number {
   return Math.max(literal, ...synonym);
 }
 
-/** Sum over the query words: an item matching more words ranks higher. 0 means no match. */
-function score(item: SearchItem, terms: readonly string[]): number {
+/** Points per query word: 0 means that word (or a synonym) does not match the item. */
+function termScores(item: SearchItem, terms: readonly string[]): number[] {
   const fields = {
     title: normalize(item.title),
     summary: normalize(item.summary),
     text: normalize(item.text),
   };
-  return terms.reduce((sum, term) => sum + termPoints(fields, term), 0);
+  return terms.map((term) => termPoints(fields, term));
 }
 
-/** Items matching the query (more words and the title first); stray one-word body hits are dropped. */
+const sum = (points: readonly number[]) => points.reduce((total, value) => total + value, 0);
+
+/**
+ * Items matching the query, best first. When some items match every word, only those count (so
+ * "whatsapp caiu" skips an article that only mentions WhatsApp); otherwise any word matches, and
+ * stray one-word body hits are dropped.
+ */
 export function searchHelp(index: readonly SearchItem[], query: string): SearchItem[] {
   const terms = queryTerms(query);
   if (terms.length === 0) return [];
-  return index
-    .map((item) => ({ item, points: score(item, terms) }))
-    .filter(({ points }) => points >= (terms.length > 1 ? MIN_SCORE_MULTI_WORD : BODY_WEIGHT))
-    .sort((a, b) => b.points - a.points)
+  const scored = index.map((item) => ({ item, points: termScores(item, terms) }));
+  const everyWord = scored.filter(({ points }) => points.every((value) => value > 0));
+  const minimum = terms.length > 1 ? MIN_SCORE_MULTI_WORD : BODY_WEIGHT;
+  const pool =
+    everyWord.length > 0 ? everyWord : scored.filter(({ points }) => sum(points) >= minimum);
+  return pool
+    .toSorted((a, b) => sum(b.points) - sum(a.points))
     .slice(0, MAX_RESULTS)
     .map(({ item }) => item);
 }
@@ -159,5 +168,10 @@ export function resultsMessage(count: number): string {
   return count === 1 ? ONE_RESULT : `${String(count)} artigos encontrados.`;
 }
 
-/** Shown when a search finds nothing. */
-export const POPULAR_ARTICLE_IDS = ['passo-whatsapp', 'conversa-o-que-e', 'custo-na-meta'];
+/** "Mais lidos": on top of the help index, and shown when a search finds nothing. */
+export const POPULAR_ARTICLE_IDS = [
+  'passo-whatsapp',
+  'aviso-whatsapp-desconectado',
+  'conversa-o-que-e',
+  'custo-na-meta',
+];

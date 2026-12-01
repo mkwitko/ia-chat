@@ -67,4 +67,28 @@ const rest = hasToc ? withTocReturns(body) : body;
       for (const toc of document.querySelectorAll<HTMLDetailsElement>('[data-toc]')) toc.open = true;
     });
   }
+  // The contents mark the section being read; without IntersectionObserver they stay plain links.
+  const CURRENT = 'aria-current';
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc] a[href^="#"]')];
+  const byId = new Map(tocLinks.map((link) => [decodeURIComponent(link.hash.slice(1)), link]));
+  const mark = (id: string) => {
+    for (const [key, link] of byId) {
+      if (key === id) link.setAttribute(CURRENT, 'location');
+      else link.removeAttribute(CURRENT);
+    }
+  };
+  if ('IntersectionObserver' in window && byId.size > 0) {
+    // A section counts once its heading crosses the upper part of the screen.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((entry) => entry.isIntersecting);
+        if (hit) mark(hit.target.id);
+      },
+      { rootMargin: '-80px 0px -60% 0px' },
+    );
+    for (const id of byId.keys()) {
+      const heading = document.getElementById(id);
+      if (heading) observer.observe(heading);
+    }
+  }
 </script>

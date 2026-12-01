@@ -4,14 +4,17 @@ import {
   lostRevenue,
   MAX_COUNT,
   MAX_REAIS,
-  readField,
+  nextSnapshot,
+  readCount,
   readReais,
+  type CalculatorSnapshot,
   type FieldReading,
 } from '../lib/calculator.ts';
 import { formatBrl, reaisToCents } from '../lib/money.ts';
 
 // Progressive enhancement: the form works as plain inputs, this only recomputes the result. While
-// any field has a problem, the result says so instead of showing a total built from it.
+// any field has a problem, the total, the bottom bar and the breakdown keep the last valid snapshot,
+// dimmed, and the list above the total names the field.
 
 const FORM = '[data-calculator]';
 const BAR = '[data-calc-bar]';
@@ -40,18 +43,24 @@ interface Problem {
 }
 
 function read(field: HTMLInputElement, max: number): FieldReading {
-  return field.name === CONSULT
-    ? readReais(field.value, max)
-    : readField(field.valueAsNumber, max, field.value);
+  if (field.name === CONSULT) return readReais(field.value, max);
+  const typed = {
+    valueAsNumber: field.valueAsNumber,
+    text: field.value,
+    badInput: field.validity.badInput,
+  };
+  return readCount(typed, max);
 }
 
+const MISSING: FieldReading = { issue: FieldIssue.invalid };
+
 /** Reads a field, shows its hint and marks it; a problem when it cannot be used as typed. */
-function numberOf(form: HTMLFormElement, name: string, problems: Problem[]): number | undefined {
+function readingOf(form: HTMLFormElement, name: string, problems: Problem[]): FieldReading {
   const field = form.elements.namedItem(name);
   const limit = LIMITS[name];
-  if (!(field instanceof HTMLInputElement) || !limit) return undefined;
-  const { value, issue } = read(field, limit.max);
-  const message = fieldHint(issue, limit.max, limit.unit);
+  if (!(field instanceof HTMLInputElement) || !limit) return MISSING;
+  const reading = read(field, limit.max);
+  const message = fieldHint(reading.issue, limit.max, limit.unit);
   const hint = form.querySelector<HTMLElement>(HINT(name));
   if (hint) {
     hint.hidden = !message;
@@ -59,9 +68,10 @@ function numberOf(form: HTMLFormElement, name: string, problems: Problem[]): num
   }
   if (message) field.setAttribute(INVALID_ATTR, 'true');
   else field.removeAttribute(INVALID_ATTR);
-  if (issue === FieldIssue.none) return value;
-  problems.push({ field, message: `${limit.label}: ${lowerFirst(message)}` });
-  return undefined;
+  if (reading.issue !== FieldIssue.none) {
+    problems.push({ field, message: `${limit.label}: ${lowerFirst(message)}` });
+  }
+  return reading;
 }
 
 function lowerFirst(value: string): string {
@@ -98,34 +108,42 @@ function showProblems(form: HTMLFormElement, problems: readonly Problem[]): void
   list.hidden = problems.length === 0;
 }
 
-function update(form: HTMLFormElement): void {
-  const problems: Problem[] = [];
-  const unansweredMessages = numberOf(form, 'unanswered', problems);
-  const bookingPercent = numberOf(form, 'booking', problems);
-  const noShows = numberOf(form, 'noShows', problems);
-  const consultReais = numberOf(form, CONSULT, problems);
-  form.dataset.state = problems.length > 0 ? INVALID_STATE : '';
-  showProblems(form, problems);
-  // While a field has a problem the last valid total stays, dimmed by CSS.
-  if (
-    unansweredMessages === undefined ||
-    bookingPercent === undefined ||
-    noShows === undefined ||
-    consultReais === undefined
-  )
-    return;
-  const result = lostRevenue({ unansweredMessages, bookingPercent, noShows, consultReais });
-  const ticket = formatBrl(reaisToCents(consultReais));
+function render(form: HTMLFormElement, { input, result }: CalculatorSnapshot): void {
+  const ticket = formatBrl(reaisToCents(input.consultReais));
   text(form, OUTPUT('unanswered'), formatBrl(result.unansweredCents));
   text(form, OUTPUT('noShows'), formatBrl(result.noShowCents));
   text(form, OUTPUT('total'), formatBrl(result.totalCents));
   text(form, OUTPUT('bar'), formatBrl(result.totalCents));
-  text(
-    form,
-    FORMULA('unanswered'),
-    `${plural(unansweredMessages, 'mensagem', 'mensagens')} × ${String(bookingPercent)}% × ${ticket}`,
-  );
-  text(form, FORMULA('noShows'), `${plural(noShows, 'falta', 'faltas')} × ${ticket}`);
+  const messages = plural(input.unansweredMessages, 'mensagem', 'mensagens');
+  text(form, FORMULA('unanswered'), `${messages} × ${String(input.bookingPercent)}% × ${ticket}`);
+  text(form, FORMULA('noShows'), `${plural(input.noShows, 'falta', 'faltas')} × ${ticket}`);
+}
+
+/** The server-rendered example: what stays on screen if the page loads with a field already wrong. */
+function initialSnapshot(form: HTMLFormElement): CalculatorSnapshot {
+  const input = {
+    unansweredMessages: Number(form.dataset.unanswered),
+    bookingPercent: Number(form.dataset.booking),
+    noShows: Number(form.dataset.noShows),
+    consultReais: Number(form.dataset.consult),
+  };
+  return { input, result: lostRevenue(input) };
+}
+
+/** Recomputes from the fields, or keeps `last` (dimmed) while any field has a problem. */
+function update(form: HTMLFormElement, last: CalculatorSnapshot): CalculatorSnapshot {
+  const problems: Problem[] = [];
+  const readings = {
+    unansweredMessages: readingOf(form, 'unanswered', problems),
+    bookingPercent: readingOf(form, 'booking', problems),
+    noShows: readingOf(form, 'noShows', problems),
+    consultReais: readingOf(form, CONSULT, problems),
+  };
+  const { snapshot, stale } = nextSnapshot(readings, last);
+  form.dataset.state = stale ? INVALID_STATE : '';
+  showProblems(form, problems);
+  render(form, snapshot);
+  return snapshot;
 }
 
 /** Shows the bottom bar only while the result card is still below the screen (phones; CSS hides it
@@ -141,8 +159,9 @@ function followTotal(form: HTMLFormElement): void {
 
 for (const form of document.querySelectorAll<HTMLFormElement>(FORM)) {
   followTotal(form);
+  let last = initialSnapshot(form);
   form.addEventListener('input', (event) => {
-    update(form);
+    last = update(form, last);
     // A new hint under the field being typed in must not end up under the keyboard.
     if (event.target instanceof HTMLInputElement && event.target.hasAttribute(INVALID_ATTR)) {
       event.target.closest('.field')?.scrollIntoView({ block: 'nearest' });
@@ -151,5 +170,5 @@ for (const form of document.querySelectorAll<HTMLFormElement>(FORM)) {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
   });
-  update(form);
+  last = update(form, last);
 }

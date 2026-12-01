@@ -26,6 +26,8 @@ const MAX_REF = 16;
 // A plan card links to ?plano=<id>#convite: the form starts with that plan chosen.
 const PLAN_PARAM = 'plano';
 const PLAN_FIELD = 'plan';
+const INVITE_HASH = '#convite';
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 type SendResult = typeof DONE | keyof Pick<typeof MESSAGES, 'invalid' | 'tooMany' | 'failed'>;
 
@@ -155,6 +157,22 @@ function prefillPlan(form: HTMLFormElement): void {
   if ([...select.options].some((option) => option.value === wanted)) select.value = wanted;
 }
 
+/** Arriving from a plan card (?plano=…#convite): the cursor waits in the e-mail field. */
+function focusOnArrival(email: HTMLInputElement): void {
+  const fromPlan = new URLSearchParams(window.location.search).has(PLAN_PARAM);
+  if (!fromPlan || window.location.hash !== INVITE_HASH) return;
+  // After load: the browser's own jump to #convite would otherwise take the focus back.
+  window.addEventListener(
+    'load',
+    () => {
+      email.focus({ preventScroll: true });
+      const smooth = !window.matchMedia(REDUCED_MOTION).matches;
+      email.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+    },
+    { once: true },
+  );
+}
+
 function need<T extends Element>(box: ParentNode, selector: string, kind: new () => T): T {
   const found = box.querySelector(selector);
   if (!(found instanceof kind)) throw new Error(`Waitlist markup is missing ${selector}`);
@@ -188,6 +206,7 @@ for (const box of document.querySelectorAll<HTMLElement>(BOX)) {
   allParts.push(parts);
   parts.submit.dataset.label = parts.submit.textContent;
   prefillPlan(parts.form);
+  focusOnArrival(parts.email);
   parts.form.addEventListener('submit', (event) => {
     event.preventDefault();
     void submit(parts);

@@ -1,8 +1,8 @@
 ---
 import { planOffers, setupTerms } from '../../lib/plan-offer.ts';
 
-// Section 9 (founder/landing-copy.md), compact: one row per plan. The full grid, the guarantee,
-// the setup fee and the Meta notes live on /precos.
+// Section 9 (founder/landing-copy.md), compact: one row per plan and the one-time setup fee under
+// them. The full grid, the guarantee terms and the Meta notes live on /precos.
 const plans = planOffers();
 const terms = setupTerms();
 ---
@@ -30,6 +30,10 @@ const terms = setupTerms();
       ))
     }
   </ul>
+  <p class="setup">
+    <strong>Implantação {terms.fee}, uma vez</strong>{' '}
+    <span class="nowrap">(ou {terms.installments}x {terms.installment})</span>
+  </p>
   <p class="fine">
     <strong>Conversa:</strong> troca com um paciente sem pausa de 24 h.<br />
     <strong>Atendendo em {terms.guaranteeDays} dias úteis, ou devolvemos.</strong>
@@ -39,7 +43,7 @@ const terms = setupTerms();
 
 <style>
   .pricing {
-    padding-top: 56px;
+    padding-top: 40px;
   }
   .rows {
     list-style: none;
@@ -94,6 +98,17 @@ const terms = setupTerms();
     color: inherit;
     text-decoration-color: var(--line-strong);
     text-underline-offset: 3px;
+  }
+  .setup {
+    margin: 0 0 12px;
+    color: var(--ink-2);
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .setup strong {
+    color: var(--ink);
+    font-weight: 600;
   }
   .fine {
     margin: 0 0 20px;
