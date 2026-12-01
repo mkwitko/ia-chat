@@ -181,8 +181,6 @@ model WaitlistEntry {
   specialty String?
   /// M-11: the code of the business that shared the link (valid codes only); attribution, never a contact.
   referralCode String? @map("referral_code")
-  /// The plan card the visitor clicked before asking (optional, interest only).
-  plan      Plan?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@index([referralCode])

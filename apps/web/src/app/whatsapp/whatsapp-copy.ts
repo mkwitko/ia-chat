@@ -27,7 +27,7 @@ export const WhatsappCopy = defineMessages({
       'Não conseguimos abrir a janela da Meta. Confira se o navegador bloqueou a janela e tente de novo.',
     failed: 'A Meta recusou a conexão. Tente de novo e aceite todas as permissões pedidas.',
     taken:
-      'Esse número já está conectado a outra conta. Fale com a gente pelo botão "preciso de ajuda".',
+      'Esse número já está conectado a outra conta. Fale com a gente pelo botão “preciso de ajuda”.',
     connected: (phone: string) => `Conectado: ${phone}`,
     connectedNoPhone: 'WhatsApp conectado.',
     coexistence: 'O app WhatsApp Business continua funcionando no seu celular.',

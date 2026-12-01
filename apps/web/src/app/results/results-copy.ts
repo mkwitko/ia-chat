@@ -11,7 +11,7 @@ export const ResultsCopy = defineMessages({
     charts: {
       title: 'O período em dois desenhos',
       whoAnswered: 'Quem respondeu as conversas',
-      byAssistant: 'Resolvidas pelo assistente',
+      byAssistant: 'Só com o assistente',
       toYou: 'Passadas para você',
       attendance: 'Como foram os atendimentos',
       attended: 'Vieram',
@@ -20,7 +20,7 @@ export const ResultsCopy = defineMessages({
     },
     allNumbers: 'Ver todos os números',
     back: 'Mais',
-    hint: 'Como foi o atendimento no período escolhido. A conta de cada número fica em "Como calculamos", no fim da página.',
+    hint: 'Como foi o atendimento no período escolhido. A conta de cada número fica em “Como calculamos”, no fim da página.',
     loadFailed: 'Não conseguimos carregar os resultados.',
     periodLabel: 'Período',
     periods: { month: 'Este mês', last_month: 'Mês passado', last_90_days: '90 dias' },
@@ -45,7 +45,8 @@ export const ResultsCopy = defineMessages({
     },
     escalation: {
       title: 'Conversas que passaram para você',
-      formula: 'De todas as conversas, quantas o assistente passou para você responder.',
+      formula:
+        'De todas as conversas, quantas tiveram você: o assistente passou para você (pedido ou possível urgência), você assumiu ou respondeu, ou aprovou uma resposta dele.',
       counts: (part: number, total: number) =>
         `${String(part)} de ${String(total)} conversas passaram para você.`,
     },
@@ -70,8 +71,8 @@ export const ResultsCopy = defineMessages({
       counts: (noShow: number, total: number, unmarked: number) => {
         const left =
           unmarked === 1
-            ? "1 ainda sem 'veio ou faltou'."
-            : `${String(unmarked)} ainda sem 'veio ou faltou'.`;
+            ? '1 ainda sem “veio ou faltou”.'
+            : `${String(unmarked)} ainda sem “veio ou faltou”.`;
         const marked = noShow === 0 ? 'Ninguém faltou' : `${String(noShow)} faltaram`;
         if (total === 0)
           return unmarked > 0 ? `Nenhum marcado ainda. ${left}` : 'Nenhum atendimento no período.';

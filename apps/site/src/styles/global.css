@@ -124,7 +124,7 @@ a:hover {
   left: 16px;
   top: 8px;
   background: var(--surface);
-  padding: 12px 16px;
+  padding: 8px 12px;
   z-index: 20;
 }
 .sr-only {
@@ -633,11 +633,6 @@ ul.articles {
 .articles .summary {
   display: block;
   margin-top: 2px;
-}
-/* Names the popular articles shown when a search finds nothing. */
-.list-label {
-  margin: 12px 0 4px;
-  font-weight: 600;
 }
 .next-step {
   margin: 40px 0 0;

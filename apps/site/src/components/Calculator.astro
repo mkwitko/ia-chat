@@ -1,16 +1,13 @@
 ---
-import { PLANS, PlanId } from '@app/core';
 import { FEATURED_PLAN, PLAN_NAMES } from '../lib/plans-view.ts';
 import { formatBrl } from '../lib/money.ts';
 import { exampleBill } from '../lib/example-bill.ts';
-import { FIX_FIELD, lostRevenue, MAX_COUNT } from '../lib/calculator.ts';
+import { lostRevenue, MAX_COUNT } from '../lib/calculator.ts';
 
 // Defaults reproduce the approved sales example (R$ 250, the pilot's first appointment). They are examples:
 // the visitor replaces them with their own numbers.
-// The comparison names the two entry plans: Essencial only answers; Agenda also reminds, which is
-// what acts on the no-shows. Meta comes from the same example month as /precos.
-const answerOnly = { name: PLAN_NAMES[PlanId.essencial], price: formatBrl(PLANS[PlanId.essencial].monthlyCents) };
-const withAgenda = { name: PLAN_NAMES[FEATURED_PLAN], price: formatBrl(PLANS[FEATURED_PLAN].monthlyCents) };
+const planName = PLAN_NAMES[FEATURED_PLAN];
+// Same example month as /precos: the plan, and about what it costs with Meta.
 const bill = exampleBill(FEATURED_PLAN);
 const DEFAULTS = { unanswered: 20, booking: 10, noShows: 2, consult: 250 };
 // Server-rendered, so the result is there without JavaScript; the script only recomputes it.
@@ -48,8 +45,7 @@ const start = lostRevenue({
   </div>
   </div>
   <p class="calc-bar" data-calc-bar aria-hidden="true" hidden>
-    <span class="muted label">Receita em risco por mês</span>
-    <span class="muted fix">{FIX_FIELD}</span>
+    <span class="muted">Receita em risco por mês</span>
     <strong class="num" data-out="bar">{formatBrl(start.totalCents)}</strong>
   </p>
   <div class="result card" data-calc-result>
@@ -57,7 +53,6 @@ const start = lostRevenue({
       <strong class="num" data-out="total">{formatBrl(start.totalCents)}</strong>
       <span class="muted"> de receita em risco por mês</span>
     </p>
-    <ul class="problems" data-calc-problems aria-live="polite" hidden></ul>
     <dl class="parts small">
       <div>
         <dt>Mensagens sem resposta</dt>
@@ -75,9 +70,8 @@ const start = lostRevenue({
       </div>
     </dl>
     <p class="small muted">
-      Para comparar: o {answerOnly.name}, que só responde, custa {answerOnly.price} por mês.
-      O {withAgenda.name}, que também lembra a consulta e ajuda a evitar faltas,
-      custa {withAgenda.price}, cerca de {bill.totalAbout} com a Meta.
+      Para comparar, o plano {planName} custa {bill.planPrice} por mês, cerca de {bill.totalAbout} com
+      a Meta.
     </p>
     <p class="cta"><a class="btn" href="/#convite">Pedir convite</a> <a href="/precos">Comparar os planos</a></p>
   </div>
@@ -164,33 +158,16 @@ const start = lostRevenue({
       border-bottom: 1px solid var(--line-strong);
     }
   }
-  /* A field has a problem: the last valid total stays, dimmed, and the list above it names the
-     field (each line focuses it). */
-  .calc[data-state='invalid'] .total-line,
-  .calc[data-state='invalid'] .parts,
+  /* A field has a problem: the result asks for the fix instead of showing a total. */
+  .calc[data-state='invalid'] .total-line strong,
   .calc[data-state='invalid'] .calc-bar strong {
-    opacity: 0.45;
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+    color: var(--danger);
   }
-  .problems {
-    margin: 0 0 12px;
-    padding: 0;
-    list-style: none;
-  }
-  .problems[hidden],
-  .calc-bar .fix,
-  .calc[data-state='invalid'] .calc-bar .label {
+  .calc[data-state='invalid'] .total-line .muted {
     display: none;
-  }
-  .calc[data-state='invalid'] .calc-bar .fix {
-    display: inline;
-    color: var(--danger);
-  }
-  .problems :global(a) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 600;
-    color: var(--danger);
   }
   .calc-bar .muted {
     font-size: 14px;

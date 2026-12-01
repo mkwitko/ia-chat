@@ -1,5 +1,6 @@
 ---
 import { exampleBill, overageExample } from '../lib/example-bill.ts';
+import { formatBrl } from '../lib/money.ts';
 import './month-bill.css';
 
 // "Seu mês" on /precos: ONE example bill (Agenda, the "Médio" profile), with the Meta line on by
@@ -20,8 +21,8 @@ const over = overageExample();
       <dd>{bill.planPrice}</dd>
     </div>
     <div>
-      <dt>Excedente</dt>
-      <dd>{bill.overage}</dd>
+      <dt>Excedente ({bill.conversations} de {over.franchise})</dt>
+      <dd>{formatBrl(0)}</dd>
     </div>
     <div class="meta-row">
       <dt><i class="key k-meta"></i>Meta, à parte</dt>

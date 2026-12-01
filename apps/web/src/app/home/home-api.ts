@@ -27,7 +27,14 @@ export interface EndingPackage {
 
 export interface HomeView {
   timezone: string;
-  month: { contacts: number; booked: number; awaiting: number; cancelled: number };
+  /** `conversations` is the same count as Resultados' "Conversas" (active this month). */
+  month: {
+    contacts: number;
+    conversations: number;
+    booked: number;
+    awaiting: number;
+    cancelled: number;
+  };
   recovered: RecoveredFigure;
   attention: {
     conversations: ConversationSummary[];

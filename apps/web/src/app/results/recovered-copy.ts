@@ -15,7 +15,7 @@ export const RecoveredCopy = defineMessages({
     resultsTitle: 'Dinheiro recuperado',
     noData: 'Ainda sem dados',
     basis: (count: number) =>
-      `${plural(count, 'atendimento agendado', 'atendimentos agendados')} pelo assistente e marcados como "Compareceu".`,
+      `${plural(count, 'atendimento agendado', 'atendimentos agendados')} pelo assistente e marcados como “Compareceu”.`,
     missing: (count: number, min: number) =>
       count === 0
         ? 'Aparece quando pessoas que o assistente marcou vierem ao atendimento.'
@@ -23,7 +23,7 @@ export const RecoveredCopy = defineMessages({
     afterHours: (count: number) =>
       `${plural(count, 'deles foi agendado', 'deles foram agendados')} com o consultório fechado.`,
     howTitle: 'Como calculamos',
-    how: 'Somamos o preço do serviço de cada atendimento que o assistente agendou e que você marcou como "Compareceu". Faltas, cancelamentos e atendimentos sem presença marcada ficam de fora. É uma estimativa pela sua tabela de preços, não um valor recebido.',
+    how: 'Somamos o preço do serviço de cada atendimento que o assistente agendou e que você marcou como “Compareceu”. Faltas, cancelamentos e atendimentos sem presença marcada ficam de fora. É uma estimativa pela sua tabela de preços, não um valor recebido.',
     howAfterHours:
       'Com o consultório fechado: o assistente fez o agendamento fora dos horários de atendimento da sua agenda.',
     weeksTitle: 'Por semana',

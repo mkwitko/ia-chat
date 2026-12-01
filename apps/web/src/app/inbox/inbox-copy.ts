@@ -114,6 +114,8 @@ export const ConversationCopy = defineMessages({
     mediaNote: (label: string) => `${label}. Abrir mídia ainda não está disponível no painel.`,
     takeOver: 'Assumir',
     handBack: 'Devolver ao assistente',
+    /** The phone's header: the name keeps its room. */
+    handBackShort: 'Devolver',
     takeOverHint: 'O assistente para de responder enquanto você estiver com a conversa.',
     handBackHint: 'Você está com a conversa. O assistente não responde até você devolver.',
     controlFailed: 'Não foi possível mudar quem responde.',

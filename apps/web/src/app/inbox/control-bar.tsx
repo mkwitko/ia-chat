@@ -35,7 +35,12 @@ function useChangeControl(conversationId: string) {
   return { change, pending: set.isPending };
 }
 
-/** DESIGN.md: fixed bar, "Assumir" with the assistant, "Devolver ao assistente" with you. */
+const HINT_ID = 'control-hint';
+
+/**
+ * DESIGN.md: "Assumir" with the assistant, "Devolver ao assistente" with you. Lives in the
+ * conversation header (round 6): no row of its own on the phone; the hint shows under the name.
+ */
 export function ControlBar({
   conversationId,
   control,
@@ -50,23 +55,33 @@ export function ControlBar({
     !mine && !pending,
   );
   return (
-    <div
-      role="group"
-      aria-label={Copy.controlLabel}
-      className="flex items-center justify-between gap-3 border-b bg-card px-4 py-1 lg:px-6"
-    >
-      <p className="min-w-0 flex-1 text-sm text-muted-foreground max-sm:sr-only">
-        {mine ? Copy.handBackHint : Copy.takeOverHint}
-      </p>
+    <div role="group" aria-label={Copy.controlLabel} className="shrink-0">
       <Button
         variant="outline"
         disabled={pending}
+        aria-describedby={HINT_ID}
         onClick={() => {
           change(mine ? Control.ai : Control.human);
         }}
       >
-        {mine ? Copy.handBack : Copy.takeOver}
+        {mine ? (
+          <>
+            <span className="sm:hidden">{Copy.handBackShort}</span>
+            <span className="max-sm:hidden">{Copy.handBack}</span>
+          </>
+        ) : (
+          Copy.takeOver
+        )}
       </Button>
     </div>
+  );
+}
+
+/** Who answers, in one sentence; read with the button, shown under the name from md. */
+export function ControlHint({ control }: Readonly<{ control: Control }>) {
+  return (
+    <p id={HINT_ID} className="truncate text-sm text-muted-foreground max-md:sr-only">
+      {control === Control.human ? Copy.handBackHint : Copy.takeOverHint}
+    </p>
   );
 }

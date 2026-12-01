@@ -13,7 +13,7 @@ export const SimulatorCopy = defineMessages({
     limits:
       'Agendar, remarcar e cancelar não são executados no simulador: o assistente só consulta os horários livres.',
     empty:
-      'Escreva como um paciente escreveria. Por exemplo: "Oi, quanto custa a primeira consulta?"',
+      'Escreva como um paciente escreveria. Por exemplo: “Oi, quanto custa a primeira consulta?”',
     fieldLabel: 'Mensagem do paciente',
     placeholder: 'Escreva a mensagem do paciente',
     send: 'Enviar',

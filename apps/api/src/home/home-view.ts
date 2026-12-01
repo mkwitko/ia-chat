@@ -1,5 +1,6 @@
 import { Feature, MS_PER_DAY } from '@app/core';
 import {
+  activeConversations,
   AppointmentStatus,
   endingPackages,
   featureEnabledIn,
@@ -42,17 +43,21 @@ const appointmentItem = (row: AppointmentRow) => ({
   serviceName: row.service.name,
 });
 
-/** Contacts, bookings and cancellations of the month (a cancellation counts when it was made). */
+/**
+ * Contacts, conversations, bookings and cancellations of the month (a cancellation counts when it
+ * was made). `conversations` is Resultados' "Conversas": one noun, one number.
+ */
 async function monthCounts(tx: Tx, month: Range) {
   const inMonth = { gte: month.start, lt: month.end };
-  const [contacts, booked, cancelled] = await Promise.all([
+  const [contacts, conversations, booked, cancelled] = await Promise.all([
     tx.contact.count({ where: { createdAt: inMonth } }),
+    activeConversations(tx, month),
     tx.appointment.count({
       where: { createdAt: inMonth, status: { not: AppointmentStatus.cancelled } },
     }),
     tx.appointment.count({ where: { status: AppointmentStatus.cancelled, updatedAt: inMonth } }),
   ]);
-  return { contacts, booked, cancelled };
+  return { contacts, conversations, booked, cancelled };
 }
 
 async function appointmentLists(tx: Tx, { now, day }: { now: Date; day: Range }) {

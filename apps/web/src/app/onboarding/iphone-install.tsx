@@ -12,8 +12,8 @@ export const IphoneCopy = defineMessages({
     other: 'Usa iPhone? Veja como',
     steps: [
       'Abra este painel no Safari e toque no botão Compartilhar, embaixo, no meio da tela.',
-      'Role a lista para baixo e toque em "Adicionar à Tela de Início".',
-      'Toque em "Adicionar", no canto de cima. O ícone aparece junto com os seus aplicativos.',
+      'Role a lista para baixo e toque em “Adicionar à Tela de Início”.',
+      'Toque em “Adicionar”, no canto de cima. O ícone aparece junto com os seus aplicativos.',
     ],
     addToHome: 'Adicionar à Tela de Início',
     add: 'Adicionar',

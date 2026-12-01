@@ -60,7 +60,7 @@ export const NEGATIVE_HINT = 'Use um número a partir de 0.';
 export const INVALID_HINT = 'Digite só números.';
 export const EMPTY_HINT = 'Preencha este campo.';
 export const FRACTION_HINT = 'Use só números inteiros.';
-/** In the bottom bar while any field has a problem; the last valid total stays beside it, dimmed. */
+/** In the result card and the bottom bar while any field has a problem: never a total from it. */
 export const FIX_FIELD = 'Corrija o campo destacado';
 
 const CURRENCY = /R\$|\s/g;

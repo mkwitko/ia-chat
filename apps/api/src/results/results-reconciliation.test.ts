@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Plan as BillingPlan, type Tx } from '@app/db';
 import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
 import { Period } from '../period.ts';
+import { readHome } from '../home/home-view.ts';
 import { readResults } from './results-view.ts';
 import { NOW, seedLeads, utc } from './results-fixtures.ts';
 
@@ -116,9 +117,13 @@ async function reference(tx: Tx) {
     withInbound: await one(
       tx.$queryRaw`select count(distinct m.conversation_id) as n from messages m where m.direction = 'inbound' and not m.imported and m.created_at >= ${start} and m.created_at < ${end}`,
     ),
-    handoffs:
-      await one(tx.$queryRaw`select count(distinct a.entity_id) as n from audit_log a where a.action = 'conversation.control_changed' and a.after ->> 'reason' = 'agent_handoff'
-      and a.created_at >= ${start} and a.created_at < ${end} and exists (select 1 from messages m where m.conversation_id::text = a.entity_id and m.direction = 'inbound' and not m.imported and m.created_at >= ${start} and m.created_at < ${end})`),
+    // Metric 5 (30/11/2026): any hand to the professional, each path written out on its own.
+    withYou: await one(tx.$queryRaw`select count(*) as n from conversations c
+      where exists (select 1 from messages m where m.conversation_id = c.id and m.direction = 'inbound' and not m.imported and m.created_at >= ${start} and m.created_at < ${end})
+      and (c.id::text in (select a.entity_id from audit_log a where a.action = 'conversation.control_changed' and a.after ->> 'control' = 'human' and a.created_at >= ${start} and a.created_at < ${end})
+        or (c.control = 'human' and c.control_changed_at >= ${start} and c.control_changed_at < ${end})
+        or c.id in (select o.conversation_id from messages o where o.author = 'human' and not o.imported and o.created_at >= ${start} and o.created_at < ${end})
+        or c.id in (select t.conversation_id from turns t where t.state = 'sent' and t.draft_text is not null and t.started_at >= ${start} and t.started_at < ${end}))`),
     createdAi: await one(
       tx.$queryRaw`select count(*) as n from appointments where created_at >= ${start} and created_at < ${end} and created_by = 'ai'`,
     ),
@@ -136,8 +141,9 @@ describe('Resultados against the spec 11 reference queries (month of Nov 2026, A
     expect(results.conversations).toBe(ref.withInbound);
     expect(results.newContacts).toBe(6); // metric 3: the manual contact never wrote, the imported one is old
     expect(results.newContacts).toBe(ref.newConversations);
-    expect(results.escalation).toEqual({ handedOff: 1, total: 7 }); // metric 5: only agent_handoff
-    expect(results.escalation.handedOff).toBe(ref.handoffs);
+    // metric 5: approved draft, human reply + hand-off, panel takeover, urgency still waiting
+    expect(results.escalation).toEqual({ handedOff: 4, total: 7 });
+    expect(results.escalation.handedOff).toBe(ref.withYou);
     expect(results.firstResponse).toEqual({ sample: 3, medianSeconds: 180 }); // metric 1
     expect(results.appointments.booked + results.appointments.rescheduled).toBe(
       ref.createdAi + ref.createdHuman + 0,
@@ -159,6 +165,15 @@ describe('Resultados against the spec 11 reference queries (month of Nov 2026, A
       valueCents: PRICE_CENTS,
       afterHours: 0,
     });
+  });
+
+  it('gives Início and Resultados one number for "Conversas" (one noun, one number)', async () => {
+    const home = await ctx.db.withTenant(tenantA, (tx) =>
+      readHome(tx, { tenantId: tenantA, now: NOW }),
+    );
+    const results = await view(tenantA);
+    expect(home.month.conversations).toBe(results.conversations);
+    expect(home.month.conversations).toBe(7);
   });
 
   it('keeps each tenant to its own rows', async () => {

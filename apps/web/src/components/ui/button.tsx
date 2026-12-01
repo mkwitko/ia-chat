@@ -50,6 +50,7 @@ function Button({
   size = 'default',
   asChild = false,
   pending = false,
+  pendingLabel,
   disabled,
   children,
   ...props
@@ -58,6 +59,8 @@ function Button({
     asChild?: boolean;
     /** A change is being sent: disabled (no double submit), same width, spinner over the label. */
     pending?: boolean;
+    /** Said next to the spinner while pending ("Entrando…"), instead of hiding the label. */
+    pendingLabel?: string;
   }) {
   const Comp = asChild ? Slot.Root : 'button';
 
@@ -71,13 +74,30 @@ function Button({
       aria-busy={pending ? true : undefined}
       {...props}
     >
-      {pending && !asChild ? <PendingLabel>{children}</PendingLabel> : children}
+      {pending && !asChild ? (
+        <PendingLabel label={pendingLabel}>{children}</PendingLabel>
+      ) : (
+        children
+      )}
     </Comp>
   );
 }
 
 /** The label stays (it sets the width and the screen reader still reads it); the spinner sits over it. */
-function PendingLabel({ children }: Readonly<{ children: React.ReactNode }>) {
+function PendingLabel({
+  children,
+  label,
+}: Readonly<{ children: React.ReactNode; label?: string | undefined }>) {
+  if (label)
+    return (
+      <>
+        <LoaderCircle
+          className="size-4 animate-spin motion-reduce:animate-none"
+          aria-hidden="true"
+        />
+        {label}
+      </>
+    );
   return (
     <>
       <span className="inline-flex items-center gap-[inherit] opacity-0">{children}</span>

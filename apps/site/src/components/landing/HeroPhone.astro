@@ -4,8 +4,7 @@ import { ChatAuthor, HERO_BOOKING as B, HERO_CHAT } from '../../lib/hero-chat-fi
 import './hero-phone.css';
 
 // The hero's proof: a WhatsApp thread seen from the clinic's side (patient left, assistant right
-// in jade), then the Google Agenda card it produced. The first exchange is static; the rest enters
-// one by one with CSS only.
+// in jade), then the Google Agenda card it produced. Messages enter one by one with CSS only.
 const WHO = { [ChatAuthor.patient]: 'Paciente', [ChatAuthor.assistant]: 'Assistente' } as const;
 const CARD_STEP = HERO_CHAT.length;
 ---

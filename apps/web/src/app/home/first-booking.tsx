@@ -1,13 +1,13 @@
-import { Check } from 'lucide-react';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { useEffect, useRef } from 'react';
+import { toast } from 'sonner';
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 import { useOnboarding } from '../onboarding/onboarding-api';
 import { useFirstBookingSeen, type HomeView } from './home-api';
 
 // The one celebrated moment of the panel: the first time a patient the assistant booked on its
-// own actually came. Shown once per account (round 3; was per browser), in the "ok" state colour (jade is the assistant only).
+// own actually came. Round 6 (30/11/2026): a notice that shows once per account and then closes,
+// so the phone's Início stays short; it is marked seen as it shows.
 
 const Copy = defineMessages({
   [Locale.ptBR]: {
@@ -18,35 +18,24 @@ const Copy = defineMessages({
   [Locale.enUS]: {},
 });
 
-const HEADING_ID = 'first-booking-heading';
+const SHOWN_MS = 12_000;
 
+/** Fires the first-booking notice once, when the account has its first recovered booking. */
 export function FirstBookingMoment({ home }: Readonly<{ home: HomeView }>) {
-  // Hidden at once on tap; the server keeps it closed for everyone of the account.
-  const [open, setOpen] = useState(true);
   const markSeen = useFirstBookingSeen();
   const assistantOn = useOnboarding().data?.current === null;
-  if (!open || home.firstBookingSeen || !assistantOn || home.recovered.count === 0) return null;
-  const close = () => {
-    setOpen(false);
-    markSeen.mutate();
-  };
-  return (
-    <section
-      aria-labelledby={HEADING_ID}
-      className="mx-4 mt-8 grid gap-4 rounded-xl bg-card shadow-card p-5 sm:flex sm:items-start md:mx-0"
-    >
-      <span className="moment-in grid size-10 shrink-0 place-items-center rounded-full bg-ok text-card">
-        <Check className="size-5" strokeWidth={2.5} aria-hidden="true" />
-      </span>
-      <div className="grid flex-1 gap-1">
-        <h2 id={HEADING_ID} className="text-lg text-pretty">
-          {Copy.title}
-        </h2>
-        <p className="text-pretty text-muted-foreground">{Copy.body}</p>
-      </div>
-      <Button variant="outline" className="justify-self-start" onClick={close}>
-        {Copy.ok}
-      </Button>
-    </section>
-  );
+  const fired = useRef(false);
+  const due = !home.firstBookingSeen && assistantOn && home.recovered.count > 0;
+  const { mutate } = markSeen;
+  useEffect(() => {
+    if (!due || fired.current) return;
+    fired.current = true;
+    toast.success(Copy.title, {
+      description: Copy.body,
+      duration: SHOWN_MS,
+      action: { label: Copy.ok, onClick: () => undefined },
+    });
+    mutate();
+  }, [due, mutate]);
+  return null;
 }

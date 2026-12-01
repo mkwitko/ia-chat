@@ -5,10 +5,10 @@ import {
   MIN_SAMPLE,
   activeConversations,
   firstResponse,
-  handedOffConversations,
   featureEnabledIn,
   recoveredMoney,
   type Tx,
+  withYouConversations,
 } from '@app/db';
 import { periodRange, type Period, type Range } from '../period.ts';
 import {
@@ -74,7 +74,7 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
   const range = periodRange(period, now, timezone);
   const [conversations, handedOff, response, recovered, repeat] = await Promise.all([
     activeConversations(tx, range),
-    handedOffConversations(tx, range),
+    withYouConversations(tx, range),
     firstResponse(tx, range),
     recoveredContacts(tx, range),
     repeatBookings(tx, range),

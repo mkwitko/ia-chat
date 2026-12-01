@@ -9,6 +9,9 @@ const Copy = ResultsCopy.charts;
 const RING = 112;
 const STROKE = 14;
 const PERCENT = 100;
+/** "Faltaram": hatched ink, not red (DESIGN.md: red is urgency only). */
+const HATCH =
+  'bg-[repeating-linear-gradient(135deg,var(--ink-2)_0_2px,transparent_2px_5px)] ring-1 ring-inset ring-muted-foreground';
 
 interface Part {
   label: string;
@@ -27,7 +30,7 @@ export function ResultsCharts({ results }: Readonly<{ results: ResultsView }>) {
   ];
   const attendance: Part[] = [
     { label: Copy.attended, count: attended, tone: 'bg-foreground' },
-    { label: Copy.noShow, count: noShow, tone: 'bg-danger' },
+    { label: Copy.noShow, count: noShow, tone: HATCH },
     { label: Copy.unmarked, count: unmarked, tone: 'bg-line-strong' },
   ];
   // Same rule as the rates: no drawing below the minimum sample (a share of 3 says nothing).
@@ -66,7 +69,7 @@ function ChartCard({ title, parts, children }: Readonly<ChartCardProps>) {
       <ul className="grid gap-1.5">
         {parts.map((part) => (
           <li key={part.label} className="flex items-center gap-2 text-sm">
-            <span className={cn('size-2.5 shrink-0 rounded-full', part.tone)} aria-hidden="true" />
+            <span className={cn('size-3 shrink-0 rounded-full', part.tone)} aria-hidden="true" />
             <span className="flex-1 text-muted-foreground">{part.label}</span>
             <span className="font-semibold tabular-nums">{part.count}</span>
           </li>

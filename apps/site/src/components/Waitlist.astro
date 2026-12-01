@@ -5,7 +5,6 @@ import './waitlist.css';
 const api = import.meta.env.PUBLIC_API_URL ?? '';
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 import { CONTACT_EMAIL as CONTACT } from '../lib/contact.ts';
-import { PLAN_NAMES, PLAN_ORDER } from '../lib/plans-view.ts';
 const MAIL_SUBJECT = 'Pedido de convite';
 ---
 
@@ -41,13 +40,6 @@ const MAIL_SUBJECT = 'Pedido de convite';
         maxlength="120"
         placeholder="Por exemplo: quiropraxia"
       />
-    </div>
-    <div class="field">
-      <label for="wl-plan">Plano de interesse <span class="opt">(opcional)</span></label>
-      <select id="wl-plan" name="plan">
-        <option value="">Ainda não sei</option>
-        {PLAN_ORDER.map((id) => <option value={id}>{PLAN_NAMES[id]}</option>)}
-      </select>
     </div>
     {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-error-callback="waitlistCheckFailed" />}
     <button class="btn" type="submit" data-submit>Pedir convite</button>
