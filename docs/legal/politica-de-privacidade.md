@@ -1,6 +1,6 @@
 # Política de Privacidade — Consultório Aberto
 
-**Versão 1.2 — vigente a partir de 01/12/2026**
+**Versão 1.3 — vigente a partir de 01/12/2026**
 
 ## 1. A quem se aplica
 
@@ -51,6 +51,8 @@ b) **visitantes do site** e quem entra na lista de espera.
 5.2. Compartilhamos dados com autoridades quando a lei ou ordem judicial exigir.
 
 5.3. Não vendemos dados pessoais.
+
+5.4. **Dados do Google Agenda.** Quando você conecta o Google Agenda, acessamos só o que o atendimento precisa: a lista das suas agendas (para você escolher uma), os horários ocupados da agenda escolhida e os eventos que o Consultório Aberto cria nela. Usamos esses dados apenas para mostrar horários livres e criar, mudar ou cancelar os atendimentos marcados pelo painel ou pelo assistente. O uso e a transferência, para qualquer outro aplicativo, de informações recebidas das APIs do Google seguem a [Política de Dados do Usuário dos Serviços de API do Google](https://developers.google.com/terms/api-services-user-data-policy), incluindo os requisitos de Uso Limitado. Não usamos dados do Google para publicidade, não os vendemos, não os usamos para treinar modelos de IA e nenhuma pessoa os lê, salvo com o seu consentimento, para segurança ou por exigência legal. Você pode desconectar a qualquer momento no painel ou em https://myaccount.google.com/permissions; ao desconectar, apagamos os tokens de acesso.
 
 ## 6. Transferência internacional
 
