@@ -550,8 +550,9 @@ Spec: 05 ("Agenda por profissional"), 10 ("Agenda"), H-45. Bloqueio: código; ve
 - [x] **(teste primeiro)** Ferramentas: `consultar_horarios`, `agendar` e `remarcar` com `profissional` opcional; a oferta guarda o profissional (`apps/worker/src/agent/professional-tools.test.ts`); fim da transferência de H-38
 - [x] `professional_services` com RLS e teste de isolamento; horários, bloqueios e serviços por profissional na API; limite de profissionais por plano (409 `plan_limit`)
 - [x] Painel: filtro por profissional na Agenda, iniciais e nome em cada atendimento, troca de profissional em Disponibilidade com "Serviços que atende"
-- [ ] Google Agenda por profissional (hoje vale para o primeiro; H-45)
-- [ ] Cobrança do profissional extra do Clínica (R$ 147) quando o plano entrar em venda
+- [x] **(teste primeiro)** Google Agenda por profissional (H-45) Feito: `calendar_integrations` por profissional, rotas com `?profissional=`, troca de profissional em Meu consultório › Google Agenda (`packages/db/src/calendar/calendar-per-professional.test.ts`, `apps/api/src/calendar/calendar.test.ts`)
+- [x] **(teste primeiro)** Cobrança do profissional extra do Clínica (R$ 147; H-67) Feito: valor da assinatura e franquia com os extras; adicionar e remover atualizam o Asaas, sem rateio (`apps/api/src/billing/extra-professionals.test.ts`, `packages/core/src/plans.test.ts`)
+- [x] **(teste primeiro)** Relatório por profissional em Resultados (promessa do Clínica no site) Feito: seção "Por profissional" com dois ou mais profissionais (`apps/api/src/results/by-professional.test.ts`). A caixa de entrada compartilhada já existia: toda a equipe convidada (Equipe) vê as mesmas Conversas
 - Pronto quando: com dois profissionais, o assistente oferece horários dos dois com o nome e grava o agendamento no profissional da oferta (teste).
 
 ### M-13 Outros segmentos e P2 (depois do piloto)

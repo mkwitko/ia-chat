@@ -9,6 +9,12 @@ export interface CalendarLink {
   onFailure: (error: unknown) => Promise<void>;
 }
 
+/** One professional's Google connection, as the panel addresses it. */
+export interface CalendarOwner {
+  tenantId: string;
+  professionalId: string;
+}
+
 /** H-45: each professional's connected calendar; undefined for one without Google. */
 export type Calendars = (professionalId: string) => CalendarLink | undefined;
 

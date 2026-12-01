@@ -11,7 +11,7 @@ import {
 import { AlertEvent, type Alert } from '@app/observability';
 import { CalendarStatus } from '../../generated/prisma/enums.ts';
 import type { Db } from '../index.ts';
-import type { CalendarLink, CalendarResolver, Calendars } from './link.ts';
+import type { CalendarLink, CalendarOwner, CalendarResolver, Calendars } from './link.ts';
 
 // Turns the stored (encrypted) integrations, one per professional (H-45), into ready CalendarLinks.
 // A dead token flips that integration to `needs_reconnect` once and tells the operator; from then
@@ -119,12 +119,6 @@ async function markIfRevoked(options: ResolverOptions, row: Stored, error: unkno
     }),
   );
   if (changed.count > 0) options.alert?.(AlertEvent.calendarDisconnected, { tenantId });
-}
-
-/** One professional's Google connection, as the panel addresses it. */
-export interface CalendarOwner {
-  tenantId: string;
-  professionalId: string;
 }
 
 /** A valid access token for the panel's own calls (listing calendars); null when not connected. */
