@@ -6,6 +6,6 @@ export default defineConfig({
   site: process.env.SITE_ORIGIN?.trim() ? process.env.SITE_ORIGIN : 'http://localhost:4321',
   trailingSlash: 'never',
   devToolbar: { enabled: false },
-  build: { format: 'file' },
+  build: { format: 'file', inlineStylesheets: 'always' },
   vite: { envDir: '../..' },
 });
