@@ -176,7 +176,8 @@ Spec: `03-whatsapp-e-conversa.md` (duas formas de conexão, motor).
 - [x] Alerta de sessão caída e pedido de novo QR code (RF-29): webhook e checagem a cada 5 minutos, alerta ao operador e push ao dono
 - [x] A mesma suíte de contrato do E-09 passa neste adaptador
 - [x] Aviso de falha em massa (RF-29b): alerta `channel_mass_failure` ao operador, que publica o aviso em `status.json`
-- [ ] Sessão cifrada em repouso (RF-29): WAHA Core só grava em arquivo; falta confirmar o disco cifrado (LUKS) no servidor (docs/ops/producao.md, seção 9)
+- [x] Sessão cifrada em repouso (RF-29): WAHA Core só grava em arquivo; coberto pela cifra AES-256 em repouso que a Oracle aplica a todo boot volume (01/12/2026) (docs/ops/producao.md, seção 9)
+- [ ] Depois de 06/12/2026: remover `cross-spawn@7.1.2` de `minimumReleaseAgeExclude` em `pnpm-workspace.yaml` (exceção do #175)
 - [x] "Visto" e "digitando" pelo canal real nos dois adaptadores, ligado no worker (`createChannelTyping`)
 
 ### E-10 Mídia e áudio
@@ -509,13 +510,13 @@ Fatia vertical em outro PR. Spec: 11 ("Funil simples", H-25), 10.
 ### M-07 Início e Resultados (P0) — **em andamento**
 Fatia vertical em outro PR. Spec: 11 ("Métricas do piloto").
 - [x] Início com "o que precisa de atenção" (substitui o texto falso de Hoje) Feito: `apps/web/src/app/home/attention-section.tsx`
-- [ ] Resultados com as métricas 1 a 7, 10, 11 e 15 e a linha de base Feito: tela, rota `/resultados` e nota de linha de base; reconciliação das métricas exibidas (1, 3, 5, 6, 8, 9, 10, 16) com teste (`apps/api/src/results/results-reconciliation.test.ts`); 3 divergências corrigidas. Falta: métricas 2, 4, 7, 11 e 15 na tela (ver H-62)
+- [x] Resultados com as métricas 1 a 7, 10, 11 e 15 e a linha de base Feito: tela, rota `/resultados` e nota de linha de base; reconciliação das métricas exibidas (1, 3, 5, 6, 8, 9, 10, 16) com teste (`apps/api/src/results/results-reconciliation.test.ts`); 3 divergências corrigidas. Métricas 2, 4, 7, 11 e 15 (01/12/2026, H-62): consultas em `packages/db/src/results/pilot-metrics.ts` com teste (histórico importado nunca conta), em `GET /api/results` e em "Ver todos os números" (`pilot-metrics.tsx`)
 - Pronto quando: cada número da tela bate com a consulta de referência da spec 11 sobre dados fictícios.
 
 ### M-08 Realizado e faltou (P0)
 Spec: 05, 11 (métrica 9). Bloqueio: código.
 - [x] Rota para marcar `completed` e `no_show` (permissão `agenda: book`), com auditoria e teste Feito: `POST /api/agenda/appointments/:id/attendance` (`attendance-route.ts`), teste em `customers.test.ts`
-- [ ] Botões na agenda; envia o cliente a "atendido" no funil (M-06) Feito: `AttendanceButtons` em Início e no histórico do cliente; o status "Cliente" vem derivado de compareceu (H-31). Falta: botões na tela Agenda
+- [x] Botões na agenda; envia o cliente a "atendido" no funil (M-06) Feito: `AttendanceButtons` em Início, no histórico do cliente e na tela Agenda (`agenda/appointment-row.tsx`, no atendimento que já começou sem marca; conferido em 01/12/2026); o status "Cliente" vem derivado de compareceu (H-31)
 - Pronto quando: a taxa de falta da spec 11 sai de dados reais.
 
 ### M-09 Cancelamento com remarcação e lista de espera (P1)

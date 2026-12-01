@@ -16,6 +16,7 @@ import { Period, useResults, type ResultsView } from './results-api';
 import { ResultsCopy as Copy } from './results-copy';
 import { durationOf, rateOf } from './results-model';
 import { HowWeCount } from './results-how';
+import { PilotMetrics, StageSection } from './pilot-metrics';
 import { TeamResults } from './results-team';
 
 const PERIODS = [Period.month, Period.lastMonth, Period.last90Days] as const;
@@ -64,15 +65,7 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
         <RecoveredSection money={results.recoveredMoney} minSample={results.minSample} />
       )}
       <ResultsCharts results={results} />
-      <Section title={Copy.mainTitle}>
-        <MetricGrid>
-          <CountMetric {...Copy.conversations} count={results.conversations} />
-          <CountMetric {...Copy.booked} count={results.appointments.booked} />
-          <NoShowMetric results={results} />
-          <ResponseMetrics results={results} />
-        </MetricGrid>
-        <p className="px-4 pt-3 text-sm text-muted-foreground md:px-0">{Copy.bookedNote}</p>
-      </Section>
+      <MainSection results={results} />
       <TeamResults team={results.byProfessional} />
       <div className="px-4 pt-8 md:px-0">
         <MoreOptions flush label={Copy.allNumbers}>
@@ -86,14 +79,30 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
             <CountMetric {...Copy.newContacts} count={results.newContacts} />
             <EscalationMetric results={results} />
             <AgendaMetrics results={results} />
+            <PilotMetrics results={results} />
           </MetricGrid>
           <OriginSection results={results} />
+          <StageSection results={results} />
         </MoreOptions>
       </div>
       <div className="px-4 pt-4 md:px-0">
         <HowWeCount dataSince={results.dataSince} />
       </div>
     </div>
+  );
+}
+
+function MainSection({ results }: Readonly<{ results: ResultsView }>) {
+  return (
+    <Section title={Copy.mainTitle}>
+      <MetricGrid>
+        <CountMetric {...Copy.conversations} count={results.conversations} />
+        <CountMetric {...Copy.booked} count={results.appointments.booked} />
+        <NoShowMetric results={results} />
+        <ResponseMetrics results={results} />
+      </MetricGrid>
+      <p className="px-4 pt-3 text-sm text-muted-foreground md:px-0">{Copy.bookedNote}</p>
+    </Section>
   );
 }
 

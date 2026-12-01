@@ -172,6 +172,16 @@ export {
   type RecoveredWeek,
 } from './results/recovered.ts';
 export {
+  UNANSWERED_AFTER_HOURS,
+  aiCostMicroUsd,
+  leadConversion,
+  leadsByStage,
+  resolvedByAssistant,
+  waitingConversations,
+  type Ratio,
+  type StageRow,
+} from './results/pilot-metrics.ts';
+export {
   contactPackages,
   endingPackages,
   type EndingPackage,

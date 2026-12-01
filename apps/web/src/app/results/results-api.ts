@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import type { Origin } from '../customers/customers-types';
+import type { Origin, Stage } from '../customers/customers-types';
 import type { RecoveredWeek } from './recovered';
 
 // Mirrors GET /api/results; the web does not import server code.
@@ -37,6 +37,12 @@ export interface ResultsView {
     afterHours: number;
     weeks: RecoveredWeek[];
   } | null;
+  /** Spec 11 metrics 2, 4, 7, 11 and 15 (H-62). */
+  waiting: { count: number; afterHours: number };
+  resolvedByAssistant: { part: number; total: number };
+  leadConversion: { part: number; total: number };
+  aiCostCents: number;
+  byStage: { stage: Stage; count: number; medianDays: number | null }[];
 }
 
 export const useResults = (period: Period) =>
