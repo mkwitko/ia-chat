@@ -1,8 +1,10 @@
-import { canAddProfessional, PlanId } from '@app/core';
+import { canAddProfessional, PlanId, type BillingProvider } from '@app/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
+import { providerFailed } from '../billing/failures.ts';
+import { repriceTeam, TeamPriceFailure } from '../billing/team-price.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from './audit.ts';
 import { notFound, parsed, tenantOf } from './guarded.ts';
@@ -20,19 +22,41 @@ const FIRST = { orderBy: { createdAt: 'asc' }, select: SELECT } as const;
 const bodySchema = z.object({ name: z.string().trim().min(1).max(MAX_NAME) }).strict();
 const idParams = z.object({ id: z.uuid() });
 
-export function registerProfessionalRoutes(app: FastifyInstance): void {
+/** H-60: with a billing provider, the subscription follows the Clínica team. */
+export function registerProfessionalRoutes(
+  app: FastifyInstance,
+  billing?: BillingProvider | undefined,
+): void {
   const manage = { preHandler: requireTenant(Permission.assistantManage) };
   app.get(PATH, { preHandler: requireTenant(Permission.assistantRead) }, (request) =>
     tenantOf(request)
       .withTenant((tx) => tx.professional.findMany(FIRST))
       .then((professionals) => ({ professionals })),
   );
-  app.post(PATH, manage, addProfessional);
+  app.post(PATH, manage, (request, reply) =>
+    billed(request, reply, () => addProfessional(request, reply, billing)),
+  );
   app.put(ITEM_PATH, manage, renameProfessional);
-  app.delete(ITEM_PATH, manage, removeProfessional);
+  app.delete(ITEM_PATH, manage, (request, reply) =>
+    billed(request, reply, () => removeProfessional(request, reply, billing)),
+  );
 }
 
-async function addProfessional(request: FastifyRequest, reply: FastifyReply) {
+/** The provider refused the new subscription value: the team change rolled back (502). */
+async function billed(request: FastifyRequest, reply: FastifyReply, work: () => Promise<unknown>) {
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof TeamPriceFailure) return providerFailed(request, reply, error.reason);
+    throw error;
+  }
+}
+
+async function addProfessional(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  billing: BillingProvider | undefined,
+) {
   const input = parsed(request, reply, bodySchema);
   if (!input) return reply;
   const { tenant, body } = input;
@@ -41,11 +65,13 @@ async function addProfessional(request: FastifyRequest, reply: FastifyReply) {
       where: { id: tenant.tenantId },
       select: { plan: true },
     });
-    if (!canAddProfessional(PlanId[plan], await tx.professional.count())) return null;
+    const before = await tx.professional.count();
+    if (!canAddProfessional(PlanId[plan], before)) return null;
     const row = await tx.professional.create({
       data: { name: body.name, tenantId: tenant.tenantId },
       select: SELECT,
     });
+    await repriceTeam(tx, { provider: billing, tenantId: tenant.tenantId, before });
     await audit(tx, tenant, {
       entity: ENTITY,
       entityId: row.id,
@@ -86,7 +112,11 @@ async function renameProfessional(request: FastifyRequest, reply: FastifyReply) 
   });
 }
 
-async function removeProfessional(request: FastifyRequest, reply: FastifyReply) {
+async function removeProfessional(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  billing: BillingProvider | undefined,
+) {
   const params = idParams.safeParse(request.params);
   if (!params.success) return notFound(reply);
   const tenant = tenantOf(request);
@@ -104,7 +134,9 @@ async function removeProfessional(request: FastifyRequest, reply: FastifyReply) 
     // Their hours, blocks and services go with them; the service links cascade.
     await tx.availabilityRule.deleteMany({ where: { professionalId: before.id } });
     await tx.timeOff.deleteMany({ where: { professionalId: before.id } });
+    const count = await tx.professional.count();
     await tx.professional.delete({ where: { id: before.id } });
+    await repriceTeam(tx, { provider: billing, tenantId: tenant.tenantId, before: count });
     await audit(tx, tenant, {
       entity: ENTITY,
       entityId: before.id,

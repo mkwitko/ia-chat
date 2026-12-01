@@ -1,11 +1,11 @@
-import { PLANS, type BillingProvider } from '@app/core';
+import { subscriptionCents, type BillingProvider } from '@app/core';
 import { markSubscriptionCancelled, SetupFee } from '@app/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
 import { fail, providerFailed } from './failures.ts';
-import { ENTITY, planBody } from './subscribe.ts';
+import { ENTITY, fitsPlan, planBody } from './subscribe.ts';
 
 const subscriptionOf = (request: FastifyRequest) => {
   const tenant = tenantOf(request);
@@ -41,9 +41,12 @@ export async function changePlan(
   const { tenant, body } = input;
   const row = await subscriptionOf(request);
   if (!row.billingSubscriptionId) return fail(reply, HttpStatus.conflict, ErrorCode.noSubscription);
+  const professionals = await tenant.withTenant((tx) => tx.professional.count());
+  if (!fitsPlan(body.plan, professionals))
+    return fail(reply, HttpStatus.conflict, ErrorCode.planLimit);
   if (openFirstCharge(row)) return fail(reply, HttpStatus.conflict, ErrorCode.firstChargeOpen);
   try {
-    const cents = PLANS[body.plan].monthlyCents;
+    const cents = subscriptionCents(body.plan, professionals);
     await provider.updateSubscriptionValue(row.billingSubscriptionId, cents);
   } catch (error) {
     return providerFailed(request, reply, error);

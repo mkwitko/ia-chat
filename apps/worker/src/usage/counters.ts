@@ -42,6 +42,7 @@ export async function countMessage(tx: Tx, input: MessageCount): Promise<UsageNo
     plan: PlanId[plan],
     conversations: row.conversations,
     capCents: overageCapCents,
+    professionals: await tx.professional.count(),
   });
   const alreadySent = status.full ? row.warned_100_at : row.warned_80_at;
   if (!status.warning || alreadySent) return null;

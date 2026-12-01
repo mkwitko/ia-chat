@@ -40,6 +40,6 @@ export function previousMonth(now: Date): Date {
 }
 
 /** Overage of a closed month in cents, computed on our side (spec 05). */
-export function overageOf(plan: PlanId, conversations: number): number {
-  return usageStatus({ plan, conversations, capCents: null }).overageCents;
+export function overageOf(plan: PlanId, conversations: number, professionals = 1): number {
+  return usageStatus({ plan, conversations, capCents: null, professionals }).overageCents;
 }

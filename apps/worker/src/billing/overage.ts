@@ -17,10 +17,14 @@ export async function chargeOverage(deps: BillingDeps, tenant: SubscribedTenant)
   const done = tenant.billingOverageThrough;
   if (done && done >= month) return false;
   if (!tenant.billingCustomerId || !tenant.billingSubscriptionId) return false;
-  const counter = await deps.db.withTenant(tenant.id, (tx) =>
-    tx.usageCounter.findUnique({ where: { tenantId_month: { tenantId: tenant.id, month } } }),
+  // ponytail: Clínica extras counted at charge time, not as they were during the month.
+  const [counter, professionals] = await deps.db.withTenant(tenant.id, (tx) =>
+    Promise.all([
+      tx.usageCounter.findUnique({ where: { tenantId_month: { tenantId: tenant.id, month } } }),
+      tx.professional.count(),
+    ]),
   );
-  const cents = overageOf(PlanId[tenant.plan], counter?.conversations ?? 0);
+  const cents = overageOf(PlanId[tenant.plan], counter?.conversations ?? 0, professionals);
   if (cents > 0) {
     const subscription = await deps.provider.getSubscription(tenant.billingSubscriptionId);
     await deps.provider.createCharge({

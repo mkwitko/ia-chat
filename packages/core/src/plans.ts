@@ -34,9 +34,12 @@ export const SETUP_FEE = 49_700;
 export const SETUP_FEE_INSTALLMENTS = 2;
 export const SETUP_FEE_INSTALLMENT = SETUP_FEE / SETUP_FEE_INSTALLMENTS;
 
-/** The first charge of a new client: the first installment of the fee plus the first month. */
-export const firstChargeCents = (plan: PlanId): number =>
-  SETUP_FEE_INSTALLMENT + PLANS[plan].monthlyCents;
+/**
+ * The first charge of a new client: the first installment of the fee plus the first month, with
+ * the Clínica extras the tenant already has.
+ */
+export const firstChargeCents = (plan: PlanId, professionals = 1): number =>
+  SETUP_FEE_INSTALLMENT + subscriptionCents(plan, professionals);
 
 /**
  * Owner decision (30/11/2026): if the assistant is not answering patients within this many business
@@ -74,6 +77,21 @@ export function extraProfessionals(plan: PlanId, count: number): number {
   return plan === PlanId.clinica ? Math.max(0, count - CLINICA_INCLUDED_PROFESSIONALS) : 0;
 }
 
+/** The monthly subscription value: the plan plus each Clínica extra professional (H-60). */
+export function subscriptionCents(plan: PlanId, professionals: number): number {
+  return (
+    PLANS[plan].monthlyCents +
+    extraProfessionals(plan, professionals) * EXTRA_PROFESSIONAL.monthlyCents
+  );
+}
+
+/** Conversations included per month: the plan's plus each Clínica extra's. */
+export function franchiseOf(plan: PlanId, professionals = 1): number {
+  return (
+    PLANS[plan].franchise + extraProfessionals(plan, professionals) * EXTRA_PROFESSIONAL.franchise
+  );
+}
+
 /** Share of the franchise that triggers the first warning (spec 01). */
 export const WARNING_PERCENT = 80;
 const FULL_PERCENT = 100;
@@ -95,10 +113,18 @@ export interface UsageInput {
   conversations: number;
   /** Owner's overage cap in cents; null means no cap. */
   capCents: number | null;
+  /** Professionals of the tenant: Clínica extras add to the franchise. Default one. */
+  professionals?: number;
 }
 
-export function usageStatus({ plan, conversations, capCents }: UsageInput): UsageStatus {
-  const { franchise, overageCents: unit } = PLANS[plan];
+export function usageStatus({
+  plan,
+  conversations,
+  capCents,
+  professionals,
+}: UsageInput): UsageStatus {
+  const unit = PLANS[plan].overageCents;
+  const franchise = franchiseOf(plan, professionals);
   const overageConversations = Math.max(0, conversations - franchise);
   const overageCents = overageConversations * unit;
   return {

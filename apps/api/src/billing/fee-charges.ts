@@ -41,7 +41,7 @@ export async function createFeeCharges(
   const reference = `${FEE_REFERENCE}:${row.id}`;
   const first = await provider.createCharge({
     customerId,
-    cents: firstChargeCents(input.plan),
+    cents: firstChargeCents(input.plan, input.professionals),
     dueDate: dateKey(tomorrow),
     description: FIRST_CHARGE_DESCRIPTION,
     reference: `${reference}:${String(FIRST_INSTALLMENT)}`,

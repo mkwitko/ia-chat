@@ -1,4 +1,4 @@
-import { monthOf, PLANS, PlanId, usageStatus } from '@app/core';
+import { monthOf, PlanId, subscriptionCents, usageStatus } from '@app/core';
 import { ChannelStatus, ControlReason, TurnState, type Db, type Prisma, type Tx } from '@app/db';
 
 // Spec 07: real AI cost (ai_usage) against plan revenue. Aggregates only; no message content (RN-38).
@@ -70,17 +70,20 @@ function readMonth(tx: Tx, tenantId: string, now: Date) {
     tx.aiUsage.aggregate({ where: { createdAt: inMonth }, _sum: { costMicroUsd: true } }),
     tx.turn.groupBy({ by: ['state'], where: { startedAt: inMonth }, _count: true }),
     tx.conversation.count({ where: handoffsIn(inMonth) }),
+    tx.professional.count(),
   ]);
 }
 
 async function clientRow(db: Db, tenant: TenantRow, now: Date): Promise<ClientRow> {
   const planId = PlanId[tenant.plan];
-  const [channels, counter, usage, turns, handoffs] = await db.withTenant(tenant.id, (tx) =>
-    readMonth(tx, tenant.id, now),
+  const [channels, counter, usage, turns, handoffs, professionals] = await db.withTenant(
+    tenant.id,
+    (tx) => readMonth(tx, tenant.id, now),
   );
   const conversations = counter?.conversations ?? 0;
-  const status = usageStatus({ plan: planId, conversations, capCents: tenant.overageCapCents });
-  const revenueCents = PLANS[planId].monthlyCents + status.overageCents;
+  const capCents = tenant.overageCapCents;
+  const status = usageStatus({ plan: planId, conversations, capCents, professionals });
+  const revenueCents = subscriptionCents(planId, professionals) + status.overageCents;
   const costCents = microUsdToCents(usage._sum.costMicroUsd ?? NO_COST);
   const count = (state: TurnState) => turns.find((t) => t.state === state)?._count ?? 0;
   return {

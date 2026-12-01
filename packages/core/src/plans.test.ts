@@ -7,6 +7,7 @@ import {
   canAddProfessional,
   extraProfessionals,
   firstChargeCents,
+  subscriptionCents,
   usageStatus,
 } from './plans.ts';
 
@@ -46,6 +47,29 @@ describe('professionals per plan (founder/pricing.md)', () => {
     expect(extraProfessionals(PlanId.clinica, 2)).toBe(0);
     expect(extraProfessionals(PlanId.clinica, 4)).toBe(2);
     expect(extraProfessionals(PlanId.agenda, 1)).toBe(0);
+  });
+
+  it('the subscription adds R$ 147 per Clínica extra; other plans never add', () => {
+    expect(subscriptionCents(PlanId.clinica, 1)).toBe(69_700);
+    expect(subscriptionCents(PlanId.clinica, 2)).toBe(69_700);
+    expect(subscriptionCents(PlanId.clinica, 3)).toBe(84_400);
+    expect(subscriptionCents(PlanId.clinica, 5)).toBe(113_800);
+    expect(subscriptionCents(PlanId.pro, 1)).toBe(49_700);
+  });
+
+  it('the first charge carries the extras of the first month', () => {
+    expect(firstChargeCents(PlanId.clinica, 3)).toBe(24_850 + 84_400);
+  });
+
+  it('each Clínica extra adds 250 conversations to the franchise', () => {
+    const usage = (professionals: number) =>
+      usageStatus({ plan: PlanId.clinica, conversations: 1_250, capCents: null, professionals });
+    expect(usage(2)).toMatchObject({ franchise: 1_000, overageConversations: 250 });
+    expect(usage(3)).toMatchObject({ franchise: 1_250, overageConversations: 0, full: true });
+    expect(
+      usageStatus({ plan: PlanId.pro, conversations: 0, capCents: null, professionals: 3 })
+        .franchise,
+    ).toBe(1_000);
   });
 });
 

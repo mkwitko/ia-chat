@@ -1,4 +1,4 @@
-import { monthOf, PLANS, PlanId, usageStatus } from '@app/core';
+import { monthOf, PlanId, subscriptionCents, usageStatus } from '@app/core';
 import { activeConversations } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
@@ -46,14 +46,20 @@ async function readUsage(request: FastifyRequest) {
     // plan screen must never show fewer conversations than the results screen of the same month.
     const seen = await activeConversations(tx, monthRange(new Date(), timezone));
     const conversations = Math.max(counter?.conversations ?? 0, seen);
+    const professionals = await tx.professional.count();
     return {
       month: month.toISOString().slice(0, MONTH_KEY_LENGTH),
       plan,
-      monthlyCents: PLANS[PlanId[plan]].monthlyCents,
+      monthlyCents: subscriptionCents(PlanId[plan], professionals),
       conversations,
       messagesByCategory: counter?.messagesByCategory ?? {},
       capCents: overageCapCents,
-      ...usageStatus({ plan: PlanId[plan], conversations, capCents: overageCapCents }),
+      ...usageStatus({
+        plan: PlanId[plan],
+        conversations,
+        capCents: overageCapCents,
+        professionals,
+      }),
     };
   });
 }
