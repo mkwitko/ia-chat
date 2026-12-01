@@ -49,6 +49,19 @@ describe('waitlist', () => {
     expect(outbox.sent.filter((m) => m.to === address)).toHaveLength(1);
   });
 
+  it('keeps the plan of interest and ignores an unknown one', async () => {
+    const [chosen, unknown] = [email(), email()];
+    await signup({ email: chosen, plan: 'pro', token: GOOD_TOKEN });
+    const odd = await signup({ email: unknown, plan: 'ouro', token: GOOD_TOKEN });
+    expect(odd.statusCode).toBe(201);
+    const plans = await db.client.waitlistEntry.findMany({
+      where: { email: { in: [chosen, unknown] } },
+      select: { email: true, plan: true },
+    });
+    expect(plans).toContainEqual({ email: chosen, plan: 'pro' });
+    expect(plans).toContainEqual({ email: unknown, plan: null });
+  });
+
   it('refuses an invalid Turnstile token and stores nothing', async () => {
     const address = email();
     const response = await signup({ email: address, token: 'falso' });

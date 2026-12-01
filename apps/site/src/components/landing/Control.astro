@@ -36,7 +36,7 @@ const verbs = [
           height="1200"
           loading="lazy"
           decoding="async"
-          alt="Tela do painel no celular: a paciente Fernanda pergunta se há horário nesta semana; abaixo, o rascunho do assistente com duas opções de horário e os botões Enviar, Editar e Descartar, e no topo o botão Assumir."
+          alt="Tela do painel no celular: a paciente Fernanda pergunta se há horário nesta semana; abaixo, a resposta do assistente para aprovar, com duas opções de horário e os botões Enviar esta resposta, Editar e Descartar; no topo, o botão Assumir, e embaixo, Responder do meu jeito."
         />
       </picture>
     </div>
@@ -75,7 +75,7 @@ const verbs = [
   .shot {
     margin: 0;
   }
-  /* Phones: the screenshot is cropped to the patient's last message and the draft to approve. */
+  /* Phones: the screenshot is cropped to the draft to approve, whole, with its buttons. */
   @media (max-width: 959px) {
     .shot .frame {
       border: 1px solid var(--line-strong);
@@ -85,7 +85,7 @@ const verbs = [
     .frame img {
       aspect-ratio: 1 / 1;
       object-fit: cover;
-      object-position: 50% 76%;
+      object-position: 50% 100%;
       border-radius: 0;
     }
   }
