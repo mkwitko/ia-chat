@@ -5,13 +5,16 @@ import { SEO_PAGES, seoPath } from './seo-pages/index.ts';
 const PAGE_FILE = /^\.\/(.*?)(\/index)?\.astro$/;
 const DYNAMIC_SEGMENT = '[';
 const HELP_PREFIX = '/ajuda';
+const ROOT_FILE = 'index';
 
 /** Pages that are plain files in src/pages ("/", "/precos", "/ajuda", ...). */
 function staticPaths(): string[] {
   return Object.keys(import.meta.glob('../pages/**/*.astro'))
     .map((file) => file.replace('../pages', '.'))
     .filter((file) => !file.includes(DYNAMIC_SEGMENT))
-    .map((file) => `/${PAGE_FILE.exec(file)?.[1] ?? ''}`);
+    .map((file) => PAGE_FILE.exec(file)?.[1] ?? '')
+    .map((path) => (path === ROOT_FILE ? '' : path))
+    .map((path) => `/${path}`);
 }
 
 /** Every public page path (the sitemap). */
