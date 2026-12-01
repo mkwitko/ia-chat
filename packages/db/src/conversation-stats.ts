@@ -1,3 +1,4 @@
+import { ControlReason } from './conversation/control.ts';
 import type { Tx } from './index.ts';
 
 // Conversation counts shared by the Results screen (API) and the weekly quality summary (worker).
@@ -31,6 +32,42 @@ export async function handedOffConversations(tx: Tx, { start, end }: TimeRange):
       and exists (select 1 from messages m where m.conversation_id::text = a.entity_id
         and m.direction = 'inbound' and not m.imported
         and m.created_at >= ${start} and m.created_at < ${end})`;
+  return row?.n ?? 0;
+}
+
+/** Why the professional ended up with a conversation (spec 11, metric 5): urgency, a hand-off by the assistant, or taking over (panel or phone). */
+const WITH_YOU_REASONS: string[] = [
+  ControlReason.safety,
+  ControlReason.agentHandoff,
+  ControlReason.dashboard,
+  ControlReason.ownerEcho,
+];
+
+/**
+ * Of the active conversations, the ones the professional had a hand in during the period
+ * (spec 11, metric 5, 30/11/2026): control went to them (audit, or the conversation's current
+ * state when that change falls in the period), they wrote (an edited draft included), or they
+ * approved a draft of the assistant.
+ */
+export async function withYouConversations(tx: Tx, { start, end }: TimeRange): Promise<number> {
+  const [row] = await tx.$queryRaw<One[]>`
+    select count(*)::int as n from conversations c
+    where exists (select 1 from messages m where m.conversation_id = c.id
+        and m.direction = 'inbound' and not m.imported
+        and m.created_at >= ${start} and m.created_at < ${end})
+      and (
+        exists (select 1 from audit_log a where a.entity = 'conversation'
+          and a.action = 'conversation.control_changed' and a.entity_id = c.id::text
+          and a.after ->> 'control' = 'human' and a.after ->> 'reason' = any(${WITH_YOU_REASONS})
+          and a.created_at >= ${start} and a.created_at < ${end})
+        or (c.control = 'human' and c.control_reason = any(${WITH_YOU_REASONS})
+          and c.control_changed_at >= ${start} and c.control_changed_at < ${end})
+        or exists (select 1 from messages o where o.conversation_id = c.id
+          and o.direction = 'outbound' and o.author = 'human' and not o.imported
+          and o.created_at >= ${start} and o.created_at < ${end})
+        or exists (select 1 from turns t where t.conversation_id = c.id
+          and t.state = 'sent' and t.draft_text is not null
+          and t.started_at >= ${start} and t.started_at < ${end}))`;
   return row?.n ?? 0;
 }
 

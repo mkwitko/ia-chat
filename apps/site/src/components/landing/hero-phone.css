@@ -172,18 +172,17 @@
   }
 }
 
-/* The one authored motion. The question and the R$ 250 answer are there at first paint; only the
-   rest of the thread follows, 300 ms apart, then the booking (in by ~2 s). Only with JS on
-   (Base.astro adds .js), so the static markup always shows the whole thread. */
+/* The one authored motion: the thread plays once, a message every 0.7 s, then the booking. Only
+   with JS on (Base.astro adds .js), so the static markup always shows the whole thread. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .msg:nth-child(n + 3),
+  .js .msg,
   .js .booking {
-    animation: msg-in 420ms var(--ease-out) both;
-    animation-delay: calc(400ms + (var(--step) - 2) * 300ms);
+    animation: msg-in 480ms var(--ease-out) both;
+    animation-delay: calc(300ms + var(--step) * 700ms);
   }
   .js .booking {
     animation-name: card-in;
-    animation-duration: 560ms;
+    animation-duration: 640ms;
   }
 }
 @keyframes msg-in {

@@ -193,6 +193,7 @@ export {
   activeConversations,
   firstResponse,
   handedOffConversations,
+  withYouConversations,
   type ResponseTime,
   type TimeRange,
 } from './conversation-stats.ts';

@@ -57,7 +57,7 @@ const COPY = {
     includes: [
       { label: 'Lista de espera' },
       { label: 'Saldo de pacotes' },
-      { label: 'Quantas consultas ele marcou fora do seu horário' },
+      { label: 'Consultas marcadas fora do horário, somadas' },
       { label: 'Leitura de documentos' },
       { label: 'Resumo de pedido de exame' },
       { label: 'Confirmação automática do sinal', soon: true },

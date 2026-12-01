@@ -11,7 +11,7 @@ export const ProfessionalCopy = defineMessages({
     servicesIntro:
       'O assistente só oferece horários deste profissional para os serviços marcados aqui.',
     allServices: 'Todos os serviços',
-    pickOne: 'Marque ao menos um serviço, ou volte para "Todos os serviços".',
+    pickOne: 'Marque ao menos um serviço, ou volte para “Todos os serviços”.',
     calendarElsewhere: (owner: string) =>
       `O Google Agenda conectado vale para a agenda de ${owner}. Para este profissional, o assistente usa só os horários e bloqueios desta página.`,
     hoursFor: (name: string) => `Horários de ${name}`,

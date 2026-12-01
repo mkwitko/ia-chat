@@ -129,10 +129,10 @@ No atendimento que já começou, o profissional marca "Compareceu" ou "Faltou" (
 
 | Número | Fórmula |
 |---|---|
-| Conversas | conversas com ao menos uma mensagem do paciente no período |
+| Conversas | conversas com ao menos uma mensagem do paciente no período; o cartão "Conversas no mês" do Início usa a mesma conta (`activeConversations`, com teste que compara os dois) |
 | Contatos novos e por origem | contatos criados no período |
 | Primeira resposta (mediana) | das conversas abertas no período (primeira mensagem do paciente dentro dele) que foram respondidas, o tempo até a primeira resposta do assistente ou do profissional |
-| Passaram para você (taxa de transferência) | conversas do período em que o controle foi para o profissional ÷ conversas do período |
+| Passaram para você (taxa de transferência) | conversas do período em que o profissional entrou: urgência, pedido de passar, assumir (painel ou celular), resposta dele ou rascunho aprovado (spec 11, métrica 5) ÷ conversas do período. O anel "Quem respondeu as conversas" usa os mesmos números: "Só com o assistente" e "Passadas para você" |
 | Agendamentos feitos / remarcações / cancelamentos | atendimentos novos criados / criados no lugar de um cancelado (M-09) / cancelados e não remarcados, no período |
 | Taxa de faltas | faltou ÷ (compareceu + faltou), só atendimentos com presença marcada; a tela diz quantos ficaram sem marca |
 | Recuperados | contatos que estavam em "Não agendou" e agendaram no período |
@@ -264,3 +264,13 @@ Rodada 5 (30/11/2026, crítica do `impeccable`, 29/40): no celular, com resposta
 - Resultados no celular: a aba Mais fica ativa e a volta é "‹ Mais".
 - Linhas de resumo: "Editar" quando abrem um editor (ou "Configurar" enquanto falta), "Abrir" (ou "Testar") só nas que levam a uma página (Conta: Plano e uso, Assinatura, Indique e ganhe). Conta › Avisos ficou só com os avisos; o tema mora em Mais › Aparência.
 - "Responder do meu jeito" é um botão secundário; no celular, o "Enviar" do rascunho ocupa a linha e Editar e Descartar dividem a de baixo. Botão principal desligado fica mais claro que qualquer botão ativo. "Plano Essencial" com o nome do plano como no catálogo.
+
+Rodada 6 (30/11/2026, crítica do `impeccable` depois do redesenho "sala de espera clara", 28/40):
+
+- Um nome, um número: o cartão "Conversas no mês" do Início conta o mesmo que "Conversas" em Resultados (pessoas que escreveram no mês) e abre Resultados.
+- Anel de Resultados: "Só com o assistente" e "Passadas para você" seguem a métrica 5 da spec 11 (urgência, pedido de passar, assumir, resposta sua ou rascunho aprovado). "Faltaram" fica em tinta hachurada, não em vermelho: vermelho é só urgência.
+- Anel do dia no Início: o círculo é o expediente (do primeiro atendimento ao fim do último), um ponto por atendimento (cheio quando já começou), o arco até agora com um traço no "agora", e no meio a hora do próximo ("Fim do dia" quando todos começaram; "Livre" sem ninguém).
+- Início no celular termina em "Hoje": "Situação do atendimento" (com a sugestão dobrada nela, numa linha) e "Ver como foi o mês" ficam só no computador; o primeiro atendimento do assistente vira um aviso que aparece uma vez e já fica marcado como visto.
+- Conversa: "Assumir" / "Devolver ao assistente" sobe para o topo, ao lado do nome; a frase de quem responde fica sob o nome no computador (no celular, só para leitor de tela).
+- Ficha do cliente: resumo com próximo atendimento, quantas vezes veio e faltou, mensagens da conversa e a última, e como chegou ("Veio pelo site", "Veio por indicação", "Cadastrado por você").
+- Mais: as descrições quebram em até duas linhas. Entrar: o botão diz "Entrando…" com o indicador. O contador de Conversas guarda o último valor enquanto a lista carrega. Situação na lateral recolhida: forma além da cor (ponto cheio, anel vazio, losango para problema) e o texto no `title`. Aspas tipográficas nos textos. No escuro, o botão do cartão de urgência é vermelho cheio. Resposta 429 (muitas chamadas) espera e tenta de novo, com pausas crescentes, nas chamadas da API e nas de login e consultório.

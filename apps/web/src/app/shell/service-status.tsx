@@ -31,11 +31,12 @@ export interface StatusLine {
   tone: Tone;
 }
 
+// Shape as well as colour (rail): working is a filled dot, idle a hollow ring, a problem a diamond.
 const DOT: Record<Tone, string> = {
-  [Tone.assistant]: 'bg-jade',
-  [Tone.ok]: 'bg-ok',
-  [Tone.idle]: 'bg-line-strong',
-  [Tone.problem]: 'bg-danger',
+  [Tone.assistant]: 'rounded-full bg-jade',
+  [Tone.ok]: 'rounded-full bg-ok',
+  [Tone.idle]: 'rounded-full border-2 border-muted-foreground',
+  [Tone.problem]: 'rotate-45 rounded-[1px] bg-danger',
 };
 
 function useAssistantLine(): StatusLine | null {
@@ -104,10 +105,13 @@ function Line({
   inline,
 }: Readonly<{ line: StatusLine; inline: boolean }>) {
   return (
-    <li className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground rail:justify-center">
+    <li
+      title={text}
+      className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground rail:justify-center"
+    >
       <Icon className="size-4 shrink-0" aria-hidden="true" />
       <span className={cn('min-w-0 text-pretty rail:sr-only', !inline && 'flex-1')}>{text}</span>
-      <span className={cn('size-2 shrink-0 rounded-full', DOT[tone])} aria-hidden="true" />
+      <span className={cn('size-2 shrink-0', DOT[tone])} aria-hidden="true" />
     </li>
   );
 }

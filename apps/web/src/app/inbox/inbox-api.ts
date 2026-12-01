@@ -111,6 +111,7 @@ export function useConversation(id: string) {
   return useQuery({
     queryKey: detailKey(id),
     queryFn: () => api<ConversationDetail>(`${BASE}/${id}`),
+    enabled: id.length > 0,
   });
 }
 

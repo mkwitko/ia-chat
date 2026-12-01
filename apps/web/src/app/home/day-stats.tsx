@@ -5,7 +5,9 @@ import { Route } from '@/routes';
 import { dayOf, dayTitle } from '../agenda/agenda-dates';
 import { needsYou } from '../inbox/conversations-screen';
 import { useConversations } from '../inbox/inbox-api';
-import { Ring } from '../screens/ring';
+import { useCanSeeResults } from '../results/results-access';
+import { DayRing } from './day-ring';
+import { dayRingOf } from './day-ring-model';
 import { firstName } from './greeting';
 import type { HomeView } from './home-api';
 import { HomeCopy } from './home-copy';
@@ -24,7 +26,9 @@ export function useGreeting(timezone: string | undefined) {
   const { morning, afternoon, evening } = HomeCopy.greeting;
   const afterNoon = hour < EVENING ? afternoon : evening;
   const hello = hour < NOON ? morning : afterNoon;
-  const today = timezone ? dayTitle(dayOf(now.toISOString(), timezone)) : undefined;
+  // The device's zone until the clinic's arrives: the date line is there from the first paint.
+  const zone = timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const today = dayTitle(dayOf(now.toISOString(), zone));
   return { title: HomeCopy.greet(hello, name), today };
 }
 
@@ -34,8 +38,6 @@ const NUMBER = 'text-[40px] leading-10 font-medium tracking-tight tabular-nums s
 const QUIET = 'text-sm text-muted-foreground';
 const LABEL = cn(QUIET, 'font-medium');
 const HOVER = 'hover:bg-muted';
-const RING_SIZE = 44;
-const RING_STROKE = 5;
 
 /** Início's numbers of the day: what waits for you, today's agenda (the ring) and the month. */
 export function DayStats({ home }: Readonly<{ home: HomeView }>) {
@@ -43,6 +45,10 @@ export function DayStats({ home }: Readonly<{ home: HomeView }>) {
   const now = Date.now();
   const total = home.today.length;
   const done = home.today.filter((item) => Date.parse(item.startsAt) < now).length;
+  const ring = dayRingOf(
+    home.today.map((item) => item.startsAt),
+    now,
+  );
   return (
     <section
       aria-label={Copy.label}
@@ -60,21 +66,30 @@ export function DayStats({ home }: Readonly<{ home: HomeView }>) {
         <span className={LABEL}>{Copy.today}</span>
         <span className="flex items-center justify-between gap-2">
           <span className={NUMBER}>{total}</span>
-          <Ring
-            share={total === 0 ? 0 : done / total}
-            size={RING_SIZE}
-            stroke={RING_STROKE}
-            track="stroke-muted"
-            fill="stroke-foreground transition-[stroke-dasharray] duration-500 ease-out"
-          />
+          <DayRing ring={ring} timezone={home.timezone} />
         </span>
         <span className={QUIET}>{Copy.todayDone(done, total)}</span>
       </Link>
-      <div className={cn(TILE, 'col-span-2 md:col-span-1')}>
-        <span className={LABEL}>{Copy.month}</span>
-        <span className={NUMBER}>{home.month.contacts}</span>
-        <span className={QUIET}>{Copy.monthBooked(home.month.booked)}</span>
-      </div>
+      <MonthTile home={home} />
     </section>
+  );
+}
+
+/** Same number as Resultados' "Conversas" (one noun, one number); opens Resultados. */
+function MonthTile({ home }: Readonly<{ home: HomeView }>) {
+  const canSeeResults = useCanSeeResults();
+  const body = (
+    <>
+      <span className={LABEL}>{Copy.month}</span>
+      <span className={NUMBER}>{home.month.conversations}</span>
+      <span className={QUIET}>{Copy.monthBooked(home.month.booked)}</span>
+    </>
+  );
+  const tile = cn(TILE, 'col-span-2 md:col-span-1');
+  if (!canSeeResults) return <div className={tile}>{body}</div>;
+  return (
+    <Link to={Route.results} className={cn(tile, HOVER)}>
+      {body}
+    </Link>
   );
 }

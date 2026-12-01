@@ -9,6 +9,7 @@ const DEFAULT_HOUR = 10;
 const SECOND = 1000;
 const HANDOFF = 'agent_handoff';
 const PANEL = 'dashboard';
+const SAFETY = 'safety';
 
 /** An instant of 2026 in UTC: `utc(11, 3)` is Nov 3 at 10:00Z. */
 export const utc = (month: number, day: number, ...time: [hour?: number, minute?: number]) =>
@@ -22,6 +23,10 @@ interface Lead {
   inbound?: { at: Date; imported?: boolean }[];
   reply?: { author: 'ai' | 'human'; afterSeconds: number; imported?: boolean };
   handoff?: { at: Date; reason: string };
+  /** The assistant's reply went out as a draft the professional approved. */
+  approvedDraft?: boolean;
+  /** Urgency left only in the conversation's state (no audit row): still counts as with you. */
+  urgentNow?: Date;
 }
 
 const wrote = (...dates: Date[]) => dates.map((at) => ({ at }));
@@ -32,8 +37,13 @@ const DEC_1_LOCAL_0000 = utc(12, 1, 3, 0);
 
 /** Leads of the fixture; the comment on each says what the metrics must do with it. */
 export const LEADS: Lead[] = [
-  // answered by the assistant in 60 s
-  { createdAt: utc(11, 2), inbound: wrote(utc(11, 2)), reply: { author: 'ai', afterSeconds: 60 } },
+  // answered by the assistant in 60 s, through a draft the professional approved: with you
+  {
+    createdAt: utc(11, 2),
+    inbound: wrote(utc(11, 2)),
+    reply: { author: 'ai', afterSeconds: 60 },
+    approvedDraft: true,
+  },
   // answered by a human in 180 s, then the assistant handed off
   {
     createdAt: utc(11, 3),
@@ -41,15 +51,20 @@ export const LEADS: Lead[] = [
     reply: { author: 'human', afterSeconds: 180 },
     handoff: { at: utc(11, 3, 11), reason: HANDOFF },
   },
-  // answered in 600 s; the owner took over from the panel (not a hand-off by the assistant)
+  // answered in 600 s; the owner took over from the panel: with you
   {
     createdAt: utc(11, 4),
     inbound: wrote(utc(11, 4)),
     reply: { author: 'ai', afterSeconds: 600 },
     handoff: { at: utc(11, 4, 11), reason: PANEL },
   },
-  // unanswered referral
-  { createdAt: utc(11, 5), origin: 'referral', inbound: wrote(utc(11, 5)) },
+  // unanswered referral, possible urgency (safety) still waiting: with you
+  {
+    createdAt: utc(11, 5),
+    origin: 'referral',
+    inbound: wrote(utc(11, 5)),
+    urgentNow: utc(11, 5, 11),
+  },
   // created by hand, never wrote: a lead by origin, not a new conversation
   { createdAt: utc(11, 6), origin: 'manual' },
   // old contact, imported history in November: counts nowhere (E-24b)
@@ -124,14 +139,30 @@ export async function seedLeads(tx: Tx, tenantId: string): Promise<string[]> {
       },
     });
     contactIds.push(contact.id);
+    const urgent = lead.urgentNow
+      ? { control: 'human' as const, controlReason: SAFETY, controlChangedAt: lead.urgentNow }
+      : {};
     const conversation = await tx.conversation.create({
-      data: { tenantId, channelId: channel.id, contactId: contact.id },
+      data: { tenantId, channelId: channel.id, contactId: contact.id, ...urgent },
     });
     await seedMessages(
       tx,
       { tenantId, conversationId: conversation.id, channelId: channel.id },
       lead,
     );
+    if (lead.approvedDraft) {
+      const at = lead.inbound?.[0]?.at ?? lead.createdAt;
+      await tx.turn.create({
+        data: {
+          tenantId,
+          conversationId: conversation.id,
+          version: 0,
+          state: 'sent',
+          draftText: 'Rascunho fictício',
+          startedAt: at,
+        },
+      });
+    }
     if (!lead.handoff) continue;
     await tx.auditLog.create({
       data: {

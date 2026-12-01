@@ -1,6 +1,7 @@
 import {
   FieldIssue,
   fieldHint,
+  FIX_FIELD,
   lostRevenue,
   MAX_COUNT,
   MAX_REAIS,
@@ -16,28 +17,22 @@ import { formatBrl, reaisToCents } from '../lib/money.ts';
 const FORM = '[data-calculator]';
 const BAR = '[data-calc-bar]';
 const RESULT = '[data-calc-result]';
-const PROBLEMS = '[data-calc-problems]';
 const OUTPUT = (name: string) => `[data-out="${name}"]`;
 const FORMULA = (name: string) => `[data-formula="${name}"]`;
 const HINT = (name: string) => `[data-clamp="${name}"]`;
 const INVALID_ATTR = 'aria-invalid';
 const INVALID_STATE = 'invalid';
 const MAX_PERCENT = 100;
+const NO_VALUE = '—';
 const CONSULT = 'consult';
 
 const plain = (limit: string) => limit;
-/** `label` names the field in the problem list above the total. */
-const LIMITS: Record<string, { max: number; unit: (limit: string) => string; label: string }> = {
-  unanswered: { max: MAX_COUNT, unit: plain, label: 'Mensagens sem resposta' },
-  booking: { max: MAX_PERCENT, unit: (limit) => `${limit}%`, label: 'Quantas % marcariam' },
-  noShows: { max: MAX_COUNT, unit: plain, label: 'Faltas por mês' },
-  [CONSULT]: { max: MAX_REAIS, unit: (limit) => `R$ ${limit}`, label: 'Valor de uma consulta' },
+const LIMITS: Record<string, { max: number; unit: (limit: string) => string }> = {
+  unanswered: { max: MAX_COUNT, unit: plain },
+  booking: { max: MAX_PERCENT, unit: (limit) => `${limit}%` },
+  noShows: { max: MAX_COUNT, unit: plain },
+  [CONSULT]: { max: MAX_REAIS, unit: (limit) => `R$ ${limit}` },
 };
-
-interface Problem {
-  field: HTMLInputElement;
-  message: string;
-}
 
 function read(field: HTMLInputElement, max: number): FieldReading {
   return field.name === CONSULT
@@ -45,8 +40,8 @@ function read(field: HTMLInputElement, max: number): FieldReading {
     : readField(field.valueAsNumber, max, field.value);
 }
 
-/** Reads a field, shows its hint and marks it; a problem when it cannot be used as typed. */
-function numberOf(form: HTMLFormElement, name: string, problems: Problem[]): number | undefined {
+/** Reads a field, shows its hint and marks it; returns undefined when it cannot be used as typed. */
+function numberOf(form: HTMLFormElement, name: string): number | undefined {
   const field = form.elements.namedItem(name);
   const limit = LIMITS[name];
   if (!(field instanceof HTMLInputElement) || !limit) return undefined;
@@ -59,13 +54,7 @@ function numberOf(form: HTMLFormElement, name: string, problems: Problem[]): num
   }
   if (message) field.setAttribute(INVALID_ATTR, 'true');
   else field.removeAttribute(INVALID_ATTR);
-  if (issue === FieldIssue.none) return value;
-  problems.push({ field, message: `${limit.label}: ${lowerFirst(message)}` });
-  return undefined;
-}
-
-function lowerFirst(value: string): string {
-  return value.charAt(0).toLowerCase() + value.slice(1);
+  return issue === FieldIssue.none ? value : undefined;
 }
 
 function plural(count: number, one: string, many: string): string {
@@ -77,43 +66,29 @@ function text(form: HTMLFormElement, selector: string, value: string): void {
   if (node) node.textContent = value;
 }
 
-/** One link per field with a problem; following it puts the cursor in that field. */
-function showProblems(form: HTMLFormElement, problems: readonly Problem[]): void {
-  const list = form.querySelector<HTMLElement>(PROBLEMS);
-  if (!list) return;
-  list.replaceChildren(
-    ...problems.map(({ field, message }) => {
-      const link = document.createElement('a');
-      link.href = `#${field.id}`;
-      link.textContent = message;
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        field.focus();
-      });
-      const item = document.createElement('li');
-      item.append(link);
-      return item;
-    }),
-  );
-  list.hidden = problems.length === 0;
+function showProblem(form: HTMLFormElement): void {
+  for (const name of ['total', 'bar']) text(form, OUTPUT(name), FIX_FIELD);
+  for (const name of ['unanswered', 'noShows']) {
+    text(form, OUTPUT(name), NO_VALUE);
+    text(form, FORMULA(name), '');
+  }
 }
 
 function update(form: HTMLFormElement): void {
-  const problems: Problem[] = [];
-  const unansweredMessages = numberOf(form, 'unanswered', problems);
-  const bookingPercent = numberOf(form, 'booking', problems);
-  const noShows = numberOf(form, 'noShows', problems);
-  const consultReais = numberOf(form, CONSULT, problems);
-  form.dataset.state = problems.length > 0 ? INVALID_STATE : '';
-  showProblems(form, problems);
-  // While a field has a problem the last valid total stays, dimmed by CSS.
-  if (
-    unansweredMessages === undefined ||
-    bookingPercent === undefined ||
-    noShows === undefined ||
-    consultReais === undefined
-  )
+  const unansweredMessages = numberOf(form, 'unanswered');
+  const bookingPercent = numberOf(form, 'booking');
+  const noShows = numberOf(form, 'noShows');
+  const consultReais = numberOf(form, CONSULT);
+  const ok =
+    unansweredMessages !== undefined &&
+    bookingPercent !== undefined &&
+    noShows !== undefined &&
+    consultReais !== undefined;
+  form.dataset.state = ok ? '' : INVALID_STATE;
+  if (!ok) {
+    showProblem(form);
     return;
+  }
   const result = lostRevenue({ unansweredMessages, bookingPercent, noShows, consultReais });
   const ticket = formatBrl(reaisToCents(consultReais));
   text(form, OUTPUT('unanswered'), formatBrl(result.unansweredCents));
@@ -141,12 +116,8 @@ function followTotal(form: HTMLFormElement): void {
 
 for (const form of document.querySelectorAll<HTMLFormElement>(FORM)) {
   followTotal(form);
-  form.addEventListener('input', (event) => {
+  form.addEventListener('input', () => {
     update(form);
-    // A new hint under the field being typed in must not end up under the keyboard.
-    if (event.target instanceof HTMLInputElement && event.target.hasAttribute(INVALID_ATTR)) {
-      event.target.closest('.field')?.scrollIntoView({ block: 'nearest' });
-    }
   });
   form.addEventListener('submit', (event) => {
     event.preventDefault();

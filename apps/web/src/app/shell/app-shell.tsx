@@ -11,6 +11,27 @@ import { AppBootSkeleton } from './boot-skeleton';
 import { Navigation } from './navigation';
 import { useServiceAlerts } from './use-service-alerts';
 
+const PENDING_KEY = 'ca-pending';
+
+function readPending(): number {
+  try {
+    return Number(localStorage.getItem(PENDING_KEY) ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** The Conversas counter keeps its last known value while the list loads (no blink to empty). */
+function usePendingCount(current: number | undefined): number {
+  if (current === undefined) return readPending();
+  try {
+    localStorage.setItem(PENDING_KEY, String(current));
+  } catch {
+    // Blocked storage: the counter just starts empty next time.
+  }
+  return current;
+}
+
 /** Signed-in frame: alert strip, navigation and the current screen. */
 export function AppShell() {
   const session = authClient.useSession();
@@ -30,7 +51,7 @@ function Frame() {
   // Início shows the same alert inside its status card: one status area per screen.
   const { pathname } = useLocation();
   const onHome = pathname === Route.home;
-  const pending = conversations.data?.filter(needsYou).length ?? 0;
+  const pending = usePendingCount(conversations.data?.filter(needsYou).length);
   return (
     <div className="flex h-full flex-col">
       {/* Only what stops the service; the way back to the setup lives in Início and Mais. */}

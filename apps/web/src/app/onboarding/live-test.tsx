@@ -11,7 +11,7 @@ const Copy = defineMessages({
   [Locale.ptBR]: {
     sendTo: 'Mande para este número:',
     noNumber:
-      'O WhatsApp ainda não está conectado. Conecte em Meu consultório › WhatsApp e volte aqui, ou toque em "Pular por agora".',
+      'O WhatsApp ainda não está conectado. Conecte em Meu consultório › WhatsApp e volte aqui, ou toque em “Pular por agora”.',
     waiting: 'Esperando a sua mensagem…',
     arrived: 'Chegou!',
     from: (who: string, text: string) => `${who}: “${text}”`,
