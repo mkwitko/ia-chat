@@ -49,13 +49,13 @@ Não é código. Quem faz é você; começa já.
 - [ ] Definir o menor escopo de calendário que atende e enviar o pedido de verificação
 
 ### E-00d Pagamentos
-- [ ] Abrir conta Asaas com CNPJ e ativar o ambiente de testes
+- [x] Abrir conta Asaas com CNPJ e ativar o ambiente de testes (ativa em produção, relato do dono; Fase 0 fechada em 30/11/2026)
 - [ ] Criar aplicativo no Mercado Pago para OAuth
 - [ ] Olhar a reputação dos dois no Reclame Aqui e falar com o comercial (bloqueio de saldo, suporte)
 
 ### E-00e Jurídico
 - [x] Minutas: termos de uso, aviso de privacidade, contrato de operador, lista de suboperadores (versão 1.0 aprovada pelo dono em 25/11/2026, sem advogado)
-- [ ] Cláusulas-padrão da ANPD com cada provedor de IA (pesquisa e checklist prontos em `docs/legal/transferencia-internacional.md`; falta o dono aceitar os DPAs e pedir os aditivos)
+- [ ] Cláusulas-padrão da ANPD com cada provedor de IA (pesquisa e checklist prontos em `docs/legal/transferencia-internacional.md`; falta o dono aceitar os DPAs e pedir os aditivos; contratos de provedor, não são nossos para aprovar)
 - [x] Termo de ciência da conexão por QR code
 - [x] Termo de consentimento do piloto para depoimento e uso de números
 
@@ -66,7 +66,7 @@ Não é código. Quem faz é você; começa já.
 ### E-00g Chaves e acessos para desenvolver
 Necessárias a partir de E-06. Vão num `.env` local, nunca no repositório.
 - [ ] Chaves de API dos provedores de IA candidatos (dois de conversa, o de juízo, o de transcrição)
-- [ ] Conta Cloudflare com R2; chave do Vercel AI Gateway
+- [x] Conta Cloudflare com R2; chave do Vercel AI Gateway (em uso em produção: backup no R2, gateway de IA)
 - [ ] Langfuse e Sentry
 - [ ] Assinatura do Mobbin por um trimestre, para E-08
 
@@ -229,7 +229,7 @@ Spec: `04-agentes-e-ia.md` (validação da saída, proteções), `01` (expansão
 - [x] **(teste primeiro, relógio falso)** Atraso alvo, descontando o tempo de processamento
 - [x] Uma mensagem por turno; divisão em duas só nos casos previstos (sem bloco extra até existirem as ferramentas de endereço e pagamento)
 - [x] Reenvio do indicador aos 20 segundos; aborto aos 45 com mensagem fixa e notificação (a notificação é Web Push, E-16)
-- [ ] Indicador de digitação pelo canal real (cliente por canal, E-24); hoje o worker não envia
+- [x] Indicador de digitação pelo canal real (cliente por canal, E-24); hoje o worker não envia Feito: #154
 
 ### E-16 Inbox
 Spec: `10-painel-e-interface.md`, `DESIGN.md`.
@@ -348,11 +348,11 @@ Spec: `05-agenda-e-pagamentos.md` (assinatura do SaaS).
 Spec: `02-arquitetura.md` (RN-10 a RN-16), `06-seguranca-e-lgpd.md`.
 - [x] Escolher o provedor pelos critérios da especificação
   - Decisão do dono (25/11/2026): o piloto roda no servidor próprio já existente (Oracle Cloud, ARM64, 2 vCPU, 12 GB), compartilhado com outros projetos; tráfego público só pelo Cloudflare Tunnel, sem porta aberta. Comparação original em `02-arquitetura.md`.
-- [ ] API, worker, Postgres e gateway na rede privada; deploy automatizado
+- [x] API, worker, Postgres e gateway na rede privada; deploy automatizado Feito: #73, #147
   - Feito no código: `docker/Dockerfile`, `docker/edge/` (Caddy em HTTP na rede interna), `cloudflared` no compose (Cloudflare Tunnel), `docker-compose.prod.yml` (nenhuma porta publicada, limites de memória, serviço `migrate`), `.github/workflows/deploy.yml` (imagens arm64 no runner ARM, GHCR; SSH desligado sem os segredos `DEPLOY_*`); o gateway de WhatsApp (WAHA) entra no compose quando o canal QR for ativado.
 - [x] Arquivamento de WAL no R2, backup completo e diferencial, cifrados (pgBackRest, `docker/postgres/`; semanal completo, diário diferencial, 4 completos retidos)
 - [x] Script de restauração em ponto no tempo num servidor descartável, executado com sucesso (`scripts/restore-pitr.sh`; ensaio completo contra MinIO local em `scripts/test-backup-drill.sh`, passou em 25/11/2026). Contra o bucket real do R2 no primeiro deploy (26/11/2026): `OK: restored to 'latest' in 226s, 37 tables`, contagens iguais
-- [ ] Alertas: WAL atrasado, disco, fila parada, canal desconectado, falha de entrega, erro de webhook
+- [x] Alertas: WAL atrasado, disco, fila parada, canal desconectado, falha de entrega, erro de webhook Feito: #147 (alerta por e-mail), #149 (monitor externo), #154 (canal em massa)
   - Feito no código: `alert(evento, contexto)` (log, Sentry e "Erros recentes" em `/operador`) para tarefa esgotada, falha de entrega, erro de webhook, turno abortado, erro de fila e rotina com falha; `GET /health` e `GET /ready` na API, `GET /ready` no worker (`WORKER_HEALTH_PORT`).
   - Falta (precisa de conta ou servidor): regras de alerta no Sentry/Axiom, monitor externo em `/ready`, e os alertas de WAL, disco e canal desconectado.
 - [ ] Segredos em cofre; Sentry e Axiom sem conteúdo de mensagem
@@ -481,8 +481,8 @@ Spec: 11 ("Limite de dado de saúde"), 06. Bloqueio: código.
 - [x] **(teste primeiro)** `registrar_duvida_sem_resposta`, `atualizar_nome_do_contato` e o resumo passam pelo juízo `informacao_de_saude`; se positivo não gravam o texto
 - [x] Limite de tamanho nas duas ferramentas; nome só se parecer nome
   - Feito: `registrar_duvida_sem_resposta` (300 caracteres) e o resumo passam por `informacao_de_saude`; positivo ou falha do juízo = não grava, com log sem conteúdo (`health_guard.blocked`). `atualizar_nome_do_contato` grava só até 5 palavras de letras (sem número nem frase longa) e depois do mesmo juízo.
-- [ ] Política de retenção do conteúdo de mensagem escrita na spec 06 e no aviso de privacidade (jurídico)
-- [ ] Sem campo de nota livre em Clientes
+- [x] Política de retenção do conteúdo de mensagem escrita na spec 06 e no aviso de privacidade (jurídico) Feito: texto em `docs/spec/06-seguranca-e-lgpd.md`, `docs/legal/aviso-privacidade-paciente.md` (7.1) e `contrato-de-operador.md` (12.1); aprovado pelo dono em 01/12/2026
+- [x] Sem campo de nota livre em Clientes Superado por H-58 (anotação particular, decisão do dono em 30/11/2026)
 - Pronto quando: um teste com texto clínico mostra que nada disso chega a `knowledge_items`, `conversations.summary` ou `contacts`.
 
 ### M-04 Perfil do negócio e horário no assistente (P0)
