@@ -18,10 +18,11 @@ export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
   // Same as Agenda: past ones nobody marked stay listed, as "Já passou" (the buttons are above).
   const upcoming = home.today;
   return (
-    <Section title={Copy.todayHeading}>
+    <Section title={Copy.todayHeading} className="@container">
       {upcoming.length === 0 && <Note>{Copy.todayEmpty}</Note>}
       {upcoming.length > 0 && (
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 px-4 md:px-0">
+        // Two columns once the track is wide enough (the wide column on a big screen), else one.
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 px-4 md:px-0 @2xl:grid-cols-2">
           {upcoming.map((item) => (
             <li key={item.id}>
               <Link to={Route.agenda} className={TODAY_CARD}>
