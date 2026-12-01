@@ -81,7 +81,7 @@ const request = (contact: number, startsAt: Date, key: string = randomUUID()): B
   key,
   createdBy: AppointmentCreator.ai,
   now: NOW,
-  calendar: link,
+  calendar: () => link,
 });
 
 const rowOf = (id: string) =>
@@ -104,7 +104,7 @@ describe('availability with Google', () => {
         from: MONDAY_9,
         to: new Date(MONDAY_9.getTime() + 3 * HOUR_MS),
         now: NOW,
-        calendar: link,
+        calendar: () => link,
       }),
     );
     expect(scope.map((slot) => slot.start)).toEqual([MONDAY_9, MONDAY_11]);
@@ -184,7 +184,7 @@ describe('reschedule and cancel follow the event', () => {
       contactId: contacts[0] ?? '',
       appointmentId: view.id,
       now: NOW,
-      calendar: link,
+      calendar: () => link,
     });
     expect(google.events.size).toBe(0);
     expect((await rowOf(view.id)).googleEventId).toBeNull();
@@ -208,7 +208,7 @@ describe('reschedule and cancel follow the event', () => {
       contactId: contacts[0] ?? '',
       appointmentId: view.id,
       now: NOW,
-      calendar: link,
+      calendar: () => link,
     });
     expect(result.ok).toBe(true);
     const row = await rowOf(view.id);
@@ -222,10 +222,11 @@ describe('revoked token', () => {
     Promise.resolve(new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 }));
 
   async function connect() {
-    await db.withTenant(tenantId, (tx) =>
+    await db.withTenant(tenantId, async (tx) =>
       tx.calendarIntegration.create({
         data: {
           tenantId,
+          professionalId: (await tx.professional.findFirstOrThrow()).id,
           refreshTokenEnc: encryptToken('refresh', KEY),
           calendarId: 'atendimentos',
         },
@@ -249,9 +250,7 @@ describe('revoked token', () => {
       calendar: first ?? undefined,
     });
     expect(result).toEqual({ ok: false, error: AgendaError.calendarUnavailable });
-    const row = await db.withTenant(tenantId, (tx) =>
-      tx.calendarIntegration.findUniqueOrThrow({ where: { tenantId } }),
-    );
+    const row = await db.withTenant(tenantId, (tx) => tx.calendarIntegration.findFirstOrThrow());
     expect(row.status).toBe(CalendarStatus.needs_reconnect);
     expect(alert).toHaveBeenCalledWith(AlertEvent.calendarDisconnected, { tenantId });
     expect(alert).toHaveBeenCalledOnce();
@@ -268,9 +267,13 @@ describe('revoked token', () => {
       config: { clientId: 'id', clientSecret: 'secret', tokenKey: KEY },
     });
     expect(await resolve(tenantId)).toBeNull();
-    await db.withTenant(tenantId, (tx) =>
+    await db.withTenant(tenantId, async (tx) =>
       tx.calendarIntegration.create({
-        data: { tenantId, refreshTokenEnc: encryptToken('refresh', KEY) },
+        data: {
+          tenantId,
+          professionalId: (await tx.professional.findFirstOrThrow()).id,
+          refreshTokenEnc: encryptToken('refresh', KEY),
+        },
       }),
     );
     const link = await resolve(tenantId);

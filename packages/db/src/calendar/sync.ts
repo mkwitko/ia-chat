@@ -3,11 +3,12 @@ import { CalendarSyncState } from '../../generated/prisma/enums.ts';
 import { toView } from '../agenda/view.ts';
 import { AgendaError, type AgendaResult, type AppointmentView } from '../agenda/types.ts';
 import type { Db } from '../index.ts';
-import type { CalendarLink } from './link.ts';
+import type { CalendarLink, Calendars } from './link.ts';
 
 // Spec 05, E-21: the appointment row is written first (the exclusion constraint decides), then
 // the Google event. The patient is confirmed only when both exist. Every write uses the event id
-// derived from our appointment id, so a retry never duplicates.
+// derived from our appointment id, so a retry never duplicates. Each appointment goes to the calendar
+// of its own professional (H-45).
 
 const NAME_SEPARATOR = ' — ';
 
@@ -16,20 +17,24 @@ interface Target {
   appointmentId: string;
 }
 
-async function eventOf(db: Db, { tenantId, appointmentId }: Target): Promise<CalendarEvent> {
+async function eventOf(
+  db: Db,
+  { tenantId, appointmentId }: Target,
+): Promise<{ event: CalendarEvent; professionalId: string }> {
   return db.withTenant(tenantId, async (tx) => {
     const row = await tx.appointment.findUniqueOrThrow({
       where: { id: appointmentId },
       include: { service: true, contact: true },
     });
     const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } });
-    return {
+    const event = {
       id: eventIdFor(row.id),
       summary: [row.service.name, row.contact.name].filter(Boolean).join(NAME_SEPARATOR),
       startsAt: row.startsAt,
       endsAt: row.endsAt,
       timeZone: tenant.timezone,
     };
+    return { event, professionalId: row.professionalId };
   });
 }
 
@@ -47,13 +52,18 @@ function mark(
   );
 }
 
-/** Writes the event for a new appointment. On failure the row stays, flagged "não sincronizado". */
+/**
+ * Writes the event for a new appointment. On failure the row stays, flagged "não sincronizado".
+ * A professional without a calendar now (disconnected meanwhile): nothing to write.
+ */
 async function pushNew(
   db: Db,
-  link: CalendarLink,
+  calendars: Calendars,
   target: Target,
 ): Promise<AppointmentView | null> {
-  const event = await eventOf(db, target);
+  const { event, professionalId } = await eventOf(db, target);
+  const link = calendars(professionalId);
+  if (!link) return toView(await mark(db, target, { calendarSync: CalendarSyncState.none }));
   try {
     await link.provider.insert({ calendarId: link.calendarId, event });
   } catch (error) {
@@ -73,26 +83,27 @@ async function pushNew(
  */
 export async function finishBook(
   db: Db,
-  link: CalendarLink | undefined,
+  calendars: Calendars | undefined,
   { view, tenantId }: { view: AppointmentView; tenantId: string },
 ): Promise<AgendaResult<AppointmentView>> {
   if (
-    !link ||
+    !calendars ||
     view.calendarSync === CalendarSyncState.synced ||
     view.calendarSync === CalendarSyncState.none
   )
     return { ok: true, value: view };
-  const pushed = await pushNew(db, link, { tenantId, appointmentId: view.id });
+  const pushed = await pushNew(db, calendars, { tenantId, appointmentId: view.id });
   return pushed ? { ok: true, value: pushed } : { ok: false, error: AgendaError.notSynced };
 }
 
 /** Deletes the appointment's event, if it has one. A failure is flagged and retried later. */
-export async function removeEvent(db: Db, link: CalendarLink | undefined, target: Target) {
-  if (!link) return;
+export async function removeEvent(db: Db, calendars: Calendars | undefined, target: Target) {
+  if (!calendars) return;
   const row = await db.withTenant(target.tenantId, (tx) =>
     tx.appointment.findUnique({ where: { id: target.appointmentId } }),
   );
-  if (!row?.googleEventId) return;
+  const link: CalendarLink | undefined = row ? calendars(row.professionalId) : undefined;
+  if (!row?.googleEventId || !link) return;
   try {
     await link.provider.delete({ calendarId: link.calendarId, eventId: row.googleEventId });
   } catch (error) {

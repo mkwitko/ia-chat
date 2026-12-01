@@ -8,7 +8,6 @@ model Professional {
   messageExamples  String[] @default([]) @map("message_examples")
   /// The four tone questions as answered in the panel; tone_of_voice is derived from them.
   toneAnswers      Json     @default("{}") @map("tone_answers")
-  googleCalendarId String?  @map("google_calendar_id")
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -18,6 +17,7 @@ model Professional {
   timeOffs          TimeOff[]             @relation("TimeOff_professional")
   appointments      Appointment[]         @relation("Appointment_professional")
   services          ProfessionalService[] @relation("ProfessionalService_professional")
+  calendar          CalendarIntegration[] @relation("CalendarIntegration_professional")
 
   @@unique([tenantId, id])
   @@map("professionals")

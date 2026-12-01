@@ -94,9 +94,15 @@ export {
   calendarAccessToken,
   createCalendarResolver,
   googleClientOf,
+  type CalendarOwner,
   type ResolverOptions,
 } from './calendar/resolver.ts';
-export { externalBusyOf, type CalendarLink, type CalendarResolver } from './calendar/link.ts';
+export {
+  externalBusyOf,
+  type CalendarLink,
+  type CalendarResolver,
+  type Calendars,
+} from './calendar/link.ts';
 export { listUpcoming } from './agenda/upcoming.ts';
 export { loadScope, slotsIn } from './agenda/availability.ts';
 export {

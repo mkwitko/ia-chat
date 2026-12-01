@@ -79,8 +79,9 @@ const stateOf = async () => (await call('GET', BASE)).json<{ state: string }>().
 describe('oauth state', () => {
   it('binds tenant and user, and rejects tampering and expiry', () => {
     const now = new Date();
-    const state = signState({ tenantId: 't', userId: 'u', secret: SECRET, now });
-    expect(verifyState({ state, secret: SECRET, now })).toEqual({ tenantId: 't', userId: 'u' });
+    const bound = { tenantId: 't', userId: 'u', professionalId: 'p' };
+    const state = signState({ ...bound, secret: SECRET, now });
+    expect(verifyState({ state, secret: SECRET, now })).toEqual(bound);
     expect(verifyState({ state: `${state}x`, secret: SECRET, now })).toBeNull();
     expect(verifyState({ state, secret: 'another-secret', now })).toBeNull();
     const later = new Date(now.getTime() + DAY_MS);
@@ -222,5 +223,34 @@ describe('panel booking goes through the same calendar path', () => {
     insertStatus = 200;
     expect(failed.statusCode).toBe(409);
     expect(failed.json()).toEqual({ error: 'agendamento_nao_sincronizado' });
+  });
+});
+
+describe('one Google per professional (H-45)', () => {
+  it('a second professional connects their own calendar; the first keeps theirs', async () => {
+    const second = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.professional.create({ data: { tenantId, name: 'Dra. Segunda (fictícia)' } }),
+    );
+    const theirs = `${BASE}?profissional=${second.id}`;
+    const stateFor = async (url: string) => (await call('GET', url)).json<{ state: string }>().state;
+    expect(await stateFor(theirs)).toBe('not_connected');
+    const connect = await call('POST', `${BASE}/connect?profissional=${second.id}`);
+    const state = new URL(connect.json<{ url: string }>().url).searchParams.get('state') ?? '';
+    const back = await ctx.app.inject({
+      method: 'GET',
+      url: `${BASE}/callback?code=abc&state=${encodeURIComponent(state)}`,
+      headers: { cookie: owner },
+    });
+    expect(back.headers.location).toContain(`google=ok&profissional=${second.id}`);
+    expect(await stateFor(theirs)).toBe('choose_calendar');
+    expect(await stateOf()).toBe('connected');
+    expect((await call('DELETE', theirs)).statusCode).toBe(200);
+    expect(await stateFor(theirs)).toBe('not_connected');
+    expect(await stateOf()).toBe('connected');
+  });
+
+  it("another tenant's or an unknown professional is not found", async () => {
+    expect((await call('GET', `${BASE}?profissional=${randomUUID()}`)).statusCode).toBe(404);
+    expect((await call('POST', `${BASE}/connect?profissional=nope`)).statusCode).toBe(404);
   });
 });

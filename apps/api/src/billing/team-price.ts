@@ -6,8 +6,10 @@ import type { Tx } from '@app/db';
 
 /** The provider refused the new value; the caller's transaction rolls back. */
 export class TeamPriceFailure extends Error {
-  constructor(readonly reason: unknown) {
+  readonly reason: unknown;
+  constructor(reason: unknown) {
     super('subscription value not updated');
+    this.reason = reason;
   }
 }
 

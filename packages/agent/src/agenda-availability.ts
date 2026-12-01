@@ -13,7 +13,7 @@ import {
   recordOffers,
   slotsAcross,
   vacationReturn,
-  type CalendarLink,
+  type Calendars,
   type Tx,
 } from '@app/db';
 import { tool } from 'ai';
@@ -71,7 +71,7 @@ async function offered(
 interface OfferRun {
   context: OfferContext;
   record: boolean;
-  calendar: CalendarLink | undefined;
+  calendar: Calendars | undefined;
 }
 
 interface AvailabilityQuery {

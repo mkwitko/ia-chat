@@ -7,7 +7,7 @@ import {
 } from '@app/core';
 import { AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
-import { externalBusyOf, type CalendarLink } from '../calendar/link.ts';
+import { externalBusyOf, type Calendars } from '../calendar/link.ts';
 import { AgendaFailure, AgendaError } from './types.ts';
 
 const MINUTES_PER_HOUR = 60;
@@ -33,22 +33,6 @@ export async function loadScope(tx: Tx): Promise<AgendaScope> {
   };
 }
 
-/**
- * H-45: the tenant's Google Calendar (E-21) is the first professional's. The others run on the
- * panel's rules only, so their bookings neither read nor write it.
- */
-export async function calendarFor(
-  tx: Tx,
-  { professionalId, calendar }: { professionalId: string; calendar?: CalendarLink | undefined },
-): Promise<CalendarLink | undefined> {
-  if (!calendar) return undefined;
-  const first = await tx.professional.findFirst({
-    orderBy: { createdAt: 'asc' },
-    select: { id: true },
-  });
-  return first?.id === professionalId ? calendar : undefined;
-}
-
 const minuteOf = (time: Date): number =>
   time.getUTCHours() * MINUTES_PER_HOUR + time.getUTCMinutes();
 
@@ -59,8 +43,8 @@ export interface SlotWindow {
   from: Date;
   to: Date;
   now: Date;
-  /** The tenant's connected calendar: its busy time is subtracted for its owner (E-21, H-45). */
-  calendar?: CalendarLink | undefined;
+  /** The connected calendars: the professional's busy time is subtracted (E-21, H-45). */
+  calendar?: Calendars | undefined;
 }
 
 /** Reads the inputs of `availableSlots` for one professional. */
@@ -78,9 +62,7 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
         endsAt: { gt: from },
       },
     }),
-    calendarFor(tx, { professionalId, calendar }).then((link) =>
-      externalBusyOf(link, { from, to: new Date(to.getTime() + longest) }),
-    ),
+    externalBusyOf(calendar?.(professionalId), { from, to: new Date(to.getTime() + longest) }),
   ]);
   return availableSlots({
     rules: rules.map(toRule),

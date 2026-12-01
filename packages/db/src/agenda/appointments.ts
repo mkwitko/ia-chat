@@ -6,10 +6,10 @@ import {
 } from '../../generated/prisma/enums.ts';
 import type { Db, Tx } from '../index.ts';
 import { finishBook, removeEvent } from '../calendar/sync.ts';
-import type { CalendarLink } from '../calendar/link.ts';
+import type { Calendars } from '../calendar/link.ts';
 import { withStageSync } from '../customers/sync.ts';
 import { assertBelowLimit, assertNotice, ownedLive, professionalFor } from './guards.ts';
-import { calendarFor, loadScope } from './availability.ts';
+import { loadScope } from './availability.ts';
 import { toView } from './view.ts';
 import { rebookSource, settleWaitlist } from './waitlist.ts';
 import { cancelPendingMessages, scheduleMessages } from '../reminders/schedule.ts';
@@ -42,8 +42,8 @@ export interface BookRequest {
   key: string;
   createdBy: AppointmentCreator;
   now: Date;
-  /** The tenant's connected calendar (E-21): availability is revalidated against it and the event written. */
-  calendar?: CalendarLink | undefined;
+  /** Connected calendars (E-21, H-45): the professional's is revalidated and gets the event. */
+  calendar?: Calendars | undefined;
   /** H-52: hold the slot until the deposit is confirmed; no message goes out before that. */
   deposit?: DepositHold | undefined;
 }
@@ -59,7 +59,7 @@ export interface CancelRequest {
   contactId: string;
   appointmentId: string;
   now: Date;
-  calendar?: CalendarLink | undefined;
+  calendar?: Calendars | undefined;
 }
 
 export async function bookAppointment(db: Db, req: BookRequest) {
@@ -135,7 +135,7 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
   await assertBelowLimit(tx, req);
   const endsAt = new Date(req.startsAt.getTime() + service.durationMinutes * MS_PER_MINUTE);
   const professionalId = await professionalFor(tx, { scope, req, service });
-  const calendar = await calendarFor(tx, { professionalId, calendar: req.calendar });
+  const calendar = req.calendar?.(professionalId);
   const created = await tx.appointment.create({
     data: {
       tenantId: req.tenantId,

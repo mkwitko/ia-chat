@@ -1,7 +1,7 @@
 import { type CalendarProvider, type Interval } from '@app/core';
 import { AgendaError, AgendaFailure } from '../agenda/types.ts';
 
-/** A tenant's connected calendar, ready to call. Absent (undefined) means "our rules only". */
+/** A professional's connected calendar, ready to call. Absent (undefined) means "our rules only". */
 export interface CalendarLink {
   provider: CalendarProvider;
   calendarId: string;
@@ -9,8 +9,11 @@ export interface CalendarLink {
   onFailure: (error: unknown) => Promise<void>;
 }
 
-/** Null when the tenant has no calendar connected and chosen. */
-export type CalendarResolver = (tenantId: string) => Promise<CalendarLink | null>;
+/** H-45: each professional's connected calendar; undefined for one without Google. */
+export type Calendars = (professionalId: string) => CalendarLink | undefined;
+
+/** Null when no professional of the tenant has connected Google. */
+export type CalendarResolver = (tenantId: string) => Promise<Calendars | null>;
 
 /**
  * Busy intervals of the connected calendar, or none without one. A calendar that cannot be read

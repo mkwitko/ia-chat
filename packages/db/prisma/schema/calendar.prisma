@@ -1,4 +1,4 @@
-// Google Calendar integration (E-21). One per tenant; the tokens are AES-GCM ciphertext (spec 06).
+// Google Calendar integration (E-21). One per professional (H-45); the tokens are AES-GCM ciphertext (spec 06).
 
 enum CalendarStatus {
   connected
@@ -16,7 +16,9 @@ enum CalendarSyncState {
 
 model CalendarIntegration {
   id              String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId        String         @unique @map("tenant_id") @db.Uuid
+  tenantId        String         @map("tenant_id") @db.Uuid
+  /// Whose agenda this Google calendar is (H-45): busy time and events are theirs.
+  professionalId  String         @map("professional_id") @db.Uuid
   status          CalendarStatus @default(connected)
   refreshTokenEnc String         @map("refresh_token_enc")
   accessTokenEnc  String?        @map("access_token_enc")
@@ -28,7 +30,9 @@ model CalendarIntegration {
   createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  professional Professional @relation("CalendarIntegration_professional", fields: [tenantId, professionalId], references: [tenantId, id], onDelete: Cascade)
 
+  @@unique([tenantId, professionalId])
   @@map("calendar_integrations")
 }

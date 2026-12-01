@@ -14,10 +14,12 @@ import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { tenantOf } from '../setup/guarded.ts';
 import { registerCalendarChoiceRoutes } from './choice-routes.ts';
+import { integrationOf, ownerMissing, ownerOf, PROFESSIONAL_PARAM } from './owner.ts';
 import { signState, verifyState } from './state.ts';
 
-// E-21 / spec 05: connect Google Calendar by OAuth. The consent is bound to tenant and user by a
-// signed `state`; the tokens are stored encrypted (spec 06).
+// E-21 / spec 05: connect Google Calendar by OAuth, one per professional (H-45). The consent is
+// bound to tenant, user and professional by a signed `state`; the tokens are stored encrypted
+// (spec 06).
 
 const BASE = '/api/calendar/google';
 const CALLBACK = `${BASE}/callback`;
@@ -69,18 +71,24 @@ function reason(request: FastifyRequest) {
   return translateProviderError({ provider: Provider.google, code: motivo });
 }
 
-async function status(request: FastifyRequest) {
-  const row = await tenantOf(request).withTenant((tx) => tx.calendarIntegration.findFirst());
+async function status(request: FastifyRequest, reply: FastifyReply) {
+  const owner = await ownerOf(request);
+  if (!owner) return ownerMissing(reply);
+  const row = await tenantOf(request).withTenant((tx) =>
+    tx.calendarIntegration.findUnique({ where: integrationOf(owner) }),
+  );
   const available = request.server.calendar.options !== null;
   return { state: stateOf(row, available), calendarName: row?.calendarName ?? null };
 }
 
-function connect(request: FastifyRequest, reply: FastifyReply) {
+async function connect(request: FastifyRequest, reply: FastifyReply) {
   const options = request.server.calendar.options;
   if (!options) return reply.code(HttpStatus.unavailable).send({ error: ErrorCode.calendarOff });
-  const { tenantId, userId } = tenantOf(request);
+  const owner = await ownerOf(request);
+  if (!owner) return ownerMissing(reply);
+  const { userId } = tenantOf(request);
   const { secret, redirectUri } = request.server.calendar;
-  const state = signState({ tenantId, userId, secret, now: new Date() });
+  const state = signState({ ...owner, userId, secret, now: new Date() });
   return { url: authorizationUrl({ clientId: options.config.clientId, redirectUri, state }) };
 }
 
@@ -100,14 +108,15 @@ async function callback(request: FastifyRequest, reply: FastifyReply) {
     bound.tenantId === session.session.activeOrganizationId;
   if (!valid || !query.success) {
     const refusal = refusalQuery.safeParse(request.query);
-    return reply.redirect(panelUrl(request, Outcome.failed, refusal.data?.error));
+    return reply.redirect(panelUrl(request, Outcome.failed, { reason: refusal.data?.error }));
   }
   const connected = await connectTenant(request, {
     ...bound,
     options,
     code: query.data.code,
   });
-  return reply.redirect(panelUrl(request, connected ? Outcome.connected : Outcome.failed));
+  const outcome = connected ? Outcome.connected : Outcome.failed;
+  return reply.redirect(panelUrl(request, outcome, { professionalId: bound.professionalId }));
 }
 
 /** Exchanges the code and stores the tokens; false (never an exception) when Google refuses. */
@@ -135,6 +144,7 @@ async function connectTenant(
 interface ConnectInput {
   tenantId: string;
   userId: string;
+  professionalId: string;
   options: NonNullable<FastifyInstance['calendar']['options']>;
 }
 
@@ -144,7 +154,7 @@ function store(
     tokens: { accessToken: string; expiresAt: Date; refreshToken: string };
   },
 ) {
-  const { tenantId, userId, options, tokens } = input;
+  const { tenantId, userId, professionalId, options, tokens } = input;
   const key = options.config.tokenKey;
   const data = {
     status: CalendarStatus.connected,
@@ -153,17 +163,26 @@ function store(
     accessExpiresAt: tokens.expiresAt,
     connectedByUser: userId,
   };
-  // The chosen calendar is kept when the same tenant reconnects.
+  // The chosen calendar is kept when the same professional reconnects. The composite foreign key
+  // refuses a professional of another tenant.
   return request.server.db.withTenant(tenantId, (tx) =>
     tx.calendarIntegration.upsert({
-      where: { tenantId },
-      create: { tenantId, ...data },
+      where: integrationOf({ tenantId, professionalId }),
+      create: { tenantId, professionalId, ...data },
       update: data,
     }),
   );
 }
 
-function panelUrl(request: FastifyRequest, outcome: Outcome, reasonCode?: string): string {
-  const why = reasonCode ? `&motivo=${encodeURIComponent(reasonCode)}` : '';
-  return `${request.server.calendar.webOrigin}${PANEL_PAGE}?google=${outcome}${why}`;
+function panelUrl(
+  request: FastifyRequest,
+  outcome: Outcome,
+  { reason, professionalId }: { reason?: string | undefined; professionalId?: string } = {},
+): string {
+  const why = reasonCode(reason);
+  const whose = professionalId ? `&${PROFESSIONAL_PARAM}=${professionalId}` : '';
+  return `${request.server.calendar.webOrigin}${PANEL_PAGE}?google=${outcome}${why}${whose}`;
 }
+
+const reasonCode = (reason: string | undefined) =>
+  reason ? `&motivo=${encodeURIComponent(reason)}` : '';

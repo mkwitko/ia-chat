@@ -177,7 +177,12 @@ describe('Resultados against the spec 11 reference queries (month of Nov 2026, A
   });
 
   it('keeps each tenant to its own rows', async () => {
-    expect(await view(tenantB)).toEqual(await view(tenantA));
+    // Each tenant has its own professionals: compare their counts, not their ids and names.
+    const comparable = async (tenantId: string) => {
+      const { byProfessional, ...rest } = await view(tenantId);
+      return { ...rest, team: byProfessional.map((one) => [one.booked, one.attended, one.noShow]) };
+    };
+    expect(await comparable(tenantB)).toEqual(await comparable(tenantA));
     expect((await view(tenantA)).conversations).toBe(7);
   });
 
