@@ -398,13 +398,13 @@ Spec: `09-site-aquisicao-suporte.md`.
 - [x] `apps/site` em Astro no Cloudflare Pages, com os tokens do `DESIGN.md` (saída estática; `pnpm site:build`; o deploy fica para quando houver a conta e o domínio)
 - [x] Página inicial com os blocos da especificação, sem depoimento ou número inventado (o botão da demonstração entra com S-03; até lá a ação principal é a lista de espera)
 - [x] Lista de espera com Turnstile e confirmação por e-mail (`POST /api/waitlist`, tabela `waitlist_entries`, CORS só para `SITE_ORIGIN`)
-- [ ] Medição de uso e banner de consentimento (não feito: a medição sem cookie ainda exige conta e token, por exemplo Cloudflare Web Analytics; sem medição, não há o que consentir)
-- [ ] CI com Lighthouse: LCP abaixo de 2 segundos, acessibilidade 95 ou mais (não feito: exige Chrome no CI e um passo novo no workflow; as páginas são HTML estático sem fonte externa nem imagem)
+- [x] Medição de uso sem cookie: beacon do Cloudflare Web Analytics, só quando `PUBLIC_CF_BEACON_TOKEN` está definido no build (variável do repositório para o deploy). Sem cookie, não há banner de consentimento. Falta o dono criar o site no Cloudflare Web Analytics e definir o token
+- [x] CI com Lighthouse: job `lighthouse` no CI, só para `apps/site` (`apps/site/lighthouserc.json`: desempenho 90, acessibilidade 95, SEO 95, boas práticas 90, em 5 páginas)
 - [x] Revisão com `impeccable` (crítica de 30/11/2026: 27/40; achados corrigidos, refazer a crítica para confirmar a nota)
 
 ### S-02 Páginas legais
 - [x] Termos, privacidade, contrato de operador, suboperadores e aviso ao paciente, renderizados de `docs/legal/` (`/termos`, `/privacidade`, `/contrato-de-operador`, `/suboperadores`, `/aviso-ao-paciente`, `/termo-conexao-qr`), com links no rodapé
-- [ ] Política de cookies (só quando o site passar a usar cookies)
+- [x] Política de cookies (`/cookies`, `docs/legal/politica-de-cookies.md`, no rodapé): o site não usa cookies de rastreamento; o painel usa só os do login. Política de privacidade na 1.2
 
 ### S-03 Número de demonstração
 - [ ] Tenant de consultório fictício num número nosso, pela conexão oficial
@@ -434,8 +434,8 @@ Spec: `09-site-aquisicao-suporte.md`.
 - [ ] Transferência para nós pelo inbox
 
 ### S-08 Busca
-- [ ] Sitemap, canônicas, dados estruturados, imagens de compartilhamento, `llms.txt`
-- [ ] Página da primeira especialidade e de três problemas
+- [x] Sitemap (`/sitemap.xml`, endpoint próprio, sem dependência nova), canônicas, Open Graph e Twitter, JSON-LD (Organization em todas as páginas, SoftwareApplication com os preços em `/precos`), `robots.txt` com o sitemap, `llms.txt`. `SITE_ORIGIN` agora vai ao build da imagem (antes as canônicas sairiam com localhost): definir a variável `SITE_ORIGIN` do repositório
+- [x] Página da primeira especialidade (`/para/quiropraxia`) e de três problemas (`/problemas/mensagens-sem-resposta-fora-do-horario`, `/problemas/faltas-e-no-show`, `/problemas/cobranca-de-sinal`)
 - [ ] Search Console configurado
 
 ---

@@ -13,3 +13,4 @@ founder/
 .foundry/**/*.json
 .foundry/reports/
 .foundry/shared-knowledge-and-artifact-contracts.md
+apps/site/.lighthouseci/
