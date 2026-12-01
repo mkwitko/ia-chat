@@ -1,6 +1,6 @@
 # Política de Privacidade — Consultório Aberto
 
-**Versão 1.1 — vigente a partir de 30/11/2026**
+**Versão 1.2 — vigente a partir de 01/12/2026**
 
 ## 1. A quem se aplica
 
@@ -76,7 +76,7 @@ b) **visitantes do site** e quem entra na lista de espera.
 
 9.1. O painel usa cookies essenciais de sessão e de autenticação, sem os quais não funciona.
 
-9.2. O site não usa cookies de publicidade nem de análise na data desta versão. A verificação anti-robô (Cloudflare Turnstile) pode tratar dados técnicos do navegador. Se passarmos a usar cookies não essenciais, pediremos consentimento antes.
+9.2. O site não usa cookies de publicidade nem de análise na data desta versão; mede visitas com o Cloudflare Web Analytics, sem cookies e sem perfil individual (detalhes na [Política de Cookies](politica-de-cookies.md)). A verificação anti-robô (Cloudflare Turnstile) pode tratar dados técnicos do navegador. Se passarmos a usar cookies não essenciais, pediremos consentimento antes.
 
 ## 10. Seus direitos
 

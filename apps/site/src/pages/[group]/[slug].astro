@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SEO_PAGES, seoPath } from '../../lib/seo-pages/index.ts';
+
+export function getStaticPaths() {
+  return SEO_PAGES.map((page) => ({
+    params: { group: page.group, slug: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const related = SEO_PAGES.filter((other) => other.slug !== page.slug);
+---
+
+<Base title={page.title} description={page.description} path={seoPath(page)}>
+  <article class="doc seo">
+    <div class="prose">
+      <h1>{page.h1}</h1>
+      <p class="lede">{page.lede}</p>
+    </div>
+    {
+      page.sections.map((section) => (
+        <section class="prose">
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((text) => <p>{text}</p>)}
+          {section.bullets && <ul>{section.bullets.map((item) => <li>{item}</li>)}</ul>}
+        </section>
+      ))
+    }
+    <p class="seo-actions">
+      <a class="btn" href="/precos">Ver planos e preços</a>
+      <a class="btn ghost" href="/calculadora">Fazer a minha conta</a>
+    </p>
+    <nav class="prose seo-more" aria-label="Outras páginas">
+      <h2>Veja também</h2>
+      <ul>
+        {related.map((other) => <li><a href={seoPath(other)}>{other.title}</a></li>)}
+      </ul>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .seo ul {
+    padding-left: 20px;
+  }
+  .seo li {
+    margin-bottom: 8px;
+  }
+  .seo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 40px 0 0;
+  }
+  .seo-more {
+    margin: 48px 0 0;
+  }
+</style>

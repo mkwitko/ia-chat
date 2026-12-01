@@ -1,0 +1,36 @@
+import type { APIRoute } from 'astro';
+import { PLANS } from '@app/core';
+import { PLAN_NAMES, PLAN_ORDER } from '../lib/plans-view.ts';
+import { formatBrl } from '../lib/money.ts';
+import { SEO_PAGES, seoPath } from '../lib/seo-pages/index.ts';
+
+export const GET: APIRoute = ({ site }) => {
+  const url = (path: string) => new URL(path, site).href;
+  const plans = PLAN_ORDER.map(
+    (id) =>
+      `- ${PLAN_NAMES[id]}: ${formatBrl(PLANS[id].monthlyCents)} por mês, ${String(PLANS[id].franchise)} conversas incluídas`,
+  );
+  const pages = SEO_PAGES.map(
+    (page) => `- [${page.title}](${url(seoPath(page))}): ${page.description}`,
+  );
+  const body = `# Consultório Aberto
+
+> Assistente de IA no WhatsApp para profissionais de saúde autônomos no Brasil: atende pacientes, agenda, lembra e cobra o sinal. Não dá orientação clínica. O acesso é por convite.
+
+## Planos (por mês, sem fidelidade)
+
+${plans.join('\n')}
+
+Detalhes e implantação única: ${url('/precos')}
+
+## Páginas
+
+${pages.join('\n')}
+- [Planos e preços](${url('/precos')})
+- [Calculadora de receita perdida](${url('/calculadora')})
+- [Central de ajuda](${url('/ajuda')})
+- [Política de Privacidade](${url('/privacidade')})
+- [Política de Cookies](${url('/cookies')})
+`;
+  return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+};

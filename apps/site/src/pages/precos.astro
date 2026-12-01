@@ -8,6 +8,26 @@ import Invite from '../components/landing/Invite.astro';
 import { WARNING_PERCENT } from '@app/core';
 import { CONTACT_EMAIL } from '../lib/contact.ts';
 import { overageExample } from '../lib/example-bill.ts';
+import { PLANS } from '@app/core';
+import { PLAN_NAMES, PLAN_ORDER } from '../lib/plans-view.ts';
+
+const CENTS_PER_REAL = 100;
+const softwareApplication = {
+  '@type': 'SoftwareApplication',
+  name: 'Consultório Aberto',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'pt-BR',
+  description:
+    'Assistente no WhatsApp para profissionais de saúde: responde pacientes, agenda, lembra e cobra o sinal.',
+  offers: PLAN_ORDER.map((id) => ({
+    '@type': 'Offer',
+    name: PLAN_NAMES[id],
+    price: (PLANS[id].monthlyCents / CENTS_PER_REAL).toFixed(2),
+    priceCurrency: 'BRL',
+    url: new URL('/precos', Astro.site).href,
+  })),
+};
 
 // A decision flow in one column on a phone: choose the plan (with the setup fee and the guarantee
 // right under it), see one example month, the three rules past the franchise, what Meta charges and
@@ -21,6 +41,7 @@ const over = overageExample();
   title="Preços"
   description="Quatro planos com conversas incluídas por mês e implantação única, com garantia. Veja um mês de exemplo, com o custo da Meta somado."
   path="/precos"
+  jsonLd={[softwareApplication]}
   bleed
   invite
 >

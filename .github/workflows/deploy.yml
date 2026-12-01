@@ -5,7 +5,8 @@ name: Deploy
 # DEPLOY_HOST, DEPLOY_USER and DEPLOY_KEY exist (the `gate` job reports "disabled", docs/ops/producao.md).
 # The server .env keeps values containing `$` single-quoted (e.g. ASAAS_API_KEY); this job only rewrites
 # the IMAGE_PREFIX and IMAGE_TAG lines. Optional: secret DEPLOY_KNOWN_HOSTS (output of `ssh-keyscan <host>` checked by you once);
-# repository variables VITE_HELP_URL, VITE_SENTRY_DSN, PUBLIC_TURNSTILE_SITE_KEY, PUBLIC_API_URL
+# repository variables VITE_HELP_URL, VITE_SENTRY_DSN, PUBLIC_TURNSTILE_SITE_KEY, PUBLIC_API_URL,
+# PUBLIC_CF_BEACON_TOKEN (Cloudflare Web Analytics, optional), SITE_ORIGIN (https://<site domain>; canonicals and sitemap)
 # (public values baked into the panel and site bundles), DEPLOY_PATH (default /opt/consultorio-aberto).
 on:
   workflow_run:
@@ -84,6 +85,8 @@ jobs:
             VITE_RELEASE=${{ github.event.workflow_run.head_sha || github.sha }}
             PUBLIC_TURNSTILE_SITE_KEY=${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
             PUBLIC_API_URL=${{ vars.PUBLIC_API_URL }}
+            PUBLIC_CF_BEACON_TOKEN=${{ vars.PUBLIC_CF_BEACON_TOKEN }}
+            SITE_ORIGIN=${{ vars.SITE_ORIGIN }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 

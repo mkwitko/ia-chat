@@ -27,6 +27,12 @@ export const LEGAL_PAGES = [
     description: 'Como tratamos os dados dos nossos clientes e dos visitantes do site.',
   },
   {
+    id: 'politica-de-cookies',
+    slug: 'cookies',
+    title: 'Política de Cookies',
+    description: 'O site não usa cookies de rastreamento. O painel usa só os cookies do login.',
+  },
+  {
     id: OPERATOR_CONTRACT,
     slug: OPERATOR_CONTRACT,
     title: 'Contrato de Operador',
