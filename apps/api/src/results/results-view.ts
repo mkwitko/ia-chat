@@ -80,13 +80,12 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     recoveredContacts(tx, range),
     repeatBookings(tx, range),
   ]);
-  const [newContacts, origins, appointments, first, money, team] = await Promise.all([
+  const [newContacts, origins, appointments, first, money] = await Promise.all([
     newConversations(tx, range),
     newConversationsByOrigin(tx, range),
     appointmentCounts(tx, { range, now }),
     tx.contact.findFirst({ orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
     recoveredReport(tx, { tenantId, range, timezone }),
-    resultsByProfessional(tx, range),
   ]);
   return {
     period,
@@ -106,7 +105,6 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     recovered,
     repeatBookings: repeat,
     recoveredMoney: money,
-    /** Clínica: bookings and attendance per professional; empty with one. */
-    byProfessional: team,
+    byProfessional: await resultsByProfessional(tx, range),
   };
 }

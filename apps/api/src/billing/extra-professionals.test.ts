@@ -8,7 +8,7 @@ import {
   type TestContext,
 } from '../test-support.ts';
 
-// H-60: each Clínica professional beyond the two included adds R$ 147 to the Asaas subscription,
+// H-67: each Clínica professional beyond the two included adds R$ 147 to the Asaas subscription,
 // from the next invoice (no proration), both ways.
 
 const fake = new FakeBilling();
@@ -44,8 +44,8 @@ describe('Clínica extra professionals', () => {
     expect((await call('POST', '/api/billing/subscription', { plan: 'clinica' })).statusCode).toBe(
       201,
     );
-    subscriptionId = (await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } }))
-      .billingSubscriptionId!;
+    const tenant = await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } });
+    subscriptionId = tenant.billingSubscriptionId ?? '';
     expect(cents()).toBe(84_400);
     expect(fake.charges[0]?.cents).toBe(24_850 + 84_400);
   });

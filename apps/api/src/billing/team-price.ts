@@ -1,7 +1,7 @@
 import { PlanId, subscriptionCents, type BillingProvider } from '@app/core';
 import type { Tx } from '@app/db';
 
-// H-60: the Asaas subscription follows the Clínica team. Adding or removing a professional beyond
+// H-67: the Asaas subscription follows the Clínica team. Adding or removing a professional beyond
 // the two included changes the value from the next invoice (no proration, like a plan change).
 
 /** The provider refused the new value; the caller's transaction rolls back. */

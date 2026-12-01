@@ -1,4 +1,4 @@
-import { AppointmentStatus, type Tx } from '@app/db';
+import { AppointmentStatus, type Prisma, type Tx } from '@app/db';
 import type { Range } from '../period.ts';
 
 // Clínica, "Relatório por profissional": the agenda numbers of Resultados split by who serves.
@@ -15,10 +15,13 @@ export interface ProfessionalResult {
   noShow: number;
 }
 
-type Counted = { professionalId: string; _count: number }[];
+const countBy = (tx: Tx, where: Prisma.AppointmentWhereInput) =>
+  tx.appointment.groupBy({ by: ['professionalId'], where, _count: { _all: true } });
+
+type Counted = Awaited<ReturnType<typeof countBy>>;
 
 const countOf = (rows: Counted, id: string) =>
-  rows.find((row) => row.professionalId === id)?._count ?? 0;
+  rows.find((row) => row.professionalId === id)?._count._all ?? 0;
 
 export async function resultsByProfessional(tx: Tx, range: Range): Promise<ProfessionalResult[]> {
   const team = await tx.professional.findMany({
@@ -27,23 +30,10 @@ export async function resultsByProfessional(tx: Tx, range: Range): Promise<Profe
   });
   if (team.length < MIN_TEAM) return [];
   const within = { gte: range.start, lt: range.end };
-  const by = ['professionalId'] as const;
   const [booked, attended, noShow] = await Promise.all([
-    tx.appointment.groupBy({
-      by,
-      where: { createdAt: within, rescheduledFromId: null },
-      _count: true,
-    }),
-    tx.appointment.groupBy({
-      by,
-      where: { startsAt: within, status: AppointmentStatus.completed },
-      _count: true,
-    }),
-    tx.appointment.groupBy({
-      by,
-      where: { startsAt: within, status: AppointmentStatus.no_show },
-      _count: true,
-    }),
+    countBy(tx, { createdAt: within, rescheduledFromId: null }),
+    countBy(tx, { startsAt: within, status: AppointmentStatus.completed }),
+    countBy(tx, { startsAt: within, status: AppointmentStatus.no_show }),
   ]);
   return team.map(({ id, name }) => ({
     id,

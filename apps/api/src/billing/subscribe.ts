@@ -40,11 +40,11 @@ export interface RemoteInput {
   document: string;
   plan: PlanId;
   now: Date;
-  /** Professionals of the tenant: Clínica extras are priced in (H-60). */
+  /** Professionals of the tenant: Clínica extras are priced in (H-67). */
   professionals: number;
 }
 
-/** A plan takes the team as it is: one professional outside Clínica (H-60). */
+/** A plan takes the team as it is: one professional outside Clínica (H-67). */
 export const fitsPlan = (plan: PlanId, professionals: number): boolean =>
   professionals === 0 || canAddProfessional(plan, professionals - 1);
 

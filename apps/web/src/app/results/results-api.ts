@@ -28,6 +28,8 @@ export interface ResultsView {
   attendance: { attended: number; noShow: number; unmarked: number };
   recovered: number;
   repeatBookings: number;
+  /** Clínica: per professional, oldest first; empty with a single professional. */
+  byProfessional: { id: string; name: string; booked: number; attended: number; noShow: number }[];
   /** Null below Pro (H-56: the recovered-money report is a Pro feature). */
   recoveredMoney: {
     count: number;

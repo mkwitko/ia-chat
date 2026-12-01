@@ -22,11 +22,8 @@ const FIRST = { orderBy: { createdAt: 'asc' }, select: SELECT } as const;
 const bodySchema = z.object({ name: z.string().trim().min(1).max(MAX_NAME) }).strict();
 const idParams = z.object({ id: z.uuid() });
 
-/** H-60: with a billing provider, the subscription follows the Clínica team. */
-export function registerProfessionalRoutes(
-  app: FastifyInstance,
-  billing?: BillingProvider | undefined,
-): void {
+/** H-67: with a billing provider, the subscription follows the Clínica team. */
+export function registerProfessionalRoutes(app: FastifyInstance, billing?: BillingProvider): void {
   const manage = { preHandler: requireTenant(Permission.assistantManage) };
   app.get(PATH, { preHandler: requireTenant(Permission.assistantRead) }, (request) =>
     tenantOf(request)

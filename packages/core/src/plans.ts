@@ -77,7 +77,7 @@ export function extraProfessionals(plan: PlanId, count: number): number {
   return plan === PlanId.clinica ? Math.max(0, count - CLINICA_INCLUDED_PROFESSIONALS) : 0;
 }
 
-/** The monthly subscription value: the plan plus each Clínica extra professional (H-60). */
+/** The monthly subscription value: the plan plus each Clínica extra professional (H-67). */
 export function subscriptionCents(plan: PlanId, professionals: number): number {
   return (
     PLANS[plan].monthlyCents +

@@ -96,6 +96,9 @@ export const ResultsCopy = defineMessages({
     baselineNoDate:
       'Esses números começam quando o assistente passou a atender. Para comparar com antes dele, anote hoje quantas faltas e quantos pacientes novos você tem por mês.',
     requestsNote: 'Pedidos de agendamento que não viraram horário marcado não são medidos.',
+    teamTitle: 'Por profissional',
+    teamLine: (booked: number, attended: number, noShow: number) =>
+      `${String(booked)} marcados · ${String(attended)} vieram · ${String(noShow)} faltaram`,
   },
   [Locale.enUS]: {},
 });

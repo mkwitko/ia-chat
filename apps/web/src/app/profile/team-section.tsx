@@ -20,6 +20,9 @@ import {
 import { ProfileCopy as Copy } from './profile-copy';
 import { removeFeedback } from './places-section';
 
+/** Clínica includes two professionals (spec 01); more are billed (H-67). */
+const CLINICA_INCLUDED = 2;
+
 const addFeedback = (done: { onSuccess: () => void }) => ({
   onSuccess: done.onSuccess,
   onError: (error: Error) => {
@@ -36,9 +39,12 @@ export function TeamSection() {
   if (!team.data) return null;
   return (
     <div className="grid gap-3">
-      {team.data.professionals.map((member, index) => (
-        <MemberRow key={member.id} member={member} first={index === 0} edit={edit} />
+      {team.data.professionals.map((member) => (
+        <MemberRow key={member.id} member={member} edit={edit} />
       ))}
+      {team.data.professionals.length >= CLINICA_INCLUDED && (
+        <p className="text-sm text-muted-foreground">{Copy.extraPrice}</p>
+      )}
       {edit.editing === NEW_ITEM ? (
         <NameForm
           pending={add.isPending}
@@ -61,11 +67,10 @@ export function TeamSection() {
 
 interface RowProps {
   member: Professional;
-  first: boolean;
   edit: ReturnType<typeof useEditing>;
 }
 
-function MemberRow({ member, first, edit }: Readonly<RowProps>) {
+function MemberRow({ member, edit }: Readonly<RowProps>) {
   const rename = useRenameProfessional();
   const remove = useRemoveProfessional();
   if (edit.editing === member.id)
@@ -84,12 +89,7 @@ function MemberRow({ member, first, edit }: Readonly<RowProps>) {
     );
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-card shadow-card p-4">
-      <p className="grid min-w-48 flex-1 font-semibold">
-        {member.name}
-        {first && (
-          <span className="text-sm font-normal text-muted-foreground">{Copy.agendaOwner}</span>
-        )}
-      </p>
+      <p className="grid min-w-48 flex-1 font-semibold">{member.name}</p>
       <Link
         to={`${Route.clinicHours}?${PROFESSIONAL_PARAM}=${member.id}`}
         className="flex min-h-11 items-center text-sm font-medium underline underline-offset-4"

@@ -232,7 +232,8 @@ describe('one Google per professional (H-45)', () => {
       tx.professional.create({ data: { tenantId, name: 'Dra. Segunda (fictícia)' } }),
     );
     const theirs = `${BASE}?profissional=${second.id}`;
-    const stateFor = async (url: string) => (await call('GET', url)).json<{ state: string }>().state;
+    const stateFor = async (url: string) =>
+      (await call('GET', url)).json<{ state: string }>().state;
     expect(await stateFor(theirs)).toBe('not_connected');
     const connect = await call('POST', `${BASE}/connect?profissional=${second.id}`);
     const state = new URL(connect.json<{ url: string }>().url).searchParams.get('state') ?? '';

@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
 import { api } from '@/lib/api';
+import { PROFESSIONAL_PARAM } from '../agenda/professional-api';
 
-// Mirrors apps/api/src/calendar/*; the web does not import server code.
+// Mirrors apps/api/src/calendar/*; the web does not import server code. H-45: each professional
+// has their own Google; the page's `?profissional=` says whose (absent: the first).
 
 export const CalendarState = {
   off: 'off',
@@ -24,8 +27,21 @@ export interface OwnedCalendar {
 const BASE = '/api/calendar/google';
 const Method = { post: 'POST', put: 'PUT', delete: 'DELETE' } as const;
 
-export const useCalendarStatus = () =>
-  useQuery({ queryKey: [BASE], queryFn: () => api<CalendarStatus>(BASE) });
+/** The professional in the page's `?profissional=`, or undefined (the API takes the first). */
+function useOwner(): string | undefined {
+  return useSearchParams()[0].get(PROFESSIONAL_PARAM) ?? undefined;
+}
+
+const ownedPath = (path: string, owner: string | undefined) =>
+  owner ? `${path}?${new URLSearchParams({ [PROFESSIONAL_PARAM]: owner }).toString()}` : path;
+
+export const useCalendarStatus = () => {
+  const owner = useOwner();
+  return useQuery({
+    queryKey: [BASE, owner],
+    queryFn: () => api<CalendarStatus>(ownedPath(BASE, owner)),
+  });
+};
 
 export interface FriendlyError {
   message: string;
@@ -40,22 +56,27 @@ export const useConnectError = (reason: string) =>
     retry: false,
   });
 
-export const useOwnedCalendars = (enabled: boolean) =>
-  useQuery({
-    queryKey: [BASE, 'calendars'],
-    queryFn: () => api<{ calendars: OwnedCalendar[] }>(`${BASE}/calendars`),
+export const useOwnedCalendars = (enabled: boolean) => {
+  const owner = useOwner();
+  return useQuery({
+    queryKey: [BASE, owner, 'calendars'],
+    queryFn: () => api<{ calendars: OwnedCalendar[] }>(ownedPath(`${BASE}/calendars`, owner)),
     enabled,
     retry: false,
   });
+};
 
-export const useConnectGoogle = () =>
-  useMutation({
-    mutationFn: () => api<{ url: string }>(`${BASE}/connect`, { method: Method.post, body: {} }),
+export const useConnectGoogle = () => {
+  const owner = useOwner();
+  return useMutation({
+    mutationFn: () =>
+      api<{ url: string }>(ownedPath(`${BASE}/connect`, owner), { method: Method.post, body: {} }),
     // The consent happens on Google's page; it brings the user back to the panel.
     onSuccess: ({ url }) => {
       window.location.assign(url);
     },
   });
+};
 
 function useWrite<T>(call: (input: T) => Promise<unknown>) {
   const client = useQueryClient();
@@ -65,8 +86,13 @@ function useWrite<T>(call: (input: T) => Promise<unknown>) {
   });
 }
 
-export const useChooseCalendar = () =>
-  useWrite((calendarId: string) =>
-    api(`${BASE}/calendar`, { method: Method.put, body: { calendarId } }),
+export const useChooseCalendar = () => {
+  const owner = useOwner();
+  return useWrite((calendarId: string) =>
+    api(ownedPath(`${BASE}/calendar`, owner), { method: Method.put, body: { calendarId } }),
   );
-export const useDisconnectGoogle = () => useWrite(() => api(BASE, { method: Method.delete }));
+};
+export const useDisconnectGoogle = () => {
+  const owner = useOwner();
+  return useWrite(() => api(ownedPath(BASE, owner), { method: Method.delete }));
+};
