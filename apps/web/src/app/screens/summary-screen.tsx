@@ -21,7 +21,7 @@ export function SummaryScreen({ title, intro, items, help }: Readonly<SummaryScr
   return (
     <section className="w-full pb-16 md:px-8 xl:px-12">
       <BackLink to={Route.more} label={MoreCopy.title} className="mt-3 px-4 md:mt-6 md:px-0" />
-      <div className="mt-2 grid max-w-2xl gap-5">
+      <div className="mt-2 grid gap-5">
         <div className="grid gap-1 px-4 md:px-0">
           <div className="flex items-center gap-2">
             <h1 className="text-xl">{title}</h1>

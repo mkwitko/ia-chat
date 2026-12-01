@@ -52,12 +52,7 @@ function RouteSkeleton({ path }: Readonly<{ path: string }>): ReactNode {
   if (isAt(path, Route.agenda)) return <AgendaSkeleton />;
   if (path === Route.customers) return <ListSkeleton avatar={false} />;
   if (isAt(path, Route.results)) return <MetricGridSkeleton />;
-  if (isAt(path, Route.more))
-    return (
-      <div className="md:max-w-2xl">
-        <SummaryRowsSkeleton />
-      </div>
-    );
+  if (isAt(path, Route.more)) return <SummaryRowsSkeleton />;
   return <CardSkeleton />;
 }
 

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { documentDigits } from '@/lib/document-mask';
 
 // Mirrors apps/api/src/billing/billing-routes.ts; the web does not import server code.
 
@@ -63,5 +64,5 @@ export const useCancel = () =>
   useBillingMutation(() => api(SUBSCRIPTION_PATH, { method: Method.delete }));
 export const useSaveDocument = () =>
   useBillingMutation((document: string) =>
-    api(DOCUMENT_PATH, { method: Method.put, body: { document } }),
+    api(DOCUMENT_PATH, { method: Method.put, body: { document: documentDigits(document) } }),
   );

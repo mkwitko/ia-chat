@@ -7,7 +7,7 @@ import { HELP_URL, SUPPORT_FALLBACK_EMAIL } from '@/lib/config';
 import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
-import { Screen, ScreenWidth } from '../screens/screen';
+import { Screen } from '../screens/screen';
 import { Note, Section } from '../screens/section';
 import { CommonCopy } from '../setup/setup-copy';
 import { searchHelp } from './help-search';
@@ -21,11 +21,7 @@ const LINK_BUTTON = cn(buttonVariants({ variant: 'outline' }), 'h-11 justify-sta
 /** S-07 (RF-91): help center search first, then a prefilled message to support. */
 export function SupportScreen() {
   return (
-    <Screen
-      back={{ to: Route.more, label: CommonCopy.more }}
-      title={Copy.title}
-      width={ScreenWidth.form}
-    >
+    <Screen back={{ to: Route.more, label: CommonCopy.more }} title={Copy.title}>
       <p className="px-4 pb-2 text-muted-foreground md:px-0">{Copy.intro}</p>
       {HELP_URL ? <HelpSearch /> : null}
       <Contact />

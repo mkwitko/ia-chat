@@ -22,7 +22,7 @@ export const WizardCopy = defineMessages({
       },
       [Page.document]: {
         title: 'Qual é o seu CPF ou CNPJ?',
-        text: 'Só os números.',
+        text: 'Pode digitar com ou sem pontos.',
         why: 'Só para a cobrança da assinatura.',
       },
       [Page.whatsapp]: {

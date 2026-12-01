@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api';
 import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
-import { Screen, ScreenWidth } from '../screens/screen';
+import { Screen } from '../screens/screen';
 import { AccountCopy } from '../account-settings/account-copy';
 import { ReferralCopy as Copy } from './referral-copy';
 
@@ -24,11 +24,7 @@ interface ReferralView {
 export function ReferralScreen() {
   const referral = useQuery({ queryKey: [PATH], queryFn: () => api<ReferralView>(PATH) });
   return (
-    <Screen
-      back={{ to: Route.account, label: AccountCopy.title }}
-      title={Copy.title}
-      width={ScreenWidth.form}
-    >
+    <Screen back={{ to: Route.account, label: AccountCopy.title }} title={Copy.title}>
       <div className="grid gap-8 px-4 pt-2 pb-10 md:px-0">
         <p className="text-sm text-muted-foreground">{Copy.intro}</p>
         {referral.isPending && <ListSkeleton />}
