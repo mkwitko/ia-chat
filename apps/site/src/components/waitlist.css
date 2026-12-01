@@ -3,6 +3,10 @@
 .waitlist {
   padding: 24px;
 }
+/* Four fields on a phone: a tighter rhythm keeps the form inside one long scroll. */
+.waitlist .field {
+  margin-bottom: 12px;
+}
 .waitlist .opt {
   font-weight: 400;
   color: var(--ink-2);

@@ -12,6 +12,7 @@ describe('exampleBill', () => {
     expect(bill.metaAbout.replace(NBSP, ' ')).toBe('R$ 55');
     expect(bill.totalAbout.replace(NBSP, ' ')).toBe('R$ 352');
     expect(bill.freeReplies).toBe('1.000');
+    expect(bill.overage).toBe('nenhum (usou 400 de 500)');
     expect(bill.planPercent).toBeGreaterThan(80);
     expect(bill.planPercent).toBeLessThan(PERCENT);
   });

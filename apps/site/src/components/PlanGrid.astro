@@ -29,7 +29,7 @@ const plans = planOffers();
           <li>Depois disso, {plan.overage} cada</li>
           <li>{plan.professionals}</li>
         </ul>
-        <a class:list={['btn', { ghost: !plan.featured }]} href="#convite">
+        <a class:list={['btn', { ghost: !plan.featured }]} href={`?plano=${plan.id}#convite`}>
           Pedir convite
         </a>
         <div class="incl">

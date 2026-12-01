@@ -23,6 +23,9 @@ const HttpStatus = { created: 201, tooMany: 429 } as const;
 const REF_PARAM = 'ref';
 const REF_STORAGE_KEY = 'referral-code';
 const MAX_REF = 16;
+// A plan card links to ?plano=<id>#convite: the form starts with that plan chosen.
+const PLAN_PARAM = 'plano';
+const PLAN_FIELD = 'plan';
 
 type SendResult = typeof DONE | keyof Pick<typeof MESSAGES, 'invalid' | 'tooMany' | 'failed'>;
 
@@ -94,6 +97,7 @@ async function post(form: HTMLFormElement, data: FormData, token: string): Promi
         email: field(data, EMAIL_FIELD),
         name: field(data, 'name'),
         specialty: field(data, 'specialty'),
+        plan: field(data, PLAN_FIELD),
         ref: referralCode(),
         token,
       }),
@@ -143,6 +147,14 @@ function again(parts: Parts): void {
   parts.email.focus();
 }
 
+/** Selects the plan named in the address, when it is one of the options. */
+function prefillPlan(form: HTMLFormElement): void {
+  const select = form.querySelector(`select[name="${PLAN_FIELD}"]`);
+  const wanted = new URLSearchParams(window.location.search).get(PLAN_PARAM);
+  if (!(select instanceof HTMLSelectElement) || !wanted) return;
+  if ([...select.options].some((option) => option.value === wanted)) select.value = wanted;
+}
+
 function need<T extends Element>(box: ParentNode, selector: string, kind: new () => T): T {
   const found = box.querySelector(selector);
   if (!(found instanceof kind)) throw new Error(`Waitlist markup is missing ${selector}`);
@@ -175,6 +187,7 @@ for (const box of document.querySelectorAll<HTMLElement>(BOX)) {
   const parts = partsOf(box);
   allParts.push(parts);
   parts.submit.dataset.label = parts.submit.textContent;
+  prefillPlan(parts.form);
   parts.form.addEventListener('submit', (event) => {
     event.preventDefault();
     void submit(parts);

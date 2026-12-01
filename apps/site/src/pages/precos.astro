@@ -10,7 +10,7 @@ import { CONTACT_EMAIL } from '../lib/contact.ts';
 
 // A decision flow in one column on a phone: choose the plan (with the setup fee and the guarantee
 // right under it), see one example month, the three rules past the franchise, what Meta charges and
-// the modules, then the invite. Wide screens pair each step in two columns.
+// the modules (a note under it), then the invite. Wide screens pair each step in two columns.
 const warn = String(WARNING_PERCENT);
 ---
 
@@ -58,16 +58,13 @@ const warn = String(WARNING_PERCENT);
     </div>
   </section>
 
-  <section class="step wrap" aria-label="Custo da Meta e módulos à parte">
+  <section class="step single wrap" aria-labelledby="meta">
     <div class="col">
       <h2 id="meta">Custo da Meta</h2>
       <MetaCost />
-    </div>
-    <div class="col">
-      <h2 id="extras">Módulos à parte</h2>
-      <p class="prose muted">
-        Resposta em áudio e base de documentos grande, sob consulta. Peça um orçamento em{' '}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      <p class="prose muted small" id="extras">
+        <strong>Módulos à parte:</strong> resposta em áudio e base de documentos grande, sob consulta.
+        Peça um orçamento em <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
     </div>
   </section>
@@ -144,6 +141,10 @@ const warn = String(WARNING_PERCENT);
     }
     .col + .col {
       margin-top: 0;
+    }
+    /* Meta stands alone at the width of the left column, with the modules as its last note. */
+    .step.single {
+      padding-top: 96px;
     }
     .terms {
       grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);

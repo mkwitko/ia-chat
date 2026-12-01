@@ -1,4 +1,4 @@
-import { REFERRAL_CODE_PATTERN } from '@app/core';
+import { PlanId, REFERRAL_CODE_PATTERN } from '@app/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import type { EmailSender } from '../email/outbox.ts';
@@ -27,6 +27,8 @@ const bodySchema = z.object({
   specialty: z.string().trim().max(MAX_TEXT).optional(),
   /** M-11: the code of the business whose link brought the person; a bad one is ignored. */
   ref: z.string().trim().toUpperCase().regex(REFERRAL_CODE_PATTERN).optional().catch(undefined),
+  /** The plan card the person came from, if any; an unknown one is ignored. */
+  plan: z.enum(PlanId).optional().catch(undefined),
   token: z.string().min(1).max(MAX_TOKEN),
 });
 
@@ -89,6 +91,7 @@ async function signUp({ app, deps }: Context, request: FastifyRequest, reply: Fa
       ...data,
       name: data.name ?? null,
       specialty: data.specialty ?? null,
+      plan: data.plan ?? null,
       referralCode: await knownReferral(app, ref),
     },
     skipDuplicates: true,
