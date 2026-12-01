@@ -9,7 +9,7 @@
         "/problemas/faltas-e-no-show.html",
         "/cookies.html"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": { "chromeFlags": "--no-sandbox" }
     },
     "assert": {
