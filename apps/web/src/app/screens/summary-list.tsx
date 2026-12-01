@@ -17,19 +17,19 @@ export interface SummaryItem {
 }
 
 const ROW =
-  'group flex min-h-20 items-center gap-4 px-4 py-3 transition-colors hover:bg-muted active:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:px-5';
+  'group flex h-full min-h-24 items-center gap-4 px-4 py-3 transition-colors hover:bg-muted active:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:px-5';
 
 /**
- * The settings summary pattern (owner, 26/11/2026): one row per topic with its value in plain words
- * and a status. The first topic still to set up carries the page's one filled button.
+ * The settings summary pattern (owner, 26/11/2026; cards since 01/12/2026): one card per topic with
+ * its value in plain words and a status. The first topic still to set up carries the page's one filled button.
  */
 export function SummaryList({ items }: Readonly<{ items: readonly SummaryItem[] }>) {
   const shown = items.filter((item) => item.summary !== null);
   const next = shown.find((item) => item.summary?.status === TopicStatus.todo);
   return (
-    <ul className="divide-y overflow-hidden panel">
+    <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
       {shown.map((item) => (
-        <li key={item.to}>
+        <li key={item.to} className="panel">
           <SummaryRow item={item} next={item === next} showDone={next !== undefined} />
         </li>
       ))}
