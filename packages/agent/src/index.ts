@@ -31,6 +31,7 @@ export {
   simulateTurn,
   SimRole,
   type SimulatedMessage,
+  type SimulationRequest,
   type SimulationReply,
   type SimulatorDeps,
 } from './simulator/simulate.ts';

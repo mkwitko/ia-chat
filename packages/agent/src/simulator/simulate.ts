@@ -1,4 +1,5 @@
-import { BudgetExceededError, type AiGateway } from '@app/ai';
+import { BudgetExceededError, type AgentProfile, type AiGateway } from '@app/ai';
+import { toneText, type Formality } from '@app/core';
 import { Autonomy, MessageType, Plan, type Db } from '@app/db';
 import type { ModelMessage, ToolSet } from 'ai';
 import { randomUUID } from 'node:crypto';
@@ -9,7 +10,7 @@ import { nextDayOnly } from '../hours.ts';
 import { identified, introducedAfter } from '../identity.ts';
 import type { AgentInput } from '../input.ts';
 import { prefilter, PrefilterKind } from '../prefilter.ts';
-import { loadTenantContext } from '../profile.ts';
+import { loadTenantContext, type TenantContext } from '../profile.ts';
 import { AgendaToolName, handoffTool, ToolName, unansweredTool } from '../shared-tools.ts';
 import { buildState } from '../state.ts';
 import { sourcesOf, type Source } from './sources.ts';
@@ -34,6 +35,13 @@ export interface SimulationReply {
   sources: Source[];
 }
 
+/** Spec 10: one simulation can try the other formality; nothing is saved. */
+export interface SimulationRequest {
+  tenantId: string;
+  messages: readonly SimulatedMessage[];
+  formality?: Formality;
+}
+
 export interface SimulatorDeps {
   db: Db;
   gateway: AiGateway;
@@ -47,7 +55,7 @@ const NO_SOURCES: Source[] = [];
 /** The last message is the patient's; the ones before it are the chat so far. */
 export async function simulateTurn(
   deps: SimulatorDeps,
-  request: { tenantId: string; messages: readonly SimulatedMessage[] },
+  request: SimulationRequest,
 ): Promise<SimulationReply> {
   const now = deps.now?.() ?? new Date();
   const tenant = await deps.db.withTenant(request.tenantId, (tx) =>
@@ -56,6 +64,7 @@ export async function simulateTurn(
   const chat = request.messages.slice(-HISTORY_LIMIT);
   const input: AgentInput = {
     ...tenant,
+    profile: withFormality(tenant, request.formality),
     state: buildState({
       now,
       timezone: tenant.timezone,
@@ -75,6 +84,12 @@ export async function simulateTurn(
       sources: NO_SOURCES,
     };
   return generate(deps, { input, now });
+}
+
+/** The tone text rebuilt with another formality, only for this simulation. */
+function withFormality(tenant: TenantContext, formality: Formality | undefined): AgentProfile {
+  if (!formality) return tenant.profile;
+  return { ...tenant.profile, tone: toneText({ ...tenant.toneAnswers, formality }) };
 }
 
 function toModelMessage({ role, text }: SimulatedMessage): ModelMessage {

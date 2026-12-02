@@ -4,6 +4,7 @@ import * as z from 'zod';
 // reply length, own expressions, words never used, signature, outside-hours and booking style.
 
 export const Formality = { formal: 'formal', informal: 'informal' } as const;
+export type Formality = (typeof Formality)[keyof typeof Formality];
 export const EmojiUse = { never: 'never', sometimes: 'sometimes', often: 'often' } as const;
 export const ReplyLength = { short: 'short', explained: 'explained' } as const;
 export const SignatureMode = { none: 'none', name: 'name' } as const;

@@ -46,3 +46,16 @@ export function useSimulatorTurn() {
       api<SimulationReply>(PATH, { method: POST, body: { messages } }),
   });
 }
+
+export interface Comparison {
+  formal: SimulationReply;
+  informal: SimulationReply;
+}
+
+/** Spec 10: the same question answered with both formalities; nothing is saved. */
+export function useSimulatorCompare() {
+  return useMutation({
+    mutationFn: (messages: SimulatedMessage[]) =>
+      api<{ comparison: Comparison }>(PATH, { method: POST, body: { messages, compare: true } }),
+  });
+}

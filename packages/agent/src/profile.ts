@@ -4,6 +4,7 @@ import {
   parseBusinessProfile,
   parsePolicy,
   parseToneAnswers,
+  type ToneAnswers,
   SPECIALTY_OPTIONS,
   type OutsideHours,
   TemplateId,
@@ -23,6 +24,8 @@ export interface TenantContext {
   profile: AgentProfile;
   urgencyTerms: string[];
   forbiddenTerms: string[];
+  /** The owner's tone answers, so the simulator can try another formality (nothing saved). */
+  toneAnswers: ToneAnswers;
   /** H-70: what the owner chose for messages outside the business hours. */
   outsideHours: OutsideHours;
   /** The professional's weekly rules, to tell whether the clinic is open now. */
@@ -54,6 +57,7 @@ export async function loadTenantContext(tx: Tx, tenantId: string): Promise<Tenan
     urgencyTerms: urgencyTermsOf(policy),
     // H-70: the owner's never-list is checked in the output like the area's forbidden terms.
     forbiddenTerms: [...policy.forbiddenTerms, ...tone.neverWords],
+    toneAnswers: tone,
     outsideHours: tone.outsideHours,
     availability,
     personalNames: [profile.professionalName],

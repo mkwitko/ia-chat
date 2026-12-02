@@ -119,6 +119,32 @@ describe('POST /api/simulator', () => {
     expect(fake.prompts).toHaveLength(0);
   });
 
+  it('compares formal and informal for the same question, saving nothing', async () => {
+    const { cookie, tenantId } = await newOwner({ service: 'Avaliação' });
+    steps.push({ text: 'Resposta A.' }, { text: 'Resposta B.' });
+    fake.prompts.length = 0;
+    const response = await ctx.app.inject({
+      method: 'POST',
+      url: PATH,
+      payload: { messages: [patient('oi')], compare: true },
+      headers: { cookie },
+    });
+    expect(response.statusCode).toBe(200);
+    const { comparison } = response.json<{
+      comparison: { formal: { text: string }; informal: { text: string } };
+    }>();
+    const texts = [comparison.formal.text, comparison.informal.text].join(' | ');
+    expect(texts).toContain('Resposta A.');
+    expect(texts).toContain('Resposta B.');
+    const prompt = JSON.stringify(fake.prompts);
+    expect(prompt).toContain('educada e formal');
+    expect(prompt).toContain('leve e próxima');
+    const saved = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.professional.findMany({ select: { toneAnswers: true, toneOfVoice: true } }),
+    );
+    expect(JSON.stringify(saved)).not.toMatch(/formal|próxima/);
+  });
+
   it('refuses a bad body, no session, and a chat that does not end with the patient', async () => {
     const { cookie } = await newOwner({ service: 'Avaliação' });
     expect((await post(cookie, [])).statusCode).toBe(400);
