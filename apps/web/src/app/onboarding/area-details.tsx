@@ -5,13 +5,15 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useProfilePatch } from '../profile/profile-api';
 import { notifySaveError } from '../setup/feedback';
-import { AreaField } from '../setup/fields';
+import { AreaField, TextField } from '../setup/fields';
 import type { OnboardingView } from './onboarding-api';
 import { OnboardingCopy as Copy } from './onboarding-copy';
 
 // H-68 (owner, 02/12/2026): besides the main area, other areas picked or typed and a few words
 // about the work. Both go to the business profile and from there to the assistant's prompt.
 
+// The "Outra área" template key (core TemplateId.outra): the owner names the area.
+const OTHER_AREA = 'outra';
 const MAX_AREAS = 10;
 const MAX_AREA = 120;
 const MAX_ABOUT = 600;
@@ -31,6 +33,14 @@ export function AreaDetails({
   };
   return (
     <div className="grid gap-6 border-t pt-6">
+      {view.specialty === OTHER_AREA && (
+        <MainAreaName
+          initial={profile.data.profile.mainArea ?? ''}
+          onSave={(mainArea) => {
+            patch({ mainArea: mainArea.trim() || undefined }, SAVE);
+          }}
+        />
+      )}
       <OtherAreas view={view} areas={areas} onChange={setAreas} />
       {withAbout && (
         <About
@@ -81,7 +91,7 @@ interface ChipsProps {
 /** The other known areas to tap, then the typed ones (tap again to take one out). */
 function AreaChips({ view, areas, onToggle }: Readonly<ChipsProps>) {
   const known = view.specialties
-    .filter((option) => option.specialty !== view.specialty)
+    .filter((option) => option.specialty !== view.specialty && option.specialty !== OTHER_AREA)
     .map((option) => option.label);
   const custom = areas.filter((area) => !known.includes(area));
   return (
@@ -166,6 +176,29 @@ function About({ initial, onSave }: Readonly<{ initial: string; onSave: (text: s
         onChange={setText}
         maxLength={MAX_ABOUT}
         rows={4}
+      />
+    </div>
+  );
+}
+
+function MainAreaName({
+  initial,
+  onSave,
+}: Readonly<{ initial: string; onSave: (name: string) => void }>) {
+  const [name, setName] = useState(initial);
+  return (
+    <div
+      onBlur={() => {
+        if (name !== initial) onSave(name);
+      }}
+    >
+      <TextField
+        id="onboarding-main-area"
+        label={Copy.mainAreaName}
+        placeholder={Copy.mainAreaNamePlaceholder}
+        value={name}
+        onChange={setName}
+        maxLength={MAX_AREA}
       />
     </div>
   );

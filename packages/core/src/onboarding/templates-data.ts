@@ -1,3 +1,5 @@
+import { MORE_TEMPLATES } from './templates-more-data.ts';
+
 // FICTITIOUS example values. The professional edits every item before the assistant uses it.
 
 export interface TemplateService {
@@ -18,6 +20,18 @@ export const TemplateId = {
   psicologia: 'psicologia',
   nutricao: 'nutricao',
   salaoDeBeleza: 'salao-de-beleza',
+  odontologia: 'odontologia',
+  fonoaudiologia: 'fonoaudiologia',
+  terapiaOcupacional: 'terapia-ocupacional',
+  acupuntura: 'acupuntura',
+  pilates: 'pilates',
+  massoterapia: 'massoterapia',
+  estetica: 'estetica',
+  personal: 'personal-trainer',
+  podologia: 'podologia',
+  medicina: 'medicina',
+  /** "Não encontrei a minha": generic examples; the owner types the area's name (H-68). */
+  outra: 'outra',
 } as const;
 
 export interface SpecialtyTemplate {
@@ -26,15 +40,15 @@ export interface SpecialtyTemplate {
   answers: TemplateAnswer[];
 }
 
-const FIRST_VISIT = 'Como funciona a primeira consulta?';
-const WHAT_TO_WEAR = 'O que devo vestir?';
-const HOW_MUCH = 'Quanto custa?';
-const CANCEL = 'Posso remarcar ou cancelar?';
+export const FIRST_VISIT = 'Como funciona a primeira consulta?';
+export const WHAT_TO_WEAR = 'O que devo vestir?';
+export const HOW_MUCH = 'Quanto custa?';
+export const CANCEL = 'Posso remarcar ou cancelar?';
 
-const CANCEL_ANSWER = 'Pode, avisando com 24 horas de antecedência. É só responder aqui.';
-const PRICE_ANSWER = 'O valor depende do serviço. Veja a lista de serviços e valores.';
+export const CANCEL_ANSWER = 'Pode, avisando com 24 horas de antecedência. É só responder aqui.';
+export const PRICE_ANSWER = 'O valor depende do serviço. Veja a lista de serviços e valores.';
 
-export const SPECIALTY_TEMPLATES: Readonly<Record<string, SpecialtyTemplate>> = {
+const BASE_TEMPLATES: Readonly<Record<string, SpecialtyTemplate>> = {
   [TemplateId.quiropraxia]: {
     label: 'Quiropraxia',
     services: [
@@ -111,4 +125,9 @@ export const SPECIALTY_TEMPLATES: Readonly<Record<string, SpecialtyTemplate>> = 
       { question: CANCEL, answer: CANCEL_ANSWER },
     ],
   },
+};
+
+export const SPECIALTY_TEMPLATES: Readonly<Record<string, SpecialtyTemplate>> = {
+  ...BASE_TEMPLATES,
+  ...MORE_TEMPLATES,
 };

@@ -2,7 +2,6 @@ import { ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from '../screens/progress-bar';
 import { GuideCopy } from './guide-copy';
-import { guideStore } from './guide-model';
 import { WizardCopy as Copy } from './wizard-copy';
 import { PAGES, type Page } from './wizard-model';
 
@@ -38,20 +37,5 @@ export function GuideHeader({ page, open, onToggle }: Readonly<HeaderProps>) {
       </div>
       <ProgressBar value={position} total={PAGES.length} label={title} />
     </div>
-  );
-}
-
-export function LeaveButton() {
-  return (
-    <Button
-      size="sm"
-      variant="ghost"
-      className="justify-self-end"
-      onClick={() => {
-        guideStore.setHidden(true);
-      }}
-    >
-      {Copy.leave}
-    </Button>
   );
 }

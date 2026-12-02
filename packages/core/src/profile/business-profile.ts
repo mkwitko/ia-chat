@@ -49,6 +49,8 @@ export type BusinessPackage = z.infer<typeof packageSchema>;
 export const businessProfileSchema = z
   .object({
     description: optionalText(PROFILE_LIMITS.text),
+    /** The main area's own name when it is not in the list ("Outra área", H-68). */
+    mainArea: optionalText(PROFILE_LIMITS.short),
     /** Other areas besides the main specialty (onboarding step 1), picked or typed by the owner. */
     areas: z
       .array(z.string().trim().min(1).max(PROFILE_LIMITS.short))

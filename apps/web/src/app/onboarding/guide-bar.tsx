@@ -1,40 +1,46 @@
-import { ChevronUp } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useState, type FocusEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { Route } from '@/routes';
+import { Button } from '@/components/ui/button';
 import { useMedia } from '@/lib/use-media';
+import { Route } from '@/routes';
 import { GuideCopy } from './guide-copy';
 import { guideStore, PAGE_ROUTE, useGuideState } from './guide-model';
-import { GuideActions } from './guide-buttons';
-import { GuideHeader, LeaveButton } from './guide-header';
+import { StepFooter } from './guide-buttons';
 import { GuideExtra } from './guide-extra';
-import { useOnboarding, type OnboardingView } from './onboarding-api';
+import { GuideHeader } from './guide-header';
+import { useOnboarding } from './onboarding-api';
 import { WizardCopy as Copy } from './wizard-copy';
 import { Page, resumePage } from './wizard-model';
 
-// Owner, 02/12/2026: small by default, the whole guide on hover (or focus, or a tap on touch),
-// with Motion springs so it grows and settles instead of snapping.
-const BAR =
+// Owner, 02/12/2026: on a step's page the guide is a fixed footer (back left, continue right, the
+// step in the middle); the small badge that grows on hover lives on Início only.
+const BADGE =
   'sticky bottom-[4.5rem] z-30 mx-auto mb-3 w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-line-strong bg-card shadow-card md:bottom-4';
 const NO_HOVER = '(hover: none)';
 const NARROW = 448;
-const WIDE = 768;
+const WIDE = 640;
 const SHUT = { height: 0, opacity: 0 };
 const SHOWN = { height: 'auto', opacity: 1 };
 
-/** Owner, 02/12/2026: the setup guides over the real screens, from a bar at the bottom. */
 export function GuideBar() {
   const onboarding = useOnboarding();
   const view = onboarding.data;
-  const { page, hidden } = useGuideState(view ? resumePage(view) : null);
+  const { page } = useGuideState(view ? resumePage(view) : null);
   const { pathname } = useLocation();
+  const go = useGo();
   if (!view?.current || !page) return null;
-  // Owner, 02/12/2026: the guide shows on its step's page only; the way back is Início's
-  // "Próximo passo" card (one reminder, on one screen).
-  if (hidden || !pathname.startsWith(PAGE_ROUTE[page])) return null;
-  return <OpenGuide key={page} page={page} view={view} refetch={onboarding.refetch} />;
+  if (pathname === Route.home) return <HomeBadge page={page} go={go} />;
+  if (!pathname.startsWith(PAGE_ROUTE[page])) return null;
+  return (
+    <>
+      <div className="mx-auto w-full max-w-3xl px-4 pb-4 empty:hidden md:px-8">
+        <GuideExtra page={page} view={view} />
+      </div>
+      <StepFooter key={page} page={page} view={view} refetch={onboarding.refetch} go={go} />
+    </>
+  );
 }
 
 function useGo() {
@@ -45,17 +51,10 @@ function useGo() {
   };
 }
 
-interface OpenProps {
-  page: Page;
-  view: OnboardingView;
-  refetch: () => Promise<{ data?: OnboardingView | undefined }>;
-}
-
-/** Pointer over it, focus inside it, or opened with the chevron (touch). */
+/** Pointer over it, focus inside it, or opened with the chevron (touch starts open). */
 function useExpanded() {
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
-  // Touch screens have no hover: there the guide starts open (Continuar always in reach).
   const [pinned, setPinned] = useState(useMedia(NO_HOVER));
   const handlers = {
     onHoverStart: () => {
@@ -74,12 +73,18 @@ function useExpanded() {
   return { expanded: hover || focus || pinned, pinned, setPinned, handlers };
 }
 
-function OpenGuide({ page, view, refetch }: Readonly<OpenProps>) {
+interface BadgeProps {
+  page: Page;
+  go: (page: Page) => void;
+}
+
+/** Início: step, title and progress; on hover the step's text, why it matters and the way in. */
+function HomeBadge({ page, go }: Readonly<BadgeProps>) {
   const { expanded, pinned, setPinned, handlers } = useExpanded();
   return (
     <m.aside
       aria-label={GuideCopy.label}
-      className={BAR}
+      className={BADGE}
       initial={false}
       animate={{ maxWidth: expanded ? WIDE : NARROW }}
       {...handlers}
@@ -94,14 +99,7 @@ function OpenGuide({ page, view, refetch }: Readonly<OpenProps>) {
       <AnimatePresence initial={false}>
         {expanded && (
           <m.div key="body" initial={SHUT} animate={SHOWN} exit={SHUT}>
-            <GuideBody
-              page={page}
-              view={view}
-              refetch={refetch}
-              onBlocked={() => {
-                setPinned(true);
-              }}
-            />
+            <BadgeBody page={page} go={go} />
           </m.div>
         )}
       </AnimatePresence>
@@ -109,41 +107,20 @@ function OpenGuide({ page, view, refetch }: Readonly<OpenProps>) {
   );
 }
 
-function GuideBody({
-  page,
-  view,
-  refetch,
-  onBlocked,
-}: Readonly<OpenProps & { onBlocked: () => void }>) {
-  const go = useGo();
-  return (
-    <div className="grid gap-3 border-t px-4 pt-3 pb-4 md:px-5">
-      <GuideText page={page} />
-      <GuideExtra page={page} view={view} />
-      <GuideActions page={page} view={view} refetch={refetch} go={go} onBlocked={onBlocked} />
-      <LeaveButton />
-    </div>
-  );
-}
-
-function GuideText({ page }: Readonly<{ page: Page }>) {
-  const [why, setWhy] = useState(false);
+function BadgeBody({ page, go }: Readonly<BadgeProps>) {
   const info = Copy.pages[page];
   return (
-    <div className="grid gap-1">
+    <div className="grid gap-3 border-t px-4 pt-3 pb-4 md:px-5">
       <p className="text-sm">{info.text}</p>
-      <button
-        type="button"
-        aria-expanded={why}
-        className="inline-flex items-center gap-1 justify-self-start text-sm font-medium text-jade-ink"
+      <p className="text-sm text-muted-foreground">{info.why}</p>
+      <Button
+        className="justify-self-end"
         onClick={() => {
-          setWhy(!why);
+          go(page);
         }}
       >
-        {GuideCopy.why}
-        <ChevronUp className={why ? 'size-4' : 'size-4 rotate-180'} aria-hidden="true" />
-      </button>
-      {why && <p className="text-sm text-muted-foreground">{info.why}</p>}
+        {GuideCopy.open}
+      </Button>
     </div>
   );
 }

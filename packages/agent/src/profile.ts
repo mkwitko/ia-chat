@@ -5,6 +5,7 @@ import {
   parsePolicy,
   Sensitivity,
   SPECIALTY_OPTIONS,
+  TemplateId,
   type SpecialtyPolicy,
 } from '@app/core';
 import { businessOf } from './business.ts';
@@ -34,7 +35,10 @@ export async function loadTenantContext(tx: Tx, tenantId: string): Promise<Tenan
     parsePolicy(tenant.specialtyPolicy?.rules),
     await otherAreaPolicies(tx, tenant.businessProfile),
   );
-  const specialty = tenant.specialtyPolicy?.specialty;
+  // "Outra área": the name the owner typed stands for the area in the prompt (H-68).
+  const key = tenant.specialtyPolicy?.specialty;
+  const typed = parseBusinessProfile(tenant.businessProfile).mainArea;
+  const specialty = key === TemplateId.outra ? (typed ?? key) : key;
   const profile = await loadProfile(tx, { tenant, policy, specialty });
   return {
     tenantId: tenant.id,

@@ -6,7 +6,7 @@ import { defineMessages } from '@/i18n/messages';
 export const GuideCopy = defineMessages({
   [Locale.ptBR]: {
     label: 'Guia da configuração',
-    why: 'Por que isso importa',
+    open: 'Continuar configuração',
   },
   [Locale.enUS]: {},
 });

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { TOPIC_ICONS } from './topic-icons';
 import { Button } from '@/components/ui/button';
+import { ActionBar } from '@/components/ui/action-bar';
 import { Collapse } from '@/components/ui/collapse';
 import { CommonCopy } from '../setup/setup-copy';
 import { EditorCopy } from '../clinic/clinic-copy';
@@ -92,16 +93,27 @@ interface ActionsProps {
   backTo: string;
 }
 
-/** The one "Salvar" of an editor, with "Voltar" beside it; full width on the phone. */
+/** The one "Salvar" of an editor on the right, "Voltar" on the left (ActionBar). */
 export function EditorActions({ pending, disabled = false, backTo }: Readonly<ActionsProps>) {
   return (
-    <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-      <Button type="submit" size="lg" pending={pending} disabled={disabled} className="sm:min-w-40">
-        {CommonCopy.save}
-      </Button>
-      <Button asChild variant="ghost" size="lg">
-        <Link to={backTo}>{EditorCopy.back}</Link>
-      </Button>
-    </div>
+    <ActionBar
+      className="pt-2"
+      start={
+        <Button asChild variant="ghost" size="lg">
+          <Link to={backTo}>{EditorCopy.back}</Link>
+        </Button>
+      }
+      end={
+        <Button
+          type="submit"
+          size="lg"
+          pending={pending}
+          disabled={disabled}
+          className="sm:min-w-40"
+        >
+          {CommonCopy.save}
+        </Button>
+      }
+    />
   );
 }

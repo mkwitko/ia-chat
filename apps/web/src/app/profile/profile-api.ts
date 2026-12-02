@@ -22,6 +22,7 @@ export interface BusinessPackage {
 export interface BusinessProfile {
   description?: string | undefined;
   areas?: string[] | undefined;
+  mainArea?: string | undefined;
   phone?: string | undefined;
   website?: string | undefined;
   social?: string | undefined;

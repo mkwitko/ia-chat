@@ -1,74 +1,26 @@
 import { useState } from 'react';
+import { ActionBar } from '@/components/ui/action-bar';
 import { Button } from '@/components/ui/button';
 import { nextPage, previousPage } from './guide-model';
-import { missingOf, useAdvance } from './wizard-advance';
 import type { OnboardingView } from './onboarding-api';
+import { missingOf, useAdvance } from './wizard-advance';
 import { WizardCopy as Copy } from './wizard-copy';
-import { Page, SKIPPABLE } from './wizard-model';
+import { Page, PAGES, SKIPPABLE } from './wizard-model';
 
-interface ButtonsProps {
-  page: Page;
-  view: OnboardingView;
-  pending: boolean;
-  onNext: () => void;
-  onSkip: () => void;
-  onBack: (page: Page) => void;
-}
-
-/** One filled button; "Voltar" and "Pular por agora" stay quiet. */
-export function GuideButtons({
-  page,
-  view,
-  pending,
-  onNext,
-  onSkip,
-  onBack,
-}: Readonly<ButtonsProps>) {
-  const back = page === Page.liveTest ? null : previousPage(page);
-  const skippable = SKIPPABLE.has(page) && !(page === Page.whatsapp && view.whatsappConnected);
-  return (
-    <div className="flex flex-wrap items-center gap-2 sm:flex-row-reverse">
-      <Button size="lg" className="sm:min-w-44" disabled={pending} onClick={onNext}>
-        {primaryLabel(page)}
-      </Button>
-      {skippable && (
-        <Button size="lg" variant="ghost" disabled={pending} onClick={onSkip}>
-          {Copy.skip}
-        </Button>
-      )}
-      {back && (
-        <Button
-          size="lg"
-          variant="ghost"
-          className="sm:mr-auto"
-          onClick={() => {
-            onBack(back);
-          }}
-        >
-          {Copy.back}
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function primaryLabel(page: Page): string {
-  if (page === Page.activation) return Copy.activate;
-  if (page === Page.liveTest) return Copy.seeSummary;
-  return Copy.next;
-}
-
-interface ActionsProps {
+interface FooterProps {
   page: Page;
   view: OnboardingView;
   refetch: () => Promise<{ data?: OnboardingView | undefined }>;
-  /** What is missing stays on screen after the pointer leaves. */
-  onBlocked: () => void;
   go: (page: Page | null) => void;
 }
 
-/** "Continuar" reads the server again first: what was saved on the real screen counts. */
-export function GuideActions({ page, view, refetch, go, onBlocked }: Readonly<ActionsProps>) {
+/**
+ * The step's fixed footer (owner, 02/12/2026): "Voltar" on the left, "Pular" and "Continuar" on
+ * the right, the step in the middle (or what is still missing). "Continuar" reads the server again
+ * first, so what was saved on the real page counts.
+ */
+/** Advances after re-reading the server; keeps what is still missing for the footer to say. */
+function useStepAdvance({ page, view, refetch, go }: FooterProps) {
   const [missing, setMissing] = useState<string | null>(null);
   const advance = useAdvance({
     page,
@@ -81,24 +33,93 @@ export function GuideActions({ page, view, refetch, go, onBlocked }: Readonly<Ac
     const fresh = (await refetch()).data ?? view;
     const gap = missingOf(page, fresh, '');
     setMissing(gap);
-    if (gap) onBlocked();
     if (!gap) await advance.next('');
   };
+  return { missing, proceed, advance };
+}
+
+export function StepFooter(props: Readonly<FooterProps>) {
+  const { page, view, go } = props;
+  const { missing, proceed, advance } = useStepAdvance(props);
+  const back = page === Page.liveTest ? null : previousPage(page);
   return (
-    <div className="grid gap-2">
-      {missing && (
-        <p role="alert" className="text-sm font-medium text-attention">
-          {missing}
-        </p>
-      )}
-      <GuideButtons
-        page={page}
-        view={view}
-        pending={advance.pending}
-        onNext={() => void proceed()}
-        onSkip={advance.skip}
-        onBack={go}
-      />
-    </div>
+    <ActionBar
+      sticky
+      start={
+        back && (
+          <BackButton
+            onClick={() => {
+              go(back);
+            }}
+          />
+        )
+      }
+      center={<StepText page={page} missing={missing} />}
+      end={
+        <EndButtons
+          page={page}
+          view={view}
+          pending={advance.pending}
+          onSkip={advance.skip}
+          onNext={() => void proceed()}
+        />
+      }
+    />
   );
+}
+
+function BackButton({ onClick }: Readonly<{ onClick: () => void }>) {
+  return (
+    <Button size="lg" variant="ghost" onClick={onClick}>
+      {Copy.back}
+    </Button>
+  );
+}
+
+interface EndProps {
+  page: Page;
+  view: OnboardingView;
+  pending: boolean;
+  onSkip: () => void;
+  onNext: () => void;
+}
+
+/** "Pular por agora" (quiet, when the step may wait) and the one filled button. */
+function EndButtons({ page, view, pending, onSkip, onNext }: Readonly<EndProps>) {
+  const skippable = SKIPPABLE.has(page) && !(page === Page.whatsapp && view.whatsappConnected);
+  return (
+    <>
+      {skippable && (
+        <Button size="lg" variant="ghost" disabled={pending} onClick={onSkip}>
+          {Copy.skip}
+        </Button>
+      )}
+      <Button size="lg" className="sm:min-w-40" disabled={pending} onClick={onNext}>
+        {primaryLabel(page)}
+      </Button>
+    </>
+  );
+}
+
+function StepText({ page, missing }: Readonly<{ page: Page; missing: string | null }>) {
+  if (missing)
+    return (
+      <p role="alert" className="font-medium text-attention">
+        {missing}
+      </p>
+    );
+  return (
+    <p className="truncate">
+      <span className="text-muted-foreground tabular-nums">
+        {Copy.progress(PAGES.indexOf(page) + 1, PAGES.length)} ·{' '}
+      </span>
+      <span className="font-semibold">{Copy.pages[page].title}</span>
+    </p>
+  );
+}
+
+function primaryLabel(page: Page): string {
+  if (page === Page.activation) return Copy.activate;
+  if (page === Page.liveTest) return Copy.seeSummary;
+  return Copy.next;
 }
