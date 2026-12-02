@@ -34,9 +34,20 @@ function storeThemeChoice(choice: ThemeChoice) {
 
 const SWITCHING = 'theme-switching';
 
+/** What the screen shows for a choice: "system" resolves to the device's theme. */
+export function isDark(choice: ThemeChoice): boolean {
+  if (choice === ThemeChoice.system) return matchMedia(DARK_QUERY).matches;
+  return choice === ThemeChoice.dark;
+}
+
+/** The other theme; landing on the device's own theme goes back to following the device. */
+export function flipTheme(choice: ThemeChoice): ThemeChoice {
+  const next = isDark(choice) ? ThemeChoice.light : ThemeChoice.dark;
+  return isDark(ThemeChoice.system) === (next === ThemeChoice.dark) ? ThemeChoice.system : next;
+}
+
 function applyTheme(choice: ThemeChoice) {
-  const systemDark = matchMedia(DARK_QUERY).matches;
-  const dark = choice === ThemeChoice.dark || (choice === ThemeChoice.system && systemDark);
+  const dark = isDark(choice);
   const root = document.documentElement;
   // No colour transitions during the swap: elements with `transition-colors` would lag behind
   // the rest and show names and filter chips in the old theme for a moment.

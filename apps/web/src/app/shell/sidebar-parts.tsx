@@ -12,7 +12,7 @@ interface FoldProps {
   onToggle: () => void;
 }
 
-/** Both lines always there (a bar while the name loads), so nothing below moves when it arrives. */
+/** The clinic's name (a bar while it loads, so nothing below moves when it arrives). */
 export function TenantHeader({ fold }: Readonly<{ fold?: FoldProps }>) {
   const organization = authClient.useActiveOrganization();
   const name = organization.data?.name;
@@ -25,7 +25,6 @@ export function TenantHeader({ fold }: Readonly<{ fold?: FoldProps }>) {
         ) : (
           <Skeleton className="my-1 h-3.5 w-3/4" />
         )}
-        <p className="truncate text-xs text-muted-foreground">{PRODUCT_NAME}</p>
       </div>
       {fold && <FoldButton {...fold} />}
     </div>
@@ -50,17 +49,17 @@ function FoldButton({ collapsed, onToggle }: Readonly<FoldProps>) {
   );
 }
 
-/** Sair, at the foot of the sidebar: quiet until hovered, then the danger tone. */
+/** Sair, an icon at the foot of the sidebar: quiet until hovered, then the danger tone. */
 export function SignOutButton({ onSignOut }: Readonly<{ onSignOut: () => void }>) {
   return (
     <button
       type="button"
       onClick={onSignOut}
+      aria-label={MoreCopy.signOut}
       title={MoreCopy.signOut}
-      className={`${QUIET_BUTTON} px-3 hover:bg-danger-soft hover:text-danger rail:size-11 rail:justify-center rail:px-0`}
+      className={`${QUIET_BUTTON} size-11 justify-center hover:bg-danger-soft hover:text-danger`}
     >
       <LogOut className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-      <span className="rail:sr-only">{MoreCopy.signOut}</span>
     </button>
   );
 }

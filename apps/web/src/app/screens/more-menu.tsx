@@ -33,8 +33,8 @@ export function MoreMenu() {
           </li>
         ))}
       </ul>
-      <div className={cn(GROUP, 'p-4')}>
-        <ThemeToggle />
+      <div className={cn(GROUP, 'px-4 py-1.5')}>
+        <ThemeToggle labelled />
       </div>
       <SignOutRow />
     </div>

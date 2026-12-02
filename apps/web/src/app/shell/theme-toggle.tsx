@@ -1,59 +1,43 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
-import { Moon, Sun, type LucideIcon } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ThemeChoice, useThemeChoice } from '@/lib/theme';
+import { flipTheme, isDark, useThemeChoice } from '@/lib/theme';
 
 export const ThemeCopy = defineMessages({
   [Locale.ptBR]: {
-    label: 'Aparência',
-    [ThemeChoice.light]: 'Tema claro',
-    [ThemeChoice.dark]: 'Tema escuro',
+    toDark: 'Usar tema escuro',
+    toLight: 'Usar tema claro',
   },
   [Locale.enUS]: {},
 });
 
-type Picked = typeof ThemeChoice.light | typeof ThemeChoice.dark;
-const OPTIONS: readonly { value: Picked; icon: LucideIcon }[] = [
-  { value: ThemeChoice.light, icon: Sun },
-  { value: ThemeChoice.dark, icon: Moon },
-];
-
 /**
- * "Aparência" (owner, 30/11/2026): a sun and a moon, each a toggle button. Nothing pressed means the
- * panel follows the device; pressing one keeps it (stored), pressing it again goes back to the device.
+ * Aparência (owner, 02/12/2026): one icon button that shows the other theme (a moon on the light
+ * panel, a sun on the dark one) and switches to it. Until pressed the panel follows the device;
+ * switching back to the device's own theme goes back to following it.
  */
-export function ThemeToggle({ className }: Readonly<{ className?: string }>) {
+export function ThemeToggle({ labelled = false }: Readonly<{ labelled?: boolean }>) {
   const { choice, choose } = useThemeChoice();
+  const dark = isDark(choice);
+  const label = dark ? ThemeCopy.toLight : ThemeCopy.toDark;
+  const Icon = dark ? Sun : Moon;
   return (
-    <div role="group" aria-label={ThemeCopy.label} className={cn('grid gap-2', className)}>
-      <span aria-hidden="true" className="text-xs font-medium text-muted-foreground rail:sr-only">
-        {ThemeCopy.label}
-      </span>
-      <div className="flex w-fit gap-1 rounded-full bg-card p-1 ring-1 ring-line rail:flex-col">
-        {OPTIONS.map(({ value, icon: Icon }) => {
-          const pressed = choice === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-label={ThemeCopy[value]}
-              aria-pressed={pressed}
-              title={ThemeCopy[value]}
-              onClick={() => {
-                choose(pressed ? ThemeChoice.system : value);
-              }}
-              className={cn(
-                'grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground',
-                'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
-                pressed && 'bg-primary text-primary-foreground hover:text-primary-foreground',
-              )}
-            >
-              <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <button
+      type="button"
+      aria-label={labelled ? undefined : label}
+      title={label}
+      onClick={() => {
+        choose(flipTheme(choice));
+      }}
+      className={cn(
+        'flex min-h-11 items-center gap-3 rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        labelled ? 'w-full font-medium text-foreground' : 'size-11 justify-center',
+      )}
+    >
+      <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      {labelled && label}
+    </button>
   );
 }

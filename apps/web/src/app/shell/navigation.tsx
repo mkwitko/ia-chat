@@ -96,11 +96,15 @@ function NavList({ pending, collapsed, onExpand }: Readonly<NavListProps>) {
 function SidebarFooter({ onHome }: Readonly<{ onHome: boolean }>) {
   const signOut = useSignOut();
   return (
-    <div className="mt-auto hidden min-w-0 grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl bg-muted p-3 md:grid rail:justify-items-center rail:p-1.5">
-      {!onHome && <ServiceStatus />}
-      <ThemeToggle />
-      <ShortcutsSheet />
-      <SignOutButton onSignOut={signOut} />
+    <div className="mt-auto hidden min-w-0 grid-cols-[minmax(0,1fr)] gap-2 rounded-2xl bg-muted p-2 md:grid rail:justify-items-center rail:p-1.5">
+      {!onHome && <ServiceStatus className="px-1.5 pt-1.5 rail:p-0" />}
+      {/* One row of icons, each named by aria-label and title: theme, shortcuts, Sair. */}
+      <div className="flex items-center gap-0.5 rail:flex-col">
+        <ThemeToggle />
+        <ShortcutsSheet />
+        <span className="flex-1 rail:hidden" />
+        <SignOutButton onSignOut={signOut} />
+      </div>
     </div>
   );
 }
