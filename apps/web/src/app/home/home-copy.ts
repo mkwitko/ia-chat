@@ -4,6 +4,7 @@ import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 
 const SERVICE_LABEL = 'Situação do atendimento';
+const MONTH_CONVERSATIONS = 'Conversas no mês';
 
 const plural = (count: number, one: string, many: string) =>
   count === 1 ? one : many.replace('#', String(count));
@@ -23,9 +24,28 @@ export const HomeCopy = defineMessages({
         total === 0 ? 'Ninguém marcado' : `${String(done)} de ${String(total)} já passaram`,
       nextAt: 'Próximo às ',
       ringCenter: { free: 'Livre', running: '', done: 'Fim do dia' },
-      month: 'Conversas no mês',
+      month: MONTH_CONVERSATIONS,
       monthBooked: (count: number) =>
         plural(count, '1 horário marcado no mês', '# horários marcados no mês'),
+    },
+    dashboard: {
+      label: 'O mês em números',
+      conversations: MONTH_CONVERSATIONS,
+      booked: 'Agendamentos feitos',
+      noShowTitle: 'Faltas',
+      firstResponse: 'Primeira resposta',
+      lastMonth: (count: number) => `Mês passado: ${String(count)}`,
+      noShowCounts: (part: number, total: number) =>
+        `${String(part)} de ${String(total)} atendimentos marcados`,
+      firstResponseNote: 'Metade das conversas é respondida mais rápido que isso.',
+      sample: (count: number) => plural(count, 'Só 1 conversa até agora.', 'Só # conversas até agora.'),
+      chartTitle: 'Agenda: a semana que passou e a que vem',
+      openAgenda: 'Abrir a agenda',
+      attended: 'Vieram',
+      noShow: 'Faltaram',
+      open: 'Agendados',
+      barLabel: (day: string, counts: { attended: number; noShow: number; open: number }) =>
+        `${day}: ${String(counts.attended)} vieram, ${String(counts.noShow)} faltaram, ${String(counts.open)} agendados`,
     },
     hint: 'A primeira coisa aqui é o que precisa de você agora.',
     loadFailed: 'Não conseguimos carregar o início.',

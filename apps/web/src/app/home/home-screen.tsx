@@ -11,6 +11,7 @@ import { AttentionSection, hasAttention, useOthers } from './attention-section';
 import { ResultsLink, TodaySection } from './day-sections';
 import { DayStats, useGreeting } from './day-stats';
 import { FirstBookingMoment } from './first-booking';
+import { HomeDashboard } from './home-dashboard';
 import { TipLine } from './tip-line';
 import { useHome, type HomeView } from './home-api';
 import { HomeCopy as Copy } from './home-copy';
@@ -88,6 +89,7 @@ function Loaded({
         <NextActionCard next={next} timezone={home.timezone} others={others.total} />
       )}
       <DayStats home={home} />
+      <HomeDashboard timezone={home.timezone} />
       <Content home={home} next={next} below={below} />
     </>
   );
