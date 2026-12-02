@@ -7,13 +7,14 @@ import { audit, AuditAction } from '../setup/audit.ts';
 export const QR_TERMS_VERSION = '1.0';
 const TERMS_ENTITY = 'whatsapp_qr_terms';
 
-/** The tenant's QR code channel, the most recent one. */
-export function qrChannel(tx: Tx) {
-  return tx.channel.findFirst({
-    where: { kind: ChannelKind.qr_gateway },
+const latestQr = (tx: Tx, where: object) =>
+  tx.channel.findFirst({
+    where: { kind: ChannelKind.qr_gateway, ...where },
     orderBy: { createdAt: 'desc' },
   });
-}
+
+/** The tenant's QR code channel in use, the most recent one (a removed one is not in use). */
+export const qrChannel = (tx: Tx) => latestQr(tx, { status: { not: ChannelStatus.removed } });
 
 /**
  * RF-27: the accept goes to the audit log (who, when, which version) in the same transaction
@@ -21,7 +22,7 @@ export function qrChannel(tx: Tx) {
  */
 export async function acceptTermsAndCreate(tenant: TenantContext) {
   return tenant.withTenant(async (tx) => {
-    const existing = await qrChannel(tx);
+    const existing = await latestQr(tx, {});
     const channel =
       existing ??
       (await tx.channel.create({
@@ -33,10 +34,15 @@ export async function acceptTermsAndCreate(tenant: TenantContext) {
       action: AuditAction.accept,
       after: { version: QR_TERMS_VERSION, acceptedAt: new Date().toISOString() },
     });
-    if (existing?.gatewaySession) return existing;
+    // Coming back after a disconnect: same channel, so the conversation history stays together.
+    const revived = channel.status === ChannelStatus.removed;
+    if (existing?.gatewaySession && !revived) return existing;
     return tx.channel.update({
       where: { id: channel.id },
-      data: { gatewaySession: sessionName(channel.id) },
+      data: {
+        ...(revived ? { status: ChannelStatus.pending } : {}),
+        gatewaySession: channel.gatewaySession ?? sessionName(channel.id),
+      },
     });
   });
 }

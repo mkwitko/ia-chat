@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ChannelKind, type Tx } from '@app/db';
+import { ChannelKind, ChannelStatus, type Tx } from '@app/db';
 import { createCloudClient } from './cloud-api/client.ts';
 import type { ContactRef, SendResult, TemplateRef } from './types.ts';
 import { createWahaClient } from './waha/client.ts';
@@ -10,6 +10,7 @@ import { QrSendKind } from './waha/limits.ts';
 const DEV_PREFIX = 'dev.';
 const DEV_SENT = 'dev sender: message not sent to WhatsApp';
 const NOT_CLOUD = 'the Cloud API channel has no token to send with';
+const DISCONNECTED = 'the owner disconnected this channel: nothing is sent through it';
 const NO_GATEWAY = 'the QR code channel needs WAHA_URL and WAHA_API_KEY';
 
 export interface SenderConfig {
@@ -52,6 +53,7 @@ async function targetOf(
     include: { contact: true, channel: true },
   });
   const { channel, contact } = conversation;
+  if (channel.status === ChannelStatus.removed) throw new Error(DISCONNECTED);
   const to = { bsuid: contact.bsuid ?? undefined, phoneE164: contact.phoneE164 ?? undefined };
   if (channel.kind === ChannelKind.qr_gateway) {
     if (!config.waha || !channel.gatewaySession) return devOr(config, NO_GATEWAY);
