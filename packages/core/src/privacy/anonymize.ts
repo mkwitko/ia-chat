@@ -12,6 +12,7 @@ export const Placeholder = {
   address: '[endereço]',
   money: '[valor]',
 } as const;
+export type Placeholder = (typeof Placeholder)[keyof typeof Placeholder];
 
 const MONTHS =
   'janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro';
@@ -21,7 +22,7 @@ const NAME_STOP_PARTS = new Set(['dos', 'das', 'del', 'van', 'von']);
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
 // Order matters: the longer, more specific shapes go first so digits are not read twice.
-const PATTERNS: readonly (readonly [RegExp, string])[] = [
+const PATTERNS: readonly (readonly [RegExp, Placeholder])[] = [
   [/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, Placeholder.cpf],
   [/R\$\s?\d[\d.,]*/g, Placeholder.money],
   [/\b\d[\d.,]*\s?reais\b/gi, Placeholder.money],
@@ -64,12 +65,20 @@ function namePattern(names: readonly string[]): RegExp | null {
   return new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${parts.join('|')})(?![\p{L}\p{N}])`, 'giu');
 }
 
-/** The text with names (the ones passed in) and personal data swapped for placeholders. */
-export function anonymize(text: string, knownNames: readonly string[] = []): string {
+/**
+ * The text with names (the ones passed in) and personal data swapped for placeholders. `keep`
+ * leaves some kinds as they are (H-72: the eval golden set keeps prices and times, which are the
+ * clinic's facts, so the judge can tell a wrong price from a right one).
+ */
+export function anonymize(
+  text: string,
+  knownNames: readonly string[] = [],
+  keep: readonly Placeholder[] = [],
+): string {
   const pattern = namePattern(knownNames);
   const named = pattern ? text.replace(pattern, Placeholder.name) : text;
   const masked = maskEmails(named);
-  return PATTERNS.reduce(
+  return PATTERNS.filter(([, placeholder]) => !keep.includes(placeholder)).reduce(
     (current, [regex, placeholder]) => current.replace(regex, placeholder),
     masked,
   );

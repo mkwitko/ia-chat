@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anonymize } from './anonymize.ts';
+import { anonymize, Placeholder } from './anonymize.ts';
 
 // H-70 (LGPD). Fictitious data only.
 
@@ -34,6 +34,13 @@ describe('anonymize', () => {
   it('keeps ordinary text and works without names', () => {
     expect(out('Bom dia! Posso ajudar?')).toBe('Bom dia! Posso ajudar?');
     expect(out('Combinado, até logo')).toBe('Combinado, até logo');
+  });
+
+  it('keeps the kinds asked to stay (prices and times for the eval golden set)', () => {
+    const text = 'Ana, fica R$ 180 às 15h, tel 11 98765-4321';
+    expect(anonymize(text, ['Ana'], [Placeholder.money, Placeholder.time])).toBe(
+      '[nome], fica R$ 180 às 15h, tel [telefone]',
+    );
   });
 
   it('is idempotent: placeholders are not read as data again', () => {

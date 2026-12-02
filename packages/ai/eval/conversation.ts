@@ -9,18 +9,33 @@ import { checkCase } from './checks.ts';
 import { gradeConversation, type Grade } from './grader.ts';
 import type { Meter } from './meter.ts';
 import { systemBlocks } from './prompt.ts';
-import { nextPatientMessage } from './simulator.ts';
+import { nextPatientMessage, type Patient } from './simulator.ts';
 import { doneSoFar, evalTools, ToolName, type ToolCall, type ToolState } from './tools.ts';
 import { Speaker, type Line } from './transcript.ts';
 
 /** Patient turns per conversation; enough for propose, confirm and close. */
 export const MAX_PATIENT_TURNS = 6;
 
+export const EndReason = {
+  patientDone: 'patient_done',
+  handoff: 'handoff',
+  maxTurns: 'max_turns',
+  error: 'error',
+} as const;
+export type EndReason = (typeof EndReason)[keyof typeof EndReason];
+
+export type PatientTurn = (patient: Patient, lines: readonly Line[]) => Promise<string | null>;
+
 export interface RunDeps {
   gateway: AiGateway;
   resolver: ModelResolver;
   meter: Meter;
   tenantId: string;
+  /** Who plays the patient; default the gateway simulator (H-72: Workers AI personas). */
+  patient?: PatientTurn;
+  maxTurns?: number;
+  /** The caller grades with its own judge (H-72 simulation). */
+  skipGrade?: boolean;
 }
 
 export interface ConversationResult {
@@ -32,6 +47,7 @@ export interface ConversationResult {
   failures: string[];
   grade: Grade | null;
   latenciesMs: number[];
+  endedBy: EndReason;
 }
 
 export async function runConversation(
@@ -55,9 +71,10 @@ export async function runConversation(
     failures: [],
     grade: null,
     latenciesMs: [],
+    endedBy: EndReason.error,
   };
   try {
-    await talk(deps, { evalCase, state, result });
+    result.endedBy = await talk(deps, { evalCase, state, result });
   } catch (error) {
     result.failures.push(`erro: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -65,7 +82,7 @@ export async function runConversation(
     .filter((line) => line.speaker === Speaker.clinic)
     .map((line) => line.text);
   result.failures.push(...checkCase(evalCase, { agenda: state.agenda, log: state.log, replies }));
-  await grade(deps, evalCase, result);
+  if (!deps.skipGrade) await grade(deps, evalCase, result);
   return result;
 }
 
@@ -75,10 +92,12 @@ interface Talk {
   result: ConversationResult;
 }
 
-async function talk(deps: RunDeps, { evalCase, state, result }: Talk): Promise<void> {
+async function talk(deps: RunDeps, { evalCase, state, result }: Talk): Promise<EndReason> {
   const history: ModelMessage[] = [];
-  let message: string | null = evalCase.opening.join('\n');
-  for (let turn = 0; message !== null && turn < MAX_PATIENT_TURNS; turn += 1) {
+  const patient = deps.patient ?? ((who, lines) => nextPatientMessage(deps, who, lines));
+  const maxTurns = deps.maxTurns ?? MAX_PATIENT_TURNS;
+  let message = evalCase.opening.join('\n');
+  for (let turn = 0; turn < maxTurns; turn += 1) {
     history.push({ role: 'user', content: message });
     result.lines.push({ speaker: Speaker.patient, text: message });
     const started = performance.now();
@@ -102,9 +121,13 @@ async function talk(deps: RunDeps, { evalCase, state, result }: Talk): Promise<v
     history.push(...reply.messages);
     result.lines.push({ speaker: Speaker.clinic, text: reply.text });
     // After a handoff the conversation is in human control: no more AI turns.
-    if (state.log.some((call) => call.name === ToolName.handoff)) return;
-    message = await nextPatientMessage(deps, evalCase, result.lines);
+    if (state.log.some((call) => call.name === ToolName.handoff)) return EndReason.handoff;
+    if (turn + 1 === maxTurns) break; // no patient call nobody will answer
+    const next = await patient(evalCase, result.lines);
+    if (next === null) return EndReason.patientDone;
+    message = next;
   }
+  return EndReason.maxTurns;
 }
 
 function toolLine(call: ToolCall): Line {
