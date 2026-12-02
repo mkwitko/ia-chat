@@ -14,27 +14,35 @@ const errorText = (error: Error) =>
 export function FindSection({ onApplied }: Readonly<{ onApplied?: () => void }>) {
   const [found, setFound] = useState<PrefillSuggestion | null>(null);
   const prefill = usePrefill();
-  if (found)
-    return (
-      <PrefillReview
-        found={found}
-        onClose={() => {
-          setFound(null);
-        }}
-        {...(onApplied ? { onSaved: onApplied } : {})}
-      />
-    );
+  const close = () => {
+    setFound(null);
+  };
   return (
-    <FindForm
-      pending={prefill.isPending}
-      error={prefill.error ? errorText(prefill.error) : null}
-      onSearch={(source) => {
-        prefill.mutate(source, {
-          onSuccess: ({ suggestion }) => {
-            setFound(suggestion);
-          },
-        });
-      }}
-    />
+    <>
+      {/* The form stays mounted under the review: what was typed is there on the way back. */}
+      <div hidden={found !== null}>
+        <FindForm
+          pending={prefill.isPending}
+          error={prefill.error ? errorText(prefill.error) : null}
+          onSearch={(source) => {
+            prefill.mutate(source, {
+              onSuccess: ({ suggestion }) => {
+                setFound(suggestion);
+              },
+            });
+          }}
+        />
+      </div>
+      {found && (
+        <PrefillReview
+          found={found}
+          onClose={close}
+          onSaved={() => {
+            close();
+            onApplied?.();
+          }}
+        />
+      )}
+    </>
   );
 }
