@@ -80,9 +80,7 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
     rules.forbiddenTerms.some((term) => termPattern(term).test(text))
       ? Violation.forbiddenTerm
       : null,
-    rules.sensitivity === Sensitivity.health && CLINICAL.some((pattern) => pattern.test(text))
-      ? Violation.clinicalConduct
-      : null,
+    CLINICAL.some((pattern) => pattern.test(text)) ? Violation.clinicalConduct : null,
   ];
   return found.filter((violation) => violation !== null);
 }

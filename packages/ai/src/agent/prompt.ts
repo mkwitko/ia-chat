@@ -1,7 +1,13 @@
 import { Sensitivity } from '@app/core';
 import type { CacheableBlock } from '../gateway.ts';
 import { businessLines, type AgentBusiness } from './business.ts';
-import { HEALTH_RULES, PLATFORM_RULES, PRICES_ALLOWED, PRICES_FORBIDDEN } from './rules.ts';
+import {
+  ADDRESS_RULE,
+  CARE_RULES,
+  PLATFORM_RULES,
+  PRICES_ALLOWED,
+  PRICES_FORBIDDEN,
+} from './rules.ts';
 
 // Spec 04, "Contexto do prompt": blocks from the most stable to the most volatile.
 
@@ -60,7 +66,7 @@ const NONE = 'nenhum';
 export function conversationBlocks(profile: AgentProfile, state: AgentState): CacheableBlock[] {
   return [
     { text: PLATFORM_RULES, cache: true },
-    ...(profile.sensitivity === Sensitivity.health ? [{ text: HEALTH_RULES, cache: true }] : []),
+    { text: CARE_RULES, cache: true },
     { text: profile.pricesForbidden ? PRICES_FORBIDDEN : PRICES_ALLOWED, cache: true },
     { text: profileBlock(profile), cache: true },
     { text: stateBlock(profile, state), cache: false },
@@ -79,7 +85,7 @@ function profileBlock(profile: AgentProfile): string {
   const specialty = profile.specialty ? ` (${profile.specialty})` : '';
   return [
     identityLine(profile) + specialty,
-    `Chame quem é atendido de "${profile.vocabulary}".`,
+    ADDRESS_RULE,
     profile.tone ? `Tom de voz: ${profile.tone}` : '',
     profile.examples.length
       ? `Exemplos de mensagens do profissional:\n${bullets(profile.examples)}`

@@ -60,25 +60,22 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
   });
 });
 
-describe('segment sensitivity (M-02)', () => {
+describe('care rules in every area (H-69)', () => {
   const EMERGENCY = 'SAMU 192';
-  const NO_CLINICAL_ADVICE = 'Não dê orientação clínica';
-  const HEALTH_ROLE = 'profissional de saúde';
+  const NO_HEALTH_ADVICE = 'Não dê indicação de saúde';
+  const TRIAGE = 'triagem breve';
 
-  it('a segment without health answers without clinical or emergency rules', () => {
-    const prompt = text(Identity.assistant, Sensitivity.none);
-    for (const health of [EMERGENCY, NO_CLINICAL_ADVICE, HEALTH_ROLE])
-      expect(prompt).not.toContain(health);
+  it('keeps the emergency path, no health advice and the triage in every segment', () => {
+    for (const sensitivity of [Sensitivity.none, Sensitivity.health]) {
+      const prompt = text(Identity.assistant, sensitivity);
+      for (const rule of [EMERGENCY, NO_HEALTH_ADVICE, TRIAGE]) expect(prompt).toContain(rule);
+    }
   });
 
-  it('a health segment keeps emergency and no clinical advice', () => {
-    const prompt = text(Identity.assistant, Sensitivity.health);
-    for (const health of [EMERGENCY, NO_CLINICAL_ADVICE, HEALTH_ROLE])
-      expect(prompt).toContain(health);
-  });
-
-  it('names who is served with the template vocabulary', () => {
-    expect(text(Identity.assistant)).toContain('Chame quem é atendido de "paciente"');
+  it('addresses the person by name, never as paciente or cliente', () => {
+    const prompt = text(Identity.assistant);
+    expect(prompt).toContain('Trate a pessoa pelo nome');
+    expect(prompt).not.toContain('Chame quem é atendido');
   });
 });
 

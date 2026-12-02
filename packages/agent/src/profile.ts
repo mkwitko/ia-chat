@@ -3,7 +3,6 @@ import {
   mergePolicies,
   parseBusinessProfile,
   parsePolicy,
-  Sensitivity,
   SPECIALTY_OPTIONS,
   TemplateId,
   type SpecialtyPolicy,
@@ -63,10 +62,9 @@ async function otherAreaPolicies(tx: Tx, businessProfile: unknown): Promise<Spec
   return rows.map((row) => parsePolicy(row.rules));
 }
 
+/** The general urgency terms count in every area (H-69); the areas add their own. */
 function urgencyTermsOf(policy: SpecialtyPolicy): string[] {
-  return policy.sensitivity === Sensitivity.health
-    ? [...HEALTH_URGENCY_TERMS, ...policy.urgencyTerms]
-    : policy.urgencyTerms;
+  return [...HEALTH_URGENCY_TERMS, ...policy.urgencyTerms];
 }
 
 interface ProfileSources {
