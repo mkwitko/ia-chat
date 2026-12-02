@@ -9,6 +9,7 @@ import { HoursEditor } from './app/agenda/hours-editor';
 import { ProServicesEditor, TimeOffEditor } from './app/agenda/hours-pages';
 import { AccountScreen, NotificationsScreen } from './app/account-settings/account-screen';
 import { BusinessEditor } from './app/clinic/business-editor';
+import { AreaEditor, FindEditor } from './app/clinic/area-editor';
 import { FeaturesScreen } from './app/features/features-screen';
 import { DepositSettingsScreen } from './app/deposits/deposit-settings-screen';
 import { DepositsScreen } from './app/deposits/deposits-screen';
@@ -92,6 +93,8 @@ export const router = createBrowserRouter([
           { path: Route.simulator, element: <SimulatorScreen /> },
           { path: Route.clinic, element: <ClinicScreen /> },
           { path: Route.clinicBusiness, element: <BusinessEditor /> },
+          { path: Route.clinicFind, element: <FindEditor /> },
+          { path: Route.clinicArea, element: <AreaEditor /> },
           { path: Route.clinicServices, element: <ServicesEditor /> },
           { path: Route.clinicHours, element: <HoursEditor /> },
           { path: Route.clinicTimeOff, element: <TimeOffEditor /> },

@@ -12,6 +12,15 @@ export const ClinicCopy = defineMessages({
     intro: 'O que o assistente sabe sobre o seu consultório. Toque num item para mudar.',
     back: TITLE,
     business: 'Nome e apresentação',
+    area: 'Sua área',
+    areaIntro:
+      'A principal e as outras em que você atende. O assistente usa para explicar o que você faz.',
+    noArea: 'Falta escolher',
+    areaValue: (main: string, others: number) =>
+      others === 0 ? main : `${main} e mais ${String(others)}`,
+    find: 'Buscar meus dados no site, Google ou Instagram',
+    findHint: 'Lê o endereço, serviços e horários para você conferir.',
+    findIntro: 'Cole o link ou o texto. Você confere tudo antes de salvar.',
     services: 'Serviços e preços',
     hours: 'Horários',
     address: 'Endereço',

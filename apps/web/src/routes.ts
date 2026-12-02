@@ -25,6 +25,8 @@ export const Route = {
   simulator: '/mais/assistente/simulador',
   clinic: '/mais/consultorio',
   clinicBusiness: '/mais/consultorio/negocio',
+  clinicFind: '/mais/consultorio/negocio/buscar',
+  clinicArea: '/mais/consultorio/area',
   clinicServices: '/mais/consultorio/servicos',
   clinicPackages: '/mais/consultorio/servicos/pacotes',
   clinicHours: '/mais/consultorio/horarios',

@@ -19,7 +19,10 @@ const CHIP =
   'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors';
 const SAVE = { onError: notifySaveError };
 
-export function AreaDetails({ view }: Readonly<{ view: OnboardingView }>) {
+export function AreaDetails({
+  view,
+  withAbout = true,
+}: Readonly<{ view: OnboardingView; withAbout?: boolean }>) {
   const { profile, patch } = useProfilePatch();
   if (!profile.data) return null;
   const areas = profile.data.profile.areas ?? [];
@@ -29,12 +32,14 @@ export function AreaDetails({ view }: Readonly<{ view: OnboardingView }>) {
   return (
     <div className="grid gap-6 border-t pt-6">
       <OtherAreas view={view} areas={areas} onChange={setAreas} />
-      <About
-        initial={profile.data.profile.description ?? ''}
-        onSave={(description) => {
-          patch({ description: description.trim() || undefined }, SAVE);
-        }}
-      />
+      {withAbout && (
+        <About
+          initial={profile.data.profile.description ?? ''}
+          onSave={(description) => {
+            patch({ description: description.trim() || undefined }, SAVE);
+          }}
+        />
+      )}
     </div>
   );
 }
