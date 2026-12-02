@@ -19,31 +19,31 @@ function SummaryForm({ minute }: Readonly<{ minute: number }>) {
   const save = useSaveSummaryTime();
   return (
     <form
-      className="grid gap-3"
+      className="grid gap-3 rounded-xl bg-muted/50 p-4"
       onSubmit={(event) => {
         event.preventDefault();
         save.mutate(timeToMinute(time), feedback);
       }}
     >
-      <h2 className="font-medium">{Copy.summaryHeading}</h2>
-      <p className="text-sm text-muted-foreground">{Copy.summaryIntro}</p>
-      <TextField
-        id="summary-time"
-        label={Copy.summaryTime}
-        type="time"
-        required
-        value={time}
-        onChange={setTime}
-      />
-      <Button
-        type="submit"
-        variant="outline"
-        className="justify-self-start"
-        pending={save.isPending}
-        disabled={!time}
-      >
-        {CommonCopy.save}
-      </Button>
+      <div className="grid gap-1">
+        <h2 className="text-sm font-semibold">{Copy.summaryHeading}</h2>
+        <p className="text-sm text-muted-foreground">{Copy.summaryIntro}</p>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-40">
+          <TextField
+            id="summary-time"
+            label={Copy.summaryTime}
+            type="time"
+            required
+            value={time}
+            onChange={setTime}
+          />
+        </div>
+        <Button type="submit" variant="outline" pending={save.isPending} disabled={!time}>
+          {CommonCopy.save}
+        </Button>
+      </div>
     </form>
   );
 }

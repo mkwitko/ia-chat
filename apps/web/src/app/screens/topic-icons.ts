@@ -1,4 +1,8 @@
 import {
+  Bell,
+  CreditCard,
+  Gift,
+  ToggleRight,
   Gauge,
   GraduationCap,
   CalendarDays,
@@ -31,4 +35,8 @@ export const TOPIC_ICONS: Readonly<Record<string, LucideIcon>> = {
   [Route.clinicCalendar]: CalendarDays,
   [Route.clinicWhatsapp]: MessageCircle,
   [Route.usage]: Gauge,
+  [Route.billing]: CreditCard,
+  [Route.referral]: Gift,
+  [Route.accountFeatures]: ToggleRight,
+  [Route.accountNotifications]: Bell,
 };
