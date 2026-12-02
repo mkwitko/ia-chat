@@ -78,8 +78,14 @@ function Loaded({
         {next.kind === NextKind.status && (
           <NextActionCard next={next} timezone={home.timezone} others={0} />
         )}
-        <EmptyState {...Copy.empty} action={<SimulatorLink />} />
-        <Secondary status={below} />
+        <HomeDashboard timezone={home.timezone} />
+        {/* Side by side on a wide screen, so the first visit is not a column on the left. */}
+        <div className="grid xl:grid-cols-2 xl:gap-12">
+          <EmptyState {...Copy.empty} action={<SimulatorLink />} />
+          <div>
+            <Secondary status={below} />
+          </div>
+        </div>
       </>
     );
   return (

@@ -41,6 +41,7 @@ export const HomeCopy = defineMessages({
       sample: (count: number) => plural(count, 'Só 1 conversa até agora.', 'Só # conversas até agora.'),
       chartTitle: 'Agenda: a semana que passou e a que vem',
       openAgenda: 'Abrir a agenda',
+      chartEmpty: 'Nenhum atendimento nessas duas semanas.',
       attended: 'Vieram',
       noShow: 'Faltaram',
       open: 'Agendados',

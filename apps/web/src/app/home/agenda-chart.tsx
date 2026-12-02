@@ -36,9 +36,14 @@ export function AgendaChart({ timezone }: Readonly<{ timezone: string }>) {
         </Link>
       </figcaption>
       <ol
-        className="grid grid-cols-[repeat(14,minmax(0,1fr))] items-end gap-1.5"
+        className="relative grid grid-cols-[repeat(14,minmax(0,1fr))] items-end gap-1.5"
         style={{ height: BAR_PX + LABEL_PX }}
       >
+        {days?.every((day) => totalOf(day) === 0) && (
+          <li className="absolute inset-x-0 top-1/3 text-center text-sm text-muted-foreground">
+            {Copy.chartEmpty}
+          </li>
+        )}
         {(days ?? []).map((day) => (
           <Bar key={day.day} day={day} scale={scale} today={day.day === today} />
         ))}
