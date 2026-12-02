@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import { useSaveRules, type RuleWindow } from './agenda-api';
 import { hoursSummary } from '../clinic/clinic-model';
 import { MoreOptions } from '../screens/editor-screen';
 import { QuickHours } from './quick-hours';
+import { WeekPreview } from './week-preview';
 import { NEW_WINDOW, WEEK_ORDER, validWindows } from './rules-model';
 
 /** RF-40: weekly windows, more than one per day. Saved all at once; the API replaces the set. */
@@ -41,7 +42,7 @@ export function RulesEditor(props: Readonly<EditorProps>) {
         });
       }}
     >
-      <p className="font-medium">{Copy.nowLabel(hoursSummary(props.initial).value)}</p>
+      <WeekPreview rules={rules} />
       <QuickHours rules={rules} onChange={setRules} />
       <WeekList rules={rules} onChange={setRules} />
       {!valid && (
@@ -94,33 +95,52 @@ function WeekdayRow({ weekday, rules, onChange }: Readonly<RowProps>) {
     onChange(rules.map((item) => (item === rule ? { ...item, ...change } : item)));
   };
   return (
-    <li className="grid gap-2 p-4">
+    <li className="grid gap-2 p-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-center">
       <p className="font-semibold">{name}</p>
-      {mine.length === 0 && <p className="text-sm text-muted-foreground">{Copy.closed}</p>}
-      {mine.map((rule, index) => (
-        <WindowRow
-          key={`${String(index)}-${rule.start}`}
-          name={name}
-          rule={rule}
-          onPatch={(change) => {
-            patch(rule, change);
-          }}
-          onRemove={() => {
-            onChange(rules.filter((item) => item !== rule));
-          }}
-        />
-      ))}
-      <Button
-        type="button"
-        variant="outline"
-        className="justify-self-start"
-        onClick={() => {
+      <div className="grid gap-2">
+        {mine.length === 0 && <p className="text-sm text-muted-foreground">{Copy.closed}</p>}
+        {mine.map((rule, index) => (
+          <WindowRow
+            key={`${String(index)}-${rule.start}`}
+            name={name}
+            rule={rule}
+            onPatch={(change) => {
+              patch(rule, change);
+            }}
+            onRemove={() => {
+              onChange(rules.filter((item) => item !== rule));
+            }}
+          />
+        ))}
+      </div>
+      <AddWindow
+        name={name}
+        label={mine.length === 0 ? Copy.openDay : Copy.addBreak}
+        onAdd={() => {
           onChange([...rules, { weekday, ...NEW_WINDOW }]);
         }}
-      >
-        {Copy.addWindow}
-      </Button>
+      />
     </li>
+  );
+}
+
+/** "Intervalo" adds a second window; on a closed day it reads "Atender". */
+function AddWindow({
+  name,
+  label,
+  onAdd,
+}: Readonly<{ name: string; label: string; onAdd: () => void }>) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      className="justify-self-start"
+      aria-label={`${name}: ${Copy.addWindow}`}
+      onClick={onAdd}
+    >
+      <Plus aria-hidden="true" />
+      {label}
+    </Button>
   );
 }
 
@@ -176,12 +196,13 @@ function WindowRow({ name, rule, onPatch, onRemove }: Readonly<WindowProps>) {
       <Button
         type="button"
         variant="ghost"
-        className="text-danger"
+        size="icon"
+        className="text-muted-foreground hover:text-danger"
         aria-label={`${name}: ${Copy.removeWindow}`}
+        title={Copy.removeWindow}
         onClick={onRemove}
       >
         <Trash2 aria-hidden="true" />
-        {Copy.removeShort}
       </Button>
     </div>
   );
