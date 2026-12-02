@@ -14,6 +14,10 @@ const ONLY_WIDE = 'hidden lg:block';
 
 export function InboxLayout() {
   const { id } = useParams();
+  // No conversation at all: no list beside an empty pane, the empty state takes the whole page.
+  const conversations = useConversations().data;
+  const empty = !id && conversations?.length === 0;
+  if (empty) return <ConversationsScreen />;
   return (
     <div className="h-full lg:grid lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)] lg:gap-3 lg:p-3">
       <div

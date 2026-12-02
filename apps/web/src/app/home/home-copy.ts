@@ -38,7 +38,8 @@ export const HomeCopy = defineMessages({
       noShowCounts: (part: number, total: number) =>
         `${String(part)} de ${String(total)} atendimentos marcados`,
       firstResponseNote: 'Metade das conversas é respondida mais rápido que isso.',
-      sample: (count: number) => plural(count, 'Só 1 conversa até agora.', 'Só # conversas até agora.'),
+      sample: (count: number) =>
+        plural(count, 'Só 1 conversa até agora.', 'Só # conversas até agora.'),
       chartTitle: 'Agenda: a semana que passou e a que vem',
       openAgenda: 'Abrir a agenda',
       chartEmpty: 'Nenhum atendimento nessas duas semanas.',

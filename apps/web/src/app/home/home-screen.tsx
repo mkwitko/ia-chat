@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { CardSkeleton, StatSkeleton } from '@/components/ui/skeleton';
 import { LoadError } from '../inbox/query-states';
 import { EmptyState } from '../screens/empty-state';
+import { EmptyArt } from '../screens/empty-art';
 import { HelpArticle } from '../screens/screen-help';
 import { Screen } from '../screens/screen';
 import { ServiceStatus } from '../shell/service-status';
@@ -79,11 +80,15 @@ function Loaded({
           <NextActionCard next={next} timezone={home.timezone} others={0} />
         )}
         <HomeDashboard timezone={home.timezone} />
-        {/* Side by side on a wide screen, so the first visit is not a column on the left. */}
-        <div className="grid xl:grid-cols-2 xl:gap-12">
-          <EmptyState {...Copy.empty} action={<SimulatorLink />} />
-          <div>
-            <Secondary status={below} />
+        <div className="grid gap-6">
+          <EmptyState {...Copy.empty} art={EmptyArt.home} action={<SimulatorLink />} />
+          <BelowStatus status={isTip(below) ? null : below} />
+          {/* The status lines in one row on a wide screen, so the card is not a column on the left. */}
+          <div className="panel rounded-2xl bg-card p-6 shadow-card md:p-8">
+            <ServiceSection
+              tip={isTip(below) ? below : null}
+              className="p-0 md:[&_ul]:flex md:[&_ul]:flex-wrap md:[&_ul]:gap-x-8"
+            />
           </div>
         </div>
       </>
@@ -165,15 +170,5 @@ function ServiceSection({
       <ServiceStatus inline className="[&_li]:text-sm" />
       {tip && <TipLine tip={tip} />}
     </section>
-  );
-}
-
-/** What is left of the status (a tip or a pending step) and the service in words, outside a card. */
-function Secondary({ status }: Readonly<{ status: TopStatus | null }>): ReactNode {
-  return (
-    <>
-      <BelowStatus status={isTip(status) ? null : status} />
-      <ServiceSection tip={isTip(status) ? status : null} />
-    </>
   );
 }

@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router';
 import { Shortcut, useShortcut } from '@/lib/shortcuts';
 import { conversationPath } from '@/routes';
 import { EmptyState, GhostRows } from '../screens/empty-state';
+import { EmptyArt } from '../screens/empty-art';
 import { SimulatorLink } from '../simulator/simulator-link';
 import { ChoicePills } from '../screens/choice-pills';
 import { Screen } from '../screens/screen';
@@ -51,6 +52,7 @@ export function ConversationsScreen() {
       {conversations.data?.length === 0 && (
         <EmptyState
           {...EmptyCopy.conversations}
+          art={EmptyArt.conversations}
           action={<SimulatorLink />}
           preview={<GhostRows rows={3} withAvatar />}
         />

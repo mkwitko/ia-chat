@@ -33,7 +33,10 @@ export function HomeDashboard({ timezone }: Readonly<{ timezone: string }>) {
   );
 }
 
-function MonthNumbers({ month, last }: Readonly<{ month: ResultsView; last: ResultsView | undefined }>) {
+function MonthNumbers({
+  month,
+  last,
+}: Readonly<{ month: ResultsView; last: ResultsView | undefined }>) {
   const { attended, noShow } = month.attendance;
   const faltas = rateOf(noShow, attended + noShow, month.minSample);
   const response = durationOf(

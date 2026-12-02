@@ -1,0 +1,88 @@
+import type { ReactNode } from 'react';
+
+// Small line drawings for empty screens (owner, 02/12/2026): ink strokes on a soft jade ground,
+// one sun accent. Colours come from the theme tokens, so they follow light and dark.
+
+export const EmptyArt = {
+  home: 'home',
+  conversations: 'conversations',
+  agenda: 'agenda',
+  customers: 'customers',
+  usage: 'usage',
+} as const;
+export type EmptyArt = (typeof EmptyArt)[keyof typeof EmptyArt];
+
+const LINE = 'fill-none stroke-foreground';
+const CARD = 'fill-card stroke-foreground';
+
+const DRAWINGS: Record<EmptyArt, ReactNode> = {
+  [EmptyArt.home]: (
+    <>
+      <circle cx="88" cy="26" r="9" className="fill-sun" />
+      <path d="M30 80V44l30-20 30 20v36" className={CARD} />
+      <rect x="51" y="54" width="18" height="26" rx="2" className="fill-jade stroke-foreground" />
+      <path d="M20 80h80" className={LINE} />
+    </>
+  ),
+  [EmptyArt.conversations]: (
+    <>
+      <path
+        d="M22 26h46a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H38l-10 9v-9h-6a6 6 0 0 1-6-6V32a6 6 0 0 1 6-6z"
+        className={CARD}
+      />
+      <path
+        d="M58 46h40a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6h-4v8l-9-8H58a6 6 0 0 1-6-6V52a6 6 0 0 1 6-6z"
+        className="fill-jade stroke-foreground"
+      />
+      <path d="M28 38h30M28 46h20" className={LINE} />
+      <circle cx="104" cy="22" r="6" className="fill-sun" />
+    </>
+  ),
+  [EmptyArt.agenda]: (
+    <>
+      <rect x="28" y="22" width="64" height="60" rx="8" className={CARD} />
+      <path d="M28 38h64M44 16v12M76 16v12" className={LINE} />
+      <rect x="40" y="48" width="12" height="10" rx="2" className="fill-jade" />
+      <rect x="68" y="62" width="12" height="10" rx="2" className="fill-sun" />
+    </>
+  ),
+  [EmptyArt.customers]: (
+    <>
+      <rect x="16" y="28" width="52" height="48" rx="8" className={CARD} />
+      <rect
+        x="52"
+        y="20"
+        width="52"
+        height="48"
+        rx="8"
+        className="fill-jade-soft stroke-foreground"
+      />
+      <circle cx="78" cy="38" r="7" className="fill-jade stroke-foreground" />
+      <path d="M66 58c3-7 21-7 24 0" className={LINE} />
+      <path d="M26 54h22M26 62h14" className={LINE} />
+    </>
+  ),
+  [EmptyArt.usage]: (
+    <>
+      <path d="M20 80h80" className={LINE} />
+      <rect x="30" y="56" width="12" height="24" rx="3" className={CARD} />
+      <rect x="54" y="40" width="12" height="40" rx="3" className="fill-jade stroke-foreground" />
+      <rect x="78" y="26" width="12" height="54" rx="3" className={CARD} />
+      <circle cx="96" cy="18" r="6" className="fill-sun" />
+    </>
+  ),
+};
+
+/** A 120 × 96 drawing on a soft jade circle; decorative, so hidden from screen readers. */
+export function EmptyArtDrawing({ art }: Readonly<{ art: EmptyArt }>) {
+  return (
+    <svg
+      viewBox="0 0 120 96"
+      aria-hidden="true"
+      className="h-24 w-[7.5rem] [&_*]:[stroke-linecap:round] [&_*]:[stroke-linejoin:round] [&_*]:[stroke-width:2.5]"
+    >
+      <ellipse cx="60" cy="52" rx="56" ry="42" className="fill-jade-soft" />
+      {DRAWINGS[art]}
+    </svg>
+  );
+}

@@ -3,6 +3,7 @@ import { StatSkeleton } from '@/components/ui/skeleton';
 import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
 import { EmptyState } from '../screens/empty-state';
+import { EmptyArt } from '../screens/empty-art';
 import { Screen } from '../screens/screen';
 import { CapForm } from './cap-form';
 import { useUsage, type Usage } from './usage-api';
@@ -37,7 +38,11 @@ function UsageContent({ usage }: Readonly<{ usage: Usage }>) {
       <p className="px-4 text-sm text-muted-foreground md:px-0">
         {Copy.planLine(usage.plan, usage.monthlyCents)} · {monthLabel(usage.month)}
       </p>
-      {usage.conversations === 0 ? <EmptyState {...Copy.empty} /> : <Month usage={usage} />}
+      {usage.conversations === 0 ? (
+        <EmptyState {...Copy.empty} art={EmptyArt.usage} />
+      ) : (
+        <Month usage={usage} />
+      )}
       <CapForm usage={usage} />
       <OperatorAccessNotice />
       <MetaBlock />

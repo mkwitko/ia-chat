@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '../screens/empty-state';
+import { EmptyArt } from '../screens/empty-art';
 import { AgendaCopy as Copy } from './agenda-copy';
 import { addDaysIso, dayOf, dayTitle, lastDayOf } from './agenda-dates';
 import type { AgendaView, GoogleBusyItem } from './agenda-api';
@@ -32,6 +33,7 @@ export function AgendaBody({ agenda, days, onNew, names, onDay }: Readonly<BodyP
     return (
       <EmptyState
         {...Copy.emptyDay}
+        art={EmptyArt.agenda}
         action={
           <Button
             variant="outline"

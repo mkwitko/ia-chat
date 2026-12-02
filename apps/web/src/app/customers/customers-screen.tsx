@@ -7,6 +7,7 @@ import { ReactivationCopy } from '../reactivation/reactivation-copy';
 import { useLocation } from 'react-router';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { EmptyState, GhostRows } from '../screens/empty-state';
+import { EmptyArt } from '../screens/empty-art';
 import { CardList } from '../screens/section';
 import { Screen } from '../screens/screen';
 import { HelpArticle } from '../screens/screen-help';
@@ -71,7 +72,11 @@ function Results({ filter }: Readonly<{ filter: CustomerFilter }>) {
     return filtered ? (
       <p className="px-4 py-6 text-sm text-muted-foreground md:px-0">{Copy.emptyFilter}</p>
     ) : (
-      <EmptyState {...Copy.empty} preview={<GhostRows rows={4} withAvatar={false} />} />
+      <EmptyState
+        {...Copy.empty}
+        art={EmptyArt.customers}
+        preview={<GhostRows rows={4} withAvatar={false} />}
+      />
     );
   return (
     <CardList>
