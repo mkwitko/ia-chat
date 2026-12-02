@@ -133,11 +133,33 @@ describe('knowledge base', () => {
 describe('tone of voice', () => {
   it('saves the four answers, the examples and derives the tone text', async () => {
     expect((await call('PUT', '/api/tone', { payload: TONE })).statusCode).toBe(200);
-    expect((await call('GET', '/api/tone')).json()).toEqual(TONE);
+    expect((await call('GET', '/api/tone')).json()).toMatchObject(TONE);
     const professional = await ctx.db.withTenant(tenantId, (tx) =>
       tx.professional.findFirstOrThrow(),
     );
     expect(professional.name).toBe(TONE.professionalName);
     expect(professional.toneOfVoice).toContain('Oi, tudo bem?');
+  });
+
+  it('keeps the H-70 options and puts them in the tone text', async () => {
+    const options = {
+      length: 'explained',
+      expressions: ['combinado'],
+      neverWords: ['querido'],
+      signature: 'name',
+      signatureName: 'Equipe Exemplo',
+      outsideHours: 'next_business_day',
+      bookingInvite: 'on_request',
+    };
+    const payload = { ...TONE, answers: { ...TONE.answers, ...options } };
+    expect((await call('PUT', '/api/tone', { payload })).statusCode).toBe(200);
+    expect((await call('GET', '/api/tone')).json()).toMatchObject(payload);
+    const professional = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.professional.findFirstOrThrow(),
+    );
+    expect(professional.toneOfVoice).toContain('Nunca usa estas palavras: "querido"');
+    expect(professional.toneOfVoice).toContain('Equipe Exemplo');
+    const bad = { ...payload, answers: { ...payload.answers, length: 'epic' } };
+    expect((await call('PUT', '/api/tone', { payload: bad })).statusCode).toBe(400);
   });
 });

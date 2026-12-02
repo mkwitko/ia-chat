@@ -27,7 +27,9 @@ export function AreaEditor() {
       {onboarding.data && (
         <>
           <SpecialtyPicker view={onboarding.data} />
-          {onboarding.data.specialty && <AreaDetails view={onboarding.data} withAbout={false} withExtras />}
+          {onboarding.data.specialty && (
+            <AreaDetails view={onboarding.data} withAbout={false} withExtras />
+          )}
         </>
       )}
     </EditorScreen>
