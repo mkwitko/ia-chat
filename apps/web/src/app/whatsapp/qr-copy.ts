@@ -36,8 +36,6 @@ export const QrCopy = defineMessages({
     unreachable:
       'Não conseguimos falar com o serviço de conexão agora. Tente de novo em instantes.',
     newQr: 'Gerar novo QR code',
-    connected: (phone: string) => `Conectado por QR code: ${phone}`,
-    connectedNoPhone: 'WhatsApp conectado por QR code.',
     connectedNote:
       'O assistente só responde a quem escreveu, com limite de envio, para reduzir o risco.',
     downTitle: 'O WhatsApp por QR code desconectou',

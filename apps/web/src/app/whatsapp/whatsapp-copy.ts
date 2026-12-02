@@ -28,8 +28,6 @@ export const WhatsappCopy = defineMessages({
     failed: 'A Meta recusou a conexão. Tente de novo e aceite todas as permissões pedidas.',
     taken:
       'Esse número já está conectado a outra conta. Fale com a gente pelo botão “preciso de ajuda”.',
-    connected: (phone: string) => `Conectado: ${phone}`,
-    connectedNoPhone: 'WhatsApp conectado.',
     coexistence: 'O app WhatsApp Business continua funcionando no seu celular.',
     pending: 'A conexão começou, mas falta concluir a configuração na Meta.',
     retry: 'Tentar concluir',

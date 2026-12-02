@@ -55,7 +55,11 @@ function historyOfferOf(
 /** The tenant's number connected by Embedded Signup, the most recent one. */
 export function signupChannel(tx: Tx) {
   return tx.channel.findFirst({
-    where: { kind: ChannelKind.cloud_api, accessTokenEnc: { not: null } },
+    where: {
+      kind: ChannelKind.cloud_api,
+      accessTokenEnc: { not: null },
+      status: { not: ChannelStatus.removed },
+    },
     orderBy: { updatedAt: 'desc' },
   });
 }
