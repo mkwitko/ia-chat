@@ -32,9 +32,8 @@ export function EditorScreen(props: Readonly<EditorScreenProps>) {
   const { title, intro, back, children, bare = false } = props;
   const Icon = TOPIC_ICONS[useLocation().pathname];
   return (
-    // The header stays on top; a short body sits in the middle of the space left (owner, 02/12/2026).
-    <section className="flex w-full flex-col px-4 pt-3 pb-16 md:min-h-full md:px-8 md:pt-6 md:pb-8 xl:px-12">
-      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] gap-6">
+    <section className="w-full px-4 pt-3 pb-16 md:px-8 md:pt-6 xl:px-12">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <div className="grid gap-4">
           <BackLink {...back} className="" />
           <div className="flex items-center gap-4">
@@ -49,9 +48,7 @@ export function EditorScreen(props: Readonly<EditorScreenProps>) {
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)] md:content-center">
-          {bare ? children : <div className={BODY}>{children}</div>}
-        </div>
+        {bare ? children : <div className={BODY}>{children}</div>}
       </div>
     </section>
   );
