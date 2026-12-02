@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { previousPage } from './guide-model';
+import { nextPage, previousPage } from './guide-model';
+import { missingOf, useAdvance } from './wizard-advance';
 import type { OnboardingView } from './onboarding-api';
 import { WizardCopy as Copy } from './wizard-copy';
 import { Page, SKIPPABLE } from './wizard-model';
@@ -54,4 +56,49 @@ function primaryLabel(page: Page): string {
   if (page === Page.activation) return Copy.activate;
   if (page === Page.liveTest) return Copy.seeSummary;
   return Copy.next;
+}
+
+interface ActionsProps {
+  page: Page;
+  view: OnboardingView;
+  refetch: () => Promise<{ data?: OnboardingView | undefined }>;
+  /** What is missing stays on screen after the pointer leaves. */
+  onBlocked: () => void;
+  go: (page: Page | null) => void;
+}
+
+/** "Continuar" reads the server again first: what was saved on the real screen counts. */
+export function GuideActions({ page, view, refetch, go, onBlocked }: Readonly<ActionsProps>) {
+  const [missing, setMissing] = useState<string | null>(null);
+  const advance = useAdvance({
+    page,
+    view,
+    onNext: () => {
+      go(nextPage(page));
+    },
+  });
+  const proceed = async () => {
+    const fresh = (await refetch()).data ?? view;
+    const gap = missingOf(page, fresh, '');
+    setMissing(gap);
+    if (gap) onBlocked();
+    if (!gap) await advance.next('');
+  };
+  return (
+    <div className="grid gap-2">
+      {missing && (
+        <p role="alert" className="text-sm font-medium text-attention">
+          {missing}
+        </p>
+      )}
+      <GuideButtons
+        page={page}
+        view={view}
+        pending={advance.pending}
+        onNext={() => void proceed()}
+        onSkip={advance.skip}
+        onBack={go}
+      />
+    </div>
+  );
 }
