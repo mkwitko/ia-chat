@@ -19,6 +19,7 @@ export interface AgentBusiness {
   phone?: string | undefined;
   website?: string | undefined;
   social?: string | undefined;
+  otherSocial?: string | undefined;
   /** Labels in pt-BR ("Pix", "cartão de crédito"). */
   paymentMethods: readonly string[];
   cancellationPolicy?: string | undefined;
@@ -71,7 +72,8 @@ function contactLine(business: AgentBusiness): string {
   const parts = [
     business.phone ? `telefone ${business.phone}` : '',
     business.website ? `site ${business.website}` : '',
-    business.social ? `rede social ${business.social}` : '',
+    business.social ? `Instagram ${business.social}` : '',
+    business.otherSocial ? `outras redes ${business.otherSocial}` : '',
   ].filter(Boolean);
   return parts.length ? `Contatos públicos do negócio: ${parts.join(LIST_JOIN)}.` : '';
 }

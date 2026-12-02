@@ -7,6 +7,9 @@ import { missingOf, useAdvance } from './wizard-advance';
 import { WizardCopy as Copy } from './wizard-copy';
 import { Page, PAGES, SKIPPABLE } from './wizard-model';
 
+// Three buttons on a 390 px phone: tighter padding there.
+const TIGHT = 'max-sm:px-3.5';
+
 interface FooterProps {
   page: Page;
   view: OnboardingView;
@@ -70,7 +73,7 @@ export function StepFooter(props: Readonly<FooterProps>) {
 
 function BackButton({ onClick }: Readonly<{ onClick: () => void }>) {
   return (
-    <Button size="lg" variant="ghost" onClick={onClick}>
+    <Button size="lg" variant="ghost" className={TIGHT} onClick={onClick}>
       {Copy.back}
     </Button>
   );
@@ -90,11 +93,11 @@ function EndButtons({ page, view, pending, onSkip, onNext }: Readonly<EndProps>)
   return (
     <>
       {skippable && (
-        <Button size="lg" variant="ghost" disabled={pending} onClick={onSkip}>
+        <Button size="lg" variant="ghost" className={TIGHT} disabled={pending} onClick={onSkip}>
           {Copy.skip}
         </Button>
       )}
-      <Button size="lg" className="sm:min-w-40" disabled={pending} onClick={onNext}>
+      <Button size="lg" className={`${TIGHT} sm:min-w-40`} disabled={pending} onClick={onNext}>
         {primaryLabel(page)}
       </Button>
     </>

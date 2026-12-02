@@ -29,7 +29,7 @@ export function ActionBar({
       className={cn(
         'grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 sm:grid-cols-[1fr_auto_1fr]',
         sticky &&
-          'sticky bottom-[4.5rem] z-30 border-t bg-card/90 px-4 py-3 backdrop-blur md:bottom-0 md:px-8',
+          'sticky bottom-0 z-30 border-t bg-card/90 px-4 py-3 backdrop-blur md:px-8',
         className,
       )}
     >

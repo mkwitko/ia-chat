@@ -59,6 +59,8 @@ export const businessProfileSchema = z
     phone: optionalText(PROFILE_LIMITS.short),
     website: httpUrl,
     social: optionalText(PROFILE_LIMITS.url),
+    /** Other networks besides Instagram (Facebook, TikTok, LinkedIn...), free text. */
+    otherSocial: optionalText(PROFILE_LIMITS.url),
     /** Google review link the owner shares after a visit (checklist on Início). */
     reviewLink: httpUrl,
     paymentMethods: z.array(z.enum(PaymentMethod)).default([]),

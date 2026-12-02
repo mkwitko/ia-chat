@@ -6,9 +6,18 @@ import { PrefillError } from './onboarding-api';
 
 export const PrefillCopy = defineMessages({
   [Locale.ptBR]: {
-    sourceLabel: 'Endereço do site, do Google Maps ou texto do Instagram',
-    sourceHint: 'Do Instagram, copie e cole o texto da bio: não abrimos redes sociais.',
-    sourcePlaceholder: 'www.seunegocio.com.br',
+    site: 'Site (opcional)',
+    sitePlaceholder: 'www.seunegocio.com.br',
+    maps: 'Link do Google Maps (opcional)',
+    mapsPlaceholder: 'https://maps.app.goo.gl/…',
+    instagram: 'Instagram (opcional)',
+    instagramPlaceholder: '@seuperfil',
+    others: 'Outras redes (opcional)',
+    othersPlaceholder: 'Facebook, TikTok, LinkedIn…',
+    bio: 'Texto da bio (opcional)',
+    bioHint:
+      'Do Instagram ou de outra rede, copie e cole o texto da bio: não abrimos redes sociais.',
+    saveLinks: 'Salvar',
     search: 'Buscar meus dados',
     searching: 'Lendo a página…',
     reviewTitle: 'Encontramos isto, confere?',

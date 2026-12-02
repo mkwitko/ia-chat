@@ -26,6 +26,7 @@ export interface BusinessProfile {
   phone?: string | undefined;
   website?: string | undefined;
   social?: string | undefined;
+  otherSocial?: string | undefined;
   reviewLink?: string | undefined;
   paymentMethods: PaymentMethod[];
   cancellationPolicy?: string | undefined;

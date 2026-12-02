@@ -66,11 +66,16 @@ function Frame() {
       <div className="flex min-h-0 flex-1">
         <Navigation pending={pending} />
         <main
-          className={cn('min-w-0 flex-1 overflow-y-auto md:pb-0', !inThread(pathname) && 'pb-20')}
+          // A column, so the setup guide's footer sits at the bottom even on a short page.
+          className={cn(
+            'flex min-w-0 flex-1 flex-col overflow-y-auto md:pb-0',
+            !inThread(pathname) && 'pb-20',
+          )}
         >
           {/* Each screen rises in softly; a thread keeps its list (same key under Conversas). */}
           <m.div
             key={inThread(pathname) ? Route.conversations : pathname}
+            className="shrink-0 grow"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
           >

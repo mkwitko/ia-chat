@@ -12,7 +12,8 @@ import { CommonCopy } from '../setup/setup-copy';
 import { ClinicCopy, EditorCopy } from './clinic-copy';
 import { urlOk, useProfileEditor } from './use-profile-editor';
 
-type TextKey = 'description' | 'phone' | 'website' | 'social' | 'reviewLink' | 'welcomeMessage';
+type TextKey =
+  'description' | 'phone' | 'website' | 'social' | 'otherSocial' | 'reviewLink' | 'welcomeMessage';
 const EMPTY = '';
 const BACK = { to: Route.clinic, label: ClinicCopy.back };
 
@@ -29,6 +30,7 @@ export const BusinessCopy = defineMessages({
 const OPTIONAL: readonly { key: TextKey; label: string; hint?: string; url?: boolean }[] = [
   { key: 'phone', label: ProfileCopy.phone },
   { key: 'social', label: ProfileCopy.social },
+  { key: 'otherSocial', label: ProfileCopy.otherSocial },
   { key: 'website', label: ProfileCopy.website, hint: ProfileCopy.websiteHint, url: true },
   { key: 'reviewLink', label: ProfileCopy.reviewLink, hint: ProfileCopy.websiteHint, url: true },
 ];

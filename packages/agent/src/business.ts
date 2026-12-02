@@ -15,6 +15,7 @@ export function businessOf(raw: unknown, { team, otherPlaces }: Rows): AgentBusi
     phone: profile.phone,
     website: profile.website,
     social: profile.social,
+    otherSocial: profile.otherSocial,
     paymentMethods: profile.paymentMethods.map((method) => PAYMENT_METHOD_LABEL[method]),
     cancellationPolicy: profile.cancellationPolicy,
     welcomeMessage: profile.welcomeMessage,
