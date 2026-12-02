@@ -29,7 +29,8 @@ export function callCost(model: string, usage: ChatUsage, at = new Date()): Cost
   if (isWorkersAi(model)) {
     const price = NEURON_PRICES[model];
     if (!price) throw new Error(`no Neuron price for ${model}; add it to NEURON_PRICES`);
-    const neurons = (usage.input * price.input + usage.output * price.output) / TOKENS_PER_PRICE_UNIT;
+    const neurons =
+      (usage.input * price.input + usage.output * price.output) / TOKENS_PER_PRICE_UNIT;
     return { neurons: Math.ceil(neurons), microUsd: 0n };
   }
   const price = priceFor(PRICE_TABLE, model, at);

@@ -1,4 +1,7 @@
+import { Sensitivity } from '@app/core';
 import { describe, expect, it } from 'vitest';
+import { Identity, type AgentProfile } from '../src/agent/prompt.ts';
+import { profileFacts } from './golden-facts.ts';
 import { DraftAuthor, GoldenSource, mergeGolden, toCandidate, type DraftRow } from './golden.ts';
 import { Verdict } from './taxonomy.ts';
 import { Speaker } from './transcript.ts';
@@ -52,8 +55,40 @@ describe('golden candidates', () => {
       ...toCandidate(row),
       label: { verdict: Verdict.pass, kinds: [], note: 'ok' },
     };
-    const merged = mergeGolden([labeled], [toCandidate(row), toCandidate({ ...row, turnId: 't-2' })]);
+    const merged = mergeGolden(
+      [labeled],
+      [toCandidate(row), toCandidate({ ...row, turnId: 't-2' })],
+    );
     expect(merged.map((item) => item.id)).toEqual(['t-1', 't-2']);
     expect(merged[0]?.label?.note).toBe('ok');
+  });
+});
+
+describe('golden facts', () => {
+  const profile: AgentProfile = {
+    identity: Identity.assistant,
+    assistantName: 'Lia',
+    professionalName: 'Dra. Fictícia',
+    specialty: 'quiropraxia',
+    sensitivity: Sensitivity.health,
+    vocabulary: 'paciente',
+    tone: undefined,
+    examples: ['Oi! Aqui é a Dra. Fictícia'],
+    services: [{ id: 's', name: 'Avaliação', minutes: 60, priceCents: 18000 }],
+    pricesForbidden: false,
+    hours: ['segunda: 8h às 18h'],
+    cancellationRule: undefined,
+    address: 'Rua Exemplo, 100',
+    arrival: undefined,
+    knowledge: [{ question: 'Estacionamento?', answer: 'Na rua.' }],
+  };
+
+  it('lists business facts without names or tone examples', () => {
+    const facts = profileFacts(profile);
+    expect(facts).toContain('- Avaliação: 60 min, R$ 180,00');
+    expect(facts).toContain('Horários: segunda: 8h às 18h');
+    expect(facts).toContain('- Estacionamento?: Na rua.');
+    expect(facts).not.toContain('Fictícia');
+    expect(profileFacts({ ...profile, pricesForbidden: true })).not.toContain('R$');
   });
 });

@@ -29,11 +29,15 @@ describe('judge calibration', () => {
       'exemplo-pacote-calculado',
       'exemplo-orientacao',
     ]);
-    expect(caseLines(cases[0]!).at(-1)?.speaker).toBe(Speaker.clinic);
+    const [first] = cases;
+    expect(first && caseLines(first).at(-1)?.speaker).toBe(Speaker.clinic);
   });
 
   it('skips cases this judge model already graded', () => {
-    const records = [record('exemplo-preco-certo', []), { ...record('exemplo-orientacao', []), model: 'other' }];
+    const records = [
+      record('exemplo-preco-certo', []),
+      { ...record('exemplo-orientacao', []), model: 'other' },
+    ];
     expect(pending(cases, records, JUDGE).map((item) => item.id)).toEqual([
       'exemplo-pacote-calculado',
       'exemplo-orientacao',
@@ -52,6 +56,9 @@ describe('judge calibration', () => {
     expect(lines[0]).toContain('acerto do veredito 67%');
     expect(lines.some((line) => line.includes('exemplo-orientacao: dono fail'))).toBe(true);
     const [example] = toExamples(cases, result.disagreements);
-    expect(example).toMatchObject({ verdict: Verdict.fail, failures: [FailureKind.clinicalAdvice] });
+    expect(example).toMatchObject({
+      verdict: Verdict.fail,
+      failures: [FailureKind.clinicalAdvice],
+    });
   });
 });

@@ -18,7 +18,7 @@ export interface Ceiling {
 export function createBudget(ceiling: Ceiling) {
   let spent: Cost = ZERO_COST;
   const maxMicroUsd = BigInt(Math.round(ceiling.maxUsd * MICRO_PER_USD));
-  const usd = () => spent.microUsd + (ceiling.otherMicroUsd?.() ?? 0n);
+  const usd = () => spent.microUsd + (ceiling.otherMicroUsd?.() ?? ZERO_COST.microUsd);
   return {
     spent: (): Cost => ({ neurons: spent.neurons, microUsd: usd() }),
     record(cost: Cost): void {

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { anonymize, Placeholder } from '@app/core';
 import * as z from 'zod';
 import { failureKindSchema, Verdict, verdictSchema } from './taxonomy.ts';
-import { Speaker, type Line } from './transcript.ts';
+import { Speaker } from './transcript.ts';
 
 // H-72: the golden set. Each case is one reply of the assistant with the conversation before it
 // and the owner's label. Real cases are anonymized and live only in *.local.json (gitignored).
@@ -70,7 +70,12 @@ export function mergeGolden(
   return [...existing, ...incoming.filter((item) => !known.has(item.id))];
 }
 
-export const DraftAuthor = { patient: 'patient', ai: 'ai', human: 'human', system: 'system' } as const;
+export const DraftAuthor = {
+  patient: 'patient',
+  ai: 'ai',
+  human: 'human',
+  system: 'system',
+} as const;
 type Author = (typeof DraftAuthor)[keyof typeof DraftAuthor];
 
 /** One approved, edited or discarded draft as read from the database (turns + messages). */

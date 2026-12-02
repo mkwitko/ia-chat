@@ -31,14 +31,22 @@ describe('eval cost', () => {
   it('prints each role and the days of free allocation', () => {
     const lines = estimateLines([
       { role: 'juiz', model: DEFAULT_JUDGE, calls: 100, inputPerCall: 3500, outputPerCall: 200 },
-      { role: 'assistente', model: 'openai/gpt-6-luna', calls: 10, inputPerCall: 1000, outputPerCall: 100 },
+      {
+        role: 'assistente',
+        model: 'openai/gpt-6-luna',
+        calls: 10,
+        inputPerCall: 1000,
+        outputPerCall: 100,
+      },
     ]);
     expect(lines[0]).toContain('13430 Neurons');
     expect(lines.at(-1)).toBe(
       'Total: 13430 Neurons (2 dia(s) da cota grátis de 10000/dia) + US$ 0.0015 no gateway',
     );
     expect(freeDays(0)).toBe(0);
-    expect(perDayLine(135, 'caso')).toBe('Cabem 74 caso(s) por dia na cota grátis (135 Neurons cada).');
+    expect(perDayLine(135, 'caso')).toBe(
+      'Cabem 74 caso(s) por dia na cota grátis (135 Neurons cada).',
+    );
   });
 });
 

@@ -73,8 +73,7 @@ export function kindScores(pairs: readonly Pair[]): KindScore[] {
 /** Verdict differs, or the same verdict for different reasons. */
 export function disagreements(pairs: readonly Pair[]): Pair[] {
   return pairs.filter(
-    ({ human, judge }) =>
-      human.verdict !== judge.verdict || !sameKinds(human.kinds, judge.kinds),
+    ({ human, judge }) => human.verdict !== judge.verdict || !sameKinds(human.kinds, judge.kinds),
   );
 }
 

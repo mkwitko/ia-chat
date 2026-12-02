@@ -100,7 +100,10 @@ export function calibrationReport(
 }
 
 /** Each disagreement as a few-shot candidate with the owner's answer (the owner curates it). */
-export function toExamples(cases: readonly LabeledCase[], disagreeing: readonly Pair[]): JudgeExample[] {
+export function toExamples(
+  cases: readonly LabeledCase[],
+  disagreeing: readonly Pair[],
+): JudgeExample[] {
   const ids = new Set(disagreeing.map((pair) => pair.id));
   return cases
     .filter((item) => ids.has(item.id))

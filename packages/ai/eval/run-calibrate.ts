@@ -49,7 +49,9 @@ const cases = labeledOnly(readGolden(values.golden));
 const records = () => readRecords(values.out, calibrationRecordSchema);
 const todo = pending(cases, records(), model);
 
-console.log(`${String(cases.length)} casos rotulados; ${String(todo.length)} ainda sem nota de ${model}.`);
+console.log(
+  `${String(cases.length)} casos rotulados; ${String(todo.length)} ainda sem nota de ${model}.`,
+);
 console.log('Estimativa:');
 const planned = values.estimate === undefined ? todo.length : Number(values.estimate);
 for (const line of estimateLines([calibrationProjection(planned, model)])) console.log(line);
@@ -64,7 +66,9 @@ for (const line of reportLines(result)) console.log(line);
 if (result.disagreements.length) {
   const examples = toExamples(cases, result.disagreements);
   writeFileSync(values['examples-out'], JSON.stringify(examples, null, JSON_INDENT) + '\n');
-  console.log(`Candidatos a exemplo (revise e reescreva com dados fictícios): ${values['examples-out']}`);
+  console.log(
+    `Candidatos a exemplo (revise e reescreva com dados fictícios): ${values['examples-out']}`,
+  );
 }
 
 async function grade(): Promise<void> {
@@ -76,11 +80,11 @@ async function grade(): Promise<void> {
   const chat = budget.metered(model, chatFor(model, { env: process.env, resolver }));
   const examples = readExamples();
   const perCase = projectedCost(calibrationProjection(1, model));
-  let stop: string | null = null;
+  const halt: { reason: string | null } = { reason: null };
   let errors = 0;
   await mapPool(todo, CONCURRENCY, async (item) => {
-    stop ??= budget.stopReason(perCase);
-    if (stop) return;
+    halt.reason ??= budget.stopReason(perCase);
+    if (halt.reason) return;
     try {
       const input = { facts: item.facts, lines: caseLines(item), scope: JudgeScope.lastReply };
       const output = await judgeLines(chat, input, examples);
@@ -91,6 +95,8 @@ async function grade(): Promise<void> {
     }
   });
   const spent = budget.spent();
-  console.log(`Gasto: ${String(spent.neurons)} Neurons + ${formatUsd(spent.microUsd)}; ${String(errors)} erro(s).`);
-  if (stop) console.log(`Parou: ${stop}`);
+  console.log(
+    `Gasto: ${String(spent.neurons)} Neurons + ${formatUsd(spent.microUsd)}; ${String(errors)} erro(s).`,
+  );
+  if (halt.reason) console.log(`Parou: ${halt.reason}`);
 }

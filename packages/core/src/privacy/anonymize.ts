@@ -22,7 +22,7 @@ const NAME_STOP_PARTS = new Set(['dos', 'das', 'del', 'van', 'von']);
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
 // Order matters: the longer, more specific shapes go first so digits are not read twice.
-const PATTERNS: readonly (readonly [RegExp, string])[] = [
+const PATTERNS: readonly (readonly [RegExp, Placeholder])[] = [
   [/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, Placeholder.cpf],
   [/R\$\s?\d[\d.,]*/g, Placeholder.money],
   [/\b\d[\d.,]*\s?reais\b/gi, Placeholder.money],

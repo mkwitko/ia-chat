@@ -1,6 +1,7 @@
 import { generateText } from 'ai';
 import { Provider, type ModelRef } from '../src/models.ts';
 import { NO_RETENTION, type ModelResolver } from '../src/providers.ts';
+import type { Chat } from './chat.ts';
 import type { Meter } from './meter.ts';
 import { renderTranscript, visibleLines, type Line } from './transcript.ts';
 
@@ -24,20 +25,40 @@ export interface SimulatorDeps {
   meter: Meter;
 }
 
+/** What the patient model reads: persona, goal and only what a patient sees (no tool lines). */
+export function patientPrompt(patient: Patient, lines: readonly Line[]) {
+  return {
+    system: INSTRUCTIONS,
+    prompt: `Persona: ${patient.persona}\nObjetivo: ${patient.goal}\n\nConversa até agora:\n${renderTranscript(visibleLines(lines))}\n\nPróxima mensagem do paciente:`,
+  };
+}
+
+/** The message, or null when the patient is done (end marker or nothing said). */
+export function parsePatientReply(text: string): string | null {
+  const trimmed = text.trim();
+  return trimmed.includes(END_MARKER) || !trimmed ? null : trimmed;
+}
+
 /** Next patient message, or null when the simulated patient is done. */
 export async function nextPatientMessage(
   deps: SimulatorDeps,
   patient: Patient,
   lines: readonly Line[],
 ): Promise<string | null> {
+  const { system, prompt } = patientPrompt(patient, lines);
   const result = await generateText({
     model: deps.resolver.language(SIMULATOR),
-    instructions: INSTRUCTIONS,
-    prompt: `Persona: ${patient.persona}\nObjetivo: ${patient.goal}\n\nConversa até agora:\n${renderTranscript(visibleLines(lines))}\n\nPróxima mensagem do paciente:`,
+    instructions: system,
+    prompt,
     maxRetries: 2,
     providerOptions: { gateway: NO_RETENTION },
   });
   deps.meter.add(SIMULATOR, result.usage);
-  const text = result.text.trim();
-  return text.includes(END_MARKER) || !text ? null : text;
+  return parsePatientReply(result.text);
+}
+
+/** The same patient on any chat model (H-72: Workers AI by default, free tier). */
+export function chatPatient(chat: Chat) {
+  return async (patient: Patient, lines: readonly Line[]): Promise<string | null> =>
+    parsePatientReply((await chat(patientPrompt(patient, lines))).text);
 }
