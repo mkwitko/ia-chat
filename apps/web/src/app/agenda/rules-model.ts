@@ -14,6 +14,8 @@ export const WEEK_ORDER = [
 ];
 
 export const NEW_WINDOW = { start: '09:00', end: '12:00' } as const;
+/** The hours "the same on several days" starts with when nothing is saved yet. */
+export const DEFAULT_WINDOW = { start: '08:00', end: '18:00' } as const;
 
 /** Monday to Friday, the default of "the same hours on several days". */
 export const WORKWEEK: readonly number[] = [
@@ -75,4 +77,12 @@ export function commonWindow(
   if (!best) return null;
   const [start = '', end = ''] = best[0].split('-');
   return { window: { start, end }, days: best[1] };
+}
+
+/**
+ * What the editor starts with: the saved hours, or, with none yet, the same Monday-to-Friday
+ * window the quick chips show, so the chips, the week chart and "Salvar" all agree from the start.
+ */
+export function startingRules(saved: readonly RuleWindow[]): RuleWindow[] {
+  return saved.length > 0 ? [...saved] : applyToDays([], WORKWEEK, DEFAULT_WINDOW);
 }

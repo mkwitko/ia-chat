@@ -7,10 +7,9 @@ import { FormActions } from '../setup/fields';
 import { AvailabilityCopy as Copy } from './agenda-copy';
 import { useSaveRules, type RuleWindow } from './agenda-api';
 import { hoursSummary } from '../clinic/clinic-model';
-import { MoreOptions } from '../screens/editor-screen';
 import { QuickHours } from './quick-hours';
 import { WeekPreview } from './week-preview';
-import { NEW_WINDOW, WEEK_ORDER, validWindows } from './rules-model';
+import { NEW_WINDOW, startingRules, WEEK_ORDER, validWindows } from './rules-model';
 
 /** RF-40: weekly windows, more than one per day. Saved all at once; the API replaces the set. */
 interface EditorProps {
@@ -24,7 +23,7 @@ interface EditorProps {
 
 export function RulesEditor(props: Readonly<EditorProps>) {
   const { onSaved, saveLabel } = props;
-  const [rules, setRules] = useState(props.initial);
+  const [rules, setRules] = useState(() => startingRules(props.initial));
   const save = useSaveRules(props.professionalId);
   const valid = validWindows(rules);
   const changed = JSON.stringify(rules) !== JSON.stringify(props.initial);
@@ -60,16 +59,21 @@ export function RulesEditor(props: Readonly<EditorProps>) {
   );
 }
 
-/** Exceptions (lunch break, Saturday morning) one tap away; the week stays short. */
+/**
+ * Exceptions (lunch break, Saturday morning) under their own heading, always open (owner,
+ * 02/12/2026: the folding bar "Ajustar dia a dia" did not look right).
+ */
 function WeekList({ rules, onChange }: Readonly<Omit<RowProps, 'weekday'>>) {
   return (
-    <MoreOptions flush label={Copy.dayByDay}>
-      <ul className="panel divide-y">
+    <section className="grid gap-2 pt-2">
+      <h2 className="font-semibold">{Copy.dayByDayTitle}</h2>
+      <p className="text-sm text-muted-foreground">{Copy.dayByDayHint}</p>
+      <ul className="divide-y overflow-hidden rounded-xl bg-card shadow-card">
         {WEEK_ORDER.map((weekday) => (
           <WeekdayRow key={weekday} weekday={weekday} rules={rules} onChange={onChange} />
         ))}
       </ul>
-    </MoreOptions>
+    </section>
   );
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyQuick, applyToDays, commonWindow, validWindows } from './rules-model';
+import { applyQuick, applyToDays, commonWindow, startingRules, validWindows } from './rules-model';
 
 describe('commonWindow', () => {
   it('finds the window most days share', () => {
@@ -67,5 +67,20 @@ describe('applyQuick', () => {
   it('gives a new day the window', () => {
     const next = applyQuick([], { before: [], after: [3] }, window);
     expect(next).toEqual([{ weekday: 3, ...window }]);
+  });
+});
+
+describe('startingRules', () => {
+  it('keeps the saved hours', () => {
+    const saved = [{ weekday: 1, start: '10:00', end: '12:00' }];
+    expect(startingRules(saved)).toEqual(saved);
+  });
+
+  it('starts an empty week as Monday to Friday, 8h to 18h, like the chips', () => {
+    const rules = startingRules([]);
+    expect(rules.map((rule) => rule.weekday)).toEqual([1, 2, 3, 4, 5]);
+    expect(new Set(rules.map(({ start, end }) => `${start}-${end}`))).toEqual(
+      new Set(['08:00-18:00']),
+    );
   });
 });

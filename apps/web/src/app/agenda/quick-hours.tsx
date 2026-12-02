@@ -3,9 +3,8 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { AvailabilityCopy as Copy } from './agenda-copy';
 import type { RuleWindow } from './agenda-api';
-import { applyQuick, commonWindow, WEEK_ORDER, WORKWEEK } from './rules-model';
+import { applyQuick, commonWindow, DEFAULT_WINDOW, WEEK_ORDER, WORKWEEK } from './rules-model';
 
-const DEFAULT_WINDOW = { start: '08:00', end: '18:00' } as const;
 interface Window {
   start: string;
   end: string;
