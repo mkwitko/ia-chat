@@ -11,7 +11,10 @@ import { tenantOf } from '../setup/guarded.ts';
 
 const ENTITY = 'whatsapp_channel';
 
-type Removable = { id: string; status: ChannelStatus };
+interface Removable {
+  id: string;
+  status: ChannelStatus;
+}
 
 /** The channel in use of one kind, and the id its inbound route is keyed by. */
 export interface Target {

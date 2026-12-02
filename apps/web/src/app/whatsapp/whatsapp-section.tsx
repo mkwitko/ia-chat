@@ -85,9 +85,6 @@ function ChannelState({
     );
   return (
     <div className="grid gap-1">
-      <p className="font-semibold">
-        {channel.displayPhone ? Copy.connected(channel.displayPhone) : Copy.connectedNoPhone}
-      </p>
       {channel.coexistence && <p className="text-sm">{Copy.coexistence}</p>}
       {withHistory && channel.coexistence && <HistoryImport history={channel.history} />}
     </div>

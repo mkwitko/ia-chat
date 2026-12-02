@@ -74,9 +74,6 @@ function ChannelView({ channel }: Readonly<{ channel: QrChannel }>) {
   if (channel.status === ChannelStatus.connected)
     return (
       <div className="grid gap-1">
-        <p className="font-semibold text-ok">
-          {channel.displayPhone ? Copy.connected(channel.displayPhone) : Copy.connectedNoPhone}
-        </p>
         <p className="text-sm text-muted-foreground">{Copy.connectedNote}</p>
       </div>
     );

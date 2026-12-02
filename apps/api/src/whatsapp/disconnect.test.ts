@@ -15,6 +15,7 @@ import {
 const OFFICIAL = '/api/whatsapp';
 const QR = '/api/whatsapp/qr';
 const DELETE = 'DELETE';
+const POST = 'POST';
 const digits = () => String(randomInt(1e9, 9e9));
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -22,13 +23,13 @@ const wahaCalls: string[] = [];
 let wahaLogoutStatus = 200;
 const fakeWaha: typeof fetch = (url, init) => {
   const target = url instanceof Request ? url.url : url.toString();
-  if (init?.method === 'POST') wahaCalls.push(target);
+  if (init?.method === POST) wahaCalls.push(target);
   if (target.endsWith('/logout')) return Promise.resolve(json({}, wahaLogoutStatus));
   if (target.endsWith('/auth/qr'))
     return Promise.resolve(json({ mimetype: 'image/png', data: 'x' }));
-  return Promise.resolve(json({ status: 'SCAN_QR_CODE' }, init?.method === 'POST' ? 201 : 200));
+  return Promise.resolve(json({ status: 'SCAN_QR_CODE' }, init?.method === POST ? 201 : 200));
 };
-let phoneNumberId = digits();
+const phoneNumberId = digits();
 const fakeGraph: typeof fetch = (url) => {
   const target = url instanceof Request ? url.url : url.toString();
   if (target.includes('/oauth/')) return Promise.resolve(json({ access_token: 'secret-token' }));
@@ -59,8 +60,12 @@ beforeAll(async () => {
 });
 afterAll(() => ctx.app.close());
 
-const call = (cookie: string, method: string, url: string, payload: object = {}) =>
-  ctx.app.inject({ method: method as 'GET', url, headers: { cookie }, payload });
+const get = (cookie: string, url: string) =>
+  ctx.app.inject({ method: 'GET', url, headers: { cookie } });
+const del = (cookie: string, url: string) =>
+  ctx.app.inject({ method: DELETE, url, headers: { cookie } });
+const post = (cookie: string, url: string, payload: object = {}) =>
+  ctx.app.inject({ method: POST, url, headers: { cookie }, payload });
 const routeOf = (accountId: string) =>
   ctx.db.client.channelRoute.findUnique({ where: { accountId } });
 const auditsOf = (id: string) =>
@@ -68,32 +73,32 @@ const auditsOf = (id: string) =>
 
 describe('disconnect the official number', () => {
   it('has nothing to disconnect at first, and only the owner may', async () => {
-    expect((await call(owner, DELETE, OFFICIAL)).statusCode).toBe(404);
-    expect((await call(professional, DELETE, OFFICIAL)).statusCode).toBe(403);
+    expect((await del(owner, OFFICIAL)).statusCode).toBe(404);
+    expect((await del(professional, OFFICIAL)).statusCode).toBe(403);
   });
 
   it('drops the route and the token, keeps the channel, audits, and shows the choice again', async () => {
     const body = { code: 'c', wabaId: '777', phoneNumberId, coexistence: false };
-    expect((await call(owner, 'POST', `${OFFICIAL}/connect`, body)).statusCode).toBe(200);
+    expect((await post(owner, `${OFFICIAL}/connect`, body)).statusCode).toBe(200);
     expect(await routeOf(phoneNumberId)).not.toBeNull();
-    expect((await call(professional, DELETE, OFFICIAL)).statusCode).toBe(403);
+    expect((await del(professional, OFFICIAL)).statusCode).toBe(403);
     expect(await routeOf(phoneNumberId)).not.toBeNull();
 
-    expect((await call(owner, DELETE, OFFICIAL)).statusCode).toBe(200);
+    expect((await del(owner, OFFICIAL)).statusCode).toBe(200);
     expect(await routeOf(phoneNumberId)).toBeNull();
     const channel = await ctx.db.withTenant(tenantId, (tx) =>
       tx.channel.findFirstOrThrow({ where: { phoneNumberId } }),
     );
     expect(channel).toMatchObject({ status: 'removed', accessTokenEnc: null });
     expect(await auditsOf(channel.id)).toHaveLength(1);
-    expect((await call(owner, 'GET', OFFICIAL)).json()).toMatchObject({ channel: null });
+    expect((await get(owner, OFFICIAL)).json()).toMatchObject({ channel: null });
   });
 
   it('reconnecting the same number reuses the channel and the route', async () => {
     const body = { code: 'c', wabaId: '777', phoneNumberId, coexistence: false };
-    expect((await call(owner, 'POST', `${OFFICIAL}/connect`, body)).statusCode).toBe(200);
+    expect((await post(owner, `${OFFICIAL}/connect`, body)).statusCode).toBe(200);
     expect(await routeOf(phoneNumberId)).not.toBeNull();
-    expect((await call(owner, 'GET', OFFICIAL)).json()).toMatchObject({
+    expect((await get(owner, OFFICIAL)).json()).toMatchObject({
       channel: { status: 'connected' },
     });
   });
@@ -101,7 +106,7 @@ describe('disconnect the official number', () => {
   it("does not touch another clinic's channel", async () => {
     const other = await signUpVerified(ctx);
     await createTenant(ctx, other);
-    expect((await call(other, DELETE, OFFICIAL)).statusCode).toBe(404);
+    expect((await del(other, OFFICIAL)).statusCode).toBe(404);
     expect(await routeOf(phoneNumberId)).not.toBeNull();
   });
 });
@@ -114,15 +119,15 @@ describe('disconnect the QR code number', () => {
     );
 
   it('is the owner only and 404 without a channel', async () => {
-    expect((await call(owner, DELETE, QR)).statusCode).toBe(404);
-    expect((await call(professional, DELETE, QR)).statusCode).toBe(403);
+    expect((await del(owner, QR)).statusCode).toBe(404);
+    expect((await del(professional, QR)).statusCode).toBe(403);
   });
 
   it('keeps everything when WAHA fails to log out', async () => {
-    await call(owner, 'POST', `${QR}/connect`, accept);
+    await post(owner, `${QR}/connect`, accept);
     const { gatewaySession } = await sessionOf();
     wahaLogoutStatus = 500;
-    expect((await call(owner, DELETE, QR)).statusCode).toBe(502);
+    expect((await del(owner, QR)).statusCode).toBe(502);
     expect(await routeOf(gatewaySession ?? '')).not.toBeNull();
     expect((await sessionOf()).status).not.toBe('removed');
   });
@@ -131,13 +136,13 @@ describe('disconnect the QR code number', () => {
     const before = await sessionOf();
     wahaLogoutStatus = 200;
     wahaCalls.length = 0;
-    expect((await call(owner, DELETE, QR)).statusCode).toBe(200);
+    expect((await del(owner, QR)).statusCode).toBe(200);
     expect(wahaCalls.some((url) => url.endsWith('/logout'))).toBe(true);
     expect(await routeOf(before.gatewaySession ?? '')).toBeNull();
     expect((await sessionOf()).status).toBe('removed');
-    expect((await call(owner, 'GET', QR)).json()).toMatchObject({ channel: null });
+    expect((await get(owner, QR)).json()).toMatchObject({ channel: null });
 
-    expect((await call(owner, 'POST', `${QR}/connect`, accept)).statusCode).toBe(200);
+    expect((await post(owner, `${QR}/connect`, accept)).statusCode).toBe(200);
     const after = await sessionOf();
     expect(after).toMatchObject({ id: before.id, status: 'pending' });
     expect(await routeOf(after.gatewaySession ?? '')).not.toBeNull();
@@ -145,6 +150,6 @@ describe('disconnect the QR code number', () => {
 
   it('treats a session WAHA no longer knows as already logged out', async () => {
     wahaLogoutStatus = 404;
-    expect((await call(owner, DELETE, QR)).statusCode).toBe(200);
+    expect((await del(owner, QR)).statusCode).toBe(200);
   });
 });

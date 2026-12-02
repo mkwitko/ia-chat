@@ -223,6 +223,10 @@ Implementação (E-11 e E-12, 24/11/2026):
 - O agendamento do turno acontece depois do commit da transação que gravou a mensagem, para o job nunca ver a versão antiga.
 - `setControl` (em `@app/db`) é o único caminho de troca de controle: sobe a versão, zera `pending_since`, cancela follow-ups ao ir para `human` e grava `audit_log`. A API (`POST /api/conversations/:id/control`) e o worker (eco, transferência, expiração) usam a mesma função.
 
+### Desconectar pelo painel (02/12/2026)
+
+`DELETE /api/whatsapp` (oficial) e `DELETE /api/whatsapp/qr` (QR code), só o dono (`whatsapp:manage`). O canal não é apagado: vai para `status = removed`, com conversas e mensagens intactas, e sai das telas (volta a escolha das duas formas). Na mesma ação: a rota de entrada (`channel_routes`) é removida, então o webhook desse número cai em "conta desconhecida" e nada novo entra; o remetente (`createChannelSender`, usado pelo worker e pelo painel) recusa canal `removed`, então nenhuma mensagem sai nem com o token da plataforma; o token da Meta guardado é apagado (o PIN fica, pois o mesmo número exige o mesmo PIN ao reconectar); a ação vai para a auditoria (`whatsapp_channel`, antes e depois). No QR code o WAHA faz `logout` da sessão antes de qualquer mudança (sessão que o WAHA não conhece, 404, vale como já desconectada; outra falha devolve 502 e não muda nada). Na Meta não desregistramos o número. Reconectar o mesmo número reaproveita o mesmo canal e recria a rota. A situação do passo "WhatsApp" da configuração, o estado do atendimento e a visão do operador só contam canais `connected`, então refletem a desconexão. O monitor de sessões e os eventos de estado ignoram canal `removed`.
+
 ### Eventos perdidos
 
 - Estado `disconnected` do canal ou ausência de qualquer webhook por período anormal em horário comercial gera alerta ao operador e aviso ao profissional para abrir o app.
