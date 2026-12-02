@@ -7,14 +7,12 @@ import { LoadError } from '../inbox/query-states';
 import { PackagesSection } from '../profile/packages-section';
 import { PlacesSection } from '../profile/places-section';
 import { TeamSection } from '../profile/team-section';
-import { EditorScreen, MoreOptions, SubPages } from '../screens/editor-screen';
+import { EditorScreen, SubPages } from '../screens/editor-screen';
 import { useProfile } from '../profile/profile-api';
 import { ServiceList } from '../setup/service-list';
 import { useServices } from '../setup/setup-api';
 import { CommonCopy } from '../setup/setup-copy';
-import { useQrStatus } from '../whatsapp/qr-api';
-import { QrSection } from '../whatsapp/qr-section';
-import { WhatsappConnect } from '../whatsapp/whatsapp-section';
+import { ConnectionChoice } from '../whatsapp/connection-choice';
 import { ClinicCopy, EditorCopy } from './clinic-copy';
 
 // Editors whose items save one by one (a service, an address): no page-wide "Salvar".
@@ -93,17 +91,11 @@ export function CalendarEditor() {
   );
 }
 
-/** The official connection first; the QR code stays folded as the other way (spec 03). */
+/** Both ways side by side with their trade-offs; the owner picks (decision of 02/12/2026). */
 export function WhatsappEditor() {
-  const qr = useQrStatus().data;
   return (
-    <EditorScreen title={ClinicCopy.whatsapp} intro={EditorCopy.whatsappIntro} back={BACK}>
-      <WhatsappConnect />
-      {qr && (qr.available || qr.channel) && (
-        <MoreOptions>
-          <QrSection />
-        </MoreOptions>
-      )}
+    <EditorScreen title={ClinicCopy.whatsapp} intro={EditorCopy.whatsappIntro} back={BACK} bare>
+      <ConnectionChoice />
     </EditorScreen>
   );
 }

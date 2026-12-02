@@ -186,10 +186,12 @@ Regra geral: troque no `.env` (ou `.env.db`) do servidor e `docker compose -f do
 ## 8. Dia a dia
 
 - Incidente de segurança ou queda grave: [incidentes.md](incidentes.md). Teste de carga: [teste-de-carga.md](teste-de-carga.md).
-- Logs: `docker compose -f docker-compose.prod.yml logs -f api worker` (sem conteúdo de mensagem). Erros recentes: painel do operador.
+- Logs: `docker compose -f docker-compose.prod.yml logs -f api worker waha` (sem conteúdo de mensagem). Erros recentes: painel do operador. Todo contêiner grava no `json-file` com rotação (10 MB × 5 arquivos), para um serviço falante não encher o disco compartilhado.
+- Parar e reiniciar: `docker compose -f docker-compose.prod.yml restart api worker` (ou `stop`). A api e o worker param com calma no SIGTERM: a api recusa conexões novas (503) e termina as em andamento; o worker termina o turno atual e para a fila; depois os dois fecham o banco. Prazo de 25 s, abaixo dos 30 s do `stop_grace_period`; o `init: true` põe o tini como PID 1 para o sinal chegar ao node. O `waha` tem 30 s para gravar as sessões antes do SIGKILL.
+- Saúde: `docker compose -f docker-compose.prod.yml ps` mostra `healthy` em api, worker, edge, postgres, backup e waha. O deploy falha se a api não responder pelo edge ou se o waha não ficar `healthy`.
 - Painel do pg-boss: `pg-boss-dashboard` em processo separado, só em localhost, por túnel SSH (E-27).
 - Eliminação de contas encerradas (30 dias): rotina diária do worker, descrita na spec 06; o log `tenant deletion done` traz a contagem.
-- Limitações conhecidas: um único servidor é ponto único de falha (aceito no piloto, RN-16 cobre a recuperação); o TLS entre `api` e `postgres` não está ativado (rede privada do Compose no mesmo host); entre a Cloudflare e o `edge` o tráfego vai cifrado pelo túnel e só o último salto (`cloudflared` → `edge`, na rede interna) é HTTP; o gateway de WhatsApp (WAHA) ainda não está no compose.
+- Limitações conhecidas: um único servidor é ponto único de falha (aceito no piloto, RN-16 cobre a recuperação); o TLS entre `api` e `postgres` não está ativado (rede privada do Compose no mesmo host); entre a Cloudflare e o `edge` o tráfego vai cifrado pelo túnel e só o último salto (`cloudflared` → `edge`, na rede interna) é HTTP.
 
 ## 9. Conexão por QR code (WAHA)
 

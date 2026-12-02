@@ -149,6 +149,13 @@ jobs:
           done
           docker compose -f docker-compose.prod.yml exec -T edge curl -fsS -o /dev/null \\
             -H 'Host: app.consultorioaberto.com.br' http://127.0.0.1:80/health </dev/null
+          # The QR code gateway (WAHA) must be healthy too, within ~2 minutes (healthcheck in the compose file).
+          waha_id=\$(docker compose -f docker-compose.prod.yml ps -q waha </dev/null)
+          for _ in \$(seq 24); do
+            [ "\$(docker inspect -f '{{.State.Health.Status}}' "\$waha_id" </dev/null)" = healthy ] && break
+            sleep 5
+          done
+          [ "\$(docker inspect -f '{{.State.Health.Status}}' "\$waha_id" </dev/null)" = healthy ] || { echo 'WAHA is not healthy'; exit 1; }
           docker compose -f docker-compose.prod.yml ps  </dev/null
           # Only our old images: other projects share this Docker host.
           docker image ls --filter 'reference=$prefix/*' --format '{{.Repository}}:{{.Tag}}' \

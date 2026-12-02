@@ -1,7 +1,7 @@
 import { aiConfigured, createEnvGateway, dbUsageStore, markedStore } from '@app/ai';
 import { AsaasClient, NodeEnv, resendEmailSender, resendKeyFor } from '@app/core';
 import { createDb, INBOUND_QUEUE, QUEUE_SCHEMA, sendTenantJob } from '@app/db';
-import { AlertEvent, initSentry, logProcessErrors } from '@app/observability';
+import { AlertEvent, initSentry, logProcessErrors, onShutdown } from '@app/observability';
 import { PgBoss } from 'pg-boss';
 import { buildApp } from './app.ts';
 import { parseApiEnv } from './env.ts';
@@ -64,3 +64,11 @@ boss.on('error', (error) => {
 });
 if (!sentryOn) logProcessErrors(app.log);
 await app.listen({ port: env.PORT, host: LISTEN_HOST });
+
+// Graceful stop on deploy: no new connections (503 while closing), in-flight requests finish,
+// then the queue and the database close.
+onShutdown(app.log, async () => {
+  await app.close();
+  await boss.stop();
+  await db.client.$disconnect();
+});
