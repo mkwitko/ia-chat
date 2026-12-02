@@ -1,6 +1,13 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
-import { EmojiUse, Formality } from './setup-api';
+import {
+  BookingInvite,
+  EmojiUse,
+  Formality,
+  OutsideHours,
+  ReplyLength,
+  SignatureMode,
+} from './setup-api';
 
 // Panel copy in pt-BR for the settings screens (spec 10, "Serviços e local" and "Assistente").
 
@@ -75,6 +82,55 @@ export const ToneCopy = defineMessages({
     greetingPlaceholder: 'Oi, tudo bem?',
     farewell: 'Como você se despede?',
     farewellPlaceholder: 'Abraço!',
+    lengthLegend: 'Qual o tamanho das respostas?',
+    length: [
+      { value: ReplyLength.short, label: 'Curtas e diretas', body: 'Uma ideia por mensagem.' },
+      {
+        value: ReplyLength.explained,
+        label: 'Mais explicadas',
+        body: 'Com o contexto que a pessoa precisa.',
+      },
+    ],
+    expressions: 'Expressões que você sempre usa (uma por linha)',
+    expressionsPlaceholder: 'Combinado\nQualquer coisa me avisa',
+    neverWords: 'Palavras que o assistente nunca deve usar (uma por linha)',
+    neverWordsHint: 'Se o assistente escrever uma delas, a resposta é barrada antes de sair.',
+    signatureLegend: 'Assinatura nas mensagens',
+    signature: [
+      { value: SignatureMode.none, label: 'Sem assinatura', body: 'A mensagem termina sozinha.' },
+      {
+        value: SignatureMode.name,
+        label: 'Assinar com um nome',
+        body: 'Ex.: Equipe do consultório.',
+      },
+    ],
+    signatureName: 'Nome da assinatura',
+    outsideLegend: 'Fora do horário de atendimento',
+    outside: [
+      {
+        value: OutsideHours.normal,
+        label: 'Responde normalmente',
+        body: 'Inclusive marcar horários.',
+      },
+      {
+        value: OutsideHours.nextBusinessDay,
+        label: 'Só avisa que você responde no próximo dia útil',
+        body: 'Não oferece nem marca horários fora do expediente.',
+      },
+    ],
+    inviteLegend: 'Quando oferecer horários?',
+    invite: [
+      {
+        value: BookingInvite.proactive,
+        label: 'Logo de cara',
+        body: 'Assim que a pessoa mostra interesse.',
+      },
+      {
+        value: BookingInvite.onRequest,
+        label: 'Só quando a pessoa pedir',
+        body: 'Antes, só tira a dúvida.',
+      },
+    ],
     examples: 'Mensagens reais suas (uma por linha, de 5 a 15)',
     examplesHint:
       'Copie do seu WhatsApp respostas que você costuma mandar. Não cole nada com informação de saúde de paciente.',

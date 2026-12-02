@@ -1,6 +1,8 @@
 // The opening hours and cancellation rule the assistant may state (spec 04, profile block),
 // written from the availability rules so the model never guesses them.
 
+import { localParts, OutsideHours } from '@app/core';
+
 export interface HoursRule {
   weekday: number; // 0 = Sunday, as in @app/core availableSlots
   startTime: Date; // time of day, stored as 1970-01-01 UTC
@@ -40,4 +42,32 @@ export function cancellationText(noticeMinutes: number): string | undefined {
       ? `${String(hours / HOURS_PER_DAY)} dias`
       : `${String(hours)} horas`;
   return `Cancelamento ou remarcação com pelo menos ${span} de antecedência.`;
+}
+
+/** Whether the local clock of `timezone` is inside one of the weekly windows at `now`. */
+export function withinHours(rules: readonly HoursRule[], now: Date, timezone: string): boolean {
+  const local = localParts(now, timezone);
+  const weekday = new Date(Date.UTC(local.year, local.month - 1, local.day)).getUTCDay();
+  const minuteOf = (date: Date) => date.getUTCHours() * MINUTES_PER_HOUR + date.getUTCMinutes();
+  return rules.some(
+    (rule) =>
+      rule.weekday === weekday &&
+      minuteOf(rule.startTime) <= local.minuteOfDay &&
+      local.minuteOfDay < minuteOf(rule.endTime),
+  );
+}
+
+/**
+ * H-70: true when the owner chose "only say the professional answers next business day" and the
+ * clinic is closed now. Without any rule the hours are unknown, so nothing is held back.
+ */
+export function nextDayOnly(
+  tenant: { outsideHours: OutsideHours; availability: readonly HoursRule[]; timezone: string },
+  now: Date,
+): boolean {
+  return (
+    tenant.outsideHours === OutsideHours.nextBusinessDay &&
+    tenant.availability.length > 0 &&
+    !withinHours(tenant.availability, now, tenant.timezone)
+  );
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cancellationText, hoursLines } from './hours.ts';
+import { OutsideHours } from '@app/core';
+import { cancellationText, hoursLines, nextDayOnly, withinHours } from './hours.ts';
 
 const at = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00Z`);
 
@@ -34,5 +35,33 @@ describe('cancellationText', () => {
       'Cancelamento ou remarcação com pelo menos 2 horas de antecedência.',
     );
     expect(cancellationText(0)).toBeUndefined();
+  });
+});
+
+describe('outside the business hours (H-70)', () => {
+  const rules = [{ weekday: 1, startTime: at('09:00'), endTime: at('18:00') }];
+  const zone = 'America/Sao_Paulo';
+  // 2026-12-07 is a Monday; Sao Paulo is UTC-3.
+  const monday = (utc: string) => new Date(`2026-12-07T${utc}:00Z`);
+
+  it('tells open from closed in the clinic time zone', () => {
+    expect(withinHours(rules, monday('15:00'), zone)).toBe(true); // 12:00 local
+    expect(withinHours(rules, monday('22:00'), zone)).toBe(false); // 19:00 local
+    expect(withinHours(rules, monday('11:00'), zone)).toBe(false); // 08:00 local
+    expect(withinHours(rules, new Date('2026-12-08T15:00:00Z'), zone)).toBe(false); // Tuesday
+  });
+
+  it('holds the agenda back only when chosen, closed and the hours are known', () => {
+    const next = {
+      outsideHours: OutsideHours.nextBusinessDay,
+      availability: rules,
+      timezone: zone,
+    };
+    expect(nextDayOnly(next, monday('22:00'))).toBe(true);
+    expect(nextDayOnly(next, monday('15:00'))).toBe(false);
+    expect(nextDayOnly({ ...next, outsideHours: OutsideHours.normal }, monday('22:00'))).toBe(
+      false,
+    );
+    expect(nextDayOnly({ ...next, availability: [] }, monday('22:00'))).toBe(false);
   });
 });

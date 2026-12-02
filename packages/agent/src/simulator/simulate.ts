@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { availabilityTool } from '../agenda-availability.ts';
 import { generateChecked } from '../checked.ts';
 import { AgentCopy } from '../copy.ts';
+import { nextDayOnly } from '../hours.ts';
 import { identified, introducedAfter } from '../identity.ts';
 import type { AgentInput } from '../input.ts';
 import { prefilter, PrefilterKind } from '../prefilter.ts';
@@ -61,6 +62,7 @@ export async function simulateTurn(
       contactName: undefined,
       firstMessage: !chat.some((message) => message.role === SimRole.assistant),
       summary: null,
+      nextDayOnly: nextDayOnly(tenant, now),
     }),
     history: chat.map(toModelMessage),
   };
@@ -134,7 +136,7 @@ function simulatorTools(
     [ToolName.handoff]: handoffTool(effects),
     [ToolName.unanswered]: unansweredTool(() => Promise.resolve()),
   };
-  if (input.plan === Plan.essencial) return essential;
+  if (input.plan === Plan.essencial || input.state.nextDayOnly) return essential;
   // record: false leaves no offered slots behind; the conversation id is never stored.
   const context = { db, tenantId: input.tenantId, conversationId: randomUUID(), now };
   return { ...essential, [AgendaToolName.availability]: availabilityTool(context, false) };

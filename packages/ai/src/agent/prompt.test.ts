@@ -148,3 +148,15 @@ describe('about the area (H-70)', () => {
     expect(empty).not.toContain('Convênios');
   });
 });
+
+describe('outside hours (H-70)', () => {
+  const stateText = (nextDayOnly: boolean) =>
+    conversationBlocks(profile(Identity.assistant), { ...state, nextDayOnly })
+      .map((block) => block.text)
+      .join('\n');
+
+  it('adds the next-business-day rule to the state only when it applies', () => {
+    expect(stateText(true)).toContain('não ofereça nem marque horários');
+    expect(stateText(false)).not.toContain('não ofereça nem marque horários');
+  });
+});

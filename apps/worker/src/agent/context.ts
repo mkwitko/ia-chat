@@ -1,4 +1,9 @@
-import { buildState, loadTenantContext, type AgentInput as TenantAgentInput } from '@app/agent';
+import {
+  buildState,
+  loadTenantContext,
+  nextDayOnly,
+  type AgentInput as TenantAgentInput,
+} from '@app/agent';
 import { ReadingKind, readMediaInfo } from '@app/core';
 import { MessageAuthor, MessageType, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
@@ -45,6 +50,7 @@ export async function loadAgentInput(
       contactName,
       firstMessage,
       summary: conversation.summary,
+      nextDayOnly: nextDayOnly(tenant, now),
     }),
     history,
     personalNames: [contactName, ...tenant.personalNames].filter((name): name is string =>

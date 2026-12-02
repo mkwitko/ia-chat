@@ -16,6 +16,8 @@ export interface StateSources {
   contactName: string | undefined;
   firstMessage: boolean;
   summary: string | null;
+  /** H-70: closed now and the owner chose to only promise the next business day. */
+  nextDayOnly?: boolean;
 }
 
 export function buildState({
@@ -24,6 +26,7 @@ export function buildState({
   contactName,
   firstMessage,
   summary,
+  nextDayOnly = false,
 }: StateSources): AgentState {
   return {
     now: now.toLocaleString(LOCALE, { ...DATE_TIME, timeZone: timezone }),
@@ -32,5 +35,6 @@ export function buildState({
     done: [],
     firstMessage,
     summary: summary ?? undefined,
+    nextDayOnly,
   };
 }
