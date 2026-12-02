@@ -6,6 +6,7 @@ import { useConversations } from '../inbox/inbox-api';
 import { InboxCopy } from '../inbox/inbox-copy';
 import { needsYou } from '../inbox/conversations-screen';
 import { useInboxEvents } from '../inbox/use-inbox-events';
+import { GuideBar } from '../onboarding/guide-bar';
 import { AlertBar } from './alert-bar';
 import { AppBootSkeleton } from './boot-skeleton';
 import { Navigation } from './navigation';
@@ -67,6 +68,7 @@ function Frame() {
           className={cn('min-w-0 flex-1 overflow-y-auto md:pb-0', !inThread(pathname) && 'pb-20')}
         >
           <Outlet />
+          <GuideBar />
         </main>
       </div>
     </div>

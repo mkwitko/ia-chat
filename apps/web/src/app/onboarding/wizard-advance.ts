@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import { notifyError } from '@/lib/notify';
-import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { onDocumentError } from '../billing/document-form';
 import { useSaveDocument } from '../billing/billing-api';
@@ -14,7 +12,7 @@ import {
 } from './onboarding-api';
 import { OnboardingCopy } from './onboarding-copy';
 import { WizardCopy as Copy } from './wizard-copy';
-import { Page, settlesStep, SKIPPABLE, stepOf } from './wizard-model';
+import { Page, settlesStep, stepOf } from './wizard-model';
 
 const BLOCK_MESSAGE: Readonly<Record<string, string>> = {
   [StepBlock.documentRequired]: OnboardingCopy.documentRequired,
@@ -41,6 +39,8 @@ export function missingOf(page: Page, view: OnboardingView, document: string): s
   if (page === Page.document && !(view.documentSet || hasText(document))) return Copy.needDocument;
   if ((page === Page.whatsapp || page === Page.activation) && !view.whatsappConnected)
     return Copy.needWhatsapp;
+  // On the real Horários page the save is that page's own button.
+  if (page === Page.hours && !view.hoursSet) return OnboardingCopy.hoursRequired;
   return null;
 }
 
@@ -87,79 +87,4 @@ export function useAdvance({ page, view, onNext }: AdvanceInput) {
     else finish();
   };
   return { next, skip, finish, pending: save.isPending || saveDocument.isPending };
-}
-
-interface FooterProps {
-  page: Page;
-  view: OnboardingView;
-  ready: boolean;
-  /** Shown when "Continuar" is tapped before the screen is complete. */
-  missing: string | null;
-  pending: boolean;
-  onBack: (() => void) | null;
-  onSkip: () => void;
-  onNext: () => void;
-  /** Activation without the WhatsApp: the way forward is connecting it. */
-  onConnect: () => void;
-}
-
-function primaryLabel(page: Page): string {
-  if (page === Page.activation) return Copy.activate;
-  if (page === Page.liveTest) return Copy.seeSummary;
-  return Copy.next;
-}
-
-/** The filled button: "Continuar", "Ligar o assistente", or "Conectar o WhatsApp" when it is missing. */
-function PrimaryAction(props: Readonly<FooterProps>) {
-  const { page, view, ready, pending, onNext, onConnect } = props;
-  const [asked, setAsked] = useState(false);
-  // Hours (until saved once) and "where clients find you" confirm with their own button.
-  if (page === Page.find || (page === Page.hours && !view.hoursSet)) return null;
-  if (page === Page.activation && !view.whatsappConnected)
-    return (
-      <Button size="lg" className="sm:min-w-48" onClick={onConnect}>
-        {Copy.connectWhatsapp}
-      </Button>
-    );
-  return (
-    <div className="grid gap-2 sm:justify-items-end">
-      <Button
-        size="lg"
-        className="sm:min-w-48"
-        disabled={pending}
-        aria-disabled={!ready}
-        onClick={() => {
-          if (ready) onNext();
-          else setAsked(true);
-        }}
-      >
-        {primaryLabel(page)}
-      </Button>
-      {asked && !ready && props.missing && (
-        <p role="alert" className="text-sm font-medium text-attention">
-          {props.missing}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** One big filled button; "Voltar" and "Pular por agora" stay quiet. */
-export function WizardFooter(props: Readonly<FooterProps>) {
-  const { page, pending, onBack, onSkip } = props;
-  return (
-    <footer className="grid gap-2 border-t pt-5 sm:flex sm:flex-row-reverse sm:items-center">
-      <PrimaryAction {...props} />
-      {SKIPPABLE.has(page) && !(page === Page.whatsapp && props.view.whatsappConnected) && (
-        <Button size="lg" variant="ghost" disabled={pending} onClick={onSkip}>
-          {Copy.skip}
-        </Button>
-      )}
-      {onBack && (
-        <Button size="lg" variant="ghost" className="sm:mr-auto" onClick={onBack}>
-          {Copy.back}
-        </Button>
-      )}
-    </footer>
-  );
 }

@@ -1,5 +1,12 @@
 import type { AgentProfile } from '@app/ai';
-import { parsePolicy, Sensitivity, type SpecialtyPolicy } from '@app/core';
+import {
+  mergePolicies,
+  parseBusinessProfile,
+  parsePolicy,
+  Sensitivity,
+  SPECIALTY_OPTIONS,
+  type SpecialtyPolicy,
+} from '@app/core';
 import { businessOf } from './business.ts';
 import type { Plan, Tx } from '@app/db';
 import { cancellationText, hoursLines } from './hours.ts';
@@ -23,7 +30,10 @@ export async function loadTenantContext(tx: Tx, tenantId: string): Promise<Tenan
     where: { id: tenantId },
     include: { specialtyPolicy: true },
   });
-  const policy = parsePolicy(tenant.specialtyPolicy?.rules);
+  const policy = mergePolicies(
+    parsePolicy(tenant.specialtyPolicy?.rules),
+    await otherAreaPolicies(tx, tenant.businessProfile),
+  );
   const specialty = tenant.specialtyPolicy?.specialty;
   const profile = await loadProfile(tx, { tenant, policy, specialty });
   return {
@@ -36,6 +46,17 @@ export async function loadTenantContext(tx: Tx, tenantId: string): Promise<Tenan
     forbiddenTerms: policy.forbiddenTerms,
     personalNames: [profile.professionalName],
   };
+}
+
+/** H-68: the other areas the owner picked from the list bring their safety rules along. */
+async function otherAreaPolicies(tx: Tx, businessProfile: unknown): Promise<SpecialtyPolicy[]> {
+  const areas = new Set(parseBusinessProfile(businessProfile).areas);
+  const keys = SPECIALTY_OPTIONS.filter((option) => areas.has(option.label)).map(
+    (option) => option.specialty,
+  );
+  if (keys.length === 0) return [];
+  const rows = await tx.specialtyPolicy.findMany({ where: { specialty: { in: keys } } });
+  return rows.map((row) => parsePolicy(row.rules));
 }
 
 function urgencyTermsOf(policy: SpecialtyPolicy): string[] {

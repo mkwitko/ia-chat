@@ -24,6 +24,7 @@ export {
 } from './agenda/zoned.ts';
 export {
   DEFAULT_VOCABULARY,
+  mergePolicies,
   parsePolicy,
   Sensitivity,
   specialtyPolicySchema,
