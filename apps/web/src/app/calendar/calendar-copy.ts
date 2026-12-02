@@ -32,6 +32,22 @@ export const CalendarCopy = defineMessages({
     needsReconnect:
       'A conexão com o Google Agenda caiu. Enquanto ela não voltar, o assistente não oferece horários e chama você.',
     bannerAction: 'Reconectar',
+    pitch: {
+      title: 'Traga sua agenda do Google',
+      body: 'Conecte uma vez e o assistente passa a respeitar os compromissos que você já tem lá.',
+      free: {
+        title: 'Só horários livres',
+        body: 'O assistente olha sua agenda antes de oferecer um horário e nunca marca por cima de um compromisso.',
+      },
+      booked: {
+        title: 'Cada atendimento lá',
+        body: 'O que for marcado aqui aparece na agenda que você escolher, no celular e no computador.',
+      },
+      safe: {
+        title: 'Nada some',
+        body: 'Seus eventos continuam como estão. Se desconectar, o que já foi criado fica no Google.',
+      },
+    },
     waiting: 'Falta escolher a agenda. Até lá, o assistente não oferece horários e chama você.',
   },
   [Locale.enUS]: {},

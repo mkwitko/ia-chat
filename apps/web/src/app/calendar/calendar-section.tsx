@@ -17,6 +17,7 @@ import {
   type OwnedCalendar,
 } from './calendar-api';
 import { CalendarCopy as Copy } from './calendar-copy';
+import { CalendarPitch } from './calendar-pitch';
 
 const RETURN_PARAM = 'google';
 const RETURN_OK = 'ok';
@@ -69,10 +70,11 @@ function ConnectFailure({ reason }: Readonly<{ reason: string }>) {
 
 function Body({ status }: Readonly<{ status: CalendarStatus }>) {
   if (status.state === CalendarState.off) return <p>{Copy.off}</p>;
-  if (status.state === CalendarState.notConnected) return <ConnectButton label={Copy.connect} />;
+  if (status.state === CalendarState.notConnected)
+    return <CalendarPitch action={<ConnectButton label={Copy.connect} />} />;
   const reconnect = status.state === CalendarState.needsReconnect;
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-4 rounded-2xl bg-card p-6 shadow-card md:p-8">
       {reconnect && (
         <>
           <p role="alert">{Copy.needsReconnect}</p>
