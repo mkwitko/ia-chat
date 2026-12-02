@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Ring } from '../screens/ring';
-import { Section } from '../screens/section';
 import type { ResultsView } from './results-api';
 import { ResultsCopy } from './results-copy';
 
@@ -13,37 +12,26 @@ const PERCENT = 100;
 export const HATCH =
   'bg-[repeating-linear-gradient(135deg,var(--ink-2)_0_2px,transparent_2px_5px)] ring-1 ring-inset ring-muted-foreground';
 
-interface Part {
+export interface Part {
   label: string;
   count: number;
   /** A fill class; the legend repeats the label and the number, so colour is never alone. */
   tone: string;
 }
 
-/** Spec 10, "Resultados": one small drawing per question, only with enough sample. */
-export function ResultsCharts({ results }: Readonly<{ results: ResultsView }>) {
-  const { total } = results.escalation;
+/** Spec 10, "Resultados": came, missed and not marked yet; null below the minimum sample. */
+export function AttendanceCard({ results }: Readonly<{ results: ResultsView }>) {
   const { attended, noShow, unmarked } = results.attendance;
+  if (attended + noShow + unmarked < results.minSample) return null;
   const attendance: Part[] = [
     { label: Copy.attended, count: attended, tone: 'bg-foreground' },
     { label: Copy.noShow, count: noShow, tone: HATCH },
     { label: Copy.unmarked, count: unmarked, tone: 'bg-line-strong' },
   ];
-  // Same rule as the rates: no drawing below the minimum sample (a share of 3 says nothing).
-  const showAnswered = total >= results.minSample;
-  const showAttendance = attended + noShow + unmarked >= results.minSample;
-  if (!showAnswered && !showAttendance) return null;
   return (
-    <Section title={Copy.title}>
-      <div className="grid gap-3 px-4 md:grid-cols-2 md:px-0">
-        {showAnswered && <WhoAnsweredCard results={results} />}
-        {showAttendance && (
-          <ChartCard title={Copy.attendance} parts={attendance}>
-            <StackedBar parts={attendance} />
-          </ChartCard>
-        )}
-      </div>
-    </Section>
+    <ChartCard title={Copy.attendance} parts={attendance}>
+      <StackedBar parts={attendance} />
+    </ChartCard>
   );
 }
 
@@ -68,7 +56,7 @@ interface ChartCardProps {
   children: ReactNode;
 }
 
-function ChartCard({ title, parts, children }: Readonly<ChartCardProps>) {
+export function ChartCard({ title, parts, children }: Readonly<ChartCardProps>) {
   return (
     <figure className="grid content-start gap-4 rounded-2xl bg-card p-5 shadow-card">
       <figcaption className="font-semibold">{title}</figcaption>
@@ -95,7 +83,7 @@ function ShareRing({ share }: Readonly<{ share: number }>) {
   );
 }
 
-function StackedBar({ parts }: Readonly<{ parts: Part[] }>) {
+export function StackedBar({ parts }: Readonly<{ parts: Part[] }>) {
   const sum = parts.reduce((total, part) => total + part.count, 0);
   return (
     <div className="flex h-4 gap-1 overflow-hidden rounded-full">

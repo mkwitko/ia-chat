@@ -1,42 +1,50 @@
 import { formatCents } from '@/lib/money';
 import { StageLabel } from '../customers/customers-labels';
-import { CardList, Section } from '../screens/section';
 import { Metric, RateMetric } from './metric';
 import { PilotCopy as Copy } from './pilot-copy';
 import type { ResultsView } from './results-api';
 import { ResultsCopy } from './results-copy';
 import { rateOf } from './results-model';
 
-// Spec 11 metrics 2, 4, 7 and 15 as cells of the "Ver todos os números" grid (H-62).
+// Spec 11 metrics 2, 4, 7, 11 and 15 (H-62), placed in the report's sections.
 
 type Props = Readonly<{ results: ResultsView }>;
 
-export function PilotMetrics({ results }: Props) {
-  const { waiting, resolvedByAssistant: resolved, leadConversion: conversion, minSample } = results;
-  return (
-    <>
+export const PilotKind = {
+  waiting: 'waiting',
+  resolved: 'resolved',
+  conversion: 'conversion',
+} as const;
+type PilotKind = (typeof PilotKind)[keyof typeof PilotKind];
+
+/** One of metrics 2 (waiting now), 4 (resolved by the assistant) or 7 (new contacts who booked). */
+export function PilotMetric({
+  results,
+  kind,
+}: Readonly<{ results: ResultsView; kind: PilotKind }>) {
+  const { waiting, minSample } = results;
+  if (kind === PilotKind.waiting)
+    return (
       <Metric
         title={Copy.waiting.title}
         value={String(waiting.count)}
         detail={Copy.waiting.detail(waiting.afterHours)}
       />
-      <RateMetric
-        title={Copy.resolved.title}
-        rate={rateOf(resolved.part, resolved.total, minSample)}
-        detail={Copy.resolved.counts(resolved.part, resolved.total)}
-      />
-      <RateMetric
-        title={Copy.conversion.title}
-        rate={rateOf(conversion.part, conversion.total, minSample)}
-        detail={Copy.conversion.counts(conversion.part, conversion.total)}
-      />
-      <CostMetric results={results} />
-    </>
+    );
+  const { part, total } =
+    kind === PilotKind.resolved ? results.resolvedByAssistant : results.leadConversion;
+  const copy = kind === PilotKind.resolved ? Copy.resolved : Copy.conversion;
+  return (
+    <RateMetric
+      title={copy.title}
+      rate={rateOf(part, total, minSample)}
+      detail={copy.counts(part, total)}
+    />
   );
 }
 
 /** Metric 15: cost per conversation; under the minimum sample only the counts. */
-function CostMetric({ results }: Props) {
+export function CostMetric({ results }: Props) {
   const { aiCostCents, conversations, minSample } = results;
   const detail = conversations === 0 ? Copy.cost.none : Copy.cost.total(aiCostCents, conversations);
   if (conversations === 0 || conversations < minSample)
@@ -52,13 +60,14 @@ function CostMetric({ results }: Props) {
   );
 }
 
-/** Metric 11: contacts by current stage and time in it. */
-export function StageSection({ results }: Props) {
+/** Metric 11: contacts by current stage and time in it, as a block inside the report. */
+export function StageList({ results }: Props) {
   return (
-    <Section title={Copy.stages.title}>
-      <CardList>
+    <div className="grid content-start gap-3 rounded-2xl bg-card p-5 shadow-card">
+      <p className="font-semibold">{Copy.stages.title}</p>
+      <ul className="grid divide-y">
         {results.byStage.map(({ stage, count, medianDays }) => (
-          <li key={stage} className="flex min-h-11 items-center justify-between gap-3 px-4 py-2">
+          <li key={stage} className="flex min-h-11 items-center justify-between gap-3 py-2">
             <span>{StageLabel[stage]}</span>
             <span className="text-right">
               <span className="font-semibold tabular-nums">{count}</span>
@@ -70,7 +79,7 @@ export function StageSection({ results }: Props) {
             </span>
           </li>
         ))}
-      </CardList>
-    </Section>
+      </ul>
+    </div>
   );
 }

@@ -39,9 +39,25 @@ export function MetricGrid({ children }: Readonly<{ children: ReactNode }>) {
   return <ul className="panel grid sm:grid-cols-2">{children}</ul>;
 }
 
-export const CountMetric = ({ title, count }: Readonly<{ title: string; count: number }>) => (
-  <Metric title={title} value={String(count)} />
+interface CountProps {
+  title: string;
+  count: number;
+  /** Quiet line under the number (last month's figure on the report). */
+  note?: string | undefined;
+}
+
+export const CountMetric = ({ title, count, note }: Readonly<CountProps>) => (
+  <Metric title={title} value={String(count)} note={note} />
 );
+
+/** The report's metrics inside a section card: soft blocks, as many across as fit. */
+export function MetricRow({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <ul className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3 [&>li]:rounded-xl [&>li]:shadow-none">
+      {children}
+    </ul>
+  );
+}
 
 interface RateProps {
   title: string;
