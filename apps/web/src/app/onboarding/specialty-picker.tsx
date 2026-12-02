@@ -13,7 +13,7 @@ import { useChooseSpecialty, type OnboardingView } from './onboarding-api';
 import { OnboardingCopy as Copy } from './onboarding-copy';
 
 const CHIP =
-  'flex min-h-24 cursor-pointer flex-col items-start justify-between gap-3 rounded-xl border border-line-strong bg-card p-4 text-base font-medium transition-colors hover:border-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-wait';
+  'flex min-h-28 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl text-center border border-line-strong bg-card p-4 text-base font-medium transition-colors hover:border-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-wait';
 
 // A drawing per area (owner, 02/12/2026: the setup looked bare); unknown areas get the generic one.
 const ICONS: Record<string, LucideIcon> = {
@@ -29,8 +29,8 @@ export function SpecialtyPicker({ view }: Readonly<{ view: OnboardingView }>) {
   const choose = useChooseSpecialty();
   return (
     <fieldset className="grid gap-3">
-      {/* The screen title asks the question; the legend names the group for screen readers. */}
-      <legend className="sr-only">{Copy.specialtyLabel}</legend>
+      <legend className="mb-1 font-semibold">{Copy.mainArea}</legend>
+      <p className="text-sm text-muted-foreground">{Copy.mainAreaHint}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {view.specialties.map((option) => {
           const checked = view.specialty === option.specialty;

@@ -11,6 +11,7 @@ export function businessOf(raw: unknown, { team, otherPlaces }: Rows): AgentBusi
   const profile = parseBusinessProfile(raw);
   return {
     description: profile.description,
+    areas: profile.areas,
     phone: profile.phone,
     website: profile.website,
     social: profile.social,

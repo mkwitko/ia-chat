@@ -114,7 +114,7 @@ Determinística, antes do envio:
 | Todo valor em reais no texto existe no catálogo do tenant ou veio de ferramenta neste turno | Regerar; depois transferir |
 | Toda data e hora citada como disponível ou agendada veio de ferramenta neste turno ou de agendamento existente | Regerar; depois transferir |
 | Afirmação de agendamento, cancelamento ou pagamento confirmado tem resultado de ferramenta correspondente | Regerar; depois transferir |
-| Especialidade proíbe preço e o texto contém valor | Remover e regerar |
+| Especialidade proíbe preço e o texto contém valor (hoje nenhuma proíbe, H-68) | Remover e regerar |
 | Termos proibidos da especialidade e termos clínicos de conduta (lista) | Regerar |
 | Tamanho acima de 900 caracteres | Regerar pedindo concisão |
 | Texto vazio ou com marcação de sistema | Regerar |

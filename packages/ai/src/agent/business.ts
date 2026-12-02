@@ -14,6 +14,8 @@ export interface AgentPlace {
 
 export interface AgentBusiness {
   description?: string | undefined;
+  /** Other areas the business works in, besides the main specialty. */
+  areas?: readonly string[] | undefined;
   phone?: string | undefined;
   website?: string | undefined;
   social?: string | undefined;
@@ -43,6 +45,7 @@ export function businessLines(
   );
   return [
     business.description ? `Sobre o negócio: ${business.description}` : '',
+    business.areas?.length ? `Também atende nas áreas: ${business.areas.join(LIST_JOIN)}.` : '',
     business.team.length > 1 ? teamLine(business.team) : '',
     places.length ? `Outros endereços de atendimento:\n${places.join('\n')}` : '',
     packages.length

@@ -27,6 +27,7 @@ export const PROFILE_LIMITS = {
   url: 300,
   welcome: 1_000,
   packages: 20,
+  areas: 10,
   packageName: 80,
   packageSessions: 100,
 } as const;
@@ -48,6 +49,11 @@ export type BusinessPackage = z.infer<typeof packageSchema>;
 export const businessProfileSchema = z
   .object({
     description: optionalText(PROFILE_LIMITS.text),
+    /** Other areas besides the main specialty (onboarding step 1), picked or typed by the owner. */
+    areas: z
+      .array(z.string().trim().min(1).max(PROFILE_LIMITS.short))
+      .max(PROFILE_LIMITS.areas)
+      .default([]),
     phone: optionalText(PROFILE_LIMITS.short),
     website: httpUrl,
     social: optionalText(PROFILE_LIMITS.url),
@@ -63,7 +69,7 @@ export const businessProfileSchema = z
   .strict();
 export type BusinessProfile = z.infer<typeof businessProfileSchema>;
 
-const EMPTY: BusinessProfile = { paymentMethods: [], packages: [] };
+const EMPTY: BusinessProfile = { areas: [], paymentMethods: [], packages: [] };
 
 /** The stored column as a profile; a broken value reads as empty so the assistant keeps working. */
 export function parseBusinessProfile(raw: unknown): BusinessProfile {

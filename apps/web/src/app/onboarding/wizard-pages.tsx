@@ -15,6 +15,7 @@ import { useRefreshOnboarding, type OnboardingView, type Step } from './onboardi
 import { OnboardingCopy } from './onboarding-copy';
 import { ServicesStep } from './services-step';
 import { SpecialtyPicker } from './specialty-picker';
+import { AreaDetails } from './area-details';
 import { TryChat } from './try-chat';
 import { WizardCopy } from './wizard-copy';
 import { Page } from './wizard-model';
@@ -34,7 +35,12 @@ export function PageBody(props: Readonly<PageBodyProps>) {
   const { page, view, onDone, onGoTo } = props;
   switch (page) {
     case Page.area:
-      return <SpecialtyPicker view={view} />;
+      return (
+        <div className="grid gap-6">
+          <SpecialtyPicker view={view} />
+          {view.specialty && <AreaDetails view={view} />}
+        </div>
+      );
     case Page.find:
       return <FindSection onApplied={onDone} />;
     case Page.document:
