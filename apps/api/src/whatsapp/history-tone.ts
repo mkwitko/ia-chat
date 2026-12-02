@@ -1,6 +1,7 @@
 import { Task } from '@app/ai';
 import { MessageAuthor, MessageType, type Tx } from '@app/db';
-import { toneAnswersSchema, type ToneAnswers } from '../setup/tone.ts';
+import { toneStyleSchema } from '@app/core';
+import * as z from 'zod';
 import { onlyHealthFree, type FaqScope } from './history-faq.ts';
 
 // E-24b: tone-of-voice suggestion from the professional's own imported messages. Same guard as the
@@ -41,7 +42,7 @@ export function recentProfessionalMessages(tx: Tx): Promise<string[]> {
 export async function suggestTone(
   scope: FaqScope,
   messages: readonly string[],
-): Promise<ToneAnswers | null> {
+): Promise<z.infer<typeof toneStyleSchema> | null> {
   const safe = await onlyHealthFree(scope, messages);
   if (safe.length < MIN_SAFE) return null;
   const proposal = await scope.gateway.extract({
@@ -49,7 +50,7 @@ export async function suggestTone(
     task: Task.faqSuggest,
     instructions: TONE_INSTRUCTIONS,
     input: `<mensagens>\n${safe.join('\n')}\n</mensagens>`,
-    schema: toneAnswersSchema,
+    schema: toneStyleSchema,
   });
   const phrases = [proposal.greeting, proposal.farewell].filter(Boolean);
   const kept = new Set(await onlyHealthFree(scope, phrases));

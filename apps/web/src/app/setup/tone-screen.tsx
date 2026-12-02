@@ -7,6 +7,8 @@ import { EditorScreen } from '../screens/editor-screen';
 import { AreaField, FormActions, TextField } from './fields';
 import { feedback } from './feedback';
 import { useSaveTone, useTone, type Tone } from './setup-api';
+import { ToneLearn } from './tone-learn';
+import { ToneOptions } from './tone-options';
 import { ToneSuggest } from './tone-suggest';
 import { CommonCopy, ToneCopy as Copy } from './setup-copy';
 
@@ -42,6 +44,9 @@ function ToneForm({ initial }: Readonly<{ initial: Tone }>) {
   const [draft, setDraft] = useState(initial);
   const [examples, setExamples] = useState(initial.examples.join(NEWLINE));
   const save = useSaveTone();
+  const update = (change: Partial<Tone>) => {
+    setDraft({ ...draft, ...change });
+  };
   const submit = () => {
     save.mutate({ ...draft, examples: examplesOf(examples).slice(0, MAX_EXAMPLES) }, feedback);
   };
@@ -54,28 +59,44 @@ function ToneForm({ initial }: Readonly<{ initial: Tone }>) {
       }}
     >
       <p className="px-4 text-muted-foreground md:px-0">{Copy.intro}</p>
-      <ToneSuggest
-        onAccept={(answers) => {
-          setDraft({ ...draft, answers });
+      <ToneLearn
+        onUse={(style, learned) => {
+          update({ answers: { ...draft.answers, ...style } });
+          setExamples(learned.join(NEWLINE));
         }}
       />
-      <NameField
-        value={draft.professionalName}
-        onChange={(professionalName) => {
-          setDraft({ ...draft, professionalName });
-        }}
-      />
-      <ToneAnswers
-        answers={draft.answers}
-        onChange={(answers) => {
-          setDraft({ ...draft, answers });
-        }}
-      />
+      <ToneFields draft={draft} update={update} />
       <ExamplesField value={examples} onChange={setExamples} />
       <div>
         <FormActions pending={save.isPending} />
       </div>
     </form>
+  );
+}
+
+function ToneFields({
+  draft,
+  update,
+}: Readonly<{ draft: Tone; update: (change: Partial<Tone>) => void }>) {
+  const setAnswers = (answers: Tone['answers']) => {
+    update({ answers });
+  };
+  return (
+    <>
+      <ToneSuggest
+        onAccept={(answers) => {
+          setAnswers({ ...draft.answers, ...answers });
+        }}
+      />
+      <NameField
+        value={draft.professionalName}
+        onChange={(professionalName) => {
+          update({ professionalName });
+        }}
+      />
+      <ToneAnswers answers={draft.answers} onChange={setAnswers} />
+      <ToneOptions answers={draft.answers} onChange={setAnswers} />
+    </>
   );
 }
 

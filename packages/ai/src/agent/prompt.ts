@@ -57,11 +57,15 @@ export interface AgentState {
   done: readonly string[];
   firstMessage: boolean;
   summary: string | undefined;
+  /** H-70: closed now; the owner wants only the next-business-day promise (no times, no booking). */
+  nextDayOnly?: boolean;
 }
 
 const CENTS_PER_REAL = 100;
 const MONEY_DECIMALS = 2;
 const NONE = 'nenhum';
+const NEXT_DAY_ONLY =
+  'Agora é fora do horário de atendimento e o profissional pediu: não ofereça nem marque horários; diga apenas que ele responde no próximo dia útil.';
 
 export function conversationBlocks(profile: AgentProfile, state: AgentState): CacheableBlock[] {
   return [
@@ -117,6 +121,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     `Nome do contato: ${state.contactName ?? 'não informado'}.`,
     `Agendamentos futuros do contato (já refletem o que as ferramentas fizeram nesta conversa):\n${state.appointments.length ? bullets(state.appointments) : NONE}`,
     `Feito nesta conversa:\n${state.done.length ? bullets(state.done) : 'nada ainda'}`,
+    state.nextDayOnly ? NEXT_DAY_ONLY : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
     state.firstMessage ? FIRST_ANSWER[profile.identity](profile) : '',
   ]
