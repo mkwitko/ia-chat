@@ -64,7 +64,7 @@ Faixa de alerta no topo, acima de tudo, quando algo impede o atendimento (no má
 - Mensagens com autoria distinguível sem depender só de cor: paciente, assistente, profissional, sistema.
 - Áudio com a transcrição logo abaixo. Imagem e documento abrem em tela cheia.
 - Barra de controle fixa: "Assumir" quando está com o assistente; "Devolver ao assistente" quando está com o profissional.
-- **Rascunho para aprovação** (nível "aprovar antes de enviar"): a resposta sugerida aparece acima do campo de texto com três ações de um toque: enviar, editar, descartar.
+- **Rascunho para aprovação** (nível "aprovar antes de enviar"): a resposta sugerida aparece acima do campo de texto com três ações de um toque: enviar, editar, descartar. O aviso de rascunho (push) tem o botão "Abrir" (Android e computador; o iPhone ignora botões e o toque no aviso abre do mesmo jeito); não há "Enviar" na notificação (H-71).
 - Campo de texto para responder pelo painel. Enviar por aqui também assume a conversa.
 - Linha do tempo mostra eventos: assumiu, devolveu, agendou, cancelou, transferiu.
 - Atalho para o contato: agendamentos futuros e passados, opt-out, exportar e eliminar dados.

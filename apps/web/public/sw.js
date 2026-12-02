@@ -4,7 +4,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 // Web Push (E-16). The server sends title, body and the conversation path, never message
-// content (RN-38); `tag` makes a newer notice of a conversation replace the older.
+// content (RN-38). Actions only open the conversation: nothing is sent from a notification (H-71); `tag` makes a newer notice of a conversation replace the older.
 self.addEventListener('push', (event) => {
   const notice = event.data ? event.data.json() : {};
   event.waitUntil(
@@ -13,6 +13,7 @@ self.addEventListener('push', (event) => {
       tag: notice.tag,
       renotify: Boolean(notice.tag),
       requireInteraction: Boolean(notice.urgent),
+      actions: Array.isArray(notice.actions) ? notice.actions : [],
       icon: '/icons/icon-192.png',
       data: { url: notice.url || '/conversas' },
     }),

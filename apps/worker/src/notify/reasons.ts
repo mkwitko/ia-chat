@@ -31,6 +31,8 @@ export interface Notice {
   tag: string;
   /** Emergencies ask the push service for immediate delivery. */
   urgent: boolean;
+  /** Buttons under the notification (Android, desktop; iOS ignores them). Open only: see H-71. */
+  actions?: { action: string; title: string }[];
 }
 
 interface Copy {
@@ -102,6 +104,12 @@ const COPY: Record<NotifyReason, Copy> = {
   },
 };
 
+/** H-71: the draft is never approved from the notification, only opened (no content to see). */
+const OPEN_ACTION = { action: 'open', title: 'Abrir' };
+const DRAFT_REASONS: ReadonlySet<NotifyReason> = new Set([
+  NotifyReason.draftPending,
+  NotifyReason.draftReminder,
+]);
 const CONVERSATION_PATH = '/conversas/';
 const USAGE_PATH = '/mais/conta/plano-e-uso';
 const DEPOSITS_PATH = '/sinais';
@@ -121,5 +129,6 @@ export function buildNotice(reason: NotifyReason, conversationId: string): Notic
     url: `${CONVERSATION_PATH}${conversationId}`,
     tag: conversationId,
     urgent,
+    ...(DRAFT_REASONS.has(reason) && { actions: [OPEN_ACTION] }),
   };
 }
