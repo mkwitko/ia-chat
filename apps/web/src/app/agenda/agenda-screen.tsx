@@ -41,6 +41,10 @@ function useAgendaParams() {
     change: (next: Record<string, string>) => {
       setParams({ ...Object.fromEntries(params), ...next }, { replace: true });
     },
+    /** A block or a day header of the week grid: that day, as a list. */
+    openDay: (day: string) => {
+      setParams({ ...Object.fromEntries(params), [DAY_PARAM]: day, [VIEW_PARAM]: View.day });
+    },
   };
 }
 
@@ -64,9 +68,9 @@ function useBooking(day: string, professionalId: string) {
   return state;
 }
 
-/** Spec 10, "Agenda": the week strip and one day on the phone, the week as day columns on the computer. */
+/** Spec 10, "Agenda": the week strip and one day on the phone, the week as a grid of hours on the computer. */
 export function AgendaScreen() {
-  const { wide, view, requested, days, change, professionalId } = useAgendaParams();
+  const { wide, view, requested, days, change, openDay, professionalId } = useAgendaParams();
   const agenda = useAgenda(ISO_DAY.test(requested) ? requested : undefined, days);
   const day = agenda.data?.from ?? requested;
   const [booking, setBooking] = useBooking(day, professionalId);
@@ -99,7 +103,7 @@ export function AgendaScreen() {
         <LoadError message={Copy.loadFailed} onRetry={() => void agenda.refetch()} />
       )}
       {shown && (
-        <ViewBody wide={wide} agenda={shown} days={days} onNew={setBooking} names={names} />
+        <ViewBody {...{ wide, days, names }} agenda={shown} onNew={setBooking} onDay={openDay} />
       )}
       <HoursLink />
     </Screen>
