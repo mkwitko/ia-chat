@@ -66,6 +66,13 @@ export function freeDays(neurons: number): number {
   return Math.ceil(neurons / FREE_NEURONS_PER_DAY);
 }
 
+/** How many items (cases, conversations) of this Neuron cost fit in one free day. */
+export function perDayLine(perItemNeurons: number, unit: string): string {
+  if (!perItemNeurons) return `Sem Neurons por ${unit}: nada da cota grátis é usado.`;
+  const fit = Math.floor(FREE_NEURONS_PER_DAY / perItemNeurons);
+  return `Cabem ${String(fit)} ${unit}(s) por dia na cota grátis (${String(perItemNeurons)} Neurons cada).`;
+}
+
 /** The estimate as lines for the terminal: each role, then the totals. */
 export function estimateLines(projections: readonly Projection[]): string[] {
   const lines = projections.map((projection) => {

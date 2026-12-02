@@ -4,7 +4,14 @@ import { join } from 'node:path';
 import * as z from 'zod';
 import { describe, expect, it } from 'vitest';
 import { createBudget } from './budget.ts';
-import { callCost, DEFAULT_JUDGE, DEFAULT_PATIENT, estimateLines, freeDays } from './cost.ts';
+import {
+  callCost,
+  DEFAULT_JUDGE,
+  DEFAULT_PATIENT,
+  estimateLines,
+  freeDays,
+  perDayLine,
+} from './cost.ts';
 import { appendRecord, readRecords } from './jsonl.ts';
 
 describe('eval cost', () => {
@@ -31,6 +38,7 @@ describe('eval cost', () => {
       'Total: 13430 Neurons (2 dia(s) da cota grátis de 10000/dia) + US$ 0.0015 no gateway',
     );
     expect(freeDays(0)).toBe(0);
+    expect(perDayLine(135, 'caso')).toBe('Cabem 74 caso(s) por dia na cota grátis (135 Neurons cada).');
   });
 });
 
