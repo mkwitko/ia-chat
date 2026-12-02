@@ -33,7 +33,7 @@ Estratégia: neutros de pedra quente, ação em tinta, e três cores de papel fi
 
 - **Onde o assistente está** (jade) é sempre distinto de **você** (sol) e de **urgência** (vermelho): o selo do assistente é jade-claro com robô; o seu é sol cheio com sino ou mão; urgência é vermelho cheio com sirene, e o cartão de urgência tem anel vermelho de 2 px. O item ativo da navegação é tinta, não jade.
 - **Urgência é a coisa mais forte da tela:** cartão no topo do Início com anel `--danger`, selo vermelho cheio, faixa no topo da conversa com borda vermelha de 2 px. Nunca só cor: ícone de sirene e a frase "Possível urgência".
-- **Separação por sombra, não por borda:** cartão branco sobre pedra com `--elevation` (1 px + 24 px difusa, quente). No escuro um fio de 4% de branco faz a borda e a sombra reforça.
+- **Separação por sombra, não por borda; cartões de vidro** (decisão do dono, 02/12/2026: "cards muito duros"): o fundo de pedra tem duas luzes suaves fixas (jade no canto de cima à esquerda, sol no de baixo à direita). O cartão (`--card`) é a superfície a 55% sobre esse fundo, com desfoque de 24 px (`backdrop-filter` em `shadow-card`), um fio de luz branca no topo e na borda e a sombra quente difusa. No escuro, o fio é de 6% de branco e a sombra reforça.
 - Contraste conferido (WCAG 2.x, menor par de texto): claro 5,0:1 (`--danger` sobre `--danger-soft`), escuro 6,0:1 (`--ink-2` sobre `--attention-soft`). Tinta 17,2:1 sobre branco; `--ink-2` 5,7:1 sobre a pedra; `--jade-ink` 5,2:1 sobre `--jade-soft`; tinta sobre sol 9,9:1; branco sobre `--danger` 5,9:1. `--jade` e `--sun` claros só em traço, barra e fundo com tinta por cima, nunca como texto.
 
 ## Tipografia

@@ -37,14 +37,17 @@
   --ok: #17784d;
   --danger: #c0261c;
   --danger-soft: #fce8e5;
-  --elevation: 0 1px 2px rgb(38 32 20 / 0.04), 0 8px 24px -12px rgb(38 32 20 / 0.14);
+  --elevation:
+    inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 1px 2px rgb(38 32 20 / 0.04), 0 12px 32px -16px rgb(38 32 20 / 0.18);
   --radius: 14px;
   color-scheme: light;
 
   /* shadcn/ui variable names, pointed at our tokens. */
   --background: var(--bg);
   --foreground: var(--ink);
-  --card: var(--surface);
+  /* Glass (owner, 02/12/2026): cards let the ground's colour through, blurred (see .shadow-card). */
+  --card: color-mix(in oklch, var(--surface) 55%, transparent);
   --card-foreground: var(--ink);
   --popover: var(--surface);
   --popover-foreground: var(--ink);
@@ -83,7 +86,9 @@
   --ok: #5fd396;
   --danger: #ff8d82;
   --danger-soft: #3f1a17;
-  --elevation: 0 0 0 1px rgb(255 255 255 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+  --elevation:
+    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 10px 28px -14px rgb(0 0 0 / 0.7);
   color-scheme: dark;
 }
 
@@ -173,6 +178,19 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* Soft jade and sun light on the stone ground, so the glass cards have colour to blur. */
+    background-image:
+      radial-gradient(
+        60rem 40rem at 10% -10%,
+        color-mix(in oklch, var(--jade) 24%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        50rem 36rem at 100% 110%,
+        color-mix(in oklch, var(--sun) 26%, transparent),
+        transparent 70%
+      );
+    background-attachment: fixed;
     font-feature-settings: 'tnum' 1;
     -webkit-tap-highlight-color: transparent;
     caret-color: var(--jade);
@@ -240,4 +258,11 @@
 .theme-switching,
 .theme-switching * {
   transition: none !important;
+}
+
+/* Glass cards: every raised card blurs what is behind it (owner, 02/12/2026). */
+@layer utilities {
+  .shadow-card {
+    backdrop-filter: blur(24px) saturate(1.6);
+  }
 }
