@@ -42,6 +42,7 @@ export {
   type BusinessClient,
   type SignupTemplate,
 } from './cloud-api/signup.ts';
+export { grantedWabaIds } from './cloud-api/signup-waba.ts';
 export { createCloudAdapter, createWahaAdapter } from './adapters.ts';
 export { InboundProvider, parseStoredEvents } from './stored.ts';
 export { createWahaClient, type WahaClient } from './waha/client.ts';
