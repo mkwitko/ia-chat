@@ -77,9 +77,7 @@ function PlanCard({ plan, billing, features, disabled, onChoose }: Readonly<Plan
     >
       {current && <CurrentBadge />}
       <PlanHeader plan={plan} current={current} />
-      {billing.setupFeeDue && !billing.subscribed && (
-        <FirstCharge cents={billing.setupFeeInstallmentCents + plan.monthlyCents} />
-      )}
+      <FirstCharge plan={plan} billing={billing} />
       <ul className="grid gap-2 border-t border-dashed border-current/20 pt-4 text-sm">
         <Point on text={Copy.conversations(plan.franchise)} />
         {features.map((feature) => (
@@ -159,7 +157,13 @@ function CurrentBadge() {
   );
 }
 
-/** Before the first subscription: the first two charges, each with a setup fee installment. */
-function FirstCharge({ cents }: Readonly<{ cents: number }>) {
-  return <p className="text-center text-xs tabular-nums">{Copy.firstCharge(cents, cents)}</p>;
+/** Before the first subscription: the setup fee splits over the first months, then only the plan. */
+function FirstCharge({ plan, billing }: Readonly<{ plan: BillingPlan; billing: Billing }>) {
+  if (!billing.setupFeeDue || billing.subscribed) return null;
+  const charge = {
+    monthly: plan.monthlyCents,
+    installment: billing.setupFeeInstallmentCents,
+    months: billing.setupFeeInstallments,
+  };
+  return <p className="text-center text-xs text-pretty tabular-nums">{Copy.firstCharge(charge)}</p>;
 }

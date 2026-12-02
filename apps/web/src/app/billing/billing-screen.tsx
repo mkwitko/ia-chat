@@ -49,11 +49,11 @@ function BillingContent({ billing }: Readonly<{ billing: Billing }>) {
   );
 }
 
+/** Only when there is something to do or know (owner, 02/12/2026: the plain status looked bad). */
 function StatusCard({ billing }: Readonly<{ billing: Billing }>) {
+  if (!billing.endsAt && !billing.overdueSince && !billing.invoiceUrl) return null;
   return (
     <section className={CARD} role="status">
-      <p className="text-sm text-muted-foreground">{Copy.statusHeading}</p>
-      <p className="text-xl font-semibold">{Copy.status[billing.status]}</p>
       {billing.endsAt && <p className="text-sm">{Copy.endsAt(billing.endsAt)}</p>}
       {billing.overdueSince && <p className="text-sm text-danger">{Copy.overdue}</p>}
       {billing.invoiceUrl && (
