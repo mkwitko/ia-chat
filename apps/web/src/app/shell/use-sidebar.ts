@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Route } from '@/routes';
 
 // The desktop sidebar folds to an icon rail (owner, 30/11/2026). Two stored choices: one for the
-// screens with their own second panel (Conversas: list and thread), which start folded, and one
-// for every other screen, which starts open.
+// screens that need the width (Conversas: list and thread; Agenda: the week grid, owner
+// 02/12/2026), which start folded, and one for every other screen, which starts open.
 export const SidebarKey = { regular: 'ca-sidebar', split: 'ca-sidebar-split' } as const;
 type SidebarKey = (typeof SidebarKey)[keyof typeof SidebarKey];
 const COLLAPSED = 'collapsed';
@@ -13,8 +13,11 @@ const DEFAULT_COLLAPSED: Record<SidebarKey, boolean> = {
   [SidebarKey.split]: true,
 };
 
-/** Master-detail screens: the sidebar starts as a rail there (DESIGN.md, spec 10). */
-export const isSplitScreen = (pathname: string) => pathname.startsWith(Route.conversations);
+const WIDE_SCREENS = [Route.conversations, Route.agenda];
+
+/** Screens that need the width: the sidebar starts as a rail there (DESIGN.md, spec 10). */
+export const isSplitScreen = (pathname: string) =>
+  WIDE_SCREENS.some((route) => pathname.startsWith(route));
 
 const keyOf = (pathname: string): SidebarKey =>
   isSplitScreen(pathname) ? SidebarKey.split : SidebarKey.regular;

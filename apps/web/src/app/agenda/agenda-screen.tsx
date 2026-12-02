@@ -69,6 +69,13 @@ function useBooking(day: string, professionalId: string) {
 }
 
 /** Spec 10, "Agenda": the week strip and one day on the phone, the week as a grid of hours on the computer. */
+// The week grid wants every column it can get: tighter side margins than other screens.
+const FRAME = {
+  title: NavCopy.agenda,
+  help: HelpArticle.agenda,
+  className: 'md:px-4 md:pt-5 xl:px-6',
+} as const;
+
 export function AgendaScreen() {
   const { wide, view, requested, days, change, openDay, professionalId } = useAgendaParams();
   const agenda = useAgenda(ISO_DAY.test(requested) ? requested : undefined, days);
@@ -85,7 +92,7 @@ export function AgendaScreen() {
     />
   );
   return (
-    <Screen title={NavCopy.agenda} help={HelpArticle.agenda} hint={Copy.hint} action={newBooking}>
+    <Screen {...FRAME} hint={Copy.hint} action={newBooking}>
       <PendingDepositsLink />
       <AgendaToolbar day={day} view={view} onChange={change} />
       {team.length > 1 && <TeamFilter team={team} value={professionalId} onChange={change} />}

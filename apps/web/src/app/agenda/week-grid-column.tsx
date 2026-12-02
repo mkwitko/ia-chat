@@ -23,6 +23,8 @@ const MIN_BLOCK_PX = 22;
 const GAP_PX = 1;
 const EDGES = 2;
 const FULL = 100;
+/** Below this a block shows one line (time and name), so its text is never cut in half. */
+const THREE_LINES_PX = 48;
 
 export type Entry = { busy: false; item: AppointmentItem } | { busy: true; item: GoogleBusyItem };
 
@@ -54,7 +56,7 @@ function boxOf(span: { start: number; end: number }, range: Range) {
   return { top: top + GAP_PX, height: height - EDGES * GAP_PX };
 }
 
-function laneStyle(one: Placed<Entry>, range: Range): CSSProperties {
+function laneStyle(one: Placed<Entry>, range: Range) {
   const width = FULL / one.lanes;
   return { ...boxOf(one, range), left: `${String(one.lane * width)}%`, width: `${String(width)}%` };
 }
@@ -81,22 +83,42 @@ export function DayColumn(props: Readonly<ColumnProps>) {
         <OffBlock key={off.id} off={off} style={boxOf({ start, end }, range)} />
       ))}
       {placed.map((one) => (
-        <div key={keyOf(one.item)} className="absolute z-10 px-0.5" style={laneStyle(one, range)}>
-          {one.item.busy ? (
-            <BusyBlock />
-          ) : (
-            <AppointmentBlock
-              item={one.item.item}
-              timezone={timezone}
-              professional={names?.get(one.item.item.professionalId)}
-              onOpen={() => {
-                onDay(day);
-              }}
-            />
-          )}
-        </div>
+        <PlacedBlock
+          key={keyOf(one.item)}
+          {...{ one, range, timezone, names }}
+          onOpen={() => {
+            onDay(day);
+          }}
+        />
       ))}
       {today && <NowLine range={range} timezone={timezone} />}
+    </div>
+  );
+}
+
+interface PlacedProps {
+  one: Placed<Entry>;
+  range: Range;
+  timezone: string;
+  names: ReadonlyMap<string, string> | undefined;
+  onOpen: () => void;
+}
+
+function PlacedBlock({ one, range, timezone, names, onOpen }: Readonly<PlacedProps>) {
+  const style = laneStyle(one, range);
+  return (
+    <div className="absolute z-10 px-0.5" style={style}>
+      {one.item.busy ? (
+        <BusyBlock />
+      ) : (
+        <AppointmentBlock
+          item={one.item.item}
+          compact={style.height < THREE_LINES_PX}
+          timezone={timezone}
+          professional={names?.get(one.item.item.professionalId)}
+          onOpen={onOpen}
+        />
+      )}
     </div>
   );
 }
@@ -113,12 +135,15 @@ function toneOf(item: AppointmentItem): string {
 
 interface BlockProps {
   item: AppointmentItem;
+  /** Too short for three lines: time and name on one. */
+  compact: boolean;
   timezone: string;
   professional: string | undefined;
   onOpen: () => void;
 }
 
-function AppointmentBlock({ item, timezone, professional, onOpen }: Readonly<BlockProps>) {
+function AppointmentBlock(props: Readonly<BlockProps>) {
+  const { item, compact, timezone, professional, onOpen } = props;
   const time = timeLabel(item.startsAt, timezone);
   const name = item.patientName ?? Copy.noPatient;
   const unsynced = item.calendarSync === CalendarSync.failed;
@@ -138,9 +163,10 @@ function AppointmentBlock({ item, timezone, professional, onOpen }: Readonly<Blo
         {unsynced && (
           <CloudOff aria-label={Copy.notSynced} className="size-3 shrink-0 text-danger" />
         )}
+        {compact && <span className="truncate font-medium">{name}</span>}
       </span>
-      <span className="truncate font-medium">{name}</span>
-      <span className="truncate opacity-75">{item.serviceName}</span>
+      {!compact && <span className="truncate font-medium">{name}</span>}
+      {!compact && <span className="truncate opacity-75">{item.serviceName}</span>}
     </button>
   );
 }
