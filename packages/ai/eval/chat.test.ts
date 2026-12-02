@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { parseModelRef, workersAiChat, workersAiUrl } from './chat.ts';
+import { DEFAULT_PATIENT } from './cost.ts';
+
+const env = { CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_AI_TOKEN: 'fake-token' };
+
+function fakeFetch(status: number, body: unknown) {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const fetcher = (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(url), init: init ?? {} });
+    return Promise.resolve(new Response(JSON.stringify(body), { status }));
+  };
+  return { calls, fetcher: fetcher as typeof fetch };
+}
+
+describe('Workers AI chat', () => {
+  it('posts an OpenAI-style request and reads text and usage', async () => {
+    const { calls, fetcher } = fakeFetch(200, {
+      choices: [{ message: { content: 'oi' } }],
+      usage: { prompt_tokens: 12, completion_tokens: 3 },
+    });
+    const reply = await workersAiChat(env, DEFAULT_PATIENT, fetcher)({
+      system: 's',
+      prompt: 'p',
+      json: true,
+    });
+    expect(reply).toEqual({ text: 'oi', usage: { input: 12, output: 3 } });
+    expect(calls[0]?.url).toBe(workersAiUrl('acc'));
+    const body = JSON.parse(String(calls[0]?.init.body)) as Record<string, unknown>;
+    expect(body).toMatchObject({ model: DEFAULT_PATIENT, response_format: { type: 'json_object' } });
+    expect(new Headers(calls[0]?.init.headers).get('authorization')).toBe('Bearer fake-token');
+  });
+
+  it('turns an API error into a short error', async () => {
+    const { fetcher } = fakeFetch(429, { errors: [{ message: 'daily free allocation' }] });
+    await expect(workersAiChat(env, DEFAULT_PATIENT, fetcher)({ system: '', prompt: '' })).rejects.toThrow(
+      'Workers AI 429 daily free allocation',
+    );
+  });
+});
+
+describe('model ids', () => {
+  it('reads provider/model and refuses the rest', () => {
+    expect(parseModelRef('openai/gpt-6-luna')).toEqual({ provider: 'openai', model: 'gpt-6-luna' });
+    expect(() => parseModelRef('luna')).toThrow(/provider\/model/);
+    expect(() => parseModelRef('acme/x')).toThrow();
+  });
+});
