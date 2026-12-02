@@ -11,6 +11,8 @@ export const QrCopy = defineMessages({
       'Se a conexão oficial ainda não for possível, dá para conectar lendo um QR code, como no WhatsApp Web. Não é autorizada pela Meta e o número pode ser bloqueado.',
     start: 'Conectar por QR code',
     termsTitle: 'Antes de conectar, leia e aceite os riscos',
+    termsIntro:
+      'A conexão por QR code não tem custo, mas não é autorizada pela Meta. Confira o que isso significa.',
     risks: [
       'Esta conexão não é oferecida nem autorizada pela Meta ou pelo WhatsApp e viola os termos de uso do WhatsApp.',
       'Seu número pode ser bloqueado pelo WhatsApp, por um tempo ou para sempre, a qualquer momento e sem aviso, mesmo que você só responda a quem escreveu.',
