@@ -9,7 +9,7 @@ const FULL_PERCENT = 100;
 export function MetaBlock() {
   const meta = useMetaUsage();
   return (
-    <section aria-label={Copy.heading} className="grid gap-3 px-4 md:px-0">
+    <section aria-label={Copy.heading} className="grid gap-3">
       <h2 className="text-lg">{Copy.heading}</h2>
       {meta.isError && <LoadError message={Copy.loadFailed} onRetry={() => void meta.refetch()} />}
       {meta.data && <MetaDetails meta={meta.data} />}
