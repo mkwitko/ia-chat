@@ -7,6 +7,7 @@ import { EditorScreen } from '../screens/editor-screen';
 import { AreaField, FormActions, TextField } from './fields';
 import { feedback } from './feedback';
 import { useSaveTone, useTone, type Tone } from './setup-api';
+import { ToneLearn } from './tone-learn';
 import { ToneOptions } from './tone-options';
 import { ToneSuggest } from './tone-suggest';
 import { CommonCopy, ToneCopy as Copy } from './setup-copy';
@@ -58,6 +59,12 @@ function ToneForm({ initial }: Readonly<{ initial: Tone }>) {
       }}
     >
       <p className="px-4 text-muted-foreground md:px-0">{Copy.intro}</p>
+      <ToneLearn
+        onUse={(style, learned) => {
+          update({ answers: { ...draft.answers, ...style } });
+          setExamples(learned.join(NEWLINE));
+        }}
+      />
       <ToneFields draft={draft} update={update} />
       <ExamplesField value={examples} onChange={setExamples} />
       <div>
