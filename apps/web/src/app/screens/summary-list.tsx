@@ -1,3 +1,5 @@
+import * as m from 'motion/react-m';
+import { SPRING } from '@/lib/motion';
 import { Check, ChevronRight, CircleAlert, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { StatusCopy } from '../clinic/clinic-copy';
@@ -30,15 +32,24 @@ const TILE = {
  * its value in plain words and a status. The first topic still to set up carries the page's one
  * filled button.
  */
+const STAGGER_S = 0.04;
+
 export function SummaryList({ items }: Readonly<{ items: readonly SummaryItem[] }>) {
   const shown = items.filter((item) => item.summary !== null);
   const next = shown.find((item) => item.summary?.status === TopicStatus.todo);
   return (
     <ul className="grid gap-4 md:grid-cols-2 md:gap-5 2xl:grid-cols-3">
-      {shown.map((item) => (
-        <li key={item.to} className="panel">
+      {shown.map((item, index) => (
+        <m.li
+          key={item.to}
+          className="panel"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          // The cards settle one after another, a beat apart.
+          transition={{ ...SPRING, delay: index * STAGGER_S }}
+        >
           <SummaryCard item={item} next={item === next} showDone={next !== undefined} />
-        </li>
+        </m.li>
       ))}
     </ul>
   );

@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils';
-import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { TOPIC_ICONS } from './topic-icons';
 import { Button } from '@/components/ui/button';
+import { Collapse } from '@/components/ui/collapse';
 import { CommonCopy } from '../setup/setup-copy';
 import { EditorCopy } from '../clinic/clinic-copy';
 import { BackLink } from './back-link';
@@ -61,18 +61,15 @@ export function MoreOptions({
   flush = false,
 }: Readonly<{ children: ReactNode; label?: string; flush?: boolean }>) {
   return (
-    <details className="group rounded-xl border border-line-strong bg-card">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-medium [&::-webkit-details-marker]:hidden">
-        {label}
-        <ChevronDown
-          className="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
-          aria-hidden="true"
-        />
-      </summary>
+    <Collapse
+      className="rounded-xl border border-line-strong bg-card"
+      summaryClassName="min-h-12 px-4 font-medium [&>svg]:size-4"
+      summary={label}
+    >
       <div className={cn('grid gap-5 border-t pt-4 pb-5 md:px-4', !flush && 'px-4')}>
         {children}
       </div>
-    </details>
+    </Collapse>
   );
 }
 

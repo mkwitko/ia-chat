@@ -1,3 +1,4 @@
+import * as m from 'motion/react-m';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
@@ -67,7 +68,14 @@ function Frame() {
         <main
           className={cn('min-w-0 flex-1 overflow-y-auto md:pb-0', !inThread(pathname) && 'pb-20')}
         >
-          <Outlet />
+          {/* Each screen rises in softly; a thread keeps its list (same key under Conversas). */}
+          <m.div
+            key={inThread(pathname) ? Route.conversations : pathname}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <Outlet />
+          </m.div>
           <GuideBar />
         </main>
       </div>

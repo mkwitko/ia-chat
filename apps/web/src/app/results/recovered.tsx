@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { Collapse } from '@/components/ui/collapse';
 import { useId } from 'react';
 import { formatCents } from '@/lib/money';
 import { CardList, Note, Section } from '../screens/section';
@@ -50,19 +50,16 @@ export function RecoveredCard({
 
 function HowWeCount() {
   return (
-    <details className="group mt-1 text-sm">
-      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1 font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-        {Copy.howTitle}
-        <ChevronDown
-          className="size-4 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
-          aria-hidden="true"
-        />
-      </summary>
+    <Collapse
+      className="mt-1 text-sm"
+      summaryClassName="w-fit justify-start gap-1 min-h-11 font-medium underline-offset-4 hover:underline [&>svg]:size-4"
+      summary={Copy.howTitle}
+    >
       <div className="grid max-w-prose gap-2 pb-1 text-muted-foreground">
         <p>{Copy.how}</p>
         <p>{Copy.howAfterHours}</p>
       </div>
-    </details>
+    </Collapse>
   );
 }
 

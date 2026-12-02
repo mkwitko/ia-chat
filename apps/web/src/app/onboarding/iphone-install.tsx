@@ -1,4 +1,5 @@
-import { ChevronDown, Plus, Share } from 'lucide-react';
+import { Collapse } from '@/components/ui/collapse';
+import { Plus, Share } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
@@ -109,15 +110,13 @@ function Steps() {
 export function IphoneInstall() {
   if (isIphone()) return <Steps />;
   return (
-    <details className="group grid gap-3">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
-        <ChevronDown
-          className="size-4 transition-transform group-open:rotate-180"
-          aria-hidden="true"
-        />
-        {IphoneCopy.other}
-      </summary>
-      <Steps />
-    </details>
+    <Collapse
+      summaryClassName="w-fit justify-start gap-2 min-h-11 font-medium [&>svg]:size-4"
+      summary={IphoneCopy.other}
+    >
+      <div className="pt-3">
+        <Steps />
+      </div>
+    </Collapse>
   );
 }

@@ -5,6 +5,7 @@ import { useState, type FocusEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Route } from '@/routes';
+import { useMedia } from '@/lib/use-media';
 import { GuideCopy } from './guide-copy';
 import { guideStore, PAGE_ROUTE, useGuideState } from './guide-model';
 import { GuideActions } from './guide-buttons';
@@ -18,6 +19,7 @@ import { Page, PAGES, resumePage } from './wizard-model';
 // with Motion springs so it grows and settles instead of snapping.
 const BAR =
   'sticky bottom-[4.5rem] z-30 mx-auto mb-3 w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-line-strong bg-card shadow-card md:bottom-4';
+const NO_HOVER = '(hover: none)';
 const NARROW = 448;
 const WIDE = 768;
 const SHUT = { height: 0, opacity: 0 };
@@ -69,7 +71,8 @@ interface OpenProps {
 function useExpanded() {
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
-  const [pinned, setPinned] = useState(false);
+  // Touch screens have no hover: there the guide starts open (Continuar always in reach).
+  const [pinned, setPinned] = useState(useMedia(NO_HOVER));
   const handlers = {
     onHoverStart: () => {
       setHover(true);
