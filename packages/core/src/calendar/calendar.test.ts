@@ -72,6 +72,38 @@ describe('GoogleCalendar', () => {
     expect(calls[0]?.url).toBe('https://www.googleapis.com/calendar/v3/freeBusy');
   });
 
+  it('lists event titles to label busy blocks, skipping free and untitled ones', async () => {
+    const { google, calls } = provider(() =>
+      reply(200, {
+        items: [
+          {
+            summary: 'Dentista',
+            start: { dateTime: '2027-01-04T12:00:00Z' },
+            end: { dateTime: '2027-01-04T13:00:00Z' },
+          },
+          {
+            summary: 'Lembrete',
+            transparency: 'transparent',
+            start: { dateTime: '2027-01-04T14:00:00Z' },
+            end: { dateTime: '2027-01-04T15:00:00Z' },
+          },
+          {
+            start: { dateTime: '2027-01-04T16:00:00Z' },
+            end: { dateTime: '2027-01-04T17:00:00Z' },
+          },
+        ],
+      }),
+    );
+    const titled = await google.eventTitles({
+      calendarId: 'cal',
+      from: new Date('2027-01-04T00:00:00Z'),
+      to: new Date('2027-01-05T00:00:00Z'),
+    });
+    expect(titled).toEqual([{ start: event.startsAt, end: event.endsAt, title: 'Dentista' }]);
+    expect(calls[0]?.url).toContain('/calendars/cal/events?');
+    expect(calls[0]?.init.method).toBe('GET');
+  });
+
   it('never treats an unreadable calendar as free', async () => {
     const { google } = provider(() =>
       reply(200, { calendars: { cal: { busy: [], errors: [{ reason: 'notFound' }] } } }),

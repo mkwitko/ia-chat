@@ -6,6 +6,7 @@ import {
   type CalendarEvent,
   type CalendarProvider,
   type CalendarRange,
+  type TitledInterval,
 } from './types.ts';
 
 // Google Calendar API v3 over fetch (spec 05, E-21). Request shapes follow
@@ -32,6 +33,21 @@ const busyReply = z.object({
     }),
   ),
 });
+
+const EVENT_TIME = z.object({ dateTime: z.string().optional(), date: z.string().optional() });
+const eventsReply = z.object({
+  items: z.array(
+    z.object({
+      summary: z.string().optional(),
+      transparency: z.string().optional(),
+      start: EVENT_TIME,
+      end: EVENT_TIME,
+    }),
+  ),
+});
+const TRANSPARENT = 'transparent';
+const MAX_EVENTS = '250';
+const EVENT_FIELDS = 'items(summary,transparency,start,end)';
 
 export interface GoogleCalendarOptions {
   /** Returns a valid access token (refreshing it when needed). Throws CalendarAuthError if revoked. */
@@ -67,6 +83,27 @@ export class GoogleCalendar implements CalendarProvider {
     // A calendar that could not be read must never look free.
     if (entry.errors?.length) throw new CalendarError(FAILED_CALENDAR);
     return entry.busy.map((one) => ({ start: new Date(one.start), end: new Date(one.end) }));
+  }
+
+  async eventTitles({ calendarId, from, to }: CalendarRange): Promise<TitledInterval[]> {
+    const params = new URLSearchParams({
+      timeMin: from.toISOString(),
+      timeMax: to.toISOString(),
+      singleEvents: 'true',
+      maxResults: MAX_EVENTS,
+      fields: EVENT_FIELDS,
+    });
+    const path = `/calendars/${encodeURIComponent(calendarId)}/events?${params.toString()}`;
+    const reply = await this.call({ method: 'GET', path });
+    const parsed = eventsReply.safeParse(await reply.json());
+    if (!parsed.success) throw new CalendarError(BAD_REPLY);
+    // A free ("transparent") event never shows as busy, so it labels nothing.
+    return parsed.data.items.flatMap((item) => {
+      const start = item.start.dateTime ?? item.start.date;
+      const end = item.end.dateTime ?? item.end.date;
+      if (!item.summary || item.transparency === TRANSPARENT || !start || !end) return [];
+      return [{ start: new Date(start), end: new Date(end), title: item.summary }];
+    });
   }
 
   async insert({ calendarId, event }: { calendarId: string; event: CalendarEvent }): Promise<void> {

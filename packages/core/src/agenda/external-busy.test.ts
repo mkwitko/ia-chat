@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { busyOutsideOwn } from './external-busy.ts';
+import { busyOutsideOwn, busyTitle } from './external-busy.ts';
 
 const at = (hour: number) => new Date(Date.UTC(2027, 0, 4, hour));
 const span = (start: number, end: number) => ({ start: at(start), end: at(end) });
@@ -29,5 +29,22 @@ describe('busyOutsideOwn', () => {
 
   it('without our appointments, returns the busy times as they are', () => {
     expect(busyOutsideOwn([span(8, 9)], [])).toEqual([span(8, 9)]);
+  });
+});
+
+describe('busyTitle', () => {
+  const events = [
+    { ...span(8, 9), title: 'Dentista' },
+    { ...span(8, 9), title: 'Dentista' },
+    { ...span(9, 10), title: 'Reunião' },
+    { ...span(14, 15), title: 'Academia' },
+  ];
+
+  it('joins the titles of the events inside the busy time, once each', () => {
+    expect(busyTitle(span(8, 10), events)).toBe('Dentista · Reunião');
+  });
+
+  it('is empty when nothing titled overlaps', () => {
+    expect(busyTitle(span(11, 12), events)).toBe('');
   });
 });

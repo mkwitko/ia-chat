@@ -1,4 +1,4 @@
-import { busyOutsideOwn, type Interval } from '@app/core';
+import { busyOutsideOwn, busyTitle, type Interval, type TitledInterval } from '@app/core';
 import { AppointmentStatus, type CalendarLink } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Permission } from '../auth/access.ts';
@@ -7,8 +7,10 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 import { tenantOf } from '../setup/guarded.ts';
 import { rangeQuery, viewRange } from './view-routes.ts';
 
-// Spec 10, "Agenda": Google's busy times, per professional, shown as "ocupado" with no details
-// (the scope is freebusy only). A separate call so a slow Google never holds the agenda: any
+// Spec 10, "Agenda": Google's busy times, per professional. Owner, 02/12/2026: each block also
+// carries the titles of the events behind it (events.list on the chosen calendar, scope
+// `calendar.events.owned`), shown on the panel only; titles never go to logs or to the model.
+// freeBusy still decides what is busy; without titles the block stays "Ocupado". A separate call so a slow Google never holds the agenda: any
 // failure or a reply past the deadline just leaves the blocks out; a dead token is marked for
 // reconnecting by the link, and the screen's banner says so.
 
@@ -50,20 +52,28 @@ async function googleBusy(request: FastifyRequest, reply: FastifyReply) {
     return { range, owners, own };
   });
   const window = { from: range.start, to: range.end };
-  const lists = await Promise.all(
-    owners.map(async (owner) => {
-      const mine = own
-        .filter((row) => row.professionalId === owner.id)
-        .map((row) => ({ start: row.startsAt, end: row.endsAt }));
-      const busy = busyOutsideOwn(await busyOf(owner, window), mine);
-      return busy.map((one) => ({
-        professionalId: owner.id,
-        startsAt: one.start,
-        endsAt: one.end,
-      }));
-    }),
-  );
+  const lists = await Promise.all(owners.map((owner) => blocksOf(owner, window, own)));
   return { busy: lists.flat() };
+}
+
+interface OwnRow {
+  professionalId: string;
+  startsAt: Date;
+  endsAt: Date;
+}
+
+/** One professional's blocks: Google's busy times minus our own appointments, titled. */
+async function blocksOf(owner: Owner, window: { from: Date; to: Date }, own: OwnRow[]) {
+  const mine = own
+    .filter((row) => row.professionalId === owner.id)
+    .map((row) => ({ start: row.startsAt, end: row.endsAt }));
+  const [found, titled] = await Promise.all([busyOf(owner, window), titlesOf(owner, window)]);
+  return busyOutsideOwn(found, mine).map((one) => ({
+    professionalId: owner.id,
+    startsAt: one.start,
+    endsAt: one.end,
+    title: busyTitle(one, titled) || null,
+  }));
 }
 
 /** The calendar's busy times, or none when Google fails, is revoked or is too slow. */
@@ -75,7 +85,17 @@ function busyOf({ link }: Owner, window: { from: Date; to: Date }): Promise<Inte
       await link.onFailure(error).catch(() => undefined);
       return [];
     });
-  const late = new Promise<Interval[]>((resolve) => {
+  return beforeDeadline(call);
+}
+
+/** Event titles to label the blocks; none on any failure (freeBusy already reports those). */
+function titlesOf({ link }: Owner, window: { from: Date; to: Date }): Promise<TitledInterval[]> {
+  const call = link.provider.eventTitles?.({ calendarId: link.calendarId, ...window });
+  return beforeDeadline(call?.catch(() => []) ?? Promise.resolve([]));
+}
+
+function beforeDeadline<T>(call: Promise<T[]>): Promise<T[]> {
+  const late = new Promise<T[]>((resolve) => {
     setTimeout(resolve, DEADLINE_MS, []).unref();
   });
   return Promise.race([call, late]);

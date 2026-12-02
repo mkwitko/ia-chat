@@ -46,6 +46,8 @@ export interface GoogleBusyItem {
   professionalId: string;
   startsAt: string;
   endsAt: string;
+  /** The Google events behind the block (owner, 02/12/2026); null when none had a title. */
+  title?: string | null;
 }
 export interface ProfessionalRef {
   id: string;

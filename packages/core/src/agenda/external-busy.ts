@@ -20,3 +20,19 @@ function subtract(pieces: Interval[], cut: Interval): Interval[] {
     return [...left, ...right];
   });
 }
+
+const TITLE_SEPARATOR = ' · ';
+
+/**
+ * The titles of the events behind a busy interval (owner, 02/12/2026: "ocupado" alone says
+ * nothing). Empty when no titled event overlaps it; then the panel keeps "Ocupado".
+ */
+export function busyTitle(
+  busy: Interval,
+  events: readonly { start: Date; end: Date; title: string }[],
+): string {
+  const titles = events
+    .filter((event) => event.start < busy.end && busy.start < event.end)
+    .map((event) => event.title);
+  return [...new Set(titles)].join(TITLE_SEPARATOR);
+}

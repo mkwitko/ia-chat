@@ -109,7 +109,7 @@ function PlacedBlock({ one, range, timezone, names, onOpen }: Readonly<PlacedPro
   return (
     <div className="absolute z-10 px-0.5" style={style}>
       {one.item.busy ? (
-        <BusyBlock />
+        <BusyBlock title={one.item.item.title} />
       ) : (
         <AppointmentBlock
           item={one.item.item}
@@ -171,10 +171,14 @@ function AppointmentBlock(props: Readonly<BlockProps>) {
   );
 }
 
-function BusyBlock() {
+/** Dashed: Google's time, titled by its events (owner, 02/12/2026) or "Ocupado". */
+function BusyBlock({ title }: Readonly<{ title: string | null | undefined }>) {
   return (
-    <div className="h-full overflow-hidden rounded-lg border border-dashed bg-card px-1.5 py-1 text-xs text-muted-foreground">
-      {Copy.busyShort}
+    <div
+      title={title ?? Copy.busyShort}
+      className="h-full overflow-hidden rounded-lg border border-dashed bg-card px-1.5 py-1 text-xs leading-tight text-muted-foreground"
+    >
+      <span className="line-clamp-3">{title ?? Copy.busyShort}</span>
     </div>
   );
 }

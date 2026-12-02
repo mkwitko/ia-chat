@@ -18,9 +18,18 @@ export interface CalendarRange {
   to: Date;
 }
 
+export interface TitledInterval extends Interval {
+  title: string;
+}
+
 export interface CalendarProvider {
   /** Busy intervals of the calendar inside the range (`freeBusy.query`). */
   freeBusy(range: CalendarRange): Promise<Interval[]>;
+  /**
+   * Titles of the events inside the range, only to label the busy blocks on the panel's agenda
+   * (owner, 02/12/2026). Never decides availability: `freeBusy` does.
+   */
+  eventTitles?(range: CalendarRange): Promise<TitledInterval[]>;
   /** Idempotent: an event that already exists with this id counts as written. */
   insert(input: { calendarId: string; event: CalendarEvent }): Promise<void>;
   update(input: { calendarId: string; event: CalendarEvent }): Promise<void>;
