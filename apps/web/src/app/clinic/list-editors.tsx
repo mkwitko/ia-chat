@@ -85,7 +85,7 @@ export function CalendarEditor() {
   const { chosen } = chooser;
   const several = chooser.team.length > 1 && chosen;
   return (
-    <EditorScreen title={ClinicCopy.calendar} intro={EditorCopy.calendarIntro} back={BACK}>
+    <EditorScreen title={ClinicCopy.calendar} intro={EditorCopy.calendarIntro} back={BACK} bare>
       <TeamSwitch chooser={chooser} />
       {several && <h2 className="text-lg">{ProfessionalCopy.calendarOf(chosen.name)}</h2>}
       <CalendarConnect key={chosen?.id} />
