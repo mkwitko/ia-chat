@@ -10,7 +10,7 @@ const RING = 112;
 const STROKE = 14;
 const PERCENT = 100;
 /** "Faltaram": hatched ink, not red (DESIGN.md: red is urgency only). */
-const HATCH =
+export const HATCH =
   'bg-[repeating-linear-gradient(135deg,var(--ink-2)_0_2px,transparent_2px_5px)] ring-1 ring-inset ring-muted-foreground';
 
 interface Part {
@@ -22,12 +22,8 @@ interface Part {
 
 /** Spec 10, "Resultados": one small drawing per question, only with enough sample. */
 export function ResultsCharts({ results }: Readonly<{ results: ResultsView }>) {
-  const { handedOff, total } = results.escalation;
+  const { total } = results.escalation;
   const { attended, noShow, unmarked } = results.attendance;
-  const answered: Part[] = [
-    { label: Copy.byAssistant, count: total - handedOff, tone: 'bg-jade' },
-    { label: Copy.toYou, count: handedOff, tone: 'bg-sun' },
-  ];
   const attendance: Part[] = [
     { label: Copy.attended, count: attended, tone: 'bg-foreground' },
     { label: Copy.noShow, count: noShow, tone: HATCH },
@@ -40,11 +36,7 @@ export function ResultsCharts({ results }: Readonly<{ results: ResultsView }>) {
   return (
     <Section title={Copy.title}>
       <div className="grid gap-3 px-4 md:grid-cols-2 md:px-0">
-        {showAnswered && (
-          <ChartCard title={Copy.whoAnswered} parts={answered}>
-            <ShareRing share={(total - handedOff) / total} />
-          </ChartCard>
-        )}
+        {showAnswered && <WhoAnsweredCard results={results} />}
         {showAttendance && (
           <ChartCard title={Copy.attendance} parts={attendance}>
             <StackedBar parts={attendance} />
@@ -52,6 +44,21 @@ export function ResultsCharts({ results }: Readonly<{ results: ResultsView }>) {
         )}
       </div>
     </Section>
+  );
+}
+
+/** The assistant's share of the period's conversations; null below the minimum sample. */
+export function WhoAnsweredCard({ results }: Readonly<{ results: ResultsView }>) {
+  const { handedOff, total } = results.escalation;
+  if (total < results.minSample) return null;
+  const answered: Part[] = [
+    { label: Copy.byAssistant, count: total - handedOff, tone: 'bg-jade' },
+    { label: Copy.toYou, count: handedOff, tone: 'bg-sun' },
+  ];
+  return (
+    <ChartCard title={Copy.whoAnswered} parts={answered}>
+      <ShareRing share={(total - handedOff) / total} />
+    </ChartCard>
   );
 }
 

@@ -42,6 +42,8 @@ const HOVER = 'hover:bg-muted';
 /** Início's numbers of the day: what waits for you, today's agenda (the ring) and the month. */
 export function DayStats({ home }: Readonly<{ home: HomeView }>) {
   const waiting = useConversations().data?.filter(needsYou).length ?? 0;
+  // From md the month has its own row (home-dashboard.tsx) for whoever sees Resultados.
+  const monthAbove = useCanSeeResults();
   const now = Date.now();
   const total = home.today.length;
   const done = home.today.filter((item) => Date.parse(item.startsAt) < now).length;
@@ -52,7 +54,10 @@ export function DayStats({ home }: Readonly<{ home: HomeView }>) {
   return (
     <section
       aria-label={Copy.label}
-      className="grid grid-cols-2 gap-3 px-4 pb-8 md:grid-cols-3 md:px-0"
+      className={cn(
+        'grid grid-cols-2 gap-3 px-4 pb-8 md:px-0',
+        monthAbove ? 'md:pb-6' : 'md:grid-cols-3',
+      )}
     >
       <Link
         to={Route.conversations}
@@ -85,7 +90,7 @@ function MonthTile({ home }: Readonly<{ home: HomeView }>) {
       <span className={QUIET}>{Copy.monthBooked(home.month.booked)}</span>
     </>
   );
-  const tile = cn(TILE, 'col-span-2 md:col-span-1');
+  const tile = cn(TILE, 'col-span-2 md:col-span-1', canSeeResults && 'md:hidden');
   if (!canSeeResults) return <div className={tile}>{body}</div>;
   return (
     <Link to={Route.results} className={cn(tile, HOVER)}>
