@@ -19,6 +19,10 @@ export interface BusinessPackage {
   sessions?: number | undefined;
 }
 
+/** H-70: where the work happens; same keys as core `ServiceFormat`. */
+export const ServiceFormat = { inPerson: 'in_person', online: 'online', home: 'home' } as const;
+export type ServiceFormat = (typeof ServiceFormat)[keyof typeof ServiceFormat];
+
 export interface BusinessProfile {
   description?: string | undefined;
   areas?: string[] | undefined;
@@ -32,6 +36,13 @@ export interface BusinessProfile {
   cancellationPolicy?: string | undefined;
   welcomeMessage?: string | undefined;
   packages: BusinessPackage[];
+  serviceFormats?: ServiceFormat[] | undefined;
+  homeArea?: string | undefined;
+  insurances?: string | undefined;
+  privateOnly?: boolean | undefined;
+  reimbursementReceipt?: boolean | undefined;
+  audience?: string | undefined;
+  preparation?: string | undefined;
 }
 
 export interface ProfileView {

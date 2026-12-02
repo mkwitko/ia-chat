@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { businessProfileSchema, parseBusinessProfile, PaymentMethod } from './business-profile.ts';
+import {
+  businessProfileSchema,
+  parseBusinessProfile,
+  PaymentMethod,
+  ServiceFormat,
+} from './business-profile.ts';
 
 // M-04: the business profile the owner fills and the assistant reads. Fictitious data only.
 
 describe('business profile', () => {
   it('reads an empty column as an empty profile', () => {
-    expect(parseBusinessProfile({})).toEqual({ areas: [], paymentMethods: [], packages: [] });
-    expect(parseBusinessProfile(null)).toEqual({ areas: [], paymentMethods: [], packages: [] });
+    expect(parseBusinessProfile({})).toEqual({
+      areas: [],
+      paymentMethods: [],
+      packages: [],
+      serviceFormats: [],
+    });
+    expect(parseBusinessProfile(null)).toEqual({
+      areas: [],
+      paymentMethods: [],
+      packages: [],
+      serviceFormats: [],
+    });
   });
 
   it('keeps packages with whole-cent prices', () => {
@@ -36,6 +51,18 @@ describe('business profile', () => {
       areas: [],
       paymentMethods: [],
       packages: [],
+      serviceFormats: [],
     });
+  });
+
+  it('keeps the H-70 fields and refuses an unknown service format', () => {
+    const profile = parseBusinessProfile({
+      serviceFormats: [ServiceFormat.online, ServiceFormat.home],
+      homeArea: 'Zona sul',
+      privateOnly: true,
+    });
+    expect(profile.serviceFormats).toEqual(['online', 'home']);
+    expect(profile.homeArea).toBe('Zona sul');
+    expect(businessProfileSchema.safeParse({ serviceFormats: ['teleport'] }).success).toBe(false);
   });
 });

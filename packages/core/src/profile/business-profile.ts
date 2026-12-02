@@ -21,6 +21,21 @@ export const PAYMENT_METHOD_LABEL: Readonly<Record<PaymentMethod, string>> = {
   [PaymentMethod.transfer]: 'transferência bancária',
 };
 
+/** Owner, 02/12/2026 (H-70): where the work happens. */
+export const ServiceFormat = {
+  inPerson: 'in_person',
+  online: 'online',
+  home: 'home',
+} as const;
+export type ServiceFormat = (typeof ServiceFormat)[keyof typeof ServiceFormat];
+
+/** How the assistant and the panel name each service format. */
+export const SERVICE_FORMAT_LABEL: Readonly<Record<ServiceFormat, string>> = {
+  [ServiceFormat.inPerson]: 'presencial',
+  [ServiceFormat.online]: 'online',
+  [ServiceFormat.home]: 'a domicílio',
+};
+
 export const PROFILE_LIMITS = {
   text: 600,
   short: 120,
@@ -69,11 +84,22 @@ export const businessProfileSchema = z
     /** The welcome message the owner uses today; Meta does not import it (spec 09). */
     welcomeMessage: optionalText(PROFILE_LIMITS.welcome),
     packages: z.array(packageSchema).max(PROFILE_LIMITS.packages).default([]),
+    /** H-70: presencial, online and/or a domicílio, and where the home visits go. */
+    serviceFormats: z.array(z.enum(ServiceFormat)).default([]),
+    homeArea: optionalText(PROFILE_LIMITS.short),
+    /** H-70: health plans accepted (free text), private-only and reimbursement receipt flags. */
+    insurances: optionalText(PROFILE_LIMITS.text),
+    privateOnly: z.boolean().optional(),
+    reimbursementReceipt: z.boolean().optional(),
+    /** H-70: who the work serves and who it does not (free text). */
+    audience: optionalText(PROFILE_LIMITS.text),
+    /** H-70: what to bring or wear and the exams to have at hand (free text). */
+    preparation: optionalText(PROFILE_LIMITS.text),
   })
   .strict();
 export type BusinessProfile = z.infer<typeof businessProfileSchema>;
 
-const EMPTY: BusinessProfile = { areas: [], paymentMethods: [], packages: [] };
+const EMPTY: BusinessProfile = { areas: [], paymentMethods: [], packages: [], serviceFormats: [] };
 
 /** The stored column as a profile; a broken value reads as empty so the assistant keeps working. */
 export function parseBusinessProfile(raw: unknown): BusinessProfile {

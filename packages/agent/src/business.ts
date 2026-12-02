@@ -1,5 +1,5 @@
 import type { AgentBusiness } from '@app/ai';
-import { parseBusinessProfile, PAYMENT_METHOD_LABEL } from '@app/core';
+import { parseBusinessProfile, PAYMENT_METHOD_LABEL, SERVICE_FORMAT_LABEL } from '@app/core';
 
 interface Rows {
   team: readonly { name: string }[];
@@ -20,6 +20,13 @@ export function businessOf(raw: unknown, { team, otherPlaces }: Rows): AgentBusi
     cancellationPolicy: profile.cancellationPolicy,
     welcomeMessage: profile.welcomeMessage,
     packages: profile.packages,
+    serviceFormats: profile.serviceFormats.map((format) => SERVICE_FORMAT_LABEL[format]),
+    homeArea: profile.homeArea,
+    insurances: profile.insurances,
+    privateOnly: profile.privateOnly,
+    reimbursementReceipt: profile.reimbursementReceipt,
+    audience: profile.audience,
+    preparation: profile.preparation,
     team: team.map((member) => member.name),
     otherPlaces: otherPlaces.map((place) => ({
       name: place.name,

@@ -1,5 +1,6 @@
 import { Sensitivity } from '@app/core';
 import { describe, expect, it } from 'vitest';
+import type { AgentBusiness } from './business.ts';
 import { conversationBlocks, Identity, type AgentProfile, type AgentState } from './prompt.ts';
 
 const profile = (
@@ -107,5 +108,43 @@ describe('business profile (M-04)', () => {
     const prompt = withBusiness(true);
     expect(prompt).toContain('- 4 sessões');
     expect(prompt).not.toContain('R$ 800,00');
+  });
+});
+
+describe('about the area (H-70)', () => {
+  const promptWith = (extra: Partial<AgentBusiness>) =>
+    conversationBlocks(
+      {
+        ...profile(Identity.assistant),
+        business: { paymentMethods: [], packages: [], team: [], otherPlaces: [], ...extra },
+      },
+      state,
+    )
+      .map((block) => block.text)
+      .join('\n');
+
+  it('states format, home area, insurance, audience and preparation', () => {
+    const prompt = promptWith({
+      serviceFormats: ['presencial', 'a domicílio'],
+      homeArea: 'Zona sul',
+      insurances: 'Plano Exemplo',
+      privateOnly: false,
+      reimbursementReceipt: true,
+      audience: 'Adultos; não atendemos crianças.',
+      preparation: 'Roupa confortável.',
+    });
+    expect(prompt).toContain('Formato do atendimento: presencial, a domicílio.');
+    expect(prompt).toContain('a domicílio em: Zona sul.');
+    expect(prompt).toContain('Convênios aceitos: Plano Exemplo.');
+    expect(prompt).toContain('Emite recibo para pedir reembolso');
+    expect(prompt).toContain('não atendemos crianças');
+    expect(prompt).toContain('Roupa confortável.');
+  });
+
+  it('says private-only and adds nothing when the fields are empty', () => {
+    expect(promptWith({ privateOnly: true })).toContain('só particular, sem convênio');
+    const empty = promptWith({});
+    expect(empty).not.toContain('Formato do atendimento');
+    expect(empty).not.toContain('Convênios');
   });
 });

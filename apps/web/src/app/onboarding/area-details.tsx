@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { useProfilePatch } from '../profile/profile-api';
 import { notifySaveError } from '../setup/feedback';
 import { AreaField, TextField } from '../setup/fields';
+import { AreaExtras } from './area-extras';
 import type { OnboardingView } from './onboarding-api';
 import { OnboardingCopy as Copy } from './onboarding-copy';
 
@@ -24,7 +25,8 @@ const SAVE = { onError: notifySaveError };
 export function AreaDetails({
   view,
   withAbout = true,
-}: Readonly<{ view: OnboardingView; withAbout?: boolean }>) {
+  withExtras = false,
+}: Readonly<{ view: OnboardingView; withAbout?: boolean; withExtras?: boolean }>) {
   const { profile, patch } = useProfilePatch();
   if (!profile.data) return null;
   const areas = profile.data.profile.areas ?? [];
@@ -50,6 +52,7 @@ export function AreaDetails({
           }}
         />
       )}
+      {withExtras && <AreaExtras />}
     </div>
   );
 }
