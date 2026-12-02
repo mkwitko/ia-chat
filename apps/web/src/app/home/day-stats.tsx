@@ -42,7 +42,7 @@ const HOVER = 'hover:bg-muted';
 /** Início's numbers of the day: what waits for you, today's agenda (the ring) and the month. */
 export function DayStats({ home }: Readonly<{ home: HomeView }>) {
   const waiting = useConversations().data?.filter(needsYou).length ?? 0;
-  // From md the month has its own row (home-dashboard.tsx) for whoever sees Resultados.
+  // The month has its own row (home-dashboard.tsx) for whoever sees Resultados.
   const monthAbove = useCanSeeResults();
   const now = Date.now();
   const total = home.today.length;
@@ -56,7 +56,7 @@ export function DayStats({ home }: Readonly<{ home: HomeView }>) {
       aria-label={Copy.label}
       className={cn(
         'grid grid-cols-2 gap-3 px-4 pb-8 md:px-0',
-        monthAbove ? 'md:pb-6' : 'md:grid-cols-3',
+        monthAbove ? 'pb-6' : 'md:grid-cols-3',
       )}
     >
       <Link
@@ -80,21 +80,15 @@ export function DayStats({ home }: Readonly<{ home: HomeView }>) {
   );
 }
 
-/** Same number as Resultados' "Conversas" (one noun, one number); opens Resultados. */
+/** For the receptionist: the same number as Resultados' "Conversas" (one noun, one number). */
 function MonthTile({ home }: Readonly<{ home: HomeView }>) {
-  const canSeeResults = useCanSeeResults();
-  const body = (
-    <>
+  // Whoever sees Resultados has the month in its own row (home-dashboard.tsx).
+  if (useCanSeeResults()) return null;
+  return (
+    <div className={cn(TILE, 'col-span-2 md:col-span-1')}>
       <span className={LABEL}>{Copy.month}</span>
       <span className={NUMBER}>{home.month.conversations}</span>
       <span className={QUIET}>{Copy.monthBooked(home.month.booked)}</span>
-    </>
-  );
-  const tile = cn(TILE, 'col-span-2 md:col-span-1', canSeeResults && 'md:hidden');
-  if (!canSeeResults) return <div className={tile}>{body}</div>;
-  return (
-    <Link to={Route.results} className={cn(tile, HOVER)}>
-      {body}
-    </Link>
+    </div>
   );
 }

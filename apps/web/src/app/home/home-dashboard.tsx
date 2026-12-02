@@ -10,8 +10,8 @@ import { HomeCopy } from './home-copy';
 const Copy = HomeCopy.dashboard;
 
 /**
- * Spec 10, "Início" (owner, 02/12/2026): on the computer, the month in four numbers and two
- * drawings under the day's tiles. Not for the receptionist (no Resultados), not on the phone.
+ * Spec 10, "Início" (owner, 02/12/2026): the month in four numbers under the day's tiles (a row
+ * that scrolls sideways on the phone) and, on the computer, two drawings. Not for the receptionist.
  */
 export function HomeDashboard({ timezone }: Readonly<{ timezone: string }>) {
   const canSeeResults = useCanSeeResults();
@@ -19,9 +19,9 @@ export function HomeDashboard({ timezone }: Readonly<{ timezone: string }>) {
   const last = useResults(Period.lastMonth).data;
   if (!canSeeResults || !month) return null;
   return (
-    <section aria-label={Copy.label} className="grid gap-6 pb-8 max-md:hidden">
+    <section aria-label={Copy.label} className="grid gap-6 pb-8">
       <MonthNumbers month={month} last={last} />
-      <div className="grid gap-6 xl:flex xl:items-start">
+      <div className="grid gap-6 max-md:hidden xl:flex xl:items-start">
         <div className="min-w-0 xl:flex-[2]">
           <AgendaChart timezone={timezone} />
         </div>
@@ -43,7 +43,8 @@ function MonthNumbers({ month, last }: Readonly<{ month: ResultsView; last: Resu
   );
   const insufficient = ResultsCopy.insufficient;
   return (
-    <ul className="panel grid overflow-hidden md:grid-cols-2 xl:grid-cols-4">
+    // Phone: one card and a bit of the next, snapping, so the row reads as "slide for more".
+    <ul className="panel flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&>li]:min-w-[70%] [&>li]:snap-start md:grid md:grid-cols-2 md:overflow-hidden md:[&>li]:min-w-0 xl:grid-cols-4">
       <Metric
         title={Copy.conversations}
         value={String(month.conversations)}
