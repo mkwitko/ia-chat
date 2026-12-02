@@ -260,8 +260,10 @@
   transition: none !important;
 }
 
-/* Glass cards: every raised card blurs what is behind it (owner, 02/12/2026). */
+/* Glass cards (owner, 02/12/2026): whatever sits on --card (cards, the phone's tab bar, sheets,
+   fields) blurs what is behind it, so text passing underneath never shows through. */
 @layer utilities {
+  .bg-card,
   .shadow-card {
     backdrop-filter: blur(24px) saturate(1.6);
   }
