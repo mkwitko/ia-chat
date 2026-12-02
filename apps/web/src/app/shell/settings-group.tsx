@@ -13,8 +13,10 @@ const ROW =
 // A quiet pill for the active page: the ink pill belongs to the main items (DESIGN.md, "Navegação").
 const ACTIVE = 'font-semibold text-foreground bg-muted';
 
+// Meu consultório has its own main item now (owner, 02/12/2026).
 const isSettingsPath = (pathname: string) =>
-  pathname.startsWith(Route.more) || pathname.startsWith(Route.operator);
+  (pathname.startsWith(Route.more) && !pathname.startsWith(Route.clinic)) ||
+  pathname.startsWith(Route.operator);
 
 /** Opens by itself when a settings page becomes active; the owner can still fold it. */
 function useOpen(active: boolean) {
@@ -38,7 +40,7 @@ export function SettingsGroup({ collapsed, onExpand }: Readonly<GroupProps>) {
   const active = isSettingsPath(useLocation().pathname);
   const [open, setOpen] = useOpen(active);
   const listId = useId();
-  const rows = useSettingsRows();
+  const rows = useSettingsRows().filter((row) => row.to !== Route.clinic);
   const waiting = rows.some((row) => Boolean(row.badge));
   const toggle = () => {
     if (collapsed) onExpand();

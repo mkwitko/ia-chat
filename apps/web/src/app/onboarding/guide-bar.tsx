@@ -1,9 +1,8 @@
-import { ChevronUp, Compass } from 'lucide-react';
+import { ChevronUp } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useState, type FocusEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { Button } from '@/components/ui/button';
 import { Route } from '@/routes';
 import { useMedia } from '@/lib/use-media';
 import { GuideCopy } from './guide-copy';
@@ -13,7 +12,7 @@ import { GuideHeader, LeaveButton } from './guide-header';
 import { GuideExtra } from './guide-extra';
 import { useOnboarding, type OnboardingView } from './onboarding-api';
 import { WizardCopy as Copy } from './wizard-copy';
-import { Page, PAGES, resumePage } from './wizard-model';
+import { Page, resumePage } from './wizard-model';
 
 // Owner, 02/12/2026: small by default, the whole guide on hover (or focus, or a tap on touch),
 // with Motion springs so it grows and settles instead of snapping.
@@ -30,8 +29,11 @@ export function GuideBar() {
   const onboarding = useOnboarding();
   const view = onboarding.data;
   const { page, hidden } = useGuideState(view ? resumePage(view) : null);
+  const { pathname } = useLocation();
   if (!view?.current || !page) return null;
-  if (hidden) return <FoldedGuide page={page} />;
+  // Owner, 02/12/2026: the guide shows on its step's page only; the way back is Início's
+  // "Próximo passo" card (one reminder, on one screen).
+  if (hidden || !pathname.startsWith(PAGE_ROUTE[page])) return null;
   return <OpenGuide key={page} page={page} view={view} refetch={onboarding.refetch} />;
 }
 
@@ -41,24 +43,6 @@ function useGo() {
     guideStore.setPage(page);
     void navigate(page ? PAGE_ROUTE[page] : Route.onboarding);
   };
-}
-
-function FoldedGuide({ page }: Readonly<{ page: Page }>) {
-  const go = useGo();
-  return (
-    <div className="sticky bottom-[4.5rem] z-30 mb-3 flex justify-center md:bottom-4">
-      <Button
-        className="shadow-card"
-        onClick={() => {
-          guideStore.setHidden(false);
-          go(page);
-        }}
-      >
-        <Compass aria-hidden="true" />
-        {GuideCopy.resume(PAGES.indexOf(page) + 1, PAGES.length)}
-      </Button>
-    </div>
-  );
 }
 
 interface OpenProps {
@@ -132,26 +116,11 @@ function GuideBody({
   onBlocked,
 }: Readonly<OpenProps & { onBlocked: () => void }>) {
   const go = useGo();
-  const { pathname } = useLocation();
-  const away = !pathname.startsWith(PAGE_ROUTE[page]);
   return (
     <div className="grid gap-3 border-t px-4 pt-3 pb-4 md:px-5">
       <GuideText page={page} />
-      {away ? (
-        <Button
-          className="justify-self-start"
-          onClick={() => {
-            go(page);
-          }}
-        >
-          {GuideCopy.backToStep}
-        </Button>
-      ) : (
-        <>
-          <GuideExtra page={page} view={view} />
-          <GuideActions page={page} view={view} refetch={refetch} go={go} onBlocked={onBlocked} />
-        </>
-      )}
+      <GuideExtra page={page} view={view} />
+      <GuideActions page={page} view={view} refetch={refetch} go={go} onBlocked={onBlocked} />
       <LeaveButton />
     </div>
   );

@@ -7,9 +7,6 @@ export const GuideCopy = defineMessages({
   [Locale.ptBR]: {
     label: 'Guia da configuração',
     why: 'Por que isso importa',
-    backToStep: 'Voltar para este passo',
-    resume: (index: number, total: number) =>
-      `Continuar configuração (${String(index)} de ${String(total)})`,
   },
   [Locale.enUS]: {},
 });
