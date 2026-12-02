@@ -24,6 +24,12 @@ export const AgendaCopy = defineMessages({
     },
     emptyWeek: 'Nada marcado neste dia.',
     googleBusy: 'Ocupado no Google Agenda',
+    busyShort: 'Ocupado',
+    weekGrid: 'Semana em horários',
+    toMark: (count: number) => (count === 1 ? '1 a marcar' : `${String(count)} a marcar`),
+    bookOn: (day: string) => `Novo agendamento em ${day}`,
+    openDay: (day: string) => `Abrir ${day}`,
+    now: 'Agora',
     busyUntil: (time: string) => `até ${time}`,
     weekStrip: 'Escolha o dia',
     dayCount: (day: string, count: number) => {

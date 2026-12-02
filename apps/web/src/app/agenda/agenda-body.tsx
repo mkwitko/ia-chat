@@ -9,6 +9,7 @@ import { AppointmentRow, isUnmarkedPast } from './appointment-row';
 import { BookingKind, type BookingTarget } from './booking-form';
 import { TimeOffNote } from './time-off-note';
 import { WaitlistSection } from './waitlist-section';
+import { WeekGrid } from './week-grid';
 
 interface BodyProps {
   agenda: AgendaView;
@@ -16,11 +17,15 @@ interface BodyProps {
   onNew: (target: BookingTarget) => void;
   /** Professional names by id, when the agenda shows more than one professional. */
   names?: ReadonlyMap<string, string> | undefined;
+  /** Opens one day of the week as a list (the computer's week grid). */
+  onDay?: (day: string) => void;
 }
 
 /** One section per day; a single day shows the "empty" state with the next step (RN-53). */
-export function AgendaBody({ agenda, days, onNew, names }: Readonly<BodyProps>) {
+export function AgendaBody({ agenda, days, onNew, names, onDay }: Readonly<BodyProps>) {
   const sections = Array.from({ length: days }, (_, index) => addDaysIso(agenda.from, index));
+  if (days > 1 && onDay)
+    return <WeekGrid agenda={agenda} days={sections} onNew={onNew} onDay={onDay} names={names} />;
   const lists = [agenda.appointments, agenda.timeOffs, agenda.waitlist, agenda.googleBusy ?? []];
   const nothing = lists.every((list) => list.length === 0);
   if (days === 1 && nothing)
@@ -40,23 +45,8 @@ export function AgendaBody({ agenda, days, onNew, names }: Readonly<BodyProps>) 
         preview={<GhostDay />}
       />
     );
-  return (
-    <div className={days > 1 ? WEEK_GRID : 'grid gap-4'}>
-      {sections.map((day) => (
-        <DaySection
-          key={day}
-          day={day}
-          agenda={agenda}
-          showTitle={days > 1}
-          onNew={onNew}
-          names={names}
-        />
-      ))}
-    </div>
-  );
+  return <DaySection day={agenda.from} agenda={agenda} onNew={onNew} names={names} />;
 }
-
-const WEEK_GRID = 'grid gap-6 md:grid-cols-2 md:gap-x-4 xl:grid-cols-3 2xl:grid-cols-4';
 
 export const covers = (
   span: { startsAt: string; endsAt: string },
@@ -64,12 +54,11 @@ export const covers = (
   timezone: string,
 ): boolean => dayOf(span.startsAt, timezone) <= day && day <= lastDayOf(span.endsAt, timezone);
 
-interface DayProps extends Omit<BodyProps, 'days'> {
+interface DayProps extends Omit<BodyProps, 'days' | 'onDay'> {
   day: string;
-  showTitle: boolean;
 }
 
-function DaySection({ day, agenda, showTitle, onNew, names }: Readonly<DayProps>) {
+function DaySection({ day, agenda, onNew, names }: Readonly<DayProps>) {
   const { timezone } = agenda;
   const items = agenda.appointments.filter((item) => dayOf(item.startsAt, timezone) === day);
   const busy = (agenda.googleBusy ?? []).filter((item) => covers(item, day, timezone));
@@ -79,21 +68,16 @@ function DaySection({ day, agenda, showTitle, onNew, names }: Readonly<DayProps>
   );
   return (
     <section aria-label={dayTitle(day)} className="grid min-w-0 content-start gap-2 *:min-w-0">
-      {showTitle && (
-        <h2 className="px-4 text-sm font-semibold first-letter:uppercase md:px-0">
-          {dayTitle(day)}
-        </h2>
-      )}
       {offs.map((off) => (
         <TimeOffNote key={off.id} off={off} timezone={timezone} />
       ))}
-      {items.length + busy.length === 0 && (showTitle || waiting.length > 0) && (
+      {items.length + busy.length === 0 && waiting.length > 0 && (
         <p className="mx-4 rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground md:mx-0">
           {Copy.emptyWeek}
         </p>
       )}
       <DayList items={items} busy={busy} agenda={agenda} onMove={onNew} names={names} />
-      <WaitlistSection items={waiting} timezone={timezone} compact={showTitle} />
+      <WaitlistSection items={waiting} timezone={timezone} compact={false} />
     </section>
   );
 }
