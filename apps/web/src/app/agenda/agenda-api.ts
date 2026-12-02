@@ -48,6 +48,8 @@ export interface GoogleBusyItem {
   endsAt: string;
   /** The Google events behind the block (owner, 02/12/2026); null when none had a title. */
   title?: string | null;
+  /** Google's event colour id ("1" to "11"); null for the calendar's colour. */
+  color?: string | null;
 }
 export interface ProfessionalRef {
   id: string;

@@ -34,22 +34,24 @@ describe('busyOutsideOwn', () => {
 
 describe('busyBlocks', () => {
   const events = [
-    { ...span(10, 11), title: 'Dentista' },
-    { ...span(10, 11), title: 'Dentista' },
-    { ...span(11, 12), title: 'Reunião' },
-    { ...span(7, 9), title: 'Academia' },
-    { ...span(14, 15), title: 'Almoço' },
+    { ...span(10, 11), title: 'Dentista', color: '4' },
+    { ...span(10, 11), title: 'Dentista', color: '4' },
+    { ...span(11, 12), title: 'Reunião', color: null },
+    { ...span(7, 9), title: 'Academia', color: '2' },
+    { ...span(14, 15), title: 'Almoço', color: null },
   ];
 
   it('gives each event inside the busy time its own block, once, clipped to it', () => {
     expect(busyBlocks(span(8, 12), events)).toEqual([
-      { ...span(10, 11), title: 'Dentista' },
-      { ...span(11, 12), title: 'Reunião' },
-      { ...span(8, 9), title: 'Academia' },
+      { ...span(10, 11), title: 'Dentista', color: '4' },
+      { ...span(11, 12), title: 'Reunião', color: null },
+      { ...span(8, 9), title: 'Academia', color: '2' },
     ]);
   });
 
   it('keeps one untitled block when no event explains the busy time', () => {
-    expect(busyBlocks(span(16, 17), events)).toEqual([{ ...span(16, 17), title: null }]);
+    expect(busyBlocks(span(16, 17), events)).toEqual([
+      { ...span(16, 17), title: null, color: null },
+    ]);
   });
 });

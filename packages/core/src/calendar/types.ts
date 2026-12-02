@@ -20,6 +20,8 @@ export interface CalendarRange {
 
 export interface TitledInterval extends Interval {
   title: string;
+  /** Google's event colour id ("1" to "11"); null when the event uses the calendar's colour. */
+  color: string | null;
 }
 
 export interface CalendarProvider {

@@ -39,6 +39,7 @@ const eventsReply = z.object({
   items: z.array(
     z.object({
       summary: z.string().optional(),
+      colorId: z.string().optional(),
       transparency: z.string().optional(),
       start: EVENT_TIME,
       end: EVENT_TIME,
@@ -47,7 +48,7 @@ const eventsReply = z.object({
 });
 const TRANSPARENT = 'transparent';
 const MAX_EVENTS = '250';
-const EVENT_FIELDS = 'items(summary,transparency,start,end)';
+const EVENT_FIELDS = 'items(summary,colorId,transparency,start,end)';
 
 export interface GoogleCalendarOptions {
   /** Returns a valid access token (refreshing it when needed). Throws CalendarAuthError if revoked. */
@@ -102,7 +103,8 @@ export class GoogleCalendar implements CalendarProvider {
       const start = item.start.dateTime ?? item.start.date;
       const end = item.end.dateTime ?? item.end.date;
       if (!item.summary || item.transparency === TRANSPARENT || !start || !end) return [];
-      return [{ start: new Date(start), end: new Date(end), title: item.summary }];
+      const color = item.colorId ?? null;
+      return [{ start: new Date(start), end: new Date(end), title: item.summary, color }];
     });
   }
 

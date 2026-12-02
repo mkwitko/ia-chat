@@ -26,6 +26,8 @@ export interface BusyBlock {
   start: Date;
   end: Date;
   title: string | null;
+  /** Google's event colour id, or null for the calendar's own colour. */
+  color: string | null;
 }
 
 /**
@@ -35,7 +37,7 @@ export interface BusyBlock {
  */
 export function busyBlocks(
   busy: Interval,
-  events: readonly { start: Date; end: Date; title: string }[],
+  events: readonly { start: Date; end: Date; title: string; color: string | null }[],
 ): BusyBlock[] {
   const seen = new Set<string>();
   const blocks = events.flatMap((event) => {
@@ -45,7 +47,7 @@ export function busyBlocks(
     const key = `${String(start.getTime())}|${String(end.getTime())}|${event.title}`;
     if (seen.has(key)) return [];
     seen.add(key);
-    return [{ start, end, title: event.title }];
+    return [{ start, end, title: event.title, color: event.color }];
   });
-  return blocks.length > 0 ? blocks : [{ ...busy, title: null }];
+  return blocks.length > 0 ? blocks : [{ ...busy, title: null, color: null }];
 }

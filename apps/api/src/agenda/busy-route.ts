@@ -75,6 +75,7 @@ async function blocksOf(owner: Owner, window: { from: Date; to: Date }, own: Own
       startsAt: block.start,
       endsAt: block.end,
       title: block.title,
+      color: block.color,
     }));
 }
 
