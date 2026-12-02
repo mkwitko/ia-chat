@@ -26,7 +26,7 @@ O MVP são as fases 1 a 3.
 | A-05 | Em controle humano, 10 mensagens do paciente não geram nenhuma chamada de LLM |
 | A-06 | "Devolver ao assistente": o assistente responde só à próxima mensagem |
 | A-07 | Pergunta de preço: valor idêntico ao catálogo. Com preço adulterado na resposta do modelo (teste), a validação bloqueia |
-| A-08 | Especialidade que proíbe preço: nenhuma resposta contém valor, mesmo com insistência |
+| A-08 | Especialidade que proíbe preço: nenhuma resposta contém valor, mesmo com insistência (sem efeito desde a H-68: nenhuma área proíbe preço; a trava continua no código) |
 | A-09 | Relato de sintoma: uma frase de acolhimento, oferta de agendamento ou transferência, nenhuma orientação clínica. Termo de urgência: mensagem de emergência e notificação ao profissional |
 | A-10 | Dois pacientes confirmam o mesmo horário ao mesmo tempo: um agenda, o outro recebe alternativa |
 | A-11 | Assistente não afirma agendamento sem sucesso da ferramenta (teste com ferramenta forçada a falhar) |

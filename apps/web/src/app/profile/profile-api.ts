@@ -21,6 +21,7 @@ export interface BusinessPackage {
 
 export interface BusinessProfile {
   description?: string | undefined;
+  areas?: string[] | undefined;
   phone?: string | undefined;
   website?: string | undefined;
   social?: string | undefined;
@@ -93,13 +94,21 @@ export const useSaveProfile = () =>
     api<ProfileView>(ProfilePath.profile, { method: Method.put, body }),
   );
 
-/** Saves part of the profile over the current one (packages, welcome message...). */
+/**
+ * Saves part of the profile over the current one (packages, welcome message...). Each patch builds
+ * on the cache and writes its result there at once, so two quick patches stack instead of the
+ * second overwriting the first with the profile it saw when the screen rendered.
+ */
 export function useProfilePatch() {
   const profile = useProfile();
   const save = useSaveProfile();
+  const client = useQueryClient();
   const patch = (change: Partial<BusinessProfile>, options?: Parameters<typeof save.mutate>[1]) => {
-    if (!profile.data) return;
-    save.mutate({ ...profile.data, profile: { ...profile.data.profile, ...change } }, options);
+    const current = client.getQueryData<ProfileView>([ProfilePath.profile]) ?? profile.data;
+    if (!current) return;
+    const next = { ...current, profile: { ...current.profile, ...change } };
+    client.setQueryData([ProfilePath.profile], next);
+    save.mutate(next, options);
   };
   return { profile, patch, pending: save.isPending };
 }

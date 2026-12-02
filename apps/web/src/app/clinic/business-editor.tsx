@@ -6,7 +6,7 @@ import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
 import type { BusinessProfile, ProfileView } from '../profile/profile-api';
 import { ProfileCopy } from '../profile/profile-copy';
-import { EditorActions, EditorScreen, MoreOptions } from '../screens/editor-screen';
+import { EditorActions, EditorScreen, MoreOptions, SubPages } from '../screens/editor-screen';
 import { AreaField, TextField } from '../setup/fields';
 import { CommonCopy } from '../setup/setup-copy';
 import { ClinicCopy, EditorCopy } from './clinic-copy';
@@ -43,6 +43,9 @@ export function BusinessEditor() {
         <LoadError message={CommonCopy.loadFailed} onRetry={() => void profile.refetch()} />
       )}
       {profile.data && <BusinessForm initial={profile.data} pending={pending} onSave={submit} />}
+      <SubPages
+        rows={[{ label: ClinicCopy.find, hint: ClinicCopy.findHint, to: Route.clinicFind }]}
+      />
     </EditorScreen>
   );
 }

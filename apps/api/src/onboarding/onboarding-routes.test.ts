@@ -132,17 +132,15 @@ describe('specialty template', () => {
     expect(services.every((service) => service.priceCents > 0)).toBe(true);
   });
 
-  it('puts no price in services or answers when the policy forbids prices', async () => {
+  it('allows prices in every area (owner, 02/12/2026)', async () => {
     const { call, tenantId } = await newTenant();
     const view = (
       await call('POST', '/api/onboarding/specialty', { specialty: 'nutricao' })
     ).json<View>();
-    expect(view.pricesForbidden).toBe(true);
+    expect(view.pricesForbidden).toBe(false);
     await call('POST', '/api/onboarding/template');
-    const { services, items } = await rows(tenantId);
-    expect(services.length).toBeGreaterThan(0);
-    expect(services.every((service) => service.priceCents === 0)).toBe(true);
-    expect(items.some((item) => /custa|valor/i.test(item.question))).toBe(false);
+    const { services } = await rows(tenantId);
+    expect(services.every((service) => service.priceCents > 0)).toBe(true);
   });
 
   it('needs a specialty first', async () => {

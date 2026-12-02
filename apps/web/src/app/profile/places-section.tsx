@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { notifyError } from '@/lib/notify';
 import { AddButton } from '../setup/add-button';
+import { AddressFields } from './cep-field';
 import { feedback } from '../setup/feedback';
 import { AreaField, FormActions, RowActions, TextField } from '../setup/fields';
 import { NEW_ITEM, useEditing } from '../setup/use-editing';
@@ -129,14 +130,7 @@ function PlaceForm({ initial, pending, onSubmit, onCancel, onRemove }: Readonly<
         required
         maxLength={80}
       />
-      <TextField
-        id="place-address"
-        label={Copy.address}
-        value={address}
-        onChange={setAddress}
-        required
-        maxLength={300}
-      />
+      <AddressFields address={address} onChange={setAddress} />
       <AreaField
         id="place-arrival"
         label={Copy.arrival}

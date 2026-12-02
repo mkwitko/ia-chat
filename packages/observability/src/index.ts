@@ -19,3 +19,4 @@ export {
   type Readiness,
 } from './readiness.ts';
 export { logProcessErrors } from './process-errors.ts';
+export { onShutdown } from './shutdown.ts';

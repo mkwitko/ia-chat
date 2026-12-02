@@ -22,28 +22,28 @@ const failureMessage = (error: unknown) =>
  * E-09b, spec 03 (RF-27, RF-29): the QR code connection, below the official one and never in its
  * place. Terms first; then the QR code until WhatsApp pairs; an alert when the session drops.
  */
-export function QrSection() {
+export function QrSection({ compact = false }: Readonly<{ compact?: boolean }>) {
   const status = useQrStatus().data;
   if (!status || (!status.available && !status.channel)) return null;
   return (
     <section className="grid gap-3">
-      <h2 className="text-lg">{Copy.heading}</h2>
+      {!compact && <h2 className="text-lg">{Copy.heading}</h2>}
       {status.channel ? (
         <ChannelView channel={status.channel} />
       ) : (
-        <Start version={status.termsVersion} />
+        <Start version={status.termsVersion} compact={compact} />
       )}
     </section>
   );
 }
 
-function Start({ version }: Readonly<{ version: string }>) {
+function Start({ version, compact }: Readonly<{ version: string; compact: boolean }>) {
   const [open, setOpen] = useState(false);
   const connect = useQrConnect();
   if (!open)
     return (
       <div className="grid gap-3">
-        <p className="text-sm text-muted-foreground">{Copy.intro}</p>
+        {!compact && <p className="text-sm text-muted-foreground">{Copy.intro}</p>}
         <Button
           variant="outline"
           className="justify-self-start"

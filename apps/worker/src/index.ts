@@ -5,6 +5,7 @@ import {
   createLogger,
   initSentry,
   logProcessErrors,
+  onShutdown,
   startReadinessServer,
 } from '@app/observability';
 import {
@@ -40,7 +41,6 @@ import { startTenantDeletion } from './retention/wiring.ts';
 const WORKER_READY = 'worker ready';
 const RECONCILE_CODE = 'no_status_after_1h';
 const TRIAL_SWEPT = 'trial sweep done';
-const SHUTDOWN_SIGNALS = ['SIGTERM', 'SIGINT'] as const;
 const REMINDER_FAILED = 'reminder push failed';
 // RF-26: every morning, in the clinics' time zone.
 const RECONCILE_CRON = '0 7 * * *';
@@ -209,15 +209,9 @@ const readiness = env.WORKER_HEALTH_PORT
   : undefined;
 log.info({ healthPort: env.WORKER_HEALTH_PORT }, WORKER_READY);
 
-for (const signal of SHUTDOWN_SIGNALS) {
-  process.once(signal, () => {
-    readiness?.close();
-    void turns
-      .shutdown()
-      .then(() => boss.stop())
-      .then(() => db.client.$disconnect())
-      .then(() => {
-        process.exit(0);
-      });
-  });
-}
+onShutdown(log, async () => {
+  readiness?.close();
+  await turns.shutdown();
+  await boss.stop();
+  await db.client.$disconnect();
+});

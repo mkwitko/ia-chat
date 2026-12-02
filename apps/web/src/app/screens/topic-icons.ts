@@ -1,4 +1,5 @@
 import {
+  GraduationCap,
   CalendarDays,
   CalendarOff,
   Clock,
@@ -16,6 +17,8 @@ import { Route } from '@/routes';
 /** The drawing each settings topic carries, on its summary card and on top of its editor. */
 export const TOPIC_ICONS: Readonly<Record<string, LucideIcon>> = {
   [Route.clinicBusiness]: Store,
+  [Route.clinicArea]: GraduationCap,
+  [Route.clinicFind]: Store,
   [Route.clinicServices]: ListChecks,
   [Route.clinicPackages]: Package,
   [Route.clinicHours]: Clock,

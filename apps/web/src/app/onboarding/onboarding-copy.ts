@@ -22,6 +22,17 @@ export const OnboardingCopy = defineMessages({
     statusSkipped: 'Pulado',
     next: 'Continuar',
     specialtyLabel: 'Qual é a sua área?',
+    mainArea: 'Sua área principal',
+    mainAreaHint: 'Não achou a sua? Escolha a mais parecida e escreva a sua logo abaixo.',
+    otherAreas: 'Atende em outras áreas também? (opcional)',
+    otherAreasHint: 'Toque para marcar, ou escreva e toque em Adicionar.',
+    otherAreaPlaceholder: 'Ex.: Pilates, Acupuntura',
+    addArea: 'Adicionar',
+    removeArea: (area: string) => `Tirar ${area}`,
+    about: 'Conte um pouco sobre o seu trabalho (opcional)',
+    aboutPlaceholder:
+      'Ex.: Atendo adultos com dor nas costas e postura. Trabalho com quiropraxia e alongamento, sessões de 40 minutos.',
+    aboutHint: 'O assistente usa isso para explicar aos clientes o que você faz.',
     useTemplate: 'Usar exemplos da sua área',
     templateDone: (services: number, answers: number) =>
       `Criamos ${String(services)} serviços e ${String(answers)} respostas de exemplo. Edite os valores antes de ativar.`,

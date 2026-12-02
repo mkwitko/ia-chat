@@ -20,7 +20,7 @@ interface EditorScreenProps {
 }
 
 /** The editor's body is one card; cards inside it flatten to soft blocks (owner, 02/12/2026). */
-const BODY =
+export const CARD_BODY =
   'grid grid-cols-[minmax(0,1fr)] gap-6 rounded-2xl bg-card p-5 shadow-card md:p-8 [&_.bg-card]:bg-muted/50 [&_.shadow-card]:shadow-none';
 
 /**
@@ -48,7 +48,7 @@ export function EditorScreen(props: Readonly<EditorScreenProps>) {
             </div>
           </div>
         </div>
-        {bare ? children : <div className={BODY}>{children}</div>}
+        {bare ? children : <div className={CARD_BODY}>{children}</div>}
       </div>
     </section>
   );
@@ -61,7 +61,7 @@ export function MoreOptions({
   flush = false,
 }: Readonly<{ children: ReactNode; label?: string; flush?: boolean }>) {
   return (
-    <details className="group rounded-xl bg-card shadow-card">
+    <details className="group rounded-xl border border-line-strong bg-card">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-medium [&::-webkit-details-marker]:hidden">
         {label}
         <ChevronDown

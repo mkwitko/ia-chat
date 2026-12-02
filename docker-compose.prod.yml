@@ -8,10 +8,21 @@
 # Memory caps fit a shared 2 vCPU / 12 GB host.
 name: consultorio-aberto
 
+# Every container: capped json-file logs (the host is shared; 45 GB of disk). `docker compose logs`
+# and Axiom still see everything; this only stops a chatty container from filling the disk.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: '5' }
+
 x-app: &app
   env_file: .env
   restart: unless-stopped
   networks: [private]
+  logging: *logging
+  # tini as PID 1: SIGTERM reaches node, zombies are reaped.
+  init: true
+  # api and worker drain on SIGTERM (in-flight requests, the current turn, pg-boss jobs).
+  stop_grace_period: 30s
 
 x-pgbackrest: &pgbackrest
   PGBACKREST_STANZA: main
@@ -72,6 +83,7 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+    logging: *logging
     stop_grace_period: 60s
     networks: [private]
 
@@ -94,6 +106,7 @@ services:
       retries: 3
       start_period: 10m
     restart: unless-stopped
+    logging: *logging
     networks: [private]
 
   migrate:
@@ -176,7 +189,17 @@ services:
     mem_limit: 384m
     volumes:
       - wahasessions:/app/.sessions
+    healthcheck:
+      # /ping is public and cheap; it says the gateway answers, not that a session is paired.
+      test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://127.0.0.1:3000/ping']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    # Time for GOWS to flush the sessions to the volume before SIGKILL.
+    stop_grace_period: 30s
     restart: unless-stopped
+    logging: *logging
     networks: [private]
 
   # Caddy over plain HTTP on the private network: the static panel and site, and the proxy to the api.
@@ -201,6 +224,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
     restart: unless-stopped
+    logging: *logging
     networks: [private]
 
   # Outbound-only connector of the remote-managed tunnel (hostnames and ingress set in Cloudflare).
@@ -212,6 +236,7 @@ services:
     depends_on:
       edge: { condition: service_healthy }
     restart: unless-stopped
+    logging: *logging
     networks: [private]
 
 networks:

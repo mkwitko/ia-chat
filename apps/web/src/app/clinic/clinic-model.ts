@@ -22,6 +22,11 @@ const RANGE_FROM = 3;
 const PAD = 2;
 const doneIf = (ok: boolean) => (ok ? TopicStatus.done : TopicStatus.todo);
 
+export function areaSummary(main: string | undefined, others: number): TopicSummary {
+  if (!main) return { value: Copy.noArea, status: TopicStatus.todo };
+  return { value: Copy.areaValue(main, others), status: TopicStatus.done };
+}
+
 export function businessSummary(name: string, description: string | undefined): TopicSummary {
   const named = name.trim().length > 0;
   const described = (description ?? '').trim().length > 0;

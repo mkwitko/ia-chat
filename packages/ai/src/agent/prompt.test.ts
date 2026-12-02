@@ -89,6 +89,7 @@ describe('business profile (M-04)', () => {
     team: ['Dr. Rafael Exemplo', 'Dra. Ana Fictícia'],
     otherPlaces: [{ name: 'Sala Centro', address: 'Rua Exemplo, 10' }],
     cancellationPolicy: 'Avise com antecedência.',
+    areas: ['Pilates', 'Acupuntura'],
   };
   const withBusiness = (pricesForbidden: boolean) =>
     conversationBlocks({ ...profile(Identity.assistant), pricesForbidden, business }, state)
@@ -102,6 +103,7 @@ describe('business profile (M-04)', () => {
     expect(prompt).toContain('Profissionais: Dr. Rafael Exemplo, Dra. Ana Fictícia.');
     expect(prompt).toContain('Sala Centro: Rua Exemplo, 10.');
     expect(prompt).toContain('Política de cancelamento: Avise com antecedência.');
+    expect(prompt).toContain('Também atende nas áreas: Pilates, Acupuntura.');
   });
 
   it('drops package prices where the policy forbids prices', () => {

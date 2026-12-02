@@ -12,7 +12,7 @@ export const WizardCopy = defineMessages({
     pages: {
       [Page.area]: {
         title: 'Qual é a sua área?',
-        text: 'Toque numa opção.',
+        text: 'Escolha a principal. Se atender em outras, marque ou escreva abaixo.',
         why: 'O assistente já começa com serviços e respostas de exemplo da sua profissão.',
       },
       [Page.find]: {

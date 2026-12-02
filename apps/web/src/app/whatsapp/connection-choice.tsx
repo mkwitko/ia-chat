@@ -1,0 +1,104 @@
+import { CircleAlert, Check } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ChoiceCopy as Copy } from './choice-copy';
+import { useQrStatus } from './qr-api';
+import { QrSection } from './qr-section';
+import { useWhatsappStatus } from './whatsapp-api';
+import { WhatsappConnect } from './whatsapp-section';
+
+const CARD = 'rounded-xl bg-card p-5 shadow-card';
+
+/**
+ * Meu consultório › WhatsApp. Nothing connected: both ways side by side with their trade-offs,
+ * the owner picks. Connected: only the way in use, with its state.
+ */
+export function ConnectionChoice({ withHistory = true }: Readonly<{ withHistory?: boolean }>) {
+  const official = useWhatsappStatus().data;
+  const qr = useQrStatus().data;
+  if (qr?.channel)
+    return (
+      <div className={CARD}>
+        <QrSection />
+      </div>
+    );
+  if (official?.channel)
+    return (
+      <div className={CARD}>
+        <WhatsappConnect withHistory={withHistory} />
+      </div>
+    );
+  return (
+    <div className="grid gap-4">
+      <p className="text-muted-foreground">{Copy.intro}</p>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <WayCard
+          title={Copy.officialTitle}
+          badge={Copy.recommended}
+          pros={Copy.officialPros}
+          cons={Copy.officialCons}
+        >
+          <WhatsappConnect withHistory={withHistory} />
+        </WayCard>
+        <WayCard title={Copy.qrTitle} pros={Copy.qrPros} cons={Copy.qrCons}>
+          {qr?.available ? (
+            <QrSection compact />
+          ) : (
+            <p className="text-sm text-muted-foreground">{Copy.qrOff}</p>
+          )}
+        </WayCard>
+      </div>
+    </div>
+  );
+}
+
+interface WayProps {
+  title: string;
+  badge?: string;
+  pros: readonly string[];
+  cons: readonly string[];
+  children: ReactNode;
+}
+
+function WayCard({ title, badge, pros, cons, children }: Readonly<WayProps>) {
+  return (
+    <section className={`grid gap-4 ${CARD}`}>
+      <h2 className="flex flex-wrap items-center gap-2 text-lg">
+        {title}
+        {badge && (
+          <span className="rounded-full bg-jade-soft px-2 py-0.5 text-xs font-medium text-jade-ink">
+            {badge}
+          </span>
+        )}
+      </h2>
+      <Points label={Copy.pros} items={pros} icon={<Check className="size-4 text-ok" />} />
+      <Points
+        label={Copy.cons}
+        items={cons}
+        icon={<CircleAlert className="size-4 text-attention" />}
+      />
+      <div className="border-t pt-4">{children}</div>
+    </section>
+  );
+}
+
+function Points({
+  label,
+  items,
+  icon,
+}: Readonly<{ label: string; items: readonly string[]; icon: ReactNode }>) {
+  return (
+    <div className="grid gap-2">
+      <p className="text-sm font-semibold">{label}</p>
+      <ul className="grid gap-1.5">
+        {items.map((item) => (
+          <li key={item} className="flex gap-2 text-sm">
+            <span aria-hidden="true" className="mt-0.5">
+              {icon}
+            </span>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

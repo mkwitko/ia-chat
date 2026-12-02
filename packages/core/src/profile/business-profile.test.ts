@@ -5,8 +5,8 @@ import { businessProfileSchema, parseBusinessProfile, PaymentMethod } from './bu
 
 describe('business profile', () => {
   it('reads an empty column as an empty profile', () => {
-    expect(parseBusinessProfile({})).toEqual({ paymentMethods: [], packages: [] });
-    expect(parseBusinessProfile(null)).toEqual({ paymentMethods: [], packages: [] });
+    expect(parseBusinessProfile({})).toEqual({ areas: [], paymentMethods: [], packages: [] });
+    expect(parseBusinessProfile(null)).toEqual({ areas: [], paymentMethods: [], packages: [] });
   });
 
   it('keeps packages with whole-cent prices', () => {
@@ -18,7 +18,7 @@ describe('business profile', () => {
   });
 
   it('refuses a fractional price, an unknown payment method and a non-http site', () => {
-    const base = { paymentMethods: [], packages: [] };
+    const base = { areas: [], paymentMethods: [], packages: [] };
     expect(
       businessProfileSchema.safeParse({ ...base, packages: [{ name: 'x', priceCents: 1.5 }] })
         .success,
@@ -33,6 +33,7 @@ describe('business profile', () => {
 
   it('falls back to empty when a stored value is broken, instead of failing the agent', () => {
     expect(parseBusinessProfile({ packages: 'oops' })).toEqual({
+      areas: [],
       paymentMethods: [],
       packages: [],
     });

@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   Clock,
+  GraduationCap,
   ListChecks,
   MapPin,
   MessageCircle,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Route } from '@/routes';
 import { useAvailability } from '../agenda/agenda-api';
+import { useOnboarding } from '../onboarding/onboarding-api';
 import { useCalendarStatus } from '../calendar/calendar-api';
 import { usePlaces, useProfessionals, useProfile } from '../profile/profile-api';
 import type { SummaryItem } from '../screens/summary-list';
@@ -20,6 +22,7 @@ import { useWhatsappStatus } from '../whatsapp/whatsapp-api';
 import { ClinicCopy as Copy } from './clinic-copy';
 import {
   addressSummary,
+  areaSummary,
   businessSummary,
   calendarSummary,
   hoursSummary,
@@ -29,6 +32,23 @@ import {
   summaryOf,
   whatsappSummary,
 } from './clinic-model';
+
+/** Sua área: the main area and how many others (owner, 02/12/2026). */
+function useAreaItem(): SummaryItem {
+  const profile = useProfile();
+  const onboarding = useOnboarding();
+  return {
+    label: Copy.area,
+    to: Route.clinicArea,
+    icon: GraduationCap,
+    summary: summaryOf(onboarding, (data) =>
+      areaSummary(
+        data.specialties.find((option) => option.specialty === data.specialty)?.label,
+        profile.data?.profile.areas?.length ?? 0,
+      ),
+    ),
+  };
+}
 
 /** Name, services, hours and address: what the assistant tells patients. */
 function useAboutItems(): SummaryItem[] {
@@ -43,6 +63,7 @@ function useAboutItems(): SummaryItem[] {
       icon: Store,
       summary: summaryOf(profile, (data) => businessSummary(data.name, data.profile.description)),
     },
+    useAreaItem(),
     {
       label: Copy.services,
       to: Route.clinicServices,
