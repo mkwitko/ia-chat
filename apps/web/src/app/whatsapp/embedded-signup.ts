@@ -16,8 +16,11 @@ const COEXISTENCE_FEATURE = 'whatsapp_business_app_onboarding';
 const SESSION_INFO_VERSION = '3';
 const RESPONSE_TYPE = 'code';
 const SDK_FAILED = 'facebook sdk did not load';
-/** The session message may arrive just after the login callback. */
-const SESSION_WAIT_MS = 5_000;
+/**
+ * The session message may arrive after the login callback (coexistence finishes on the phone).
+ * Past this wait the code alone goes to the API, which finds the WABA from the token.
+ */
+const SESSION_WAIT_MS = 15_000;
 
 interface FacebookSdk {
   init: (options: object) => void;
@@ -121,7 +124,8 @@ export async function runEmbeddedSignup(ids: {
       }
       settle();
       setTimeout(() => {
-        done(null);
+        // Coexistence is what we offer; the API checks the number before using it.
+        if (code) done({ code, coexistence: true, ...(session ?? {}) });
       }, SESSION_WAIT_MS);
     }, loginOptions(ids.configId));
   });

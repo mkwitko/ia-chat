@@ -1,5 +1,5 @@
 import type { AiGateway } from '@app/ai';
-import { createBusinessClient, exchangeSignupCode } from '@app/channels';
+import { createBusinessClient, exchangeSignupCode, grantedWabaIds } from '@app/channels';
 import {
   Provider,
   decryptToken,
@@ -30,7 +30,8 @@ const MAX_CODE_LENGTH = 4096;
 const metaId = z.string().regex(/^\d{1,32}$/);
 const connectBody = z.object({
   code: z.string().min(1).max(MAX_CODE_LENGTH),
-  wabaId: metaId,
+  /** Absent when Meta's popup did not hand it to the page in time: found from the token. */
+  wabaId: metaId.optional(),
   phoneNumberId: metaId.optional(),
   coexistence: z.boolean(),
 });
@@ -82,6 +83,7 @@ async function connect(request: FastifyRequest, reply: FastifyReply, deps: Ready
   const channel = await tenant.withTenant((tx) =>
     saveChannel(tx, {
       ...body,
+      wabaId: signup.wabaId,
       tenantId: tenant.tenantId,
       tokenKey: deps.config.tokenKey,
       token: signup.token,
@@ -98,7 +100,8 @@ async function connect(request: FastifyRequest, reply: FastifyReply, deps: Ready
 }
 
 type Exchanged =
-  { token: string; id: string; displayPhone: string | undefined } | { error: string };
+  | { token: string; wabaId: string; id: string; displayPhone: string | undefined }
+  | { error: string };
 
 /** Code for token, then the number: coexistence only reports the WABA, so we ask Meta. */
 async function exchange(
@@ -114,15 +117,18 @@ async function exchange(
       code: body.code,
       fetch: deps.fetch,
     });
+    const wabaId =
+      body.wabaId ?? (await grantedWabaIds({ appId, appSecret, token, fetch: deps.fetch }))[0];
+    if (!wabaId) return { error: NO_NUMBER };
     const numbers = await createBusinessClient({
       accessToken: token,
       fetch: deps.fetch,
-    }).phoneNumbers(body.wabaId);
+    }).phoneNumbers(wabaId);
     const number = body.phoneNumberId
       ? numbers.find((one) => one.id === body.phoneNumberId)
       : numbers[0];
     if (!number) return { error: NO_NUMBER };
-    return { token, id: number.id, displayPhone: number.display_phone_number };
+    return { token, wabaId, id: number.id, displayPhone: number.display_phone_number };
   } catch (error) {
     request.log.warn(
       { tenantId: tenantOf(request).tenantId, error: String(error) },

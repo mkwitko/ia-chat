@@ -41,6 +41,12 @@ const fakeGraph: typeof fetch = (url, init) => {
   const auth = new Headers(init?.headers).get('authorization');
   calls.push({ method: init?.method ?? 'GET', url: target, auth });
   if (target.includes('/oauth/access_token')) return Promise.resolve(json({ access_token: TOKEN }));
+  if (target.includes('/debug_token'))
+    return Promise.resolve(
+      json({
+        data: { granular_scopes: [{ scope: 'whatsapp_business_management', target_ids: ['777'] }] },
+      }),
+    );
   if (target.includes('/phone_numbers'))
     return Promise.resolve(
       json({ data: [{ id: phoneNumberId, display_phone_number: '+55 11 90000-0000' }] }),
@@ -128,6 +134,14 @@ describe('whatsapp embedded signup', () => {
     const view = await ctx.app.inject({ method: 'GET', url: PATH, headers: { cookie: owner } });
     expect(view.json()).toMatchObject({ available: true, appId: '1234', configId: '5678' });
     expect(view.body).not.toContain(TOKEN);
+  });
+
+  it('connects without the WABA from the popup: found from the token (late coexistence event)', async () => {
+    phoneNumberId = digits();
+    const response = await signup(owner, { wabaId: undefined, coexistence: true });
+    expect(response.statusCode).toBe(200);
+    expect(calls.some((call) => call.url.includes('/debug_token'))).toBe(true);
+    expect(calls.some((call) => call.url.includes('777/phone_numbers'))).toBe(true);
   });
 
   it('refuses a number another clinic already connected', async () => {

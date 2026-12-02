@@ -55,7 +55,8 @@ export interface WhatsappStatus {
 
 export interface SignupResult {
   code: string;
-  wabaId: string;
+  /** Absent when Meta's popup did not send it in time: the API finds it from the token. */
+  wabaId?: string;
   phoneNumberId?: string;
   coexistence: boolean;
 }
