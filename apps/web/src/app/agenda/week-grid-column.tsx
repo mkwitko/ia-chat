@@ -1,8 +1,10 @@
 import type { CSSProperties } from 'react';
+import { CloudOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AgendaCopy as Copy } from './agenda-copy';
 import { dayTitle, timeLabel } from './agenda-dates';
 import {
+  CalendarSync,
   CreatedBy,
   TimeOffKind,
   type AppointmentItem,
@@ -119,19 +121,23 @@ interface BlockProps {
 function AppointmentBlock({ item, timezone, professional, onOpen }: Readonly<BlockProps>) {
   const time = timeLabel(item.startsAt, timezone);
   const name = item.patientName ?? Copy.noPatient;
+  const unsynced = item.calendarSync === CalendarSync.failed;
   return (
     <button
       type="button"
       onClick={onOpen}
-      title={`${time} · ${name} · ${item.serviceName}`}
+      title={[time, name, item.serviceName, unsynced && Copy.notSynced].filter(Boolean).join(' · ')}
       className={cn(
         'grid h-full w-full content-start overflow-hidden rounded-lg px-1.5 py-1 text-left text-xs leading-tight transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
         toneOf(item),
       )}
     >
-      <span className="truncate font-semibold tabular-nums">
+      <span className="flex items-center gap-1 truncate font-semibold tabular-nums">
         {time}
         {professional && ` · ${initialsOf(professional)}`}
+        {unsynced && (
+          <CloudOff aria-label={Copy.notSynced} className="size-3 shrink-0 text-danger" />
+        )}
       </span>
       <span className="truncate font-medium">{name}</span>
       <span className="truncate opacity-75">{item.serviceName}</span>
