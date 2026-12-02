@@ -1,5 +1,6 @@
 import { LoadError } from '../inbox/query-states';
 import { useState } from 'react';
+import { CalendarCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
@@ -39,7 +40,7 @@ export function CalendarConnect() {
   const status = useCalendarStatus();
   return (
     <div className="grid gap-3">
-      <ReturnNotice />
+      {status.data?.state !== CalendarState.connected && <ReturnNotice />}
       {status.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void status.refetch()} />
       )}
@@ -72,20 +73,37 @@ function Body({ status }: Readonly<{ status: CalendarStatus }>) {
   if (status.state === CalendarState.off) return <p>{Copy.off}</p>;
   if (status.state === CalendarState.notConnected)
     return <CalendarPitch action={<ConnectButton label={Copy.connect} />} />;
+  if (status.state === CalendarState.connected) return <Connected name={status.calendarName} />;
   const reconnect = status.state === CalendarState.needsReconnect;
   return (
     <div className="grid gap-4 rounded-2xl bg-card p-6 shadow-card md:p-8">
-      {reconnect && (
+      {reconnect ? (
         <>
           <p role="alert">{Copy.needsReconnect}</p>
           <ConnectButton label={Copy.reconnect} />
+          <DisconnectButton />
+        </>
+      ) : (
+        <>
+          <p>{Copy.waiting}</p>
+          <CalendarPicker status={status} />
         </>
       )}
-      {status.state === CalendarState.connected && (
-        <p>{Copy.connectedTo(status.calendarName ?? '')}</p>
-      )}
-      {status.state === CalendarState.chooseCalendar && <p>{Copy.waiting}</p>}
-      {!reconnect && <CalendarPicker status={status} />}
+    </div>
+  );
+}
+
+/** Owner, 02/12/2026: once a calendar is chosen, only the result and the way out. */
+function Connected({ name }: Readonly<{ name: string | null | undefined }>) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-card p-6 shadow-card md:p-8">
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+        <CalendarCheck className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <div className="grid min-w-0 flex-1 gap-0.5">
+        <p className="font-semibold">{Copy.connectedTitle}</p>
+        <p className="text-sm text-muted-foreground">{Copy.connectedTo(name ?? '')}</p>
+      </div>
       <DisconnectButton />
     </div>
   );
@@ -121,7 +139,8 @@ function CalendarPicker({ status }: Readonly<{ status: CalendarStatus }>) {
       <p className="text-sm text-muted-foreground">{Copy.chooseHint}</p>
       <Button
         className="justify-self-start"
-        disabled={!current || choose.isPending}
+        disabled={!current}
+        pending={choose.isPending}
         onClick={() => {
           choose.mutate(current, { onError: () => notifyError(Copy.saveFailed) });
         }}

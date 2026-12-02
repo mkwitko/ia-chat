@@ -16,7 +16,8 @@ export const CalendarCopy = defineMessages({
     connectFailed: 'Não conseguimos abrir o Google. Tente de novo em instantes.',
     returnedOk: 'Google Agenda conectado. Escolha abaixo a agenda dos atendimentos.',
     returnedFailed: 'Não foi possível conectar. Confira se você autorizou todas as permissões.',
-    connectedTo: (name: string) => `Conectado: ${name}`,
+    connectedTitle: 'Google Agenda conectado',
+    connectedTo: (name: string) => `Os atendimentos vão para a agenda “${name}”.`,
     chooseHeading: 'Escolha a agenda dos atendimentos',
     chooseHint:
       'Só aparecem agendas que são suas. O assistente consulta a disponibilidade dela e cria os atendimentos nela.',
