@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { busyOutsideOwn, busyTitle } from './external-busy.ts';
+import { busyBlocks, busyOutsideOwn } from './external-busy.ts';
 
 const at = (hour: number) => new Date(Date.UTC(2027, 0, 4, hour));
 const span = (start: number, end: number) => ({ start: at(start), end: at(end) });
@@ -32,19 +32,24 @@ describe('busyOutsideOwn', () => {
   });
 });
 
-describe('busyTitle', () => {
+describe('busyBlocks', () => {
   const events = [
-    { ...span(8, 9), title: 'Dentista' },
-    { ...span(8, 9), title: 'Dentista' },
-    { ...span(9, 10), title: 'Reunião' },
-    { ...span(14, 15), title: 'Academia' },
+    { ...span(10, 11), title: 'Dentista' },
+    { ...span(10, 11), title: 'Dentista' },
+    { ...span(11, 12), title: 'Reunião' },
+    { ...span(7, 9), title: 'Academia' },
+    { ...span(14, 15), title: 'Almoço' },
   ];
 
-  it('joins the titles of the events inside the busy time, once each', () => {
-    expect(busyTitle(span(8, 10), events)).toBe('Dentista · Reunião');
+  it('gives each event inside the busy time its own block, once, clipped to it', () => {
+    expect(busyBlocks(span(8, 12), events)).toEqual([
+      { ...span(10, 11), title: 'Dentista' },
+      { ...span(11, 12), title: 'Reunião' },
+      { ...span(8, 9), title: 'Academia' },
+    ]);
   });
 
-  it('is empty when nothing titled overlaps', () => {
-    expect(busyTitle(span(11, 12), events)).toBe('');
+  it('keeps one untitled block when no event explains the busy time', () => {
+    expect(busyBlocks(span(16, 17), events)).toEqual([{ ...span(16, 17), title: null }]);
   });
 });

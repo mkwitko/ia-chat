@@ -1,4 +1,4 @@
-import { busyOutsideOwn, busyTitle, type Interval, type TitledInterval } from '@app/core';
+import { busyBlocks, busyOutsideOwn, type Interval, type TitledInterval } from '@app/core';
 import { AppointmentStatus, type CalendarLink } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Permission } from '../auth/access.ts';
@@ -8,7 +8,7 @@ import { tenantOf } from '../setup/guarded.ts';
 import { rangeQuery, viewRange } from './view-routes.ts';
 
 // Spec 10, "Agenda": Google's busy times, per professional. Owner, 02/12/2026: each block also
-// carries the titles of the events behind it (events.list on the chosen calendar, scope
+// is split into the events behind it, one block per event with its title (events.list on the chosen calendar, scope
 // `calendar.events.owned`), shown on the panel only; titles never go to logs or to the model.
 // freeBusy still decides what is busy; without titles the block stays "Ocupado". A separate call so a slow Google never holds the agenda: any
 // failure or a reply past the deadline just leaves the blocks out; a dead token is marked for
@@ -62,18 +62,20 @@ interface OwnRow {
   endsAt: Date;
 }
 
-/** One professional's blocks: Google's busy times minus our own appointments, titled. */
+/** One professional's blocks: Google's busy times minus our own appointments, one per event. */
 async function blocksOf(owner: Owner, window: { from: Date; to: Date }, own: OwnRow[]) {
   const mine = own
     .filter((row) => row.professionalId === owner.id)
     .map((row) => ({ start: row.startsAt, end: row.endsAt }));
   const [found, titled] = await Promise.all([busyOf(owner, window), titlesOf(owner, window)]);
-  return busyOutsideOwn(found, mine).map((one) => ({
-    professionalId: owner.id,
-    startsAt: one.start,
-    endsAt: one.end,
-    title: busyTitle(one, titled) || null,
-  }));
+  return busyOutsideOwn(found, mine)
+    .flatMap((one) => busyBlocks(one, titled))
+    .map((block) => ({
+      professionalId: owner.id,
+      startsAt: block.start,
+      endsAt: block.end,
+      title: block.title,
+    }));
 }
 
 /** The calendar's busy times, or none when Google fails, is revoked or is too slow. */

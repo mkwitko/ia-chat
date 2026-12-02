@@ -13,6 +13,7 @@ import {
 } from './agenda-api';
 import { isUnmarkedPast } from './appointment-row';
 import { BookingKind, type BookingTarget } from './booking-form';
+import { BusyBlock } from './busy-block';
 import { initialsOf } from './professional-api';
 import { minuteOf, type Placed } from './week-grid-model';
 
@@ -109,7 +110,7 @@ function PlacedBlock({ one, range, timezone, names, onOpen }: Readonly<PlacedPro
   return (
     <div className="absolute z-10 px-0.5" style={style}>
       {one.item.busy ? (
-        <BusyBlock title={one.item.item.title} />
+        <BusyBlock item={one.item.item} timezone={timezone} />
       ) : (
         <AppointmentBlock
           item={one.item.item}
@@ -124,7 +125,9 @@ function PlacedBlock({ one, range, timezone, names, onOpen }: Readonly<PlacedPro
 }
 
 const keyOf = (entry: Entry) =>
-  entry.busy ? `busy-${entry.item.professionalId}-${entry.item.startsAt}` : entry.item.id;
+  entry.busy
+    ? `busy-${entry.item.professionalId}-${entry.item.startsAt}-${entry.item.endsAt}-${entry.item.title ?? ''}`
+    : entry.item.id;
 
 /** Jade only for what the assistant booked (DESIGN.md); amber while attendance waits. */
 function toneOf(item: AppointmentItem): string {
@@ -168,18 +171,6 @@ function AppointmentBlock(props: Readonly<BlockProps>) {
       {!compact && <span className="truncate font-medium">{name}</span>}
       {!compact && <span className="truncate opacity-75">{item.serviceName}</span>}
     </button>
-  );
-}
-
-/** Dashed: Google's time, titled by its events (owner, 02/12/2026) or "Ocupado". */
-function BusyBlock({ title }: Readonly<{ title: string | null | undefined }>) {
-  return (
-    <div
-      title={title ?? Copy.busyShort}
-      className="h-full overflow-hidden rounded-lg border border-dashed bg-card px-1.5 py-1 text-xs leading-tight text-muted-foreground"
-    >
-      <span className="line-clamp-3">{title ?? Copy.busyShort}</span>
-    </div>
   );
 }
 

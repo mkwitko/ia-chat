@@ -21,18 +21,31 @@ function subtract(pieces: Interval[], cut: Interval): Interval[] {
   });
 }
 
-const TITLE_SEPARATOR = ' · ';
+/** A busy time on the panel: one Google event, or a stretch Google gave no titled event for. */
+export interface BusyBlock {
+  start: Date;
+  end: Date;
+  title: string | null;
+}
 
 /**
- * The titles of the events behind a busy interval (owner, 02/12/2026: "ocupado" alone says
- * nothing). Empty when no titled event overlaps it; then the panel keeps "Ocupado".
+ * One block per Google event inside a busy interval (owner, 02/12/2026: three meetings at 10:00,
+ * 10:30 and 11:00 are three blocks, not one merged "ocupado"), clipped to the interval. Without
+ * any titled event, the interval stays one untitled block.
  */
-export function busyTitle(
+export function busyBlocks(
   busy: Interval,
   events: readonly { start: Date; end: Date; title: string }[],
-): string {
-  const titles = events
-    .filter((event) => event.start < busy.end && busy.start < event.end)
-    .map((event) => event.title);
-  return [...new Set(titles)].join(TITLE_SEPARATOR);
+): BusyBlock[] {
+  const seen = new Set<string>();
+  const blocks = events.flatMap((event) => {
+    if (!(event.start < busy.end && busy.start < event.end)) return [];
+    const start = event.start > busy.start ? event.start : busy.start;
+    const end = event.end < busy.end ? event.end : busy.end;
+    const key = `${String(start.getTime())}|${String(end.getTime())}|${event.title}`;
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ start, end, title: event.title }];
+  });
+  return blocks.length > 0 ? blocks : [{ ...busy, title: null }];
 }
