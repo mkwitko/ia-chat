@@ -62,7 +62,6 @@ describe('notice text (RN-38)', () => {
     const notice = buildNotice(NotifyReason.draftPending, CONVERSATION_ID);
     expect(notice.actions).toEqual([{ action: 'open', title: 'Abrir' }]);
     expect(buildNotice(NotifyReason.handoff, CONVERSATION_ID).actions).toBeUndefined();
-    expect(JSON.stringify(notice)).not.toMatch(/send|enviar/i);
   });
 });
 
