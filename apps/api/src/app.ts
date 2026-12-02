@@ -55,6 +55,7 @@ import { registerProfileRoutes } from './setup/profile-routes.ts';
 import { registerServiceRoutes } from './setup/services-routes.ts';
 import { registerSimulatorRoutes } from './simulator/simulator-routes.ts';
 import { registerToneRoutes } from './setup/tone-routes.ts';
+import { registerToneLearnRoutes } from './setup/tone-learn/learn-routes.ts';
 import { registerBillingRoutes } from './billing/billing-routes.ts';
 import { registerBillingWebhook } from './billing/webhook.ts';
 import { registerUsageRoutes } from './usage/usage-routes.ts';
@@ -190,6 +191,7 @@ function registerInbox(
 function registerModelRoutes(app: FastifyInstance, deps: AppDeps): void {
   registerSimulatorRoutes(app, { gateway: deps.simulatorGateway });
   registerUnansweredRoutes(app, { gateway: deps.simulatorGateway });
+  registerToneLearnRoutes(app, { gateway: deps.simulatorGateway });
   registerPrefillRoutes(app, {
     gateway: deps.simulatorGateway,
     fetchPage: deps.prefillFetch ?? fetchPage,

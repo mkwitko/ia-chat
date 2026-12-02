@@ -16,7 +16,7 @@ export { generateChecked } from './checked.ts';
 export { AgentCopy, DEFAULT_ASSISTANT_NAME } from './copy.ts';
 export { identified, introducedAfter } from './identity.ts';
 export type { AgentInput } from './input.ts';
-export { prefilter, PrefilterKind } from './prefilter.ts';
+export { HEALTH_URGENCY_TERMS, prefilter, PrefilterKind } from './prefilter.ts';
 export { loadTenantContext, type TenantContext } from './profile.ts';
 export {
   AgendaToolName,

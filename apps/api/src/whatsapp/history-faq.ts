@@ -35,7 +35,7 @@ const suggestionsSchema = z.object({ questions: z.array(z.string().max(MAX_LENGT
 
 export interface FaqScope {
   tenantId: string;
-  gateway: AiGateway;
+  gateway: Pick<AiGateway, 'extract' | 'judge'>;
 }
 
 /** True only when the judge answered and found no health information. */
