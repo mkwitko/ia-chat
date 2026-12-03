@@ -6,11 +6,17 @@ import { localParts } from './zoned.ts';
 export const MAX_OPTIONS = 6;
 const NOON = 720;
 const SIX_PM = 1_080;
-const Period = { morning: 'morning', afternoon: 'afternoon', evening: 'evening' } as const;
+/** Same names as the Prisma enum `DayPeriod` (H-80). */
+export const DayPeriod = {
+  morning: 'morning',
+  afternoon: 'afternoon',
+  evening: 'evening',
+} as const;
+export type DayPeriod = (typeof DayPeriod)[keyof typeof DayPeriod];
 
-function periodOf(minuteOfDay: number): string {
-  if (minuteOfDay < NOON) return Period.morning;
-  return minuteOfDay < SIX_PM ? Period.afternoon : Period.evening;
+export function periodOf(minuteOfDay: number): DayPeriod {
+  if (minuteOfDay < NOON) return DayPeriod.morning;
+  return minuteOfDay < SIX_PM ? DayPeriod.afternoon : DayPeriod.evening;
 }
 
 /** Round-robin over (day, period) buckets, so no day or period hogs the list. */

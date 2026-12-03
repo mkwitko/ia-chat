@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { centsToInput, maskReais, parseReais } from '@/lib/money';
 import { FormActions, MaskedField, TextField } from './fields';
+import { detailsOf, type DetailKey } from './service-details';
+import { ServiceDetailsFields } from './service-details-fields';
 import type { ServiceInput } from './setup-api';
 import { ServicesCopy as Copy } from './setup-copy';
 
@@ -41,6 +43,7 @@ export function ServiceForm(props: Readonly<ServiceFormProps>) {
       />
       <ServiceNumbers form={form} />
       <VisibleCheckbox checked={form.visible} onChange={form.setVisible} />
+      <ServiceDetailsFields details={form.details} onChange={form.setDetail} />
       <FormActions
         pending={pending}
         disabled={form.input() === null}
@@ -56,12 +59,20 @@ function useServiceForm(initial: ServiceInput | undefined) {
   const [minutes, setMinutes] = useState(String(initial?.durationMinutes ?? DEFAULT_MINUTES));
   const [price, setPrice] = useState(initial ? centsToInput(initial.priceCents) : NO_PRICE);
   const [visible, setVisible] = useState(initial?.visibleToPatient ?? true);
+  const [details, setDetails] = useState(detailsOf(initial));
+  const setDetail = (key: DetailKey, value: string) => {
+    setDetails({ ...details, [key]: value });
+  };
   const input = (): ServiceInput | null => {
     const priceCents = parseReais(price);
     if (priceCents === null || !name.trim()) return null;
-    return { name, durationMinutes: Number(minutes), priceCents, visibleToPatient: visible };
+    const base = { name, durationMinutes: Number(minutes), priceCents, visibleToPatient: visible };
+    return { ...base, ...details };
   };
-  return { name, setName, minutes, setMinutes, price, setPrice, visible, setVisible, input };
+  return {
+    ...{ name, setName, minutes, setMinutes, price, setPrice },
+    ...{ visible, setVisible, details, setDetail, input },
+  };
 }
 
 function VisibleCheckbox({

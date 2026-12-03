@@ -10,6 +10,7 @@ import {
   SPECIALTY_OPTIONS,
   type OutsideHours,
   TemplateId,
+  type ServiceDetailKey,
   type SpecialtyPolicy,
 } from '@app/core';
 import { businessOf } from './business.ts';
@@ -142,16 +143,22 @@ async function loadProfile(
   return { profile, availability: rules, tone: parseToneAnswers(professional?.toneAnswers) };
 }
 
-function serviceOf(service: {
-  id: string;
-  name: string;
-  durationMinutes: number;
-  priceCents: number;
-}): AgentProfile['services'][number] {
+function serviceOf(
+  service: { id: string; name: string; durationMinutes: number; priceCents: number } & Required<
+    Record<ServiceDetailKey, string | null>
+  >,
+): AgentProfile['services'][number] {
   return {
     id: service.id,
     name: service.name,
     minutes: service.durationMinutes,
     priceCents: service.priceCents,
+    // H-80: the four short fields, as data for "o que preciso levar?".
+    details: {
+      whatToBring: service.whatToBring,
+      preparation: service.preparation,
+      attire: service.attire,
+      cancellationPolicy: service.cancellationPolicy,
+    },
   };
 }

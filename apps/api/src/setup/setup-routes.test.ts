@@ -16,6 +16,7 @@ const EVALUATION = {
   priceCents: 18000,
   visibleToPatient: true,
 };
+const NO_DETAILS = { whatToBring: null, preparation: null, attire: null, cancellationPolicy: null };
 const TONE = {
   professionalName: 'Dr. Rafael Teste',
   answers: {
@@ -57,7 +58,7 @@ describe('services', () => {
     await call('PUT', `/api/services/${id}`, { payload: { ...EVALUATION, priceCents: 20000 } });
     expect((await call('GET', '/api/services')).json()).toEqual({
       pricesForbidden: false,
-      services: [{ id, ...EVALUATION, priceCents: 20000 }],
+      services: [{ id, ...EVALUATION, ...NO_DETAILS, priceCents: 20000 }],
     });
     expect((await call('DELETE', `/api/services/${id}`)).statusCode).toBe(200);
     expect((await call('GET', '/api/services')).json<{ services: [] }>().services).toEqual([]);
