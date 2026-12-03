@@ -53,7 +53,7 @@ function SwitchText({
   tag,
 }: Readonly<Pick<SwitchRowProps, 'id' | 'label' | 'hint' | 'tag'>>) {
   return (
-    <span className="grid gap-1">
+    <span className="grid flex-1 gap-1">
       <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
         {label}
         {tag && (

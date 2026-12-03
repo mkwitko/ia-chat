@@ -19,15 +19,12 @@ export function LeadFollowUpSection({ view }: Readonly<{ view: LeadFollowUpView 
   return (
     <form
       className="grid content-start gap-5 rounded-2xl bg-card p-5 shadow-card md:p-6"
-      aria-labelledby="growth-follow-up"
+      aria-label={Copy.heading}
       onSubmit={(event) => {
         event.preventDefault();
         save.mutate({ days, text: text.trim() }, feedback);
       }}
     >
-      <h2 id="growth-follow-up" className="text-lg">
-        {Copy.heading}
-      </h2>
       <p className="text-sm text-muted-foreground">{Copy.toggleHint}</p>
       <FeatureStatus state={view.feature} />
       <DaysSelect value={days} onChange={setDays} />
