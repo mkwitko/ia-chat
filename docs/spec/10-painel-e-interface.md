@@ -165,6 +165,8 @@ Aviso fixo de linha de base: os números começam na data do primeiro registro; 
 
 ### Assistente
 
+Visual (decisão do dono, 03/12/2026, "melhorar todas telas do assistente"): o resumo agrupa os cartões em duas seções com título, "Como ele responde" (autonomia, apresentação, jeito de escrever) e "O que ele sabe e envia" (base, mensagens automáticas, teste). Nos editores de escolha (autonomia, apresentação, jeito de escrever) as opções são cartões lado a lado que preenchem a largura, a escolhida em jade. A base vazia mostra um cartão centrado com ícone e as respostas ficam em duas colunas no computador. Mensagens automáticas: um cartão por recurso, lado a lado. Teste: a conversa e o campo em cartões, o aviso "nada é enviado" num cartão ao lado (abaixo no celular). Só visual: nenhum comportamento mudou.
+
 `/mais/assistente`, resumo no padrão de ajustes (decisão do dono, 26/11/2026), uma linha por assunto, cada uma com o seu editor:
 
 - **Quanto ele faz sozinho** (`/autonomia`): automático, aprovar antes de enviar, desligado. A descrição de cada nível diz o que acontece na prática. "Desligado" aparece como "Falta configurar".
