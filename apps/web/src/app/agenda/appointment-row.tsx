@@ -1,5 +1,8 @@
 import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { useState, type ReactNode } from 'react';
+import { RevealItem } from '@/components/ui/reveal';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { commitOrRestore, useLeaving } from '@/components/ui/undo';
@@ -34,7 +37,7 @@ export function AppointmentRow({ item, timezone, onMove, professional }: Readonl
   if (gone) return null;
   const unmarked = isUnmarkedPast(item);
   return (
-    <li>
+    <RevealItem>
       <RowToggle
         item={item}
         timezone={timezone}
@@ -49,18 +52,38 @@ export function AppointmentRow({ item, timezone, onMove, professional }: Readonl
           <AttendanceButtons appointmentId={item.id} />
         </div>
       )}
-      {open && (
-        <RowActions
-          item={item}
-          timezone={timezone}
-          onMove={onMove}
-          onCancel={(options) => {
-            setOpen(false);
-            leave(options);
-          }}
-        />
-      )}
-    </li>
+      <AnimatePresence initial={false}>
+        {open && (
+          <Slide key="actions">
+            <RowActions
+              item={item}
+              timezone={timezone}
+              onMove={onMove}
+              onCancel={(options) => {
+                setOpen(false);
+                leave(options);
+              }}
+            />
+          </Slide>
+        )}
+      </AnimatePresence>
+    </RevealItem>
+  );
+}
+
+const SHUT = { height: 0, opacity: 0 };
+
+/** The row's buttons slide open and shut with the panel's spring. */
+function Slide({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <m.div
+      className="overflow-hidden"
+      initial={SHUT}
+      animate={{ height: 'auto', opacity: 1 }}
+      exit={SHUT}
+    >
+      {children}
+    </m.div>
   );
 }
 
