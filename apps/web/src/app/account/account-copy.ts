@@ -16,6 +16,10 @@ export const AccountCopy = defineMessages({
     forgotPassword: 'Esqueci minha senha',
     generic: 'Não deu certo agora. Tente de novo em alguns minutos.',
     offline: 'Sem conexão com a internet. Confira o sinal e tente de novo.',
+    brandTitle: 'Seu consultório atendendo no WhatsApp, mesmo quando você está com um paciente.',
+    brandAnswer: 'Responde seus pacientes',
+    brandSchedule: 'Agenda e confirma horários',
+    brandRemind: 'Lembra e reduz faltas',
   },
   [Locale.enUS]: {},
 });

@@ -1,7 +1,9 @@
+import * as m from 'motion/react-m';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { PRODUCT_NAME } from '@/copy';
 import { BrandMark } from '../brand-mark';
+import { AuthBrandPanel } from './auth-brand-panel';
 
 interface AuthFrameProps {
   title: string;
@@ -13,8 +15,13 @@ interface AuthFrameProps {
 /** Signed-out frame shared by sign-in, sign-up and password screens. */
 export function AuthFrame({ title, subtitle, children, footer }: Readonly<AuthFrameProps>) {
   return (
-    <main className="flex min-h-full items-start justify-center px-4 py-10 sm:items-center">
-      <div className="flex w-full max-w-md flex-col gap-6">
+    <main className="mx-auto flex min-h-full w-full max-w-5xl items-start gap-8 px-4 py-10 sm:items-stretch lg:py-12">
+      <AuthBrandPanel />
+      <m.div
+        className="mx-auto flex w-full max-w-md flex-col justify-center gap-6 lg:mx-0 lg:flex-1"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
         <div className="flex items-center gap-3 px-1">
           <BrandMark size={40} />
           <span className="text-lg font-semibold">{PRODUCT_NAME}</span>
@@ -35,7 +42,7 @@ export function AuthFrame({ title, subtitle, children, footer }: Readonly<AuthFr
             {footer.label}
           </Link>
         )}
-      </div>
+      </m.div>
     </main>
   );
 }
