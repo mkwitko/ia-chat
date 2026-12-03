@@ -1,5 +1,8 @@
 import { AccountCopy } from '../account-settings/account-copy';
 import { CardSkeleton } from '@/components/ui/skeleton';
+import { CreditCard } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -12,6 +15,7 @@ import { DocumentForm } from './document-form';
 import { Plans } from './billing-plans';
 import { onBillingError } from './billing-errors';
 
+const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } };
 const CARD = 'grid gap-3 rounded-2xl bg-card p-5 shadow-card md:p-6';
 
 /** Spec 05, "Assinatura do SaaS": the plan, the open invoice, subscribe, change, cancel. */
@@ -34,7 +38,15 @@ export function BillingScreen() {
 }
 
 function BillingContent({ billing }: Readonly<{ billing: Billing }>) {
-  if (!billing.enabled) return <p className={CARD}>{Copy.off}</p>;
+  if (!billing.enabled)
+    return (
+      <div className={`${CARD} justify-items-center py-10 text-center`}>
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-jade-soft text-jade-ink">
+          <CreditCard className="size-6" aria-hidden="true" />
+        </span>
+        <p className="max-w-sm text-sm">{Copy.off}</p>
+      </div>
+    );
   return (
     <div className="grid gap-6">
       <StatusCard billing={billing} />
@@ -69,32 +81,40 @@ function StatusCard({ billing }: Readonly<{ billing: Billing }>) {
 
 function CancelSection() {
   const [asking, setAsking] = useState(false);
-  if (asking)
-    return (
-      <CancelConfirm
-        onBack={() => {
-          setAsking(false);
-        }}
-      />
-    );
   return (
-    <div className="px-4 md:px-0">
-      <Button
-        variant="outline"
-        onClick={() => {
-          setAsking(true);
-        }}
-      >
-        {Copy.cancel}
-      </Button>
-    </div>
+    <AnimatePresence mode="wait" initial={false}>
+      {asking ? (
+        <CancelConfirm
+          key="confirm"
+          onBack={() => {
+            setAsking(false);
+          }}
+        />
+      ) : (
+        <m.div key="ask" className="px-4 md:px-0" {...FADE}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setAsking(true);
+            }}
+          >
+            {Copy.cancel}
+          </Button>
+        </m.div>
+      )}
+    </AnimatePresence>
   );
 }
 
 function CancelConfirm({ onBack }: Readonly<{ onBack: () => void }>) {
   const cancel = useCancel();
   return (
-    <div className="grid gap-3 px-4 md:px-0" role="alertdialog" aria-label={Copy.cancel}>
+    <m.div
+      className="grid gap-3 px-4 md:px-0"
+      role="alertdialog"
+      aria-label={Copy.cancel}
+      {...FADE}
+    >
       <p className="text-sm">{Copy.cancelConfirm}</p>
       <div className="flex gap-2">
         <Button
@@ -113,6 +133,6 @@ function CancelConfirm({ onBack }: Readonly<{ onBack: () => void }>) {
           {Copy.cancelNo}
         </Button>
       </div>
-    </div>
+    </m.div>
   );
 }

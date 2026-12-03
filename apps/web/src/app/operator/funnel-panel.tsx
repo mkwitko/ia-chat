@@ -7,7 +7,10 @@ export function FunnelPanel() {
   const funnel = useFunnel().data;
   if (!funnel) return null;
   return (
-    <section aria-label={Copy.funnel.heading} className="rounded-xl bg-card shadow-card p-4">
+    <section
+      aria-label={Copy.funnel.heading}
+      className="rounded-2xl bg-card p-5 shadow-card md:p-6"
+    >
       <h2 className="mb-1 text-base font-semibold">{Copy.funnel.heading}</h2>
       <p className="mb-3 text-sm text-muted-foreground">{Copy.funnel.signups(funnel.signups)}</p>
       <ol className="grid gap-2 text-sm tabular-nums">
