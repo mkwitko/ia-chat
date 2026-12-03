@@ -49,6 +49,7 @@ import { registerProfessionalServiceRoutes } from './setup/professional-services
 import { registerReferralRoutes } from './growth/referral-routes.ts';
 import { registerLeadFollowUpRoutes } from './growth/lead-follow-up-routes.ts';
 import { registerReviewRequestRoutes } from './growth/review-request-routes.ts';
+import { registerReminderRoutes } from './notifications/reminder-routes.ts';
 import { registerFeatureRoutes } from './features/feature-routes.ts';
 import { registerDepositRoutes } from './deposits/deposit-routes.ts';
 import { registerProfileRoutes } from './setup/profile-routes.ts';
@@ -209,6 +210,7 @@ function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider)
   registerProfileRoutes(app);
   registerLeadFollowUpRoutes(app);
   registerReviewRequestRoutes(app);
+  registerReminderRoutes(app);
   registerFeatureRoutes(app);
   registerDepositRoutes(app);
   registerKnowledgeRoutes(app);

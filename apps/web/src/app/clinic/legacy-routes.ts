@@ -11,6 +11,7 @@ export const LEGACY_REDIRECTS: Readonly<Record<LegacyRoute, string>> = {
   [LegacyRoute.billing]: Route.billing,
   [LegacyRoute.growth]: Route.growth,
   [LegacyRoute.referral]: Route.referral,
+  [LegacyRoute.notifications]: Route.accountNotifications,
 };
 
 /** The new address with the old query kept (`?profissional=`, `?google=ok`). */

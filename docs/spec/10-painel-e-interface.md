@@ -200,7 +200,14 @@ Visual (decisão do dono, 03/12/2026, "melhorar todas telas do assistente"): o r
 
 ### Conta
 
-`/mais/conta`, resumo com Plano e uso, Assinatura e Avisos (resumo da semana e agenda de amanhã; o tema fica só em Mais › Aparência).
+`/mais/conta`, resumo com Plano e uso, Assinatura e Avisos.
+
+### Avisos
+
+`/mais/conta/avisos` (decisão do dono, 03/12/2026; o endereço antigo `/mais/conta/avisos-e-aparencia` redireciona; o tema saiu desta tela e é o botão do rodapé da lateral e de Mais). O único lugar para ver e ajustar todos os avisos, em dois grupos de cartões ilustrados (ícone num quadrado jade), na largura toda, que sobem um após o outro:
+
+- **Para você**: "Avisos neste aparelho" (Web Push: cliente pede você, urgência, resposta para aprovar, conexão caiu; mostra se está ligado, bloqueado ou indisponível, e "Ligar avisos"), "Resumo da semana" (interruptor, H-41) e "Sua agenda de amanhã" (horário do resumo noturno, RF-15).
+- **Para seus clientes**: "Confirmação do agendamento" (sempre ligada, com o texto que o cliente lê), "Lembretes antes do horário" (RF-47: até 3, em pílulas de atalho 1 semana, 2 dias, 1 dia, 2 horas, 1 hora antes, mais qualquer horário já salvo fora delas; cada toque salva na hora; prévia do primeiro lembrete e dos seguintes, com dados fictícios; nota do custo no WhatsApp oficial), "Retomar quem não marcou" e "Pedir avaliação depois do atendimento" (só o estado, Ligado ou Desligado, e "Configurar", que abre Mensagens automáticas; a lógica fica lá e em Recursos).
 
 ### Recursos
 
@@ -259,6 +266,8 @@ Fora da navegação do cliente, em endereço e autenticação próprios: convite
 | Agenda de amanhã | Sim, no horário configurado | Não |
 | Resumo da semana (H-41) | Sim, segunda às 8h, e e-mail ao dono; desliga em Conta › Avisos | Não |
 
+Todos os avisos ao profissional e as mensagens automáticas ao cliente se ajustam em Conta › Avisos (ver "Avisos" acima).
+
 ## Processo de design
 
 1. E-08 define a direção com a skill `impeccable` e grava `DESIGN.md`, com referências reais por tela anexadas (fontes em [../plan/IMPLEMENTACAO.md](../plan/IMPLEMENTACAO.md)).
@@ -282,7 +291,7 @@ Rodada 5 (30/11/2026, crítica do `impeccable`, 29/40): no celular, com resposta
 - Ao abrir o app, a navegação real (nomes e ícones, item da rota em destaque) e o esqueleto da própria tela; a sessão e o consultório são pedidos ao mesmo tempo, e a linha do nome do consultório fica reservada.
 - Clientes: uma linha de pílulas (Todos, Agendado, Não agendou); "Mais filtros", ao lado da busca, abre as outras etapas e as etiquetas. O que cada etapa quer dizer foi para a ajuda ("?"); a frase da etapa escolhida continua sob as pílulas. Pílulas de Conversas, Clientes e Resultados cabem numa linha a 360 px (contagem como número discreto, "Para você 2"; período "90 dias").
 - Resultados no celular: a aba Mais fica ativa e a volta é "‹ Mais".
-- Linhas de resumo: "Editar" quando abrem um editor (ou "Configurar" enquanto falta), "Abrir" (ou "Testar") só nas que levam a uma página (Conta: Plano e uso, Assinatura, Indique e ganhe). Conta › Avisos ficou só com os avisos; o tema mora em Mais › Aparência.
+- Linhas de resumo: "Editar" quando abrem um editor (ou "Configurar" enquanto falta), "Abrir" (ou "Testar") só nas que levam a uma página (Conta: Plano e uso, Assinatura, Indique e ganhe). Conta › Avisos ficou só com os avisos (o tema virou o botão da lateral e de Mais, 02/12/2026).
 - "Responder do meu jeito" é um botão secundário; no celular, o "Enviar" do rascunho ocupa a linha e Editar e Descartar dividem a de baixo. Botão principal desligado fica mais claro que qualquer botão ativo. "Plano Essencial" com o nome do plano como no catálogo.
 
 Rodada 6 (30/11/2026, crítica do `impeccable` depois do redesenho "sala de espera clara", 28/40):

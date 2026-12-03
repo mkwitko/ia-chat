@@ -11,6 +11,8 @@ const FREE_REPLIES = '1.000';
 const REMINDER_MILLI_CENTS = 3500;
 const MILLI_CENTS_PER_CENT = 1000;
 const EXAMPLE_REMINDERS = 300;
+/** What Meta charges for one reminder or confirmation outside the 24 h window. */
+export const REMINDER_COST = 'R$ 0,035';
 const exampleCents = (EXAMPLE_REMINDERS * REMINDER_MILLI_CENTS) / MILLI_CENTS_PER_CENT;
 
 export const ChoiceCopy = defineMessages({
@@ -27,7 +29,7 @@ export const ChoiceCopy = defineMessages({
     ],
     officialCons: ['Leva uns 5 minutos numa janela da Meta e pede uma conta empresarial na Meta.'],
     costLabel: 'Custo',
-    officialCost: `Responder a quem escreveu é grátis (até ${FREE_REPLIES} respostas por mês). Lembretes e confirmações custam cerca de R$ 0,035 cada: ${String(EXAMPLE_REMINDERS)} no mês dão uns ${formatCents(exampleCents)}, cobrados pela Meta no seu cartão.`,
+    officialCost: `Responder a quem escreveu é grátis (até ${FREE_REPLIES} respostas por mês). Lembretes e confirmações custam cerca de ${REMINDER_COST} cada: ${String(EXAMPLE_REMINDERS)} no mês dão uns ${formatCents(exampleCents)}, cobrados pela Meta no seu cartão.`,
     qrCost:
       'Sem custo por mensagem. Em troca, há riscos: você lê e aceita antes de gerar o QR code.',
     qrTitle: 'Por QR code',

@@ -1,15 +1,12 @@
 import { Bell, CreditCard, Gauge, Gift, ToggleRight } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
-import { NightlySummary } from '../agenda/summary-time';
 import { useBilling, type Billing } from '../billing/billing-api';
 import { StatusCopy } from '../clinic/clinic-copy';
 import { summaryOf, TopicStatus, type TopicSummary } from '../clinic/clinic-model';
-import { EditorScreen } from '../screens/editor-screen';
 import type { SummaryItem } from '../screens/summary-list';
 import { HelpArticle } from '../screens/screen-help';
 import { SummaryScreen } from '../screens/summary-screen';
-import { WeeklyReportToggle } from '../screens/weekly-report-toggle';
 import { TeamRole } from '../team/team-copy';
 import { FeaturesCopy } from '../features/features-copy';
 import { useUsage } from '../usage/usage-api';
@@ -55,7 +52,7 @@ export function billingSummary(
   return NEEDS_OWNER.has(status) ? { value, status: TopicStatus.todo } : { value };
 }
 
-/** Conta: plan and use, subscription, notices and look, in the settings summary pattern. */
+/** Conta: plan and use, subscription and notices, in the settings summary pattern. */
 export function AccountScreen() {
   const usage = useUsage();
   const billing = useBilling();
@@ -82,19 +79,5 @@ export function AccountScreen() {
   ];
   return (
     <SummaryScreen title={Copy.title} intro={Copy.intro} items={items} help={HelpArticle.account} />
-  );
-}
-
-/** Conta › Avisos: the weekly report switch and the nightly summary (the theme lives in Mais). */
-export function NotificationsScreen() {
-  return (
-    <EditorScreen
-      title={Copy.notifications}
-      intro={Copy.notificationsIntro}
-      back={{ to: Route.account, label: Copy.title }}
-    >
-      <WeeklyReportToggle />
-      <NightlySummary />
-    </EditorScreen>
   );
 }
