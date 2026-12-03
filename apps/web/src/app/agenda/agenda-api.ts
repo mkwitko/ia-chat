@@ -130,13 +130,14 @@ function agendaParams(from: string | undefined, days: number): Record<string, st
   return { days: String(days), ...(from ? { from } : {}) };
 }
 
-export const useSlots = (day: string, serviceId: string) =>
-  useQuery({
-    queryKey: [Path.agenda, 'slots', day, serviceId],
-    queryFn: () =>
-      api<{ slots: Slot[] }>(`${Path.slots}?${new URLSearchParams({ day, serviceId })}`),
-    enabled: Boolean(day && serviceId),
-  });
+/** One day's free slots; shared by the slot list and the day strip's counts (same cache key). */
+export const slotsQuery = (day: string, serviceId: string) => ({
+  queryKey: [Path.agenda, 'slots', day, serviceId],
+  queryFn: () => api<{ slots: Slot[] }>(`${Path.slots}?${new URLSearchParams({ day, serviceId })}`),
+  enabled: Boolean(day && serviceId),
+});
+
+export const useSlots = (day: string, serviceId: string) => useQuery(slotsQuery(day, serviceId));
 
 export const usePatients = (q: string) =>
   useQuery({

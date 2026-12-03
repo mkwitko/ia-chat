@@ -37,6 +37,32 @@ function outcome(onClose: () => void, onFailure: () => void) {
   });
 }
 
+/** Service, day and slot: changing the service or the day drops the slot already picked. */
+function useWhen(initialServiceId: string) {
+  const [serviceId, setServiceId] = useState(initialServiceId);
+  /** The day the professional tapped; null lets the strip open on the first day with slots. */
+  const [day, setDay] = useState<string | null>(null);
+  const [slot, setSlot] = useState<Slot | null>(null);
+  return {
+    service: {
+      id: serviceId,
+      set: (id: string) => {
+        setServiceId(id);
+        setDay(null);
+        setSlot(null);
+      },
+    },
+    day: {
+      value: day,
+      set: (next: string) => {
+        setDay(next);
+        setSlot(null);
+      },
+    },
+    slot: { value: slot, set: setSlot },
+  };
+}
+
 /**
  * State of the booking form: new (patient, service, day, slot) or move (day, slot).
  * One idempotency key per form, so a double tap books once.
@@ -51,13 +77,13 @@ export function useBookingForm({
   const moving = target.kind === BookingKind.move;
   const [key] = useState(() => crypto.randomUUID());
   const [patient, setPatient] = useState<PatientChoice | null>(null);
-  const [serviceId, setServiceId] = useState(moving ? target.appointment.serviceId : '');
-  const [day, setDay] = useState(target.day);
-  const [slot, setSlot] = useState<Slot | null>(null);
+  const when = useWhen(moving ? target.appointment.serviceId : '');
   const book = useBook();
   const move = useReschedule();
+  const slot = when.slot.value;
+  const serviceId = when.service.id;
   const done = outcome(onClose, () => {
-    setSlot(null);
+    when.slot.set(null);
   });
   const submit = () => {
     if (!slot) return;
@@ -68,15 +94,13 @@ export function useBookingForm({
       book.mutate({ key, serviceId, startsAt, professionalId, patient }, done(AgendaCopy.booked));
   };
   return {
+    ...when,
     moving,
     /** A move stays with the same professional; a new booking follows the Agenda filter. */
     professionalId: moving ? target.appointment.professionalId : target.professionalId,
     ready: Boolean(slot && serviceId && (moving || patient)),
     pending: book.isPending || move.isPending,
     patient: { set: setPatient },
-    service: { id: serviceId, set: setServiceId },
-    day: { value: day, set: setDay },
-    slot: { value: slot, set: setSlot },
     submit,
   };
 }
