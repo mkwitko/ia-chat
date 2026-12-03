@@ -1,12 +1,14 @@
 import { BookOpen, Gauge, MessageSquareText, PenLine, Send, UserRound } from 'lucide-react';
+import { MoreCopy } from '@/copy';
 import { Route } from '@/routes';
 import { summaryOf } from '../clinic/clinic-model';
 import { useLeadFollowUp, useReviewRequest } from '../growth/growth-api';
 import { useOnboarding } from '../onboarding/onboarding-api';
 import { StatusCopy } from '../clinic/clinic-copy';
 import type { SummaryItem } from '../screens/summary-list';
-import { HelpArticle } from '../screens/screen-help';
-import { SummaryScreen } from '../screens/summary-screen';
+import { HelpArticle, HelpLink } from '../screens/screen-help';
+import { BackLink } from '../screens/back-link';
+import { SummaryList } from '../screens/summary-list';
 import { useKnowledge } from '../setup/setup-api';
 import {
   AssistantSummaryCopy as Copy,
@@ -80,15 +82,33 @@ function useWhatItems(): SummaryItem[] {
   ];
 }
 
-/** Assistente (owner, 26/11/2026): a summary, one row per topic, each opening its editor. */
+/** Assistente (owner, 26/11/2026; two groups since 03/12/2026): one card per topic, each opening its editor. */
 export function AssistantScreen() {
-  const items = [...useHowItems(), ...useWhatItems()];
+  const how = useHowItems();
+  const what = useWhatItems();
   return (
-    <SummaryScreen
-      title={Copy.title}
-      intro={Copy.intro}
-      items={items}
-      help={HelpArticle.assistant}
-    />
+    <section className="w-full pb-20 md:px-8 xl:px-12">
+      <BackLink to={Route.more} label={MoreCopy.title} className="mt-3 px-4 md:mt-6 md:px-0" />
+      <div className="mt-4 grid gap-8 md:mt-6 md:gap-10">
+        <header className="grid max-w-2xl gap-2 px-4 md:px-0">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl md:text-3xl">{Copy.title}</h1>
+            <HelpLink article={HelpArticle.assistant} />
+          </div>
+          <p className="text-base text-muted-foreground">{Copy.intro}</p>
+        </header>
+        <Group title={Copy.howHeading} items={how} />
+        <Group title={Copy.whatHeading} items={what} />
+      </div>
+    </section>
+  );
+}
+
+function Group({ title, items }: Readonly<{ title: string; items: SummaryItem[] }>) {
+  return (
+    <section className="grid gap-4 px-4 md:px-0">
+      <h2 className="text-lg">{title}</h2>
+      <SummaryList items={items} />
+    </section>
   );
 }

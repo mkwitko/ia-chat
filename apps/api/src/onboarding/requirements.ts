@@ -31,12 +31,19 @@ export async function stepBlocked(
     case OnboardingStep.account:
       return (await documentSet(tx, tenantId)) ? null : ErrorCode.documentRequired;
     case OnboardingStep.whatsapp:
-    case OnboardingStep.activation:
       return (await whatsappConnected(tx)) ? null : ErrorCode.whatsappNotConnected;
+    // Without the tour (owner, 03/12/2026) nothing orders the steps: activation checks both.
+    case OnboardingStep.activation:
+      return activationBlocked(tx);
     // Without a weekly grid the assistant has no hours to state and no slot to offer.
     case OnboardingStep.hours:
       return (await hoursSet(tx)) ? null : ErrorCode.hoursRequired;
     default:
       return null;
   }
+}
+
+async function activationBlocked(tx: Tx): Promise<ErrorCode | null> {
+  if (!(await whatsappConnected(tx))) return ErrorCode.whatsappNotConnected;
+  return (await hoursSet(tx)) ? null : ErrorCode.hoursRequired;
 }

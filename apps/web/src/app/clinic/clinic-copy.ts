@@ -66,8 +66,6 @@ export const StatusCopy = defineMessages({
     setUp: 'Configurar',
     open: 'Abrir',
     test: 'Testar',
-    waiting: (count: number) => (count === 1 ? 'Falta 1 item' : `Faltam ${String(count)} itens`),
-    allDone: 'Tudo pronto por aqui.',
   },
   [Locale.enUS]: {},
 });
@@ -97,6 +95,21 @@ export const EditorCopy = defineMessages({
     calendarIntro: 'Opcional. Com ele, o assistente vê seus compromissos e não marca por cima.',
     whatsappIntro: 'O número em que o assistente conversa com os pacientes.',
     qrHeading: 'Outra forma de conectar',
+  },
+  [Locale.enUS]: {},
+});
+
+/** The card that turns the assistant on once the setup is done (owner, 03/12/2026). */
+const TURN_ON = 'Ligar o assistente';
+
+export const ActivateCopy = defineMessages({
+  [Locale.ptBR]: {
+    title: TURN_ON,
+    ready: 'Tudo configurado. Ao ligar, ele começa a sugerir respostas para você aprovar.',
+    notReady: 'Termine os itens marcados “Falta configurar” para poder ligar.',
+    action: TURN_ON,
+    done: 'Assistente ligado.',
+    needsWhatsapp: 'Conecte o WhatsApp antes de ligar o assistente.',
   },
   [Locale.enUS]: {},
 });

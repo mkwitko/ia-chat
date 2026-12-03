@@ -1,14 +1,11 @@
-import { ExternalLink, Mail, MessageCircle, Search } from 'lucide-react';
+import { ExternalLink, Mail, MessageCircle, Search, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'react-router';
-import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { HELP_URL, SUPPORT_FALLBACK_EMAIL } from '@/lib/config';
-import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
-import { Screen } from '../screens/screen';
-import { Note, Section } from '../screens/section';
+import { EditorScreen } from '../screens/editor-screen';
 import { CommonCopy } from '../setup/setup-copy';
 import { searchHelp } from './help-search';
 import { SupportCopy as Copy } from './support-copy';
@@ -16,16 +13,44 @@ import { useHelpIndex, useSupport, type Support } from './support-api';
 import { emailLink, whatsappLink } from './support-link';
 
 const ARTICLE_PATH = '/ajuda/';
-const LINK_BUTTON = cn(buttonVariants({ variant: 'outline' }), 'h-11 justify-start gap-2 px-4');
+const CARD = 'grid content-start gap-4 rounded-2xl bg-card p-5 shadow-card md:p-6';
+const TILE = 'grid size-12 shrink-0 place-items-center rounded-2xl bg-jade-soft text-jade-ink';
+const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 /** S-07 (RF-91): help center search first, then a prefilled message to support. */
 export function SupportScreen() {
   return (
-    <Screen back={{ to: Route.more, label: CommonCopy.more }} title={Copy.title}>
-      <p className="px-4 pb-2 text-muted-foreground md:px-0">{Copy.intro}</p>
-      {HELP_URL ? <HelpSearch /> : null}
-      <Contact />
-    </Screen>
+    <EditorScreen
+      title={Copy.title}
+      intro={Copy.intro}
+      back={{ to: Route.more, label: CommonCopy.more }}
+      bare
+    >
+      <div className="grid gap-5">
+        {HELP_URL ? <HelpSearch /> : null}
+        <Contact />
+      </div>
+    </EditorScreen>
+  );
+}
+
+interface HeadingProps {
+  icon: LucideIcon;
+  title: string;
+  hint: string;
+}
+
+function CardHeading({ icon: Icon, title, hint }: Readonly<HeadingProps>) {
+  return (
+    <div className="flex items-center gap-4">
+      <span className={TILE}>
+        <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <div className="grid gap-0.5">
+        <h2 className="text-lg">{title}</h2>
+        <p className="text-sm text-muted-foreground">{hint}</p>
+      </div>
+    </div>
   );
 }
 
@@ -34,35 +59,30 @@ function HelpSearch() {
   const index = useHelpIndex();
   const results = index.data ? searchHelp(index.data, query) : [];
   return (
-    <Section title={Copy.searchLabel}>
-      <div className="relative px-4 md:px-0">
-        <Search
-          className="pointer-events-none absolute top-3.5 left-7 size-4 text-muted-foreground md:left-3"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          aria-label={Copy.searchLabel}
-          placeholder={Copy.searchPlaceholder}
-          className="pl-9"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-          }}
-        />
-      </div>
-      {index.isError ? <p className="px-4 pt-3 md:px-0">{Copy.indexFailed}</p> : null}
+    <section className={CARD}>
+      <CardHeading icon={Search} title={Copy.searchLabel} hint={Copy.searchHint} />
+      <Input
+        type="search"
+        aria-label={Copy.searchLabel}
+        placeholder={Copy.searchPlaceholder}
+        className="h-12"
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+        }}
+      />
+      {index.isError ? <p className="text-sm">{Copy.indexFailed}</p> : null}
       <Results items={results} searched={Boolean(query.trim())} />
       <a
         href={HELP_URL}
         target="_blank"
         rel="noreferrer"
-        className="mx-4 mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline md:mx-0"
+        className={`inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium underline-offset-4 hover:underline ${FOCUS}`}
       >
         {Copy.openCenter}
         <ExternalLink className="size-3.5" aria-hidden="true" />
       </a>
-    </Section>
+    </section>
   );
 }
 
@@ -71,9 +91,10 @@ function Results({
   searched,
 }: Readonly<{ items: ReturnType<typeof searchHelp>; searched: boolean }>) {
   if (!searched) return null;
-  if (items.length === 0) return <p className="px-4 pt-3 md:px-0">{Copy.noResults}</p>;
+  if (items.length === 0)
+    return <p className="rounded-xl bg-muted/50 p-4 text-sm">{Copy.noResults}</p>;
   return (
-    <ul className="mt-3 divide-y panel">
+    <ul className="divide-y overflow-hidden rounded-xl bg-muted/50">
       {items.map((item) => (
         <li key={item.id}>
           <a
@@ -95,8 +116,9 @@ function Contact() {
   const support = useSupport();
   const { pathname } = useLocation();
   return (
-    <Section title={Copy.contactTitle}>
-      <Note>{Copy.contactNote}</Note>
+    <section className={CARD}>
+      <CardHeading icon={MessageCircle} title={Copy.contactTitle} hint={Copy.contactHint} />
+      <p className="text-sm text-muted-foreground">{Copy.contactNote}</p>
       {support.isError ? (
         <LoadError
           message={Copy.loadFailed}
@@ -106,7 +128,33 @@ function Contact() {
         />
       ) : null}
       {support.data ? <Channels support={support.data} page={pathname} /> : null}
-    </Section>
+    </section>
+  );
+}
+
+interface ChannelProps {
+  href: string;
+  icon: LucideIcon;
+  label: string;
+  hint: string;
+  external?: boolean;
+}
+
+function Channel({ href, icon: Icon, label, hint, external = false }: Readonly<ChannelProps>) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+      className={`flex items-center gap-4 rounded-xl border border-line-strong p-4 hover:bg-muted ${FOCUS}`}
+    >
+      <span className={TILE}>
+        <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <span className="grid gap-0.5">
+        <span className="font-semibold">{label}</span>
+        <span className="text-sm text-muted-foreground">{hint}</span>
+      </span>
+    </a>
   );
 }
 
@@ -115,22 +163,22 @@ function Channels({ support, page }: Readonly<{ support: Support; page: string }
   const { whatsapp } = support;
   const email = support.email ?? SUPPORT_FALLBACK_EMAIL;
   return (
-    <div className="grid gap-3 px-4 sm:grid-cols-2 md:px-0">
+    <div className="grid gap-3 md:grid-cols-2">
       {whatsapp ? (
-        <a
+        <Channel
+          external
           href={whatsappLink(whatsapp, context)}
-          target="_blank"
-          rel="noreferrer"
-          className={LINK_BUTTON}
-        >
-          <MessageCircle aria-hidden="true" />
-          {Copy.whatsapp}
-        </a>
+          icon={MessageCircle}
+          label={Copy.whatsapp}
+          hint={Copy.whatsappHint}
+        />
       ) : null}
-      <a href={emailLink(email, context)} className={LINK_BUTTON}>
-        <Mail aria-hidden="true" />
-        {Copy.email}
-      </a>
+      <Channel
+        href={emailLink(email, context)}
+        icon={Mail}
+        label={Copy.email}
+        hint={Copy.emailHint}
+      />
     </div>
   );
 }

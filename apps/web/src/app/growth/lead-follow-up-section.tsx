@@ -18,7 +18,7 @@ export function LeadFollowUpSection({ view }: Readonly<{ view: LeadFollowUpView 
   const changed = days !== view.days || !approved;
   return (
     <form
-      className="grid gap-5"
+      className="grid content-start gap-5 rounded-2xl bg-card p-5 shadow-card md:p-6"
       aria-labelledby="growth-follow-up"
       onSubmit={(event) => {
         event.preventDefault();

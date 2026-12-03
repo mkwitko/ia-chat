@@ -58,10 +58,6 @@ export const HomeCopy = defineMessages({
     },
     status: {
       label: SERVICE_LABEL,
-      setupTitle: (step: string) => `Próximo passo: ${step}`,
-      setupProgress: (done: number, total: number) =>
-        `${String(done)} de ${String(total)} passos feitos`,
-      setupAction: 'Continuar configuração',
       tipTitle: 'Sugestão para melhorar o atendimento',
       tipLabel: 'Sugestão:',
       okTitle: 'Tudo funcionando',

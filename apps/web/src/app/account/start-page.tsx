@@ -7,12 +7,12 @@ import { InviteOnly } from './invite-only';
 
 /**
  * After the email link: the invite already opened the consultório (H-37), so this only hands over
- * to the guided setup. Someone without a consultório (no invite) is told how to get one.
+ * to Meu consultório. Someone without a consultório (no invite) is told how to get one.
  */
 export function StartPage() {
   const session = authClient.useSession();
   if (session.isPending) return <PageBootSkeleton />;
   if (!session.data) return <Navigate to={Route.login} replace />;
-  if (session.data.session.activeOrganizationId) return <Navigate to={Route.onboarding} replace />;
+  if (session.data.session.activeOrganizationId) return <Navigate to={Route.clinic} replace />;
   return <InviteOnly message={InviteCopy.noPractice} />;
 }

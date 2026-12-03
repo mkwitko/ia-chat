@@ -7,7 +7,6 @@ import { useConversations } from '../inbox/inbox-api';
 import { InboxCopy } from '../inbox/inbox-copy';
 import { needsYou } from '../inbox/conversations-screen';
 import { useInboxEvents } from '../inbox/use-inbox-events';
-import { GuideBar } from '../onboarding/guide-bar';
 import { AlertBar } from './alert-bar';
 import { AppBootSkeleton } from './boot-skeleton';
 import { Navigation } from './navigation';
@@ -81,7 +80,6 @@ function Frame() {
           >
             <Outlet />
           </m.div>
-          <GuideBar />
         </main>
       </div>
     </div>

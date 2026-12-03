@@ -27,7 +27,6 @@ import {
 import { PaymentsEditor } from './app/clinic/payments-editor';
 import { AssistantScreen } from './app/assistant/assistant-screen';
 import { AutonomyEditor, IdentityEditor } from './app/assistant/assistant-editors';
-import { OnboardingScreen } from './app/onboarding/onboarding-screen';
 import { LoginPage } from './app/login/login-page';
 import { ConversationScreen } from './app/inbox/conversation-screen';
 import { InboxLayout, NoConversation } from './app/inbox/inbox-layout';
@@ -119,7 +118,8 @@ export const router = createBrowserRouter([
         ],
       },
       ...legacyRoutes(),
-      { path: Route.onboarding, element: <OnboardingScreen /> },
+      // The guided setup went away (owner, 03/12/2026): old links land on Meu consultório.
+      { path: Route.onboarding, element: <Navigate to={Route.clinic} replace /> },
       { path: Route.operator, element: <OperatorScreen /> },
     ],
   },
