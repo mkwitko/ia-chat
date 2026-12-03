@@ -1,7 +1,7 @@
 import { BookOpen, Gauge, MessageSquareText, PenLine, Send, UserRound } from 'lucide-react';
 import { MoreCopy } from '@/copy';
 import { Route } from '@/routes';
-import { summaryOf, TopicStatus } from '../clinic/clinic-model';
+import { summaryOf } from '../clinic/clinic-model';
 import { useLeadFollowUp, useReviewRequest } from '../growth/growth-api';
 import { useOnboarding } from '../onboarding/onboarding-api';
 import { StatusCopy } from '../clinic/clinic-copy';
@@ -86,9 +86,6 @@ function useWhatItems(): SummaryItem[] {
 export function AssistantScreen() {
   const how = useHowItems();
   const what = useWhatItems();
-  const items = [...how, ...what];
-  const left = items.filter((item) => item.summary?.status === TopicStatus.todo).length;
-  const loaded = items.every((item) => item.summary !== undefined);
   return (
     <section className="w-full pb-20 md:px-8 xl:px-12">
       <BackLink to={Route.more} label={MoreCopy.title} className="mt-3 px-4 md:mt-6 md:px-0" />
@@ -99,11 +96,6 @@ export function AssistantScreen() {
             <HelpLink article={HelpArticle.assistant} />
           </div>
           <p className="text-base text-muted-foreground">{Copy.intro}</p>
-          {loaded && left > 0 && (
-            <p role="status" className="pt-1 text-sm font-medium">
-              {StatusCopy.waiting(left)}
-            </p>
-          )}
         </header>
         <Group title={Copy.howHeading} items={how} />
         <Group title={Copy.whatHeading} items={what} />
