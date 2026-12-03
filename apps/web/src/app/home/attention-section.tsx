@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { customerPath, Route } from '@/routes';
+import { RevealItem } from '@/components/ui/reveal';
 import { ConversationRow } from '../inbox/conversation-row';
 import { InboxState } from '../inbox/inbox-api';
 import { DepositsCopy } from '../deposits/deposits-copy';
@@ -84,10 +85,10 @@ export function AttentionSection({
   return (
     <Folded title={Copy.othersHeading} count={total} open={conversations.length > 0}>
       <CardList>
-        {conversations.map((item) => (
-          <li key={item.id}>
+        {conversations.map((item, index) => (
+          <RevealItem key={item.id} index={index}>
             <ConversationRow item={item} inNeedsYouList />
-          </li>
+          </RevealItem>
         ))}
         {counts.map((item) => (
           <CountLink key={item.label} to={item.to} label={item.label} />

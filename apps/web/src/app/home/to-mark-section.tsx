@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { RevealItem } from '@/components/ui/reveal';
 import { confirmThen } from '@/components/ui/confirm-dialog';
 import { dayOf, shortDay, timeLabel } from '../agenda/agenda-dates';
 import { AttendanceButtons } from '../customers/attendance-buttons';
@@ -19,8 +20,8 @@ export function ToMarkSection({
   return (
     <Folded title={Copy.toMarkHeading} count={items.length}>
       <CardList>
-        {items.map((item) => (
-          <ToMarkRow key={item.id} item={item} timezone={home.timezone} />
+        {items.map((item, index) => (
+          <ToMarkRow key={item.id} item={item} timezone={home.timezone} index={index} />
         ))}
         {items.length > 1 && <MarkAll items={items} />}
       </CardList>
@@ -29,9 +30,13 @@ export function ToMarkSection({
 }
 
 /** Name and time on their own lines, never cut; the buttons on a row of their own. */
-function ToMarkRow({ item, timezone }: Readonly<{ item: HomeAppointment; timezone: string }>) {
+function ToMarkRow({
+  item,
+  timezone,
+  index,
+}: Readonly<{ item: HomeAppointment; timezone: string; index: number }>) {
   return (
-    <li className="grid gap-2 px-4 py-3">
+    <RevealItem index={index} className="grid gap-2 px-4 py-3">
       <span className="grid">
         <span className="font-semibold text-pretty">{item.patientName ?? Copy.noPatient}</span>
         <span className="text-sm text-muted-foreground tabular-nums">
@@ -43,7 +48,7 @@ function ToMarkRow({ item, timezone }: Readonly<{ item: HomeAppointment; timezon
         appointmentId={item.id}
         className="[&>button]:flex-1 sm:[&>button]:flex-none"
       />
-    </li>
+    </RevealItem>
   );
 }
 
