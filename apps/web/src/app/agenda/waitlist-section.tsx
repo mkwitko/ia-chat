@@ -1,6 +1,7 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 import { Button } from '@/components/ui/button';
+import { RiseItem } from '../screens/rise';
 import { commitOrRestore, useLeaving } from '@/components/ui/undo';
 import { feedback } from '../setup/feedback';
 import { AgendaCopy } from './agenda-copy';
@@ -53,7 +54,7 @@ function WaitlistRow({ item, timezone }: Readonly<{ item: WaitlistItem; timezone
   const name = item.patientName ?? item.patientPhone ?? AgendaCopy.noPatient;
   if (gone) return null;
   return (
-    <li className="flex min-h-[56px] items-center gap-3 py-1 pr-1 pl-3">
+    <RiseItem className="flex min-h-[56px] items-center gap-3 py-1 pr-1 pl-3">
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{name}</span>
         <span className="block truncate text-sm text-muted-foreground">
@@ -76,6 +77,6 @@ function WaitlistRow({ item, timezone }: Readonly<{ item: WaitlistItem; timezone
       >
         {Copy.remove}
       </Button>
-    </li>
+    </RiseItem>
   );
 }

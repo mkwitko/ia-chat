@@ -1,3 +1,4 @@
+import * as m from 'motion/react-m';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Ring } from '../screens/ring';
@@ -90,10 +91,11 @@ export function StackedBar({ parts }: Readonly<{ parts: Part[] }>) {
       {parts
         .filter((part) => part.count > 0)
         .map((part) => (
-          <span
+          <m.span
             key={part.label}
             className={cn('h-full rounded-full', part.tone)}
-            style={{ width: `${String((part.count / sum) * PERCENT)}%` }}
+            initial={{ width: 0 }}
+            animate={{ width: `${String((part.count / sum) * PERCENT)}%` }}
           />
         ))}
     </div>

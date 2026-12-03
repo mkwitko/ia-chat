@@ -7,6 +7,8 @@ import { Route } from '@/routes';
 import { PROFESSIONAL_PARAM } from '../agenda/professional-api';
 import { feedback } from '../setup/feedback';
 import { AddButton } from '../setup/add-button';
+import { AnimatePresence } from 'motion/react';
+import { RiseBlock } from '../screens/rise';
 import { FormActions, RowActions, TextField } from '../setup/fields';
 import { NEW_ITEM, useEditing } from '../setup/use-editing';
 import {
@@ -39,9 +41,13 @@ export function TeamSection() {
   if (!team.data) return null;
   return (
     <div className="grid gap-3">
-      {team.data.professionals.map((member) => (
-        <MemberRow key={member.id} member={member} edit={edit} />
-      ))}
+      <AnimatePresence initial={false}>
+        {team.data.professionals.map((member) => (
+          <RiseBlock key={member.id}>
+            <MemberRow member={member} edit={edit} />
+          </RiseBlock>
+        ))}
+      </AnimatePresence>
       {team.data.professionals.length >= CLINICA_INCLUDED && (
         <p className="text-sm text-muted-foreground">{Copy.extraPrice}</p>
       )}

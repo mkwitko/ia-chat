@@ -56,11 +56,10 @@ function TeamContent() {
       />
     );
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
-      <div className="grid content-start gap-5 lg:col-span-2">
-        <MemberRows items={members.data} />
-        <InviteRows items={invitations.data} />
-      </div>
+    // One column (owner, 03/12/2026: no side panel on Equipe).
+    <div className="grid gap-5">
+      <MemberRows items={members.data} />
+      <InviteRows items={invitations.data} />
       <InviteForm />
     </div>
   );
@@ -102,7 +101,7 @@ function InviteForm() {
   });
   return (
     <form
-      className={`${CARD} content-start gap-4 lg:sticky lg:top-6`}
+      className={`${CARD} content-start gap-4`}
       onSubmit={(event) => {
         event.preventDefault();
         invite.send({ email: email.trim().toLowerCase(), role });

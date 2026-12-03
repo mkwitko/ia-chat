@@ -1,3 +1,4 @@
+import * as m from 'motion/react-m';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { AgendaSkeleton } from '@/components/ui/skeleton';
 import { CalendarPlus } from 'lucide-react';
@@ -122,8 +123,17 @@ function ViewBody({
   wide,
   ...body
 }: Readonly<{ wide: boolean } & ComponentProps<typeof AgendaBody>>) {
-  if (wide) return <AgendaBody {...body} />;
-  return <PhoneWeek agenda={body.agenda} onNew={body.onNew} names={body.names} />;
+  // Keyed by the range: switching day or week fades the new one in instead of snapping.
+  const key = `${body.agenda.from}-${String(body.days)}`;
+  return (
+    <m.div key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      {wide ? (
+        <AgendaBody {...body} />
+      ) : (
+        <PhoneWeek agenda={body.agenda} onNew={body.onNew} names={body.names} />
+      )}
+    </m.div>
+  );
 }
 
 /** The screen's one primary action, next to the title. */

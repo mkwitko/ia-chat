@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { EmptyArtDrawing, type EmptyArt } from './empty-art';
 
 interface EmptyStateProps {
@@ -48,5 +49,22 @@ export function GhostRows({ rows, withAvatar }: Readonly<{ rows: number; withAva
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A short empty state: icon tile, one line, the next action. Centred, full width. */
+export function IconEmptyState({
+  icon: Icon,
+  title,
+  action,
+}: Readonly<{ icon: LucideIcon; title: string; action?: ReactNode }>) {
+  return (
+    <div className="panel grid justify-items-center gap-3 rounded-2xl bg-card px-6 py-10 text-center shadow-card">
+      <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+        <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <p className="max-w-md text-pretty text-muted-foreground">{title}</p>
+      {action}
+    </div>
   );
 }

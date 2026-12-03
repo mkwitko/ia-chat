@@ -1,4 +1,6 @@
 import { ChevronLeft } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router';
 import { ThreadSkeleton } from '@/components/ui/skeleton';
@@ -89,9 +91,18 @@ function Body({ detail }: Readonly<{ detail: ConversationDetail }>) {
         <Timeline messages={detail.messages} events={detail.events} />
         <div ref={end} />
       </div>
-      {detail.draft && (
-        <DraftCard key={detail.draft.turnId} conversationId={detail.id} draft={detail.draft} />
-      )}
+      <AnimatePresence initial={false}>
+        {detail.draft && (
+          <m.div
+            key={detail.draft.turnId}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+          >
+            <DraftCard conversationId={detail.id} draft={detail.draft} />
+          </m.div>
+        )}
+      </AnimatePresence>
       <ReplySlot conversationId={detail.id} hasDraft={detail.draft !== null} />
     </>
   );

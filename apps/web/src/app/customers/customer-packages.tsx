@@ -1,3 +1,4 @@
+import { Package } from 'lucide-react';
 import { Collapse } from '@/components/ui/collapse';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
@@ -24,7 +25,7 @@ export function PackagesSection({ customerId }: Readonly<{ customerId: string }>
   if (!listing.data) return null;
   const { packages, options } = listing.data;
   return (
-    <Section title={Copy.heading}>
+    <Section icon={Package} title={Copy.heading}>
       <Note>{Copy.intro}</Note>
       {packages.length === 0 && <Note>{Copy.empty}</Note>}
       {packages.length > 0 && (

@@ -1,4 +1,6 @@
+import { CalendarOff } from 'lucide-react';
 import { toast } from 'sonner';
+import { RiseItem } from '../screens/rise';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { AddButton } from '../setup/add-button';
 import { feedback } from '../setup/feedback';
@@ -51,6 +53,31 @@ export function TimeOffSection({
   );
 }
 
+function TimeOffEmpty() {
+  return (
+    <div className="grid justify-items-center gap-3 rounded-2xl bg-card p-5 text-center shadow-card md:p-6">
+      <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+        <CalendarOff className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <p className="text-muted-foreground">{Copy.offEmpty}</p>
+    </div>
+  );
+}
+
+function TimeOffRows({
+  timeOffs,
+  timezone,
+}: Readonly<{ timeOffs: TimeOffItem[]; timezone: string }>) {
+  if (timeOffs.length === 0) return null;
+  return (
+    <ul className="grid gap-3">
+      {timeOffs.map((off, index) => (
+        <TimeOffRow key={off.id} off={off} timezone={timezone} index={index} />
+      ))}
+    </ul>
+  );
+}
+
 function TimeOffList({
   timeOffs,
   timezone,
@@ -60,12 +87,8 @@ function TimeOffList({
   const create = useCreateTimeOff(professionalId);
   return (
     <div className="grid gap-3">
-      {timeOffs.length === 0 && edit.editing !== NEW_ITEM && (
-        <p className="text-sm text-muted-foreground">{Copy.offEmpty}</p>
-      )}
-      {timeOffs.map((off) => (
-        <TimeOffRow key={off.id} off={off} timezone={timezone} />
-      ))}
+      {timeOffs.length === 0 && edit.editing !== NEW_ITEM && <TimeOffEmpty />}
+      <TimeOffRows timeOffs={timeOffs} timezone={timezone} />
       {edit.editing === NEW_ITEM ? (
         <TimeOffForm
           pending={create.isPending}
@@ -97,23 +120,36 @@ function warnConflicts(result: unknown) {
   if (count > 0) toast.warning(Copy.conflicts(count));
 }
 
-function TimeOffRow({ off, timezone }: Readonly<{ off: TimeOffItem; timezone: string }>) {
-  const remove = useRemoveTimeOff();
-  const { gone, leave } = useLeaving();
+function TimeOffText({ off, timezone }: Readonly<{ off: TimeOffItem; timezone: string }>) {
   const first = shortDay(
     new Date(off.startsAt).toLocaleDateString('sv-SE', { timeZone: timezone }),
   );
   const kind = off.kind === TimeOffKind.vacation ? Copy.kindVacation : Copy.kindBlock;
+  return (
+    <div className="min-w-0 flex-1">
+      <p className="font-semibold">{kind}</p>
+      <p className="text-sm text-muted-foreground">
+        {Copy.range(first, shortDay(lastDayOf(off.endsAt, timezone)))}
+        {off.reason && ` · ${off.reason}`}
+      </p>
+    </div>
+  );
+}
+
+function TimeOffRow({
+  off,
+  timezone,
+  index,
+}: Readonly<{ off: TimeOffItem; timezone: string; index: number }>) {
+  const remove = useRemoveTimeOff();
+  const { gone, leave } = useLeaving();
   if (gone) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-card shadow-card p-4">
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold">{kind}</p>
-        <p className="text-sm text-muted-foreground">
-          {Copy.range(first, shortDay(lastDayOf(off.endsAt, timezone)))}
-          {off.reason && ` · ${off.reason}`}
-        </p>
-      </div>
+    <RiseItem
+      index={index}
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-card p-4 shadow-card"
+    >
+      <TimeOffText off={off} timezone={timezone} />
       <Button
         variant="ghost"
         className="text-danger"
@@ -129,6 +165,6 @@ function TimeOffRow({ off, timezone }: Readonly<{ off: TimeOffItem; timezone: st
       >
         {CommonCopy.remove}
       </Button>
-    </div>
+    </RiseItem>
   );
 }

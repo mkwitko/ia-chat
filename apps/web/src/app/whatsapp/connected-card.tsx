@@ -1,3 +1,4 @@
+import { MessageCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { formatPhone } from '../customers/customer-format';
 import { Button } from '@/components/ui/button';
@@ -32,8 +33,11 @@ export function ConnectedCard({ way, status, displayPhone, children }: Readonly<
   const owner = authClient.useActiveMember().data?.role === TeamRole.owner;
   return (
     <section className="grid gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1">
+      <div className="flex flex-wrap items-start gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+          <MessageCircle className="size-6" strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <div className="grid min-w-0 flex-1 gap-1">
           <h2 className="text-lg">{way === Way.official ? Copy.official : Copy.qr}</h2>
           <p className="text-sm text-muted-foreground">
             {Copy.numberLabel}:{' '}

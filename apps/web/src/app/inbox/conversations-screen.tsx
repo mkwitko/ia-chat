@@ -1,4 +1,6 @@
+import { SearchX } from 'lucide-react';
 import { useState } from 'react';
+import { RiseItem } from '../screens/rise';
 import { EmptyCopy, NavCopy } from '@/copy';
 import { useNavigate, useParams } from 'react-router';
 import { Shortcut, useShortcut } from '@/lib/shortcuts';
@@ -109,14 +111,19 @@ function List({ items }: Readonly<{ items: readonly ConversationSummary[] }>) {
   useListKeys(items);
   if (items.length === 0)
     return (
-      <p className="px-4 py-6 text-sm text-muted-foreground md:px-0">{InboxCopy.emptyFilter}</p>
+      <div className="mx-4 grid justify-items-center gap-3 rounded-2xl bg-card p-5 text-center shadow-card md:mx-0 md:p-6">
+        <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+          <SearchX className="size-6" strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <p className="text-muted-foreground">{InboxCopy.emptyFilter}</p>
+      </div>
     );
   return (
     <ul className="panel divide-y lg:mx-0 lg:rounded-none lg:bg-transparent lg:shadow-none">
-      {items.map((item) => (
-        <li key={item.id}>
+      {items.map((item, index) => (
+        <RiseItem key={item.id} index={index}>
           <ConversationRow item={item} />
-        </li>
+        </RiseItem>
       ))}
     </ul>
   );

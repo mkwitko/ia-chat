@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { formatCents, parseReais } from '@/lib/money';
 import { AddButton } from '../setup/add-button';
+import { AnimatePresence } from 'motion/react';
+import { RiseItem } from '../screens/rise';
 import { feedback } from '../setup/feedback';
 import { TextField } from '../setup/fields';
 import { useProfilePatch, type BusinessPackage } from './profile-api';
@@ -58,32 +60,34 @@ function PackageList({ packages, pending, onRemove }: Readonly<ListProps>) {
   if (packages.length === 0) return null;
   return (
     <ul className="divide-y rounded-xl bg-card shadow-card">
-      {packages.map((item, index) => (
-        <li
-          key={`${item.name}-${String(index)}`}
-          className="flex items-center gap-3 py-2 pr-1 pl-4"
-        >
-          <span className="grid min-w-0 flex-1">
-            <span className="font-medium">{item.name}</span>
-            <span className="text-sm text-muted-foreground tabular-nums">
-              {item.sessions === undefined
-                ? formatCents(item.priceCents)
-                : `${Copy.packageSessionsCount(item.sessions)} · ${formatCents(item.priceCents)}`}
-            </span>
-          </span>
-          <Button
-            variant="ghost"
-            className="text-danger"
-            aria-label={Copy.removePackage(item.name)}
-            disabled={pending}
-            onClick={() => {
-              confirmRemove(Copy.removePackageConfirm(item.name), onRemove, index);
-            }}
+      <AnimatePresence initial={false}>
+        {packages.map((item, index) => (
+          <RiseItem
+            key={`${item.name}-${String(index)}`}
+            className="flex items-center gap-3 py-2 pr-1 pl-4"
           >
-            {CommonCopy.remove}
-          </Button>
-        </li>
-      ))}
+            <span className="grid min-w-0 flex-1">
+              <span className="font-medium">{item.name}</span>
+              <span className="text-sm text-muted-foreground tabular-nums">
+                {item.sessions === undefined
+                  ? formatCents(item.priceCents)
+                  : `${Copy.packageSessionsCount(item.sessions)} · ${formatCents(item.priceCents)}`}
+              </span>
+            </span>
+            <Button
+              variant="ghost"
+              className="text-danger"
+              aria-label={Copy.removePackage(item.name)}
+              disabled={pending}
+              onClick={() => {
+                confirmRemove(Copy.removePackageConfirm(item.name), onRemove, index);
+              }}
+            >
+              {CommonCopy.remove}
+            </Button>
+          </RiseItem>
+        ))}
+      </AnimatePresence>
     </ul>
   );
 }

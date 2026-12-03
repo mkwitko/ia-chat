@@ -1,3 +1,6 @@
+import { MessageCircle } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import { RiseItem } from '../screens/rise';
 import { cn } from '@/lib/utils';
 import { shortTime } from './conversation-row';
 import {
@@ -44,23 +47,33 @@ function eventText({ to, reason }: ControlEvent): string {
 export function Timeline(props: Readonly<Pick<ConversationDetail, 'messages' | 'events'>>) {
   const entries = entriesOf(props);
   if (entries.length === 0)
-    return <p className="px-4 py-8 text-sm text-muted-foreground">{Copy.empty}</p>;
+    return (
+      <div className="mx-4 my-6 grid justify-items-center gap-3 rounded-2xl bg-card p-5 text-center shadow-card">
+        <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+          <MessageCircle className="size-6" strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <p className="text-muted-foreground">{Copy.empty}</p>
+      </div>
+    );
   return (
-    <ol aria-label={Copy.messages} className="grid gap-2 px-4 py-4">
-      {entries.map((entry) => (
-        <li
-          key={entry.kind === Kind.message ? entry.message.id : `event-${entry.at}`}
-          className="grid"
-        >
-          {entry.kind === Kind.message ? (
-            <Bubble message={entry.message} />
-          ) : (
-            <p className="justify-self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground">
-              {eventText(entry.event)} às {shortTime(entry.at)}
-            </p>
-          )}
-        </li>
-      ))}
+    <ol aria-label={Copy.messages} className="grid gap-3 px-4 py-5 lg:px-6">
+      {/* initial={false}: the history shows at once, only messages that arrive slide in. */}
+      <AnimatePresence initial={false}>
+        {entries.map((entry) => (
+          <RiseItem
+            key={entry.kind === Kind.message ? entry.message.id : `event-${entry.at}`}
+            className="grid"
+          >
+            {entry.kind === Kind.message ? (
+              <Bubble message={entry.message} />
+            ) : (
+              <p className="justify-self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground">
+                {eventText(entry.event)} às {shortTime(entry.at)}
+              </p>
+            )}
+          </RiseItem>
+        ))}
+      </AnimatePresence>
     </ol>
   );
 }

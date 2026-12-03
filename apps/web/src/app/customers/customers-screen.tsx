@@ -1,3 +1,4 @@
+import { SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -6,9 +7,10 @@ import { FeatureKey, useFeatureOn } from '../features/features-api';
 import { ReactivationCopy } from '../reactivation/reactivation-copy';
 import { useLocation } from 'react-router';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
-import { EmptyState, GhostRows } from '../screens/empty-state';
+import { EmptyState, GhostRows, IconEmptyState } from '../screens/empty-state';
 import { EmptyArt } from '../screens/empty-art';
 import { CardList } from '../screens/section';
+import { RiseItem } from '../screens/rise';
 import { Screen } from '../screens/screen';
 import { HelpArticle } from '../screens/screen-help';
 import { CustomerFilters } from './customer-filters';
@@ -70,7 +72,7 @@ function Results({ filter }: Readonly<{ filter: CustomerFilter }>) {
     return <LoadError message={Copy.loadFailed} onRetry={() => void customers.refetch()} />;
   if (customers.data.length === 0)
     return filtered ? (
-      <p className="px-4 py-6 text-sm text-muted-foreground md:px-0">{Copy.emptyFilter}</p>
+      <IconEmptyState icon={SearchX} title={Copy.emptyFilter} />
     ) : (
       <EmptyState
         {...Copy.empty}
@@ -80,10 +82,10 @@ function Results({ filter }: Readonly<{ filter: CustomerFilter }>) {
     );
   return (
     <CardList>
-      {customers.data.map((customer) => (
-        <li key={customer.id}>
+      {customers.data.map((customer, index) => (
+        <RiseItem key={customer.id} index={index}>
           <CustomerRow customer={customer} />
-        </li>
+        </RiseItem>
       ))}
     </CardList>
   );
