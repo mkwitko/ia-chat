@@ -74,25 +74,38 @@ async function setup() {
   return { fake, subscriptionId, tenant, sent, run, row, email };
 }
 
-describe('first charge (setup fee + first month)', () => {
-  it('stays silent in setup, and a lost payment webhook is picked up by the daily run', async () => {
-    const { fake, tenant, run, row } = await setup();
-    const charge = await fake.createCharge({
+describe('first charges (owner, 03/12/2026: the fee on choosing a plan, the month on activation)', () => {
+  const charge = (fake: FakeBilling, reference: string) =>
+    fake.createCharge({
       customerId: 'cus_x',
-      cents: 69_400,
+      cents: 24_850,
       dueDate: DUE,
       description: 'x',
-      reference: `setup:${tenant.id}`,
+      reference,
     });
+
+  it('picks up lost webhooks: the fee settles without turning on, the first month turns on', async () => {
+    const { fake, tenant, subscriptionId, run, row } = await setup();
+    const restricted = () => db.withTenant(tenant.id, (tx) => isRestricted(tx, tenant.id));
+    const fee = await charge(fake, `setup:${tenant.id}:1`);
+    const data = { status: 'setup', setupFee: 'due', setupFeePaymentId: fee.id } as const;
     await db.client.tenant.update({
       where: { id: tenant.id },
-      data: { status: 'setup', setupFee: 'due', setupFeePaymentId: charge.id },
+      data: { ...data, billingSubscriptionId: null },
     });
-    expect(await db.withTenant(tenant.id, (tx) => isRestricted(tx, tenant.id))).toBe(true);
-    fake.setPaymentState(charge.id, PaymentState.paid);
+    fake.setPaymentState(fee.id, PaymentState.paid);
     await run();
-    expect(await row()).toMatchObject({ status: 'active', setupFee: 'paid' });
-    expect(await db.withTenant(tenant.id, (tx) => isRestricted(tx, tenant.id))).toBe(false);
+    expect(await row()).toMatchObject({ status: 'setup', setupFee: 'paid' });
+    expect(await restricted()).toBe(true);
+    const month = await charge(fake, `first-month:${tenant.id}`);
+    await db.client.tenant.update({
+      where: { id: tenant.id },
+      data: { billingSubscriptionId: subscriptionId, firstMonthPaymentId: month.id },
+    });
+    fake.setPaymentState(month.id, PaymentState.paid);
+    await run();
+    expect(await row()).toMatchObject({ status: 'active', firstMonthPaymentId: null });
+    expect(await restricted()).toBe(false);
   });
 });
 

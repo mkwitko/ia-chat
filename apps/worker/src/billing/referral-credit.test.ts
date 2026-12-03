@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { FakeBilling } from '@app/core';
+import { FakeBilling, PaymentState } from '@app/core';
 import { createDb, ReferralState } from '@app/db';
+import type { Alert } from '@app/observability';
 import { afterAll, describe, expect, it } from 'vitest';
 import { runBillingDaily } from './daily.ts';
 
@@ -48,13 +49,13 @@ async function setup() {
         referralPercent: percent,
       },
     });
-  const run = () =>
+  const run = (alert: Alert = () => undefined) =>
     runBillingDaily({
       db,
       provider: fake,
       now: NOW,
       panelUrl: 'http://app.test',
-      alert: () => undefined,
+      alert,
       onlyTenantId: referrer.id,
       email: { send: () => Promise.resolve() },
     });
@@ -113,11 +114,27 @@ describe('referrer credit', () => {
     expect(fake.payments.get(id)?.cents).toBe(34_790);
   });
 
-  it('keeps nothing recorded when the provider refuses the new value', async () => {
-    const { fake, referred, run, credits } = await setup();
+  it('a refused update leaves the credit pending, alerts without content and retries next day', async () => {
+    const { fake, ids, referred, run, credits } = await setup();
     await referred(ReferralState.subscribed, 30);
-    fake.updatePayment = () => Promise.reject(new Error('recusado'));
+    const update = fake.updatePayment.bind(fake);
+    fake.updatePayment = () => Promise.reject(new Error('HTTP 500 unknow.error'));
+    const alerts: object[] = [];
+    expect((await run((...args) => alerts.push(args[1]))).referralCredits).toBe(0);
+    expect(await credits()).toEqual([]);
+    // Only the tenant and a code: nothing of the provider's answer or of any message.
+    expect(alerts.map((fields) => Object.keys(fields))).toEqual([['tenantId', 'code']]);
+    fake.updatePayment = update;
+    expect((await run()).referralCredits).toBe(1);
+    expect(fake.payments.get(ids[0] ?? '')?.cents).toBe(20_790);
+  });
+
+  it('never touches an invoice that is not pending', async () => {
+    const { fake, ids, referred, run, credits } = await setup();
+    for (const id of ids) fake.setPaymentState(id, PaymentState.overdue);
+    await referred(ReferralState.subscribed, 30);
     expect((await run()).referralCredits).toBe(0);
     expect(await credits()).toEqual([]);
+    expect(fake.payments.get(ids[0] ?? '')?.cents).toBe(FULL);
   });
 });

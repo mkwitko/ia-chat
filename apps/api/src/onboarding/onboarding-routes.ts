@@ -1,5 +1,4 @@
 import { markStep, OnboardingStep, isTemplateKey, SKIPPABLE_STEPS, StepStatus } from '@app/core';
-import { Autonomy, TenantStatus } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -8,7 +7,7 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { notFound, parsed, tenantOf } from '../setup/guarded.ts';
 import { applyTemplate } from './apply-template.ts';
-import { progressView, readProgress, saveProgress } from './progress.ts';
+import { completeStep, progressView, readProgress } from './progress.ts';
 import { documentSet, stepBlocked } from './requirements.ts';
 
 // Spec 09, "Cadastro e ativação sem ajuda": one guided flow, progress saved on the server.
@@ -48,16 +47,7 @@ async function saveStep(request: FastifyRequest, reply: FastifyReply) {
   return tenant.withTenant(async (tx) => {
     const blocked = await stepBlocked(tx, { tenantId: tenant.tenantId, step, status: body.status });
     if (blocked) return reply.code(HttpStatus.conflict).send({ error: blocked });
-    const progress = await readProgress(tx, tenant.tenantId);
-    markStep(progress, { step, status: body.status, now: new Date() });
-    await saveProgress(tx, { tenantId: tenant.tenantId, progress });
-    // Activation never leaves "approve before sending" (RF-13); nothing goes out on its own.
-    // After the trial ended without subscription the assistant stays off (RF-88).
-    if (step === OnboardingStep.activation && body.status === StepStatus.done)
-      await tx.tenant.updateMany({
-        where: { id: tenant.tenantId, status: { not: TenantStatus.restricted } },
-        data: { autonomy: Autonomy.approve },
-      });
+    await completeStep(tx, { tenantId: tenant.tenantId, step, status: body.status });
     return progressView(tx, tenant.tenantId);
   });
 }

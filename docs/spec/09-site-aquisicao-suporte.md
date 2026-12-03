@@ -85,7 +85,7 @@ Depois da ativação, o Início mostra uma lista curta: tom de voz, lembretes (j
 
 | ID | Requisito |
 |---|---|
-| RF-80 | ~~Teste grátis de 14 dias~~ Substituído pela decisão do dono (30/11/2026): sem teste grátis; taxa de implantação de R$ 497,00, uma vez só, em 2 parcelas sem juros com os dois primeiros meses, e o assistente liga quando essa primeira cobrança é paga (H-54). Texto antigo: teste grátis de 14 dias, sem cartão, contados a partir da conexão do WhatsApp (H-24); antes disso o consultório fica em configuração, sem prazo. O custo de IA de um teste é da ordem de poucos reais; a franquia gratuita da Meta cobre as mensagens |
+| RF-80 | ~~Teste grátis de 14 dias~~ Substituído pela decisão do dono (30/11/2026): sem teste grátis; taxa de implantação de R$ 497,00, uma vez só, em 2 parcelas sem juros cobradas ao escolher o plano; o primeiro mês é cobrado ao ligar o assistente, que atende quando esse pagamento é confirmado (H-54, decisão do dono de 03/12/2026). Texto antigo: teste grátis de 14 dias, sem cartão, contados a partir da conexão do WhatsApp (H-24); antes disso o consultório fica em configuração, sem prazo. O custo de IA de um teste é da ordem de poucos reais; a franquia gratuita da Meta cobre as mensagens |
 | RF-81 | Um CPF ou CNPJ por conta (continua valendo sem o teste). Texto antigo: limites contra abuso no teste: Turnstile, verificação de e-mail, um teste por CPF ou CNPJ e por número, teto de conversas |
 | RF-82 | ~~O simulador vem antes de conectar o WhatsApp~~ Substituído pela decisão do dono (25/11/2026): o WhatsApp vem logo depois do CPF/CNPJ, porque o teste só começa com ele conectado; o simulador continua antes da ativação |
 | RF-83 | Cada passo tem ajuda no próprio lugar (texto curto e vídeo de até 60 segundos) e botão "preciso de ajuda" |
@@ -126,7 +126,7 @@ Depois da ativação, o Início mostra uma lista curta: tom de voz, lembretes (j
 
 | Canal | Como |
 |---|---|
-| Indicação | Desconto de 20% a 50% numa mensalidade (pelo plano do indicado) para quem indica e para quem entra, nunca na taxa de implantação (H-74); link próprio no painel; o formulário de convite explica o desconto a quem chega pelo link |
+| Indicação | Desconto de 20% a 50% numa mensalidade (pelo plano do indicado) para quem indica e na 1ª mensalidade de quem entra, nunca na taxa de implantação (H-74); link próprio no painel; o formulário de convite explica o desconto a quem chega pelo link |
 | "Atendido por" | Assinatura opcional e discreta no perfil do WhatsApp Business do cliente, com desconto para quem mantém |
 | Demonstração | Número público de consultório fictício; QR code em material e eventos |
 | Conteúdo curto | Vídeos de conversas reais anonimizadas e de configuração em minutos |

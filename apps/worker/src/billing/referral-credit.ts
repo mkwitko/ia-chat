@@ -31,8 +31,11 @@ interface Credit {
   discountCents: number;
 }
 
-/** Open invoices whose value Asaas still lets us change. */
-const OPEN: ReadonlySet<PaymentState> = new Set([PaymentState.pending, PaymentState.overdue]);
+/**
+ * Only an invoice still pending is changed (never one received, confirmed or overdue). Asaas has
+ * answered HTTP 500 to this PUT in the sandbox: a refusal leaves no credit, and tomorrow retries.
+ */
+const OPEN: ReadonlySet<PaymentState> = new Set([PaymentState.pending]);
 
 export interface Referrer {
   id: string;

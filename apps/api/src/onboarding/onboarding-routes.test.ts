@@ -103,6 +103,12 @@ describe('progress', () => {
     await call('PUT', '/api/availability', {
       rules: [{ weekday: 2, start: '07:00', end: '20:00' }],
     });
+    // Owner, 03/12/2026: in setup, activation goes through billing (it charges the first month).
+    expect((await activate()).json()).toEqual({ error: 'first_month_required' });
+    await ctx.db.client.tenant.update({
+      where: { id: tenantId },
+      data: { billingSubscriptionId: `sub_teste_${tenantId}` },
+    });
     expect((await activate()).statusCode).toBe(200);
     const tenant = await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } });
     expect(tenant.autonomy).toBe('approve');

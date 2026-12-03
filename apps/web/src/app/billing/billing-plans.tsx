@@ -12,18 +12,19 @@ export function Plans({ billing }: Readonly<{ billing: Billing }>) {
   const subscribe = useSubscribe();
   const change = useChangePlan();
   const pending = subscribe.isPending || change.isPending;
+  // Before activation a chosen plan changes for free (the fee does not depend on it).
+  const chosen = billing.subscribed || billing.awaitingActivation;
   const choose = (plan: string) => {
-    const action = billing.subscribed ? change : subscribe;
-    const done = billing.subscribed ? Copy.planChanged : Copy.subscribed;
+    const action = chosen ? change : subscribe;
+    const done = chosen ? Copy.planChanged : firstDone(billing);
     action.mutate(plan, { onSuccess: () => toast.success(done), onError: onBillingError });
   };
-  const note = billing.firstChargeOpen ? Copy.firstChargeOpen : Copy.changeNote;
   const features = useFeatures().data?.features ?? [];
   return (
     <section className="grid gap-3">
       <h2 className="text-lg">{Copy.choosePlan}</h2>
-      {billing.setupFeeDue && <SetupFeeNote billing={billing} />}
-      {billing.subscribed && <p className="text-sm text-muted-foreground">{note}</p>}
+      {billing.setupFeeDue && !chosen && <SetupFeeNote billing={billing} />}
+      {chosen && <p className="text-sm text-muted-foreground">{planNote(billing)}</p>}
       <ul className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
         {billing.plans.map((plan) => (
           <PlanCard
@@ -40,7 +41,15 @@ export function Plans({ billing }: Readonly<{ billing: Billing }>) {
   );
 }
 
-/** The fee, its installments and the guarantee (owner decisions, 30/11/2026). */
+/** The fee alone when the plan is chosen; the first month when the assistant is turned on. */
+const firstDone = (billing: Billing) => (billing.setupFeeDue ? Copy.contracted : Copy.subscribed);
+
+function planNote(billing: Billing): string {
+  if (billing.awaitingActivation) return Copy.awaitingNote;
+  return billing.firstMonthOpen ? Copy.firstChargeOpen : Copy.changeNote;
+}
+
+/** The fee, its installments and the guarantee (owner decisions, 30/11/2026 and 03/12/2026). */
 function SetupFeeNote({ billing }: Readonly<{ billing: Billing }>) {
   const fee = {
     total: billing.setupFeeCents,
@@ -66,7 +75,8 @@ interface PlanCardProps {
 
 /** Owner, 02/12/2026 (reference image): price on top, what is in and out, one button at the bottom. */
 function PlanCard({ plan, billing, features, disabled, onChoose }: Readonly<PlanCardProps>) {
-  const current = plan.id === billing.plan && billing.subscribed;
+  const chosen = billing.subscribed || billing.awaitingActivation;
+  const current = plan.id === billing.plan && chosen;
   const rank = (id: string) => billing.plans.findIndex((one) => one.id === id);
   return (
     <li
@@ -77,7 +87,7 @@ function PlanCard({ plan, billing, features, disabled, onChoose }: Readonly<Plan
     >
       {current && <CurrentBadge />}
       <PlanHeader plan={plan} current={current} />
-      <FirstCharge plan={plan} billing={billing} />
+      <FirstCharge billing={billing} />
       <ul className="grid gap-2 border-t border-dashed border-current/20 pt-4 text-sm">
         <Point on text={Copy.conversations(plan.franchise)} />
         {features.map((feature) => (
@@ -88,9 +98,9 @@ function PlanCard({ plan, billing, features, disabled, onChoose }: Readonly<Plan
           />
         ))}
       </ul>
-      {!current && !billing.firstChargeOpen && (
+      {!current && !billing.firstMonthOpen && (
         <ChooseButton
-          billing={billing}
+          chosen={chosen}
           disabled={disabled}
           onClick={() => {
             onChoose(plan.id);
@@ -102,20 +112,20 @@ function PlanCard({ plan, billing, features, disabled, onChoose }: Readonly<Plan
 }
 
 interface ChooseProps {
-  billing: Billing;
+  chosen: boolean;
   disabled: boolean;
   onClick: () => void;
 }
 
-function ChooseButton({ billing, disabled, onClick }: Readonly<ChooseProps>) {
+function ChooseButton({ chosen, disabled, onClick }: Readonly<ChooseProps>) {
   return (
     <Button
       className="mt-2 w-full"
-      variant={billing.subscribed ? 'outline' : 'default'}
+      variant={chosen ? 'outline' : 'default'}
       disabled={disabled}
       onClick={onClick}
     >
-      {billing.subscribed ? Copy.change : Copy.subscribe}
+      {chosen ? Copy.change : Copy.subscribe}
     </Button>
   );
 }
@@ -157,13 +167,12 @@ function CurrentBadge() {
   );
 }
 
-/** Before the first subscription: the setup fee splits over the first months, then only the plan. */
-function FirstCharge({ plan, billing }: Readonly<{ plan: BillingPlan; billing: Billing }>) {
-  if (!billing.setupFeeDue || billing.subscribed) return null;
-  const charge = {
-    monthly: plan.monthlyCents,
-    installment: billing.setupFeeInstallmentCents,
-    months: billing.setupFeeInstallments,
-  };
-  return <p className="text-center text-xs text-pretty tabular-nums">{Copy.firstCharge(charge)}</p>;
+/** Before a plan is chosen: the fee's first installment now, the month on activation. */
+function FirstCharge({ billing }: Readonly<{ billing: Billing }>) {
+  if (!billing.setupFeeDue || billing.subscribed || billing.awaitingActivation) return null;
+  return (
+    <p className="text-center text-xs text-pretty tabular-nums">
+      {Copy.firstCharge(billing.setupFeeInstallmentCents)}
+    </p>
+  );
 }

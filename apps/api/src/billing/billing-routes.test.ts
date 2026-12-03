@@ -9,7 +9,8 @@ import {
 } from '../test-support.ts';
 
 // E-25: subscribe, change plan, cancel, and the Asaas webhook (idempotent, token-checked).
-// Owner decision (30/11/2026): no trial; a setup fee charged once with the first month.
+// Owner decisions: no trial, a setup fee charged once (30/11/2026); the fee when choosing a plan,
+// the first month when turning the assistant on (03/12/2026).
 
 const TOKEN = 'token-de-teste-do-webhook-asaas-123456';
 const CPF = freshCpf();
@@ -30,6 +31,7 @@ beforeAll(async () => {
   await ctx.db.withTenant(tenantId, (tx) =>
     tx.channel.create({ data: { tenantId, kind: 'cloud_api', status: 'connected' } }),
   );
+  await call('PUT', '/api/availability', { rules: [{ weekday: 2, start: '07:00', end: '20:00' }] });
 });
 afterAll(async () => {
   await ctx.app.close();
@@ -60,7 +62,7 @@ async function webhook(
 }
 
 const invoice = (status: string, dueDate = '2027-03-01', subscription: string | null = sub()) => ({
-  id: subscription ? 'pay_1' : firstChargeId,
+  id: subscription ? 'pay_1' : oneOffId,
   customer: 'cus_1',
   subscription,
   status,
@@ -69,10 +71,19 @@ const invoice = (status: string, dueDate = '2027-03-01', subscription: string | 
   invoiceUrl: 'https://fake.test/i/pay_1',
 });
 let subscriptionId = '';
-let firstChargeId = '';
+let feeChargeId = '';
+let oneOffId = '';
 const sub = () => subscriptionId;
 const DAY_MS = 86_400_000;
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);
+const tomorrow = () => new Date(Date.now() + DAY_MS);
+const monthAfter = (date: Date) => {
+  const next = new Date(date);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  return next;
+};
+const activate = () => call('POST', '/api/billing/activation');
+const choose = (plan: string) => call('POST', '/api/billing/subscription', { plan });
 
 describe('billing off', () => {
   it('answers 503 on writes and reports enabled=false', async () => {
@@ -96,9 +107,7 @@ describe('billing off', () => {
 
 describe('subscription', () => {
   it('needs the CPF/CNPJ first', async () => {
-    expect((await call('POST', '/api/billing/subscription', { plan: 'agenda' })).statusCode).toBe(
-      400,
-    );
+    expect((await choose('agenda')).statusCode).toBe(400);
     expect((await call('PUT', '/api/billing/document', { document: CPF })).statusCode).toBe(200);
   });
 
@@ -106,33 +115,34 @@ describe('subscription', () => {
     expect(await row()).toMatchObject({ status: 'setup', trialEndsAt: null, setupFee: 'due' });
   });
 
-  it('splits the setup fee in two: the first part with the first month (due tomorrow), the second a month later', async () => {
-    const response = await call('POST', '/api/billing/subscription', { plan: 'agenda' });
-    expect(response.statusCode).toBe(201);
+  it('choosing a plan charges only the setup fee: one installment tomorrow, one a month later', async () => {
+    expect((await activate()).json()).toEqual({ error: 'plan_required' });
+    expect((await choose('agenda')).statusCode).toBe(201);
     const tenant = await row();
-    subscriptionId = tenant.billingSubscriptionId ?? '';
-    firstChargeId = tenant.setupFeePaymentId ?? '';
-    expect(tenant).toMatchObject({ plan: 'agenda', status: 'setup', setupFee: 'due' });
-    const charge = fake.payments.get(firstChargeId);
-    const tomorrow = dayKey(new Date(Date.now() + DAY_MS));
-    expect(charge).toMatchObject({
-      cents: 24_850 + 29_700,
-      dueDate: tomorrow,
-      subscriptionId: null,
-    });
-    expect(fake.subscriptions.get(subscriptionId)?.cents).toBe(29_700);
-    const secondMonth = fake.subscriptions.get(subscriptionId)?.nextDueDate;
-    expect(secondMonth).not.toBe(tomorrow);
-    // The fee's second installment falls due with the second month.
+    feeChargeId = tenant.setupFeePaymentId ?? '';
+    expect(tenant).toMatchObject({ plan: 'agenda', status: 'setup', billingSubscriptionId: null });
+    const charge = fake.payments.get(feeChargeId);
+    expect(charge).toMatchObject({ cents: 24_850, dueDate: dayKey(tomorrow()) });
     const second = fake.payments.get(tenant.setupFeeSecondPaymentId ?? '');
-    expect(second).toMatchObject({ cents: 24_850, dueDate: secondMonth, subscriptionId: null });
+    expect(second).toMatchObject({ cents: 24_850, dueDate: dayKey(monthAfter(tomorrow())) });
+    expect(fake.subscriptions.size).toBe(0);
     const view = (await call('GET', '/api/billing')).json<{ invoiceUrl: string }>();
-    expect(view).toMatchObject({ subscribed: true, setupFeeCents: 49_700, firstChargeOpen: true });
+    expect(view).toMatchObject({
+      subscribed: false,
+      awaitingActivation: true,
+      setupFeeOpen: true,
+      firstMonthOpen: false,
+      firstMonthCents: 29_700,
+    });
     expect(view.invoiceUrl).toBe(charge?.invoiceUrl);
-    expect(
-      (await call('POST', '/api/billing/subscription', { plan: 'essencial' })).statusCode,
-    ).toBe(409);
-    expect((await call('PUT', '/api/billing/plan', { plan: 'essencial' })).statusCode).toBe(409);
+    expect((await choose('pro')).statusCode).toBe(409);
+    // Before activation only the plan changes: the fee does not depend on it.
+    expect((await call('PUT', '/api/billing/plan', { plan: 'pro' })).statusCode).toBe(200);
+    expect((await row()).plan).toBe('pro');
+  });
+
+  it('activation waits for the fee', async () => {
+    expect((await activate()).json()).toEqual({ error: 'setup_fee_unpaid' });
   });
 
   it('refuses the webhook without the token', async () => {
@@ -141,18 +151,53 @@ describe('subscription', () => {
     ).toBe(401);
   });
 
-  it('a later month paid ahead does not turn the assistant on while the fee is open', async () => {
-    await webhook('PAYMENT_RECEIVED', invoice('RECEIVED', '2027-02-01'));
-    expect(await row()).toMatchObject({ status: 'setup', setupFee: 'due' });
+  it('the fee paid settles it and keeps the assistant off', async () => {
+    oneOffId = feeChargeId;
+    await webhook('PAYMENT_RECEIVED', invoice('RECEIVED', dayKey(tomorrow()), null));
+    expect(await row()).toMatchObject({
+      status: 'setup',
+      setupFee: 'paid',
+      billingInvoiceUrl: null,
+    });
+    await webhook('PAYMENT_OVERDUE', invoice('OVERDUE', dayKey(tomorrow()), null));
+    expect(await row()).toMatchObject({ billingOverdueSince: null, billingInvoiceUrl: null });
   });
 
-  it('activates when the first charge is paid, once per event id', async () => {
+  it('activation charges the first month tomorrow and starts the subscription a month later', async () => {
+    expect((await activate()).statusCode).toBe(200);
+    const tenant = await row();
+    subscriptionId = tenant.billingSubscriptionId ?? '';
+    oneOffId = tenant.firstMonthPaymentId ?? '';
+    expect(tenant.status).toBe('setup');
+    const month = fake.payments.get(oneOffId);
+    expect(month).toMatchObject({ cents: 49_700, dueDate: dayKey(tomorrow()) });
+    expect(fake.subscriptions.get(subscriptionId)).toMatchObject({
+      cents: 49_700,
+      nextDueDate: dayKey(monthAfter(tomorrow())),
+    });
+    const steps = (await call('GET', '/api/onboarding')).json<{ steps: object[] }>().steps;
+    expect(steps).toContainEqual({ step: 'activation', status: 'done' });
+    const view = (await call('GET', '/api/billing')).json<{ invoiceUrl: string }>();
+    expect(view).toMatchObject({ subscribed: true, firstMonthOpen: true });
+    expect(view.invoiceUrl).toBe(month?.invoiceUrl);
+    expect((await call('PUT', '/api/billing/plan', { plan: 'essencial' })).statusCode).toBe(409);
+    const charges = fake.charges.length;
+    expect((await activate()).statusCode).toBe(200);
+    expect(fake.charges).toHaveLength(charges);
+  });
+
+  it('a later month paid ahead does not turn the assistant on while the first month is open', async () => {
+    await webhook('PAYMENT_RECEIVED', invoice('RECEIVED', '2027-02-01'));
+    expect(await row()).toMatchObject({ status: 'setup' });
+  });
+
+  it('turns on when the first month is paid, once per event id', async () => {
     const id = `evt_first_${tenantId}`;
     const paid = invoice('RECEIVED', '2027-03-01', null);
     expect((await webhook('PAYMENT_RECEIVED', paid, { id })).statusCode).toBe(200);
     expect(await row()).toMatchObject({
       status: 'active',
-      setupFee: 'paid',
+      firstMonthPaymentId: null,
       billingInvoiceUrl: null,
     });
     await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { status: 'setup' } });
@@ -192,60 +237,15 @@ describe('subscription', () => {
 });
 
 describe('setup fee charged once', () => {
-  it('a client who already paid it subscribes again without the fee', async () => {
+  it('a client who already paid it goes straight to the first month, after the paid period', async () => {
     const charges = fake.charges.length;
-    expect((await call('POST', '/api/billing/subscription', { plan: 'agenda' })).statusCode).toBe(
-      201,
-    );
-    expect(fake.charges).toHaveLength(charges);
-    expect(await row()).toMatchObject({ setupFee: 'paid', setupFeePaymentId: firstChargeId });
-  });
-});
-
-describe('other tenants', () => {
-  async function another(data: object = {}) {
-    const ownerCookie = await signUpVerified(ctx);
-    const id = await createTenant(ctx, ownerCookie);
-    await ctx.db.client.tenant.update({ where: { id }, data: { document: freshCpf(), ...data } });
-    const send = (method: 'POST' | 'DELETE', payload?: object) =>
-      ctx.app.inject({
-        method,
-        url: '/api/billing/subscription',
-        headers: { cookie: ownerCookie },
-        ...(payload ? { payload } : {}),
-      });
-    const tenant = () => ctx.db.client.tenant.findUniqueOrThrow({ where: { id } });
-    return { send, tenant };
-  }
-
-  it('cancelling before the first payment removes the open first charge', async () => {
-    const { send, tenant } = await another();
-    expect((await send('POST', { plan: 'essencial' })).statusCode).toBe(201);
-    const chargeId = (await tenant()).setupFeePaymentId ?? '';
-    expect(fake.payments.get(chargeId)?.cents).toBe(24_850 + 19_700);
-    const secondId = (await tenant()).setupFeeSecondPaymentId ?? '';
-    expect(fake.payments.has(secondId)).toBe(true);
-    expect((await send('DELETE')).statusCode).toBe(200);
-    expect(fake.payments.has(chargeId)).toBe(false);
-    expect(fake.payments.has(secondId)).toBe(false);
-    const after = await tenant();
-    expect(after).toMatchObject({
-      status: 'setup',
-      setupFee: 'due',
-      setupFeePaymentId: null,
-      setupFeeSecondPaymentId: null,
-    });
-  });
-
-  it('honours a legacy trial: no fee, first invoice when the trial ends', async () => {
-    const trialEndsAt = new Date(Date.now() + 10 * DAY_MS);
-    const { send, tenant } = await another({ status: 'trial', trialEndsAt, setupFee: 'waived' });
-    const charges = fake.charges.length;
-    expect((await send('POST', { plan: 'essencial' })).statusCode).toBe(201);
-    const after = await tenant();
-    expect(fake.charges).toHaveLength(charges);
-    expect(after).toMatchObject({ status: 'trial', setupFeePaymentId: null });
-    const subscription = fake.subscriptions.get(after.billingSubscriptionId ?? '');
-    expect(subscription?.nextDueDate).toBe(dayKey(trialEndsAt));
+    expect((await choose('agenda')).statusCode).toBe(201);
+    expect(fake.charges).toHaveLength(charges + 1);
+    const tenant = await row();
+    expect(tenant).toMatchObject({ setupFee: 'paid', setupFeePaymentId: feeChargeId });
+    // Paid through 2027-05-01 before cancelling: the first month falls then.
+    expect(fake.payments.get(tenant.firstMonthPaymentId ?? '')?.dueDate).toBe('2027-05-01');
+    const subscription = fake.subscriptions.get(tenant.billingSubscriptionId ?? '');
+    expect(subscription?.nextDueDate).toBe('2027-06-01');
   });
 });

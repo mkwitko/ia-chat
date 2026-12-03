@@ -44,7 +44,7 @@ function BillingContent({ billing }: Readonly<{ billing: Billing }>) {
         </div>
       )}
       {billing.documentSet && <Plans billing={billing} />}
-      {billing.subscribed && <CancelSection />}
+      {(billing.subscribed || billing.setupFeeOpen) && <CancelSection />}
     </div>
   );
 }

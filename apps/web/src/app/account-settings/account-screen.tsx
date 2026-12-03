@@ -43,15 +43,26 @@ const FEATURES_ITEM: SummaryItem = {
   summary: { value: FeaturesCopy.hint },
 };
 
-/** The first payment (with the setup fee) or a late one is what needs the owner here. */
-export function billingSummary(
-  billing: Pick<Billing, 'status' | 'setupFeeDue' | 'setupFeeCents' | 'setupFeeInstallments'>,
-): TopicSummary {
+type BillingFacts = Pick<
+  Billing,
+  'status' | 'setupFeeDue' | 'setupFeeCents' | 'setupFeeInstallments' | 'setupFeeOpen'
+> &
+  Pick<Billing, 'awaitingActivation' | 'firstMonthOpen'>;
+
+/** In setup: the setup fee when choosing the plan, then the first month on activation. */
+function setupValue(billing: BillingFacts): string {
+  if (billing.firstMonthOpen) return Copy.billingFirstMonth;
+  if (billing.setupFeeOpen) return Copy.billingFeeOpen;
+  if (billing.awaitingActivation) return Copy.billingAwaitingActivation;
+  if (billing.setupFeeDue)
+    return Copy.billingSetupFee(billing.setupFeeCents, billing.setupFeeInstallments);
+  return Copy.billingStatus.setup;
+}
+
+/** The setup fee, the first month or a late payment is what needs the owner here. */
+export function billingSummary(billing: BillingFacts): TopicSummary {
   const { status } = billing;
-  const value =
-    status === SETUP && billing.setupFeeDue
-      ? Copy.billingFirstPayment(billing.setupFeeCents, billing.setupFeeInstallments)
-      : Copy.billingStatus[status];
+  const value = status === SETUP ? setupValue(billing) : Copy.billingStatus[status];
   return NEEDS_OWNER.has(status) ? { value, status: TopicStatus.todo } : { value };
 }
 

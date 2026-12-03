@@ -7,14 +7,14 @@ export const ReferralCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Indique e ganhe',
     intro:
-      'Conhece outro profissional que perde cliente por mensagem sem resposta? Mande o seu link para ele, pelo WhatsApp ou como preferir. Ele ganha desconto no primeiro mês e você também.',
+      'Conhece outro profissional que perde cliente por mensagem sem resposta? Mande o seu link para ele, pelo WhatsApp ou como preferir. Ele ganha desconto na 1ª mensalidade e você também.',
     linkHeading: 'Seu link',
     linkLabel: 'Link para compartilhar',
     codeLabel: 'Seu código',
     copy: 'Copiar link',
     share: 'Mandar pelo WhatsApp',
     shareText: (link: string) =>
-      `Uso o Consultório Aberto para responder meus clientes no WhatsApp na hora. Pelo meu link você ganha desconto no primeiro mês: ${link}`,
+      `Uso o Consultório Aberto para responder meus clientes no WhatsApp na hora. Pelo meu link você ganha desconto na primeira mensalidade: ${link}`,
     howHeading: 'Regras',
     copied: 'Link copiado.',
     copyFailed: 'Não conseguimos copiar. Selecione o link e copie.',
@@ -28,24 +28,24 @@ export const ReferralCopy = defineMessages({
     noMessages:
       'Nós nunca escrevemos para quem você indica: só quem preenche o formulário do site recebe a confirmação do próprio pedido.',
     rules: [
-      'O desconto vale só para uma mensalidade, nunca para a taxa de implantação.',
-      'Você ganha depois que o negócio indicado paga a primeira cobrança. Um desconto por negócio indicado.',
+      'O desconto do negócio indicado sai da 1ª mensalidade, nunca da taxa de implantação.',
+      'Você ganha depois que o negócio indicado paga a 1ª mensalidade. Um desconto por negócio indicado.',
       'No máximo um desconto por mensalidade. Se você ganhar mais de um, os outros ficam para os meses seguintes.',
       'Não conta indicar a si mesmo nem um negócio com o mesmo CPF ou CNPJ (ou outra filial da mesma empresa) que o seu.',
     ],
     discountsHeading: 'Quanto vale cada indicação',
     discountsIntro:
-      'Depende do plano que o negócio indicado escolher. Ele ganha o desconto no primeiro mês; você ganha o mesmo desconto na sua próxima mensalidade.',
+      'Depende do plano que o negócio indicado escolher. Ele ganha o desconto na 1ª mensalidade; você ganha o mesmo desconto na sua próxima mensalidade.',
     percentOff: (percent: number) => `${String(percent)}%`,
-    offFirstMonth: 'de desconto em um mês',
+    offFirstMonth: 'de desconto em uma mensalidade',
     referralsHeading: 'Quem abriu conta com o seu link',
     referralsEmpty:
       'Ninguém abriu conta com o seu link ainda. Quando abrir, aparece aqui com o andamento.',
     since: (date: string) => `Desde ${new Date(date).toLocaleDateString(locale)}`,
     states: {
       signed_up: 'Cadastrou',
-      activated: 'Ativou: escolheu o plano',
-      subscribed: 'Assinou: você ganhou o desconto',
+      activated: 'Ativou: pagou a taxa de implantação',
+      subscribed: 'Assinou: pagou a 1ª mensalidade, você ganhou o desconto',
       ineligible: 'Não conta: mesmo CPF ou CNPJ que o seu',
     },
     creditsHeading: 'Seus descontos',

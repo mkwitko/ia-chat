@@ -1,12 +1,15 @@
 import {
   currentStep,
+  markStep,
+  OnboardingStep,
+  StepStatus,
   parsePolicy,
   parseProgress,
   STEP_ORDER,
   SPECIALTY_OPTIONS,
   type OnboardingProgress,
 } from '@app/core';
-import type { Tx } from '@app/db';
+import { Autonomy, TenantStatus, type Tx } from '@app/db';
 import { checklistOf } from './checklist.ts';
 import { documentSet, hoursSet, whatsappConnected } from './requirements.ts';
 
@@ -24,6 +27,26 @@ export async function saveProgress(
   { tenantId, progress }: { tenantId: string; progress: OnboardingProgress },
 ): Promise<void> {
   await tx.tenant.update({ where: { id: tenantId }, data: { onboardingProgress: progress } });
+}
+
+interface StepChange {
+  tenantId: string;
+  step: OnboardingStep;
+  status: StepStatus;
+}
+
+/** Marks one step; the caller checked `stepBlocked` (or, for activation, charged the first month). */
+export async function completeStep(tx: Tx, { tenantId, step, status }: StepChange): Promise<void> {
+  const progress = await readProgress(tx, tenantId);
+  markStep(progress, { step, status, now: new Date() });
+  await saveProgress(tx, { tenantId, progress });
+  // Activation never leaves "approve before sending" (RF-13); nothing goes out on its own.
+  // After the trial ended without subscription the assistant stays off (RF-88).
+  if (step === OnboardingStep.activation && status === StepStatus.done)
+    await tx.tenant.updateMany({
+      where: { id: tenantId, status: { not: TenantStatus.restricted } },
+      data: { autonomy: Autonomy.approve },
+    });
 }
 
 export async function progressView(tx: Tx, tenantId: string) {

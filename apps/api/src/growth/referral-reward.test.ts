@@ -10,9 +10,10 @@ import {
   type TestContext,
 } from '../test-support.ts';
 
-// H-74 to H-76: the referral follows the waitlist request into the new account (cadastrou), the
-// referred business gets the plan's percentage off its first month only (ativou), and its first
-// payment makes it "assinou". Same CPF/CNPJ holder as the referrer earns nothing. Fictitious data.
+// H-74 to H-76: the referral follows the waitlist request into the new account (cadastrou); paying
+// the setup fee (never discounted) makes it "ativou"; activation takes the plan's percentage off
+// the first month only, and paying that month makes it "assinou". Same CPF/CNPJ holder as the
+// referrer earns nothing. Fictitious data.
 
 const SITE = 'https://site.exemplo.test';
 const GOOD_TOKEN = 'token-valido';
@@ -44,6 +45,24 @@ const as = (cookie: string) => ({
     ctx.app.inject({ method, url, headers: { cookie }, ...(payload ? { payload } : {}) }),
 });
 const tenantRow = (id: string) => ctx.db.client.tenant.findUniqueOrThrow({ where: { id } });
+const paid = (id: string | null) =>
+  ctx.app.inject({
+    method: 'POST',
+    url: '/webhooks/asaas',
+    headers: { 'asaas-access-token': WEBHOOK_TOKEN },
+    payload: {
+      id: `evt_${randomUUID()}`,
+      event: 'PAYMENT_RECEIVED',
+      payment: {
+        id,
+        customer: 'cus_1',
+        subscription: null,
+        status: 'RECEIVED',
+        dueDate: '2027-03-01',
+        value: 1,
+      },
+    },
+  });
 
 /** Asks for an invite with the referrer's code, then opens the account through an invite. */
 async function referredAccount(): Promise<{ cookie: string; id: string }> {
@@ -86,40 +105,38 @@ describe('referral from sign-up to first payment', () => {
     });
   });
 
-  it('takes the plan percentage off the first month only, never off the setup fee: ativou', async () => {
+  it('charges the full setup fee when the plan is chosen, then paying it is ativou', async () => {
     const { call } = as(referred.cookie);
     await call('PUT', '/api/billing/document', { document: freshCpf() });
     expect((await call('POST', '/api/billing/subscription', { plan: 'pro' })).statusCode).toBe(201);
     const row = await tenantRow(referred.id);
-    expect(row).toMatchObject({ referralState: 'activated', referralPercent: 40 });
-    const first = fake.payments.get(row.setupFeePaymentId ?? '');
-    // 497,00 - 40% = 298,20, plus the full first installment of the fee.
-    expect(first?.cents).toBe(FEE_INSTALLMENT + 29_820);
+    expect(row).toMatchObject({ referralState: 'signed_up', referralPercent: 40 });
+    expect(fake.payments.get(row.setupFeePaymentId ?? '')?.cents).toBe(FEE_INSTALLMENT);
     expect(fake.payments.get(row.setupFeeSecondPaymentId ?? '')?.cents).toBe(FEE_INSTALLMENT);
-    // The following months are full price.
+    expect((await paid(row.setupFeePaymentId)).statusCode).toBe(200);
+    expect(await tenantRow(referred.id)).toMatchObject({ referralState: 'activated' });
+  });
+
+  it('activation takes the plan percentage off the first month only', async () => {
+    const { call } = as(referred.cookie);
+    await ctx.db.withTenant(referred.id, (tx) =>
+      tx.channel.create({
+        data: { tenantId: referred.id, kind: 'cloud_api', status: 'connected' },
+      }),
+    );
+    await call('PUT', '/api/availability', {
+      rules: [{ weekday: 2, start: '07:00', end: '20:00' }],
+    });
+    expect((await call('POST', '/api/billing/activation')).statusCode).toBe(200);
+    const row = await tenantRow(referred.id);
+    // 497,00 - 40% = 298,20; the following months are full price.
+    expect(fake.payments.get(row.firstMonthPaymentId ?? '')?.cents).toBe(29_820);
     expect(fake.subscriptions.get(row.billingSubscriptionId ?? '')?.cents).toBe(49_700);
   });
 
-  it('the first payment makes it assinou, and the referrer sees it', async () => {
+  it('the first month paid makes it assinou, and the referrer sees it', async () => {
     const row = await tenantRow(referred.id);
-    const response = await ctx.app.inject({
-      method: 'POST',
-      url: '/webhooks/asaas',
-      headers: { 'asaas-access-token': WEBHOOK_TOKEN },
-      payload: {
-        id: `evt_${randomUUID()}`,
-        event: 'PAYMENT_RECEIVED',
-        payment: {
-          id: row.setupFeePaymentId,
-          customer: 'cus_1',
-          subscription: null,
-          status: 'RECEIVED',
-          dueDate: '2027-03-01',
-          value: 546.7,
-        },
-      },
-    });
-    expect(response.statusCode).toBe(200);
+    expect((await paid(row.firstMonthPaymentId)).statusCode).toBe(200);
     expect(await tenantRow(referred.id)).toMatchObject({ referralState: 'subscribed' });
     const view = (await as(referrer).call('GET', '/api/growth/referral')).json<{
       referrals: { name: string; state: string }[];
@@ -148,7 +165,7 @@ describe('anti-fraud', () => {
     );
     const row = await tenantRow(twin.id);
     expect(row).toMatchObject({ referralState: 'ineligible', referralPercent: null });
-    expect(fake.payments.get(row.setupFeePaymentId ?? '')?.cents).toBe(FEE_INSTALLMENT + 29_700);
+    expect(fake.payments.get(row.setupFeePaymentId ?? '')?.cents).toBe(FEE_INSTALLMENT);
   });
 
   it('a request without a code links nothing', async () => {

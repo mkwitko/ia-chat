@@ -22,7 +22,7 @@ export const BillingCopy = defineMessages({
     loadFailed: 'Não conseguimos carregar a assinatura. Confira a conexão e tente de novo.',
     status: {
       setup:
-        'Falta o primeiro pagamento. O assistente começa a atender assim que ele for confirmado.',
+        'Falta o pagamento do primeiro mês. O assistente começa a atender assim que ele for confirmado.',
       trial: 'Período de avaliação em andamento. Assine para o assistente seguir depois dele.',
       active: 'Assinatura ativa.',
       restricted:
@@ -42,20 +42,15 @@ export const BillingCopy = defineMessages({
     included: 'Incluído:',
     notIncluded: 'Não incluído:',
     setupFee: (fee: { total: number; count: number; each: number }) =>
-      `Taxa de implantação: ${formatCents(fee.total)}, uma vez só, em ${String(fee.count)} parcelas sem juros de ${formatCents(fee.each)}: a 1ª com o primeiro mês e a 2ª com o segundo.`,
+      `Taxa de implantação: ${formatCents(fee.total)}, uma vez só, em ${String(fee.count)} parcelas sem juros de ${formatCents(fee.each)}: a 1ª ao escolher o plano e a 2ª um mês depois. Com ela, nossa equipe configura o assistente com você.`,
     guarantee: (days: number) =>
       `Garantia: se o assistente não estiver atendendo em ${String(days)} dias úteis depois do pagamento, por motivo nosso, devolvemos a taxa.`,
-    firstCharge: ({
-      monthly,
-      installment,
-      months,
-    }: {
-      monthly: number;
-      installment: number;
-      months: number;
-    }) =>
-      `Nos ${String(months)} primeiros meses: ${formatCents(monthly + installment)} (mensalidade + ${formatCents(installment)} da implantação). Depois, ${formatCents(monthly)} por mês.`,
-    firstChargeOpen: 'Para trocar de plano antes do primeiro pagamento, cancele e assine de novo.',
+    firstCharge: (installment: number) =>
+      `Ao escolher: ${formatCents(installment)} (1ª parcela da implantação). A mensalidade começa quando você ligar o assistente.`,
+    firstChargeOpen:
+      'Para trocar de plano antes de pagar o primeiro mês, cancele e escolha de novo.',
+    awaitingNote:
+      'Plano escolhido. A mensalidade começa quando você ligar o assistente em Meu consultório; até lá, pode trocar de plano sem custo.',
     current: 'Plano atual',
     subscribe: 'Assinar este plano',
     change: 'Trocar para este plano',
@@ -73,18 +68,21 @@ export const BillingCopy = defineMessages({
       `Assinatura cancelada. O assistente atende até ${new Date(iso).toLocaleDateString(locale, { timeZone: 'UTC' })}.`,
     cancelYes: 'Sim, cancelar',
     cancelNo: 'Voltar',
-    subscribed: 'Assinatura criada. A primeira fatura chega por e-mail e fica aqui para pagar.',
+    subscribed:
+      'Assinatura criada. A fatura do primeiro mês chega por e-mail e fica aqui para pagar.',
+    contracted:
+      'Plano escolhido. A 1ª parcela da taxa de implantação chega por e-mail e fica aqui para pagar.',
     planChanged: 'Plano trocado.',
     cancelled: 'Assinatura cancelada.',
     failed: 'Não conseguimos concluir agora. Tente de novo em instantes.',
     forbidden: 'Só o dono da conta mexe na assinatura.',
-    awaitingTitle: 'Falta o primeiro pagamento para o assistente começar a atender',
-    awaitingOpen:
-      'A fatura soma a 1ª parcela da taxa de implantação e o primeiro mês. Paga, o assistente liga.',
+    awaitingTitle: 'Falta pagar o primeiro mês para o assistente começar a atender',
+    awaitingOpen: 'Assim que o pagamento do primeiro mês for confirmado, o assistente liga.',
+    chooseTitle: 'Escolha o plano para começar',
     awaitingChoose: (cents: number) =>
-      `Escolha o plano. A primeira cobrança soma a 1ª parcela da taxa de implantação (${formatCents(cents)}) e o primeiro mês.`,
+      `Ao escolher, você paga a 1ª parcela da taxa de implantação (${formatCents(cents)}) e nossa equipe configura o assistente com você. A mensalidade começa quando ele for ligado.`,
     choosePlanAction: 'Escolher o plano',
-    awaitingLine: 'Assistente liga após o primeiro pagamento',
+    awaitingLine: 'Assistente liga após o pagamento do primeiro mês',
   },
   [Locale.enUS]: {},
 });
