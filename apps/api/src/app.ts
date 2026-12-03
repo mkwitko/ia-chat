@@ -12,6 +12,7 @@ import type { Db } from '@app/db';
 import type { Alert } from '@app/observability';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAssistantSettingsRoutes } from './assistant/settings-routes.ts';
+import { registerAnamnesis } from './anamnesis/register.ts';
 import { createAuth, type Auth } from './auth/auth.ts';
 import { registerAgendaRoutes } from './agenda/register.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
@@ -66,8 +67,7 @@ import type { ApiEnv } from './env.ts';
 import type { EnqueueInbound } from './webhooks/store.ts';
 import { registerWaitlistIfConfigured } from './waitlist/waitlist-routes.ts';
 import type { TurnstileVerifier } from './waitlist/turnstile.ts';
-import { registerWahaWebhook } from './webhooks/waha.ts';
-import { registerWhatsappWebhook } from './webhooks/whatsapp.ts';
+import { registerWhatsappWebhooks } from './webhooks/register.ts';
 import { registerQrRoutes } from './whatsapp/qr-routes.ts';
 import { registerWhatsappSignupRoutes } from './whatsapp/routes.ts';
 
@@ -136,6 +136,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerSettingsRoutes(app, deps.billing);
   registerWaitlistIfConfigured(app, deps);
   registerReferralRoutes(app, { siteOrigin: env.SITE_ORIGIN });
+  registerAnamnesis(app, env);
   registerInbox(app, deps);
   registerPushRoutes(app, { publicKey: env.PUSH_VAPID_PUBLIC_KEY });
   const hub = createInboxHub(env.DATABASE_URL, app.log);
@@ -152,16 +153,6 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     gateway: deps.simulatorGateway,
   });
   return app;
-}
-
-/** Inbound WhatsApp: the Cloud API (E-09) and the WAHA gateway (E-09b), each when configured. */
-function registerWhatsappWebhooks(app: FastifyInstance, { env, enqueueInbound }: AppDeps): void {
-  if (!enqueueInbound) return;
-  const { META_APP_SECRET: appSecret, META_VERIFY_TOKEN: verifyToken } = env;
-  if (appSecret && verifyToken)
-    registerWhatsappWebhook(app, { appSecret, verifyToken, enqueue: enqueueInbound });
-  if (env.WAHA_WEBHOOK_SECRET)
-    registerWahaWebhook(app, { secret: env.WAHA_WEBHOOK_SECRET, enqueue: enqueueInbound });
 }
 
 /** The inbox: thread, drafts, sending as the professional, and the patient's media (E-10). */

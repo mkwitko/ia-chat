@@ -15,7 +15,7 @@ Mensagem de paciente a profissional de saúde pode conter dado sensível mesmo q
 | ID | Regra |
 |---|---|
 | RN-20 | O assistente pode perguntar a queixa (o que incomoda e há quanto tempo) (decisão do dono, 25/11/2026), sem insistir e sem avaliar. Antes era proibido; o risco (dado sensível pela LGPD, art. 11) fica aceito pelo dono. O aviso de privacidade da primeira mensagem (M-01) deve citar que a queixa pode ser perguntada |
-| RN-21 | Informação de saúde que o paciente envia, espontaneamente ou porque o assistente perguntou, fica só no texto da mensagem. Não é extraída para campos de cadastro, CRM, resumos de longo prazo ou relatórios. Exceção deliberada do dono (26/11/2026, H-53): o resumo factual de pedido médico ou exame enviado em foto (ver "Leitura de imagens") |
+| RN-21 | Informação de saúde que o paciente envia, espontaneamente ou porque o assistente perguntou, fica só no texto da mensagem. Não é extraída para campos de cadastro, CRM, resumos de longo prazo ou relatórios. Exceções deliberadas do dono: o resumo factual de pedido médico ou exame enviado em foto (26/11/2026, H-53, ver "Leitura de imagens") e as respostas da anamnese, dadas num formulário próprio e nunca pelo chat (03/12/2026, H-81, ver "Anamnese") |
 | RN-22 | Imagens e documentos não vão ao modelo da conversa. Exceção (decisão do dono, 26/11/2026, H-53): com o recurso de leitura ligado, a imagem do paciente vai a um modelo de visão só para preencher campos de uma sugestão ao profissional (ver "Leitura de imagens"); o que foi lido nunca volta ao modelo da conversa |
 | RN-23 | Relatórios e análises trabalham com metadados e categorias administrativas |
 | RN-24 | Traços de IA têm nome e telefone mascarados |
@@ -31,6 +31,20 @@ Decisão do dono, 26/11/2026. Recursos `ocr_pix_receipt` (Agenda), `ocr_id_card`
 - A imagem vai ao provedor de IA só para essa leitura, pelo Vercel AI Gateway com retenção zero, sem treino, nas mesmas cláusulas-padrão de transferência internacional da conversa.
 - Nunca entra em outro prompt, resumo, relatório ou log. O log da leitura leva só ids e o nome do erro.
 - Apagada junto com a mídia da mensagem (H-34, 90 dias depois da última mensagem da conversa), e na hora com a conversa ou o consultório.
+
+## Anamnese (H-81)
+
+Decisão do dono, 03/12/2026. Exceção à RN-21, com as mesmas cercas do resumo de exame:
+
+- **Desligada por padrão.** O profissional liga em Assistente › Anamnese, escolhe as perguntas (prontas por área, editáveis, até 12) e quando o cliente recebe: depois do primeiro agendamento ou só pelo link que ele mesmo manda.
+- **Formulário, nunca chat.** O assistente manda uma única mensagem fixa em código (o propósito, "pode pular" e o link), uma vez por cliente, só para quem nunca foi atendido e sem sinal pendente, pelo caminho dos envios ativos (opt-out, controle da IA, janela de 24 h). As respostas vão direto do formulário para a API: nunca entram no texto da conversa nem no contexto do modelo.
+- **Consentimento e escolha.** A página abre explicando para que servem as perguntas e que são opcionais; "Prefiro não responder" fecha sem enviar nada além da recusa; cada pergunta tem "Pular".
+- **Link.** Token `<tenant>.<segredo>` no fragmento da URL (o navegador não o manda ao servidor, e a pré-visualização do WhatsApp também não), enviado à API no corpo; só o hash do segredo fica no banco; vale 7 dias e uma resposta.
+- **Guarda.** `anamnesis_forms` (RLS), respostas cifradas com AES-256-GCM (`HEALTH_DATA_KEY`, 32 bytes, fora do repositório). Sem a chave, nenhum link é feito ou enviado e nada é coletado.
+- **Acesso.** Só o dono e o profissional, na ficha do cliente (`GET /api/customers/:id/anamnesis`); a recepção não. Cada leitura com resposta grava na auditoria quem leu e de qual cliente, nunca o conteúdo.
+- **Nunca** entra em prompt, resumo, relatório, exportação ou log. O assistente tem a regra de não comentar nem interpretar respostas (e não as vê), e a validação da saída barra leitura de respostas.
+- **Retenção.** 90 dias depois de enviadas (link sem resposta: 90 dias depois de criado), na rotina diária da retenção; na hora pelo "Apagar" da ficha, pelo pedido de exclusão do cliente (RF-61) e com o consultório encerrado. Escolhemos 90 dias, como H-53, e não o prazo do cadastro: este canal não é prontuário; o profissional leva ao prontuário dele o que precisar guardar.
+- **Base legal:** tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f"); o paciente é informado no aviso (versão 1.2, item 3.4).
 
 ## Transferência internacional
 

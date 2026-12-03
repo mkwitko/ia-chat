@@ -58,6 +58,8 @@ export const apiEnvSchema = baseEnvSchema
     /** Support e-mail (S-07). Unset hides "Falar por e-mail". */
     SUPPORT_EMAIL: optionalText.pipe(z.email().optional()),
     TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+    /** H-81: encrypts anamnesis answers at rest (32 bytes, base64). Unset = no questionnaire link. */
+    HEALTH_DATA_KEY: z.string().min(1).optional(),
   });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;

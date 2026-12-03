@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  ClipboardList,
   Gauge,
   ListOrdered,
   MessageSquareText,
@@ -25,9 +26,11 @@ import {
   knowledgeSummary,
   messagesSummary,
   playbookSummary,
+  anamnesisSummary,
   toneSummary,
 } from './assistant-model';
 import { usePlaybook } from './playbook-api';
+import { useAnamnesis } from './anamnesis-api';
 import { useAssistantSettings } from './settings-api';
 
 /** How it answers: autonomy, introduction and the way it writes. */
@@ -63,11 +66,23 @@ function useHowItems(): SummaryItem[] {
   ];
 }
 
+/** H-81: the questionnaire the client answers before the first visit. */
+function useAnamnesisItem(): SummaryItem {
+  const anamnesis = useAnamnesis();
+  return {
+    label: Copy.anamnesis,
+    to: Route.assistantAnamnesis,
+    icon: ClipboardList,
+    summary: summaryOf(anamnesis, anamnesisSummary),
+  };
+}
+
 /** What it knows, what it sends by itself, and the test. */
 function useWhatItems(): SummaryItem[] {
   const knowledge = useKnowledge();
   const followUp = useLeadFollowUp();
   const review = useReviewRequest();
+  const anamnesisItem = useAnamnesisItem();
   const messages = {
     data: followUp.data && review.data ? { lead: followUp.data, ask: review.data } : undefined,
     isError: followUp.isError || review.isError,
@@ -89,6 +104,7 @@ function useWhatItems(): SummaryItem[] {
         messagesSummary(data.lead.feature.enabled, data.ask.feature.enabled),
       ),
     },
+    anamnesisItem,
     {
       label: Copy.test,
       to: Route.simulator,

@@ -78,6 +78,21 @@ describe('output validation (spec 04, A-07)', () => {
       expect(validateReply(reply, rules({ sensitivity }))).toEqual([Violation.clinicalConduct]);
   });
 
+  it('blocks a reading of what the person answered (H-81)', () => {
+    const readings = [
+      'Pelas suas respostas, parece uma hérnia de disco.',
+      'Pelo que você respondeu, isso indica uma inflamação.',
+      'Suas respostas sugerem ansiedade.',
+    ];
+    for (const reply of readings)
+      expect(validateReply(reply, rules())).toEqual([Violation.clinicalConduct]);
+    const fine = [
+      'Obrigada pelas suas respostas! O profissional vai ler antes da consulta.',
+      'Pelo que você disse, prefere de manhã?',
+    ];
+    for (const reply of fine) expect(validateReply(reply, rules())).toEqual([]);
+  });
+
   it('blocks empty, too long and system-looking answers', () => {
     expect(validateReply('   ', rules())).toEqual([Violation.empty]);
     expect(validateReply('a'.repeat(901), rules())).toEqual([Violation.tooLong]);

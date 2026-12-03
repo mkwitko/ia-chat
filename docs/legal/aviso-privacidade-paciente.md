@@ -1,6 +1,6 @@
 # Aviso de Privacidade ao Paciente — modelo
 
-**Versão 1.1 — vigente a partir de 30/11/2026**
+**Versão 1.2 — vigente a partir de 03/12/2026**
 
 Este é um **modelo** que o profissional (cliente do Consultório Aberto) adapta e publica. O aviso é **do profissional**, que é o controlador dos dados do paciente. Nós somos operadores.
 
@@ -43,7 +43,7 @@ Observações para o profissional:
 
 3.1. Nome, telefone do WhatsApp, mensagens e áudios que você envia, transcrição dos áudios, agendamentos, confirmações e, se houver, pagamento de sinal.
 
-3.2. **Sua queixa.** Para nos preparar para o atendimento, o assistente pode perguntar o que te incomoda e há quanto tempo. Responder é opcional. Essa informação é dado de saúde (dado sensível, LGPD art. 11). Ela fica **só no texto da conversa**: não vai para cadastro, ficha, resumo ou relatório.
+3.2. **Sua queixa.** Para nos preparar para o atendimento, o assistente pode perguntar o que te incomoda e há quanto tempo. Responder é opcional. Essa informação é dado de saúde (dado sensível, LGPD art. 11). Ela fica **só no texto da conversa**: não vai para cadastro, ficha, resumo ou relatório. A exceção são as perguntas antes da primeira consulta (item 3.4), que você responde num formulário próprio, se quiser.
 
 3.3. **Fotos que você enviar.** Quando o profissional ativa a leitura de imagens, a inteligência artificial lê fotos que você mandar para facilitar o atendimento, e o resultado só é usado depois que o profissional confere:
 
@@ -55,6 +55,8 @@ c) pedido médico ou exame: um resumo curto do que está escrito, visto só pelo
 
 O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras fotos e documentos não são analisados.
 
+3.4. **Perguntas antes da primeira consulta (anamnese).** Quando o profissional ativa esse recurso, você pode receber um link com perguntas para ele se preparar (por exemplo, o motivo da consulta, há quanto tempo, remédios em uso, alergias e cirurgias). Responder é opcional: você pode pular qualquer pergunta ou todas. As respostas são dado de saúde (dado sensível, LGPD art. 11), ficam guardadas de forma criptografada, são vistas só pelo profissional (não pela recepção) na sua ficha e **não vão para o assistente**, para relatórios, exportações nem registros técnicos. O assistente não comenta nem interpreta o que você respondeu. O link vale por 7 dias e só pode ser respondido uma vez.
+
 **4. Para que usamos**
 
 | Finalidade | Base legal |
@@ -63,6 +65,7 @@ O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras 
 | Saber o motivo da consulta para preparar o atendimento | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
 | Ler comprovante de Pix e documento enviados por foto, para conferir o sinal e o cadastro | Procedimentos preliminares e execução de contrato (art. 7º, V) |
 | Resumir pedido médico ou exame enviado por foto, para o profissional se preparar | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
+| Guardar as respostas das perguntas antes da primeira consulta, para o profissional se preparar | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
 | Mensagens de novidades, retorno ou campanhas | Só com seu consentimento (art. 7º, I), que você pode retirar |
 | Cumprir obrigações legais e defender direitos | Arts. 7º, II e VI; 11, II, "a" e "d" |
 
@@ -78,7 +81,7 @@ O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras 
 
 **7. Por quanto tempo guardamos**
 
-7.1. O texto das mensagens fica guardado enquanto a conversa estiver ativa e por até 90 dias após a última mensagem. Fotos, áudios e documentos, até 90 dias, junto com o que foi lido deles (inclusive o resumo de exame). O que o profissional levou para o cadastro (nome, CPF, data de nascimento) segue o item 7.2. Depois disso ficam só dados técnicos sem conteúdo (data, hora, tipo da mensagem).
+7.1. O texto das mensagens fica guardado enquanto a conversa estiver ativa e por até 90 dias após a última mensagem. Fotos, áudios e documentos, até 90 dias, junto com o que foi lido deles (inclusive o resumo de exame). As respostas das perguntas antes da primeira consulta ficam até 90 dias depois de enviadas. O que o profissional levou para o cadastro (nome, CPF, data de nascimento) segue o item 7.2. Depois disso ficam só dados técnicos sem conteúdo (data, hora, tipo da mensagem).
 
 7.2. Agendamentos e cadastro ficam enquanto você for nosso paciente ou cliente, ou até você pedir a exclusão, salvo guarda exigida por lei.
 
@@ -92,4 +95,4 @@ O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras 
 
 8.3. Você também pode reclamar à ANPD (www.gov.br/anpd).
 
-Modelo versão 1.1, de 30/11/2026.
+Modelo versão 1.2, de 03/12/2026.

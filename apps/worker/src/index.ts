@@ -181,6 +181,7 @@ await startReminderSweep({
   accessToken: process.env.META_ACCESS_TOKEN,
   tokenKey: process.env.META_TOKEN_KEY,
   log: appLog.info,
+  anamnesis: { webOrigin, keySet: Boolean(process.env.HEALTH_DATA_KEY) },
 });
 // E-09b (RF-29): QR code sessions checked every 5 minutes.
 await startSessionHealth({ boss, db, alert, deliver, source: process.env, log: appLog.info });

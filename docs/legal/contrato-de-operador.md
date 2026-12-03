@@ -129,7 +129,7 @@
 
 ## 12. Retenção, devolução e eliminação
 
-12.1. **Durante o contrato:** o texto das mensagens fica guardado enquanto a conversa estiver ativa e por até 90 dias após a última mensagem; depois o texto é apagado e ficam só metadados (autor, tipo, horário, situação). Mídia fica até 90 dias. O Cliente pode pedir a exclusão imediata de um contato.
+12.1. **Durante o contrato:** o texto das mensagens fica guardado enquanto a conversa estiver ativa e por até 90 dias após a última mensagem; depois o texto é apagado e ficam só metadados (autor, tipo, horário, situação). Mídia fica até 90 dias, e as respostas da anamnese (H-81) até 90 dias depois de enviadas. O Cliente pode pedir a exclusão imediata de um contato.
 
 12.2. **No fim do contrato:** o Cliente tem **30 dias** para exportar os dados pelo painel. Depois disso o Operador elimina os dados dos pacientes do banco e do armazenamento. Cópias em backup são eliminadas no ciclo normal dos backups, em até 35 dias, e não são usadas nesse período, salvo para recuperação de desastre.
 

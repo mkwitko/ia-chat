@@ -1,0 +1,52 @@
+// H-81 (owner decision, 03/12/2026; spec 06 "Anamnese"): the professional's questionnaire and
+// what a client answered through the public link. Answers are health data (LGPD art. 11).
+
+enum AnamnesisTrigger {
+  /// The assistant sends the link once, after a client's first booking.
+  after_first_booking
+  /// Never sent by the assistant: the professional copies the link from the client page.
+  link_only
+}
+
+/// One row per tenant; no row = off. The questions are the professional's text, never health data.
+model AnamnesisSettings {
+  tenantId  String           @id @map("tenant_id") @db.Uuid
+  enabled   Boolean          @default(false)
+  trigger   AnamnesisTrigger @default(after_first_booking)
+  /// [{ text, kind, options, enabled }], at most 12 (core `anamnesisQuestionsSchema`).
+  questions Json             @default("[]")
+  updatedAt DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@map("anamnesis_settings")
+}
+
+/// One link and, once the client sends it, the answers. Read only by the owner and the
+/// professional on the client page; never a prompt, report, summary, export or log. Erased
+/// ANAMNESIS_RETENTION_DAYS after the answers arrive, and with the client's data on request.
+model AnamnesisForm {
+  id            String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  contactId     String    @map("contact_id") @db.Uuid
+  appointmentId String?   @map("appointment_id") @db.Uuid
+  /// sha256 of the link's secret; the secret itself is never stored.
+  secretHash    String    @unique @map("secret_hash")
+  /// The questions on when the link was made (the professional's text, no answers).
+  questions     Json
+  /// AES-256-GCM of the JSON answer sheet (`v1.iv.tag.ciphertext`, HEALTH_DATA_KEY). Null until sent.
+  answers       String?
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz
+  /// When the assistant delivered the link; null when the professional made it or it did not go out.
+  sentAt        DateTime? @map("sent_at") @db.Timestamptz
+  answeredAt    DateTime? @map("answered_at") @db.Timestamptz
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  contact     Contact      @relation("AnamnesisForm_contact", fields: [tenantId, contactId], references: [tenantId, id], onDelete: Restrict)
+  appointment Appointment? @relation("AnamnesisForm_appointment", fields: [tenantId, appointmentId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, contactId])
+  @@index([tenantId, appointmentId])
+  @@map("anamnesis_forms")
+}

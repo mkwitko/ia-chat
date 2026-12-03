@@ -69,6 +69,8 @@ Ordenado do mais estável para o mais volátil, para aproveitar o cache:
 6. Estado da conversa: data e hora atual no fuso do tenant, dados do contato (com como prefere ser chamado e os horários preferidos que o dono marcou na ficha, H-80; nunca a anotação nem as etiquetas), agendamentos futuros dele, resumo do que foi feito em turnos anteriores.
 7. Histórico recente (últimas 20 mensagens; acima disso, resumo).
 
+Nunca entram no prompt: as respostas da anamnese (H-81, colhidas por formulário, fora da conversa) e o resumo de exame (H-53). As regras de cuidado mandam não comentar nem interpretar respostas de questionário, e a lista de conduta clínica da validação da saída barra leitura de respostas ("pelas suas respostas parece...", "isso pode ser sinal de").
+
 Blocos 1 a 4 são marcados para cache. Preços aparecem no prompt para dar fluidez, mas a validação de saída é quem garante o valor.
 
 O cache mais barato expira em 5 minutos. Paciente costuma demorar mais que isso. O modelo financeiro assume cache perdido em boa parte dos turnos. Verificar se o provedor escolhido oferece TTL de 1 hora e se compensa.
@@ -116,7 +118,7 @@ Determinística, antes do envio:
 | Toda data e hora citada como disponível ou agendada veio de ferramenta neste turno ou de agendamento existente | Regerar; depois transferir |
 | Afirmação de agendamento, cancelamento ou pagamento confirmado tem resultado de ferramenta correspondente | Regerar; depois transferir |
 | Especialidade proíbe preço e o texto contém valor (hoje nenhuma proíbe, H-68) | Remover e regerar |
-| Termos proibidos da especialidade e termos clínicos de conduta (lista) | Regerar |
+| Termos proibidos da especialidade e termos clínicos de conduta (lista, inclusive leitura de respostas, H-81) | Regerar |
 | Tamanho acima de 900 caracteres | Regerar pedindo concisão |
 | Texto vazio ou com marcação de sistema | Regerar |
 

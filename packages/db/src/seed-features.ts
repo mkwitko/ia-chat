@@ -57,6 +57,23 @@ async function seedPlaybook(tx: Tx, tenantId: string): Promise<void> {
   });
 }
 
+/** Fixture of the anamnesis (H-81): the questionnaire and one unanswered link (no health data). */
+async function seedAnamnesis(tx: Tx, ids: { tenantId: string; contactId: string }): Promise<void> {
+  const questions = [
+    { text: 'O que trouxe você até aqui?', kind: 'text', options: [], enabled: true },
+  ];
+  await tx.anamnesisSettings.create({ data: { tenantId: ids.tenantId, questions } });
+  await tx.anamnesisForm.create({
+    data: {
+      tenantId: ids.tenantId,
+      contactId: ids.contactId,
+      secretHash: randomUUID(),
+      questions,
+      expiresAt: new Date(),
+    },
+  });
+}
+
 /** Fixture of the owner's material (H-78): one fictitious pasted text, one chunk. */
 async function seedMaterial(tx: Tx, tenantId: string): Promise<void> {
   const text = 'Estacionamento conveniado na rua de trás.';
@@ -111,13 +128,14 @@ async function seedAnswerQuality(tx: Tx, ids: { tenantId: string; contactId: str
   });
 }
 
-/** Rows of the Recursos, deposit, image reading, reactivation, referral, roteiro, material and quality tables for the isolation test. */
+/** Rows of the Recursos, deposit, image reading, reactivation, referral, roteiro, material, quality and anamnesis tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
   await seedDeposit(tx, ids.tenantId);
   await seedReading(tx, ids);
   await seedReactivation(tx, ids);
   await seedPlaybook(tx, ids.tenantId);
+  await seedAnamnesis(tx, ids);
   await seedMaterial(tx, ids.tenantId);
   await seedReferralCredit(tx, ids.tenantId);
   await seedAnswerQuality(tx, ids);

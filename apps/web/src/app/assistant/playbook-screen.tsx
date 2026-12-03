@@ -163,7 +163,7 @@ function StepControls({ index, steps }: Readonly<Omit<RowProps, 'step'>>) {
   );
 }
 
-function IconButton({
+export function IconButton({
   label,
   disabled,
   onClick,

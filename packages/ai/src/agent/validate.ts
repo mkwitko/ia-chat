@@ -60,6 +60,10 @@ const CLINICAL = [
   /fa[çc]a alongamento/i,
   /repouso absoluto/i,
   /voc[êe] tem (uma )?h[ée]rnia/i,
+  // H-81: a reading of the questionnaire answers (or of what the person told) is interpretation.
+  /\b(?:respost\w*|respondeu|contou)\b[^.!?\n]{0,40}\b(?:parece|indica\w*|sugere\w*|mostra\w*|aponta\w*|pode ser|deve ser)\b/i,
+  /\bisso (?:pode ser sinal de|sugere que voc[êe] tem|indica que voc[êe] tem)\b/i,
+  /\bparece (?:ser )?(?:uma? )?(?:h[ée]rnia|inflama[çc][ãa]o|les[ãa]o|tendinite|ansiedade|depress[ãa]o)/i,
 ];
 const MIN_STEM_LENGTH = 6;
 const DOTS = /\./g;

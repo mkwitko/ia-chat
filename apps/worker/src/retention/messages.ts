@@ -1,4 +1,9 @@
-import { MESSAGE_TEXT_RETENTION_DAYS, readMediaInfo, type MediaStore } from '@app/core';
+import {
+  ANAMNESIS_RETENTION_DAYS,
+  MESSAGE_TEXT_RETENTION_DAYS,
+  readMediaInfo,
+  type MediaStore,
+} from '@app/core';
 import { Prisma, type Db } from '@app/db';
 import { AlertEvent, type Alert } from '@app/observability';
 import { eachTenant } from './tenants.ts';
@@ -79,7 +84,18 @@ async function redactTenant(tenant: Tenant): Promise<RetentionResult> {
       data: { summary: null, summaryUntil: null },
     }),
   );
+  await deps.db.withTenant(tenantId, (tx) =>
+    tx.anamnesisForm.deleteMany({ where: anamnesisExpired(deps.now) }),
+  );
   return { ...total, summaries: count };
+}
+
+/** H-81: answers go ANAMNESIS_RETENTION_DAYS after they arrive; an unanswered link after its creation. */
+export function anamnesisExpired(now: Date): Prisma.AnamnesisFormWhereInput {
+  const cutoff = new Date(now.getTime() - ANAMNESIS_RETENTION_DAYS * MS_PER_DAY);
+  return {
+    OR: [{ answeredAt: { lt: cutoff } }, { answeredAt: null, createdAt: { lt: cutoff } }],
+  };
 }
 
 async function redactBatch(tenant: Tenant, batchSize: number) {

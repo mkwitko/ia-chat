@@ -34,6 +34,7 @@ model Appointment {
   scheduledMessages ScheduledMessage[] @relation("ScheduledMessage_appointment")
   payments          Payment[]          @relation("Payment_appointment")
   packageEntries    PackageEntry[]     @relation("PackageEntry_appointment")
+  anamnesisForms    AnamnesisForm[]    @relation("AnamnesisForm_appointment")
 
   @@unique([tenantId, id])
   @@unique([tenantId, rescheduledFromId])
