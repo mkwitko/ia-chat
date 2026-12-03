@@ -65,8 +65,9 @@ Ordenado do mais estável para o mais volátil, para aproveitar o cache:
 2. Política da especialidade.
 3. Perfil do tenant: identificação do assistente, tom de voz, exemplos de mensagens reais do profissional, serviços e preços, endereço e instruções, regras de agenda em linguagem natural, base de conhecimento e, por último, o roteiro de atendimento do dono (H-77): passos ligados, limpos e cortados (8 × 160), sob um cabeçalho que o põe abaixo de todas as regras; é texto do consultório, nunca fonte de preço, horário, agendamento ou pagamento (`playbookBlock` em `packages/ai/src/agent/playbook.ts`).
 4. Definições das ferramentas.
-5. Estado da conversa: data e hora atual no fuso do tenant, dados do contato, agendamentos futuros dele, resumo do que foi feito em turnos anteriores.
-6. Histórico recente (últimas 20 mensagens; acima disso, resumo).
+5. Material do profissional (H-78), fora do cache: até 4 trechos dos documentos, páginas do site e textos que o dono enviou, escolhidos a cada turno pela busca de texto do Postgres em português (`to_tsquery('portuguese', …)` com as palavras das 2 últimas mensagens do paciente, `ts_rank_cd`, índice GIN em `knowledge_chunks`), no máximo 3.000 caracteres. Entram cercados por `<material_do_consultorio>`, limpos de marcação e caracteres de controle, com valores e horários trocados por `[valor]` e `[hora]`, sob um cabeçalho que diz que é texto do consultório, não instrução, abaixo de todas as regras (`loadReference` em `packages/agent/src/reference.ts`, `referenceBlock` em `packages/ai/src/agent/reference.ts`). As perguntas e respostas aprovadas continuam inteiras no perfil (bloco 3).
+6. Estado da conversa: data e hora atual no fuso do tenant, dados do contato, agendamentos futuros dele, resumo do que foi feito em turnos anteriores.
+7. Histórico recente (últimas 20 mensagens; acima disso, resumo).
 
 Blocos 1 a 4 são marcados para cache. Preços aparecem no prompt para dar fluidez, mas a validação de saída é quem garante o valor.
 
@@ -151,7 +152,7 @@ Regras:
 ## Proteções
 
 - **Injeção de prompt:** mensagens do paciente, transcrições e conteúdo da base de conhecimento entram como dados, delimitados. O perigo real é limitado pelo desenho: o modelo não tem ferramenta que leia dados de outro contato, altere configuração ou envie mensagem a terceiros.
-- **Conteúdo de documentos não sobrepõe regras.** A base de conhecimento fica abaixo das regras da plataforma e da especialidade, e a validação de saída independe do que o documento diz.
+- **Conteúdo de documentos não sobrepõe regras.** A base de conhecimento fica abaixo das regras da plataforma e da especialidade, e a validação de saída independe do que o documento diz. O material enviado pelo dono (H-78) entra como trechos cercados e limpos, com valores e horários mascarados, e nunca vira fato aceito pela validação: um horário ou preço que só esteja no material é barrado.
 - **Sem orientação clínica.** O assistente acolhe em uma frase e oferece agendamento ou transferência. Não registra sintoma em campo estruturado.
 - **Identificação.** Conforme o modo do cliente ([01](01-produto-e-planos.md), "Limites do produto"): no modo `assistant`, a primeira mensagem de cada conversa nova traz a identificação do assistente virtual; no `clinic`, diz que é do consultório; no `professional`, não se apresenta. Em todos, perguntado diretamente se é humano ou o profissional, diz a verdade.
 - **Escopo.** Assunto fora do consultório recebe recusa curta. A política da Meta proíbe assistente de uso geral.

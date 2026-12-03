@@ -18,6 +18,7 @@ export { identified, introducedAfter } from './identity.ts';
 export type { AgentInput } from './input.ts';
 export { HEALTH_URGENCY_TERMS, prefilter, PrefilterKind } from './prefilter.ts';
 export { loadTenantContext, type TenantContext } from './profile.ts';
+export { loadReference, patientQuery } from './reference.ts';
 export {
   AgendaToolName,
   handoffTool,

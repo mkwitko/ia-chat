@@ -6,15 +6,29 @@ import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { checkedSuggestion, SUGGEST_INSTRUCTIONS } from './faq-suggestion.ts';
 import { tenantOf } from './guarded.ts';
+import {
+  documentOf,
+  MATERIAL_INSTRUCTIONS,
+  materialInput,
+  materialSchema,
+  materialSources,
+  type MaterialSource,
+} from './material/material-generate.ts';
 import { suggestionSource } from './unanswered-routes.ts';
 
 // H-77, "Gerar perguntas": drafts of frequent questions from the services and the profile, behind
-// an explicit click. Nothing is saved: the owner edits and adds each one to the base.
+// an explicit click. Nothing is saved: the owner edits and adds each one to the base. H-78: the
+// same path drafts from the owner's own material ("from": "material").
 
 const PATH = '/api/knowledge/generate';
 const MAX_ITEMS = 8;
 const MAX_QUESTION = 300;
 const UNKNOWN = 'unknown';
+const From = { services: 'services', material: 'material' } as const;
+const requestSchema = z
+  .object({ from: z.enum([From.services, From.material]).default(From.services) })
+  .strict();
+export const MATERIAL_EMPTY = 'material_empty';
 
 export const generatedSchema = z.object({
   items: z.array(z.object({ question: z.string(), answer: z.string() })).max(MAX_ITEMS),
@@ -36,20 +50,27 @@ export function registerFaqGenerateRoutes(
 
 async function generate(request: FastifyRequest, reply: FastifyReply, gateway?: AiGateway) {
   if (!gateway) return reply.code(HttpStatus.unavailable).send({ error: ErrorCode.suggestOff });
+  const parsedBody = requestSchema.safeParse(request.body ?? {});
+  if (!parsedBody.success)
+    return reply.code(HttpStatus.badRequest).send({ error: ErrorCode.invalidRequest });
   const tenant = tenantOf(request);
-  const { source, known } = await tenant.withTenant(async (tx) => ({
+  const fromMaterial = parsedBody.data.from === From.material;
+  const { source, known, material } = await tenant.withTenant(async (tx) => ({
     source: await suggestionSource(tx, tenant.tenantId),
     known: await tx.knowledgeItem.findMany({ where: { active: true }, select: { question: true } }),
+    material: fromMaterial ? await materialSources(tx) : [],
   }));
+  if (fromMaterial && material.length === 0)
+    return reply.code(HttpStatus.unprocessable).send({ error: MATERIAL_EMPTY });
+  const questions = known.map((item) => item.question);
   try {
+    const base = { tenantId: tenant.tenantId, task: Task.faqSuggest };
+    if (fromMaterial)
+      return { items: await materialDrafts(gateway, base, { material, questions }) };
     const { items } = await gateway.extract({
-      tenantId: tenant.tenantId,
-      task: Task.faqSuggest,
+      ...base,
       instructions: GENERATE_INSTRUCTIONS,
-      input: generateInput(
-        source,
-        known.map((item) => item.question),
-      ),
+      input: generateInput(source, questions),
       schema: generatedSchema,
     });
     return { items: checkedItems(items) };
@@ -61,6 +82,26 @@ async function generate(request: FastifyRequest, reply: FastifyReply, gateway?: 
     );
     return reply.code(HttpStatus.badGateway).send({ error: ErrorCode.suggestFailed });
   }
+}
+
+/** Same price/time guard as every draft, plus the source each one came from. */
+async function materialDrafts(
+  gateway: AiGateway,
+  base: { tenantId: string; task: Task },
+  { material, questions }: { material: MaterialSource[]; questions: string[] },
+) {
+  const { items } = await gateway.extract({
+    ...base,
+    instructions: MATERIAL_INSTRUCTIONS,
+    input: materialInput(material, questions),
+    schema: materialSchema,
+  });
+  return items.flatMap((item) => {
+    const [checked] = checkedItems([item]);
+    if (!checked) return [];
+    const documentId = documentOf(material, item.fonte);
+    return [documentId ? { ...checked, documentId } : checked];
+  });
 }
 
 type Source = Awaited<ReturnType<typeof suggestionSource>>;

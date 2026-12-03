@@ -72,3 +72,4 @@ export * from './growth/index.ts';
 export * from './tone/tone.ts';
 export * from './playbook/playbook.ts';
 export * from './privacy/anonymize.ts';
+export * from './knowledge/material.ts';

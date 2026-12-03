@@ -5,6 +5,8 @@ export const AuditAction = {
   create: 'create',
   update: 'update',
   archive: 'archive',
+  /** Hard delete (H-78: a material source and its chunks). */
+  remove: 'remove',
   /** A term the user accepted (RF-27). */
   accept: 'accept',
 } as const;

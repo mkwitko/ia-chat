@@ -2,6 +2,7 @@ import { Sensitivity } from '@app/core';
 import type { CacheableBlock } from '../gateway.ts';
 import { businessLines, type AgentBusiness } from './business.ts';
 import { playbookBlock } from './playbook.ts';
+import { referenceBlock } from './reference.ts';
 import {
   ADDRESS_RULE,
   CARE_RULES,
@@ -62,6 +63,8 @@ export interface AgentState {
   summary: string | undefined;
   /** H-70: closed now; the owner wants only the next-business-day promise (no times, no booking). */
   nextDayOnly?: boolean;
+  /** H-78: chunks of the owner's material ranked for this turn; absent when none matched. */
+  reference?: readonly string[];
 }
 
 const CENTS_PER_REAL = 100;
@@ -76,6 +79,8 @@ export function conversationBlocks(profile: AgentProfile, state: AgentState): Ca
     { text: CARE_RULES, cache: true },
     { text: profile.pricesForbidden ? PRICES_FORBIDDEN : PRICES_ALLOWED, cache: true },
     { text: profileBlock(profile), cache: true },
+    // H-78: per turn, so never cached; below the rules and the profile.
+    ...(state.reference?.length ? [{ text: referenceBlock(state.reference), cache: false }] : []),
     { text: stateBlock(profile, state), cache: false },
   ];
 }

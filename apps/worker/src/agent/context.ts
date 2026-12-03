@@ -1,7 +1,9 @@
 import {
   buildState,
+  loadReference,
   loadTenantContext,
   nextDayOnly,
+  patientQuery,
   type AgentInput as TenantAgentInput,
 } from '@app/agent';
 import { ReadingKind, readMediaInfo } from '@app/core';
@@ -51,6 +53,7 @@ export async function loadAgentInput(
       firstMessage,
       summary: conversation.summary,
       nextDayOnly: nextDayOnly(tenant, now),
+      reference: await loadReference(tx, patientQuery(history)),
     }),
     history,
     personalNames: [contactName, ...tenant.personalNames].filter((name): name is string =>

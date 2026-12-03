@@ -1,4 +1,4 @@
-import { FeatureKey, ReadingKind, type Tx } from './index.ts';
+import { FeatureKey, KnowledgeDocumentKind, ReadingKind, type Tx } from './index.ts';
 
 /** Fixture rows of the Recursos tables (H-51): one owner choice. */
 async function seedFeatures(tx: Tx, tenantId: string): Promise<void> {
@@ -56,6 +56,23 @@ async function seedPlaybook(tx: Tx, tenantId: string): Promise<void> {
   });
 }
 
+/** Fixture of the owner's material (H-78): one fictitious pasted text, one chunk. */
+async function seedMaterial(tx: Tx, tenantId: string): Promise<void> {
+  const text = 'Estacionamento conveniado na rua de trás.';
+  const document = await tx.knowledgeDocument.create({
+    data: {
+      tenantId,
+      name: 'Perguntas do consultório',
+      kind: KnowledgeDocumentKind.text,
+      sizeBytes: text.length,
+      chars: text.length,
+    },
+  });
+  await tx.knowledgeChunk.create({
+    data: { tenantId, documentId: document.id, position: 0, text },
+  });
+}
+
 /** Rows of the Recursos, deposit, image reading and reactivation tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
@@ -63,4 +80,5 @@ export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: str
   await seedReading(tx, ids);
   await seedReactivation(tx, ids);
   await seedPlaybook(tx, ids.tenantId);
+  await seedMaterial(tx, ids.tenantId);
 }

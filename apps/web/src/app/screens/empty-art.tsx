@@ -13,6 +13,8 @@ export const EmptyArt = {
   library: 'library',
   /** H-77: WhatsApp conversations going into the assistant (tone import). */
   importChat: 'importChat',
+  /** H-78: the owner's own material (a page behind a page, with a reply). */
+  material: 'material',
 } as const;
 export type EmptyArt = (typeof EmptyArt)[keyof typeof EmptyArt];
 
@@ -20,6 +22,18 @@ const LINE = 'fill-none stroke-foreground';
 const CARD = 'fill-card stroke-foreground';
 
 const DRAWINGS: Record<EmptyArt, ReactNode> = {
+  [EmptyArt.material]: (
+    <>
+      <rect x="22" y="18" width="46" height="60" rx="6" className={CARD} />
+      <rect x="40" y="26" width="46" height="60" rx="6" className={CARD} />
+      <path d="M50 42h26M50 52h26M50 62h16" className={LINE} />
+      <path
+        d="M76 58h26a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-4v7l-8-7H76a6 6 0 0 1-6-6V64a6 6 0 0 1 6-6z"
+        className="fill-jade stroke-foreground"
+      />
+      <circle cx="100" cy="24" r="7" className="fill-sun" />
+    </>
+  ),
   [EmptyArt.home]: (
     <>
       <circle cx="88" cy="26" r="9" className="fill-sun" />
