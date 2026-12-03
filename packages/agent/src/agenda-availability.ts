@@ -2,8 +2,10 @@ import {
   MAX_OPTIONS,
   MINUTES_PER_DAY,
   MS_PER_MINUTE,
+  hasPreference,
   localParts,
-  pickSpread,
+  type Interval,
+  pickPreferred,
   zonedToUtc,
 } from '@app/core';
 import {
@@ -30,6 +32,7 @@ import {
   wantedProfessional,
   type OfferContext,
 } from './agenda-support.ts';
+import { conversationPreferences } from './preferences.ts';
 
 const Period = { morning: 'manha', afternoon: 'tarde', evening: 'noite' } as const;
 const NOON_MINUTE = 720;
@@ -104,17 +107,38 @@ async function offerSlots(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
       slots[index - 1]?.start.getTime() !== slot.start.getTime() &&
       periodMatches(slot.start, timezone, query.periodo),
   );
-  const options = pickSpread(inPeriod, { timezone, max: MAX_OPTIONS });
+  const ranked = await rankForClient(tx, { conversationId, timezone, query }, inPeriod);
+  const options = ranked.map((item) => item.slot);
   if (run.record)
     await recordOffers(tx, { conversationId, serviceId: service.id, now, slots: options });
   const back = await soleVacation(tx, { ...scope, ...window });
   return {
-    opcoes: options.map((slot) => ({
+    opcoes: ranked.map(({ slot, preferred }) => ({
       ...slotOutput(slot, timezone),
       profissional: slot.professionalName,
+      ...(preferred === undefined ? {} : { preferido: preferred }),
     })),
     ...(back ? vacationOutput(back, timezone) : {}),
   };
+}
+
+/**
+ * H-80: the client's saved preferences rank the slots (a period asked now wins over the saved
+ * one); `preferred` is left out when the client has none.
+ */
+async function rankForClient<T extends Interval>(
+  tx: Tx,
+  {
+    conversationId,
+    timezone,
+    query,
+  }: { conversationId: string; timezone: string; query: AvailabilityQuery },
+  slots: readonly T[],
+): Promise<{ slot: T; preferred?: boolean }[]> {
+  const saved = await conversationPreferences(tx, conversationId);
+  const preference = query.periodo ? { weekdays: saved.weekdays } : saved;
+  const ranked = pickPreferred(slots, preference, { timezone, max: MAX_OPTIONS });
+  return hasPreference(preference) ? ranked : ranked.map(({ slot }) => ({ slot }));
 }
 
 function searchWindow(day: string, { timezone, now }: { timezone: string; now: Date }) {
