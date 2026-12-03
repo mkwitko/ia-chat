@@ -145,6 +145,18 @@ describe('conversation agent (E-13)', () => {
     ]);
   });
 
+  it('hands off on an honest "não sei" alone (H-79)', async () => {
+    const scope = await conversation({ answered: true });
+    const fake = scripted([
+      { tool: ToolName.unanswered, input: { pergunta: 'aceita cartão de débito?' } },
+      { text: 'Vou confirmar com o profissional e te respondo por aqui.' },
+    ]);
+    const reply = await agentWith(fake.model, { judge: { health: 0 } })(
+      turnOf(scope, ['aceita cartão de débito?']),
+    );
+    expect(reply).toMatchObject({ handoff: true });
+  });
+
   it('hands off with the fixed notice when the turn is over its cost cap', async () => {
     const scope = await conversation({ answered: true });
     const reply = await agentWith(scripted([{ text: 'nunca chega aqui' }]).model, {

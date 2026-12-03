@@ -83,3 +83,4 @@ export * from './playbook/playbook.ts';
 export * from './anamnesis/index.ts';
 export * from './profile/service-details.ts';
 export * from './privacy/anonymize.ts';
+export * from './knowledge/material.ts';

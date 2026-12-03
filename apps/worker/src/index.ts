@@ -25,7 +25,7 @@ import { PgBoss } from 'pg-boss';
 import { startTurnWorker } from './agent/wiring.ts';
 import { remindDraft, remindHandoff, tenantOf } from './conversation/reminder-job.ts';
 import { NotifyReason, startDelivery, startNotifier } from './notify/index.ts';
-import { startWeeklyReport } from './report/wiring.ts';
+import { startQualityReview, startWeeklyReport } from './report/wiring.ts';
 import { startNightlySummary } from './agenda/wiring.ts';
 import { turnScheduler } from './conversation/turn-scheduler.ts';
 import { mediaScheduler, startMediaWorker } from './media/wiring.ts';
@@ -161,6 +161,9 @@ await startWeeklyReport({
   deliver,
   panelUrl: webOrigin,
 });
+
+// H-79: the judge grades last week's answers of the tenants the operator turned on (capped).
+await startQualityReview({ boss, db, source: process.env, log: appLog.info });
 
 // E-25: reconciliation with Asaas, overdue ladder and overage, once a day.
 await startBilling({ boss, db, alert, email: trialEmail, panelUrl: webOrigin, log: appLog.info });

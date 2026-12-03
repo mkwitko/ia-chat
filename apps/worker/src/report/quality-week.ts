@@ -38,6 +38,13 @@ export async function topSuggestions(tx: Tx, range: TimeRange): Promise<Suggesti
   return [...groups.values()].sort((a, b) => b.count - a.count).slice(0, MAX_SUGGESTIONS);
 }
 
+/** The seven local days before today (run on Monday: last Monday to Sunday) and its first day. */
+export function pastWeek(now: Date, timezone: string): { range: TimeRange; weekStart: Date } {
+  const first = localDayRange(now, timezone, -WEEK_DAYS);
+  const range = { start: first.start, end: localDayRange(now, timezone, -1).end };
+  return { range, weekStart: new Date(`${first.day}T00:00:00Z`) };
+}
+
 /**
  * H-59: counts for the seven local days before today (run on Monday: last Monday to Sunday),
  * saved once per week (a second run rewrites the same row). No model, no message text.
@@ -50,8 +57,7 @@ export async function recordQualityWeek(
     where: { id: tenantId },
     select: { timezone: true },
   });
-  const first = localDayRange(now, timezone, -WEEK_DAYS);
-  const range = { start: first.start, end: localDayRange(now, timezone, -1).end };
+  const { range, weekStart } = pastWeek(now, timezone);
   const [conversations, handedOff, response, unanswered, blocks, suggestions] = await Promise.all([
     activeConversations(tx, range),
     handedOffConversations(tx, range),
@@ -70,7 +76,6 @@ export async function recordQualityWeek(
       response.medianSeconds === null ? null : Math.round(response.medianSeconds),
     suggestions: suggestions.map((suggestion) => ({ ...suggestion })),
   };
-  const weekStart = new Date(`${first.day}T00:00:00Z`);
   await tx.qualityWeek.upsert({
     where: { tenantId_weekStart: { tenantId, weekStart } },
     create: { tenantId, weekStart, ...data },

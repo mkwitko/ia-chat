@@ -35,6 +35,8 @@ model Tenant {
   reviewRequestDelayHours Int         @default(3) @map("review_request_delay_hours")
   /// H-57: days without an attended visit before a client is offered for reactivation; on/off is Feature reactivation.
   reactivationDays        Int         @default(90) @map("reactivation_days")
+  /// H-79: the weekly review of answers by the judge model; only the operator turns it on.
+  qualityReviewEnabled   Boolean      @default(false) @map("quality_review_enabled")
   /// How the assistant introduces itself (spec 04, "Identificação").
   assistantName          String       @default("Assistente virtual") @map("assistant_name")
   /// How the assistant presents itself (owner decision, 24/11/2026; spec 01 "Limites").
@@ -104,6 +106,8 @@ model Tenant {
   timeOffs             TimeOff[]
   locations            Location[]
   knowledgeItems       KnowledgeItem[]
+  knowledgeDocuments   KnowledgeDocument[]
+  knowledgeChunks      KnowledgeChunk[]
   contacts             Contact[]
   conversations        Conversation[]
   messages             Message[]
@@ -129,6 +133,8 @@ model Tenant {
   calendars            CalendarIntegration[]
   featureSettings      FeatureSetting[]
   qualityWeeks         QualityWeek[]
+  qualityReviews       QualityReview[]
+  answerRatings        AnswerRating[]
   depositSettings      DepositSettings?
   assistantPlaybook    AssistantPlaybook?
   anamnesisSettings    AnamnesisSettings?

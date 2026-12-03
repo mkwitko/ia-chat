@@ -152,3 +152,28 @@ describe('tenant access grant (RN-35)', () => {
     expect(unknown.statusCode).toBe(404);
   });
 });
+
+describe('weekly quality review switch (H-79)', () => {
+  const toggle = (enabled: boolean, cookie = operator) =>
+    ctx.app.inject({
+      method: 'PUT',
+      url: `/api/operator/tenants/${tenantId}/quality-review`,
+      headers: { cookie },
+      payload: { enabled },
+    });
+  const row = async () =>
+    (await get(`/api/operator/clients?tenantId=${tenantId}`)).json<
+      { qualityReview: boolean }[]
+    >()[0];
+
+  it('is off by default, only the operator turns it on, and it is audited', async () => {
+    expect((await row())?.qualityReview).toBe(false);
+    expect((await toggle(true, owner)).statusCode).toBe(403);
+    expect((await toggle(true)).json()).toEqual({ enabled: true });
+    expect((await row())?.qualityReview).toBe(true);
+    const audits = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.auditLog.findMany({ where: { action: 'operator.quality_review' } }),
+    );
+    expect(audits).toHaveLength(1);
+  });
+});

@@ -24,6 +24,8 @@ const bodySchema = z
     answer: z.string().trim().min(1).max(MAX_ANSWER),
   })
   .strict();
+/** H-78: a draft generated from the owner's material keeps the link to it (card count). */
+const createSchema = bodySchema.extend({ documentId: z.uuid().optional() });
 const paramsSchema = z.object({ id: z.uuid() });
 
 export function registerKnowledgeRoutes(app: FastifyInstance): void {
@@ -50,19 +52,29 @@ function listKnowledge(request: FastifyRequest) {
 }
 
 async function createItem(request: FastifyRequest, reply: FastifyReply) {
-  const input = parsed(request, reply, bodySchema);
+  const input = parsed(request, reply, createSchema);
   if (!input) return reply;
   const { tenant, body } = input;
+  const { documentId, ...qa } = body;
   const item = await tenant.withTenant(async (tx) => {
+    // Under RLS: another tenant's id finds nothing and the link is dropped.
+    const document = documentId
+      ? await tx.knowledgeDocument.findFirst({ where: { id: documentId }, select: { id: true } })
+      : null;
     const created = await tx.knowledgeItem.create({
-      data: { ...body, tenantId: tenant.tenantId, source: KnowledgeSource.manual },
+      data: {
+        ...qa,
+        tenantId: tenant.tenantId,
+        source: KnowledgeSource.manual,
+        documentId: document?.id ?? null,
+      },
       select: SELECT,
     });
     await audit(tx, tenant, {
       entity: ENTITY,
       entityId: created.id,
       action: AuditAction.create,
-      after: body,
+      after: qa,
     });
     return created;
   });

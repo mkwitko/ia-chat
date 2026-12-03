@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { anonymize, Placeholder } from '@app/core';
 import * as z from 'zod';
-import { failureKindSchema, Verdict, verdictSchema } from './taxonomy.ts';
+import { failureKindSchema, Verdict, verdictSchema, type FailureKind } from './taxonomy.ts';
 import { Speaker } from './transcript.ts';
 
 // H-72: the golden set. Each case is one reply of the assistant with the conversation before it
@@ -11,6 +11,8 @@ export const GoldenSource = {
   approved: 'draft_approved',
   edited: 'draft_edited',
   discarded: 'draft_discarded',
+  /** H-79: the professional marked the answer "Resposta errada" in the panel. */
+  rated: 'answer_rated',
   fictitious: 'fictitious',
 } as const;
 export type GoldenSource = (typeof GoldenSource)[keyof typeof GoldenSource];
@@ -103,15 +105,44 @@ export function toCandidate(row: DraftRow): GoldenCase {
     id: row.turnId,
     source,
     facts: mask(row.facts),
-    lines: row.history.flatMap((message) => {
-      if (message.author === DraftAuthor.system) return [];
-      const speaker = message.author === DraftAuthor.patient ? Speaker.patient : Speaker.clinic;
-      return [{ speaker, text: mask(message.text) }];
-    }),
+    lines: historyLines(row.history, mask),
     reply: mask(row.draft),
     ...(edited ? { ownerVersion: mask(edited.text) } : {}),
     suggested: source === GoldenSource.approved ? Verdict.pass : Verdict.fail,
     label: null,
+  };
+}
+
+type History = DraftRow['history'];
+
+function historyLines(history: History, mask: (text: string) => string) {
+  return history.flatMap((message) => {
+    if (message.author === DraftAuthor.system) return [];
+    const speaker = message.author === DraftAuthor.patient ? Speaker.patient : Speaker.clinic;
+    return [{ speaker, text: mask(message.text) }];
+  });
+}
+
+/** H-79: one answer the professional rated wrong; their reason is already the label. */
+export interface RatedRow {
+  messageId: string;
+  reason: FailureKind;
+  reply: string;
+  history: History;
+  names: readonly string[];
+  facts: string;
+}
+
+export function toRatedCase(row: RatedRow): GoldenCase {
+  const mask = (text: string) => anonymize(text, row.names, KEEP);
+  return {
+    id: row.messageId,
+    source: GoldenSource.rated,
+    facts: mask(row.facts),
+    lines: historyLines(row.history, mask),
+    reply: mask(row.reply),
+    suggested: Verdict.fail,
+    label: { verdict: Verdict.fail, kinds: [row.reason], note: '' },
   };
 }
 

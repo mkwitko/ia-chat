@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { FeatureKey, ReadingKind, type Tx } from './index.ts';
+import { FailureKind, FeatureKey, KnowledgeDocumentKind, ReadingKind, type Tx } from './index.ts';
 
 /** Fixture rows of the Recursos tables (H-51): one owner choice. */
 async function seedFeatures(tx: Tx, tenantId: string): Promise<void> {
@@ -74,6 +74,23 @@ async function seedAnamnesis(tx: Tx, ids: { tenantId: string; contactId: string 
   });
 }
 
+/** Fixture of the owner's material (H-78): one fictitious pasted text, one chunk. */
+async function seedMaterial(tx: Tx, tenantId: string): Promise<void> {
+  const text = 'Estacionamento conveniado na rua de trás.';
+  const document = await tx.knowledgeDocument.create({
+    data: {
+      tenantId,
+      name: 'Perguntas do consultório',
+      kind: KnowledgeDocumentKind.text,
+      sizeBytes: text.length,
+      chars: text.length,
+    },
+  });
+  await tx.knowledgeChunk.create({
+    data: { tenantId, documentId: document.id, position: 0, text },
+  });
+}
+
 /** Fixture of a referral credit (H-74): a fictitious referred business and invoice. */
 async function seedReferralCredit(tx: Tx, tenantId: string): Promise<void> {
   await tx.referralCredit.create({
@@ -89,7 +106,29 @@ async function seedReferralCredit(tx: Tx, tenantId: string): Promise<void> {
   });
 }
 
-/** Rows of the Recursos, deposit, image reading, reactivation, referral, roteiro and anamnesis tables for the isolation test. */
+/** Fixture of a "Resposta errada" and a weekly review (H-79) on the first message. */
+async function seedAnswerQuality(tx: Tx, ids: { tenantId: string; contactId: string }) {
+  const message = await tx.message.findFirstOrThrow({
+    where: { conversation: { contactId: ids.contactId } },
+  });
+  const { tenantId } = ids;
+  const conversationId = message.conversationId;
+  await tx.answerRating.create({
+    data: { tenantId, conversationId, messageId: message.id, reason: FailureKind.too_long },
+  });
+  await tx.qualityReview.create({
+    data: {
+      tenantId,
+      conversationId,
+      weekStart: new Date('2027-01-04T00:00:00Z'),
+      passed: false,
+      failures: [FailureKind.too_long],
+      neurons: 90,
+    },
+  });
+}
+
+/** Rows of the Recursos, deposit, image reading, reactivation, referral, roteiro, material, quality and anamnesis tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
   await seedDeposit(tx, ids.tenantId);
@@ -97,5 +136,7 @@ export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: str
   await seedReactivation(tx, ids);
   await seedPlaybook(tx, ids.tenantId);
   await seedAnamnesis(tx, ids);
+  await seedMaterial(tx, ids.tenantId);
   await seedReferralCredit(tx, ids.tenantId);
+  await seedAnswerQuality(tx, ids);
 }

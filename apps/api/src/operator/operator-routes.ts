@@ -36,6 +36,7 @@ export function registerOperatorRoutes(app: FastifyInstance): void {
   app.get(`${BASE}/problems`, { preHandler }, (request) => recentOpsEvents(request.server.db));
   app.post(`${BASE}/tenants/:tenantId/access`, { preHandler }, grantAccess);
   app.get(`${BASE}/tenants/:tenantId/conversations`, { preHandler }, readConversations);
+  app.put(`${BASE}/tenants/:tenantId/quality-review`, { preHandler }, setQualityReview);
   app.get(OWNER_VIEW, { preHandler: requireTenant(Permission.billingManage) }, ownerView);
 }
 
@@ -87,6 +88,33 @@ async function readConversations(request: FastifyRequest, reply: FastifyReply) {
     });
     return tenantConversations(tx, now);
   });
+}
+
+const qualityReviewSchema = z.object({ enabled: z.boolean() }).strict();
+
+/** H-79: the weekly review by the judge model costs Neurons, so only the operator turns it on. */
+async function setQualityReview(request: FastifyRequest, reply: FastifyReply) {
+  const params = paramsSchema.safeParse(request.params);
+  const input = qualityReviewSchema.safeParse(request.body);
+  if (!params.success || !input.success) return invalid(reply);
+  const { tenantId } = params.data;
+  const { db } = request.server;
+  if (!(await db.client.tenant.findUnique({ where: { id: tenantId } }))) return notFound(reply);
+  const { enabled } = input.data;
+  await db.client.tenant.update({
+    where: { id: tenantId },
+    data: { qualityReviewEnabled: enabled },
+  });
+  const operatorId = operatorOf(request).userId;
+  await db.withTenant(tenantId, (tx) =>
+    auditOperator(tx, {
+      tenantId,
+      operatorId,
+      action: OperatorAction.qualityReview,
+      details: { enabled },
+    }),
+  );
+  return { enabled };
 }
 
 /** What the tenant's owner sees: who asked to look, why, and until when (RN-35). */

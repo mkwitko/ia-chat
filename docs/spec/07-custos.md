@@ -83,6 +83,10 @@ O master prompt pede preço fundamentado em custo e em disposição de pagamento
 - Módulos de voz e documentos: precificar quando forem especificados, com a mesma planilha.
 - Para o piloto: desconto em troca de depoimento, acesso aos números e indicações.
 
+## Avaliação semanal das respostas (H-79)
+
+Desligada por padrão; só o operador liga, por negócio. Juiz: Llama 3.3 70B no Cloudflare Workers AI (26.668 Neurons por milhão de tokens de entrada, 204.805 de saída, preços de 02/12/2026). Estimativa por conversa: cerca de 2.000 tokens de entrada (regras, tipos de falha, perfil e conversa) e 60 de saída, uns 65 Neurons; pior caso (30 mensagens de 500 caracteres, mais uma nova tentativa) perto de 150. Com 20 conversas por semana, cerca de 1.300 Neurons por negócio por semana; o teto rígido é 3.000 (`QUALITY_REVIEW_LIMITS` em `packages/ai/eval/weekly-review.ts`). A cota grátis do Workers AI é de 10.000 Neurons por dia para a conta toda, então cerca de 7 negócios cabem nela numa segunda; acima disso, US$ 0,011 por 1.000 Neurons: no máximo US$ 0,033 (cerca de R$ 0,18) por negócio por semana, uns R$ 0,80 por mês. Nenhuma chamada paga sai sem o operador ligar a avaliação daquele negócio.
+
 ## Custos que a planilha ainda não cobre
 
 - Resposta em áudio: de US$ 0,009 a US$ 0,072 por minuto de fala, conforme o provedor.

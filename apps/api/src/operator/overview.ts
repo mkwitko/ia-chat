@@ -29,6 +29,8 @@ export interface ClientRow {
   failedTurns: number;
   discardedTurns: number;
   handoffs: number;
+  /** H-79: the weekly review by the judge is on. */
+  qualityReview: boolean;
 }
 
 /**
@@ -100,5 +102,6 @@ async function clientRow(db: Db, tenant: TenantRow, now: Date): Promise<ClientRo
     failedTurns: count(TurnState.failed),
     discardedTurns: count(TurnState.discarded),
     handoffs,
+    qualityReview: tenant.qualityReviewEnabled,
   };
 }
