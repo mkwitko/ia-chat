@@ -13,13 +13,10 @@ export const EmptyArt = {
   library: 'library',
   /** H-77: WhatsApp conversations going into the assistant (tone import). */
   importChat: 'importChat',
-<<<<<<< HEAD
-  /** H-78: the owner's own material (a page behind a page, with a reply). */
-  material: 'material',
-=======
   services: 'services',
   packages: 'packages',
->>>>>>> origin/feat/assistant-playbook
+  /** H-78: the owner's own material (a page behind a page, with a reply). */
+  material: 'material',
 } as const;
 export type EmptyArt = (typeof EmptyArt)[keyof typeof EmptyArt];
 

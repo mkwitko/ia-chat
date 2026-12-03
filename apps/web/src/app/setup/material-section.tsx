@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { confirmRemove } from '@/components/ui/confirm-dialog';
+import { dateFormat, formatNumber } from '@/i18n/locale';
 import { notifyError } from '@/lib/notify';
 import { EmptyArt, EmptyArtDrawing } from '../screens/empty-art';
 import { RiseItem } from '../screens/rise';
@@ -18,13 +19,13 @@ const ICON: Readonly<Record<SourceKind, LucideIcon>> = {
   [SourceKind.site]: Globe,
 };
 const KB = 1024;
-const LOCALE = 'pt-BR';
-const DATE: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+const DATE = dateFormat({ day: '2-digit', month: 'short', year: 'numeric' });
+const ONE_DECIMAL = 10;
 
 /** "820 KB", "1,4 MB": what the card shows next to the type. */
 export function sizeLabel(bytes: number): string {
   if (bytes < KB * KB) return `${String(Math.max(1, Math.round(bytes / KB)))} KB`;
-  return `${(bytes / KB / KB).toLocaleString(LOCALE, { maximumFractionDigits: 1 })} MB`;
+  return `${formatNumber(Math.round((bytes / KB / KB) * ONE_DECIMAL) / ONE_DECIMAL)} MB`;
 }
 
 /** H-78: the professional's own documents, texts and site pages, and the drafts made from them. */
@@ -65,7 +66,7 @@ export function MaterialSection() {
 function SourceCard({ source }: Readonly<{ source: MaterialSource }>) {
   const remove = useRemoveSource();
   const Icon = ICON[source.kind];
-  const date = new Date(source.createdAt).toLocaleDateString(LOCALE, DATE);
+  const date = DATE.format(new Date(source.createdAt));
   return (
     <div className="flex h-full gap-4 rounded-xl border p-4">
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
