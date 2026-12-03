@@ -3,6 +3,7 @@ import { slugFor } from '@app/core';
 import { ActorType, TenantStatus, type Db } from '@app/db';
 import { APIError } from 'better-auth/api';
 import { Role } from '../auth/access.ts';
+import { linkReferral } from '../growth/referral-signup.ts';
 import { claimInvite } from './invite-store.ts';
 
 // Owner decision (25/11/2026): a new account needs an onboarding invite (H-37). The invite page
@@ -100,4 +101,5 @@ async function openTenant(db: Db, { inviteId, user }: { inviteId: string; user: 
       },
     });
   });
+  await linkReferral(db, { tenantId, emails: [user.email, invite.email] });
 }

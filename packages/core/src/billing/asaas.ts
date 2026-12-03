@@ -13,6 +13,7 @@ import {
   type NewCharge,
   type NewCustomer,
   type NewSubscription,
+  type PaymentValue,
   type ProviderPayment,
   type ProviderSubscription,
 } from './provider.ts';
@@ -154,6 +155,13 @@ export class AsaasClient implements BillingProvider {
   async getPayment(paymentId: string) {
     const path = `/payments/${paymentId}`;
     return toProviderPayment(await this.call({ method: Method.get, path }, paymentSchema));
+  }
+
+  async updatePayment(input: PaymentValue) {
+    // The docs disagree on what PUT /payments requires; type and date are sent unchanged.
+    const body = { billingType: BILLING_TYPE, value: toReais(input.cents), dueDate: input.dueDate };
+    const path = `/payments/${input.paymentId}`;
+    await this.call({ method: Method.put, path, body }, paymentSchema.partial());
   }
 
   async cancelCharge(paymentId: string) {

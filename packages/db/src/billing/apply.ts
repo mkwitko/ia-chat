@@ -1,5 +1,5 @@
 import { fromDateKey, PaymentState, type ProviderPayment } from '@app/core';
-import { Autonomy, SetupFee, TenantStatus } from '../../generated/prisma/enums.ts';
+import { Autonomy, ReferralState, SetupFee, TenantStatus } from '../../generated/prisma/enums.ts';
 import type { Db } from '../index.ts';
 
 type Client = Db['client'];
@@ -13,6 +13,7 @@ interface TenantState {
   billingPaidDueDate: Date | null;
   setupFee: SetupFee;
   setupFeePaymentId: string | null;
+  referralState: ReferralState | null;
 }
 
 /** Not paying yet (invited consultório before its first payment; or in a legacy trial). */
@@ -29,6 +30,7 @@ const TENANT_STATE = {
   billingPaidDueDate: true,
   setupFee: true,
   setupFeePaymentId: true,
+  referralState: true,
 } as const;
 
 /** A subscription invoice, or the one-off first charge (setup fee + first month). */
@@ -68,6 +70,8 @@ async function applyPaid(
   const feeSettled = firstCharge || tenant.setupFee !== SetupFee.due;
   const backOn = REOPENS.has(tenant.status) && clears && feeSettled;
   const trialEnded = tenant.trialEndedAt !== null && tenant.autonomy === Autonomy.off;
+  // H-76: a referred business's first payment makes it "assinou"; the referrer's credit follows.
+  const referralPaid = firstCharge && tenant.referralState === ReferralState.activated;
   await client.tenant.update({
     where: { id: tenant.id },
     data: {
@@ -77,6 +81,7 @@ async function applyPaid(
       ...(clears ? { billingOverdueSince: null, billingNoticeStep: 0 } : {}),
       ...(backOn ? { status: TenantStatus.active } : {}),
       ...(backOn && trialEnded ? { autonomy: Autonomy.approve } : {}),
+      ...(referralPaid ? { referralState: ReferralState.subscribed } : {}),
     },
   });
   return true;

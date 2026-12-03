@@ -1,0 +1,32 @@
+/// H-76: where a referred business stands. Kept on the referred tenant (platform table).
+enum ReferralState {
+  /// Cadastrou: the account was opened with the code.
+  signed_up
+  /// Ativou: it chose a plan (subscription created), first payment not confirmed yet.
+  activated
+  /// Assinou: the first payment was confirmed; the referrer earns its credit.
+  subscribed
+  /// Same CPF/CNPJ holder as the referrer (H-75): no discount on either side.
+  ineligible
+}
+
+/// H-74: a referrer's credit applied to one of its own monthly invoices. One per referred business
+/// and one per invoice (credits never stack on a month). The referred id has no FK: the record of
+/// money given outlives the referred tenant.
+model ReferralCredit {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid
+  referredTenantId String   @unique @map("referred_tenant_id") @db.Uuid
+  percent          Int
+  /// The Asaas invoice that took the discount, its due date and its value before the discount.
+  paymentId        String   @unique @map("payment_id")
+  dueDate          DateTime @map("due_date") @db.Date
+  fullCents        Int      @map("full_cents")
+  discountCents    Int      @map("discount_cents")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, dueDate])
+  @@map("referral_credits")
+}

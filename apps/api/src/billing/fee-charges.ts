@@ -1,8 +1,9 @@
 import {
+  afterDiscountCents,
   dateKey,
-  firstChargeCents,
   SETUP_FEE_INSTALLMENT,
   SETUP_FEE_INSTALLMENTS,
+  subscriptionCents,
   type BillingProvider,
   type ProviderPayment,
 } from '@app/core';
@@ -11,6 +12,8 @@ import type { RemoteInput, TenantRow } from './subscribe.ts';
 
 const FIRST_CHARGE_DESCRIPTION =
   'Taxa de implantação (parcela 1 de 2) e primeiro mês — Consultório Aberto';
+const referralNote = (percent: number) =>
+  ` (${String(percent)}% de desconto de indicação no primeiro mês)`;
 const SECOND_CHARGE_DESCRIPTION = 'Taxa de implantação (parcela 2 de 2) — Consultório Aberto';
 const FEE_REFERENCE = 'setup';
 const FIRST_INSTALLMENT = 1;
@@ -39,11 +42,14 @@ export async function createFeeCharges(
   if (row.setupFee !== SetupFee.due) return null;
   const { customerId, tomorrow } = input;
   const reference = `${FEE_REFERENCE}:${row.id}`;
+  const { referralPercent: percent } = input;
+  // H-74: the referral discount comes off the month only, rounded down in the client's favour.
+  const month = afterDiscountCents(subscriptionCents(input.plan, input.professionals), percent);
   const first = await provider.createCharge({
     customerId,
-    cents: firstChargeCents(input.plan, input.professionals),
+    cents: SETUP_FEE_INSTALLMENT + month,
     dueDate: dateKey(tomorrow),
-    description: FIRST_CHARGE_DESCRIPTION,
+    description: FIRST_CHARGE_DESCRIPTION + (percent > 0 ? referralNote(percent) : ''),
     reference: `${reference}:${String(FIRST_INSTALLMENT)}`,
   });
   const second = await provider

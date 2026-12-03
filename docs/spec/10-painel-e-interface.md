@@ -198,6 +198,8 @@ Aviso fixo de linha de base: os números começam na data do primeiro registro; 
 
 `/mais/conta`, resumo com Plano e uso, Assinatura e Avisos (resumo da semana e agenda de amanhã; o tema fica só em Mais › Aparência).
 
+**Indique e ganhe** (H-74 a H-76): o link e o código com os botões de compartilhar, a contagem de pedidos de convite, a tabela de desconto por plano (um cartão por plano com o percentual), quem abriu conta com o link (só o nome do negócio e o estado: cadastrou, ativou, assinou, não conta), os descontos ganhos, aplicados (mês e valor) e à espera, e as regras (só mensalidade, um por indicado, um por mês, mesmo CPF/CNPJ não conta). Cartões `rounded-2xl bg-card p-5 shadow-card` com ícone em quadrado jade, como em Recursos.
+
 ### Recursos
 
 `/mais/conta/recursos` (H-51, decisão do dono de 26/11/2026). Só o dono vê a linha em Conta e a tela. Uma lista com um interruptor por recurso do catálogo ([01](01-produto-e-planos.md), "Recursos"), nome e uma frase em palavras simples. Recurso fora do plano aparece desligado e travado, com "Disponível no plano X"; sem botão de compra nem aviso repetido. Cada toque salva na hora. Abaixo do interruptor, quando o recurso tem o que configurar, um link leva à tela dele ("Sinal por Pix": chave e sinais; "Retomar quem não marcou" e "Pedir avaliação": "Configurar", que abre Mensagens automáticas). Decisão do dono de 30/11/2026 (H-56): é o único lugar que liga e desliga; as telas que configuram um recurso só mostram o estado e apontam para cá. Com "Saldo de pacotes" desligado, a ficha do cliente não mostra Pacotes e o Início não lista pacotes acabando; com "Dinheiro recuperado" desligado, Resultados não mostra o bloco nem o detalhe por semana.

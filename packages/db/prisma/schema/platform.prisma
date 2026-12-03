@@ -21,6 +21,12 @@ model Tenant {
   reminderOffsetsMinutes Int[]        @default([1440, 120]) @map("reminder_offsets_minutes")
   /// M-11: the short code this business gives to others; created on first use.
   referralCode           String?      @unique @map("referral_code")
+  /// H-76: the business whose code brought this one (null = none, or the code was not valid).
+  referredByTenantId     String?      @map("referred_by_tenant_id") @db.Uuid
+  /// H-76: cadastrou -> ativou -> assinou, or ineligible (H-75); null when not referred.
+  referralState          ReferralState? @map("referral_state")
+  /// H-74: the discount of the plan this business subscribed to (its first month and the referrer's credit).
+  referralPercent        Int?         @map("referral_percent")
   /// M-10: wait before the one message to a lead that went quiet; on/off is Feature lead_follow_up (H-56).
   leadFollowUpDays       Int          @default(2) @map("lead_follow_up_days")
   /// The text the owner approved; null until they confirm one, and nothing is sent while null.
@@ -82,6 +88,8 @@ model Tenant {
   updatedAt              DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   specialtyPolicy SpecialtyPolicy? @relation(fields: [specialtyPolicyId], references: [id], onDelete: Restrict)
+  referredBy      Tenant?          @relation("Referral", fields: [referredByTenantId], references: [id], onDelete: SetNull)
+  referred        Tenant[]         @relation("Referral")
 
   memberships          Membership[]
   invitations          Invitation[]
@@ -120,7 +128,9 @@ model Tenant {
   qualityWeeks         QualityWeek[]
   depositSettings      DepositSettings?
   imageReadings        ImageReading[]
+  referralCredits      ReferralCredit[]
 
+  @@index([referredByTenantId])
   @@map("tenants")
 }
 

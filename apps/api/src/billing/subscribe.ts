@@ -9,7 +9,7 @@ import {
   canAddProfessional,
   type BillingProvider,
 } from '@app/core';
-import { SetupFee, TenantStatus, type Tx } from '@app/db';
+import { ReferralState, SetupFee, TenantStatus, type Tx } from '@app/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import type { TenantContext } from '../auth/tenant-guard.ts';
@@ -18,6 +18,7 @@ import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed } from '../setup/guarded.ts';
 import { fail, providerFailed } from './failures.ts';
 import { cancelFeeCharges, createFeeCharges, plusMonth } from './fee-charges.ts';
+import { referralPercent } from './referral-discount.ts';
 
 export const ENTITY = 'subscription';
 const DESCRIPTION = 'Assinatura Consultório Aberto';
@@ -42,6 +43,8 @@ export interface RemoteInput {
   now: Date;
   /** Professionals of the tenant: Clínica extras are priced in (H-67). */
   professionals: number;
+  /** H-74: off the first month (never the fee) for a referred business; 0 otherwise. */
+  referralPercent: number;
 }
 
 /** A plan takes the team as it is: one professional outside Clínica (H-67). */
@@ -95,9 +98,11 @@ interface Saved {
   plan: PlanId;
   now: Date;
   remote: Awaited<ReturnType<typeof createRemote>>;
+  referralPercent: number;
 }
 
-async function save(tx: Tx, tenant: TenantContext, { row, plan, now, remote }: Saved) {
+async function save(tx: Tx, tenant: TenantContext, saved: Saved) {
+  const { row, plan, now, remote, referralPercent } = saved;
   await tx.tenant.update({
     where: { id: row.id },
     data: {
@@ -116,6 +121,8 @@ async function save(tx: Tx, tenant: TenantContext, { row, plan, now, remote }: S
       billingEndsAt: null,
       // Usage before subscribing is not billed as overage: counting starts with the current month.
       billingOverageThrough: previousMonth(now),
+      // H-76: a referred business that chose a plan "ativou"; it "assinou" with the first payment.
+      ...(referralPercent > 0 ? { referralState: ReferralState.activated, referralPercent } : {}),
       // A cancelled tenant waits for its first payment in restricted mode.
       ...(row.status === TenantStatus.cancelled ? { status: TenantStatus.restricted } : {}),
     },
@@ -156,16 +163,19 @@ export async function subscribe(
     select: { email: true },
   });
   const now = new Date();
+  const { document } = row;
+  const percent = await referralPercent(request.server.db, row, body.plan);
   try {
-    const { document } = row;
     const remote = await createRemote(provider, row, {
       email,
       document,
       plan: body.plan,
       now,
       professionals,
+      referralPercent: percent,
     });
-    await tenant.withTenant((tx) => save(tx, tenant, { row, plan: body.plan, now, remote }));
+    const saved = { row, plan: body.plan, now, remote, referralPercent: percent };
+    await tenant.withTenant((tx) => save(tx, tenant, saved));
   } catch (error) {
     return providerFailed(request, reply, error);
   }

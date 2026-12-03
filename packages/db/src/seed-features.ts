@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { FeatureKey, ReadingKind, type Tx } from './index.ts';
 
 /** Fixture rows of the Recursos tables (H-51): one owner choice. */
@@ -49,10 +50,26 @@ async function seedReactivation(
   });
 }
 
-/** Rows of the Recursos, deposit, image reading and reactivation tables for the isolation test. */
+/** Fixture of a referral credit (H-74): a fictitious referred business and invoice. */
+async function seedReferralCredit(tx: Tx, tenantId: string): Promise<void> {
+  await tx.referralCredit.create({
+    data: {
+      tenantId,
+      referredTenantId: randomUUID(),
+      percent: 30,
+      paymentId: `pay_fixture_${randomUUID()}`,
+      dueDate: new Date('2027-03-05T00:00:00Z'),
+      fullCents: 29_700,
+      discountCents: 8_910,
+    },
+  });
+}
+
+/** Rows of the Recursos, deposit, image reading, reactivation and referral tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
   await seedDeposit(tx, ids.tenantId);
   await seedReading(tx, ids);
   await seedReactivation(tx, ids);
+  await seedReferralCredit(tx, ids.tenantId);
 }

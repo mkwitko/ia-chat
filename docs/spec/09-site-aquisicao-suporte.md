@@ -126,7 +126,7 @@ Depois da ativação, o Início mostra uma lista curta: tom de voz, lembretes (j
 
 | Canal | Como |
 |---|---|
-| Indicação | Mês grátis para quem indica e para quem entra; link próprio no painel |
+| Indicação | Desconto de 20% a 50% numa mensalidade (pelo plano do indicado) para quem indica e para quem entra, nunca na taxa de implantação (H-74); link próprio no painel; o formulário de convite explica o desconto a quem chega pelo link |
 | "Atendido por" | Assinatura opcional e discreta no perfil do WhatsApp Business do cliente, com desconto para quem mantém |
 | Demonstração | Número público de consultório fictício; QR code em material e eventos |
 | Conteúdo curto | Vídeos de conversas reais anonimizadas e de configuração em minutos |

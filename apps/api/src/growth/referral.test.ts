@@ -113,7 +113,11 @@ describe('no message to a referred person (RN: indicação sem disparo)', () => 
     const dir = path.resolve(import.meta.dirname, '../../../..');
     const files = [
       'apps/api/src/growth/referral-routes.ts',
+      'apps/api/src/growth/referral-signup.ts',
+      'apps/api/src/billing/referral-discount.ts',
+      'apps/worker/src/billing/referral-credit.ts',
       'packages/core/src/growth/referral.ts',
+      'packages/core/src/growth/referral-reward.ts',
     ];
     const forbidden = /email|outbox|@app\/channels|notify|push|sendProactive|sendTemplate|channel/i;
     for (const file of files) {
