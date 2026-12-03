@@ -22,7 +22,7 @@ export const NAV_FRAME =
   'fixed inset-x-0 bottom-0 z-10 rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(0_0_0/0.25)] md:static md:inset-auto md:m-3 md:mr-0 md:flex md:w-64 md:shrink-0 md:flex-col md:gap-5 md:rounded-3xl md:px-3 md:py-5 md:shadow-card md:transition-[width] md:duration-200 motion-reduce:transition-none md:data-[collapsed=true]:w-[4.5rem]';
 const ACTIVE_MARK = 'is-active';
 // The "Mais" tab only shows on the phone, where these screens are reached from it.
-const MORE_CHILDREN = [Route.onboarding, Route.results, Route.clinic];
+const MORE_CHILDREN = [Route.results, Route.clinic];
 
 /** "Mais" gives way to the group from md; Resultados is sidebar-only and not for the receptionist. */
 export const hiddenClass = (to: string, canSeeResults: boolean) =>
@@ -35,8 +35,6 @@ export const hiddenClass = (to: string, canSeeResults: boolean) =>
 /** Bottom bar on the phone, sidebar from md up (spec 10, "Navegação"); the sidebar folds to a rail. */
 export function Navigation({ pending }: Readonly<{ pending: number }>) {
   const { pathname } = useLocation();
-  // The guided setup is one task per screen: on the phone the tab bar steps aside.
-  const inSetup = pathname.startsWith(Route.onboarding);
   const { collapsed, setCollapsed } = useSidebar(pathname);
   const fold = {
     collapsed,
@@ -49,7 +47,7 @@ export function Navigation({ pending }: Readonly<{ pending: number }>) {
       aria-label={NavCopy.label}
       data-collapsed={collapsed}
       className={cn(
-        (inSetup || inThread(pathname)) && PHONE_HIDDEN,
+        inThread(pathname) && PHONE_HIDDEN,
         NAV_FRAME,
         'md:overflow-x-hidden md:overflow-y-auto',
       )}

@@ -1,18 +1,8 @@
-import {
-  CircleAlert,
-  CircleCheck,
-  Clock,
-  Lightbulb,
-  ListChecks,
-  type LucideIcon,
-} from 'lucide-react';
+import { CircleAlert, CircleCheck, Clock, Lightbulb, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Route } from '@/routes';
-import { ProgressBar } from '../screens/progress-bar';
 import { usePaymentStatus } from './use-payment-status';
-import { useSetupProgress } from '../shell/setup-progress';
 import { useServiceAlerts } from '../shell/use-service-alerts';
 import { HomeCopy } from './home-copy';
 import { StatusKind, topStatus, type StatusAction, type TopStatus } from './status-model';
@@ -22,7 +12,6 @@ const Copy = HomeCopy.status;
 
 export function useTopStatus(): TopStatus {
   const alerts = useServiceAlerts();
-  const setup = useSetupProgress();
   const payment = usePaymentStatus();
   const tip = useNextTip();
   return topStatus({
@@ -30,12 +19,6 @@ export function useTopStatus(): TopStatus {
       title: alert.message,
       action: { label: alert.action, onAction: alert.onAction },
     })),
-    setup: setup && {
-      title: Copy.setupTitle(setup.currentTitle),
-      done: setup.done,
-      total: setup.total,
-      action: { label: Copy.setupAction, to: Route.onboarding },
-    },
     payment,
     tip: tip && { title: tip.title, action: { label: TipCopy.open, to: tip.to } },
   });
@@ -43,7 +26,6 @@ export function useTopStatus(): TopStatus {
 
 const ICON: Record<StatusKind, LucideIcon> = {
   [StatusKind.problem]: CircleAlert,
-  [StatusKind.setup]: ListChecks,
   [StatusKind.payment]: Clock,
   [StatusKind.tip]: Lightbulb,
   [StatusKind.ok]: CircleCheck,
@@ -52,7 +34,6 @@ const ICON: Record<StatusKind, LucideIcon> = {
 function titleOf(status: TopStatus): string {
   switch (status.kind) {
     case StatusKind.problem:
-    case StatusKind.setup:
     case StatusKind.payment:
       return status.title;
     case StatusKind.tip:
@@ -65,20 +46,6 @@ function titleOf(status: TopStatus): string {
 }
 
 function Detail({ status }: Readonly<{ status: TopStatus }>) {
-  if (status.kind === StatusKind.setup) {
-    const label = Copy.setupProgress(status.done, status.total);
-    return (
-      <div className="flex items-center gap-3">
-        <ProgressBar
-          value={status.done}
-          total={status.total}
-          label={label}
-          className="max-w-56 flex-1"
-        />
-        <span className="text-sm text-muted-foreground">{label}</span>
-      </div>
-    );
-  }
   if (status.kind === StatusKind.payment)
     return <p className="text-pretty text-muted-foreground">{status.body}</p>;
   if (status.kind === StatusKind.tip) return <p className="text-pretty">{status.title}</p>;
@@ -104,7 +71,7 @@ function ActionButton({ action, strong }: Readonly<{ action: StatusAction; stron
 export function StatusCard({ status }: Readonly<{ status: TopStatus }>) {
   const Icon = ICON[status.kind];
   const problem = status.kind === StatusKind.problem;
-  const strong = problem || status.kind === StatusKind.setup;
+  const strong = problem;
   return (
     <section
       aria-label={Copy.label}

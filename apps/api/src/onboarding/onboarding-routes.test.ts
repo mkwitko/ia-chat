@@ -90,7 +90,7 @@ describe('progress', () => {
     });
   });
 
-  it('activates only with the WhatsApp connected, in "aprovar antes de enviar"', async () => {
+  it('activates only with the WhatsApp and the hours, in "aprovar antes de enviar"', async () => {
     const { call, tenantId } = await newTenant();
     await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { autonomy: 'auto' } });
     const activate = () => call('PUT', '/api/onboarding/steps/activation', { status: 'done' });
@@ -99,6 +99,10 @@ describe('progress', () => {
       (await call('PUT', '/api/onboarding/steps/whatsapp', { status: 'done' })).statusCode,
     ).toBe(409);
     await connectWhatsapp(tenantId);
+    expect((await activate()).json()).toEqual({ error: 'hours_required' });
+    await call('PUT', '/api/availability', {
+      rules: [{ weekday: 2, start: '07:00', end: '20:00' }],
+    });
     expect((await activate()).statusCode).toBe(200);
     const tenant = await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } });
     expect(tenant.autonomy).toBe('approve');

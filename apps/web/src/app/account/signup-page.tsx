@@ -40,7 +40,7 @@ export function InviteSignUp(props: Readonly<InviteSignUpProps>) {
   const google = () =>
     void authClient.signIn.social({
       provider: GOOGLE,
-      callbackURL: panelUrl(team ? returnTo : Route.onboarding),
+      callbackURL: panelUrl(team ? returnTo : Route.clinic),
       errorCallbackURL: panelUrl(returnTo),
     });
   return (

@@ -20,6 +20,7 @@ import { SummaryScreen } from '../screens/summary-screen';
 import { useServices } from '../setup/setup-api';
 import { useQrStatus } from '../whatsapp/qr-api';
 import { useWhatsappStatus } from '../whatsapp/whatsapp-api';
+import { ActivateCard } from './activate-card';
 import { ClinicCopy as Copy } from './clinic-copy';
 import {
   addressSummary,
@@ -31,6 +32,7 @@ import {
   servicesSummary,
   teamSummary,
   summaryOf,
+  TopicStatus,
   whatsappSummary,
 } from './clinic-model';
 
@@ -132,7 +134,14 @@ function useRunningItems(): SummaryItem[] {
 /** Meu consultório (owner, 26/11/2026): a summary, one row per topic, each opening its editor. */
 export function ClinicScreen() {
   const items = [...useAboutItems(), ...useRunningItems()];
+  const ready = items.every((item) => item.summary && item.summary.status !== TopicStatus.todo);
   return (
-    <SummaryScreen title={Copy.title} intro={Copy.intro} items={items} help={HelpArticle.clinic} />
+    <SummaryScreen
+      title={Copy.title}
+      intro={Copy.intro}
+      items={items}
+      help={HelpArticle.clinic}
+      top={<ActivateCard ready={ready} />}
+    />
   );
 }
