@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { maskPhone } from '@/lib/phone';
 import { Button } from '@/components/ui/button';
 import { notifySaveError } from '../setup/feedback';
 import { AreaField, TextField } from '../setup/fields';
@@ -87,9 +88,16 @@ interface FieldsProps {
   set: (field: Field) => (value: string) => void;
 }
 
-const SHORT_FIELDS: readonly { field: Field; label: string; type?: string }[] = [
+interface ShortField {
+  field: Field;
+  label: string;
+  type?: string;
+  mask?: (typed: string) => string;
+}
+
+const SHORT_FIELDS: readonly ShortField[] = [
   { field: 'name', label: Copy.name },
-  { field: 'phone', label: Copy.phone, type: 'tel' },
+  { field: 'phone', label: Copy.phone, type: 'tel', mask: maskPhone },
   { field: 'address', label: Copy.address },
   { field: 'website', label: Copy.website, type: 'url' },
   { field: 'social', label: Copy.social },
@@ -98,13 +106,15 @@ const SHORT_FIELDS: readonly { field: Field; label: string; type?: string }[] = 
 function ReviewFields({ draft, set }: Readonly<FieldsProps>) {
   return (
     <div className="grid gap-4">
-      {SHORT_FIELDS.map(({ field, label, type }) => (
+      {SHORT_FIELDS.map(({ field, label, type, mask }) => (
         <TextField
           key={field}
           id={`review-${field}`}
           label={label}
-          value={draft[field]}
-          onChange={set(field)}
+          value={mask ? mask(draft[field]) : draft[field]}
+          onChange={(value) => {
+            set(field)(mask ? mask(value) : value);
+          }}
           maxLength={300}
           placeholder={Copy.notFound}
           {...(type ? { type } : {})}

@@ -9,7 +9,7 @@ import { EditorScreen } from '../screens/editor-screen';
 import { IconEmptyState } from '../screens/empty-state';
 import { RiseItem } from '../screens/rise';
 import { notifySaveError } from '../setup/feedback';
-import { formatPhone } from '../customers/customer-format';
+import { formatPhone } from '@/lib/phone';
 import {
   useReactivation,
   useSaveReactivationDays,

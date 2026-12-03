@@ -2,6 +2,7 @@ import { ScanText } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { maskDocument } from '@/lib/document-mask';
 import { notifyError } from '@/lib/notify';
 import { CardList, Note, Section } from '../screens/section';
 import { isoDayLabel } from './customer-packages';
@@ -15,12 +16,10 @@ import {
 import { ReadingsCopy as Copy } from './readings-copy';
 
 const FIELDS = Object.values(IdField);
-const CPF = /^(\d{3})(\d{3})(\d{3})(\d{2})$/;
-const formatCpf = (digits: string) => digits.replace(CPF, '$1.$2.$3-$4');
 
 /** How each field reads on screen: CPF with dots, the date as dd/mm/aaaa. */
 function shown(field: IdField, value: string): string {
-  if (field === IdField.cpf) return formatCpf(value);
+  if (field === IdField.cpf) return maskDocument(value);
   if (field === IdField.birthDate) return isoDayLabel(value);
   return value;
 }

@@ -3,12 +3,13 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
+import { Package } from 'lucide-react';
 import { formatCents } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
 import { TextField } from '../setup/fields';
 import { useRegisterPackage, type PackageOption } from './packages-api';
 import { PackagesCopy as Copy } from './packages-copy';
-import { SelectField } from './select-field';
 
 const DAY_LENGTH = 10;
 const FIRST = '0';
@@ -38,7 +39,7 @@ function NoOptions() {
     <div className="grid gap-1 px-4 pt-3 text-sm text-muted-foreground md:px-0">
       <p>{Copy.noOptions}</p>
       <Link
-        to={Route.clinicServices}
+        to={Route.clinicPackages}
         className="flex min-h-11 w-fit items-center font-semibold text-foreground underline-offset-4 hover:underline"
       >
         {Copy.openProfile}
@@ -79,19 +80,8 @@ function RegisterForm(props: Readonly<Props>) {
       }}
     >
       <h3 className="text-base">{Copy.registerHeading}</h3>
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
-        <SelectField
-          id="package-choice"
-          label={Copy.package}
-          value={fields.choice}
-          onChange={fields.setChoice}
-        >
-          {props.options.map((option, index) => (
-            <option key={`${option.name}-${String(index)}`} value={String(index)}>
-              {Copy.option(option.name, option.sessions ?? 0, formatCents(option.priceCents))}
-            </option>
-          ))}
-        </SelectField>
+      <PackageChoice options={props.options} value={fields.choice} onChange={fields.setChoice} />
+      <div className="grid gap-3 sm:max-w-56">
         <TextField
           id="package-date"
           label={Copy.date}
@@ -124,6 +114,67 @@ function PaidCheckbox({
         }}
       />
       {Copy.paidLabel}
+    </label>
+  );
+}
+
+interface ChoiceProps {
+  options: readonly PackageOption[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+/** The profile's packages as cards to tap, one chosen (a radio group, no dropdown to open). */
+function PackageChoice({ options, value, onChange }: Readonly<ChoiceProps>) {
+  return (
+    <fieldset className="grid gap-2">
+      <legend className="pb-2 text-sm font-medium">{Copy.package}</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {options.map((option, index) => (
+          <ChoiceCard
+            key={`${option.name}-${String(index)}`}
+            option={option}
+            chosen={value === String(index)}
+            onPick={() => {
+              onChange(String(index));
+            }}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+interface CardProps {
+  option: PackageOption;
+  chosen: boolean;
+  onPick: () => void;
+}
+
+function ChoiceCard({ option, chosen, onPick }: Readonly<CardProps>) {
+  return (
+    <label
+      className={cn(
+        'flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card p-3 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+        chosen ? 'border-primary' : 'border-transparent hover:border-line-strong',
+      )}
+    >
+      <input
+        type="radio"
+        name="package-choice"
+        className="sr-only"
+        checked={chosen}
+        onChange={onPick}
+      />
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-jade-soft text-jade-ink">
+        <Package className="size-5" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <span className="grid min-w-0">
+        <span className="font-semibold">{option.name}</span>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {Copy.optionDetail(option.sessions ?? 0, formatCents(option.priceCents))}
+        </span>
+      </span>
     </label>
   );
 }

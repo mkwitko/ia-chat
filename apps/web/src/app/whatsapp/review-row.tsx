@@ -1,4 +1,5 @@
 import { LoadError } from '../inbox/query-states';
+import { formatPhone } from '@/lib/phone';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -18,7 +19,8 @@ interface RowProps {
   onMessages: () => void;
 }
 
-const nameOf = (contact: StagedContact) => contact.name ?? contact.phone ?? Copy.noName;
+const nameOf = (contact: StagedContact) =>
+  contact.name ?? (contact.phone ? formatPhone(contact.phone) : Copy.noName);
 
 /** One person from the phone book or an old thread: become a client, and bring the messages (off by default). */
 export function ReviewRow({ contact, state, onClient, onMessages }: Readonly<RowProps>) {
@@ -53,7 +55,7 @@ export function ReviewRow({ contact, state, onClient, onMessages }: Readonly<Row
 
 function ContactLine({ contact }: Readonly<{ contact: StagedContact }>) {
   const details = [
-    contact.name ? contact.phone : null,
+    contact.name && contact.phone ? formatPhone(contact.phone) : null,
     contact.messageCount > 0 ? Copy.messageCount(contact.messageCount) : Copy.noMessages,
     contact.lastMessageAt ? Copy.lastMessage(dayLabel(contact.lastMessageAt)) : null,
   ];

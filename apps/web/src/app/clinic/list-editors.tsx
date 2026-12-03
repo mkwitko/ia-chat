@@ -24,7 +24,7 @@ export function ServicesEditor() {
   const services = useServices();
   const packages = useProfile().data?.profile.packages.length ?? 0;
   return (
-    <EditorScreen title={ClinicCopy.services} intro={EditorCopy.servicesIntro} back={BACK}>
+    <EditorScreen title={ClinicCopy.services} intro={EditorCopy.servicesIntro} back={BACK} bare>
       {services.isPending && <CardSkeleton />}
       {services.isError && (
         <LoadError message={CommonCopy.loadFailed} onRetry={() => void services.refetch()} />
@@ -55,8 +55,9 @@ export function PackagesEditor() {
       title={EditorCopy.packagesHeading}
       intro={EditorCopy.packagesIntro}
       back={{ to: Route.clinicServices, label: ClinicCopy.services }}
+      bare
     >
-      <PackagesSection titled={false} />
+      <PackagesSection />
     </EditorScreen>
   );
 }

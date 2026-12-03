@@ -1,6 +1,7 @@
 import { useDeferredValue, useState } from 'react';
+import { maskPhone, phoneComplete } from '@/lib/phone';
 import { Button } from '@/components/ui/button';
-import { TextField } from '../setup/fields';
+import { MaskedField, TextField } from '../setup/fields';
 import { BookingCopy as Copy, AgendaCopy } from './agenda-copy';
 import { usePatients, type Patient, type PatientChoice } from './agenda-api';
 
@@ -71,7 +72,7 @@ function NewPatient({ onChange }: Readonly<PickerProps>) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const report = (next: { name: string; phone: string }) => {
-    const ready = Boolean(next.name.trim() && next.phone.trim());
+    const ready = Boolean(next.name.trim()) && phoneComplete(next.phone);
     onChange(ready ? { newPatient: { name: next.name.trim(), phone: next.phone.trim() } } : null);
   };
   return (
@@ -86,8 +87,10 @@ function NewPatient({ onChange }: Readonly<PickerProps>) {
         }}
         maxLength={120}
       />
-      <TextField
+      <MaskedField
         id="patient-phone"
+        mask={maskPhone}
+        placeholder={Copy.phonePlaceholder}
         label={Copy.phone}
         hint={Copy.phoneHint}
         value={phone}

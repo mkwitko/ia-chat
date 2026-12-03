@@ -47,6 +47,25 @@ export function TextField({
   );
 }
 
+/**
+ * A `TextField` that reshapes what is typed or pasted (`maskReais`, `maskPhone`, `maskDocument`):
+ * the value is always the masked text, so parse it with the matching helper.
+ */
+export function MaskedField({
+  mask,
+  onChange,
+  ...rest
+}: Readonly<FieldProps & InputProps & { mask: (typed: string) => string }>) {
+  return (
+    <TextField
+      onChange={(typed) => {
+        onChange(mask(typed));
+      }}
+      {...rest}
+    />
+  );
+}
+
 export function AreaField({
   id,
   label,
