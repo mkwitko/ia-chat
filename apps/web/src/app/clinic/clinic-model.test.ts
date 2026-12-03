@@ -54,7 +54,7 @@ describe('settings summary', () => {
   it('counts the WhatsApp connected by QR code, with the number written as people do', () => {
     const qr = { status: ChannelStatus.connected, displayPhone: '+554888257423', session: null };
     expect(whatsappSummary(null, qr)).toEqual({
-      value: 'Conectado: +55 48 8825-7423',
+      value: 'Conectado: (48) 8825-7423',
       status: TopicStatus.done,
     });
     expect(whatsappSummary(null, null).status).toBe(TopicStatus.todo);

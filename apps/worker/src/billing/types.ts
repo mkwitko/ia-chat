@@ -22,4 +22,6 @@ export interface BillingResult {
   overageCharged: number;
   /** Cancelled subscriptions whose paid period ran out today. */
   ended: number;
+  /** Referral credits put on an invoice today (H-74). */
+  referralCredits: number;
 }

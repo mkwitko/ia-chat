@@ -1,211 +1,140 @@
-import { confirmRemove } from '@/components/ui/confirm-dialog';
-import { CommonCopy } from '../setup/setup-copy';
+import { Layers, Package } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { formatCents, parseReais } from '@/lib/money';
-import { AddButton } from '../setup/add-button';
-import { AnimatePresence } from 'motion/react';
+import { confirmRemove } from '@/components/ui/confirm-dialog';
+import { formatCents } from '@/lib/money';
+import { EmptyArt } from '../screens/empty-art';
+import { EmptyState } from '../screens/empty-state';
+import { AddCard, CARD_GRID, FULL_ROW, PriceCard } from '../screens/price-card';
 import { RiseItem } from '../screens/rise';
 import { feedback } from '../setup/feedback';
-import { TextField } from '../setup/fields';
+import { PackageForm } from './package-form';
 import { useProfilePatch, type BusinessPackage } from './profile-api';
 import { ProfileCopy as Copy } from './profile-copy';
 
-const EMPTY = '';
-const MAX_SESSIONS = 100;
+const NEW = -1;
+const CLOSED = null;
 
-/** M-04: packages with an exact price the assistant quotes ("4 sessões", R$ 800,00). */
-export function PackagesSection({ titled = true }: Readonly<{ titled?: boolean }>) {
+/** M-04: packages with an exact price the assistant quotes ("4 sessões", R$ 800,00), as cards. */
+export function PackagesSection() {
   const { profile, patch, pending } = useProfilePatch();
+  const [open, setOpen] = useState<number | null>(CLOSED);
   if (!profile.data) return null;
   const packages = profile.data.profile.packages;
+  const close = () => {
+    setOpen(CLOSED);
+  };
+  // The patch updates the cache at once, so the card shows the new values while it saves.
   const save = (next: BusinessPackage[]) => {
     patch({ packages: next }, feedback);
+    close();
   };
+  const add = () => {
+    setOpen(NEW);
+  };
+  if (packages.length === 0 && open === CLOSED) return <NoPackages onAdd={add} />;
+  const card = { packages, open, setOpen, add, close, save, pending };
   return (
-    <section className="grid gap-3" aria-labelledby={titled ? 'packages-heading' : undefined}>
-      {titled && (
-        <>
-          <h2 id="packages-heading" className="text-lg">
-            {Copy.packagesHeading}
-          </h2>
-          <p className="text-sm text-muted-foreground">{Copy.packagesIntro}</p>
-        </>
-      )}
-      {packages.length === 0 && <p className="text-sm">{Copy.noPackages}</p>}
-      <PackageList
-        packages={packages}
-        pending={pending}
-        onRemove={(index) => {
-          save(packages.filter((_, at) => at !== index));
-        }}
-      />
-      <AddPackage
-        pending={pending}
-        onAdd={(item) => {
-          save([...packages, item]);
-        }}
-      />
-    </section>
-  );
-}
-
-interface ListProps {
-  packages: BusinessPackage[];
-  pending: boolean;
-  onRemove: (index: number) => void;
-}
-
-function PackageList({ packages, pending, onRemove }: Readonly<ListProps>) {
-  if (packages.length === 0) return null;
-  return (
-    <ul className="divide-y rounded-xl bg-card shadow-card">
+    <ul className={CARD_GRID}>
       <AnimatePresence initial={false}>
         {packages.map((item, index) => (
           <RiseItem
             key={`${item.name}-${String(index)}`}
-            className="flex items-center gap-3 py-2 pr-1 pl-4"
+            index={index}
+            className={open === index ? FULL_ROW : ''}
           >
-            <span className="grid min-w-0 flex-1">
-              <span className="font-medium">{item.name}</span>
-              <span className="text-sm text-muted-foreground tabular-nums">
-                {item.sessions === undefined
-                  ? formatCents(item.priceCents)
-                  : `${Copy.packageSessionsCount(item.sessions)} · ${formatCents(item.priceCents)}`}
-              </span>
-            </span>
-            <Button
-              variant="ghost"
-              className="text-danger"
-              aria-label={Copy.removePackage(item.name)}
-              disabled={pending}
-              onClick={() => {
-                confirmRemove(Copy.removePackageConfirm(item.name), onRemove, index);
-              }}
-            >
-              {CommonCopy.remove}
-            </Button>
+            <PackageSlot {...card} index={index} />
           </RiseItem>
         ))}
+        <RiseItem key="new" index={packages.length} className={open === NEW ? FULL_ROW : ''}>
+          <PackageSlot {...card} index={NEW} />
+        </RiseItem>
       </AnimatePresence>
     </ul>
   );
 }
 
-function usePackageForm(onAdd: (item: BusinessPackage) => void) {
-  const [name, setName] = useState(EMPTY);
-  const [price, setPrice] = useState(EMPTY);
-  const [sessions, setSessions] = useState(EMPTY);
-  const priceCents = parseReais(price);
-  const count = sessions === EMPTY ? undefined : Number(sessions);
-  const ready = priceCents !== null && name.trim().length > 0;
-  const submit = () => {
-    if (priceCents === null || !ready) return;
-    onAdd({ name: name.trim(), priceCents, ...(count ? { sessions: count } : {}) });
-    setName(EMPTY);
-    setPrice(EMPTY);
-    setSessions(EMPTY);
-  };
-  return {
-    name,
-    setName,
-    price,
-    setPrice,
-    sessions,
-    setSessions,
-    invalid: price !== EMPTY && priceCents === null,
-    ready,
-    submit,
-  };
-}
-
-interface AddProps {
+interface SlotProps {
+  packages: BusinessPackage[];
+  index: number;
+  open: number | null;
+  setOpen: (index: number) => void;
+  add: () => void;
+  close: () => void;
+  save: (next: BusinessPackage[]) => void;
   pending: boolean;
-  onAdd: (item: BusinessPackage) => void;
 }
 
-/** The form opens only when asked (round 3: no empty fields waiting on the page). */
-function AddPackage({ pending, onAdd }: Readonly<AddProps>) {
-  const [open, setOpen] = useState(false);
-  if (!open)
+/** One place in the grid: the card, its editor when open, or the "add" card at the end. */
+function PackageSlot({
+  packages,
+  index,
+  open,
+  setOpen,
+  add,
+  close,
+  save,
+  pending,
+}: Readonly<SlotProps>) {
+  const item = packages[index];
+  const others = packages.filter((_, at) => at !== index);
+  if (open === index)
     return (
-      <AddButton
-        label={Copy.addPackage}
-        onClick={() => {
-          setOpen(true);
+      <PackageForm
+        initial={item}
+        pending={pending}
+        onCancel={close}
+        onSave={(next) => {
+          save(item ? packages.map((old, at) => (at === index ? next : old)) : [...packages, next]);
         }}
+        onRemove={
+          item &&
+          (() => {
+            confirmRemove(Copy.removePackageConfirm(item.name), save, others);
+          })
+        }
       />
     );
-  const close = () => {
-    setOpen(false);
-  };
+  if (!item) return <AddCard label={Copy.addPackage} onClick={add} />;
   return (
-    <PackageForm
-      pending={pending}
-      onAdd={(item) => {
-        onAdd(item);
-        close();
+    <PackageCard
+      item={item}
+      onEdit={() => {
+        setOpen(index);
       }}
-      onCancel={close}
     />
   );
 }
 
-function PackageForm({ pending, onAdd, onCancel }: Readonly<AddProps & { onCancel: () => void }>) {
-  const form = usePackageForm(onAdd);
-  const { name, setName, price, setPrice, invalid, ready, submit } = form;
+function PackageCard({ item, onEdit }: Readonly<{ item: BusinessPackage; onEdit: () => void }>) {
+  const each = item.sessions ? Math.round(item.priceCents / item.sessions) : null;
   return (
-    <form
-      className="grid grid-cols-2 items-end gap-3 rounded-xl bg-card shadow-card p-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
-    >
-      <div className="col-span-2">
-        <TextField
-          id="package-name"
-          label={Copy.packageName}
-          value={name}
-          onChange={setName}
-          maxLength={80}
-        />
-      </div>
-      <SessionsField value={form.sessions} onChange={form.setSessions} />
-      <TextField
-        id="package-price"
-        label={Copy.packagePrice}
-        inputMode="decimal"
-        value={price}
-        onChange={setPrice}
-        aria-invalid={invalid}
-      />
-      <div className="col-span-2 flex gap-2">
-        <Button type="submit" disabled={pending || !ready}>
-          {Copy.addPackage}
-        </Button>
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          {CommonCopy.cancel}
-        </Button>
-      </div>
-    </form>
+    <PriceCard
+      icon={Package}
+      title={item.name}
+      price={formatCents(item.priceCents)}
+      chips={
+        item.sessions ? [{ icon: Layers, label: Copy.packageSessionsCount(item.sessions) }] : []
+      }
+      note={each === null ? undefined : Copy.perSession(formatCents(each))}
+      editLabel={Copy.editPackageLabel(item.name)}
+      onEdit={onEdit}
+    />
   );
 }
 
-function SessionsField({
-  value,
-  onChange,
-}: Readonly<{ value: string; onChange: (value: string) => void }>) {
+function NoPackages({ onAdd }: Readonly<{ onAdd: () => void }>) {
   return (
-    <TextField
-      id="package-sessions"
-      label={Copy.packageSessions}
-      type="number"
-      inputMode="numeric"
-      min={1}
-      max={MAX_SESSIONS}
-      value={value}
-      onChange={onChange}
+    <EmptyState
+      art={EmptyArt.packages}
+      title={Copy.packagesEmptyTitle}
+      body={Copy.noPackages}
+      action={
+        <Button size="lg" onClick={onAdd}>
+          {Copy.addPackage}
+        </Button>
+      }
     />
   );
 }

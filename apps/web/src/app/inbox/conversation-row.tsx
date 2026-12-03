@@ -1,4 +1,5 @@
 import { locale } from '@/i18n/locale';
+import { formatPhone } from '@/lib/phone';
 import { NavLink } from 'react-router';
 import { cn } from '@/lib/utils';
 import { conversationPath } from '@/routes';
@@ -13,7 +14,7 @@ const DAY = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }
 const MS_PER_DAY = 86_400_000;
 
 export const displayName = (item: Pick<ConversationSummary, 'name' | 'phone'>) =>
-  item.name ?? item.phone ?? InboxCopy.noName;
+  item.name ?? (item.phone ? formatPhone(item.phone) : InboxCopy.noName);
 
 function initials(name: string): string {
   const letters = name

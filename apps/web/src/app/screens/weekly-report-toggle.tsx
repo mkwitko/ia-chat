@@ -38,7 +38,7 @@ export function WeeklyReportToggle() {
   });
   const checked = save.isPending ? save.variables : (setting.data?.enabled ?? true);
   return (
-    <div className="rounded-xl bg-muted/50 p-4">
+    <div>
       <SwitchRow
         id={id}
         label={WeeklyReportCopy.label}

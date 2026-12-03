@@ -1,15 +1,12 @@
 import { Bell, CreditCard, Gauge, Gift, ToggleRight } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
-import { NightlySummary } from '../agenda/summary-time';
 import { useBilling, type Billing } from '../billing/billing-api';
 import { StatusCopy } from '../clinic/clinic-copy';
 import { summaryOf, TopicStatus, type TopicSummary } from '../clinic/clinic-model';
-import { EditorScreen } from '../screens/editor-screen';
 import type { SummaryItem } from '../screens/summary-list';
 import { HelpArticle } from '../screens/screen-help';
 import { SummaryScreen } from '../screens/summary-screen';
-import { WeeklyReportToggle } from '../screens/weekly-report-toggle';
 import { TeamRole } from '../team/team-copy';
 import { FeaturesCopy } from '../features/features-copy';
 import { useUsage } from '../usage/usage-api';
@@ -43,19 +40,30 @@ const FEATURES_ITEM: SummaryItem = {
   summary: { value: FeaturesCopy.hint },
 };
 
-/** The first payment (with the setup fee) or a late one is what needs the owner here. */
-export function billingSummary(
-  billing: Pick<Billing, 'status' | 'setupFeeDue' | 'setupFeeCents' | 'setupFeeInstallments'>,
-): TopicSummary {
+type BillingFacts = Pick<
+  Billing,
+  'status' | 'setupFeeDue' | 'setupFeeCents' | 'setupFeeInstallments' | 'setupFeeOpen'
+> &
+  Pick<Billing, 'awaitingActivation' | 'firstMonthOpen'>;
+
+/** In setup: the setup fee when choosing the plan, then the first month on activation. */
+function setupValue(billing: BillingFacts): string {
+  if (billing.firstMonthOpen) return Copy.billingFirstMonth;
+  if (billing.setupFeeOpen) return Copy.billingFeeOpen;
+  if (billing.awaitingActivation) return Copy.billingAwaitingActivation;
+  if (billing.setupFeeDue)
+    return Copy.billingSetupFee(billing.setupFeeCents, billing.setupFeeInstallments);
+  return Copy.billingStatus.setup;
+}
+
+/** The setup fee, the first month or a late payment is what needs the owner here. */
+export function billingSummary(billing: BillingFacts): TopicSummary {
   const { status } = billing;
-  const value =
-    status === SETUP && billing.setupFeeDue
-      ? Copy.billingFirstPayment(billing.setupFeeCents, billing.setupFeeInstallments)
-      : Copy.billingStatus[status];
+  const value = status === SETUP ? setupValue(billing) : Copy.billingStatus[status];
   return NEEDS_OWNER.has(status) ? { value, status: TopicStatus.todo } : { value };
 }
 
-/** Conta: plan and use, subscription, notices and look, in the settings summary pattern. */
+/** Conta: plan and use, subscription and notices, in the settings summary pattern. */
 export function AccountScreen() {
   const usage = useUsage();
   const billing = useBilling();
@@ -82,19 +90,5 @@ export function AccountScreen() {
   ];
   return (
     <SummaryScreen title={Copy.title} intro={Copy.intro} items={items} help={HelpArticle.account} />
-  );
-}
-
-/** Conta › Avisos: the weekly report switch and the nightly summary (the theme lives in Mais). */
-export function NotificationsScreen() {
-  return (
-    <EditorScreen
-      title={Copy.notifications}
-      intro={Copy.notificationsIntro}
-      back={{ to: Route.account, label: Copy.title }}
-    >
-      <WeeklyReportToggle />
-      <NightlySummary />
-    </EditorScreen>
   );
 }

@@ -77,6 +77,7 @@ export const BookingCopy = defineMessages({
     existingPatient: 'Escolher paciente existente',
     name: 'Nome',
     phone: 'Telefone com DDD',
+    phonePlaceholder: '(11) 91234-5678',
     phoneHint: 'É por ele que o assistente reconhece o paciente no WhatsApp.',
     service: 'Serviço',
     servicePlaceholder: 'Escolha o serviço',

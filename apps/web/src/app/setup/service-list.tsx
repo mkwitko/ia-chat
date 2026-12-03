@@ -1,86 +1,113 @@
+import { Clock, Stethoscope } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import { Button } from '@/components/ui/button';
 import { confirmRemove } from '@/components/ui/confirm-dialog';
 import { formatCents } from '@/lib/money';
-import { AddButton } from './add-button';
+import { EmptyArt } from '../screens/empty-art';
+import { EmptyState } from '../screens/empty-state';
+import { AddCard, CARD_GRID, FULL_ROW, PriceCard } from '../screens/price-card';
+import { RiseItem } from '../screens/rise';
 import { feedback } from './feedback';
-import { RowActions } from './fields';
 import { ServiceForm } from './service-form';
 import { useArchiveService, useCreateService, useUpdateService, type Service } from './setup-api';
 import { ServicesCopy as Copy } from './setup-copy';
 import { NEW_ITEM, useEditing } from './use-editing';
 
-/** Spec 10, "Serviços e preços": the services, each edited in place. */
+type Editing = ReturnType<typeof useEditing>;
+
+/** Spec 10, "Serviços e preços": one card per service, edited in place; adding is the last card. */
 export function ServiceList({
   services,
   pricesForbidden,
 }: Readonly<{ services: Service[]; pricesForbidden: boolean }>) {
   const edit = useEditing();
-  const create = useCreateService();
+  const adding = edit.editing === NEW_ITEM;
+  const add = () => {
+    edit.open(NEW_ITEM);
+  };
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-4">
       {pricesForbidden && (
-        <p className="rounded-lg bg-attention-soft px-3 py-2 text-sm">{Copy.pricesForbidden}</p>
+        <p className="rounded-xl bg-attention-soft px-4 py-3 text-sm">{Copy.pricesForbidden}</p>
       )}
-      {services.length === 0 && edit.editing !== NEW_ITEM && (
-        <p className="text-sm text-muted-foreground">{Copy.empty}</p>
-      )}
-      {services.map((service) => (
-        <ServiceItem key={service.id} service={service} edit={edit} />
-      ))}
-      {edit.editing === NEW_ITEM ? (
-        <ServiceForm
-          pending={create.isPending}
-          onCancel={edit.close}
-          onSubmit={(body) => {
-            create.mutate(body, edit.done);
-          }}
+      {services.length === 0 && !adding ? (
+        <EmptyState
+          art={EmptyArt.services}
+          title={Copy.emptyTitle}
+          body={Copy.empty}
+          action={
+            <Button size="lg" onClick={add}>
+              {Copy.add}
+            </Button>
+          }
         />
       ) : (
-        <AddButton
-          label={Copy.add}
-          onClick={() => {
-            edit.open(NEW_ITEM);
-          }}
-        />
+        <ul className={CARD_GRID}>
+          <AnimatePresence initial={false}>
+            {services.map((service, index) => (
+              <ServiceItem key={service.id} service={service} index={index} edit={edit} />
+            ))}
+            <RiseItem key={NEW_ITEM} index={services.length} className={adding ? FULL_ROW : ''}>
+              {adding ? <NewService edit={edit} /> : <AddCard label={Copy.add} onClick={add} />}
+            </RiseItem>
+          </AnimatePresence>
+        </ul>
       )}
     </div>
   );
 }
 
-function ServiceItem({
-  service,
-  edit,
-}: Readonly<{ service: Service; edit: ReturnType<typeof useEditing> }>) {
+function NewService({ edit }: Readonly<{ edit: Editing }>) {
+  const create = useCreateService();
+  return (
+    <ServiceForm
+      pending={create.isPending}
+      onCancel={edit.close}
+      onSubmit={(body) => {
+        create.mutate(body, edit.done);
+      }}
+    />
+  );
+}
+
+interface ItemProps {
+  service: Service;
+  index: number;
+  edit: Editing;
+}
+
+function ServiceItem({ service, index, edit }: Readonly<ItemProps>) {
   const update = useUpdateService();
   const archive = useArchiveService();
-  if (edit.editing === service.id)
-    return (
-      <ServiceForm
-        initial={service}
-        pending={update.isPending}
-        onCancel={edit.close}
-        onRemove={() => {
-          confirmRemove(Copy.removeConfirm(service.name), archive.mutate, service.id, feedback);
-        }}
-        onSubmit={(body) => {
-          update.mutate({ id: service.id, body }, edit.done);
-        }}
-      />
-    );
+  const open = edit.editing === service.id;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-card shadow-card p-4">
-      <div className="min-w-48 flex-1">
-        <p className="font-semibold">{service.name}</p>
-        <p className="text-sm text-muted-foreground">
-          {Copy.minutes(service.durationMinutes)} ·{' '}
-          <span className="tabular-nums">{formatCents(service.priceCents)}</span>
-          {!service.visibleToPatient && ` · ${Copy.hidden}`}
-        </p>
-      </div>
-      <RowActions
-        onEdit={() => {
-          edit.open(service.id);
-        }}
-      />
-    </div>
+    <RiseItem index={index} className={open ? FULL_ROW : ''}>
+      {open ? (
+        <ServiceForm
+          initial={service}
+          pending={update.isPending}
+          onCancel={edit.close}
+          onRemove={() => {
+            confirmRemove(Copy.removeConfirm(service.name), archive.mutate, service.id, feedback);
+          }}
+          onSubmit={(body) => {
+            update.mutate({ id: service.id, body }, edit.done);
+          }}
+        />
+      ) : (
+        <PriceCard
+          icon={Stethoscope}
+          title={service.name}
+          price={formatCents(service.priceCents)}
+          chips={[{ icon: Clock, label: Copy.minutes(service.durationMinutes) }]}
+          note={service.visibleToPatient ? undefined : Copy.hidden}
+          quiet={!service.visibleToPatient}
+          editLabel={Copy.editLabel(service.name)}
+          onEdit={() => {
+            edit.open(service.id);
+          }}
+        />
+      )}
+    </RiseItem>
   );
 }

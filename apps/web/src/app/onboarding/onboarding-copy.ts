@@ -13,7 +13,7 @@ export const OnboardingCopy = defineMessages({
     allDone: 'Configuração concluída. Toque num passo para revisar.',
     documentSaved: 'CPF ou CNPJ já informado.',
     activationNeedsWhatsapp:
-      'Para ativar, conecte o WhatsApp (passo 4, “Vamos ligar o seu WhatsApp”). O assistente começa a atender depois do primeiro pagamento.',
+      'Para ativar, conecte o WhatsApp (passo 4, “Vamos ligar o seu WhatsApp”). O assistente começa a atender depois do pagamento do primeiro mês.',
     documentRequired: 'Informe o CPF ou CNPJ antes de seguir.',
     whatsappRequired: 'O WhatsApp ainda não está conectado. Conecte ou toque em “Conectar depois”.',
     hoursRequired: 'Confirme pelo menos uma faixa de horário antes de seguir.',

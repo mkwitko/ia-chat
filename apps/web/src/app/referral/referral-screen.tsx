@@ -10,17 +10,16 @@ import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { AccountCopy } from '../account-settings/account-copy';
 import { ReferralCopy as Copy } from './referral-copy';
+import { CARD, CreditsCard, DiscountTable, ReferralList, type RewardView } from './referral-reward';
 
 // Mirrors GET /api/growth/referral (the web does not import server code).
 const PATH = '/api/growth/referral';
 
-interface ReferralView {
+interface ReferralView extends RewardView {
   code: string;
   link: string;
   signups: number;
 }
-
-const CARD = 'grid content-start gap-3 rounded-2xl bg-card p-5 shadow-card md:p-6';
 const WHATSAPP_SHARE = 'https://wa.me/?text=';
 
 /** M-11 (spec 11, "Modelo de indicação"): Conta › Indique e ganhe. The owner shares the link. */
@@ -53,12 +52,19 @@ function ReferralBody({ view }: Readonly<{ view: ReferralView }>) {
         <p className="text-4xl font-semibold tabular-nums">{view.signups}</p>
         <p className="text-sm text-muted-foreground">{Copy.signups(view.signups)}</p>
       </section>
+      <DiscountTable view={view} />
+      <ReferralList view={view} />
+      <CreditsCard view={view} />
       <section className={`${CARD} lg:col-span-3`} aria-labelledby="referral-how">
         <h2 id="referral-how" className="text-sm font-semibold">
           {Copy.howHeading}
         </h2>
+        <ul className="grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
+          {Copy.rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
         <p className="text-sm text-muted-foreground">{Copy.noMessages}</p>
-        <p className="text-sm text-muted-foreground">{Copy.reward}</p>
       </section>
     </div>
   );

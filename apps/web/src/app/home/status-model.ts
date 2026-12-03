@@ -5,7 +5,7 @@
 export const StatusKind = {
   /** Something stops the service: patients are not being answered or notified. */
   problem: 'problem',
-  /** Setup done, first payment (setup fee + first month) missing: the assistant waits for it. */
+  /** No plan chosen yet, or the first month unpaid after activation: the assistant waits. */
   payment: 'payment',
   /** An optional improvement after setup. */
   tip: 'tip',

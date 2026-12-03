@@ -1,4 +1,4 @@
-// Panel copy in pt-BR for "Conta" (owner, 26/11/2026): plan, subscription, notices and look.
+// Panel copy in pt-BR for "Conta" (owner, 26/11/2026): plan, subscription, notices.
 
 import { Locale, locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
@@ -14,19 +14,21 @@ export const AccountCopy = defineMessages({
       `Plano ${PLAN_LABEL[plan] ?? plan} · ${used.toLocaleString(locale)} de ${included.toLocaleString(locale)} conversas este mês`,
     billing: 'Assinatura',
     billingStatus: {
-      setup: 'Falta o primeiro pagamento',
+      setup: 'Escolha o plano',
       trial: 'Período de avaliação',
       active: 'Em dia',
       restricted: 'Pagamento pendente',
       cancelled: 'Cancelada',
     },
-    billingFirstPayment: (feeCents: number, installments: number) =>
-      `Falta o primeiro pagamento. Taxa de implantação de ${formatCents(feeCents)} em ${String(installments)}x sem juros, com as primeiras mensalidades`,
+    billingSetupFee: (feeCents: number, installments: number) =>
+      `Escolha o plano. Taxa de implantação de ${formatCents(feeCents)} em ${String(installments)}x sem juros`,
+    billingFeeOpen: 'Falta pagar a 1ª parcela da taxa de implantação',
+    billingAwaitingActivation: 'Plano escolhido. A mensalidade começa ao ligar o assistente',
+    billingFirstMonth: 'Falta o pagamento do primeiro mês',
     notifications: 'Avisos',
-    notificationsHint: 'Resumo da semana e agenda de amanhã',
+    notificationsHint: 'O que chega para você e o que seus clientes recebem',
     referral: 'Indique e ganhe',
     referralHint: 'Seu link para indicar outros profissionais',
-    notificationsIntro: 'O que chega para você. A tela clara ou escura fica em Mais › Aparência.',
   },
   [Locale.enUS]: {},
 });

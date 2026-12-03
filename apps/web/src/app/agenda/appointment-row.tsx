@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import { formatPhone } from '@/lib/phone';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useState, type ReactNode } from 'react';
@@ -157,7 +158,7 @@ function RowText({ item, professional }: Readonly<Pick<RowProps, 'item' | 'profe
   return (
     <span className="min-w-0 flex-1">
       <span className="block truncate font-semibold">
-        {item.patientName ?? item.patientPhone ?? Copy.noPatient}
+        {item.patientName ?? (item.patientPhone ? formatPhone(item.patientPhone) : Copy.noPatient)}
       </span>
       <span className="block truncate text-sm text-muted-foreground">{item.serviceName}</span>
       <span className="block text-sm text-pretty text-muted-foreground">

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/notify';
 import { ApiError } from '@/lib/api';
-import { centsToInput, parseReais } from '@/lib/money';
-import { FormActions, TextField } from '../setup/fields';
+import { centsToInput, maskReais, parseReais } from '@/lib/money';
+import { FormActions, MaskedField } from '../setup/fields';
 import { useSaveCap, type Usage } from './usage-api';
 import { UsageCopy as Copy } from './usage-copy';
 
@@ -30,8 +30,9 @@ export function CapForm({ usage }: Readonly<{ usage: Usage }>) {
         save.mutate(typed, { onSuccess: () => toast.success(Copy.capSaved), onError: onSaveError });
       }}
     >
-      <TextField
+      <MaskedField
         id="usage-cap"
+        mask={maskReais}
         label={Copy.capLabel}
         value={text}
         onChange={setText}

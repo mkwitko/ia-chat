@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatPhone } from '@/lib/phone';
 import { Button } from '@/components/ui/button';
 import { useConversations, type ConversationSummary } from '../inbox/inbox-api';
 import { AreaField } from './fields';
@@ -91,7 +92,7 @@ function Conversations({ items, chosen, onToggle }: Readonly<ListProps>) {
                     onToggle(item.id);
                   }}
                 />
-                {item.name ?? item.phone ?? Copy.unnamed}
+                {item.name ?? (item.phone ? formatPhone(item.phone) : Copy.unnamed)}
               </label>
             </li>
           );
