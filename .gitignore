@@ -15,3 +15,7 @@ generated/
 .claude/worktrees/
 apps/site/.astro/
 .lighthouseci/
+
+# Eval golden set and run results: anonymized pilot data, never committed (H-72)
+packages/ai/eval/data/*.local.json
+packages/ai/eval/data/*.local.jsonl

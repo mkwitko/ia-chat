@@ -4,7 +4,9 @@ import { WEEK_ORDER } from '../agenda/rules-model';
 import { CalendarState, type CalendarStatus } from '../calendar/calendar-api';
 import type { PaymentMethod } from '../profile/profile-api';
 import { PAYMENT_LABEL } from '../profile/profile-copy';
-import type { WhatsappChannel } from '../whatsapp/whatsapp-api';
+import { formatPhone } from '../customers/customer-format';
+import type { QrChannel } from '../whatsapp/qr-api';
+import { ChannelStatus, type WhatsappChannel } from '../whatsapp/whatsapp-api';
 import { ClinicCopy as Copy, WEEKDAY_SHORT } from './clinic-copy';
 
 export const TopicStatus = { done: 'done', todo: 'todo', optional: 'optional' } as const;
@@ -123,10 +125,19 @@ export function calendarSummary(status: CalendarStatus): TopicSummary | null {
   }
 }
 
-export function whatsappSummary(channel: WhatsappChannel | null): TopicSummary {
+/** Either way counts: the Meta channel or the QR code one (owner, 03/12/2026). */
+export function whatsappSummary(
+  channel: WhatsappChannel | null,
+  qr: QrChannel | null = null,
+): TopicSummary {
+  if (qr?.status === ChannelStatus.connected) return connectedSummary(qr.displayPhone);
   if (!channel) return { value: Copy.notConnected, status: TopicStatus.todo };
   if (!channel.ready) return { value: Copy.whatsappPending, status: TopicStatus.todo };
-  const value = channel.displayPhone ? Copy.connectedTo(channel.displayPhone) : Copy.connected;
+  return connectedSummary(channel.displayPhone);
+}
+
+function connectedSummary(phone: string | null | undefined): TopicSummary {
+  const value = phone ? Copy.connectedTo(formatPhone(phone)) : Copy.connected;
   return { value, status: TopicStatus.done };
 }
 

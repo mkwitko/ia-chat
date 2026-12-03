@@ -10,6 +10,10 @@ export const ReferralCopy = defineMessages({
     linkLabel: 'Link para compartilhar',
     codeLabel: 'Seu código',
     copy: 'Copiar link',
+    share: 'Mandar pelo WhatsApp',
+    shareText: (link: string) =>
+      `Uso o Consultório Aberto para responder meus clientes no WhatsApp na hora. Peça seu convite: ${link}`,
+    howHeading: 'Como funciona',
     copied: 'Link copiado.',
     copyFailed: 'Não conseguimos copiar. Selecione o link e copie.',
     countHeading: 'Quem chegou pelo seu link',

@@ -1,9 +1,10 @@
+import { parseToneAnswers, toneText } from '@app/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { audit, AuditAction } from './audit.ts';
 import { parsed, tenantOf } from './guarded.ts';
-import { DEFAULT_ANSWERS, toneAnswersSchema, toneBodySchema, toneText } from './tone.ts';
+import { toneBodySchema } from './tone.ts';
 
 const PATH = '/api/tone';
 const ENTITY = 'professional_tone';
@@ -18,10 +19,9 @@ async function readTone(request: FastifyRequest) {
   return tenant.withTenant(async (tx) => {
     // The agent speaks for the first professional (apps/worker context); the panel edits it.
     const professional = await tx.professional.findFirst({ orderBy: { createdAt: 'asc' } });
-    const answers = toneAnswersSchema.safeParse(professional?.toneAnswers);
     return {
       professionalName: professional?.name ?? '',
-      answers: answers.success ? answers.data : DEFAULT_ANSWERS,
+      answers: parseToneAnswers(professional?.toneAnswers),
       examples: professional?.messageExamples ?? [],
     };
   });

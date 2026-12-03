@@ -23,14 +23,13 @@ export function CapForm({ usage }: Readonly<{ usage: Usage }>) {
   const invalid = text.trim() !== NO_CAP && typed === null;
   return (
     <form
-      className="grid gap-3 px-4 md:px-0"
+      className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (invalid) return;
         save.mutate(typed, { onSuccess: () => toast.success(Copy.capSaved), onError: onSaveError });
       }}
     >
-      <h2 className="text-lg">{Copy.capHeading}</h2>
       <TextField
         id="usage-cap"
         label={Copy.capLabel}
@@ -46,7 +45,6 @@ export function CapForm({ usage }: Readonly<{ usage: Usage }>) {
           {Copy.capInvalid}
         </p>
       )}
-      <p className="text-sm tabular-nums">{Copy.capCurrent(usage.capCents)}</p>
       <FormActions pending={save.isPending} disabled={invalid} />
     </form>
   );

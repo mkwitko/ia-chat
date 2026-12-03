@@ -24,6 +24,7 @@ export {
 } from './agenda/zoned.ts';
 export {
   DEFAULT_VOCABULARY,
+  mergePolicies,
   parsePolicy,
   Sensitivity,
   specialtyPolicySchema,
@@ -68,3 +69,5 @@ export {
 } from './media/store.ts';
 export * from './profile/business-profile.ts';
 export * from './growth/index.ts';
+export * from './tone/tone.ts';
+export * from './privacy/anonymize.ts';

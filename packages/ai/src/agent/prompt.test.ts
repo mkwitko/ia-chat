@@ -1,5 +1,6 @@
 import { Sensitivity } from '@app/core';
 import { describe, expect, it } from 'vitest';
+import type { AgentBusiness } from './business.ts';
 import { conversationBlocks, Identity, type AgentProfile, type AgentState } from './prompt.ts';
 
 const profile = (
@@ -60,25 +61,22 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
   });
 });
 
-describe('segment sensitivity (M-02)', () => {
+describe('care rules in every area (H-69)', () => {
   const EMERGENCY = 'SAMU 192';
-  const NO_CLINICAL_ADVICE = 'Não dê orientação clínica';
-  const HEALTH_ROLE = 'profissional de saúde';
+  const NO_HEALTH_ADVICE = 'Não dê indicação de saúde';
+  const TRIAGE = 'triagem breve';
 
-  it('a segment without health answers without clinical or emergency rules', () => {
-    const prompt = text(Identity.assistant, Sensitivity.none);
-    for (const health of [EMERGENCY, NO_CLINICAL_ADVICE, HEALTH_ROLE])
-      expect(prompt).not.toContain(health);
+  it('keeps the emergency path, no health advice and the triage in every segment', () => {
+    for (const sensitivity of [Sensitivity.none, Sensitivity.health]) {
+      const prompt = text(Identity.assistant, sensitivity);
+      for (const rule of [EMERGENCY, NO_HEALTH_ADVICE, TRIAGE]) expect(prompt).toContain(rule);
+    }
   });
 
-  it('a health segment keeps emergency and no clinical advice', () => {
-    const prompt = text(Identity.assistant, Sensitivity.health);
-    for (const health of [EMERGENCY, NO_CLINICAL_ADVICE, HEALTH_ROLE])
-      expect(prompt).toContain(health);
-  });
-
-  it('names who is served with the template vocabulary', () => {
-    expect(text(Identity.assistant)).toContain('Chame quem é atendido de "paciente"');
+  it('addresses the person by name, never as paciente or cliente', () => {
+    const prompt = text(Identity.assistant);
+    expect(prompt).toContain('Trate a pessoa pelo nome');
+    expect(prompt).not.toContain('Chame quem é atendido');
   });
 });
 
@@ -110,5 +108,55 @@ describe('business profile (M-04)', () => {
     const prompt = withBusiness(true);
     expect(prompt).toContain('- 4 sessões');
     expect(prompt).not.toContain('R$ 800,00');
+  });
+});
+
+describe('about the area (H-70)', () => {
+  const promptWith = (extra: Partial<AgentBusiness>) =>
+    conversationBlocks(
+      {
+        ...profile(Identity.assistant),
+        business: { paymentMethods: [], packages: [], team: [], otherPlaces: [], ...extra },
+      },
+      state,
+    )
+      .map((block) => block.text)
+      .join('\n');
+
+  it('states format, home area, insurance, audience and preparation', () => {
+    const prompt = promptWith({
+      serviceFormats: ['presencial', 'a domicílio'],
+      homeArea: 'Zona sul',
+      insurances: 'Plano Exemplo',
+      privateOnly: false,
+      reimbursementReceipt: true,
+      audience: 'Adultos; não atendemos crianças.',
+      preparation: 'Roupa confortável.',
+    });
+    expect(prompt).toContain('Formato do atendimento: presencial, a domicílio.');
+    expect(prompt).toContain('a domicílio em: Zona sul.');
+    expect(prompt).toContain('Convênios aceitos: Plano Exemplo.');
+    expect(prompt).toContain('Emite recibo para pedir reembolso');
+    expect(prompt).toContain('não atendemos crianças');
+    expect(prompt).toContain('Roupa confortável.');
+  });
+
+  it('says private-only and adds nothing when the fields are empty', () => {
+    expect(promptWith({ privateOnly: true })).toContain('só particular, sem convênio');
+    const empty = promptWith({});
+    expect(empty).not.toContain('Formato do atendimento');
+    expect(empty).not.toContain('Convênios');
+  });
+});
+
+describe('outside hours (H-70)', () => {
+  const stateText = (nextDayOnly: boolean) =>
+    conversationBlocks(profile(Identity.assistant), { ...state, nextDayOnly })
+      .map((block) => block.text)
+      .join('\n');
+
+  it('adds the next-business-day rule to the state only when it applies', () => {
+    expect(stateText(true)).toContain('não ofereça nem marque horários');
+    expect(stateText(false)).not.toContain('não ofereça nem marque horários');
   });
 });

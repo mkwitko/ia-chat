@@ -1,9 +1,10 @@
 import { cn } from '@/lib/utils';
-import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { TOPIC_ICONS } from './topic-icons';
 import { Button } from '@/components/ui/button';
+import { ActionBar } from '@/components/ui/action-bar';
+import { Collapse } from '@/components/ui/collapse';
 import { CommonCopy } from '../setup/setup-copy';
 import { EditorCopy } from '../clinic/clinic-copy';
 import { BackLink } from './back-link';
@@ -61,18 +62,15 @@ export function MoreOptions({
   flush = false,
 }: Readonly<{ children: ReactNode; label?: string; flush?: boolean }>) {
   return (
-    <details className="group rounded-xl border border-line-strong bg-card">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-medium [&::-webkit-details-marker]:hidden">
-        {label}
-        <ChevronDown
-          className="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
-          aria-hidden="true"
-        />
-      </summary>
+    <Collapse
+      className="rounded-xl border border-line-strong bg-card"
+      summaryClassName="min-h-12 px-4 font-medium [&>svg]:size-4"
+      summary={label}
+    >
       <div className={cn('grid gap-5 border-t pt-4 pb-5 md:px-4', !flush && 'px-4')}>
         {children}
       </div>
-    </details>
+    </Collapse>
   );
 }
 
@@ -95,16 +93,27 @@ interface ActionsProps {
   backTo: string;
 }
 
-/** The one "Salvar" of an editor, with "Voltar" beside it; full width on the phone. */
+/** The one "Salvar" of an editor on the right, "Voltar" on the left (ActionBar). */
 export function EditorActions({ pending, disabled = false, backTo }: Readonly<ActionsProps>) {
   return (
-    <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-      <Button type="submit" size="lg" pending={pending} disabled={disabled} className="sm:min-w-40">
-        {CommonCopy.save}
-      </Button>
-      <Button asChild variant="ghost" size="lg">
-        <Link to={backTo}>{EditorCopy.back}</Link>
-      </Button>
-    </div>
+    <ActionBar
+      className="pt-2"
+      start={
+        <Button asChild variant="ghost" size="lg">
+          <Link to={backTo}>{EditorCopy.back}</Link>
+        </Button>
+      }
+      end={
+        <Button
+          type="submit"
+          size="lg"
+          pending={pending}
+          disabled={disabled}
+          className="sm:min-w-40"
+        >
+          {CommonCopy.save}
+        </Button>
+      }
+    />
   );
 }

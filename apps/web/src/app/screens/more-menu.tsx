@@ -4,21 +4,18 @@ import { cn } from '@/lib/utils';
 import { ThemeToggle } from '../shell/theme-toggle';
 import { Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
-import { SetupCopy, useSetupProgress } from '../shell/setup-progress';
 import { useSignOut } from '../shell/use-sign-out';
 import { MoreItemLink, type MoreRow } from './more-item-link';
 import { useSettingsRows } from './settings-rows';
 
 const GROUP = 'divide-y panel';
 
-/** "Configuração · X de N" first while setup is unfinished, then the settings pages. */
+/** Resultados (when allowed), then the settings pages. */
 function useRows(): MoreRow[] {
-  const setup = useSetupProgress();
   const rows = useSettingsRows();
   const results: MoreRow[] = useCanSeeResults() ? [{ ...MoreCopy.results, to: Route.results }] : [];
-  if (!setup) return [...results, ...rows];
-  const label = SetupCopy.label(setup.done, setup.total);
-  return [{ label, hint: setup.currentTitle, to: Route.onboarding }, ...results, ...rows];
+  // The setup reminder lives on Início only (owner, 02/12/2026).
+  return [...results, ...rows];
 }
 
 /** The settings list of "Mais" on the phone (the sidebar carries it from md up). */

@@ -15,6 +15,20 @@ const SERVICES = '/api/services';
 const AVAILABILITY = '/api/availability';
 const TOUCHED = [ProfilePath.profile, ProfilePath.places, ProfilePath.location, SERVICES];
 
+const HTTP = /^https?:\/\//i;
+const HTTPS = 'https://';
+const DOT = '.';
+const SPACE = ' ';
+
+/** A found site as the profile accepts it (http(s), no spaces); a broken one keeps the old site. */
+export function siteOf(raw: string): string | undefined {
+  const site = raw.trim();
+  if (!site) return undefined;
+  const url = HTTP.test(site) ? site : HTTPS + site;
+  if (url.includes(SPACE) || !URL.canParse(url)) return undefined;
+  return new URL(url).hostname.includes(DOT) ? url : undefined;
+}
+
 async function saveProfile(draft: ReviewDraft): Promise<void> {
   const current = await api<ProfileView>(ProfilePath.profile);
   const known = new Set(current.profile.packages.map((item) => item.name));
@@ -28,7 +42,7 @@ async function saveProfile(draft: ReviewDraft): Promise<void> {
     ...current.profile,
     description: draft.description.trim() || current.profile.description,
     phone: draft.phone.trim() || current.profile.phone,
-    website: draft.website.trim() || current.profile.website,
+    website: siteOf(draft.website) ?? current.profile.website,
     social: draft.social.trim() || current.profile.social,
     packages,
   });

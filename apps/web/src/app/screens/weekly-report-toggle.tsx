@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
 import { notifyError } from '@/lib/notify';
 import { api } from '@/lib/api';
+import { SwitchRow } from '../growth/switch-row';
 
 // Research 09 #2: the Monday report (e-mail and notification) is on by default; turned off here.
 
@@ -17,8 +18,6 @@ export const WeeklyReportCopy = defineMessages({
     label: 'Resumo da semana',
     hint: 'Toda segunda, às 8h, por e-mail e notificação: conversas respondidas, agendamentos do assistente, comparecimentos, valor recuperado e perguntas esperando você. Sem nome de paciente.',
     failed: 'Não conseguimos salvar. Tente de novo.',
-    on: 'Ligado',
-    off: 'Desligado',
   },
   [Locale.enUS]: {},
 });
@@ -39,30 +38,17 @@ export function WeeklyReportToggle() {
   });
   const checked = save.isPending ? save.variables : (setting.data?.enabled ?? true);
   return (
-    <div className="grid gap-2">
-      <label
-        htmlFor={id}
-        className="flex min-h-11 cursor-pointer items-start justify-between gap-4 rounded-lg border bg-card px-4 py-3"
-      >
-        <span className="grid gap-1">
-          <span className="text-sm font-medium">{WeeklyReportCopy.label}</span>
-          <span className="text-sm text-muted-foreground">{WeeklyReportCopy.hint}</span>
-          <span className="text-sm font-medium">
-            {checked ? WeeklyReportCopy.on : WeeklyReportCopy.off}
-          </span>
-        </span>
-        <input
-          id={id}
-          type="checkbox"
-          role="switch"
-          className="mt-0.5 size-6 shrink-0 cursor-pointer accent-primary"
-          checked={checked}
-          disabled={!setting.data || save.isPending}
-          onChange={(event) => {
-            save.mutate(event.target.checked);
-          }}
-        />
-      </label>
+    <div className="rounded-xl bg-muted/50 p-4">
+      <SwitchRow
+        id={id}
+        label={WeeklyReportCopy.label}
+        hint={WeeklyReportCopy.hint}
+        checked={checked}
+        disabled={!setting.data || save.isPending}
+        onChange={(enabled) => {
+          save.mutate(enabled);
+        }}
+      />
     </div>
   );
 }

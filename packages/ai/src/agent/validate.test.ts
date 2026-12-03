@@ -72,12 +72,10 @@ describe('output validation (spec 04, A-07)', () => {
     ]);
   });
 
-  it('applies the clinical conduct list only to health segments (M-02)', () => {
+  it('applies the clinical conduct list in every segment (H-69)', () => {
     const reply = 'Tome um relaxante muscular e faça compressa quente.';
-    expect(validateReply(reply, rules({ sensitivity: Sensitivity.none }))).toEqual([]);
-    expect(validateReply(reply, rules({ sensitivity: Sensitivity.health }))).toEqual([
-      Violation.clinicalConduct,
-    ]);
+    for (const sensitivity of [Sensitivity.none, Sensitivity.health])
+      expect(validateReply(reply, rules({ sensitivity }))).toEqual([Violation.clinicalConduct]);
   });
 
   it('blocks empty, too long and system-looking answers', () => {

@@ -1,6 +1,6 @@
 import type { SignupResult } from './whatsapp-api';
 
-// Meta Embedded Signup in the browser (docs read 25/11/2026): the Facebook SDK opens Meta's
+// Meta Embedded Signup v5 in the browser (docs read 03/12/2026): the Facebook SDK opens Meta's
 // popup; the code comes in the login callback, the WABA and number in a `message` event.
 // Coexistence is offered: the professional may keep using the WhatsApp Business app.
 
@@ -12,8 +12,8 @@ const SignupEvent = {
   finish: 'FINISH',
   finishCoexistence: 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING',
 } as const;
-const COEXISTENCE_FEATURE = 'whatsapp_business_app_onboarding';
-const SESSION_INFO_VERSION = '3';
+/** v5 (20/10/2026): the WhatsApp Business app option is on by default; v2/v3 ended 15/10/2026. */
+const SIGNUP_VERSION = 'v5';
 const RESPONSE_TYPE = 'code';
 const SDK_FAILED = 'facebook sdk did not load';
 /**
@@ -78,14 +78,17 @@ function sessionOf(event: MessageEvent<unknown>): Session | null {
     const info = (isText(event.data) ? JSON.parse(event.data) : event.data) as {
       type?: string;
       event?: string;
-      data?: { waba_id?: string; phone_number_id?: string };
+      data?: { waba_id?: string; messaging_account_ids?: string[]; phone_number_id?: string };
     };
-    const wabaId = info.data?.waba_id;
-    if (info.type !== SIGNUP_TYPE || !wabaId) return null;
-    if (info.event === SignupEvent.finishCoexistence) return { wabaId, coexistence: true };
-    if (info.event !== SignupEvent.finish) return null;
-    const phoneNumberId = info.data?.phone_number_id;
-    return { wabaId, coexistence: false, ...(phoneNumberId ? { phoneNumberId } : {}) };
+    if (info.type !== SIGNUP_TYPE) return null;
+    // v5 sends `messaging_account_ids` in place of `waba_id`; without either the API finds it.
+    const wabaId = info.data?.waba_id ?? info.data?.messaging_account_ids?.[0];
+    const ids = {
+      ...(wabaId ? { wabaId } : {}),
+      ...(info.data?.phone_number_id ? { phoneNumberId: info.data.phone_number_id } : {}),
+    };
+    if (info.event === SignupEvent.finishCoexistence) return { ...ids, coexistence: true };
+    return info.event === SignupEvent.finish ? { ...ids, coexistence: false } : null;
   } catch {
     return null;
   }
@@ -131,14 +134,13 @@ export async function runEmbeddedSignup(ids: {
   });
 }
 
-/** Embedded Signup v4 with the coexistence option (the Business app keeps working). */
+/** Embedded Signup v5: offers the coexistence option (the Business app keeps working). */
 const loginOptions = (configId: string) => ({
   config_id: configId,
   response_type: RESPONSE_TYPE,
   override_default_response_type: true,
   extras: {
     setup: {},
-    featureType: COEXISTENCE_FEATURE,
-    sessionInfoVersion: SESSION_INFO_VERSION,
+    version: SIGNUP_VERSION,
   },
 });

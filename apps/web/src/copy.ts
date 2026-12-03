@@ -24,6 +24,8 @@ export const LoginCopy = defineMessages({
   [Locale.enUS]: {},
 });
 
+const CLINIC = 'Meu consultório';
+
 export const NavCopy = defineMessages({
   [Locale.ptBR]: {
     home: 'Início',
@@ -31,6 +33,8 @@ export const NavCopy = defineMessages({
     conversations: 'Conversas',
     agenda: 'Agenda',
     results: 'Resultados',
+    clinic: CLINIC,
+    lockedInSetup: 'Fica disponível quando você terminar a configuração.',
     more: 'Mais',
     settings: 'Mais',
     label: 'Navegação principal',
@@ -57,7 +61,7 @@ export const MoreCopy = defineMessages({
     /** The settings, at most five entries (owner, 26/11/2026). */
     items: [
       {
-        label: 'Meu consultório',
+        label: CLINIC,
         hint: 'Serviços, horários, endereço e WhatsApp',
         to: Route.clinic,
       },

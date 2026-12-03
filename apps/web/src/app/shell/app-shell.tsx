@@ -1,3 +1,4 @@
+import * as m from 'motion/react-m';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
@@ -6,6 +7,7 @@ import { useConversations } from '../inbox/inbox-api';
 import { InboxCopy } from '../inbox/inbox-copy';
 import { needsYou } from '../inbox/conversations-screen';
 import { useInboxEvents } from '../inbox/use-inbox-events';
+import { GuideBar } from '../onboarding/guide-bar';
 import { AlertBar } from './alert-bar';
 import { AppBootSkeleton } from './boot-skeleton';
 import { Navigation } from './navigation';
@@ -64,9 +66,22 @@ function Frame() {
       <div className="flex min-h-0 flex-1">
         <Navigation pending={pending} />
         <main
-          className={cn('min-w-0 flex-1 overflow-y-auto md:pb-0', !inThread(pathname) && 'pb-20')}
+          // A column, so the setup guide's footer sits at the bottom even on a short page.
+          className={cn(
+            'flex min-w-0 flex-1 flex-col overflow-y-auto md:pb-0',
+            !inThread(pathname) && 'pb-20',
+          )}
         >
-          <Outlet />
+          {/* Each screen rises in softly; a thread keeps its list (same key under Conversas). */}
+          <m.div
+            key={inThread(pathname) ? Route.conversations : pathname}
+            className="shrink-0 grow"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <Outlet />
+          </m.div>
+          <GuideBar />
         </main>
       </div>
     </div>

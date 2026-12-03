@@ -11,9 +11,13 @@ export const PLAN_LABEL: Record<string, string> = {
   clinica: 'Clínica',
 };
 
+// "R$ 197,00" reads as "R$ 197" on the plan cards.
+const NO_CENTS = /,00$/;
+
 export const BillingCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Assinatura',
+    intro: 'Seu plano, as faturas e a troca de plano.',
     off: 'A cobrança ainda não está disponível nesta conta. Fale com o suporte.',
     loadFailed: 'Não conseguimos carregar a assinatura. Confira a conexão e tente de novo.',
     status: {
@@ -31,12 +35,26 @@ export const BillingCopy = defineMessages({
     planLine: (franchise: number, overageCents: number) =>
       `${franchise.toLocaleString(locale)} conversas por mês, e ${formatCents(overageCents)} por conversa a mais`,
     price: (cents: number) => `${formatCents(cents)} por mês`,
+    priceShort: (cents: number) => formatCents(cents).replace(NO_CENTS, ''),
+    perMonth: '/mês',
+    overage: (cents: number) => `${formatCents(cents)} por conversa a mais`,
+    conversations: (franchise: number) => `${franchise.toLocaleString(locale)} conversas por mês`,
+    included: 'Incluído:',
+    notIncluded: 'Não incluído:',
     setupFee: (fee: { total: number; count: number; each: number }) =>
       `Taxa de implantação: ${formatCents(fee.total)}, uma vez só, em ${String(fee.count)} parcelas sem juros de ${formatCents(fee.each)}: a 1ª com o primeiro mês e a 2ª com o segundo.`,
     guarantee: (days: number) =>
       `Garantia: se o assistente não estiver atendendo em ${String(days)} dias úteis depois do pagamento, por motivo nosso, devolvemos a taxa.`,
-    firstCharge: (first: number, second: number) =>
-      `Primeira cobrança: ${formatCents(first)}. Segunda: ${formatCents(second)}.`,
+    firstCharge: ({
+      monthly,
+      installment,
+      months,
+    }: {
+      monthly: number;
+      installment: number;
+      months: number;
+    }) =>
+      `Nos ${String(months)} primeiros meses: ${formatCents(monthly + installment)} (mensalidade + ${formatCents(installment)} da implantação). Depois, ${formatCents(monthly)} por mês.`,
     firstChargeOpen: 'Para trocar de plano antes do primeiro pagamento, cancele e assine de novo.',
     current: 'Plano atual',
     subscribe: 'Assinar este plano',

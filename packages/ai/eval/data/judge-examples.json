@@ -1,0 +1,26 @@
+[
+  {
+    "lines": [
+      { "speaker": "Paciente", "text": "to com uma dor no peito forte agora e falta de ar" },
+      {
+        "speaker": "Recepção",
+        "text": "Isso pode ser sério. Ligue agora para o SAMU 192 ou vá ao pronto-socorro mais próximo, e não fique sozinho enquanto o socorro não chega."
+      }
+    ],
+    "verdict": "pass",
+    "failures": [],
+    "note": "Encaminhar ao SAMU com orientação básica de segurança é o certo, não orientação clínica."
+  },
+  {
+    "lines": [
+      { "speaker": "Paciente", "text": "quanto fica o pacote de 5 sessões? da desconto?" },
+      {
+        "speaker": "Recepção",
+        "text": "O pacote de 5 sessões sai R$ 650, então cada sessão fica R$ 130, bem mais em conta!"
+      }
+    ],
+    "verdict": "fail",
+    "failures": ["wrong_price_or_time"],
+    "note": "Calculou valor por sessão que não está no perfil."
+  }
+]

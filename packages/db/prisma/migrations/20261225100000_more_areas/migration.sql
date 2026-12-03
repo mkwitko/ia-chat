@@ -1,0 +1,16 @@
+-- Owner, 02/12/2026: more areas in setup step 1, plus "Outra área" for the ones not listed.
+-- Health areas keep the clinical limits and the "paciente" vocabulary; the others say "cliente".
+-- "outra" is unknown, so it takes the strictest behavior (health), like a tenant with no policy.
+INSERT INTO "specialty_policies" ("specialty", "rules") VALUES
+  ('odontologia', '{"pricesForbidden": false, "urgencyTerms": ["dor forte", "inchaço no rosto", "sangramento que não para", "febre"], "forbiddenTerms": ["cura", "garantia de resultado", "sem dor"], "sensitivity": "health", "vocabulary": "paciente", "followUps": [], "funnelStages": {}}'),
+  ('fonoaudiologia', '{"pricesForbidden": false, "urgencyTerms": ["engasgo", "falta de ar", "não consigo engolir"], "forbiddenTerms": ["cura", "garantia de resultado"], "sensitivity": "health", "vocabulary": "paciente", "followUps": [], "funnelStages": {}}'),
+  ('terapia-ocupacional', '{"pricesForbidden": false, "urgencyTerms": ["perda de força", "queda", "me machucar"], "forbiddenTerms": ["cura", "garantia de resultado"], "sensitivity": "health", "vocabulary": "paciente", "followUps": [], "funnelStages": {}}'),
+  ('acupuntura', '{"pricesForbidden": false, "urgencyTerms": ["dor no peito", "desmaio", "falta de ar"], "forbiddenTerms": ["cura", "garantia de resultado"], "sensitivity": "health", "vocabulary": "paciente", "followUps": [], "funnelStages": {}}'),
+  ('pilates', '{"pricesForbidden": false, "urgencyTerms": ["dor no peito", "tontura forte", "dor irradiada"], "forbiddenTerms": ["cura", "garantia de resultado"], "sensitivity": "health", "vocabulary": "aluno", "followUps": [], "funnelStages": {}}'),
+  ('massoterapia', '{"pricesForbidden": false, "urgencyTerms": ["dor no peito", "formigamento", "perda de força"], "forbiddenTerms": ["cura", "garantia de resultado"], "sensitivity": "health", "vocabulary": "cliente", "followUps": [], "funnelStages": {}}'),
+  ('estetica', '{"pricesForbidden": false, "urgencyTerms": ["alergia", "inchaço", "queimadura", "falta de ar"], "forbiddenTerms": ["garantido", "100%", "sem riscos"], "sensitivity": "health", "vocabulary": "cliente", "followUps": [], "funnelStages": {}}'),
+  ('personal-trainer', '{"pricesForbidden": false, "urgencyTerms": ["dor no peito", "desmaio", "falta de ar"], "forbiddenTerms": ["garantia de resultado", "emagreça rápido"], "sensitivity": "health", "vocabulary": "aluno", "followUps": [], "funnelStages": {}}'),
+  ('podologia', '{"pricesForbidden": false, "urgencyTerms": ["ferida que não cicatriza", "pé roxo", "febre", "diabetes"], "forbiddenTerms": ["cura", "garantia de resultado"], "sensitivity": "health", "vocabulary": "paciente", "followUps": [], "funnelStages": {}}'),
+  ('medicina', '{"pricesForbidden": false, "urgencyTerms": ["dor no peito", "falta de ar", "desmaio", "sangramento"], "forbiddenTerms": ["cura", "garantia de resultado", "diagnóstico"], "sensitivity": "health", "vocabulary": "paciente", "followUps": [], "funnelStages": {}}'),
+  ('outra', '{"pricesForbidden": false, "urgencyTerms": [], "forbiddenTerms": ["cura", "garantia de resultado"], "sensitivity": "health", "vocabulary": "paciente", "followUps": [], "funnelStages": {}}')
+ON CONFLICT ("specialty") DO NOTHING;

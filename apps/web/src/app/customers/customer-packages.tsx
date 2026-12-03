@@ -1,3 +1,4 @@
+import { Collapse } from '@/components/ui/collapse';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/notify';
@@ -52,13 +53,14 @@ function PackageRow({ customerId, item }: Readonly<{ customerId: string; item: C
         {Copy.remaining(item.remaining)} · {Copy.bought(isoDayLabel(item.purchasedOn))} ·{' '}
         {item.paid ? Copy.paid : Copy.unpaid}
       </p>
-      <details className="group text-sm">
-        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-          {Copy.history} · {Copy.adjust}
-        </summary>
+      <Collapse
+        className="text-sm"
+        summaryClassName="w-fit justify-start gap-1 min-h-11 font-medium underline-offset-4 hover:underline [&>svg]:size-4"
+        summary={`${Copy.history} · ${Copy.adjust}`}
+      >
         <History item={item} />
         <Adjust customerId={customerId} packageId={item.id} />
-      </details>
+      </Collapse>
     </li>
   );
 }

@@ -19,6 +19,8 @@
   },
   "scripts": {
     "smoke": "node --env-file-if-exists=../../.env scripts/smoke.ts",
-    "eval": "node --env-file-if-exists=../../.env eval/run.ts"
+    "eval": "node --env-file-if-exists=../../.env eval/run.ts",
+    "eval:calibrate": "node --env-file-if-exists=../../.env eval/run-calibrate.ts",
+    "eval:simulate": "node --env-file-if-exists=../../.env eval/run-simulate.ts"
   }
 }

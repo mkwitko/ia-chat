@@ -7,10 +7,13 @@ import { EditorScreen } from '../screens/editor-screen';
 import { AreaField } from '../setup/fields';
 import { CommonCopy } from '../setup/setup-copy';
 import { Chat } from './chat';
+import { Comparison } from './comparison';
 import {
   SimRole,
   TOO_MANY_REQUESTS,
+  useSimulatorCompare,
   useSimulatorTurn,
+  type Comparison as Pair,
   type ChatLine,
   type SimulatedMessage,
 } from './simulator-api';
@@ -35,6 +38,7 @@ export function SimulatorScreen() {
     <EditorScreen title={Copy.title} back={{ to: Route.assistant, label: CommonCopy.assistant }}>
       <Notes />
       <Chat lines={chat.lines} />
+      {chat.pair && <Comparison pair={chat.pair} />}
       <Composer chat={chat} />
     </EditorScreen>
   );
@@ -43,13 +47,26 @@ export function SimulatorScreen() {
 function useSimulation() {
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [draft, setDraft] = useState('');
+  const [compare, setCompare] = useState(false);
+  const [pair, setPair] = useState<Pair | null>(null);
   const turn = useSimulatorTurn();
+  const both = useSimulatorCompare();
   const send = () => {
     const text = draft.trim();
-    if (!text || turn.isPending) return;
+    if (!text || turn.isPending || both.isPending) return;
     const next: ChatLine[] = [...lines, { role: SimRole.patient, text }];
     setLines(next);
     setDraft('');
+    setPair(null);
+    if (compare) {
+      both.mutate(next.map(plainOf), {
+        onSuccess: ({ comparison }) => {
+          setPair(comparison);
+        },
+        onError: (error) => notifyError(failureText(error)),
+      });
+      return;
+    }
     turn.mutate(next.map(plainOf), {
       onSuccess: (reply) => {
         setLines([...next, { role: SimRole.assistant, text: reply.text, reply }]);
@@ -59,10 +76,13 @@ function useSimulation() {
   };
   const reset = () => {
     turn.reset();
+    both.reset();
+    setPair(null);
     setLines([]);
     setDraft('');
   };
-  return { lines, draft, setDraft, send, reset, pending: turn.isPending };
+  const pending = turn.isPending || both.isPending;
+  return { lines, draft, setDraft, send, reset, pending, compare, setCompare, pair };
 }
 
 function Composer({ chat }: Readonly<{ chat: ReturnType<typeof useSimulation> }>) {
@@ -82,6 +102,7 @@ function Composer({ chat }: Readonly<{ chat: ReturnType<typeof useSimulation> }>
         maxLength={MAX_MESSAGE}
         placeholder={Copy.placeholder}
       />
+      <CompareToggle checked={chat.compare} onChange={chat.setCompare} />
       <div className="flex gap-2">
         <Button type="submit" pending={chat.pending} disabled={!chat.draft.trim()}>
           {Copy.send}
@@ -96,6 +117,28 @@ function Composer({ chat }: Readonly<{ chat: ReturnType<typeof useSimulation> }>
         </Button>
       </div>
     </form>
+  );
+}
+
+function CompareToggle({
+  checked,
+  onChange,
+}: Readonly<{ checked: boolean; onChange: (value: boolean) => void }>) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        className="size-5 accent-primary"
+        onChange={(event) => {
+          onChange(event.target.checked);
+        }}
+      />
+      <span>
+        {Copy.compare}
+        <span className="block text-sm text-muted-foreground">{Copy.compareHint}</span>
+      </span>
+    </label>
   );
 }
 

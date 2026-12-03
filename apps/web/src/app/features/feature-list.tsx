@@ -8,10 +8,15 @@ import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { feedback } from '../setup/feedback';
 import { FeatureKey, useFeatures, useSaveFeature, type FeatureState } from './features-api';
 import { FeaturesCopy as Copy } from './features-copy';
+import { FEATURE_ICON } from './feature-icons';
 
-/** The catalog as one switch per feature; outside the plan, the plan that has it (H-51). */
+/**
+ * The catalog in two groups (owner, 02/12/2026): what the plan has, each with its switch, then what
+ * other plans have, with the way to the plans. Cards with a drawing each.
+ */
 export function FeatureList({ withLinks = true }: Readonly<{ withLinks?: boolean }>) {
   const features = useFeatures();
+  const all = features.data?.features ?? [];
   return (
     <>
       {features.isPending && <ListSkeleton />}
@@ -19,36 +24,90 @@ export function FeatureList({ withLinks = true }: Readonly<{ withLinks?: boolean
         <LoadError message={Copy.loadFailed} onRetry={() => void features.refetch()} />
       )}
       {features.data && (
-        <ul className="grid gap-5">
-          {features.data.features.map((state) => (
-            <li key={state.feature} className="grid gap-2">
-              <FeatureRow state={state} />
-              {withLinks && state.included && <ConfigLinks feature={state.feature} />}
-            </li>
-          ))}
-        </ul>
+        <div className="grid gap-8">
+          <Group
+            title={Copy.yours}
+            items={all.filter((state) => state.included)}
+            links={withLinks}
+          />
+          <Group title={Copy.others} items={all.filter((state) => !state.included)} links={false} />
+        </div>
       )}
     </>
+  );
+}
+
+interface GroupProps {
+  title: string;
+  items: readonly FeatureState[];
+  links: boolean;
+}
+
+function Group({ title, items, links }: Readonly<GroupProps>) {
+  if (items.length === 0) return null;
+  return (
+    <section className="grid gap-3">
+      <h2 className="text-lg">{title}</h2>
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {items.map((state) => (
+          <li
+            key={state.feature}
+            className="grid content-start gap-3 rounded-2xl bg-card p-5 shadow-card"
+          >
+            <FeatureArt state={state} />
+            {state.included ? <FeatureRow state={state} /> : <LockedFeature state={state} />}
+            {links && <ConfigLinks feature={state.feature} />}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function FeatureArt({ state }: Readonly<{ state: FeatureState }>) {
+  const Icon = FEATURE_ICON[state.feature];
+  return (
+    <span
+      className={`grid size-12 place-items-center rounded-2xl ${state.included ? 'bg-jade-soft text-jade-ink' : 'bg-muted text-muted-foreground'}`}
+    >
+      <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+    </span>
   );
 }
 
 function FeatureRow({ state }: Readonly<{ state: FeatureState }>) {
   const save = useSaveFeature();
   const text = Copy.items[state.feature];
-  const hint = state.included
-    ? text.hint
-    : `${text.hint} ${Copy.inPlan(PLAN_LABEL[state.plan] ?? state.plan)}.`;
   return (
     <SwitchRow
       id={`feature-${state.feature}`}
       label={text.label}
-      hint={hint}
+      hint={text.hint}
       checked={state.enabled}
-      disabled={!state.included || save.isPending}
+      disabled={save.isPending}
       onChange={(enabled) => {
         save.mutate({ feature: state.feature, enabled }, feedback);
       }}
     />
+  );
+}
+
+/** Outside the plan: what it does, the plan that has it, and the way there. */
+function LockedFeature({ state }: Readonly<{ state: FeatureState }>) {
+  const text = Copy.items[state.feature];
+  return (
+    <div className="grid gap-2">
+      <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+        {text.label}
+        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+          {Copy.planTag(PLAN_LABEL[state.plan] ?? state.plan)}
+        </span>
+      </p>
+      <p className="text-sm text-muted-foreground">{text.hint}</p>
+      <Link to={Route.billing} className="text-sm font-medium underline underline-offset-4">
+        {Copy.seePlans}
+      </Link>
+    </div>
   );
 }
 
@@ -73,7 +132,7 @@ function ConfigLinks({ feature }: Readonly<{ feature: FeatureKey }>) {
         <Link
           key={link.to}
           to={link.to}
-          className="pl-8 text-sm font-medium underline underline-offset-4"
+          className="text-sm font-medium underline underline-offset-4"
         >
           {link.label}
         </Link>

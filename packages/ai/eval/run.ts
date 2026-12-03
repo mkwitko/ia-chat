@@ -14,7 +14,7 @@ import { DEFAULT_ROUTES } from '../src/routing.ts';
 import { startTracing } from '../src/tracing.ts';
 import { typeSafeJudge } from '../src/typesafe-judge.ts';
 import { CANDIDATES } from './candidates.ts';
-import { runConversation, type ConversationResult } from './conversation.ts';
+import { EndReason, runConversation, type ConversationResult } from './conversation.ts';
 import { CASES } from './data/cases.ts';
 import { evaluateJudge } from './judge-eval.ts';
 import { memoryUsageStore } from './memory-store.ts';
@@ -130,6 +130,7 @@ function skipped(caseId: string, model: ModelRef, reason: string): ConversationR
     failures,
     grade: null,
     latenciesMs: [],
+    endedBy: EndReason.error,
   };
 }
 

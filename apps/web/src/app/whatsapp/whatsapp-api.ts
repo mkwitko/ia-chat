@@ -8,6 +8,7 @@ export const ChannelStatus = {
   connected: 'connected',
   disconnected: 'disconnected',
   restricted: 'restricted',
+  removed: 'removed',
 } as const;
 export type ChannelStatus = (typeof ChannelStatus)[keyof typeof ChannelStatus];
 

@@ -48,3 +48,13 @@ describe('review draft', () => {
     expect(hasContent(draftOf(FOUND))).toBe(true);
   });
 });
+
+describe('siteOf', () => {
+  it('adds https:// to a found site and drops a broken one', async () => {
+    const { siteOf } = await import('./prefill-apply');
+    expect(siteOf('www.exemplo.com.br')).toBe('https://www.exemplo.com.br');
+    expect(siteOf('https://exemplo.com')).toBe('https://exemplo.com');
+    expect(siteOf('não tem site')).toBeUndefined();
+    expect(siteOf('  ')).toBeUndefined();
+  });
+});

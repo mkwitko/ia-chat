@@ -1,4 +1,5 @@
-import { simulateTurn, SimRole } from '@app/agent';
+import { simulateTurn, SimRole, type SimulationRequest } from '@app/agent';
+import { Formality } from '@app/core';
 import type { AiGateway } from '@app/ai';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
@@ -11,6 +12,7 @@ export const SIMULATOR_PATH = '/api/simulator';
 /** ai_usage.task prefix of every simulator call. */
 export const SIMULATOR_USAGE_PREFIX = 'simulator';
 
+const COMPARE_TURNS = 2;
 const MAX_MESSAGES = 40;
 const MAX_TEXT = 1_000;
 
@@ -23,6 +25,8 @@ const bodySchema = z
       .min(1)
       .max(MAX_MESSAGES)
       .refine((messages) => messages.at(-1)?.role === SimRole.patient),
+    /** Spec 10: run the same question in both formalities (counts as two turns). */
+    compare: z.boolean().default(false),
   })
   .strict();
 
@@ -46,12 +50,26 @@ export function registerSimulatorRoutes(
         return reply.code(HttpStatus.badRequest).send({ error: ErrorCode.invalidRequest });
       if (!gateway)
         return reply.code(HttpStatus.unavailable).send({ error: ErrorCode.simulatorOff });
-      if (!limiter.take(tenant.tenantId))
-        return reply.code(HttpStatus.tooManyRequests).send({ error: ErrorCode.rateLimited });
-      return simulateTurn(
-        { db: request.server.db, gateway },
-        { tenantId: tenant.tenantId, messages: body.data.messages },
-      );
+      const turns = body.data.compare ? COMPARE_TURNS : 1;
+      for (let taken = 0; taken < turns; taken += 1)
+        if (!limiter.take(tenant.tenantId))
+          return reply.code(HttpStatus.tooManyRequests).send({ error: ErrorCode.rateLimited });
+      const deps = { db: request.server.db, gateway };
+      const { messages } = body.data;
+      if (!body.data.compare) return simulateTurn(deps, { tenantId: tenant.tenantId, messages });
+      return compareFormality(deps, { tenantId: tenant.tenantId, messages });
     },
   );
+}
+
+/** The same chat answered once formal and once informal; the saved tone is not touched. */
+async function compareFormality(
+  deps: Parameters<typeof simulateTurn>[0],
+  request: Omit<SimulationRequest, 'formality'>,
+) {
+  const [formal, informal] = await Promise.all([
+    simulateTurn(deps, { ...request, formality: Formality.formal }),
+    simulateTurn(deps, { ...request, formality: Formality.informal }),
+  ]);
+  return { comparison: { formal, informal } };
 }

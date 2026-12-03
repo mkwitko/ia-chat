@@ -46,9 +46,31 @@ export const Formality = { formal: 'formal', informal: 'informal' } as const;
 export type Formality = (typeof Formality)[keyof typeof Formality];
 export const EmojiUse = { never: 'never', sometimes: 'sometimes', often: 'often' } as const;
 export type EmojiUse = (typeof EmojiUse)[keyof typeof EmojiUse];
+/** H-70: same keys as core `ReplyLength`, `SignatureMode`, `OutsideHours`, `BookingInvite`. */
+export const ReplyLength = { short: 'short', explained: 'explained' } as const;
+export const SignatureMode = { none: 'none', name: 'name' } as const;
+export const OutsideHours = { normal: 'normal', nextBusinessDay: 'next_business_day' } as const;
+export const BookingInvite = { proactive: 'proactive', onRequest: 'on_request' } as const;
+type Value<T> = T[keyof T];
+
+export interface ToneStyle {
+  formality: Formality;
+  emoji: EmojiUse;
+  greeting: string;
+  farewell: string;
+}
+export interface ToneAnswers extends ToneStyle {
+  length: Value<typeof ReplyLength>;
+  expressions: string[];
+  neverWords: string[];
+  signature: Value<typeof SignatureMode>;
+  signatureName: string;
+  outsideHours: Value<typeof OutsideHours>;
+  bookingInvite: Value<typeof BookingInvite>;
+}
 export interface Tone {
   professionalName: string;
-  answers: { formality: Formality; emoji: EmojiUse; greeting: string; farewell: string };
+  answers: ToneAnswers;
   examples: string[];
 }
 
@@ -133,7 +155,7 @@ export const useSaveTone = () =>
 export const useSuggestTone = () =>
   useMutation({
     mutationFn: () =>
-      api<{ answers: Tone['answers'] | null }>('/api/whatsapp/history-import/tone-suggestion', {
+      api<{ answers: ToneStyle | null }>('/api/whatsapp/history-import/tone-suggestion', {
         method: Method.post,
         body: {},
       }),

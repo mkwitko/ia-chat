@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 import { NavCopy } from '@/copy';
 import { cn } from '@/lib/utils';
@@ -5,8 +6,8 @@ import { inThread, Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
 import { NAV_ITEMS, type NavItem } from './nav-items';
 import { ServiceStatus } from './service-status';
+import { useSetupProgress } from './setup-progress';
 import { SettingsGroup } from './settings-group';
-import { SetupProgressCard } from './setup-progress';
 import { ShortcutsSheet } from './shortcuts-sheet';
 import { SignOutButton, TenantHeader } from './sidebar-parts';
 import { ThemeToggle } from './theme-toggle';
@@ -21,13 +22,14 @@ export const NAV_FRAME =
   'fixed inset-x-0 bottom-0 z-10 rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(0_0_0/0.25)] md:static md:inset-auto md:m-3 md:mr-0 md:flex md:w-64 md:shrink-0 md:flex-col md:gap-5 md:rounded-3xl md:px-3 md:py-5 md:shadow-card md:transition-[width] md:duration-200 motion-reduce:transition-none md:data-[collapsed=true]:w-[4.5rem]';
 const ACTIVE_MARK = 'is-active';
 // The "Mais" tab only shows on the phone, where these screens are reached from it.
-const MORE_CHILDREN = [Route.onboarding, Route.results];
+const MORE_CHILDREN = [Route.onboarding, Route.results, Route.clinic];
 
 /** "Mais" gives way to the group from md; Resultados is sidebar-only and not for the receptionist. */
 export const hiddenClass = (to: string, canSeeResults: boolean) =>
   cn(
     to === Route.more && 'md:hidden',
     to === Route.results && (canSeeResults ? PHONE_HIDDEN : 'hidden'),
+    to === Route.clinic && PHONE_HIDDEN,
   );
 
 /** Bottom bar on the phone, sidebar from md up (spec 10, "Navegação"); the sidebar folds to a rail. */
@@ -53,9 +55,6 @@ export function Navigation({ pending }: Readonly<{ pending: number }>) {
       )}
     >
       <TenantHeader fold={fold} />
-      <div className="hidden md:block">
-        <SetupProgressCard />
-      </div>
       <NavList
         pending={pending}
         collapsed={collapsed}
@@ -74,15 +73,28 @@ interface NavListProps {
   onExpand: () => void;
 }
 
+// Owner, 02/12/2026: the day-to-day screens open once the setup is done.
+const LOCKED_IN_SETUP = new Set<string>([
+  Route.conversations,
+  Route.agenda,
+  Route.customers,
+  Route.results,
+]);
+
 function NavList({ pending, collapsed, onExpand }: Readonly<NavListProps>) {
   const canSeeResults = useCanSeeResults();
+  const inSetup = useSetupProgress() !== null;
   return (
     <div className="md:grid md:gap-0.5">
       <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-0.5">
         {NAV_ITEMS.map((item) => (
           // From md "Mais" gives way to the "Mais" group below.
           <li key={item.to} className={hiddenClass(item.to, canSeeResults)}>
-            <Item item={item} badge={item.to === Route.conversations ? pending : 0} />
+            {inSetup && LOCKED_IN_SETUP.has(item.to) ? (
+              <LockedItem item={item} />
+            ) : (
+              <Item item={item} badge={item.to === Route.conversations ? pending : 0} />
+            )}
           </li>
         ))}
       </ul>
@@ -126,6 +138,28 @@ export const itemClass = ({ isActive }: { isActive: boolean }) =>
 /** The icon's pill: ink when the item is active on the phone; transparent in the sidebar. */
 export const ICON_PILL =
   'grid h-8 w-14 place-items-center rounded-full transition-colors group-[.is-active]:bg-primary group-[.is-active]:text-primary-foreground md:h-auto md:w-auto md:group-[.is-active]:bg-transparent md:group-[.is-active]:text-inherit';
+
+/** Shown but not usable until the setup ends; the title says why. */
+function LockedItem({ item }: Readonly<{ item: NavItem }>) {
+  const Icon = item.icon;
+  return (
+    <span
+      role="link"
+      aria-disabled="true"
+      title={NavCopy.lockedInSetup}
+      className={cn(
+        itemClass({ isActive: false }),
+        'cursor-not-allowed opacity-45 hover:bg-transparent hover:text-muted-foreground',
+      )}
+    >
+      <span className={ICON_PILL}>
+        <Icon className="size-[22px] md:size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <span className="rail:sr-only">{item.label}</span>
+      <Lock className="ml-auto size-3.5 max-md:hidden rail:hidden" aria-hidden="true" />
+    </span>
+  );
+}
 
 function Item({ item, badge }: Readonly<{ item: NavItem; badge: number }>) {
   const Icon = item.icon;

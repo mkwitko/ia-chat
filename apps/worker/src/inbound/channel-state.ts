@@ -22,7 +22,7 @@ export async function applyChannelState(
     select: { status: true },
   });
   const next = CHANNEL_STATUS[state];
-  if (next === status) return false;
+  if (next === status || status === ChannelStatus.removed) return false;
   if (next === ChannelStatus.disconnected && status === ChannelStatus.pending) return false;
   await tx.channel.update({ where: { id: channelId }, data: { status: next } });
   return status === ChannelStatus.connected;

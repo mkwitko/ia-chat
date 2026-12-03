@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
-import { useSuggestTone, type Tone } from './setup-api';
+import { useSuggestTone, type ToneStyle } from './setup-api';
 import { ToneSuggestCopy as Copy } from './setup-copy';
 
 const UNAVAILABLE = 503;
 
-type Answers = Tone['answers'];
+type Answers = ToneStyle;
 
 /**
  * "Sugerir com IA", behind a click. The proposal is only shown: it changes the form when the

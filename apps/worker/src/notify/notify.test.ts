@@ -41,6 +41,7 @@ function setup(send: SendPush, vapid: VapidConfig | null = VAPID) {
 }
 
 describe('notice text (RN-38)', () => {
+  const CONVERSATION_ID = randomUUID();
   it('has no message content, only what happened and the conversation link', () => {
     const conversationId = randomUUID();
     for (const reason of Object.values(NotifyReason)) {
@@ -55,6 +56,12 @@ describe('notice text (RN-38)', () => {
     }
     expect(buildNotice(NotifyReason.urgency, conversationId).urgent).toBe(true);
     expect(buildNotice(NotifyReason.handoff, conversationId).urgent).toBe(false);
+  });
+
+  it('a draft notice offers only "Abrir": nothing is sent from a notification (H-71)', () => {
+    const notice = buildNotice(NotifyReason.draftPending, CONVERSATION_ID);
+    expect(notice.actions).toEqual([{ action: 'open', title: 'Abrir' }]);
+    expect(buildNotice(NotifyReason.handoff, CONVERSATION_ID).actions).toBeUndefined();
   });
 });
 

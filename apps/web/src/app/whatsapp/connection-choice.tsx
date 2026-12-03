@@ -1,9 +1,11 @@
 import { CircleAlert, Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ChoiceCopy as Copy } from './choice-copy';
-import { useQrStatus } from './qr-api';
+import { ConnectedCard } from './connected-card';
+import { Way } from './disconnect-api';
+import { useQrStatus, type QrChannel } from './qr-api';
 import { QrSection } from './qr-section';
-import { useWhatsappStatus } from './whatsapp-api';
+import { useWhatsappStatus, type WhatsappChannel } from './whatsapp-api';
 import { WhatsappConnect } from './whatsapp-section';
 
 const CARD = 'rounded-xl bg-card p-5 shadow-card';
@@ -15,31 +17,22 @@ const CARD = 'rounded-xl bg-card p-5 shadow-card';
 export function ConnectionChoice({ withHistory = true }: Readonly<{ withHistory?: boolean }>) {
   const official = useWhatsappStatus().data;
   const qr = useQrStatus().data;
-  if (qr?.channel)
-    return (
-      <div className={CARD}>
-        <QrSection />
-      </div>
-    );
-  if (official?.channel)
-    return (
-      <div className={CARD}>
-        <WhatsappConnect withHistory={withHistory} />
-      </div>
-    );
+  if (qr?.channel || official?.channel)
+    return <InUse qr={qr?.channel} official={official?.channel} withHistory={withHistory} />;
   return (
     <div className="grid gap-4">
       <p className="text-muted-foreground">{Copy.intro}</p>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <WayCard
           title={Copy.officialTitle}
           badge={Copy.recommended}
           pros={Copy.officialPros}
           cons={Copy.officialCons}
+          cost={Copy.officialCost}
         >
           <WhatsappConnect withHistory={withHistory} />
         </WayCard>
-        <WayCard title={Copy.qrTitle} pros={Copy.qrPros} cons={Copy.qrCons}>
+        <WayCard title={Copy.qrTitle} pros={Copy.qrPros} cons={Copy.qrCons} cost={Copy.qrCost}>
           {qr?.available ? (
             <QrSection compact />
           ) : (
@@ -51,17 +44,45 @@ export function ConnectionChoice({ withHistory = true }: Readonly<{ withHistory?
   );
 }
 
+function InUse({
+  qr,
+  official,
+  withHistory,
+}: Readonly<{
+  qr: QrChannel | null | undefined;
+  official: WhatsappChannel | null | undefined;
+  withHistory: boolean;
+}>) {
+  return (
+    <div className={CARD}>
+      {qr ? (
+        <ConnectedCard way={Way.qr} {...qr}>
+          <QrSection />
+        </ConnectedCard>
+      ) : (
+        official && (
+          <ConnectedCard way={Way.official} {...official}>
+            <WhatsappConnect withHistory={withHistory} />
+          </ConnectedCard>
+        )
+      )}
+    </div>
+  );
+}
+
 interface WayProps {
   title: string;
   badge?: string;
   pros: readonly string[];
   cons: readonly string[];
+  /** What it costs, in one line with an estimate (owner, 02/12/2026). */
+  cost: string;
   children: ReactNode;
 }
 
-function WayCard({ title, badge, pros, cons, children }: Readonly<WayProps>) {
+function WayCard({ title, badge, pros, cons, cost, children }: Readonly<WayProps>) {
   return (
-    <section className={`grid gap-4 ${CARD}`}>
+    <section className={`flex flex-col gap-4 ${CARD}`}>
       <h2 className="flex flex-wrap items-center gap-2 text-lg">
         {title}
         {badge && (
@@ -76,7 +97,11 @@ function WayCard({ title, badge, pros, cons, children }: Readonly<WayProps>) {
         items={cons}
         icon={<CircleAlert className="size-4 text-attention" />}
       />
-      <div className="border-t pt-4">{children}</div>
+      <p className="rounded-xl bg-muted px-4 py-3 text-sm">
+        <span className="font-semibold">{Copy.costLabel}: </span>
+        {cost}
+      </p>
+      <div className="mt-auto border-t pt-4">{children}</div>
     </section>
   );
 }

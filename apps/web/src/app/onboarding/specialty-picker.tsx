@@ -1,28 +1,11 @@
-import {
-  Activity,
-  Apple,
-  Bone,
-  Brain,
-  BriefcaseMedical,
-  Scissors,
-  type LucideIcon,
-} from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { areaIcon } from './area-icons';
 import { notifySaveError } from '../setup/feedback';
 import { useChooseSpecialty, type OnboardingView } from './onboarding-api';
 import { OnboardingCopy as Copy } from './onboarding-copy';
 
 const CHIP =
-  'flex min-h-28 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl text-center border border-line-strong bg-card p-4 text-base font-medium transition-colors hover:border-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-wait';
-
-// A drawing per area (owner, 02/12/2026: the setup looked bare); unknown areas get the generic one.
-const ICONS: Record<string, LucideIcon> = {
-  quiropraxia: Bone,
-  fisioterapia: Activity,
-  psicologia: Brain,
-  nutricao: Apple,
-  'salao-de-beleza': Scissors,
-};
+  'flex min-h-24 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl text-center border border-line-strong bg-card p-4 text-base font-medium transition-colors hover:border-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-wait';
 
 /** The business area as large chips; a tap saves it and links the right policy (spec 11). */
 export function SpecialtyPicker({ view }: Readonly<{ view: OnboardingView }>) {
@@ -31,10 +14,10 @@ export function SpecialtyPicker({ view }: Readonly<{ view: OnboardingView }>) {
     <fieldset className="grid gap-3">
       <legend className="mb-1 font-semibold">{Copy.mainArea}</legend>
       <p className="text-sm text-muted-foreground">{Copy.mainAreaHint}</p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {view.specialties.map((option) => {
           const checked = view.specialty === option.specialty;
-          const Icon = ICONS[option.specialty] ?? BriefcaseMedical;
+          const Icon = areaIcon(option.specialty);
           return (
             <label
               key={option.specialty}

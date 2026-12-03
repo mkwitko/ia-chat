@@ -92,8 +92,8 @@ export function ConfirmHost() {
       }}
     >
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/40 fade-in" />
-        <AlertDialog.Content className="fixed inset-x-0 bottom-0 z-50 grid sheet-in gap-4 rounded-t-2xl border bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-card sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[28rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6">
+        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] fade-in" />
+        <AlertDialog.Content className="fixed inset-x-0 bottom-0 z-50 grid sheet-in gap-4 rounded-t-2xl border bg-popover text-popover-foreground p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-card sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[28rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6">
           <AlertDialog.Title className="text-lg text-balance">{current?.title}</AlertDialog.Title>
           {current?.body ? (
             <AlertDialog.Description className="text-pretty text-muted-foreground">

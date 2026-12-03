@@ -2,62 +2,44 @@ import { AccountCopy } from '../account-settings/account-copy';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { notifyError } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
-import { ApiError } from '@/lib/api';
 import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
-import { Screen } from '../screens/screen';
-import {
-  useBilling,
-  useCancel,
-  useChangePlan,
-  useSubscribe,
-  type Billing,
-  type BillingPlan,
-} from './billing-api';
-import { BillingCopy as Copy, PLAN_LABEL } from './billing-copy';
+import { EditorScreen } from '../screens/editor-screen';
+import { useBilling, useCancel, type Billing } from './billing-api';
+import { BillingCopy as Copy } from './billing-copy';
 import { DocumentForm } from './document-form';
+import { Plans } from './billing-plans';
+import { onBillingError } from './billing-errors';
 
-const FORBIDDEN = 403;
-const CONFLICT = 409;
-
-function onError(error: Error) {
-  const status = error instanceof ApiError ? error.status : 0;
-  if (status === CONFLICT) notifyError(Copy.documentTaken);
-  else notifyError(status === FORBIDDEN ? Copy.forbidden : Copy.failed);
-}
+const CARD = 'grid gap-3 rounded-2xl bg-card p-5 shadow-card md:p-6';
 
 /** Spec 05, "Assinatura do SaaS": the plan, the open invoice, subscribe, change, cancel. */
 export function BillingScreen() {
   const billing = useBilling();
   return (
-    <Screen back={{ to: Route.account, label: AccountCopy.title }} title={Copy.title}>
+    <EditorScreen
+      title={Copy.title}
+      intro={Copy.intro}
+      back={{ to: Route.account, label: AccountCopy.title }}
+      bare
+    >
       {billing.isPending && <CardSkeleton />}
       {billing.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void billing.refetch()} />
       )}
       {billing.data && <BillingContent billing={billing.data} />}
-    </Screen>
+    </EditorScreen>
   );
 }
 
 function BillingContent({ billing }: Readonly<{ billing: Billing }>) {
-  if (!billing.enabled) return <p className="px-4 py-2 text-sm md:px-0">{Copy.off}</p>;
+  if (!billing.enabled) return <p className={CARD}>{Copy.off}</p>;
   return (
-    <div className="grid gap-8 pt-2 pb-10">
-      <section className="grid gap-2 px-4 md:px-0" role="status">
-        <p>{Copy.status[billing.status]}</p>
-        {billing.endsAt && <p className="text-sm">{Copy.endsAt(billing.endsAt)}</p>}
-        {billing.overdueSince && <p className="text-sm">{Copy.overdue}</p>}
-        {billing.invoiceUrl && (
-          <a className="font-semibold underline" href={billing.invoiceUrl} rel="noreferrer">
-            {Copy.payInvoice}
-          </a>
-        )}
-      </section>
+    <div className="grid gap-6">
+      <StatusCard billing={billing} />
       {!billing.documentSet && !billing.subscribed && (
-        <div className="px-4 md:px-0">
+        <div className={CARD}>
           <DocumentForm />
         </div>
       )}
@@ -67,90 +49,21 @@ function BillingContent({ billing }: Readonly<{ billing: Billing }>) {
   );
 }
 
-function Plans({ billing }: Readonly<{ billing: Billing }>) {
-  const subscribe = useSubscribe();
-  const change = useChangePlan();
-  const pending = subscribe.isPending || change.isPending;
-  const choose = (plan: string) => {
-    const action = billing.subscribed ? change : subscribe;
-    const done = billing.subscribed ? Copy.planChanged : Copy.subscribed;
-    action.mutate(plan, { onSuccess: () => toast.success(done), onError });
-  };
-  const note = billing.firstChargeOpen ? Copy.firstChargeOpen : Copy.changeNote;
+/** Only when there is something to do or know (owner, 02/12/2026: the plain status looked bad). */
+function StatusCard({ billing }: Readonly<{ billing: Billing }>) {
+  if (!billing.endsAt && !billing.overdueSince && !billing.invoiceUrl) return null;
   return (
-    <section className="grid gap-3 px-4 md:px-0">
-      <h2 className="text-lg">{Copy.choosePlan}</h2>
-      {billing.setupFeeDue && <SetupFeeNote billing={billing} />}
-      {billing.subscribed && <p className="text-sm text-muted-foreground">{note}</p>}
-      <ul className="grid gap-3">
-        {billing.plans.map((plan) => (
-          <PlanCard
-            key={plan.id}
-            plan={plan}
-            billing={billing}
-            disabled={pending}
-            onChoose={choose}
-          />
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** The fee, its installments and the guarantee (owner decisions, 30/11/2026). */
-function SetupFeeNote({ billing }: Readonly<{ billing: Billing }>) {
-  const fee = {
-    total: billing.setupFeeCents,
-    count: billing.setupFeeInstallments,
-    each: billing.setupFeeInstallmentCents,
-  };
-  return (
-    <div className="grid gap-1 text-sm">
-      <p>{Copy.setupFee(fee)}</p>
-      <p className="text-muted-foreground">{Copy.guarantee(billing.setupGuaranteeBusinessDays)}</p>
-    </div>
-  );
-}
-
-interface PlanCardProps {
-  plan: BillingPlan;
-  billing: Billing;
-  disabled: boolean;
-  onChoose: (plan: string) => void;
-}
-
-/** One plan; before the first subscription, the first charge with the setup fee is spelled out. */
-function PlanCard({ plan, billing, disabled, onChoose }: Readonly<PlanCardProps>) {
-  const current = plan.id === billing.plan && billing.subscribed;
-  const firstCharge = billing.setupFeeDue && !billing.subscribed;
-  return (
-    <li className="grid gap-1 rounded-xl bg-card shadow-card p-4">
-      <p className="font-semibold">{PLAN_LABEL[plan.id] ?? plan.id}</p>
-      <p className="text-sm tabular-nums">{Copy.price(plan.monthlyCents)}</p>
-      <p className="text-sm text-muted-foreground">
-        {Copy.planLine(plan.franchise, plan.overageCents)}
-      </p>
-      {firstCharge && (
-        <p className="text-sm tabular-nums">
-          {Copy.firstCharge(
-            billing.setupFeeInstallmentCents + plan.monthlyCents,
-            billing.setupFeeInstallmentCents + plan.monthlyCents,
-          )}
-        </p>
-      )}
-      {current && <p className="pt-2 text-sm font-semibold">{Copy.current}</p>}
-      {!current && !billing.firstChargeOpen && (
-        <Button
-          className="mt-2 justify-self-start"
-          disabled={disabled}
-          onClick={() => {
-            onChoose(plan.id);
-          }}
-        >
-          {billing.subscribed ? Copy.change : Copy.subscribe}
+    <section className={CARD} role="status">
+      {billing.endsAt && <p className="text-sm">{Copy.endsAt(billing.endsAt)}</p>}
+      {billing.overdueSince && <p className="text-sm text-danger">{Copy.overdue}</p>}
+      {billing.invoiceUrl && (
+        <Button asChild className="justify-self-start">
+          <a href={billing.invoiceUrl} rel="noreferrer">
+            {Copy.payInvoice}
+          </a>
         </Button>
       )}
-    </li>
+    </section>
   );
 }
 
@@ -188,7 +101,10 @@ function CancelConfirm({ onBack }: Readonly<{ onBack: () => void }>) {
           variant="destructive"
           pending={cancel.isPending}
           onClick={() => {
-            cancel.mutate(undefined, { onSuccess: () => toast.success(Copy.cancelled), onError });
+            cancel.mutate(undefined, {
+              onSuccess: () => toast.success(Copy.cancelled),
+              onError: onBillingError,
+            });
           }}
         >
           {Copy.cancelYes}

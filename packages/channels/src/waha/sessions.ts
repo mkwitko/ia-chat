@@ -46,6 +46,10 @@ export function createWahaSessions(config: WahaConfig) {
         await call(`${path(name)}/restart`, {});
       }
     },
+    /** Unpairs the number and stops the session; the owner scans a new QR code to come back. */
+    async logout(name: string): Promise<void> {
+      await call(`${path(name)}/logout`, {});
+    },
     async status(name: string): Promise<SessionInfo> {
       const session = sessionSchema.parse(await call(path(name)));
       const phone = session.me?.id.split('@')[0];

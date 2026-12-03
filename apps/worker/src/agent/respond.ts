@@ -15,7 +15,14 @@ import {
   prefilter,
   PrefilterKind,
 } from '@app/agent';
-import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
+import {
+  Autonomy,
+  ConsentKind,
+  Plan,
+  tenantFeatures,
+  type CalendarResolver,
+  type Db,
+} from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import { loadAgentInput, type AgentInput } from './context.ts';
 import { isOptedOut, recordClientConsent } from './client-consent.ts';
@@ -143,7 +150,8 @@ async function generate(
         calendar: deps.calendar,
         features: await tenantFeatures(deps.db, turn.tenantId),
       },
-      input.plan,
+      // H-70: closed now and "next business day only": no agenda tools, only the essentials.
+      input.state.nextDayOnly ? Plan.essencial : input.plan,
     );
     const checked = await generateChecked({ gateway: deps.gateway, turn, input, tools });
     // Spec 04: failed the checks twice; the professional answers instead.

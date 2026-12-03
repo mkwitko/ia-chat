@@ -19,12 +19,21 @@ export interface AgentBusiness {
   phone?: string | undefined;
   website?: string | undefined;
   social?: string | undefined;
+  otherSocial?: string | undefined;
   /** Labels in pt-BR ("Pix", "cartão de crédito"). */
   paymentMethods: readonly string[];
   cancellationPolicy?: string | undefined;
   /** The owner's current welcome message: a reference for tone and first questions. */
   welcomeMessage?: string | undefined;
   packages: readonly AgentPackage[];
+  /** H-70: "presencial", "online", "a domicílio" (pt-BR labels) and where home visits go. */
+  serviceFormats?: readonly string[] | undefined;
+  homeArea?: string | undefined;
+  insurances?: string | undefined;
+  privateOnly?: boolean | undefined;
+  reimbursementReceipt?: boolean | undefined;
+  audience?: string | undefined;
+  preparation?: string | undefined;
   /** Every professional of the business, the scheduling one first. */
   team: readonly string[];
   /** Places besides the main address. */
@@ -51,6 +60,12 @@ export function businessLines(
     packages.length
       ? `Pacotes (valor exato, não agendáveis como serviço; para usar, agende a sessão):\n${packages.join('\n')}`
       : '',
+    formatLine(business),
+    insuranceLine(business),
+    business.audience ? `Quem atendemos (e quem não atendemos): ${business.audience}` : '',
+    business.preparation
+      ? `Preparo para a consulta (o que levar, roupa, exames): ${business.preparation}`
+      : '',
     business.paymentMethods.length
       ? `Formas de pagamento aceitas: ${business.paymentMethods.join(LIST_JOIN)}.`
       : '',
@@ -71,7 +86,23 @@ function contactLine(business: AgentBusiness): string {
   const parts = [
     business.phone ? `telefone ${business.phone}` : '',
     business.website ? `site ${business.website}` : '',
-    business.social ? `rede social ${business.social}` : '',
+    business.social ? `Instagram ${business.social}` : '',
+    business.otherSocial ? `outras redes ${business.otherSocial}` : '',
   ].filter(Boolean);
   return parts.length ? `Contatos públicos do negócio: ${parts.join(LIST_JOIN)}.` : '';
+}
+
+function formatLine(business: AgentBusiness): string {
+  if (!business.serviceFormats?.length) return '';
+  const home = business.homeArea ? ` Atendimento a domicílio em: ${business.homeArea}.` : '';
+  return `Formato do atendimento: ${business.serviceFormats.join(LIST_JOIN)}.${home}`;
+}
+
+function insuranceLine(business: AgentBusiness): string {
+  const parts = [
+    business.privateOnly ? 'Atendimento só particular, sem convênio.' : '',
+    business.insurances ? `Convênios aceitos: ${business.insurances}.` : '',
+    business.reimbursementReceipt ? 'Emite recibo para pedir reembolso ao convênio.' : '',
+  ].filter(Boolean);
+  return parts.join(' ');
 }

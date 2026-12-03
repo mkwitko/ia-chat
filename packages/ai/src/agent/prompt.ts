@@ -1,7 +1,13 @@
 import { Sensitivity } from '@app/core';
 import type { CacheableBlock } from '../gateway.ts';
 import { businessLines, type AgentBusiness } from './business.ts';
-import { HEALTH_RULES, PLATFORM_RULES, PRICES_ALLOWED, PRICES_FORBIDDEN } from './rules.ts';
+import {
+  ADDRESS_RULE,
+  CARE_RULES,
+  PLATFORM_RULES,
+  PRICES_ALLOWED,
+  PRICES_FORBIDDEN,
+} from './rules.ts';
 
 // Spec 04, "Contexto do prompt": blocks from the most stable to the most volatile.
 
@@ -51,16 +57,20 @@ export interface AgentState {
   done: readonly string[];
   firstMessage: boolean;
   summary: string | undefined;
+  /** H-70: closed now; the owner wants only the next-business-day promise (no times, no booking). */
+  nextDayOnly?: boolean;
 }
 
 const CENTS_PER_REAL = 100;
 const MONEY_DECIMALS = 2;
 const NONE = 'nenhum';
+const NEXT_DAY_ONLY =
+  'Agora é fora do horário de atendimento e o profissional pediu: não ofereça nem marque horários; diga apenas que ele responde no próximo dia útil.';
 
 export function conversationBlocks(profile: AgentProfile, state: AgentState): CacheableBlock[] {
   return [
     { text: PLATFORM_RULES, cache: true },
-    ...(profile.sensitivity === Sensitivity.health ? [{ text: HEALTH_RULES, cache: true }] : []),
+    { text: CARE_RULES, cache: true },
     { text: profile.pricesForbidden ? PRICES_FORBIDDEN : PRICES_ALLOWED, cache: true },
     { text: profileBlock(profile), cache: true },
     { text: stateBlock(profile, state), cache: false },
@@ -79,7 +89,7 @@ function profileBlock(profile: AgentProfile): string {
   const specialty = profile.specialty ? ` (${profile.specialty})` : '';
   return [
     identityLine(profile) + specialty,
-    `Chame quem é atendido de "${profile.vocabulary}".`,
+    ADDRESS_RULE,
     profile.tone ? `Tom de voz: ${profile.tone}` : '',
     profile.examples.length
       ? `Exemplos de mensagens do profissional:\n${bullets(profile.examples)}`
@@ -111,6 +121,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     `Nome do contato: ${state.contactName ?? 'não informado'}.`,
     `Agendamentos futuros do contato (já refletem o que as ferramentas fizeram nesta conversa):\n${state.appointments.length ? bullets(state.appointments) : NONE}`,
     `Feito nesta conversa:\n${state.done.length ? bullets(state.done) : 'nada ainda'}`,
+    state.nextDayOnly ? NEXT_DAY_ONLY : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
     state.firstMessage ? FIRST_ANSWER[profile.identity](profile) : '',
   ]

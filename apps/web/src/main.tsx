@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { ConfirmHost } from './components/ui/confirm-dialog';
 import { Toaster } from './components/ui/sonner';
+import { MotionProvider } from './lib/motion';
 import { queryClient } from './lib/query';
 import { initSentry } from './lib/sentry';
 import { watchSystemTheme } from './lib/theme';
@@ -21,9 +22,11 @@ if (!root) throw new Error('missing #root');
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      <Toaster />
-      <ConfirmHost />
+      <MotionProvider>
+        <RouterProvider router={router} />
+        <Toaster />
+        <ConfirmHost />
+      </MotionProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

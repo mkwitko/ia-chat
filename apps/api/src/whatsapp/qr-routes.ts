@@ -2,6 +2,7 @@ import {
   createWahaSessions,
   isWorking,
   needsQr,
+  WahaError,
   type WahaConfig,
   type WahaSessions,
 } from '@app/channels';
@@ -12,6 +13,7 @@ import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
+import { disconnect, type Target } from './disconnect.ts';
 import {
   acceptTermsAndCreate,
   ensureRoute,
@@ -24,6 +26,7 @@ import {
 // official connection stays the recommended one. The panel polls GET while the QR is shown.
 
 const PATH = '/api/whatsapp/qr';
+const NOT_FOUND = 404;
 const GATEWAY_FAILED = 'waha session call failed';
 
 export const QrSession = {
@@ -50,9 +53,27 @@ export function registerQrRoutes(app: FastifyInstance, { waha }: QrDeps): void {
   app.post(`${PATH}/connect`, manage, (request, reply) =>
     sessions ? connect(request, reply, sessions) : off(reply),
   );
+  app.delete(PATH, manage, (request, reply) =>
+    sessions ? disconnect(request, reply, qrTarget(sessions)) : off(reply),
+  );
   app.post(`${PATH}/restart`, manage, (request, reply) =>
     sessions ? restart(request, reply, sessions) : off(reply),
   );
+}
+
+/** Logs the session out at WAHA first; a session WAHA no longer knows is already gone. */
+function qrTarget(sessions: WahaSessions): Target {
+  return {
+    find: async (tx) => {
+      const row = await qrChannel(tx);
+      return row && { ...row, accountId: row.gatewaySession };
+    },
+    beforeRemove: (session) =>
+      sessions.logout(session).then(
+        () => true,
+        (error: unknown) => error instanceof WahaError && error.status === NOT_FOUND,
+      ),
+  };
 }
 
 async function connect(request: FastifyRequest, reply: FastifyReply, sessions: WahaSessions) {

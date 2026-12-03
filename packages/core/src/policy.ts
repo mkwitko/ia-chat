@@ -26,3 +26,25 @@ export type SpecialtyPolicy = z.infer<typeof specialtyPolicySchema>;
 export function parsePolicy(rules: unknown): SpecialtyPolicy {
   return specialtyPolicySchema.parse(rules ?? {});
 }
+
+const unique = (items: readonly string[]) => [...new Set(items)];
+
+/**
+ * The main area's policy with the other areas' safety rules added (H-68): urgency and forbidden
+ * terms of every area, and the clinical limits if any area is a health one. Vocabulary, follow-ups
+ * and funnel names stay the main area's.
+ */
+export function mergePolicies(
+  main: SpecialtyPolicy,
+  others: readonly SpecialtyPolicy[],
+): SpecialtyPolicy {
+  const all = [main, ...others];
+  return {
+    ...main,
+    urgencyTerms: unique(all.flatMap((policy) => policy.urgencyTerms)),
+    forbiddenTerms: unique(all.flatMap((policy) => policy.forbiddenTerms)),
+    sensitivity: all.some((policy) => policy.sensitivity === Sensitivity.health)
+      ? Sensitivity.health
+      : main.sensitivity,
+  };
+}

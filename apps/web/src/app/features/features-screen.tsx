@@ -11,6 +11,7 @@ export function FeaturesScreen() {
       title={Copy.title}
       intro={Copy.intro}
       back={{ to: Route.account, label: AccountCopy.title }}
+      bare
     >
       <FeatureList />
     </EditorScreen>

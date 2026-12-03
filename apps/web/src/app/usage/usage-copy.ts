@@ -26,37 +26,42 @@ export function monthLabel(key: string): string {
   return `${MONTHS[Number(month) - 1] ?? ''} de ${year ?? ''}`;
 }
 
+const NO_CAP = 'Sem limite';
+
 export const UsageCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Plano e uso',
-    empty: {
-      title: 'Nenhuma conversa neste mês ainda',
-      body: 'Quando os pacientes escreverem, o uso aparece aqui, com quanto ainda resta das conversas do seu plano.',
-    },
-    planLine: (plan: string, monthlyCents: number) =>
-      `Plano ${PLAN_LABEL[plan] ?? plan} · ${formatCents(monthlyCents)} por mês`,
+    intro: 'Quanto do seu plano você já usou neste mês e quanto pode gastar a mais.',
+    planName: (plan: string) => `Plano ${PLAN_LABEL[plan] ?? plan}`,
+    perMonth: (monthlyCents: number) => `${formatCents(monthlyCents)} por mês`,
+    left: (left: number) =>
+      left === 1
+        ? 'Resta 1 conversa no plano'
+        : `Restam ${left.toLocaleString(locale)} conversas no plano`,
+    changePlan: 'Ver planos',
+    capEdit: 'Mudar o limite',
+    capNone: NO_CAP,
+    capOf: (cents: number) => `Limite de ${formatCents(cents)} por mês`,
     usedLine: (used: number, franchise: number) =>
       `${used.toLocaleString(locale)} de ${franchise.toLocaleString(locale)} conversas`,
     percentLine: (percent: number) => `${String(percent)}% das conversas do plano`,
     barLabel: 'Conversas do plano usadas no mês',
     conversationHelp:
-      'Uma conversa é uma sequência de mensagens com o mesmo paciente, sem intervalo maior que 24 horas.',
+      'Uma conversa é uma sequência de mensagens com a mesma pessoa, sem intervalo maior que 24 horas.',
     warning: 'Você já usou 80% das conversas do mês. O atendimento segue normal.',
     full: 'As conversas do plano acabaram. O atendimento continua, e as conversas a mais são cobradas à parte.',
     restricted:
       'Você chegou ao limite de gasto extra que escolheu. O assistente só avisa o paciente que você responde em breve, e as conversas passam para você.',
     overageHeading: 'Conversas a mais neste mês',
     overageLine: (conversations: number, cents: number) =>
-      `${String(conversations)} conversas além do plano, cerca de ${formatCents(cents)} na próxima fatura.`,
+      `Cerca de ${formatCents(cents)} na próxima fatura (${String(conversations)} além do plano).`,
     overageNone: 'Nenhuma conversa além do plano.',
     capHeading: 'Limite de gasto extra',
     capHint:
       'Quanto, no máximo, você aceita pagar por conversas a mais no mês. Em branco, sem limite. Ao chegar nele, o assistente para de responder e avisa o paciente que você responde em breve.',
     capLabel: 'Limite (R$)',
-    capPlaceholder: 'Sem limite',
+    capPlaceholder: NO_CAP,
     capInvalid: 'Digite o valor em reais, por exemplo 100 ou 100,50.',
-    capCurrent: (cents: number | null) =>
-      cents === null ? 'Hoje: sem limite.' : `Hoje: ${formatCents(cents)} por mês.`,
     capForbidden: 'Só o dono da conta pode mudar o limite.',
     capSaveFailed: 'Não conseguimos salvar o limite. Tente de novo.',
     capSaved: 'Limite salvo.',

@@ -16,6 +16,7 @@ import { parsed, tenantOf } from '../setup/guarded.ts';
 import { errorCodeOf, isReady, runSetup } from './steps.ts';
 import { registerHistoryReviewRoutes } from './history-review-routes.ts';
 import { registerHistoryRoutes } from './history-routes.ts';
+import { disconnect } from './disconnect.ts';
 import { channelView, saveChannel, signupChannel } from './store.ts';
 
 // E-24, spec 03 "Onboarding do canal": the panel runs Meta's Embedded Signup and posts the result
@@ -60,6 +61,14 @@ export function registerWhatsappSignupRoutes(app: FastifyInstance, deps: Whatsap
   );
   app.post(`${PATH}/retry`, manage, (request, reply) =>
     config ? retry(request, reply, { ...deps, config }) : off(reply),
+  );
+  app.delete(PATH, manage, (request, reply) =>
+    disconnect(request, reply, {
+      find: async (tx) => {
+        const row = await signupChannel(tx);
+        return row && { ...row, accountId: row.phoneNumberId };
+      },
+    }),
   );
   registerHistoryRoutes(app, deps);
   registerHistoryReviewRoutes(app);

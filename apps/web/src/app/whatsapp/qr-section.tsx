@@ -11,7 +11,7 @@ import {
   type QrImage,
 } from './qr-api';
 import { QrCopy as Copy } from './qr-copy';
-import { QrTerms } from './qr-terms';
+import { QrTermsDialog } from './qr-terms';
 import { ChannelStatus } from './whatsapp-api';
 
 const FORBIDDEN = 403;
@@ -37,34 +37,36 @@ export function QrSection({ compact = false }: Readonly<{ compact?: boolean }>) 
   );
 }
 
+/** The button, then the risks in a modal (owner, 02/12/2026); the QR code only after the accept. */
 function Start({ version, compact }: Readonly<{ version: string; compact: boolean }>) {
   const [open, setOpen] = useState(false);
   const connect = useQrConnect();
-  if (!open)
-    return (
-      <div className="grid gap-3">
-        {!compact && <p className="text-sm text-muted-foreground">{Copy.intro}</p>}
-        <Button
-          variant="outline"
-          className="justify-self-start"
-          onClick={() => {
-            setOpen(true);
-          }}
-        >
-          {Copy.start}
-        </Button>
-      </div>
-    );
   return (
-    <QrTerms
-      pending={connect.isPending}
-      onAccept={() => {
-        connect.mutate(version, { onError: (error) => notifyError(failureMessage(error)) });
-      }}
-      onCancel={() => {
-        setOpen(false);
-      }}
-    />
+    <div className="grid gap-3">
+      {!compact && <p className="text-sm text-muted-foreground">{Copy.intro}</p>}
+      <Button
+        variant="outline"
+        className="justify-self-start"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        {Copy.start}
+      </Button>
+      <QrTermsDialog
+        open={open}
+        onOpenChange={setOpen}
+        pending={connect.isPending}
+        onAccept={() => {
+          connect.mutate(version, {
+            onSuccess: () => {
+              setOpen(false);
+            },
+            onError: (error) => notifyError(failureMessage(error)),
+          });
+        }}
+      />
+    </div>
   );
 }
 
@@ -72,9 +74,6 @@ function ChannelView({ channel }: Readonly<{ channel: QrChannel }>) {
   if (channel.status === ChannelStatus.connected)
     return (
       <div className="grid gap-1">
-        <p className="font-semibold text-ok">
-          {channel.displayPhone ? Copy.connected(channel.displayPhone) : Copy.connectedNoPhone}
-        </p>
         <p className="text-sm text-muted-foreground">{Copy.connectedNote}</p>
       </div>
     );
