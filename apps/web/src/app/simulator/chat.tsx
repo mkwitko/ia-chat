@@ -1,3 +1,4 @@
+import { MessageSquareText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SimRole, type ChatLine, type SimulationReply } from './simulator-api';
 import { SimulatorCopy as Copy } from './simulator-copy';
@@ -7,9 +8,16 @@ import { SimulatorCopy as Copy } from './simulator-copy';
 
 export function Chat({ lines }: Readonly<{ lines: ChatLine[] }>) {
   if (lines.length === 0)
-    return <p className="px-4 py-6 text-sm text-muted-foreground md:px-0">{Copy.empty}</p>;
+    return (
+      <div className="grid justify-items-center gap-3 py-6 text-center">
+        <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+          <MessageSquareText className="size-6" strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <p className="max-w-sm text-pretty text-muted-foreground">{Copy.empty}</p>
+      </div>
+    );
   return (
-    <ol aria-label={Copy.chatLabel} className="grid gap-3 px-4 py-4 md:px-0">
+    <ol aria-label={Copy.chatLabel} className="grid gap-3">
       {lines.map((line, index) => (
         <li key={`${line.role}-${String(index)}`} className="grid gap-1">
           <Bubble line={line} />

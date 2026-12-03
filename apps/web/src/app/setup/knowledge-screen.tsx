@@ -1,3 +1,4 @@
+import { BookOpen } from 'lucide-react';
 import { confirmRemove } from '@/components/ui/confirm-dialog';
 import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
@@ -27,7 +28,6 @@ export function KnowledgeScreen() {
       intro={Copy.intro}
       back={{ to: Route.assistant, label: CommonCopy.assistant }}
     >
-      <p className="px-4 pb-2 text-muted-foreground md:px-0">{Copy.intro}</p>
       {knowledge.isPending && <ListSkeleton />}
       {knowledge.isError && (
         <LoadError message={CommonCopy.loadFailed} onRetry={() => void knowledge.refetch()} />
@@ -45,12 +45,12 @@ function KnowledgeContent({ view }: Readonly<{ view: KnowledgeView }>) {
       <UnansweredList items={view.unanswered} />
       <section className="grid gap-3">
         <h2 className="text-lg">{Copy.baseHeading}</h2>
-        {view.items.length === 0 && edit.editing !== NEW_ITEM && (
-          <p className="text-sm text-muted-foreground">{Copy.empty}</p>
-        )}
-        {view.items.map((item) => (
-          <KnowledgeRow key={item.id} item={item} edit={edit} />
-        ))}
+        {view.items.length === 0 && edit.editing !== NEW_ITEM && <EmptyBase />}
+        <div className="grid items-start gap-3 lg:grid-cols-2">
+          {view.items.map((item) => (
+            <KnowledgeRow key={item.id} item={item} edit={edit} />
+          ))}
+        </div>
         {edit.editing === NEW_ITEM ? (
           <KnowledgeForm
             pending={create.isPending}
@@ -93,7 +93,7 @@ function KnowledgeRow({
       />
     );
   return (
-    <div className="grid gap-1 rounded-xl bg-card shadow-card p-4">
+    <div className="grid gap-1 rounded-2xl bg-card p-5 shadow-card">
       <p className="font-semibold">{item.question}</p>
       <p className="text-sm whitespace-pre-line text-muted-foreground">{item.answer}</p>
       <RowActions
@@ -101,6 +101,17 @@ function KnowledgeRow({
           edit.open(item.id);
         }}
       />
+    </div>
+  );
+}
+
+function EmptyBase() {
+  return (
+    <div className="grid justify-items-center gap-3 rounded-2xl bg-card px-6 py-10 text-center shadow-card">
+      <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+        <BookOpen className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <p className="max-w-md text-pretty text-muted-foreground">{Copy.empty}</p>
     </div>
   );
 }

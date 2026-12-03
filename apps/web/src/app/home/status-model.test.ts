@@ -5,7 +5,6 @@ const action = { label: 'Abrir', to: '/x' };
 const payment = { title: 'Falta o primeiro pagamento', body: 'Taxa + primeiro mês', action };
 const base: StatusInputs = {
   problems: [],
-  setup: null,
   payment: null,
   tip: null,
 };
@@ -15,26 +14,16 @@ describe('topStatus', () => {
     expect(topStatus(base).kind).toBe(StatusKind.ok);
   });
 
-  it('puts a problem above an unfinished setup', () => {
+  it('puts a problem above the first payment', () => {
     const status = topStatus({
       ...base,
       problems: [{ title: 'WhatsApp desconectado', action }],
-      setup: { title: 'Horários', done: 1, total: 6, action },
+      payment,
     });
     expect(status.kind).toBe(StatusKind.problem);
   });
 
-  it('shows the setup step before the first payment and tips', () => {
-    const status = topStatus({
-      ...base,
-      setup: { title: 'Horários', done: 1, total: 6, action },
-      payment,
-      tip: { title: 'Tom de voz', action },
-    });
-    expect(status.kind).toBe(StatusKind.setup);
-  });
-
-  it('asks for the first payment once the setup is done, above tips', () => {
+  it('asks for the first payment above tips', () => {
     const tip = { title: 'Tom de voz', action };
     expect(topStatus({ ...base, payment, tip }).kind).toBe(StatusKind.payment);
   });

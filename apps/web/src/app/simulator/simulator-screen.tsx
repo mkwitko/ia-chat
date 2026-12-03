@@ -1,3 +1,4 @@
+import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { notifyError } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import {
 } from './simulator-api';
 import { SimulatorCopy as Copy } from './simulator-copy';
 
+const CARD = 'rounded-2xl bg-card p-5 shadow-card md:p-6';
 const UNAVAILABLE = 503;
 const MAX_MESSAGE = 1_000; // same limit as the API
 const ASK_FIELD = 'simulator-message';
@@ -35,11 +37,24 @@ const plainOf = ({ role, text }: ChatLine): SimulatedMessage => ({ role, text })
 export function SimulatorScreen() {
   const chat = useSimulation();
   return (
-    <EditorScreen title={Copy.title} back={{ to: Route.assistant, label: CommonCopy.assistant }}>
-      <Notes />
-      <Chat lines={chat.lines} />
-      {chat.pair && <Comparison pair={chat.pair} />}
-      <Composer chat={chat} />
+    <EditorScreen
+      title={Copy.title}
+      intro={Copy.intro}
+      back={{ to: Route.assistant, label: CommonCopy.assistant }}
+      bare
+    >
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="grid gap-5">
+          <div className={`${CARD} min-h-64`}>
+            <Chat lines={chat.lines} />
+          </div>
+          {chat.pair && <Comparison pair={chat.pair} />}
+          <div className={CARD}>
+            <Composer chat={chat} />
+          </div>
+        </div>
+        <Notes />
+      </div>
     </EditorScreen>
   );
 }
@@ -144,12 +159,14 @@ function CompareToggle({
 
 function Notes() {
   return (
-    <div className="grid gap-2 px-4 text-sm md:px-0">
-      <p className="text-muted-foreground">{Copy.intro}</p>
-      <p role="note" className="rounded-lg bg-muted px-3 py-2 font-medium">
+    <aside className={`${CARD} grid gap-3 text-sm lg:sticky lg:top-6`}>
+      <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+        <ShieldCheck className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <p role="note" className="font-medium">
         {Copy.notice}
       </p>
       <p className="text-muted-foreground">{Copy.limits}</p>
-    </div>
+    </aside>
   );
 }

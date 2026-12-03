@@ -58,7 +58,6 @@ function ToneForm({ initial }: Readonly<{ initial: Tone }>) {
         submit();
       }}
     >
-      <p className="px-4 text-muted-foreground md:px-0">{Copy.intro}</p>
       <ToneLearn
         onUse={(style, learned) => {
           update({ answers: { ...draft.answers, ...style } });

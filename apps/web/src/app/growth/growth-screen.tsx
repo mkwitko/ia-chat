@@ -17,8 +17,9 @@ export function GrowthScreen() {
       title={Copy.title}
       intro={Copy.intro}
       back={{ to: Route.assistant, label: CommonCopy.assistant }}
+      bare
     >
-      <div className="grid gap-12">
+      <div className="grid items-start gap-5 xl:grid-cols-2">
         {(followUp.isPending || review.isPending) && <CardSkeleton />}
         {(followUp.isError || review.isError) && (
           <LoadError

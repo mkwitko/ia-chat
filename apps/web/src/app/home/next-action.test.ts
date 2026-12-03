@@ -7,7 +7,7 @@ import { StatusKind, type TopStatus } from './status-model';
 const action = { label: 'Abrir', to: '/x' };
 const OK: TopStatus = { kind: StatusKind.ok };
 const PROBLEM: TopStatus = { kind: StatusKind.problem, title: 'WhatsApp desconectado', action };
-const SETUP: TopStatus = { kind: StatusKind.setup, title: 'Horários', done: 1, total: 6, action };
+const SETUP: TopStatus = { kind: StatusKind.payment, title: 'Pagamento', body: 'Taxa', action };
 
 const conversation = (
   id: string,

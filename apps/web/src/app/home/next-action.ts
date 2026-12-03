@@ -19,8 +19,7 @@ export type NextAction =
   | { kind: typeof NextKind.none };
 
 const WAITING: readonly InboxState[] = [InboxState.needsYou, InboxState.awaitingApproval];
-const isSetupOrPayment = (status: TopStatus) =>
-  status.kind === StatusKind.setup || status.kind === StatusKind.payment;
+const isSetupOrPayment = (status: TopStatus) => status.kind === StatusKind.payment;
 
 export function nextActionOf({ home, status }: { home: HomeView; status: TopStatus }): NextAction {
   const waiting = home.attention.conversations.filter((item) => WAITING.includes(item.state));
