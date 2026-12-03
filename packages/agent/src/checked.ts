@@ -26,7 +26,8 @@ const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
   [Violation.systemMarkup]: 'a resposta tinha marcação de sistema',
   [Violation.forbiddenPrice]: 'a especialidade proíbe informar valores',
   [Violation.unknownPrice]: 'citou um valor que não está no perfil nem veio de ferramenta',
-  [Violation.unknownTime]: 'citou um horário que não veio de ferramenta',
+  [Violation.unknownTime]:
+    'citou um horário que não veio de ferramenta. Se o paciente pediu um horário que não está livre, diga que esse não está livre sem repetir o número e ofereça os horários que consultar_horarios devolver (chame de novo se precisar)',
   [Violation.unconfirmedAction]:
     'afirmou uma ação (agendar, cancelar, remarcar) sem a ferramenta confirmar',
   [Violation.unconfirmedPayment]:
@@ -37,6 +38,7 @@ const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
 const RETRY_INTRO = 'Sua resposta anterior foi recusada pela verificação porque';
 const RETRY_OUTRO = 'Reescreva a resposta ao paciente sem isso.';
 const TOOL_ROLE = 'tool';
+const ASSISTANT_ROLE = 'assistant';
 const TOOL_RESULT = 'tool-result';
 
 export interface CheckedCall {
@@ -91,7 +93,7 @@ async function check(
     sensitivity: input.profile.sensitivity,
     forbiddenTerms: input.forbiddenTerms,
     // Times the tenant wrote anywhere in its profile are facts too (hours, knowledge, arrival).
-    allowedTimes: profileTimes(input),
+    allowedTimes: [...profileTimes(input), ...offeredTimes(input)],
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
   });
   if (violations.length || input.profile.sensitivity !== Sensitivity.health) return violations;
@@ -115,6 +117,15 @@ function toolOutputsOf(messages: readonly ModelMessage[]): ToolOutput[] {
         : [],
     );
   });
+}
+
+/** Times the assistant already offered in earlier replies: those replies passed this same check. */
+export function offeredTimes({ history }: Pick<AgentInput, 'history'>): string[] {
+  return history.flatMap((message) =>
+    message.role === ASSISTANT_ROLE && !Array.isArray(message.content)
+      ? timesIn(String(message.content))
+      : [],
+  );
 }
 
 function profileTimes({ profile }: AgentInput): string[] {
