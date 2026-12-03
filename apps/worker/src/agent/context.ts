@@ -2,6 +2,7 @@ import {
   buildState,
   loadTenantContext,
   nextDayOnly,
+  preferencesOf,
   type AgentInput as TenantAgentInput,
 } from '@app/agent';
 import { ReadingKind, readMediaInfo } from '@app/core';
@@ -51,6 +52,7 @@ export async function loadAgentInput(
       firstMessage,
       summary: conversation.summary,
       nextDayOnly: nextDayOnly(tenant, now),
+      preferences: preferencesOf(conversation.contact), // H-80: structured only, never the notes
     }),
     history,
     personalNames: [contactName, ...tenant.personalNames].filter((name): name is string =>

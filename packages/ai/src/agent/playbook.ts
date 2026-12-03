@@ -11,13 +11,12 @@ const UNSAFE = /[\p{Cc}\p{Cf}<>`{}[\]]/gu;
 const SPACES = /\s+/g;
 const SPACE = ' ';
 
-export function sanitizeStep(text: string): string {
-  return text
-    .replace(UNSAFE, SPACE)
-    .replace(SPACES, SPACE)
-    .trim()
-    .slice(0, PLAYBOOK_MAX_STEP_CHARS);
+/** Tenant text on one line, without markup, capped (H-77, H-80). */
+export function sanitizeText(text: string, max: number): string {
+  return text.replace(UNSAFE, SPACE).replace(SPACES, SPACE).trim().slice(0, max);
 }
+
+export const sanitizeStep = (text: string): string => sanitizeText(text, PLAYBOOK_MAX_STEP_CHARS);
 
 /** Numbered steps under the header, or nothing when no step is left. */
 export function playbookBlock(steps: readonly string[]): string {
