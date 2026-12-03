@@ -1,171 +1,92 @@
-import {
-  dateKey,
-  MS_PER_DAY,
-  SETUP_FEE,
-  PlanId,
-  previousMonth,
-  SELLABLE_PLANS,
-  subscriptionCents,
-  canAddProfessional,
-  type BillingProvider,
-} from '@app/core';
-import { SetupFee, TenantStatus, type Tx } from '@app/db';
+import { MS_PER_DAY, SETUP_FEE, type BillingProvider } from '@app/core';
+import { SetupFee, type Tx } from '@app/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import * as z from 'zod';
 import type { TenantContext } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed } from '../setup/guarded.ts';
+import {
+  awaitingActivation,
+  ENTITY,
+  failContract,
+  planBody,
+  prepareContract,
+  readTenant,
+  type Contract,
+  type TenantRow,
+} from './contract.ts';
 import { fail, providerFailed } from './failures.ts';
-import { cancelFeeCharges, createFeeCharges, plusMonth } from './fee-charges.ts';
+import { createFeeCharges, type FeeCharges } from './fee-charges.ts';
+import { startFirstMonth } from './first-month.ts';
 
-export const ENTITY = 'subscription';
-const DESCRIPTION = 'Assinatura Consultório Aberto';
-
-/** Only plans on sale (spec 01, "Preços"): all four since 30/11/2026. */
-export const planBody = z.object({ plan: z.enum(SELLABLE_PLANS) }).strict();
-
-export interface TenantRow {
-  id: string;
-  name: string;
-  status: TenantStatus;
-  trialEndsAt: Date | null;
-  billingEndsAt: Date | null;
-  billingCustomerId: string | null;
-  setupFee: SetupFee;
+interface Moment {
+  tenant: TenantContext;
+  row: TenantRow;
+  input: Contract;
 }
-
-export interface RemoteInput {
-  email: string;
-  document: string;
-  plan: PlanId;
-  now: Date;
-  /** Professionals of the tenant: Clínica extras are priced in (H-67). */
-  professionals: number;
-}
-
-/** A plan takes the team as it is: one professional outside Clínica (H-67). */
-export const fitsPlan = (plan: PlanId, professionals: number): boolean =>
-  professionals === 0 || canAddProfessional(plan, professionals - 1);
 
 /**
- * With the setup fee due, the first charge (fee + first month) falls due tomorrow and the
- * subscription's first invoice a month later. Otherwise after a legacy trial or a period already
- * paid before a cancellation; at least tomorrow.
+ * Moment 1 (owner, 03/12/2026): customer (once) and the setup fee's two installments, no month and
+ * no subscription. The plan is saved; our team then sets up the consultório with the client.
  */
-const firstDueDate = (row: TenantRow, tomorrow: Date): string => {
-  if (row.setupFee === SetupFee.due) return dateKey(plusMonth(tomorrow));
-  const dates = [row.trialEndsAt, row.billingEndsAt].filter((date) => date !== null);
-  return dateKey(new Date(Math.max(tomorrow.getTime(), ...dates.map((date) => date.getTime()))));
-};
-
-/** Customer (once), fee charges (setup fee due) and subscription; the invoice link comes along. */
-async function createRemote(provider: BillingProvider, row: TenantRow, input: RemoteInput) {
-  const { email, document } = input;
+async function contractFee(provider: BillingProvider, { tenant, row, input }: Moment) {
   const customerId =
     row.billingCustomerId ??
-    (await provider.createCustomer({ tenantId: row.id, name: row.name, email, document })).id;
+    (await provider.createCustomer({ tenantId: row.id, ...input.customer })).id;
   const tomorrow = new Date(input.now.getTime() + MS_PER_DAY);
-  const fee = await createFeeCharges(provider, row, { ...input, customerId, tomorrow });
-  const subscription = await provider
-    .createSubscription({
-      customerId,
-      cents: subscriptionCents(input.plan, input.professionals),
-      firstDueDate: firstDueDate(row, tomorrow),
-      description: DESCRIPTION,
-      tenantId: row.id,
-    })
-    .catch(async (error: unknown) => {
-      // Nobody may pay a fee charge that belongs to no subscription.
-      await cancelFeeCharges(provider, fee);
-      throw error;
-    });
-  const [first] = fee ? [fee.first] : await provider.listPayments(subscription.id);
-  return {
-    customerId,
-    subscriptionId: subscription.id,
-    invoiceUrl: first?.invoiceUrl ?? null,
-    setupFeePaymentId: fee?.first.id ?? null,
-    setupFeeSecondPaymentId: fee?.second.id ?? null,
-  };
+  const fee = await createFeeCharges(provider, { tenantId: row.id, customerId, tomorrow });
+  await tenant.withTenant((tx) => saveContract(tx, { tenant, row, input, customerId, fee }));
 }
 
-interface Saved {
-  row: TenantRow;
-  plan: PlanId;
-  now: Date;
-  remote: Awaited<ReturnType<typeof createRemote>>;
+interface SavedContract extends Moment {
+  customerId: string;
+  fee: FeeCharges;
 }
 
-async function save(tx: Tx, tenant: TenantContext, { row, plan, now, remote }: Saved) {
+async function saveContract(tx: Tx, { tenant, row, input, customerId, fee }: SavedContract) {
+  const { plan, referralPercent } = input;
   await tx.tenant.update({
     where: { id: row.id },
     data: {
       plan,
-      billingCustomerId: remote.customerId,
-      billingSubscriptionId: remote.subscriptionId,
-      billingInvoiceUrl: remote.invoiceUrl,
-      ...(remote.setupFeePaymentId
-        ? {
-            setupFeePaymentId: remote.setupFeePaymentId,
-            setupFeeSecondPaymentId: remote.setupFeeSecondPaymentId,
-          }
-        : {}),
-      billingOverdueSince: null,
-      billingNoticeStep: 0,
-      billingEndsAt: null,
-      // Usage before subscribing is not billed as overage: counting starts with the current month.
-      billingOverageThrough: previousMonth(now),
-      // A cancelled tenant waits for its first payment in restricted mode.
-      ...(row.status === TenantStatus.cancelled ? { status: TenantStatus.restricted } : {}),
+      billingCustomerId: customerId,
+      billingInvoiceUrl: fee.first.invoiceUrl,
+      setupFeePaymentId: fee.first.id,
+      setupFeeSecondPaymentId: fee.second.id,
+      // H-74: shown on activation, where it comes off the first month.
+      ...(referralPercent > 0 ? { referralPercent } : {}),
     },
   });
   await audit(tx, tenant, {
     entity: ENTITY,
     entityId: row.id,
     action: AuditAction.create,
-    after: { plan, setupFeeCents: remote.setupFeePaymentId ? SETUP_FEE : 0 },
+    after: { plan, setupFeeCents: SETUP_FEE },
   });
 }
 
 /**
- * The tenant stays as it is until the webhook confirms the first payment (a setup tenant stays in
- * setup with the assistant off, a restricted one stays restricted). A new client pays the setup fee
- * in two installments with the first two months; a client who already paid it (or had it waived)
- * does not.
+ * Choosing a plan. With the setup fee due, only the fee is charged (moment 1); the first month waits
+ * for "Ligar o assistente". A client who already paid the fee (or had it waived) and has no
+ * subscription goes straight to the first month and the subscription (moment 2).
  */
 export async function subscribe(
   request: FastifyRequest,
   reply: FastifyReply,
   provider: BillingProvider,
 ) {
-  const input = parsed(request, reply, planBody);
-  if (!input) return reply;
-  const { tenant, body } = input;
-  const row = await tenant.withTenant((tx) =>
-    tx.tenant.findUniqueOrThrow({ where: { id: tenant.tenantId } }),
-  );
-  if (row.billingSubscriptionId)
+  const parsedInput = parsed(request, reply, planBody);
+  if (!parsedInput) return reply;
+  const { tenant, body } = parsedInput;
+  const row = await readTenant(tenant);
+  if (row.billingSubscriptionId || awaitingActivation(row))
     return fail(reply, HttpStatus.conflict, ErrorCode.alreadySubscribed);
-  if (!row.document) return fail(reply, HttpStatus.badRequest, ErrorCode.documentRequired);
-  const professionals = await tenant.withTenant((tx) => tx.professional.count());
-  if (!fitsPlan(body.plan, professionals))
-    return fail(reply, HttpStatus.conflict, ErrorCode.planLimit);
-  const { email } = await request.server.db.client.user.findUniqueOrThrow({
-    where: { id: tenant.userId },
-    select: { email: true },
-  });
-  const now = new Date();
+  const prepared = await prepareContract(request, { tenant, row, plan: body.plan });
+  if ('error' in prepared) return failContract(reply, prepared.error);
+  const input = prepared.contract;
   try {
-    const { document } = row;
-    const remote = await createRemote(provider, row, {
-      email,
-      document,
-      plan: body.plan,
-      now,
-      professionals,
-    });
-    await tenant.withTenant((tx) => save(tx, tenant, { row, plan: body.plan, now, remote }));
+    if (row.setupFee === SetupFee.due) await contractFee(provider, { tenant, row, input });
+    else await startFirstMonth(provider, { tenant, row, input });
   } catch (error) {
     return providerFailed(request, reply, error);
   }

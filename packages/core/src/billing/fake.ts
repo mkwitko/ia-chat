@@ -6,6 +6,7 @@ import {
   type NewCharge,
   type NewCustomer,
   type NewSubscription,
+  type PaymentValue,
   type ProviderPayment,
   type ProviderSubscription,
 } from './provider.ts';
@@ -118,6 +119,12 @@ export class FakeBilling implements BillingProvider {
   cancelCharge(id: string) {
     this.payment(id);
     this.payments.delete(id);
+    return Promise.resolve();
+  }
+
+  updatePayment(input: PaymentValue) {
+    const payment = this.payment(input.paymentId);
+    this.payments.set(payment.id, { ...payment, cents: input.cents });
     return Promise.resolve();
   }
 

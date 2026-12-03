@@ -22,6 +22,8 @@ beforeAll(async () => {
   ctx = await startTestApp(undefined, { billing: fake });
   cookie = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, cookie);
+  // Fee settled: choosing the plan charges the first month and starts the subscription at once.
+  await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { setupFee: 'waived' } });
   // Signing up already made the first professional; the team reaches three.
   await ctx.db.withTenant(tenantId, async (tx) => {
     while ((await tx.professional.count()) < 3)
@@ -37,7 +39,7 @@ const cents = () => fake.subscriptions.get(subscriptionId)?.cents;
 const count = () => ctx.db.withTenant(tenantId, (tx) => tx.professional.count());
 
 describe('Clínica extra professionals', () => {
-  it('subscribing with three professionals prices the third in the subscription and the first charge', async () => {
+  it('subscribing with three professionals prices the third in the subscription and the first month', async () => {
     expect((await call('PUT', '/api/billing/document', { document: freshCpf() })).statusCode).toBe(
       200,
     );
@@ -47,7 +49,7 @@ describe('Clínica extra professionals', () => {
     const tenant = await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } });
     subscriptionId = tenant.billingSubscriptionId ?? '';
     expect(cents()).toBe(84_400);
-    expect(fake.charges[0]?.cents).toBe(24_850 + 84_400);
+    expect(fake.charges[0]?.cents).toBe(84_400);
   });
 
   it('refuses a plan with one professional while the team has three', async () => {

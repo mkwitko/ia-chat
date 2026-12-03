@@ -1,5 +1,5 @@
 import { fromDateKey, PaymentState, type ProviderPayment } from '@app/core';
-import { Autonomy, SetupFee, TenantStatus } from '../../generated/prisma/enums.ts';
+import { Autonomy, ReferralState, SetupFee, TenantStatus } from '../../generated/prisma/enums.ts';
 import type { Db } from '../index.ts';
 
 type Client = Db['client'];
@@ -13,11 +13,18 @@ interface TenantState {
   billingPaidDueDate: Date | null;
   setupFee: SetupFee;
   setupFeePaymentId: string | null;
+  firstMonthPaymentId: string | null;
+  referralState: ReferralState | null;
 }
 
 /** Not paying yet (invited consultório before its first payment; or in a legacy trial). */
 const BEFORE_PAYING: ReadonlySet<TenantStatus> = new Set([TenantStatus.setup, TenantStatus.trial]);
 const REOPENS: ReadonlySet<TenantStatus> = new Set([...BEFORE_PAYING, TenantStatus.restricted]);
+/** H-76: a referred business that has not paid its first month yet. */
+const REFERRAL_OPEN: ReadonlySet<ReferralState> = new Set([
+  ReferralState.signed_up,
+  ReferralState.activated,
+]);
 const maxDate = (a: Date | null, b: Date): Date => (a && a > b ? a : b);
 
 const TENANT_STATE = {
@@ -29,22 +36,24 @@ const TENANT_STATE = {
   billingPaidDueDate: true,
   setupFee: true,
   setupFeePaymentId: true,
+  firstMonthPaymentId: true,
+  referralState: true,
 } as const;
 
-/** A subscription invoice, or the one-off first charge (setup fee + first month). */
+/** A subscription invoice, or a one-off charge: the setup fee's first installment or the first month. */
 const tenantOf = (client: Client, payment: ProviderPayment) =>
-  client.tenant.findUnique({
+  client.tenant.findFirst({
     where: payment.subscriptionId
       ? { billingSubscriptionId: payment.subscriptionId }
-      : { setupFeePaymentId: payment.id },
+      : { OR: [{ setupFeePaymentId: payment.id }, { firstMonthPaymentId: payment.id }] },
     select: TENANT_STATE,
   });
 
 /**
- * Moves the tenant along with one subscription invoice or its first charge (E-25). Webhook and
- * reconciliation both call it, so it must be safe to repeat and to receive out of order. Returns
- * true when the tenant was found and the payment mattered. Other one-off charges (the overage)
- * match no tenant here.
+ * Moves the tenant along with one subscription invoice or one of its first charges (E-25). Webhook
+ * and reconciliation both call it, so it must be safe to repeat and to receive out of order.
+ * Returns true when the tenant was found and the payment mattered. Other one-off charges (the
+ * overage, the fee's second installment) match no tenant here.
  */
 export async function applyPayment(client: Client, payment: ProviderPayment): Promise<boolean> {
   if (payment.state === PaymentState.other) return false;
@@ -52,31 +61,59 @@ export async function applyPayment(client: Client, payment: ProviderPayment): Pr
   if (!tenant) return false;
   const due = fromDateKey(payment.dueDate);
   if (payment.state !== PaymentState.paid) return applyOpen(client, tenant, { payment, due });
-  return applyPaid(client, tenant, { due, firstCharge: payment.id === tenant.setupFeePaymentId });
+  if (payment.id === tenant.setupFeePaymentId) return applyFeePaid(client, tenant, due);
+  return applyPaid(client, tenant, { due, firstMonth: payment.id === tenant.firstMonthPaymentId });
+}
+
+const clearsOverdue = (tenant: TenantState, due: Date) =>
+  !tenant.billingOverdueSince || due >= tenant.billingOverdueSince;
+
+/**
+ * The setup fee's first installment (owner, 03/12/2026): settles the fee, which frees the
+ * activation, but never turns the assistant on; the first month does. H-76: "ativou".
+ */
+async function applyFeePaid(client: Client, tenant: TenantState, due: Date): Promise<boolean> {
+  const activated = tenant.referralState === ReferralState.signed_up;
+  await client.tenant.update({
+    where: { id: tenant.id },
+    data: {
+      setupFee: SetupFee.paid,
+      billingInvoiceUrl: null,
+      ...(clearsOverdue(tenant, due) ? { billingOverdueSince: null, billingNoticeStep: 0 } : {}),
+      ...(activated ? { referralState: ReferralState.activated } : {}),
+    },
+  });
+  return true;
 }
 
 /**
- * A paid invoice reopens a setup, trial or restricted tenant, unless an older invoice is still
- * open or the setup fee is still unpaid (a later month paid ahead does not turn the assistant on).
+ * A paid month reopens a setup, trial or restricted tenant, unless an older invoice is still open,
+ * the setup fee is unpaid or the first month is still open (a later month paid ahead does not turn
+ * the assistant on).
  */
 async function applyPaid(
   client: Client,
   tenant: TenantState,
-  { due, firstCharge }: { due: Date; firstCharge: boolean },
+  { due, firstMonth }: { due: Date; firstMonth: boolean },
 ): Promise<boolean> {
-  const clears = !tenant.billingOverdueSince || due >= tenant.billingOverdueSince;
-  const feeSettled = firstCharge || tenant.setupFee !== SetupFee.due;
-  const backOn = REOPENS.has(tenant.status) && clears && feeSettled;
+  const clears = clearsOverdue(tenant, due);
+  const monthSettled = firstMonth || tenant.firstMonthPaymentId === null;
+  const feeSettled = tenant.setupFee !== SetupFee.due;
+  const backOn = REOPENS.has(tenant.status) && clears && feeSettled && monthSettled;
   const trialEnded = tenant.trialEndedAt !== null && tenant.autonomy === Autonomy.off;
+  // H-76: a referred business's first month paid makes it "assinou"; the referrer's credit follows.
+  const subscribed =
+    firstMonth && tenant.referralState !== null && REFERRAL_OPEN.has(tenant.referralState);
   await client.tenant.update({
     where: { id: tenant.id },
     data: {
       billingPaidDueDate: maxDate(tenant.billingPaidDueDate, due),
       billingInvoiceUrl: null,
-      ...(firstCharge ? { setupFee: SetupFee.paid } : {}),
+      ...(firstMonth ? { firstMonthPaymentId: null } : {}),
       ...(clears ? { billingOverdueSince: null, billingNoticeStep: 0 } : {}),
       ...(backOn ? { status: TenantStatus.active } : {}),
       ...(backOn && trialEnded ? { autonomy: Autonomy.approve } : {}),
+      ...(subscribed ? { referralState: ReferralState.subscribed } : {}),
     },
   });
   return true;
@@ -88,8 +125,9 @@ async function applyOpen(
   tenant: TenantState,
   { payment, due }: { payment: ProviderPayment; due: Date },
 ): Promise<boolean> {
+  const feeDone = payment.id === tenant.setupFeePaymentId && tenant.setupFee !== SetupFee.due;
   const alreadyPaid = tenant.billingPaidDueDate !== null && due <= tenant.billingPaidDueDate;
-  if (alreadyPaid) return false;
+  if (feeDone || alreadyPaid) return false;
   const since = tenant.billingOverdueSince;
   const older = payment.state === PaymentState.overdue && (!since || due < since);
   await client.tenant.update({
