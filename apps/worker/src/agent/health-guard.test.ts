@@ -106,6 +106,24 @@ describe('conversation summary (M-03)', () => {
   });
 });
 
+describe('registrar_email_do_contato (H-82)', () => {
+  async function emailAfter(email: string) {
+    const scope = await conversation({ answered: true });
+    const fake = scripted([{ tool: ToolName.email, input: { email } }, { text: HANDOFF_TEXT }]);
+    await agentWith(fake.model, {})(turnOf(scope, ['oi']));
+    const contact = await db.withTenant(scope.tenantId, (tx) => tx.contact.findFirstOrThrow());
+    return contact.email;
+  }
+
+  it('stores a valid e-mail lowercased', async () => {
+    expect(await emailAfter(' Maria@Exemplo.com ')).toBe('maria@exemplo.com');
+  });
+
+  it('stores nothing for a malformed e-mail', async () => {
+    expect(await emailAfter('maria arroba exemplo')).toBeNull();
+  });
+});
+
 describe('atualizar_nome_do_contato (M-03)', () => {
   async function nameAfter(nome: string, judge: Record<string, number> | undefined) {
     const scope = await conversation({ answered: true });

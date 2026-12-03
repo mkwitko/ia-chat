@@ -56,6 +56,7 @@ function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): T
     [ToolName.handoff]: handoffTool(context.effects),
     [ToolName.unanswered]: unansweredTool(recordUnanswered(context), context.effects),
     [ToolName.rename]: renameTool(context),
+    [ToolName.email]: emailTool(context),
     // H-56: the package balance is Pro.
     ...(features.has(Feature.packageBalance) ? { [ToolName.packages]: packageTool(context) } : {}),
   };
@@ -82,6 +83,24 @@ function renameTool({ db, tenantId, contactId, health }: ToolContext) {
       if (!looksLikeName(nome) || (await health(nome, NAME_TARGET))) return OK;
       await db.withTenant(tenantId, (tx) =>
         tx.contact.update({ where: { id: contactId }, data: { name: nome } }),
+      );
+      return OK;
+    },
+  });
+}
+
+const MAX_EMAIL_LENGTH = 254;
+
+/** H-82: optional e-mail; the value is stored and never logged. */
+function emailTool({ db, tenantId, contactId }: ToolContext) {
+  return tool({
+    description: 'Registra o e-mail do contato quando ele informar (opcional).',
+    inputSchema: z.object({
+      email: z.string().trim().toLowerCase().max(MAX_EMAIL_LENGTH).pipe(z.email()),
+    }),
+    execute: async ({ email }) => {
+      await db.withTenant(tenantId, (tx) =>
+        tx.contact.update({ where: { id: contactId }, data: { email } }),
       );
       return OK;
     },

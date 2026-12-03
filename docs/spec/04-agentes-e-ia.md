@@ -100,7 +100,8 @@ Todas têm schema Zod, validam `tenant_id` pelo contexto (nunca por argumento do
 | `consultar_pagamento(agendamento)` | Pro | Lê status gravado pelo webhook |
 | `transferir_para_humano(motivo)` | Todos | Muda controle e notifica |
 | `registrar_duvida_sem_resposta(pergunta)` | Todos | Alimenta a lista "perguntas que o assistente não soube" e passa a conversa para o profissional (H-79, "não sei" honesto): a regra da plataforma manda não adivinhar pergunta factual sobre o consultório que o perfil e a base não respondem, e o resultado da ferramenta diz que a dúvida foi registrada e que o profissional confirma por esta conversa, sem prazo |
-| `atualizar_nome_do_contato(nome)` | Todos | Único dado de cadastro que o modelo altera |
+| `atualizar_nome_do_contato(nome)` | Todos | Nome completo; ao agendar, o assistente o pede se não souber (H-82) |
+| `registrar_email_do_contato(email)` | Todos | E-mail opcional, pedido uma vez, sem travar o agendamento; nunca em log (H-82). Com o nome, os únicos dados de cadastro que o modelo altera |
 
 Regras:
 

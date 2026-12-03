@@ -113,6 +113,8 @@ export interface CustomerDetail extends CustomerSummary {
   createdAt: string;
   /** H-58: the private note; null while the CRM feature is off. */
   notes: string | null;
+  /** H-82: optional e-mail. */
+  email: string | null;
   preferences: CustomerPreferences;
   conversations: number;
   appointments: CustomerAppointment[];

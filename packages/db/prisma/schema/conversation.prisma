@@ -12,6 +12,8 @@ model Contact {
   /// H-53: CPF (digits) the professional accepted from a document image, field by field.
   document        String?
   birthDate       DateTime?      @map("birth_date") @db.Date
+  /// H-82: optional e-mail the client gave the assistant or the owner typed. Never logged.
+  email           String?
   consents        Json           @default("{}")
   optOutAt        DateTime?      @map("opt_out_at") @db.Timestamptz
   /// Only evidence sets it: the default is a direct WhatsApp message; the panel sets the rest.

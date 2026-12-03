@@ -170,6 +170,17 @@ describe('customer changes', () => {
     expect(audits).toBe(3);
   });
 
+  it('edits the e-mail (lowercased), clears it and rejects a malformed one (H-82)', async () => {
+    const id = await newContact('Zeca Email');
+    const url = `/api/customers/${id}`;
+    expect((await call('PATCH', url, { email: ' Zeca@Exemplo.COM ' })).statusCode).toBe(200);
+    const read = async () => (await call('GET', url)).json<{ email: string | null }>().email;
+    expect(await read()).toBe('zeca@exemplo.com');
+    expect((await call('PATCH', url, { email: 'not-an-email' })).statusCode).toBe(400);
+    expect((await call('PATCH', url, { email: '' })).statusCode).toBe(200);
+    expect(await read()).toBeNull();
+  });
+
   it('logs consent changes and shows them in the detail; the receptionist may, a stranger may not', async () => {
     const id = await newContact('Fábio Parar');
     expect(

@@ -64,6 +64,8 @@ export interface CustomerPatch {
   name?: string;
   origin?: Origin;
   originRef?: string | null;
+  /** Empty string clears it. */
+  email?: string;
 }
 
 export const useUpdateCustomer = (id: string) =>
