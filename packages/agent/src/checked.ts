@@ -123,7 +123,7 @@ function toolOutputsOf(messages: readonly ModelMessage[]): ToolOutput[] {
 export function offeredTimes({ history }: Pick<AgentInput, 'history'>): string[] {
   return history.flatMap((message) =>
     message.role === ASSISTANT_ROLE && !Array.isArray(message.content)
-      ? timesIn(message.content)
+      ? timesIn(String(message.content))
       : [],
   );
 }
