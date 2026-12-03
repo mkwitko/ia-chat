@@ -9,7 +9,7 @@ import { audit, AuditAction } from '../setup/audit.ts';
 import { notFound, tenantOf } from '../setup/guarded.ts';
 
 // RF-61 (spec 06): a data-subject request to erase what the contact wrote. Text, media (the R2
-// objects too), image readings and conversation summaries go; author, type, time and status stay,
+// objects too), image readings, anamnesis answers and conversation summaries go; author, type, time and status stay,
 // like the retention job (H-34). The audit entry names only the contact.
 // DELETE /api/customers/:id/messages -> 204
 
@@ -50,6 +50,8 @@ async function erase(request: FastifyRequest, reply: FastifyReply, store: EraseS
       data: { text: null, media: Prisma.DbNull, redactedAt: new Date() },
     });
     await tx.imageReading.deleteMany({ where: { contactId } });
+    // H-81: the anamnesis answers are health data the client gave; they go with the request.
+    await tx.anamnesisForm.deleteMany({ where: { contactId } });
     await tx.conversation.updateMany({
       where: { contactId },
       data: { summary: null, summaryUntil: null },

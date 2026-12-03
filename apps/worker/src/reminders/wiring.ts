@@ -9,6 +9,7 @@ import { REMINDER_SWEEP_QUEUE, createCalendarResolver, type Db } from '@app/db';
 import type { Alert } from '@app/observability';
 import type { PgBoss } from 'pg-boss';
 import type { Notifier } from '../notify/index.ts';
+import { sweepAnamnesisLinks } from '../leads/anamnesis-link.ts';
 import { sweepLeadFollowUps } from '../leads/lead-follow-up.ts';
 import { sweepReviewRequests } from '../leads/review-request.ts';
 import { sweepNoShows } from '../waitlist/no-show.ts';
@@ -31,6 +32,8 @@ export interface ReminderWiring {
   /** META_TOKEN_KEY: reads each channel's own token (E-24). */
   tokenKey: string | undefined;
   log: (fields: object, message: string) => void;
+  /** H-81: the panel origin of the questionnaire link; the link goes out only with HEALTH_DATA_KEY. */
+  anamnesis: { webOrigin: string; keySet: boolean };
 }
 
 /**
@@ -61,7 +64,9 @@ export async function startReminderSweep(wiring: ReminderWiring): Promise<void> 
     const leads = await sweepLeadFollowUps(follow);
     const reviews = await sweepReviewRequests(follow);
     const deposits = await sweepDeposits({ ...follow, calendar });
-    if (waitlist.offered + waitlist.skipped + noShows + leads + reviews + deposits > 0)
-      log({ ...waitlist, noShows, leads, reviews, deposits }, FOLLOWED);
+    const { webOrigin, keySet } = wiring.anamnesis;
+    const anamnesis = keySet ? await sweepAnamnesisLinks({ ...follow, webOrigin }) : 0;
+    if (waitlist.offered + waitlist.skipped + noShows + leads + reviews + deposits + anamnesis > 0)
+      log({ ...waitlist, noShows, leads, reviews, deposits, anamnesis }, FOLLOWED);
   });
 }

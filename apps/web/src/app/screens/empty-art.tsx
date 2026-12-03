@@ -15,6 +15,8 @@ export const EmptyArt = {
   importChat: 'importChat',
   services: 'services',
   packages: 'packages',
+  /** H-81: the anamnesis (a clipboard with a checklist). */
+  clipboard: 'clipboard',
 } as const;
 export type EmptyArt = (typeof EmptyArt)[keyof typeof EmptyArt];
 
@@ -112,6 +114,14 @@ const DRAWINGS: Record<EmptyArt, ReactNode> = {
       <rect x="42" y="26" width="40" height="28" rx="5" className="fill-jade stroke-foreground" />
       <path d="M62 26v28M46 66h12M78 66h12" className={LINE} />
       <circle cx="100" cy="22" r="6" className="fill-sun" />
+    </>
+  ),
+  [EmptyArt.clipboard]: (
+    <>
+      <rect x="34" y="20" width="52" height="64" rx="6" className={CARD} />
+      <rect x="48" y="14" width="24" height="12" rx="3" className="fill-jade stroke-foreground" />
+      <path d="M44 42l4 4 7-8M44 58l4 4 7-8M62 42h14M62 58h14M44 74h32" className={LINE} />
+      <circle cx="98" cy="24" r="6" className="fill-sun" />
     </>
   ),
 };

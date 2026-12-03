@@ -17,6 +17,7 @@ import { CrmSections } from './customer-crm';
 import { PackagesSection } from './customer-packages';
 import { ReadingsSection } from './customer-readings';
 import { ExamsSection } from './customer-exams';
+import { AnamnesisSection } from './customer-anamnesis';
 import { CustomerFacts } from './customer-facts-card';
 import { formatPhone } from '@/lib/phone';
 import { customerName, initialsOf } from './customer-format';
@@ -65,6 +66,7 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
       <div className="grid content-start">
         <ReadingsSection customerId={customer.id} />
         <ExamsSection customerId={customer.id} />
+        <AnamnesisSection customerId={customer.id} />
         {crmOn && <CrmSections customer={customer} />}
       </div>
       <div className="px-4 pt-8 md:px-0 lg:col-span-2">

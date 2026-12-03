@@ -6,6 +6,8 @@ export const HttpStatus = {
   forbidden: 403,
   notFound: 404,
   conflict: 409,
+  /** A link that was used or expired (H-81). */
+  gone: 410,
   unprocessable: 422,
   tooManyRequests: 429,
   internalError: 500,
@@ -62,6 +64,10 @@ export const ErrorCode = {
   historyNotOffered: 'history_not_offered',
   historyWindowClosed: 'history_window_closed',
   historyNotDone: 'history_not_done',
+  /** H-81: the questionnaire is off, has no question on, or the key to store answers is missing. */
+  anamnesisOff: 'anamnesis_off',
+  /** H-81: the questionnaire link was already answered or expired. */
+  linkClosed: 'link_closed',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

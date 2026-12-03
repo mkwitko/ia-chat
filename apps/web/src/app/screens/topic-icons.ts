@@ -8,6 +8,7 @@ import {
   GraduationCap,
   CalendarDays,
   CalendarOff,
+  ClipboardList,
   Clock,
   ListChecks,
   MapPin,
@@ -42,4 +43,5 @@ export const TOPIC_ICONS: Readonly<Record<string, LucideIcon>> = {
   [Route.referral]: Gift,
   [Route.accountFeatures]: ToggleRight,
   [Route.accountNotifications]: Bell,
+  [Route.assistantAnamnesis]: ClipboardList,
 };

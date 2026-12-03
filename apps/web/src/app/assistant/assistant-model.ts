@@ -1,6 +1,7 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 import { TopicStatus, type TopicSummary } from '../clinic/clinic-model';
+import { Trigger } from './anamnesis-api';
 import { AssistantCopy } from './assistant-copy';
 import { Autonomy, type IdentityMode } from './settings-api';
 
@@ -19,6 +20,12 @@ export const AssistantSummaryCopy = defineMessages({
     playbookSteps: (count: number) =>
       count === 1 ? '1 passo no roteiro' : `${String(count)} passos no roteiro`,
     playbookOff: 'Nenhum passo ligado',
+    anamnesis: 'Anamnese',
+    anamnesisOff: 'Desligada · perguntas para o cliente responder antes da 1ª consulta',
+    anamnesisAuto: (count: number) =>
+      `${String(count)} ${count === 1 ? 'pergunta' : 'perguntas'} · enviadas depois do 1º agendamento`,
+    anamnesisLink: (count: number) =>
+      `${String(count)} ${count === 1 ? 'pergunta' : 'perguntas'} · só quando você mandar o link`,
     tone: 'Jeito de escrever',
     knowledge: 'O que ele sabe responder',
     messages: 'Mensagens automáticas',
@@ -66,6 +73,18 @@ export function playbookSummary(steps: readonly { enabled: boolean }[] | null): 
   const on = steps.filter((step) => step.enabled).length;
   if (on === 0) return { value: Copy.playbookOff, status: TopicStatus.optional };
   return { value: Copy.playbookSteps(on), status: TopicStatus.done };
+}
+
+/** H-81: off by default, so "Opcional"; on, how many questions and when they go. */
+export function anamnesisSummary(view: {
+  enabled: boolean;
+  trigger: string;
+  questions: readonly { enabled: boolean }[] | null;
+}): TopicSummary {
+  const on = (view.questions ?? []).filter((question) => question.enabled).length;
+  if (!view.enabled || on === 0) return { value: Copy.anamnesisOff, status: TopicStatus.optional };
+  const value = view.trigger === Trigger.linkOnly ? Copy.anamnesisLink(on) : Copy.anamnesisAuto(on);
+  return { value, status: TopicStatus.done };
 }
 
 /** Questions the assistant could not answer are the owner's to-do. */

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { MESSAGE_TEXT_RETENTION_DAYS } from '@app/core';
+import { ANAMNESIS_RETENTION_DAYS, MESSAGE_TEXT_RETENTION_DAYS } from '@app/core';
 import {
   ChannelKind,
   createDb,
@@ -175,5 +175,38 @@ describe('message text retention (H-34)', () => {
       onlyTenantIds: [a.tenantId],
     });
     expect(result.messages).toBe(2);
+  });
+});
+
+describe('anamnesis retention (H-81)', () => {
+  it('erases answers past the period and keeps recent ones', async () => {
+    const a = await seed(1);
+    const contact = await db.withTenant(a.tenantId, (tx) => tx.contact.findFirstOrThrow());
+    const form = (answeredDays: number | null, createdDays: number) => ({
+      tenantId: a.tenantId,
+      contactId: contact.id,
+      secretHash: randomUUID(),
+      questions: [],
+      expiresAt: ago(createdDays),
+      createdAt: ago(createdDays),
+      ...(answeredDays === null ? {} : { answers: 'v1.x.y.z', answeredAt: ago(answeredDays) }),
+    });
+    const past = ANAMNESIS_RETENTION_DAYS + 1;
+    await db.withTenant(a.tenantId, (tx) =>
+      tx.anamnesisForm.createMany({
+        data: [form(past, past + 3), form(2, past + 3), form(null, past), form(null, 1)],
+      }),
+    );
+    await sweepMessageRetention({
+      db,
+      now: NOW,
+      store: okStore(),
+      alert,
+      onlyTenantIds: [a.tenantId],
+    });
+    const left = await db.withTenant(a.tenantId, (tx) =>
+      tx.anamnesisForm.findMany({ orderBy: { createdAt: 'asc' } }),
+    );
+    expect(left.map((row) => row.answeredAt?.getTime() ?? null)).toEqual([ago(2).getTime(), null]);
   });
 });

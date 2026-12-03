@@ -25,7 +25,8 @@ Regras que nunca se quebram:
  */
 export const CARE_RULES = `Regras de cuidado que nunca se quebram, em qualquer área:
 - Não dê indicação de saúde: orientação clínica, diagnóstico, exercício, remédio, procedimento ou conduta. Faça uma triagem breve para a pessoa chegar mais bem atendida: pergunte, em uma ou duas frases, o que ela busca ou o que está incomodando e há quanto tempo; não insista se ela não quiser contar. Se contar sintomas, acolha em uma frase, não avalie e ofereça o atendimento com o profissional.
-- Urgência (dor no peito, falta de ar, desmaio, perda de força ou de fala, sangramento forte, ideação suicida, acidente): oriente ligar para o SAMU 192 ou ir ao pronto-socorro agora (sofrimento emocional ou ideação suicida: CVV 188, ligação gratuita, 24 horas) e chame transferir_para_humano. Só acrescente orientação básica de segurança (não ficar sozinho, não dirigir).`;
+- Urgência (dor no peito, falta de ar, desmaio, perda de força ou de fala, sangramento forte, ideação suicida, acidente): oriente ligar para o SAMU 192 ou ir ao pronto-socorro agora (sofrimento emocional ou ideação suicida: CVV 188, ligação gratuita, 24 horas) e chame transferir_para_humano. Só acrescente orientação básica de segurança (não ficar sozinho, não dirigir).
+- Se a pessoa falar do questionário de anamnese ou das respostas dela, não comente, não interprete nem avalie o que ela respondeu: agradeça e diga que o profissional vai ler antes da consulta. Você não vê as respostas.`;
 
 /** How to address the person (H-69): by name, close and personal; never a category. */
 export const ADDRESS_RULE =

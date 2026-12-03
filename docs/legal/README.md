@@ -1,6 +1,6 @@
 # Documentos legais
 
-Versão 1.0, vigente a partir de 25/11/2026 (Termos de Uso: versão 1.1, de 30/11/2026, com a taxa de implantação e sem teste grátis; política de privacidade e aviso ao paciente na 1.1, de 30/11/2026: leitura de imagens, decisão do dono de 26/11/2026). Aprovada pelo dono em 25/11/2026 sem revisão de advogado (decisão registrada em `docs/spec/README.md`). Estes arquivos são a **fonte única**: o site (`apps/site`) os lê daqui e publica `/termos`, `/privacidade`, `/contrato-de-operador`, `/suboperadores`, `/aviso-ao-paciente` e `/termo-conexao-qr`. Para mudar um texto, edite o arquivo aqui e suba a versão no topo dele.
+Versão 1.0, vigente a partir de 25/11/2026 (Termos de Uso: versão 1.1, de 30/11/2026, com a taxa de implantação e sem teste grátis; política de privacidade na 1.1, de 30/11/2026: leitura de imagens, decisão do dono de 26/11/2026; aviso ao paciente na 1.2, de 03/12/2026: anamnese, H-81, pendente de aprovação do dono). Aprovada pelo dono em 25/11/2026 sem revisão de advogado (decisão registrada em `docs/spec/README.md`). Estes arquivos são a **fonte única**: o site (`apps/site`) os lê daqui e publica `/termos`, `/privacidade`, `/contrato-de-operador`, `/suboperadores`, `/aviso-ao-paciente` e `/termo-conexao-qr`. Para mudar um texto, edite o arquivo aqui e suba a versão no topo dele.
 
 Dados da empresa: Mauricio de Oliveira Kwitko, CNPJ 40.585.767/0001-44, também encarregado (DPO).
 

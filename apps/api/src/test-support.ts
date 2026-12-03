@@ -33,6 +33,8 @@ const TEST_ENV = {
   META_APP_ID: undefined,
   META_ES_CONFIG_ID: undefined,
   META_TOKEN_KEY: undefined,
+  // H-81: a fixed, fictitious key so the anamnesis answers can be stored in tests.
+  HEALTH_DATA_KEY: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=',
 };
 const PASSWORD = 'senha-de-teste-123';
 const TEST_NAME = 'Pessoa Teste';

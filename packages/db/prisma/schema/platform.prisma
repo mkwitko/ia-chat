@@ -131,6 +131,8 @@ model Tenant {
   qualityWeeks         QualityWeek[]
   depositSettings      DepositSettings?
   assistantPlaybook    AssistantPlaybook?
+  anamnesisSettings    AnamnesisSettings?
+  anamnesisForms       AnamnesisForm[]
   imageReadings        ImageReading[]
   referralCredits      ReferralCredit[]
 
