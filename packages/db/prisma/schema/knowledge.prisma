@@ -1,0 +1,47 @@
+// H-78: the professional's own material in the knowledge base (spec 04, "Base de conhecimento").
+
+/// One uploaded document, imported site page or pasted text. Only the extracted text is kept, as
+/// chunks; the original file is discarded after extraction.
+model KnowledgeDocument {
+  id        String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId  String                @map("tenant_id") @db.Uuid
+  name      String
+  kind      KnowledgeDocumentKind
+  /// Size of what was sent (file bytes, page bytes, or the pasted text in UTF-8).
+  sizeBytes Int                   @map("size_bytes")
+  /// Characters of extracted text: the per-tenant total is capped (core MATERIAL_MAX_TOTAL_CHARS).
+  chars     Int
+  createdAt DateTime              @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  chunks KnowledgeChunk[] @relation("KnowledgeChunk_document")
+  items  KnowledgeItem[]  @relation("KnowledgeItem_document")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, createdAt])
+  @@map("knowledge_documents")
+}
+
+/// A piece of a document, the unit the conversation retrieves. The migration adds a GIN index on
+/// to_tsvector('portuguese', text) for the ranking (packages/agent `loadReference`).
+model KnowledgeChunk {
+  id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  documentId String   @map("document_id") @db.Uuid
+  position   Int
+  text       String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant   Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  document KnowledgeDocument @relation("KnowledgeChunk_document", fields: [tenantId, documentId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([tenantId, documentId, position])
+  @@map("knowledge_chunks")
+}
+
+enum KnowledgeDocumentKind {
+  pdf
+  docx
+  text
+  site
+}

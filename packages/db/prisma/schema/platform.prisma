@@ -106,6 +106,8 @@ model Tenant {
   timeOffs             TimeOff[]
   locations            Location[]
   knowledgeItems       KnowledgeItem[]
+  knowledgeDocuments   KnowledgeDocument[]
+  knowledgeChunks      KnowledgeChunk[]
   contacts             Contact[]
   conversations        Conversation[]
   messages             Message[]

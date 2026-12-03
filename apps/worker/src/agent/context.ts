@@ -1,7 +1,9 @@
 import {
   buildState,
+  loadReference,
   loadTenantContext,
   nextDayOnly,
+  patientQuery,
   preferencesOf,
   type AgentInput as TenantAgentInput,
 } from '@app/agent';
@@ -52,6 +54,7 @@ export async function loadAgentInput(
       firstMessage,
       summary: conversation.summary,
       nextDayOnly: nextDayOnly(tenant, now),
+      reference: await loadReference(tx, patientQuery(history)),
       preferences: preferencesOf(conversation.contact), // H-80: structured only, never the notes
     }),
     history,
