@@ -65,7 +65,7 @@ export function ResultsLink() {
   return (
     <Link
       to={Route.results}
-      className="mx-4 mt-6 flex min-h-11 w-fit items-center gap-1 font-semibold underline underline-offset-4 md:mx-0"
+      className="mt-4 flex min-h-11 w-fit items-center gap-1 font-semibold underline underline-offset-4"
     >
       {Copy.seeResults}
     </Link>
