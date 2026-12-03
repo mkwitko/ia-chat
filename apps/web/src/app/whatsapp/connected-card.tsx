@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { formatPhone } from '../customers/customer-format';
 import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { ApiError } from '@/lib/api';
@@ -36,7 +37,9 @@ export function ConnectedCard({ way, status, displayPhone, children }: Readonly<
           <h2 className="text-lg">{way === Way.official ? Copy.official : Copy.qr}</h2>
           <p className="text-sm text-muted-foreground">
             {Copy.numberLabel}:{' '}
-            <span className="font-semibold text-foreground">{displayPhone ?? Copy.noPhone}</span>
+            <span className="font-semibold text-foreground">
+              {displayPhone ? formatPhone(displayPhone) : Copy.noPhone}
+            </span>
           </p>
           <p role="status" className="text-sm font-medium">
             {STATUS_TEXT[status]}

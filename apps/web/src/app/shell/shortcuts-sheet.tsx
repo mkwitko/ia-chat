@@ -57,8 +57,8 @@ export function ShortcutsSheet() {
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fade-in fixed inset-0 z-40 bg-black/40" />
-        <Dialog.Content className="sheet-in fixed top-1/2 left-1/2 z-50 grid w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border bg-card p-6 shadow-card">
+        <Dialog.Overlay className="fade-in fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px]" />
+        <Dialog.Content className="sheet-in fixed top-1/2 left-1/2 z-50 grid w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border bg-popover text-popover-foreground p-6 shadow-card">
           <Dialog.Title className="text-lg">{ShortcutsCopy.title}</Dialog.Title>
           <Dialog.Description className="text-pretty text-muted-foreground">
             {ShortcutsCopy.body}

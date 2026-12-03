@@ -18,6 +18,7 @@ import type { SummaryItem } from '../screens/summary-list';
 import { HelpArticle } from '../screens/screen-help';
 import { SummaryScreen } from '../screens/summary-screen';
 import { useServices } from '../setup/setup-api';
+import { useQrStatus } from '../whatsapp/qr-api';
 import { useWhatsappStatus } from '../whatsapp/whatsapp-api';
 import { ClinicCopy as Copy } from './clinic-copy';
 import {
@@ -95,6 +96,7 @@ function useRunningItems(): SummaryItem[] {
   const team = useProfessionals();
   const calendar = useCalendarStatus();
   const whatsapp = useWhatsappStatus();
+  const qr = useQrStatus().data?.channel ?? null;
   return [
     {
       label: Copy.team,
@@ -116,7 +118,7 @@ function useRunningItems(): SummaryItem[] {
       label: Copy.whatsapp,
       to: Route.clinicWhatsapp,
       icon: MessageCircle,
-      summary: summaryOf(whatsapp, (data) => whatsappSummary(data.channel)),
+      summary: summaryOf(whatsapp, (data) => whatsappSummary(data.channel, qr)),
     },
     {
       label: Copy.calendar,
