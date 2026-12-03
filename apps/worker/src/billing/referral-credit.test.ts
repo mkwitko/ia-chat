@@ -120,7 +120,7 @@ describe('referrer credit', () => {
     const update = fake.updatePayment.bind(fake);
     fake.updatePayment = () => Promise.reject(new Error('HTTP 500 unknow.error'));
     const alerts: object[] = [];
-    expect((await run((...args) => alerts.push(args[1]))).referralCredits).toBe(0);
+    expect((await run((...args) => alerts.push(args[1] ?? {}))).referralCredits).toBe(0);
     expect(await credits()).toEqual([]);
     // Only the tenant and a code: nothing of the provider's answer or of any message.
     expect(alerts.map((fields) => Object.keys(fields))).toEqual([['tenantId', 'code']]);
