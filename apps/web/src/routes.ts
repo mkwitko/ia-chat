@@ -2,6 +2,8 @@ export const Route = {
   login: '/entrar',
   signUp: '/criar-conta',
   invite: '/convite/:token',
+  /** H-81: the client's questionnaire, public; the token is in the fragment. */
+  anamnesis: '/anamnese',
   forgotPassword: '/esqueci-a-senha',
   resetPassword: '/nova-senha',
   start: '/comecar',
@@ -21,6 +23,7 @@ export const Route = {
   assistantAutonomy: '/mais/assistente/autonomia',
   assistantIdentity: '/mais/assistente/apresentacao',
   assistantPlaybook: '/mais/assistente/roteiro',
+  assistantAnamnesis: '/mais/assistente/anamnese',
   tone: '/mais/assistente/tom',
   knowledge: '/mais/assistente/base',
   simulator: '/mais/assistente/simulador',

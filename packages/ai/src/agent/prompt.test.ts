@@ -73,6 +73,10 @@ describe('care rules in every area (H-69)', () => {
     }
   });
 
+  it('never comments on questionnaire answers (H-81)', () => {
+    expect(text(Identity.assistant)).toContain('questionário de anamnese');
+  });
+
   it('addresses the person by name, never as paciente or cliente', () => {
     const prompt = text(Identity.assistant);
     expect(prompt).toContain('Trate a pessoa pelo nome');

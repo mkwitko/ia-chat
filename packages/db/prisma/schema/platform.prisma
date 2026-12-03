@@ -137,6 +137,8 @@ model Tenant {
   answerRatings        AnswerRating[]
   depositSettings      DepositSettings?
   assistantPlaybook    AssistantPlaybook?
+  anamnesisSettings    AnamnesisSettings?
+  anamnesisForms       AnamnesisForm[]
   imageReadings        ImageReading[]
   referralCredits      ReferralCredit[]
 

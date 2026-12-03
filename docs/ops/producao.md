@@ -71,6 +71,7 @@ Crie o convite do primeiro cliente (cadastro é só por convite): `pnpm invite` 
 | `PUBLIC_API_URL` | `https://PAINEL` (embutida no site no build; o formulário da lista de espera chama `/api/waitlist`) |
 | `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY` | chaves reais do Cloudflare Turnstile (não as de teste) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_TOKEN_KEY` | cliente OAuth do Google; `openssl rand -base64 32` |
+| `HEALTH_DATA_KEY` | respostas da anamnese (H-81); `openssl rand -base64 32`. Guarde uma cópia fora do servidor |
 | `META_APP_SECRET`, `META_VERIFY_TOKEN`, `META_ACCESS_TOKEN` | do aplicativo Meta; token aleatório longo; token do usuário de sistema |
 | `META_APP_ID`, `META_ES_CONFIG_ID`, `META_TOKEN_KEY` | Embedded Signup; `openssl rand -base64 32` |
 | `WAHA_URL` | `http://waha:3000` (rede privada; sem ela e sem a chave, a conexão por QR code fica desligada) |
@@ -175,7 +176,7 @@ Regra geral: troque no `.env` (ou `.env.db`) do servidor e `docker compose -f do
 | `BETTER_AUTH_SECRET` | Troca derruba todas as sessões (todos precisam entrar de novo). |
 | `META_APP_SECRET`, `META_ACCESS_TOKEN`, `ASAAS_*`, `VERCEL_API_KEY`, `TYPESAFE_API_KEY` | Gere a chave nova no provedor, grave no `.env`, recrie `api` e `worker`, revogue a antiga. Asaas: o token do webhook também muda no painel do Asaas, no mesmo momento. |
 | `META_VERIFY_TOKEN` | Mude no `.env` e no painel da Meta ao mesmo tempo. |
-| `GOOGLE_TOKEN_KEY`, `META_TOKEN_KEY` | Cifram dados no banco: trocar a chave **invalida** o que já foi gravado (tokens do Google e da Meta de cada cliente; todos reconectam). Só em caso de vazamento. |
+| `GOOGLE_TOKEN_KEY`, `META_TOKEN_KEY`, `HEALTH_DATA_KEY` | Cifram dados no banco: trocar a chave **invalida** o que já foi gravado (tokens do Google e da Meta de cada cliente, que reconectam; respostas da anamnese, perdidas). Só em caso de vazamento. |
 | Senhas do banco | `alter role app_runtime password '...'` (e `app_migrator`) como `postgres`: `docker compose exec postgres psql -U postgres -d app`. Depois atualize `.env` e `.env.db` e recrie os serviços. |
 | Token do R2 | Crie um novo token, troque em `.env.db`, recrie `postgres` e `backup`, confira `pgbackrest check` e revogue o antigo. |
 | `PGBACKREST_REPO1_CIPHER_PASS` | Não dá para trocar num repositório existente. Crie um repositório novo (outro `PGBACKREST_REPO1_PATH` ou bucket), faça um backup completo e só então apague o antigo. |

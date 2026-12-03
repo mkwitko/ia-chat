@@ -47,6 +47,7 @@ model Contact {
   consentEvents       ConsentEvent[]      @relation("ConsentEvent_contact")
   reactivationSends   ReactivationSend[]  @relation("ReactivationSend_contact")
   clientPackages      ClientPackage[]     @relation("ClientPackage_contact")
+  anamnesisForms      AnamnesisForm[]     @relation("AnamnesisForm_contact")
 
   @@unique([tenantId, id])
   @@unique([tenantId, bsuid])

@@ -9,6 +9,8 @@ export const AuditAction = {
   remove: 'remove',
   /** A term the user accepted (RF-27). */
   accept: 'accept',
+  /** Someone opened health data (H-81, anamnesis answers): who and when, never the content. */
+  read: 'read',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
 
