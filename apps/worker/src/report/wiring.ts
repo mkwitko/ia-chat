@@ -1,9 +1,17 @@
 import { Feature, type EmailSender } from '@app/core';
-import { WEEKLY_REPORT_QUEUE, featureEnabledIn, workTenantQueue, type Db } from '@app/db';
+import { qualityJudge, readExamples } from '@app/ai';
+import {
+  QUALITY_REVIEW_QUEUE,
+  WEEKLY_REPORT_QUEUE,
+  featureEnabledIn,
+  workTenantQueue,
+  type Db,
+} from '@app/db';
 import type { PgBoss } from 'pg-boss';
 import { tenantOf } from '../conversation/reminder-job.ts';
 import type { Deliver } from '../notify/push.ts';
 import { ownerEmail } from '../trial/owner-email.ts';
+import { reviewTenants, reviewTenantWeek, type ReviewLog } from './quality-review.ts';
 import { recordQualityWeek } from './quality-week.ts';
 import { readWeeklyReport } from './weekly-report.ts';
 import { weeklyEmail, weeklyNotice } from './weekly-text.ts';
@@ -53,5 +61,35 @@ export async function startWeeklyReport({ boss, db, email, deliver, panelUrl }: 
         await deliver(tenantId, weeklyNotice(report), { reason: REASON });
       };
     },
+  });
+}
+
+/** H-79: Monday 10:00 (Brasília), after the weekly reports; one sweep for every tenant turned on. */
+export const QUALITY_REVIEW_CRON = '0 10 * * 1';
+const QUALITY_REVIEW_TZ = 'America/Sao_Paulo';
+const REVIEWED = 'quality_review.done';
+
+export interface QualityReviewWiring {
+  boss: PgBoss;
+  db: Db;
+  source: NodeJS.ProcessEnv;
+  log: ReviewLog;
+}
+
+/** Without Workers AI credentials the sweep logs and grades nothing (no other provider is used). */
+export async function startQualityReview({ boss, db, source, log }: QualityReviewWiring) {
+  await boss.schedule(QUALITY_REVIEW_QUEUE.name, QUALITY_REVIEW_CRON, null, {
+    tz: QUALITY_REVIEW_TZ,
+  });
+  await boss.work(QUALITY_REVIEW_QUEUE.name, async () => {
+    const chat = qualityJudge(source);
+    const tenants = chat ? await reviewTenants(db) : [];
+    const examples = readExamples();
+    let graded = 0;
+    for (const tenantId of tenants) {
+      if (!chat) break;
+      graded += await reviewTenantWeek({ db, chat, log, examples }, { tenantId, now: new Date() });
+    }
+    log({ tenants: tenants.length, graded, judge: chat !== null }, REVIEWED);
   });
 }

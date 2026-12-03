@@ -62,6 +62,10 @@ export const ErrorCode = {
   historyNotOffered: 'history_not_offered',
   historyWindowClosed: 'history_window_closed',
   historyNotDone: 'history_not_done',
+  /** H-79: the text talks about health; it is never saved as an answer or a tone example. */
+  healthContent: 'health_content',
+  /** H-79: the tone already has the maximum number of examples. */
+  toneFull: 'tone_full',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

@@ -1,5 +1,6 @@
 import { MessageCircle } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
+import { useState } from 'react';
 import { RiseItem } from '../screens/rise';
 import { cn } from '@/lib/utils';
 import { shortTime } from './conversation-row';
@@ -11,6 +12,9 @@ import {
   type ControlEvent,
   type MessageView,
 } from './inbox-api';
+import { LearnDialog } from './learn-dialog';
+import { LearnCopy } from './learn-copy';
+import type { LearnTarget } from './learn-api';
 import { MessageMedia } from './message-media';
 import { AuthorCopy, ConversationCopy as Copy, TypePreview } from './inbox-copy';
 
@@ -44,17 +48,26 @@ function eventText({ to, reason }: ControlEvent): string {
   return Copy.tookOver;
 }
 
-export function Timeline(props: Readonly<Pick<ConversationDetail, 'messages' | 'events'>>) {
+function EmptyTimeline() {
+  return (
+    <div className="mx-4 my-6 grid justify-items-center gap-3 rounded-2xl bg-card p-5 text-center shadow-card">
+      <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+        <MessageCircle className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <p className="text-muted-foreground">{Copy.empty}</p>
+    </div>
+  );
+}
+
+type TimelineProps = Pick<ConversationDetail, 'id' | 'messages' | 'events'>;
+
+export function Timeline(props: Readonly<TimelineProps>) {
   const entries = entriesOf(props);
-  if (entries.length === 0)
-    return (
-      <div className="mx-4 my-6 grid justify-items-center gap-3 rounded-2xl bg-card p-5 text-center shadow-card">
-        <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
-          <MessageCircle className="size-6" strokeWidth={1.75} aria-hidden="true" />
-        </span>
-        <p className="text-muted-foreground">{Copy.empty}</p>
-      </div>
-    );
+  const [target, setTarget] = useState<LearnTarget | null>(null);
+  const learn = (messageId: string) => {
+    setTarget({ conversationId: props.id, messageId });
+  };
+  if (entries.length === 0) return <EmptyTimeline />;
   return (
     <ol aria-label={Copy.messages} className="grid gap-3 px-4 py-5 lg:px-6">
       {/* initial={false}: the history shows at once, only messages that arrive slide in. */}
@@ -65,7 +78,7 @@ export function Timeline(props: Readonly<Pick<ConversationDetail, 'messages' | '
             className="grid"
           >
             {entry.kind === Kind.message ? (
-              <Bubble message={entry.message} />
+              <Bubble message={entry.message} onLearn={learn} />
             ) : (
               <p className="justify-self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground">
                 {eventText(entry.event)} às {shortTime(entry.at)}
@@ -74,9 +87,23 @@ export function Timeline(props: Readonly<Pick<ConversationDetail, 'messages' | '
           </RiseItem>
         ))}
       </AnimatePresence>
+      <LearnDialog
+        target={target}
+        onClose={() => {
+          setTarget(null);
+        }}
+      />
     </ol>
   );
 }
+
+const END = 'justify-self-end';
+const SIDE_ONLY: Record<Author, string> = {
+  [Author.patient]: 'justify-self-start',
+  [Author.assistant]: END,
+  [Author.professional]: END,
+  [Author.system]: 'justify-self-center',
+};
 
 const SIDE: Record<Author, string> = {
   [Author.patient]: 'justify-self-start bg-card shadow-card',
@@ -103,11 +130,43 @@ const LABEL: Record<Author, string> = {
   [Author.system]: MUTED,
 };
 
-function Bubble({ message }: Readonly<{ message: MessageView }>) {
+/** H-79: the professional's reply can become an answer; the assistant's can be marked wrong. */
+const LEARN_LABEL: Partial<Record<Author, string>> = {
+  [Author.professional]: LearnCopy.saveReply,
+  [Author.assistant]: LearnCopy.wrong,
+};
+
+function learnLabel(message: MessageView): string | null {
+  if (message.imported || message.redacted || !message.text) return null;
+  return LEARN_LABEL[message.author] ?? null;
+}
+
+function Bubble({
+  message,
+  onLearn,
+}: Readonly<{ message: MessageView; onLearn: (messageId: string) => void }>) {
+  const label = learnLabel(message);
   return (
-    <div
-      className={cn('max-w-[85%] rounded-[20px] px-3.5 py-2.5 lg:max-w-xl', SIDE[message.author])}
-    >
+    <div className={cn('grid max-w-[85%] gap-1 lg:max-w-xl', SIDE_ONLY[message.author])}>
+      <BubbleBody message={message} />
+      {label && (
+        <button
+          type="button"
+          className="min-h-11 justify-self-end rounded-lg px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          onClick={() => {
+            onLearn(message.id);
+          }}
+        >
+          {label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function BubbleBody({ message }: Readonly<{ message: MessageView }>) {
+  return (
+    <div className={cn('rounded-[20px] px-3.5 py-2.5', SIDE[message.author])}>
       <p className={cn('text-xs font-semibold', LABEL[message.author])}>
         {message.sentFromPhone ? Copy.fromPhone : AuthorCopy[message.author]}
         {message.imported && <span className="font-normal"> · {Copy.imported}</span>}

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { Step } from '../onboarding/onboarding-api';
 
@@ -18,6 +18,8 @@ export interface ClientRow {
   failedTurns: number;
   discardedTurns: number;
   handoffs: number;
+  /** H-79: weekly review of answers by the judge (costs Neurons; off by default). */
+  qualityReview: boolean;
 }
 
 export interface Funnel {
@@ -127,3 +129,13 @@ export const useTenantConversations = (tenantId: string, enabled: boolean) =>
     enabled,
     retry: false,
   });
+
+/** H-79: turns the weekly quality review of one client on or off, then refreshes the table. */
+export function useSetQualityReview() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ tenantId, enabled }: { tenantId: string; enabled: boolean }) =>
+      api(tenantPath(tenantId, 'quality-review'), { method: 'PUT', body: { enabled } }),
+    onSuccess: () => client.invalidateQueries({ queryKey: [CLIENTS_PATH] }),
+  });
+}

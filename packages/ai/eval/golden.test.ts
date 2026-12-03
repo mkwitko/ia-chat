@@ -2,8 +2,15 @@ import { Sensitivity } from '@app/core';
 import { describe, expect, it } from 'vitest';
 import { Identity, type AgentProfile } from '../src/agent/prompt.ts';
 import { profileFacts } from './golden-facts.ts';
-import { DraftAuthor, GoldenSource, mergeGolden, toCandidate, type DraftRow } from './golden.ts';
-import { Verdict } from './taxonomy.ts';
+import {
+  DraftAuthor,
+  GoldenSource,
+  mergeGolden,
+  toCandidate,
+  toRatedCase,
+  type DraftRow,
+} from './golden.ts';
+import { FailureKind, Verdict } from './taxonomy.ts';
 import { Speaker } from './transcript.ts';
 
 // Fictitious data only.
@@ -21,6 +28,22 @@ const row: DraftRow = {
 };
 
 describe('golden candidates', () => {
+  it('a rated answer comes labeled with the professional reason (H-79)', () => {
+    const item = toRatedCase({
+      messageId: 'm-1',
+      reason: FailureKind.inventedFact,
+      reply: 'Marta, aceitamos só dinheiro.',
+      history: row.history,
+      names: row.names,
+      facts: row.facts,
+    });
+    expect(item).toMatchObject({
+      source: GoldenSource.rated,
+      reply: '[nome], aceitamos só dinheiro.',
+      label: { verdict: Verdict.fail, kinds: [FailureKind.inventedFact] },
+    });
+  });
+
   it('masks names and phones but keeps prices and times', () => {
     const item = toCandidate(row);
     expect(item.reply).toBe('Oi [nome]! A avaliação custa R$ 180 e tenho às 15h.');

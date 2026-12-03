@@ -149,7 +149,7 @@ function simulatorTools(
 ): ToolSet {
   const essential = {
     [ToolName.handoff]: handoffTool(effects),
-    [ToolName.unanswered]: unansweredTool(() => Promise.resolve()),
+    [ToolName.unanswered]: unansweredTool(() => Promise.resolve(), effects),
   };
   if (input.plan === Plan.essencial || input.state.nextDayOnly) return essential;
   // record: false leaves no offered slots behind; the conversation id is never stored.

@@ -76,6 +76,8 @@ model Conversation {
   turns             Turn[]             @relation("Turn_conversation")
   scheduledMessages ScheduledMessage[] @relation("ScheduledMessage_conversation")
   aiUsages          AiUsage[]          @relation("AiUsage_conversation")
+  answerRatings     AnswerRating[]     @relation("AnswerRating_conversation")
+  qualityReviews    QualityReview[]    @relation("QualityReview_conversation")
 
   @@unique([tenantId, id])
   @@unique([tenantId, channelId, contactId])

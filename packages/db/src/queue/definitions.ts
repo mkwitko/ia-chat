@@ -67,6 +67,9 @@ export const MESSAGE_RETENTION_QUEUE: QueueDefinition = { name: 'retention.messa
 /** Research 09 #2: the owner's Monday report of one tenant; one pg-boss schedule per tenant. */
 export const WEEKLY_REPORT_QUEUE: QueueDefinition = { name: 'report.weekly' };
 
+/** H-79: Monday sweep of the tenants the operator turned on; the judge grades last week's conversations. */
+export const QUALITY_REVIEW_QUEUE: QueueDefinition = { name: 'report.quality_review' };
+
 /** E-09b (RF-29): every 5 minutes, checks each QR code session against the WAHA gateway. */
 export const SESSION_HEALTH_QUEUE: QueueDefinition = { name: 'channel.session_health' };
 
@@ -88,4 +91,5 @@ export const QUEUES: readonly QueueDefinition[] = [
   MESSAGE_RETENTION_QUEUE,
   WEEKLY_REPORT_QUEUE,
   SESSION_HEALTH_QUEUE,
+  QUALITY_REVIEW_QUEUE,
 ];
