@@ -8,6 +8,7 @@ import {
   type AgendaResult,
   type Appointment,
 } from './agenda.ts';
+import { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from '../src/agent/rules.ts';
 import { LOCAL_OFFSET_MS, UTC_OFFSET } from './data/clinic.ts';
 import { formatSlot } from './format.ts';
 
@@ -112,9 +113,9 @@ function contactTools(state: ToolState, run: Runner): ToolSet {
       execute: run(ToolName.handoff, () => ({ ok: true })),
     }),
     [ToolName.unanswered]: tool({
-      description: 'Registra uma pergunta que a base de conhecimento não responde.',
+      description: UNANSWERED_TOOL_TEXT,
       inputSchema: z.object({ pergunta: z.string() }),
-      execute: run(ToolName.unanswered, () => ({ ok: true })),
+      execute: run(ToolName.unanswered, () => UNANSWERED_DONE),
     }),
     [ToolName.rename]: tool({
       description: 'Atualiza o nome do contato, quando o paciente informar.',

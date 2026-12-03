@@ -39,6 +39,7 @@ export {
   type AgentState,
 } from './agent/prompt.ts';
 export type { AgentBusiness, AgentPackage, AgentPlace } from './agent/business.ts';
+export { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from './agent/rules.ts';
 export type { AgentPreferences } from './agent/details.ts';
 export { JUDGE_QUESTIONS, JUDGE_THRESHOLDS, JudgeQuestionId } from './agent/judgments.ts';
 export { ActionKind } from './agent/facts.ts';
@@ -52,3 +53,19 @@ export {
   type ToolOutput,
 } from './agent/validate.ts';
 export { OCR_INSTRUCTIONS, kindsPrompt, ocrRequest, type ImageRequest } from './ocr.ts';
+// H-79: the weekly quality review and the failure kinds the professional's ratings use.
+export {
+  QUALITY_JUDGE_MODEL,
+  QUALITY_REVIEW_LIMITS,
+  qualityJudge,
+  reviewConversation,
+  reviewFits,
+  reviewLines,
+  ReviewAuthor,
+  type ReviewMessage,
+  type ReviewResult,
+} from '../eval/weekly-review.ts';
+export { readExamples, type JudgeExample } from '../eval/verdict-judge.ts';
+export { profileFacts } from '../eval/golden-facts.ts';
+export { FAILURE_KINDS, failureKindSchema, FailureKind } from '../eval/taxonomy.ts';
+export type { Chat } from '../eval/chat.ts';

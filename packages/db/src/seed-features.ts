@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { FeatureKey, KnowledgeDocumentKind, ReadingKind, type Tx } from './index.ts';
+import { FailureKind, FeatureKey, KnowledgeDocumentKind, ReadingKind, type Tx } from './index.ts';
 
 /** Fixture rows of the Recursos tables (H-51): one owner choice. */
 async function seedFeatures(tx: Tx, tenantId: string): Promise<void> {
@@ -89,7 +89,29 @@ async function seedReferralCredit(tx: Tx, tenantId: string): Promise<void> {
   });
 }
 
-/** Rows of the Recursos, deposit, image reading, reactivation, referral, roteiro and material tables for the isolation test. */
+/** Fixture of a "Resposta errada" and a weekly review (H-79) on the first message. */
+async function seedAnswerQuality(tx: Tx, ids: { tenantId: string; contactId: string }) {
+  const message = await tx.message.findFirstOrThrow({
+    where: { conversation: { contactId: ids.contactId } },
+  });
+  const { tenantId } = ids;
+  const conversationId = message.conversationId;
+  await tx.answerRating.create({
+    data: { tenantId, conversationId, messageId: message.id, reason: FailureKind.too_long },
+  });
+  await tx.qualityReview.create({
+    data: {
+      tenantId,
+      conversationId,
+      weekStart: new Date('2027-01-04T00:00:00Z'),
+      passed: false,
+      failures: [FailureKind.too_long],
+      neurons: 90,
+    },
+  });
+}
+
+/** Rows of the Recursos, deposit, image reading, reactivation, referral, roteiro, material and quality tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
   await seedDeposit(tx, ids.tenantId);
@@ -98,4 +120,5 @@ export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: str
   await seedPlaybook(tx, ids.tenantId);
   await seedMaterial(tx, ids.tenantId);
   await seedReferralCredit(tx, ids.tenantId);
+  await seedAnswerQuality(tx, ids);
 }

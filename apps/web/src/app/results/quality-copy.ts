@@ -22,6 +22,17 @@ export const QualityCopy = defineMessages({
     suggestionsEmpty: 'Nenhuma pergunta sem resposta nesta semana.',
     times: (count: number) => (count === 1 ? '1 vez' : `${String(count)} vezes`),
     answer: 'Responder na base de conhecimento',
+    reviewTitle: 'Qualidade das respostas',
+    reviewHint:
+      'Toda segunda, uma avaliação automática lê até 20 conversas da semana e marca as respostas que você corrigiria.',
+    reviewEmpty: 'A primeira avaliação aparece na próxima segunda-feira.',
+    trendLabel: 'Respostas aprovadas por semana',
+    weekScore: (start: string, passed: number, reviewed: number) =>
+      `${start}: ${String(passed)} de ${String(reviewed)} conversas sem erro`,
+    topTitle: 'Erros mais comuns',
+    topEmpty: 'Nenhum erro marcado nesta semana.',
+    worstTitle: 'Conversas para revisar',
+    noName: 'Sem nome',
   },
   [Locale.enUS]: {},
 });

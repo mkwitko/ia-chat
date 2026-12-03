@@ -236,4 +236,6 @@ enum KnowledgeSource {
   manual
   unanswered
   history
+  /// H-79: the professional's own reply (or correction) saved as an answer.
+  correction
 }

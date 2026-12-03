@@ -54,7 +54,7 @@ export function conversationTools(context: ToolContext, plan: Plan): ToolSet {
 function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): ToolSet {
   return {
     [ToolName.handoff]: handoffTool(context.effects),
-    [ToolName.unanswered]: unansweredTool(recordUnanswered(context)),
+    [ToolName.unanswered]: unansweredTool(recordUnanswered(context), context.effects),
     [ToolName.rename]: renameTool(context),
     // H-56: the package balance is Pro.
     ...(features.has(Feature.packageBalance) ? { [ToolName.packages]: packageTool(context) } : {}),
