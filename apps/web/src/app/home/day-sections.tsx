@@ -1,9 +1,11 @@
+import { CalendarCheck } from 'lucide-react';
 import { Link } from 'react-router';
+import { RevealItem } from '@/components/ui/reveal';
 import { Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
 import { timeLabel } from '../agenda/agenda-dates';
 import { appointmentStateLabel } from '../customers/customers-labels';
-import { Note, Section } from '../screens/section';
+import { Section } from '../screens/section';
 import { HomeCopy as Copy } from './home-copy';
 import type { HomeView } from './home-api';
 
@@ -13,18 +15,29 @@ const TODAY_CARD =
 
 export const NEW_BOOKING_PATH = `${Route.agenda}?novo=1`;
 
+function TodayEmpty() {
+  return (
+    <div className="mx-4 grid justify-items-center gap-3 rounded-2xl bg-card p-5 text-center shadow-card md:mx-0 md:p-6">
+      <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+        <CalendarCheck className="size-6" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <p className="text-muted-foreground">{Copy.todayEmpty}</p>
+    </div>
+  );
+}
+
 /** Today's appointments, in the tenant's timezone. */
 export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
   // Same as Agenda: past ones nobody marked stay listed, as "Já passou" (the buttons are above).
   const upcoming = home.today;
   return (
     <Section title={Copy.todayHeading} className="@container">
-      {upcoming.length === 0 && <Note>{Copy.todayEmpty}</Note>}
+      {upcoming.length === 0 && <TodayEmpty />}
       {upcoming.length > 0 && (
         // Two columns once the track is wide enough (the wide column on a big screen), else one.
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 px-4 md:px-0 @2xl:grid-cols-2">
-          {upcoming.map((item) => (
-            <li key={item.id}>
+          {upcoming.map((item, index) => (
+            <RevealItem key={item.id} index={index}>
               <Link to={Route.agenda} className={TODAY_CARD}>
                 <span className="grid h-12 w-16 shrink-0 place-items-center rounded-xl bg-muted font-semibold tabular-nums">
                   {timeLabel(item.startsAt, home.timezone)}
@@ -38,7 +51,7 @@ export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
                   </span>
                 </span>
               </Link>
-            </li>
+            </RevealItem>
           ))}
         </ul>
       )}
