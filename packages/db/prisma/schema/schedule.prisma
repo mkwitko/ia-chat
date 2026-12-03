@@ -35,6 +35,7 @@ model Appointment {
   payments          Payment[]          @relation("Payment_appointment")
   packageEntries    PackageEntry[]     @relation("PackageEntry_appointment")
   anamnesisForms    AnamnesisForm[]    @relation("AnamnesisForm_appointment")
+  bookingLinks      BookingLink[]      @relation("BookingLink_appointment")
 
   @@unique([tenantId, id])
   @@unique([tenantId, rescheduledFromId])
@@ -46,6 +47,8 @@ model Appointment {
 enum AppointmentCreator {
   ai
   human
+  /// H-83: the client picked the time on the personal booking link.
+  link
 }
 
 enum AppointmentStatus {

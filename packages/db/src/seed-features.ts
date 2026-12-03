@@ -72,6 +72,16 @@ async function seedAnamnesis(tx: Tx, ids: { tenantId: string; contactId: string 
       expiresAt: new Date(),
     },
   });
+  // H-83: one personal booking link (a hash, no patient data).
+  await tx.bookingLink.create({
+    data: {
+      id: randomUUID(),
+      tenantId: ids.tenantId,
+      contactId: ids.contactId,
+      secretHash: randomUUID(),
+      expiresAt: new Date(),
+    },
+  });
 }
 
 /** Fixture of the owner's material (H-78): one fictitious pasted text, one chunk. */
@@ -128,7 +138,7 @@ async function seedAnswerQuality(tx: Tx, ids: { tenantId: string; contactId: str
   });
 }
 
-/** Rows of the Recursos, deposit, image reading, reactivation, referral, roteiro, material, quality and anamnesis tables for the isolation test. */
+/** Rows of the Recursos, deposit, image reading, reactivation, referral, roteiro, material, quality, anamnesis and booking link tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
   await seedDeposit(tx, ids.tenantId);

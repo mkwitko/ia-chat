@@ -17,6 +17,8 @@ export const Violation = {
   unconfirmedPayment: 'unconfirmed_payment',
   forbiddenTerm: 'forbidden_term',
   clinicalConduct: 'clinical_conduct',
+  /** H-83: a booking link that did not come from enviar_link_agendamento. */
+  unknownLink: 'unknown_link',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];
 
@@ -65,6 +67,8 @@ const CLINICAL = [
   /\bisso (?:pode ser sinal de|sugere que voc[êe] tem|indica que voc[êe] tem)\b/i,
   /\bparece (?:ser )?(?:uma? )?(?:h[ée]rnia|inflama[çc][ãa]o|les[ãa]o|tendinite|ansiedade|depress[ãa]o)/i,
 ];
+// H-83: a booking link (the page path with a token); other links (the owner's site) are free.
+const BOOKING_LINK = /https?:\/\/[^\s/]+\/agendar#[\w-]+(?:\.[\w-]+)?/g;
 const MIN_STEM_LENGTH = 6;
 const DOTS = /\./g;
 const PAD = 2;
@@ -85,6 +89,7 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
       ? Violation.forbiddenTerm
       : null,
     CLINICAL.some((pattern) => pattern.test(text)) ? Violation.clinicalConduct : null,
+    linkViolation(text, rules.facts),
   ];
   return found.filter((violation) => violation !== null);
 }
@@ -98,6 +103,12 @@ function priceViolation(text: string, rules: ReplyRules): Violation | null {
     return values.length || REAIS.test(text) ? Violation.forbiddenPrice : null;
   const known = new Set([...rules.catalogCents, ...rules.facts.cents]);
   return values.some((value) => !known.has(value)) ? Violation.unknownPrice : null;
+}
+
+/** The URL comes only from the tool: any other booking link was made up. */
+function linkViolation(text: string, facts: ToolFacts): Violation | null {
+  const links = [...text.matchAll(BOOKING_LINK)].map(([link]) => link);
+  return links.some((link) => !facts.links.includes(link)) ? Violation.unknownLink : null;
 }
 
 function timeViolation(text: string, rules: ReplyRules): Violation | null {

@@ -17,6 +17,7 @@ import { cancelTool, confirmTool, listTool, outcome } from './appointment-tools.
 import type { ToolContext } from './tools.ts';
 import { waitlistTool } from './waitlist-tool.ts';
 import { depositHold, depositOutput } from './deposit.ts';
+import { bookingLinkTools } from './booking-link-tool.ts';
 
 // Agenda plan tools (spec 04, "Ferramentas"; spec 05). Booking, moving and cancelling happen
 // only after the patient confirmed a slot offered in an earlier turn; the code checks it.
@@ -60,6 +61,7 @@ export function agendaTools(context: ToolContext, features: ReadonlySet<Feature>
     [AgendaToolName.cancel]: cancelTool(context),
     [AgendaToolName.confirm]: confirmTool(context),
     [AgendaToolName.list]: listTool(context),
+    ...bookingLinkTools(context, context.bookingLink),
     // H-56: the waitlist is Pro.
     ...(features.has(Feature.waitlist) ? { [AgendaToolName.waitlist]: waitlistTool(context) } : {}),
   };

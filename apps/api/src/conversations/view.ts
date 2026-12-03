@@ -164,6 +164,7 @@ export async function readConversation(tx: Tx, conversationId: string) {
   const state = stateOf({ control: row.control, hasDraft: draft !== null, lastAuthor });
   return {
     id: row.id,
+    contactId: row.contactId,
     name: row.contact.name,
     phone: row.contact.phoneE164,
     control: row.control,

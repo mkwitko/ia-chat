@@ -7,7 +7,7 @@ import { api } from '@/lib/api';
 export const TimeOffKind = { block: 'block', vacation: 'vacation' } as const;
 export type TimeOffKind = (typeof TimeOffKind)[keyof typeof TimeOffKind];
 
-export const CreatedBy = { ai: 'ai', human: 'human' } as const;
+export const CreatedBy = { ai: 'ai', human: 'human', link: 'link' } as const;
 export const CalendarSync = { failed: 'failed' } as const;
 
 export interface AppointmentItem {
