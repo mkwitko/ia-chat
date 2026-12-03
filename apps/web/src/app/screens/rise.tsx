@@ -38,6 +38,7 @@ export function RiseBlock({ index = 0, className, children }: Readonly<RiseProps
       className={className}
       initial={{ opacity: 0, y: OFFSET_PX }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: EXIT_SCALE }}
       transition={{ ...SPRING, delay: delayOf(index) }}
     >
       {children}

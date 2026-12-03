@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { notifyError } from '@/lib/notify';
 import { AddButton } from '../setup/add-button';
+import { AnimatePresence } from 'motion/react';
+import { RiseBlock } from '../screens/rise';
 import { AddressFields } from './cep-field';
 import { feedback } from '../setup/feedback';
 import { AreaField, FormActions, RowActions, TextField } from '../setup/fields';
@@ -35,9 +37,13 @@ export function PlacesSection() {
   const list = places.data.locations;
   return (
     <div className="grid gap-3">
-      {list.map((place, index) => (
-        <PlaceRow key={place.id} place={place} main={index === 0} edit={edit} />
-      ))}
+      <AnimatePresence initial={false}>
+        {list.map((place, index) => (
+          <RiseBlock key={place.id}>
+            <PlaceRow place={place} main={index === 0} edit={edit} />
+          </RiseBlock>
+        ))}
+      </AnimatePresence>
       {edit.editing === NEW_ITEM ? (
         <PlaceForm
           pending={create.isPending}

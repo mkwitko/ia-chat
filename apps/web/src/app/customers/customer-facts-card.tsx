@@ -39,7 +39,7 @@ export function CustomerFacts({ customer }: Readonly<{ customer: CustomerDetail 
   return (
     <dl
       aria-label={Copy.label}
-      className="mx-4 mt-4 grid gap-3 rounded-xl bg-card p-4 shadow-card sm:grid-cols-2 md:mx-0"
+      className="mx-4 mt-4 grid gap-4 rounded-2xl bg-card p-5 shadow-card sm:grid-cols-2 md:mx-0 md:grid-cols-4 md:p-6"
     >
       <Fact term={Copy.next}>
         {customer.nextAppointmentAt ? dayTimeLabel(customer.nextAppointmentAt) : Copy.noNext}

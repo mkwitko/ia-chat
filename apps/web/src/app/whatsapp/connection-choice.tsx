@@ -1,4 +1,5 @@
-import { CircleAlert, Check } from 'lucide-react';
+import { CircleAlert, Check, MessageCircle, QrCode, type LucideIcon } from 'lucide-react';
+import { RiseBlock } from '../screens/rise';
 import type { ReactNode } from 'react';
 import { ChoiceCopy as Copy } from './choice-copy';
 import { ConnectedCard } from './connected-card';
@@ -8,7 +9,7 @@ import { QrSection } from './qr-section';
 import { useWhatsappStatus, type WhatsappChannel } from './whatsapp-api';
 import { WhatsappConnect } from './whatsapp-section';
 
-const CARD = 'rounded-xl bg-card p-5 shadow-card';
+const CARD = 'rounded-2xl bg-card p-5 shadow-card md:p-6';
 
 /**
  * Meu consultório › WhatsApp. Nothing connected: both ways side by side with their trade-offs,
@@ -24,6 +25,8 @@ export function ConnectionChoice({ withHistory = true }: Readonly<{ withHistory?
       <p className="text-muted-foreground">{Copy.intro}</p>
       <div className="grid gap-4 lg:grid-cols-2">
         <WayCard
+          icon={MessageCircle}
+          index={0}
           title={Copy.officialTitle}
           badge={Copy.recommended}
           pros={Copy.officialPros}
@@ -32,7 +35,14 @@ export function ConnectionChoice({ withHistory = true }: Readonly<{ withHistory?
         >
           <WhatsappConnect withHistory={withHistory} />
         </WayCard>
-        <WayCard title={Copy.qrTitle} pros={Copy.qrPros} cons={Copy.qrCons} cost={Copy.qrCost}>
+        <WayCard
+          icon={QrCode}
+          index={1}
+          title={Copy.qrTitle}
+          pros={Copy.qrPros}
+          cons={Copy.qrCons}
+          cost={Copy.qrCost}
+        >
           {qr?.available ? (
             <QrSection compact />
           ) : (
@@ -71,6 +81,8 @@ function InUse({
 }
 
 interface WayProps {
+  icon: LucideIcon;
+  index: number;
   title: string;
   badge?: string;
   pros: readonly string[];
@@ -80,10 +92,14 @@ interface WayProps {
   children: ReactNode;
 }
 
-function WayCard({ title, badge, pros, cons, cost, children }: Readonly<WayProps>) {
+function WayCard(props: Readonly<WayProps>) {
+  const { icon: Icon, index, title, badge, pros, cons, cost, children } = props;
   return (
-    <section className={`flex flex-col gap-4 ${CARD}`}>
-      <h2 className="flex flex-wrap items-center gap-2 text-lg">
+    <RiseBlock index={index} className={`flex flex-col gap-4 ${CARD}`}>
+      <h2 className="flex flex-wrap items-center gap-3 text-lg">
+        <span className="grid size-12 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
+          <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+        </span>
         {title}
         {badge && (
           <span className="rounded-full bg-jade-soft px-2 py-0.5 text-xs font-medium text-jade-ink">
@@ -102,7 +118,7 @@ function WayCard({ title, badge, pros, cons, cost, children }: Readonly<WayProps
         {cost}
       </p>
       <div className="mt-auto border-t pt-4">{children}</div>
-    </section>
+    </RiseBlock>
   );
 }
 

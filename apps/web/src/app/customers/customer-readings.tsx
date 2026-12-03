@@ -1,3 +1,4 @@
+import { ScanText } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -30,7 +31,7 @@ export function ReadingsSection({ customerId }: Readonly<{ customerId: string }>
   const documents = readings.data?.documents ?? [];
   if (documents.length === 0) return null;
   return (
-    <Section title={Copy.documentsHeading}>
+    <Section icon={ScanText} title={Copy.documentsHeading}>
       <Note>{Copy.documentsIntro}</Note>
       <CardList>
         {documents.map((reading) => (

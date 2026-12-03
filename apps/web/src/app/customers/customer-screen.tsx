@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { conversationPath, Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
+import { RiseBlock } from '../screens/rise';
 import { IconEmptyState } from '../screens/empty-state';
 import { MoreOptions } from '../screens/editor-screen';
-import { Screen, ScreenWidth } from '../screens/screen';
+import { Screen } from '../screens/screen';
 import { Note } from '../screens/section';
 import { AppointmentsSection } from './customer-appointments';
 import { ConsentSection } from './customer-consent';
@@ -17,7 +18,7 @@ import { PackagesSection } from './customer-packages';
 import { ReadingsSection } from './customer-readings';
 import { ExamsSection } from './customer-exams';
 import { CustomerFacts } from './customer-facts-card';
-import { customerName, formatPhone } from './customer-format';
+import { customerName, formatPhone, initialsOf } from './customer-format';
 import { OriginSection } from './customer-origin';
 import { StageSection } from './customer-stage';
 import { useCustomer } from './customers-api';
@@ -36,7 +37,6 @@ export function CustomerScreen() {
     <Screen
       back={{ to: Route.customers, label: Copy.back }}
       title={customer.data ? customerName(customer.data) : Copy.back}
-      width={ScreenWidth.form}
     >
       {customer.isPending && <CardSkeleton />}
       {missing && <IconEmptyState icon={UserX} title={Copy.notFound} />}
@@ -52,15 +52,21 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
   const packagesOn = useFeatureOn(FeatureKey.packageBalance);
   const crmOn = useFeatureOn(FeatureKey.crm);
   return (
-    <div className="grid pb-10">
-      <CustomerHeader customer={customer} />
-      <CustomerFacts customer={customer} />
-      <AppointmentsSection appointments={customer.appointments} />
-      {packagesOn && <PackagesSection customerId={customer.id} />}
-      <ReadingsSection customerId={customer.id} />
-      <ExamsSection customerId={customer.id} />
-      {crmOn && <CrmSections customer={customer} />}
-      <div className="px-4 pt-8 md:px-0">
+    <RiseBlock className="grid gap-x-8 pb-10 lg:grid-cols-2">
+      <div className="grid content-start lg:col-span-2">
+        <CustomerHeader customer={customer} />
+        <CustomerFacts customer={customer} />
+      </div>
+      <div className="grid content-start">
+        <AppointmentsSection appointments={customer.appointments} />
+        {packagesOn && <PackagesSection customerId={customer.id} />}
+      </div>
+      <div className="grid content-start">
+        <ReadingsSection customerId={customer.id} />
+        <ExamsSection customerId={customer.id} />
+        {crmOn && <CrmSections customer={customer} />}
+      </div>
+      <div className="px-4 pt-8 md:px-0 lg:col-span-2">
         <MoreOptions flush label={Copy.moreLabel}>
           <Note>{Copy.autoStatus}</Note>
           <OriginSection customer={customer} />
@@ -72,20 +78,28 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
           <StageSection customerId={customer.id} stage={customer.stage} entries={customer.stages} />
         </MoreOptions>
       </div>
-    </div>
+    </RiseBlock>
   );
 }
 
 function CustomerHeader({ customer }: Readonly<{ customer: CustomerDetail }>) {
   return (
-    <div className="grid gap-2 px-4 pb-2 md:px-0">
-      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        {customer.phone && <span className="tabular-nums">{formatPhone(customer.phone)}</span>}
-        <StageBadge stage={customer.stage} />
-      </p>
-      {customer.tags.length > 0 && (
-        <p className="text-sm text-muted-foreground">{customer.tags.join(' · ')}</p>
-      )}
+    <div className="mx-4 flex flex-wrap items-center gap-4 rounded-2xl bg-card p-5 shadow-card md:mx-0 md:p-6">
+      <span
+        aria-hidden="true"
+        className="grid size-14 shrink-0 place-items-center rounded-2xl bg-jade-soft text-lg font-semibold text-jade-ink"
+      >
+        {initialsOf(customerName(customer))}
+      </span>
+      <div className="grid min-w-0 flex-1 gap-1.5">
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          {customer.phone && <span className="tabular-nums">{formatPhone(customer.phone)}</span>}
+          <StageBadge stage={customer.stage} />
+        </p>
+        {customer.tags.length > 0 && (
+          <p className="text-sm text-muted-foreground">{customer.tags.join(' · ')}</p>
+        )}
+      </div>
       {customer.conversationId && (
         <Button asChild className="w-full sm:w-fit">
           <Link to={conversationPath(customer.conversationId)}>
