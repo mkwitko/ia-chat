@@ -20,6 +20,7 @@ export const Route = {
   assistant: '/mais/assistente',
   assistantAutonomy: '/mais/assistente/autonomia',
   assistantIdentity: '/mais/assistente/apresentacao',
+  assistantPlaybook: '/mais/assistente/roteiro',
   tone: '/mais/assistente/tom',
   knowledge: '/mais/assistente/base',
   simulator: '/mais/assistente/simulador',

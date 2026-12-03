@@ -9,6 +9,10 @@ export const EmptyArt = {
   agenda: 'agenda',
   customers: 'customers',
   usage: 'usage',
+  /** H-74: the question library (an open book with a reply). */
+  library: 'library',
+  /** H-74: WhatsApp conversations going into the assistant (tone import). */
+  importChat: 'importChat',
 } as const;
 export type EmptyArt = (typeof EmptyArt)[keyof typeof EmptyArt];
 
@@ -69,6 +73,26 @@ const DRAWINGS: Record<EmptyArt, ReactNode> = {
       <rect x="54" y="40" width="12" height="40" rx="3" className="fill-jade stroke-foreground" />
       <rect x="78" y="26" width="12" height="54" rx="3" className={CARD} />
       <circle cx="96" cy="18" r="6" className="fill-sun" />
+    </>
+  ),
+  [EmptyArt.library]: (
+    <>
+      <path d="M60 34c-10-6-24-6-34-2v44c10-4 24-4 34 2z" className={CARD} />
+      <path d="M60 34c10-6 24-6 34-2v44c-10-4-24-4-34 2z" className="fill-jade stroke-foreground" />
+      <path d="M34 46h16M34 54h12M70 46h16" className={LINE} />
+      <circle cx="98" cy="20" r="6" className="fill-sun" />
+    </>
+  ),
+  [EmptyArt.importChat]: (
+    <>
+      <path
+        d="M18 24h36a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H32l-8 7v-7h-6a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6z"
+        className={CARD}
+      />
+      <path d="M24 34h24M24 42h16" className={LINE} />
+      <path d="M64 50h14M72 44l6 6-6 6" className={LINE} />
+      <rect x="84" y="38" width="22" height="34" rx="5" className="fill-jade stroke-foreground" />
+      <circle cx="95" cy="22" r="6" className="fill-sun" />
     </>
   ),
 };

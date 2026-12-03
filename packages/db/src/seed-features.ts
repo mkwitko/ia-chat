@@ -49,10 +49,18 @@ async function seedReactivation(
   });
 }
 
+/** Fixture of the roteiro (H-74): one fictitious step. */
+async function seedPlaybook(tx: Tx, tenantId: string): Promise<void> {
+  await tx.assistantPlaybook.create({
+    data: { tenantId, steps: [{ text: 'Cumprimente pelo nome.', enabled: true }] },
+  });
+}
+
 /** Rows of the Recursos, deposit, image reading and reactivation tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
   await seedDeposit(tx, ids.tenantId);
   await seedReading(tx, ids);
   await seedReactivation(tx, ids);
+  await seedPlaybook(tx, ids.tenantId);
 }

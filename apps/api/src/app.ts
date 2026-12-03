@@ -12,6 +12,7 @@ import type { Db } from '@app/db';
 import type { Alert } from '@app/observability';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAssistantSettingsRoutes } from './assistant/settings-routes.ts';
+import { registerPlaybookRoutes } from './assistant/playbook-routes.ts';
 import { createAuth, type Auth } from './auth/auth.ts';
 import { registerAgendaRoutes } from './agenda/register.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
@@ -42,6 +43,7 @@ import { registerSupportRoutes } from './support/support-routes.ts';
 import { registerDocumentRoute } from './billing/document.ts';
 import { registerKnowledgeRoutes } from './setup/knowledge-routes.ts';
 import { registerUnansweredRoutes } from './setup/unanswered-routes.ts';
+import { registerFaqGenerateRoutes } from './setup/faq-generate-routes.ts';
 import { registerLocationRoutes } from './setup/location-routes.ts';
 import { registerPlacesRoutes } from './setup/places-routes.ts';
 import { registerProfessionalRoutes } from './setup/professionals-routes.ts';
@@ -191,6 +193,7 @@ function registerInbox(
 function registerModelRoutes(app: FastifyInstance, deps: AppDeps): void {
   registerSimulatorRoutes(app, { gateway: deps.simulatorGateway });
   registerUnansweredRoutes(app, { gateway: deps.simulatorGateway });
+  registerFaqGenerateRoutes(app, { gateway: deps.simulatorGateway });
   registerToneLearnRoutes(app, { gateway: deps.simulatorGateway });
   registerPrefillRoutes(app, {
     gateway: deps.simulatorGateway,
@@ -201,6 +204,7 @@ function registerModelRoutes(app: FastifyInstance, deps: AppDeps): void {
 /** Panel settings and agenda: each module registers its own guarded routes. */
 function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider): void {
   registerAssistantSettingsRoutes(app);
+  registerPlaybookRoutes(app);
   registerServiceRoutes(app);
   registerLocationRoutes(app);
   registerPlacesRoutes(app);

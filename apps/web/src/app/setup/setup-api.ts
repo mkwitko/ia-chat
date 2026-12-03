@@ -144,6 +144,15 @@ export const useSuggestAnswer = () =>
         body: { question },
       }),
   });
+/** H-74, "Gerar perguntas": drafts only, behind a click; each one is added through the form. */
+export const useGenerateQuestions = () =>
+  useMutation({
+    mutationFn: () =>
+      api<{ items: KnowledgeInput[] }>(`${Path.knowledge}/generate`, {
+        method: Method.post,
+        body: {},
+      }),
+  });
 export const useArchiveKnowledge = () =>
   useWrite(Path.knowledge, (id: string) =>
     api(`${Path.knowledge}/${id}`, { method: Method.delete }),
