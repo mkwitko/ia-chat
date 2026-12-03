@@ -142,7 +142,8 @@ async function suggest(request: FastifyRequest, reply: FastifyReply, gateway?: A
   }
 }
 
-async function suggestionSource(tx: Tx, tenantId: string) {
+/** The business context the drafts read: names and profile, no prices, no patient data. */
+export async function suggestionSource(tx: Tx, tenantId: string) {
   const [row, services, location] = await Promise.all([
     tx.tenant.findUniqueOrThrow({
       where: { id: tenantId },

@@ -38,6 +38,7 @@ import { QualityScreen } from './app/results/quality-screen';
 import { ResultsRoute } from './app/results/results-access';
 import { MoreScreen } from './app/screens/more-screen';
 import { KnowledgeScreen } from './app/setup/knowledge-screen';
+import { PlaybookScreen } from './app/assistant/playbook-screen';
 import { ReviewScreen } from './app/whatsapp/review-screen';
 import { GrowthScreen } from './app/growth/growth-screen';
 import { ReferralScreen } from './app/referral/referral-screen';
@@ -88,6 +89,7 @@ export const router = createBrowserRouter([
           { path: Route.assistant, element: <AssistantScreen /> },
           { path: Route.assistantAutonomy, element: <AutonomyEditor /> },
           { path: Route.assistantIdentity, element: <IdentityEditor /> },
+          { path: Route.assistantPlaybook, element: <PlaybookScreen /> },
           { path: Route.tone, element: <ToneScreen /> },
           { path: Route.knowledge, element: <KnowledgeScreen /> },
           { path: Route.simulator, element: <SimulatorScreen /> },

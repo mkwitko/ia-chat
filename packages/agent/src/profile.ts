@@ -1,6 +1,8 @@
 import type { AgentProfile } from '@app/ai';
 import {
+  activeSteps,
   mergePolicies,
+  parsePlaybook,
   parseBusinessProfile,
   parsePolicy,
   parseToneAnswers,
@@ -113,6 +115,7 @@ async function loadProfile(
     where: { active: true, answer: { not: null } },
     orderBy: { createdAt: 'asc' },
   });
+  const playbook = await tx.assistantPlaybook.findFirst({ select: { steps: true } });
   // The professional's weekly rules; without any, the assistant has no hours to state.
   const rules = professional
     ? await tx.availabilityRule.findMany({ where: { professionalId: professional.id } })
@@ -134,6 +137,7 @@ async function loadProfile(
     arrival: location?.arrivalInstructions ?? undefined,
     knowledge: knowledge.map((item) => ({ question: item.question, answer: item.answer ?? '' })),
     business: businessOf(tenant.businessProfile, { team, otherPlaces }),
+    playbook: activeSteps(parsePlaybook(playbook?.steps)),
   };
   return { profile, availability: rules, tone: parseToneAnswers(professional?.toneAnswers) };
 }

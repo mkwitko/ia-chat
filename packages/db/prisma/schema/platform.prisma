@@ -130,6 +130,7 @@ model Tenant {
   featureSettings      FeatureSetting[]
   qualityWeeks         QualityWeek[]
   depositSettings      DepositSettings?
+  assistantPlaybook    AssistantPlaybook?
   imageReadings        ImageReading[]
   referralCredits      ReferralCredit[]
 

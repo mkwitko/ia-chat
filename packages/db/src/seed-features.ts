@@ -50,6 +50,13 @@ async function seedReactivation(
   });
 }
 
+/** Fixture of the roteiro (H-77): one fictitious step. */
+async function seedPlaybook(tx: Tx, tenantId: string): Promise<void> {
+  await tx.assistantPlaybook.create({
+    data: { tenantId, steps: [{ text: 'Cumprimente pelo nome.', enabled: true }] },
+  });
+}
+
 /** Fixture of a referral credit (H-74): a fictitious referred business and invoice. */
 async function seedReferralCredit(tx: Tx, tenantId: string): Promise<void> {
   await tx.referralCredit.create({
@@ -65,11 +72,12 @@ async function seedReferralCredit(tx: Tx, tenantId: string): Promise<void> {
   });
 }
 
-/** Rows of the Recursos, deposit, image reading, reactivation and referral tables for the isolation test. */
+/** Rows of the Recursos, deposit, image reading, reactivation, referral and roteiro tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
   await seedDeposit(tx, ids.tenantId);
   await seedReading(tx, ids);
   await seedReactivation(tx, ids);
+  await seedPlaybook(tx, ids.tenantId);
   await seedReferralCredit(tx, ids.tenantId);
 }

@@ -14,13 +14,19 @@ export const AssistantSummaryCopy = defineMessages({
     whatHeading: 'O que ele sabe e envia',
     autonomy: 'Quanto o assistente faz sozinho',
     identity: 'Como ele se apresenta',
+    playbook: 'Roteiro de atendimento',
+    playbookReady: 'Ainda no roteiro pronto da sua área',
+    playbookSteps: (count: number) =>
+      count === 1 ? '1 passo no roteiro' : `${String(count)} passos no roteiro`,
+    playbookOff: 'Nenhum passo ligado',
     tone: 'Jeito de escrever',
     knowledge: 'O que ele sabe responder',
     messages: 'Mensagens automáticas',
     test: 'Testar o assistente',
     testHint: 'Converse com ele como se fosse um paciente. Nada é enviado.',
     toneDone: 'Escreve do seu jeito',
-    toneDefault: 'Ainda no jeito padrão',
+    // H-77: the import is hard to find; the row says where it is.
+    toneDefault: 'Ainda no jeito padrão · importe conversas do WhatsApp para ele aprender',
     answers: (count: number) => (count === 1 ? '1 resposta' : `${String(count)} respostas`),
     waiting: (count: number) =>
       count === 1 ? '1 pergunta esperando você' : `${String(count)} perguntas esperando você`,
@@ -52,6 +58,14 @@ export function toneSummary(set: boolean): TopicSummary {
   return set
     ? { value: Copy.toneDone, status: TopicStatus.done }
     : { value: Copy.toneDefault, status: TopicStatus.optional };
+}
+
+/** H-77: no saved roteiro yet means the area's ready one is offered (and nothing is in the prompt). */
+export function playbookSummary(steps: readonly { enabled: boolean }[] | null): TopicSummary {
+  if (!steps) return { value: Copy.playbookReady, status: TopicStatus.optional };
+  const on = steps.filter((step) => step.enabled).length;
+  if (on === 0) return { value: Copy.playbookOff, status: TopicStatus.optional };
+  return { value: Copy.playbookSteps(on), status: TopicStatus.done };
 }
 
 /** Questions the assistant could not answer are the owner's to-do. */
