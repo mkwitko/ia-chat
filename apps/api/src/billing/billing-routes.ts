@@ -17,7 +17,7 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 import { tenantOf } from '../setup/guarded.ts';
 import { cancelSubscription, changePlan } from './manage.ts';
 import { activate } from './activate.ts';
-import { awaitingActivation } from './contract.ts';
+import { awaitingActivation, complimentary } from './contract.ts';
 import { subscribe } from './subscribe.ts';
 
 const PATH = '/api/billing';
@@ -71,6 +71,8 @@ function readBilling(request: FastifyRequest, enabled: boolean) {
       plan: row.plan,
       status: row.status,
       subscribed: row.billingSubscriptionId !== null,
+      /** Courtesy account: active, nothing to charge; no plan choice. */
+      complimentary: complimentary(row),
       documentSet: row.document !== null,
       overdueSince: row.billingOverdueSince,
       invoiceUrl: row.billingInvoiceUrl,

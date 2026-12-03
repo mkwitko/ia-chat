@@ -1,5 +1,5 @@
 import { canAddProfessional, PlanId, SELLABLE_PLANS } from '@app/core';
-import type { ReferralState, SetupFee, TenantStatus } from '@app/db';
+import { TenantStatus, type ReferralState, type SetupFee } from '@app/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import type { TenantContext } from '../auth/tenant-guard.ts';
@@ -53,6 +53,12 @@ export const awaitingActivation = (row: TenantRow): boolean =>
   row.billingSubscriptionId === null &&
   row.setupFeePaymentId !== null &&
   row.billingPaidDueDate === null;
+
+/** Courtesy account (owner, 03/12/2026): active with no subscription and no paid period ending. */
+export const complimentary = (row: TenantRow): boolean =>
+  row.status === TenantStatus.active &&
+  row.billingSubscriptionId === null &&
+  row.billingEndsAt === null;
 
 export const readTenant = (tenant: TenantContext): Promise<TenantRow> =>
   tenant.withTenant((tx) => tx.tenant.findUniqueOrThrow({ where: { id: tenant.tenantId } }));

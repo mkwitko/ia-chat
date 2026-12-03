@@ -19,6 +19,8 @@ export const BillingCopy = defineMessages({
     title: 'Assinatura',
     intro: 'Seu plano, as faturas e a troca de plano.',
     off: 'A cobrança ainda não está disponível nesta conta. Fale com o suporte.',
+    complimentary: (plan: string) => `Plano ${plan} ativo`,
+    complimentaryHint: 'Conta cortesia: não há cobrança nem fatura. Tudo do plano está liberado.',
     loadFailed: 'Não conseguimos carregar a assinatura. Confira a conexão e tente de novo.',
     status: {
       setup:
