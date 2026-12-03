@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
+import { CARD, EXTRA_DRAWINGS, ExtraArt, LINE } from './empty-art-extra';
 
 // Small line drawings for empty screens (owner, 02/12/2026): ink strokes on a soft jade ground,
 // one sun accent. Colours come from the theme tokens, so they follow light and dark.
 
 export const EmptyArt = {
+  ...ExtraArt,
   home: 'home',
   conversations: 'conversations',
   agenda: 'agenda',
@@ -22,10 +24,8 @@ export const EmptyArt = {
 } as const;
 export type EmptyArt = (typeof EmptyArt)[keyof typeof EmptyArt];
 
-const LINE = 'fill-none stroke-foreground';
-const CARD = 'fill-card stroke-foreground';
-
 const DRAWINGS: Record<EmptyArt, ReactNode> = {
+  ...EXTRA_DRAWINGS,
   [EmptyArt.material]: (
     <>
       <rect x="22" y="18" width="46" height="60" rx="6" className={CARD} />

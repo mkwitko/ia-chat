@@ -1,11 +1,18 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AssistantCopy as Copy, DEFAULT_ASSISTANT_NAME, introPreview } from './assistant-copy';
+import { EmptyArt } from '../screens/empty-art';
 import { ChoiceList } from './choice-list';
 import { IdentityMode, type AssistantSettings } from './settings-api';
 
 const NAME_FIELD = 'assistant-name';
 const NAME_MAX = 40; // same limit as the API
+
+const ART: Record<IdentityMode, EmptyArt> = {
+  [IdentityMode.assistant]: EmptyArt.identityAssistant,
+  [IdentityMode.clinic]: EmptyArt.identityClinic,
+  [IdentityMode.professional]: EmptyArt.identityProfessional,
+};
 
 const nameOf = (draft: AssistantSettings) => draft.assistantName.trim() || DEFAULT_ASSISTANT_NAME;
 
@@ -20,6 +27,7 @@ export function IdentityFields({ draft, professional, onChange }: Readonly<Ident
   const intro = introPreview(draft.identityMode, nameOf(draft), professional);
   const choices = Copy.identity.map((choice) => ({
     ...choice,
+    art: ART[choice.value],
     detail: <IdentityDetail intro={intro} risky={choice.value === IdentityMode.professional} />,
   }));
   return (
@@ -48,13 +56,13 @@ export function IdentityFields({ draft, professional, onChange }: Readonly<Ident
 
 function IdentityDetail({ intro, risky }: Readonly<{ intro: string; risky: boolean }>) {
   return (
-    <span className="mt-2 grid gap-2 text-sm">
-      <span className="text-muted-foreground">{Copy.previewLabel}</span>
-      <span className="rounded-lg bg-card px-3 py-2">{intro}</span>
-      {risky && (
-        <span className="rounded-lg bg-attention-soft px-3 py-2">{Copy.professionalRisk}</span>
-      )}
-    </span>
+    <div className="grid gap-2 pt-1 text-sm">
+      <p className="text-muted-foreground">{Copy.previewLabel}</p>
+      <p className="max-w-md justify-self-start rounded-2xl rounded-bl-md bg-jade-soft px-4 py-3 text-base">
+        {intro}
+      </p>
+      {risky && <p className="rounded-xl bg-attention-soft px-4 py-3">{Copy.professionalRisk}</p>}
+    </div>
   );
 }
 
