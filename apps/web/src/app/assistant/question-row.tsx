@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { ANAMNESIS_MAX_QUESTION_CHARS, QuestionKind } from './anamnesis-api';
 import { AnamnesisCopy as Copy } from './anamnesis-copy';
-import { IconButton } from './playbook-screen';
+import { IconButton } from './playbook-step';
 import { optionLines, type QuestionsApi } from './use-questions';
 
 // One question of the anamnesis editor (H-81): on/off, text, answer type, options, order.
