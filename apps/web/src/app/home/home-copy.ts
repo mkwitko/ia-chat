@@ -4,7 +4,6 @@ import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 
 const SERVICE_LABEL = 'Situação do atendimento';
-const MONTH_CONVERSATIONS = 'Conversas no mês';
 
 const plural = (count: number, one: string, many: string) =>
   count === 1 ? one : many.replace('#', String(count));
@@ -14,23 +13,30 @@ export const HomeCopy = defineMessages({
     title: 'Início',
     greeting: { morning: 'Bom dia', afternoon: 'Boa tarde', evening: 'Boa noite' },
     greet: (hello: string, name: string | undefined) => (name ? `${hello}, ${name}` : hello),
-    stats: {
-      label: 'Seu dia em números',
-      forYou: 'Para você',
-      forYouNone: 'Nada esperando',
-      forYouSome: 'Esperando você',
-      today: 'Hoje na agenda',
-      todayDone: (done: number, total: number) =>
-        total === 0 ? 'Ninguém marcado' : `${String(done)} de ${String(total)} já passaram`,
-      nextAt: 'Próximo às ',
-      ringCenter: { free: 'Livre', running: '', done: 'Fim do dia' },
-      month: MONTH_CONVERSATIONS,
-      monthBooked: (count: number) =>
-        plural(count, '1 horário marcado no mês', '# horários marcados no mês'),
+    setup: {
+      title: 'Vamos deixar seu assistente pronto',
+      body: (left: number) =>
+        plural(
+          left,
+          'Falta 1 passo para ele começar a atender seus pacientes no WhatsApp.',
+          'Faltam # passos para ele começar a atender seus pacientes no WhatsApp.',
+        ),
+      progress: (done: number, total: number) => `${String(done)} de ${String(total)} feitos`,
+      progressLabel: 'Passos feitos',
+      listLabel: 'O que falta para começar',
+      done: 'Feito',
+      help: 'Nossa equipe faz isso com você. Ficou com dúvida? Fale com a gente pela Ajuda.',
+      steps: {
+        whatsapp: 'Conectar o WhatsApp',
+        services: 'Cadastrar seus serviços',
+        hours: 'Definir seus horários',
+        plan: 'Escolher o plano',
+        activate: 'Ligar o assistente',
+      },
     },
     dashboard: {
-      label: 'O mês em números',
-      conversations: MONTH_CONVERSATIONS,
+      label: 'Seus números',
+      conversations: 'Conversas no mês',
       booked: 'Agendamentos feitos',
       noShowTitle: 'Faltas',
       firstResponse: 'Primeira resposta',
@@ -42,7 +48,6 @@ export const HomeCopy = defineMessages({
         plural(count, 'Só 1 conversa até agora.', 'Só # conversas até agora.'),
       chartTitle: 'Agenda: a semana que passou e a que vem',
       openAgenda: 'Abrir a agenda',
-      chartEmpty: 'Nenhum atendimento nessas duas semanas.',
       attended: 'Vieram',
       noShow: 'Faltaram',
       open: 'Agendados',

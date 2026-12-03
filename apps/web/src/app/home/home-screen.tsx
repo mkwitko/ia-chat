@@ -1,43 +1,44 @@
-import type { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
-import { CardSkeleton, StatSkeleton } from '@/components/ui/skeleton';
+import { CardSkeleton } from '@/components/ui/skeleton';
+import { useBilling } from '../billing/billing-api';
 import { LoadError } from '../inbox/query-states';
+import { useOnboarding } from '../onboarding/onboarding-api';
 import { EmptyState } from '../screens/empty-state';
 import { EmptyArt } from '../screens/empty-art';
 import { HelpArticle } from '../screens/screen-help';
 import { Screen } from '../screens/screen';
+import { useServices } from '../setup/setup-api';
 import { ServiceStatus } from '../shell/service-status';
 import { SimulatorLink } from '../simulator/simulator-link';
 import { AttentionSection, hasAttention, useOthers } from './attention-section';
 import { ResultsLink, TodaySection } from './day-sections';
-import { DayStats, useGreeting } from './day-stats';
 import { FirstBookingMoment } from './first-booking';
 import { HomeDashboard } from './home-dashboard';
-import { TipLine } from './tip-line';
 import { useHome, type HomeView } from './home-api';
 import { HomeCopy as Copy } from './home-copy';
+import { HomeMode, homeModeOf, planChosenOf, setupPathOf } from './home-mode';
 import { NextActionCard } from './next-action-card';
 import { NextKind, nextActionOf, type NextAction } from './next-action';
+import { SetupCard } from './setup-card';
 import { StatusCard, useTopStatus } from './status-card';
 import { isUrgent, StatusKind, type TopStatus } from './status-model';
+import { TipLine } from './tip-line';
+import { useGreeting } from './use-greeting';
 import { ToMarkSection } from './to-mark-section';
 
-const STAT_TILES = 3;
-/** The tiles' real heights (the day ring makes the first two taller), so nothing jumps on load. */
-const TILE_HEIGHTS = 'min-h-[174px] last:odd:min-h-[124px] md:min-h-40 md:last:odd:min-h-40';
-
-const isEmptyAccount = (home: HomeView) =>
-  home.month.contacts === 0 && home.today.length === 0 && !hasAttention(home);
+const hasData = (home: HomeView) =>
+  home.month.contacts > 0 || home.today.length > 0 || hasAttention(home);
 
 /**
- * Spec 10, "Início" (owner, 30/11/2026): one "next thing to do" on top, urgency and safety first;
- * the rest is folded or secondary. The service status sits at the bottom, outside any card.
+ * Spec 10, "Início". Round 7 (owner, 03/12/2026: "está bem esquisito, ainda mais sem dados"): one
+ * column, full width; before the assistant is on, a setup path instead of a dashboard of zeros;
+ * then the next thing to do, what waits, today, and the week and month only when they have data.
  */
 export function HomeScreen() {
   const home = useHome();
+  const onboarding = useOnboarding();
   const status = useTopStatus();
-  const next = home.data ? nextActionOf({ home: home.data, status }) : null;
   const greeting = useGreeting(home.data?.timezone);
+  const ready = home.data && onboarding.data;
   return (
     <Screen
       title={greeting.title}
@@ -46,13 +47,8 @@ export function HomeScreen() {
       hint={Copy.hint}
     >
       {/* While the home loads, only a problem that stops the service is worth showing. */}
-      {!home.data && isUrgent(status) && <StatusCard status={status} />}
-      {home.isPending && (
-        <>
-          <CardSkeleton />
-          <StatSkeleton cells={STAT_TILES} cellClassName={TILE_HEIGHTS} />
-        </>
-      )}
+      {!ready && isUrgent(status) && <StatusCard status={status} />}
+      {!ready && !home.isError && <CardSkeleton />}
       {home.isError && (
         <LoadError
           message={Copy.loadFailed}
@@ -60,115 +56,111 @@ export function HomeScreen() {
           onRetry={() => void home.refetch()}
         />
       )}
-      {home.data && next && <Loaded home={home.data} next={next} status={status} />}
+      {home.data && onboarding.data && (
+        <Loaded home={home.data} status={status} assistantOn={onboarding.data.current === null} />
+      )}
     </Screen>
   );
 }
 
 function Loaded({
   home,
+  status,
+  assistantOn,
+}: Readonly<{ home: HomeView; status: TopStatus; assistantOn: boolean }>) {
+  switch (homeModeOf({ assistantOn, hasData: hasData(home) })) {
+    case HomeMode.setup:
+      return <Setup status={status} />;
+    case HomeMode.waiting:
+      return <Waiting status={status} />;
+    case HomeMode.day:
+      return <Day home={home} next={nextActionOf({ home, status })} status={status} />;
+    default:
+      return null;
+  }
+}
+
+/** Before the assistant is on: a problem first (it stops the service), then the path to start. */
+function Setup({ status }: Readonly<{ status: TopStatus }>) {
+  const onboarding = useOnboarding().data;
+  const services = useServices().data?.services.length ?? 0;
+  const planChosen = planChosenOf(useBilling().data);
+  const path = setupPathOf({
+    whatsappConnected: onboarding?.whatsappConnected ?? false,
+    services,
+    hoursSet: onboarding?.hoursSet ?? false,
+    planChosen,
+  });
+  return (
+    <>
+      {status.kind === StatusKind.problem && <StatusCard status={status} />}
+      <SetupCard path={path} />
+    </>
+  );
+}
+
+/** On, and nobody has written yet: a welcome with the simulator, and the service in words. */
+function Waiting({ status }: Readonly<{ status: TopStatus }>) {
+  return (
+    <>
+      {isUrgent(status) && <StatusCard status={status} />}
+      <EmptyState {...Copy.empty} art={EmptyArt.home} action={<SimulatorLink />} />
+      <div className="pt-6">
+        <ServiceCard tip={isTip(status) ? status : null} results={false} />
+      </div>
+    </>
+  );
+}
+
+function Day({
+  home,
   next,
   status,
 }: Readonly<{ home: HomeView; next: NextAction; status: TopStatus }>) {
   // The status the top card did not take (a tip, or a problem behind a waiting patient) waits below.
   const below = next.kind === NextKind.status || status.kind === StatusKind.ok ? null : status;
-  const others = useOthers(home, next.kind === NextKind.conversation ? next.item.id : undefined);
-  if (isEmptyAccount(home))
-    return (
-      <>
-        {next.kind === NextKind.status && (
-          <NextActionCard next={next} timezone={home.timezone} others={0} />
-        )}
-        <HomeDashboard timezone={home.timezone} />
-        <div className="grid gap-6">
-          <EmptyState {...Copy.empty} art={EmptyArt.home} action={<SimulatorLink />} />
-          <BelowStatus status={isTip(below) ? null : below} />
-          {/* The status lines in one row on a wide screen, so the card is not a column on the left. */}
-          <div className="panel rounded-2xl bg-card p-6 shadow-card md:p-8">
-            <ServiceSection
-              tip={isTip(below) ? below : null}
-              className="p-0 md:[&_ul]:flex md:[&_ul]:flex-wrap md:[&_ul]:gap-x-8"
-            />
-          </div>
-        </div>
-      </>
-    );
+  const skipConversation = next.kind === NextKind.conversation ? next.item.id : undefined;
+  const others = useOthers(home, skipConversation);
   return (
     <>
-      {/* Nothing next: the "Para você" tile already says so; a second strip only repeated it. */}
-      {next.kind !== NextKind.none && (
-        <NextActionCard next={next} timezone={home.timezone} others={others.total} />
+      <NextActionCard next={next} timezone={home.timezone} others={others.total} />
+      <AttentionSection home={home} skipId={skipConversation} />
+      <FirstBookingMoment home={home} />
+      <ToMarkSection
+        home={home}
+        skipId={next.kind === NextKind.toMark ? next.item.id : undefined}
+      />
+      {below && !isTip(below) && (
+        <div className="pt-8">
+          <StatusCard status={below} />
+        </div>
       )}
-      <DayStats home={home} />
+      <TodaySection home={home} />
       <HomeDashboard timezone={home.timezone} />
-      <Content home={home} next={next} below={below} />
+      <div className="pt-8">
+        <ServiceCard tip={isTip(below) ? below : null} results />
+      </div>
     </>
-  );
-}
-
-function Content({
-  home,
-  next,
-  below,
-}: Readonly<{ home: HomeView; next: NextAction; below: TopStatus | null }>) {
-  const skipConversation = next.kind === NextKind.conversation ? next.item.id : undefined;
-  const skipMark = next.kind === NextKind.toMark ? next.item.id : undefined;
-  return (
-    // minmax(0,…) on every breakpoint: an auto track grows to the truncated rows' min-content.
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      {/* Nothing waiting: the left column empties and "Hoje" takes the wide track (peer-empty). */}
-      <div className="peer min-w-0 empty:hidden">
-        <AttentionSection home={home} skipId={skipConversation} />
-        <FirstBookingMoment home={home} />
-        <ToMarkSection home={home} skipId={skipMark} />
-        {/* The wide column: a step title in the narrow one wrapped to three lines. */}
-        <BelowStatus status={isTip(below) ? null : below} />
-      </div>
-      <div className="min-w-0 xl:peer-empty:contents">
-        <TodaySection home={home} />
-        <SidePanel tip={isTip(below) ? below : null} />
-      </div>
-    </div>
-  );
-}
-
-function BelowStatus({ status }: Readonly<{ status: TopStatus | null }>): ReactNode {
-  if (!status) return null;
-  return (
-    <div className="pt-8">
-      <StatusCard status={status} />
-    </div>
-  );
-}
-
-/**
- * The service and the way to the month, held in one card so they do not float on the ground.
- * Round 6: the phone's story ends at "Hoje" (the status lives in Mais, the month in the tile).
- */
-function SidePanel({ tip }: Readonly<{ tip: Tip | null }>) {
-  return (
-    <div className="pt-6 max-md:hidden">
-      <div className="rounded-2xl bg-card p-5 shadow-card">
-        <ServiceSection tip={tip} className="p-0" />
-        <ResultsLink />
-      </div>
-    </div>
   );
 }
 
 type Tip = Extract<TopStatus, { kind: typeof StatusKind.tip }>;
 const isTip = (status: TopStatus | null): status is Tip => status?.kind === StatusKind.tip;
 
-/** The service in words and, when there is one, the suggestion folded in as its last line. */
-function ServiceSection({
-  tip = null,
-  className,
-}: Readonly<{ tip?: Tip | null; className?: string }>) {
+/** The service in words, the suggestion as its last line and, with a month to see, its link. */
+function ServiceCard({ tip, results }: Readonly<{ tip: Tip | null; results: boolean }>) {
   return (
-    <section aria-label={Copy.serviceHeading} className={cn('px-4 pt-6 md:px-0', className)}>
+    <section
+      aria-label={Copy.serviceHeading}
+      className="mx-4 rounded-2xl bg-card p-5 shadow-card md:mx-0 md:p-6"
+    >
       <h2 className="pb-2 text-lg">{Copy.serviceHeading}</h2>
-      <ServiceStatus inline className="[&_li]:text-sm" />
+      <ServiceStatus
+        inline
+        className="md:[&_ul]:flex md:[&_ul]:flex-wrap md:[&_ul]:gap-x-8 [&_li]:text-sm"
+      />
       {tip && <TipLine tip={tip} />}
+      {results && <ResultsLink />}
     </section>
   );
 }

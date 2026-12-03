@@ -4,34 +4,41 @@ import { WhoAnsweredCard } from '../results/results-charts';
 import { durationOf, rateOf, Shown } from '../results/results-model';
 import { ResultsCopy } from '../results/results-copy';
 import { useCanSeeResults } from '../results/results-access';
+import { Section } from '../screens/section';
 import { AgendaChart } from './agenda-chart';
 import { HomeCopy } from './home-copy';
 
 const Copy = HomeCopy.dashboard;
 
 /**
- * Spec 10, "Início" (owner, 02/12/2026): the month in four numbers under the day's tiles (a row
- * that scrolls sideways on the phone) and, on the computer, two drawings. Not for the receptionist.
+ * Spec 10, "Início" (owner, 02/12/2026; round 7, 03/12/2026): the two weeks around today as bars,
+ * the month in four numbers (a row that slides sideways on the phone) and, on the computer, who
+ * answered. Hidden while the month is empty. Not for the receptionist.
  */
 export function HomeDashboard({ timezone }: Readonly<{ timezone: string }>) {
   const canSeeResults = useCanSeeResults();
   const month = useResults(Period.month).data;
   const last = useResults(Period.lastMonth).data;
-  if (!canSeeResults || !month) return null;
+  if (!canSeeResults || !month || isEmptyMonth(month)) return null;
   return (
-    <section aria-label={Copy.label} className="grid gap-6 pb-8">
-      <MonthNumbers month={month} last={last} />
-      <div className="grid gap-6 max-md:hidden xl:flex xl:items-start">
-        <div className="min-w-0 xl:flex-[2]">
+    <Section title={Copy.label}>
+      <div className="grid gap-6">
+        {/* Fourteen bars are too thin on the phone: there the month's numbers are the summary. */}
+        <div className="min-w-0 empty:hidden max-md:hidden">
           <AgendaChart timezone={timezone} />
         </div>
-        <div className="min-w-0 empty:hidden xl:flex-1">
+        <MonthNumbers month={month} last={last} />
+        <div className="min-w-0 empty:hidden max-md:hidden">
           <WhoAnsweredCard results={month} />
         </div>
       </div>
-    </section>
+    </Section>
   );
 }
+
+/** A month with nothing in it shows nothing: zeros only read as "broken" (owner, 03/12/2026). */
+const isEmptyMonth = (month: ResultsView) =>
+  month.conversations === 0 && month.appointments.booked === 0;
 
 function MonthNumbers({
   month,

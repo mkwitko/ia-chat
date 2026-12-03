@@ -27,6 +27,8 @@ export function AgendaChart({ timezone }: Readonly<{ timezone: string }>) {
   const agenda = useAgenda(start, CHART_DAYS).data;
   const days = agenda ? chartDays(agenda.appointments, start, timezone) : null;
   const scale = Math.max(MIN_SCALE, ...(days ?? []).map(totalOf));
+  // Nothing in these two weeks: no empty drawing (owner, 03/12/2026: no dashboard of zeros).
+  if (!days || days.every((day) => totalOf(day) === 0)) return null;
   return (
     <figure className="grid content-start gap-4 rounded-2xl bg-card p-5 shadow-card">
       <figcaption className="flex items-baseline justify-between gap-3">
@@ -39,16 +41,11 @@ export function AgendaChart({ timezone }: Readonly<{ timezone: string }>) {
         className="relative grid grid-cols-[repeat(14,minmax(0,1fr))] items-end gap-1.5"
         style={{ height: BAR_PX + LABEL_PX }}
       >
-        {days?.every((day) => totalOf(day) === 0) && (
-          <li className="absolute inset-x-0 top-1/3 text-center text-sm text-muted-foreground">
-            {Copy.chartEmpty}
-          </li>
-        )}
-        {(days ?? []).map((day) => (
+        {days.map((day) => (
           <Bar key={day.day} day={day} scale={scale} today={day.day === today} />
         ))}
       </ol>
-      <Legend days={days ?? []} />
+      <Legend days={days} />
     </figure>
   );
 }
