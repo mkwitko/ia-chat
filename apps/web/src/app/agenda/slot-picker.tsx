@@ -1,75 +1,113 @@
 import { LoadError } from '../inbox/query-states';
 import { Button } from '@/components/ui/button';
+import { LoadingFrame, Skeleton } from '@/components/ui/skeleton';
 import { BookingCopy as Copy } from './agenda-copy';
-import { timeLabel } from './agenda-dates';
+import { compactDayTitle, timeLabel } from './agenda-dates';
 import { useSlots, type Slot } from './agenda-api';
+import { groupByPeriod } from './booking-model';
+import { ofProfessional } from './day-strip';
 import { Initials } from './professional-controls';
 
 interface SlotPickerProps {
   day: string;
   serviceId: string;
-  /** Only this professional's slots (the Agenda filter, or a move); else everyone's. */
   professionalId?: string | undefined;
   timezone: string;
   value: Slot | null;
   onChange: (slot: Slot) => void;
+  /** The next day with free slots, offered when this one has none. */
+  nextDay?: string | undefined;
+  onDay: (day: string) => void;
 }
 
+const SKELETON_SLOTS = 6;
 const same = (a: Slot | null, b: Slot) =>
   a?.startsAt === b.startsAt && a.professionalId === b.professionalId;
 
-/** The free slots of the day (same `availableSlots` the assistant uses); one tap picks one. */
+/** The free slots of the day (same `availableSlots` the assistant uses) in Manhã / Tarde / Noite. */
 export function SlotPicker(props: Readonly<SlotPickerProps>) {
-  const { day, serviceId, professionalId, timezone, value, onChange } = props;
+  const { day, serviceId, professionalId, timezone, nextDay, onDay } = props;
   const slots = useSlots(day, serviceId);
-  const list = (slots.data?.slots ?? []).filter(
-    (slot) => !professionalId || slot.professionalId === professionalId,
-  );
+  if (slots.isError)
+    return <LoadError message={Copy.slotsFailed} onRetry={() => void slots.refetch()} />;
+  if (!slots.data) return <SlotsSkeleton />;
+  const list = ofProfessional(slots.data.slots, professionalId);
+  if (list.length === 0) return <EmptyDay nextDay={nextDay} onDay={onDay} />;
   const named = new Set(list.map((slot) => slot.professionalId)).size > 1;
   return (
-    <div className="grid gap-2" aria-live="polite">
-      <p className="text-sm font-semibold">{Copy.slots}</p>
-      <SlotNotes serviceId={serviceId} slots={slots} empty={list.length === 0} />
-      <div className="flex flex-wrap gap-2">
-        {list.map((slot) => (
-          <Button
-            key={`${slot.startsAt}-${slot.professionalId}`}
-            type="button"
-            variant={same(value, slot) ? 'default' : 'outline'}
-            aria-pressed={same(value, slot)}
-            aria-label={
-              named ? `${timeLabel(slot.startsAt, timezone)} ${slot.professionalName}` : undefined
-            }
-            className="tabular-nums"
-            onClick={() => {
-              onChange(slot);
-            }}
-          >
-            {timeLabel(slot.startsAt, timezone)}
-            {named && <Initials name={slot.professionalName} />}
-          </Button>
-        ))}
-      </div>
+    <div className="grid gap-4">
+      {groupByPeriod(list, timezone).map((group) => (
+        <div key={group.period} className="grid gap-2">
+          <p className="text-sm text-muted-foreground">{Copy.periods[group.period]}</p>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
+            {group.slots.map((slot) => (
+              <SlotButton
+                key={`${slot.startsAt}-${slot.professionalId}`}
+                {...props}
+                {...{ slot, named }}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
-interface NotesProps {
-  serviceId: string;
-  slots: ReturnType<typeof useSlots>;
-  empty: boolean;
+function SlotButton({
+  slot,
+  named,
+  timezone,
+  value,
+  onChange,
+}: Readonly<SlotPickerProps & { slot: Slot; named: boolean }>) {
+  const time = timeLabel(slot.startsAt, timezone);
+  return (
+    <Button
+      type="button"
+      size="lg"
+      variant={same(value, slot) ? 'default' : 'outline'}
+      aria-pressed={same(value, slot)}
+      aria-label={named ? `${time} ${slot.professionalName}` : undefined}
+      className="h-12 text-base tabular-nums"
+      onClick={() => {
+        onChange(slot);
+      }}
+    >
+      {time}
+      {named && <Initials name={slot.professionalName} />}
+    </Button>
+  );
 }
 
-function SlotNotes({ serviceId, slots, empty }: Readonly<NotesProps>) {
+function EmptyDay({
+  nextDay,
+  onDay,
+}: Readonly<{ nextDay?: string | undefined; onDay: (day: string) => void }>) {
   return (
-    <>
-      {slots.isPending && serviceId && (
-        <p className="text-sm text-muted-foreground">{Copy.loadingSlots}</p>
+    <div className="grid justify-items-center gap-3 rounded-xl bg-muted/50 px-4 py-6 text-center">
+      <p className="text-sm">{Copy.noSlots}</p>
+      {nextDay && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            onDay(nextDay);
+          }}
+        >
+          {Copy.goToDay(compactDayTitle(nextDay))}
+        </Button>
       )}
-      {slots.isError && (
-        <LoadError message={Copy.slotsFailed} onRetry={() => void slots.refetch()} />
-      )}
-      {slots.data && empty && <p className="text-sm text-muted-foreground">{Copy.noSlots}</p>}
-    </>
+    </div>
+  );
+}
+
+export function SlotsSkeleton() {
+  return (
+    <LoadingFrame className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
+      {Array.from({ length: SKELETON_SLOTS }, (_, index) => (
+        <Skeleton key={index} className="h-12 rounded-lg" />
+      ))}
+    </LoadingFrame>
   );
 }

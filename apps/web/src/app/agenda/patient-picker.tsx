@@ -1,6 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { maskPhone, phoneComplete } from '@/lib/phone';
 import { Button } from '@/components/ui/button';
+import { LoadingFrame, Skeleton } from '@/components/ui/skeleton';
 import { MaskedField, TextField } from '../setup/fields';
 import { BookingCopy as Copy, AgendaCopy } from './agenda-copy';
 import { usePatients, type Patient, type PatientChoice } from './agenda-api';
@@ -31,6 +32,18 @@ export function PatientPicker({ onChange }: Readonly<PickerProps>) {
   );
 }
 
+const SKELETON_ROWS = 3;
+
+function PatientsSkeleton() {
+  return (
+    <LoadingFrame className="grid gap-1">
+      {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+        <Skeleton key={index} className="h-10 rounded-lg" />
+      ))}
+    </LoadingFrame>
+  );
+}
+
 function label(patient: Patient): string {
   return patient.name ?? patient.phoneE164 ?? AgendaCopy.noPatient;
 }
@@ -43,6 +56,7 @@ function FindPatient({ onChange }: Readonly<PickerProps>) {
   return (
     <div className="grid gap-2">
       <TextField id="patient-search" label={Copy.search} value={query} onChange={setQuery} />
+      {found.isPending && <PatientsSkeleton />}
       {found.data && patients.length === 0 && (
         <p className="text-sm text-muted-foreground">{Copy.noMatch}</p>
       )}
