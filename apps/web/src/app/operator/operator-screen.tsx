@@ -20,7 +20,11 @@ export function OperatorScreen() {
   return (
     <Screen back={{ to: Route.more, label: Copy.more }} title={Copy.title}>
       {clients.isPending && <ListSkeleton />}
-      {clients.data?.length === 0 && <p className="px-4 md:px-0">{Copy.empty}</p>}
+      {clients.data?.length === 0 && (
+        <p className="mx-4 rounded-2xl bg-card p-6 text-center text-sm shadow-card md:mx-0">
+          {Copy.empty}
+        </p>
+      )}
       <div className="grid gap-6 px-4 pb-10 md:px-0">
         <InvitesPanel />
         <ProblemsPanel />

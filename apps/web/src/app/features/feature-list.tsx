@@ -1,3 +1,4 @@
+import * as m from 'motion/react-m';
 import { Link } from 'react-router';
 import { Route } from '@/routes';
 import { DepositsCopy } from '../deposits/deposits-copy';
@@ -37,6 +38,9 @@ export function FeatureList({ withLinks = true }: Readonly<{ withLinks?: boolean
   );
 }
 
+const STAGGER = 0.05;
+const MAX_STAGGERED = 8;
+
 interface GroupProps {
   title: string;
   items: readonly FeatureState[];
@@ -49,15 +53,18 @@ function Group({ title, items, links }: Readonly<GroupProps>) {
     <section className="grid gap-3">
       <h2 className="text-lg">{title}</h2>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {items.map((state) => (
-          <li
+        {items.map((state, index) => (
+          <m.li
             key={state.feature}
             className="grid content-start gap-3 rounded-2xl bg-card p-5 shadow-card"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: Math.min(index, MAX_STAGGERED) * STAGGER }}
           >
             <FeatureArt state={state} />
             {state.included ? <FeatureRow state={state} /> : <LockedFeature state={state} />}
             {links && <ConfigLinks feature={state.feature} />}
-          </li>
+          </m.li>
         ))}
       </ul>
     </section>

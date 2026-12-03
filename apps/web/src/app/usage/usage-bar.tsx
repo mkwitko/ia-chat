@@ -1,3 +1,4 @@
+import * as m from 'motion/react-m';
 import { cn } from '@/lib/utils';
 import type { Usage } from './usage-api';
 import { UsageCopy as Copy } from './usage-copy';
@@ -29,9 +30,10 @@ export function UsageBar({ usage }: Readonly<{ usage: Usage }>) {
         aria-valuenow={Math.min(usage.conversations, usage.franchise)}
         className="h-3 overflow-hidden rounded-full bg-muted"
       >
-        <div
+        <m.div
           className={cn('h-full rounded-full', toneOf(usage))}
-          style={{ width: `${String(Math.min(usage.percent, FULL_PERCENT))}%` }}
+          initial={{ width: 0 }}
+          animate={{ width: `${String(Math.min(usage.percent, FULL_PERCENT))}%` }}
         />
       </div>
     </div>

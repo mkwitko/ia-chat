@@ -1,4 +1,6 @@
 import { ChevronDown, Settings } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useId, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { NavCopy } from '@/copy';
@@ -55,13 +57,24 @@ export function SettingsGroup({ collapsed, onExpand }: Readonly<GroupProps>) {
         waiting={waiting}
         onClick={toggle}
       />
-      <ul id={listId} hidden={!open} className="grid gap-0.5 rail:hidden">
-        {rows.map((row) => (
-          <li key={row.label}>
-            <SettingsLink row={row} />
-          </li>
-        ))}
-      </ul>
+      <AnimatePresence initial={false}>
+        {open && (
+          <m.ul
+            id={listId}
+            key="rows"
+            className="grid gap-0.5 overflow-hidden rail:hidden"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+          >
+            {rows.map((row) => (
+              <li key={row.label}>
+                <SettingsLink row={row} />
+              </li>
+            ))}
+          </m.ul>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
