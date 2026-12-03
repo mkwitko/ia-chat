@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
-// Mirrors apps/api/src/assistant/playbook-routes.ts and core `playbook.ts` (H-74).
+// Mirrors apps/api/src/assistant/playbook-routes.ts and core `playbook.ts` (H-77).
 
 export const PLAYBOOK_MAX_STEPS = 8;
 export const PLAYBOOK_MAX_STEP_CHARS = 160;

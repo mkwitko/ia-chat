@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PLAYBOOK_MAX_STEPS, type PlaybookStep } from './playbook-api';
 
-// The roteiro's draft: edit, toggle, reorder, add and remove before one "Salvar" (H-74).
+// The roteiro's draft: edit, toggle, reorder, add and remove before one "Salvar" (H-77).
 
 interface DraftStep extends PlaybookStep {
   /** Stable React key, so reordering keeps each input's focus and animation. */

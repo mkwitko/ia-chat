@@ -1,6 +1,6 @@
 import { SpecialtyGroup } from './specialty-group';
 
-// H-74: the ready "Roteiro de atendimento" of each area, for the professional to edit. Short
+// H-77: the ready "Roteiro de atendimento" of each area, for the professional to edit. Short
 // instructions in pt-BR; never a price or a time (those come from the profile and the agenda).
 
 const GREET = 'Cumprimente a pessoa pelo nome, se souber, e diga de onde fala.';

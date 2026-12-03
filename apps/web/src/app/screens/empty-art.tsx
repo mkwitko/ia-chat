@@ -9,9 +9,9 @@ export const EmptyArt = {
   agenda: 'agenda',
   customers: 'customers',
   usage: 'usage',
-  /** H-74: the question library (an open book with a reply). */
+  /** H-77: the question library (an open book with a reply). */
   library: 'library',
-  /** H-74: WhatsApp conversations going into the assistant (tone import). */
+  /** H-77: WhatsApp conversations going into the assistant (tone import). */
   importChat: 'importChat',
 } as const;
 export type EmptyArt = (typeof EmptyArt)[keyof typeof EmptyArt];

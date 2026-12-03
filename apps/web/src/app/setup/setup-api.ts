@@ -144,7 +144,7 @@ export const useSuggestAnswer = () =>
         body: { question },
       }),
   });
-/** H-74, "Gerar perguntas": drafts only, behind a click; each one is added through the form. */
+/** H-77, "Gerar perguntas": drafts only, behind a click; each one is added through the form. */
 export const useGenerateQuestions = () =>
   useMutation({
     mutationFn: () =>

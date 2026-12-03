@@ -5,7 +5,7 @@ import { DEFAULT_PLAYBOOKS } from './playbook-defaults';
 import { SpecialtyGroup, specialtyGroup } from './specialty-group';
 import { cleaned, moved } from './use-steps';
 
-// H-74: the ready roteiros and the question library never state a price or a time.
+// H-77: the ready roteiros and the question library never state a price or a time.
 
 const PRICE_OR_TIME = [
   /R\$/,
@@ -15,7 +15,7 @@ const PRICE_OR_TIME = [
 ];
 const groups = Object.values(SpecialtyGroup);
 
-describe('ready content (H-74)', () => {
+describe('ready content (H-77)', () => {
   it('every ready roteiro fits the limits and has no price or time', () => {
     for (const group of groups) {
       const steps = DEFAULT_PLAYBOOKS[group];

@@ -16,7 +16,7 @@ const VISIBLE = 4;
 const NOT_WORD = /[^\p{L}\p{N}]+/gu;
 const norm = (text: string) => text.toLocaleLowerCase().replace(NOT_WORD, '');
 
-/** H-74: ready questions of the owner's area, minus what is already in the base. */
+/** H-77: ready questions of the owner's area, minus what is already in the base. */
 export function FaqLibrary({ base }: Readonly<{ base: KnowledgeItem[] }>) {
   const onboarding = useOnboarding();
   const generate = useGenerateQuestions();

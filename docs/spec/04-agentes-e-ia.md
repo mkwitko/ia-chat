@@ -63,7 +63,7 @@ Ordenado do mais estável para o mais volátil, para aproveitar o cache:
 
 1. Regras da plataforma (iguais para todos): limites, segurança, formato.
 2. Política da especialidade.
-3. Perfil do tenant: identificação do assistente, tom de voz, exemplos de mensagens reais do profissional, serviços e preços, endereço e instruções, regras de agenda em linguagem natural, base de conhecimento e, por último, o roteiro de atendimento do dono (H-74): passos ligados, limpos e cortados (8 × 160), sob um cabeçalho que o põe abaixo de todas as regras; é texto do consultório, nunca fonte de preço, horário, agendamento ou pagamento (`playbookBlock` em `packages/ai/src/agent/playbook.ts`).
+3. Perfil do tenant: identificação do assistente, tom de voz, exemplos de mensagens reais do profissional, serviços e preços, endereço e instruções, regras de agenda em linguagem natural, base de conhecimento e, por último, o roteiro de atendimento do dono (H-77): passos ligados, limpos e cortados (8 × 160), sob um cabeçalho que o põe abaixo de todas as regras; é texto do consultório, nunca fonte de preço, horário, agendamento ou pagamento (`playbookBlock` em `packages/ai/src/agent/playbook.ts`).
 4. Definições das ferramentas.
 5. Estado da conversa: data e hora atual no fuso do tenant, dados do contato, agendamentos futuros dele, resumo do que foi feito em turnos anteriores.
 6. Histórico recente (últimas 20 mensagens; acima disso, resumo).

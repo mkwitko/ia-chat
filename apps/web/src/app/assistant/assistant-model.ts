@@ -25,7 +25,7 @@ export const AssistantSummaryCopy = defineMessages({
     test: 'Testar o assistente',
     testHint: 'Converse com ele como se fosse um paciente. Nada é enviado.',
     toneDone: 'Escreve do seu jeito',
-    // H-74: the import is hard to find; the row says where it is.
+    // H-77: the import is hard to find; the row says where it is.
     toneDefault: 'Ainda no jeito padrão · importe conversas do WhatsApp para ele aprender',
     answers: (count: number) => (count === 1 ? '1 resposta' : `${String(count)} respostas`),
     waiting: (count: number) =>
@@ -60,7 +60,7 @@ export function toneSummary(set: boolean): TopicSummary {
     : { value: Copy.toneDefault, status: TopicStatus.optional };
 }
 
-/** H-74: no saved roteiro yet means the area's ready one is offered (and nothing is in the prompt). */
+/** H-77: no saved roteiro yet means the area's ready one is offered (and nothing is in the prompt). */
 export function playbookSummary(steps: readonly { enabled: boolean }[] | null): TopicSummary {
   if (!steps) return { value: Copy.playbookReady, status: TopicStatus.optional };
   const on = steps.filter((step) => step.enabled).length;

@@ -12,7 +12,7 @@ import {
   type TestContext,
 } from '../test-support.ts';
 
-// H-74: the roteiro (saved per tenant, audited, owner only) and "Gerar perguntas" (drafts only).
+// H-77: the roteiro (saved per tenant, audited, owner only) and "Gerar perguntas" (drafts only).
 
 const PATH = '/api/assistant/playbook';
 const GENERATE = '/api/knowledge/generate';

@@ -4,7 +4,7 @@ import { playbookBlock, PLAYBOOK_HEADER } from './playbook.ts';
 import { conversationBlocks, Identity, type AgentProfile, type AgentState } from './prompt.ts';
 import { CARE_RULES, PLATFORM_RULES } from './rules.ts';
 
-// H-74: the owner's roteiro is guidance below the rules, tenant-authored data, sanitized.
+// H-77: the owner's roteiro is guidance below the rules, tenant-authored data, sanitized.
 
 const profile = (playbook: string[]): AgentProfile => ({
   identity: Identity.assistant,
@@ -37,7 +37,7 @@ const prompt = (playbook: string[]) =>
     .map((block) => block.text)
     .join('\n');
 
-describe('roteiro de atendimento in the prompt (H-74)', () => {
+describe('roteiro de atendimento in the prompt (H-77)', () => {
   it('lists the steps in order, below the platform and care rules', () => {
     const text = prompt(['Cumprimente pelo nome.', 'Ofereça os 2 horários mais próximos.']);
     const header = text.indexOf(PLAYBOOK_HEADER);

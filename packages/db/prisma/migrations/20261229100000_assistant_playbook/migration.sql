@@ -1,4 +1,4 @@
--- H-74: the owner's "Roteiro de atendimento", one row per tenant.
+-- H-77: the owner's "Roteiro de atendimento", one row per tenant.
 
 -- CreateTable
 CREATE TABLE "assistant_playbooks" (

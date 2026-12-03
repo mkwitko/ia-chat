@@ -6,7 +6,7 @@ import { requireTenant } from '../auth/tenant-guard.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
 
-// H-74, spec 10 "Assistente": the owner's "Roteiro de atendimento". `steps: null` = never saved,
+// H-77, spec 10 "Assistente": the owner's "Roteiro de atendimento". `steps: null` = never saved,
 // so the panel offers the area's ready roteiro; the assistant reads only saved steps.
 
 export const PLAYBOOK_PATH = '/api/assistant/playbook';

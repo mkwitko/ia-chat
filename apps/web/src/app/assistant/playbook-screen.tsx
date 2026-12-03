@@ -23,12 +23,12 @@ import {
 import { specialtyGroup } from './specialty-group';
 import { useSteps, type StepsApi } from './use-steps';
 
-/** H-74: the default roteiro of the owner's area, every step on. */
+/** H-77: the default roteiro of the owner's area, every step on. */
 export function readyPlaybook(specialty: string | null | undefined): PlaybookStep[] {
   return DEFAULT_PLAYBOOKS[specialtyGroup(specialty)].map((text) => ({ text, enabled: true }));
 }
 
-/** H-74, "Roteiro de atendimento": ordered steps the assistant follows, below the rules. */
+/** H-77, "Roteiro de atendimento": ordered steps the assistant follows, below the rules. */
 export function PlaybookScreen() {
   const playbook = usePlaybook();
   const onboarding = useOnboarding();

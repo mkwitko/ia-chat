@@ -1,7 +1,7 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 
-// H-74: "Biblioteca de perguntas e respostas" in O que ele sabe responder. pt-BR, for the professional.
+// H-77: "Biblioteca de perguntas e respostas" in O que ele sabe responder. pt-BR, for the professional.
 
 export const LibraryCopy = defineMessages({
   [Locale.ptBR]: {

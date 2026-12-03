@@ -1,7 +1,7 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 
-// H-74: "Roteiro de atendimento". pt-BR, for the professional.
+// H-77: "Roteiro de atendimento". pt-BR, for the professional.
 
 export const PlaybookCopy = defineMessages({
   [Locale.ptBR]: {

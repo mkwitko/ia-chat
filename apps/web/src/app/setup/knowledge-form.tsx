@@ -21,7 +21,7 @@ export function KnowledgeForm(props: Readonly<KnowledgeFormProps>) {
   const { initial, pending, onSubmit, onCancel, onRemove, saveLabel } = props;
   const [question, setQuestion] = useState(initial?.question ?? '');
   const [answer, setAnswer] = useState(initial?.answer ?? '');
-  // H-74: a library answer keeps its [blanks] until the professional fills them.
+  // H-77: a library answer keeps its [blanks] until the professional fills them.
   const blank = hasBlank(answer);
   return (
     <form

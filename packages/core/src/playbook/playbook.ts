@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-// H-74: the owner's "Roteiro de atendimento". Ordered short steps the assistant follows as
+// H-77: the owner's "Roteiro de atendimento". Ordered short steps the assistant follows as
 // guidance, always below the platform rules (packages/ai `playbookBlock`).
 
 export const PLAYBOOK_MAX_STEPS = 8;

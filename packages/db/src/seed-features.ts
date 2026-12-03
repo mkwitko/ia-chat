@@ -49,7 +49,7 @@ async function seedReactivation(
   });
 }
 
-/** Fixture of the roteiro (H-74): one fictitious step. */
+/** Fixture of the roteiro (H-77): one fictitious step. */
 async function seedPlaybook(tx: Tx, tenantId: string): Promise<void> {
   await tx.assistantPlaybook.create({
     data: { tenantId, steps: [{ text: 'Cumprimente pelo nome.', enabled: true }] },

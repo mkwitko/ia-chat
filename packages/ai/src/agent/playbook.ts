@@ -1,6 +1,6 @@
 import { PLAYBOOK_MAX_STEP_CHARS, PLAYBOOK_MAX_STEPS } from '@app/core';
 
-// H-74: the owner's "Roteiro de atendimento". Tenant-authored text: sanitized, capped and framed
+// H-77: the owner's "Roteiro de atendimento". Tenant-authored text: sanitized, capped and framed
 // as guidance that sits below every platform and care rule.
 
 export const PLAYBOOK_HEADER =

@@ -8,7 +8,7 @@ import { checkedSuggestion, SUGGEST_INSTRUCTIONS } from './faq-suggestion.ts';
 import { tenantOf } from './guarded.ts';
 import { suggestionSource } from './unanswered-routes.ts';
 
-// H-74, "Gerar perguntas": drafts of frequent questions from the services and the profile, behind
+// H-77, "Gerar perguntas": drafts of frequent questions from the services and the profile, behind
 // an explicit click. Nothing is saved: the owner edits and adds each one to the base.
 
 const PATH = '/api/knowledge/generate';
