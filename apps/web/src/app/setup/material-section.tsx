@@ -50,7 +50,7 @@ export function MaterialSection() {
         <p className="text-center text-muted-foreground">{Copy.empty}</p>
       )}
       {list.length > 0 && (
-        <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid items-start gap-3 md:grid-cols-2">
           {list.map((source, index) => (
             <RiseItem key={source.id} index={index}>
               <SourceCard source={source} />
@@ -73,7 +73,7 @@ function SourceCard({ source }: Readonly<{ source: MaterialSource }>) {
         <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
       </span>
       <div className="grid min-w-0 flex-1 gap-1">
-        <p className="truncate font-semibold" title={source.name}>
+        <p className="line-clamp-2 font-semibold break-words" title={source.name}>
           {source.name}
         </p>
         <p className="text-sm text-muted-foreground">
