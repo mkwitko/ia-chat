@@ -9,6 +9,12 @@ export interface Service {
   durationMinutes: number;
   priceCents: number;
   visibleToPatient: boolean;
+  /** H-80: short logistics the assistant quotes; null = not filled. */
+  whatToBring?: string | null;
+  preparation?: string | null;
+  attire?: string | null;
+  /** Null falls back to the clinic-wide policy (Meu consultório). */
+  cancellationPolicy?: string | null;
 }
 export type ServiceInput = Omit<Service, 'id'>;
 export interface ServicesView {

@@ -93,10 +93,27 @@ export interface StageEntry {
   at: string;
 }
 
+/** Same names as the Prisma enum `DayPeriod` (H-80). */
+export const DayPeriod = {
+  morning: 'morning',
+  afternoon: 'afternoon',
+  evening: 'evening',
+} as const;
+export type DayPeriod = (typeof DayPeriod)[keyof typeof DayPeriod];
+
+/** H-80: what the assistant uses to address the client and rank free slots. */
+export interface CustomerPreferences {
+  callName: string | null;
+  preferredPeriod: DayPeriod | null;
+  /** 0 = Sunday. */
+  preferredWeekdays: number[];
+}
+
 export interface CustomerDetail extends CustomerSummary {
   createdAt: string;
   /** H-58: the private note; null while the CRM feature is off. */
   notes: string | null;
+  preferences: CustomerPreferences;
   conversations: number;
   appointments: CustomerAppointment[];
   consent: ConsentEntry[];

@@ -1,6 +1,12 @@
-import { Sensitivity } from '@app/core';
+import { Sensitivity, type ServiceDetails } from '@app/core';
 import type { CacheableBlock } from '../gateway.ts';
 import { businessLines, type AgentBusiness } from './business.ts';
+import {
+  DETAILS_HEADER,
+  preferenceLines,
+  serviceDetailLines,
+  type AgentPreferences,
+} from './details.ts';
 import { playbookBlock } from './playbook.ts';
 import { referenceBlock } from './reference.ts';
 import {
@@ -26,6 +32,8 @@ export interface AgentService {
   name: string;
   minutes: number;
   priceCents: number;
+  /** H-80: what to bring, preparation, attire and this service's cancellation policy. */
+  details?: ServiceDetails;
 }
 
 /** What the tenant configured. Stable between turns: cached. */
@@ -65,6 +73,8 @@ export interface AgentState {
   nextDayOnly?: boolean;
   /** H-78: chunks of the owner's material ranked for this turn; absent when none matched. */
   reference?: readonly string[];
+  /** H-80: how to call the contact and the preferred times, set by the owner. */
+  preferences?: AgentPreferences;
 }
 
 const CENTS_PER_REAL = 100;
@@ -90,10 +100,6 @@ export function formatCents(cents: number): string {
 }
 
 function profileBlock(profile: AgentProfile): string {
-  const services = profile.services.map((service) => {
-    const price = profile.pricesForbidden ? '' : ', ' + formatCents(service.priceCents);
-    return `- ${service.name} (id: ${service.id}, ${String(service.minutes)} min${price})`;
-  });
   const specialty = profile.specialty ? ` (${profile.specialty})` : '';
   return [
     identityLine(profile) + specialty,
@@ -102,7 +108,7 @@ function profileBlock(profile: AgentProfile): string {
     profile.examples.length
       ? `Exemplos de mensagens do profissional:\n${bullets(profile.examples)}`
       : '',
-    `Serviços:\n${services.length ? services.join('\n') : NONE}`,
+    servicesText(profile),
     profile.hours.length ? `Horário de atendimento:\n${bullets(profile.hours)}` : '',
     profile.cancellationRule ?? '',
     profile.address ? `Endereço: ${profile.address}. ${profile.arrival ?? ''}`.trim() : '',
@@ -121,6 +127,18 @@ function profileBlock(profile: AgentProfile): string {
     .join('\n\n');
 }
 
+/** Each service with its H-80 details under it, and the header that frames them as data. */
+function servicesText(profile: AgentProfile): string {
+  const services = profile.services.map((service) => {
+    const price = profile.pricesForbidden ? '' : ', ' + formatCents(service.priceCents);
+    const line = `- ${service.name} (id: ${service.id}, ${String(service.minutes)} min${price})`;
+    return [line, ...serviceDetailLines(service.details)].join('\n');
+  });
+  const detailed = profile.services.some((service) => serviceDetailLines(service.details).length);
+  const list = `Serviços:\n${services.length ? services.join('\n') : NONE}`;
+  return detailed ? `${list}\n\n${DETAILS_HEADER}` : list;
+}
+
 function knowledgeLines(profile: AgentProfile): string[] {
   return profile.knowledge.map((item) => [item.question, item.answer].filter(Boolean).join(' '));
 }
@@ -129,6 +147,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
   return [
     `Agora: ${state.now}, no fuso do consultório.`,
     `Nome do contato: ${state.contactName ?? 'não informado'}.`,
+    ...preferenceLines(state.preferences),
     `Agendamentos futuros do contato (já refletem o que as ferramentas fizeram nesta conversa):\n${state.appointments.length ? bullets(state.appointments) : NONE}`,
     `Feito nesta conversa:\n${state.done.length ? bullets(state.done) : 'nada ainda'}`,
     state.nextDayOnly ? NEXT_DAY_ONLY : '',

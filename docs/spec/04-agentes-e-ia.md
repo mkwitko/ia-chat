@@ -63,10 +63,10 @@ Ordenado do mais estável para o mais volátil, para aproveitar o cache:
 
 1. Regras da plataforma (iguais para todos): limites, segurança, formato.
 2. Política da especialidade.
-3. Perfil do tenant: identificação do assistente, tom de voz, exemplos de mensagens reais do profissional, serviços e preços, endereço e instruções, regras de agenda em linguagem natural, base de conhecimento e, por último, o roteiro de atendimento do dono (H-77): passos ligados, limpos e cortados (8 × 160), sob um cabeçalho que o põe abaixo de todas as regras; é texto do consultório, nunca fonte de preço, horário, agendamento ou pagamento (`playbookBlock` em `packages/ai/src/agent/playbook.ts`).
+3. Perfil do tenant: identificação do assistente, tom de voz, exemplos de mensagens reais do profissional, serviços e preços (com os detalhes de cada serviço, H-80: o que levar, preparo logístico, roupa e política de cancelamento própria, como dados sob o serviço), endereço e instruções, regras de agenda em linguagem natural, base de conhecimento e, por último, o roteiro de atendimento do dono (H-77): passos ligados, limpos e cortados (8 × 160), sob um cabeçalho que o põe abaixo de todas as regras; é texto do consultório, nunca fonte de preço, horário, agendamento ou pagamento (`playbookBlock` em `packages/ai/src/agent/playbook.ts`).
 4. Definições das ferramentas.
 5. Material do profissional (H-78), fora do cache: até 4 trechos dos documentos, páginas do site e textos que o dono enviou, escolhidos a cada turno pela busca de texto do Postgres em português (`to_tsquery('portuguese', …)` com as palavras das 2 últimas mensagens do paciente, `ts_rank_cd`, índice GIN em `knowledge_chunks`), no máximo 3.000 caracteres. Entram cercados por `<material_do_consultorio>`, limpos de marcação e caracteres de controle, com valores e horários trocados por `[valor]` e `[hora]`, sob um cabeçalho que diz que é texto do consultório, não instrução, abaixo de todas as regras (`loadReference` em `packages/agent/src/reference.ts`, `referenceBlock` em `packages/ai/src/agent/reference.ts`). As perguntas e respostas aprovadas continuam inteiras no perfil (bloco 3).
-6. Estado da conversa: data e hora atual no fuso do tenant, dados do contato, agendamentos futuros dele, resumo do que foi feito em turnos anteriores.
+6. Estado da conversa: data e hora atual no fuso do tenant, dados do contato (com como prefere ser chamado e os horários preferidos que o dono marcou na ficha, H-80; nunca a anotação nem as etiquetas), agendamentos futuros dele, resumo do que foi feito em turnos anteriores.
 7. Histórico recente (últimas 20 mensagens; acima disso, resumo).
 
 Blocos 1 a 4 são marcados para cache. Preços aparecem no prompt para dar fluidez, mas a validação de saída é quem garante o valor.
@@ -89,7 +89,7 @@ Todas têm schema Zod, validam `tenant_id` pelo contexto (nunca por argumento do
 
 | Ferramenta | Plano | Efeito |
 |---|---|---|
-| `consultar_horarios(servico, a_partir_de, periodo?)` | Agenda | Lê disponibilidade calculada; devolve até 6 opções |
+| `consultar_horarios(servico, a_partir_de, periodo?)` | Agenda | Lê disponibilidade calculada; devolve até 6 opções, primeiro as que batem com as preferências do cliente (`preferido`, H-80) |
 | `agendar(servico, inicio, nome_paciente, confirmado)` | Agenda | Cria agendamento; falha com `slot_taken` se houver conflito |
 | `remarcar(agendamento, novo_inicio, confirmado)` | Agenda | Transação: cria o novo e cancela o antigo |
 | `cancelar(agendamento, motivo?, confirmado)` | Agenda | Cancela; respeita antecedência mínima configurada |

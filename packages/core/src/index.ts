@@ -11,6 +11,14 @@ export { IMPORT_STAGING_DAYS, MESSAGE_TEXT_RETENTION_DAYS } from './retention.ts
 export { availableSlots, overlaps } from './agenda/slots.ts';
 export type { AvailabilityRule, Interval, SlotQuery } from './agenda/slots.ts';
 export { MAX_OPTIONS, pickSpread } from './agenda/spread.ts';
+export {
+  DayPeriod,
+  hasPreference,
+  matchesPreference,
+  pickPreferred,
+  type RankedSlot,
+  type SlotPreference,
+} from './agenda/preference.ts';
 export { busyBlocks, busyOutsideOwn, type BusyBlock } from './agenda/external-busy.ts';
 export {
   addDays,
@@ -72,5 +80,6 @@ export * from './profile/business-profile.ts';
 export * from './growth/index.ts';
 export * from './tone/tone.ts';
 export * from './playbook/playbook.ts';
+export * from './profile/service-details.ts';
 export * from './privacy/anonymize.ts';
 export * from './knowledge/material.ts';

@@ -22,6 +22,7 @@ import { notFound, parsed, tenantOf } from '../setup/guarded.ts';
 import { listCustomers, readCustomer } from './customers-view.ts';
 import { registerCrmRoutes } from './crm-routes.ts';
 import { registerPackageRoutes } from './packages-routes.ts';
+import { registerPreferenceRoutes } from './preferences-routes.ts';
 import { registerReadingRoutes } from './readings-routes.ts';
 
 // Spec 10, "Clientes". Reading is for any member; changing needs the agenda-booking permission.
@@ -66,6 +67,7 @@ export function registerCustomerRoutes(app: FastifyInstance): void {
   app.post(`${ITEM_PATH}/consent`, change, setConsent);
   registerCrmRoutes(app);
   registerPackageRoutes(app);
+  registerPreferenceRoutes(app);
   registerReadingRoutes(app);
 }
 
