@@ -1,3 +1,4 @@
+import { FileText } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Locale } from '@/i18n/locale';
@@ -53,7 +54,7 @@ export function ExamsSection({ customerId }: Readonly<{ customerId: string }>) {
   const list = exams.data?.exams ?? [];
   if (list.length === 0) return null;
   return (
-    <Section title={Copy.heading}>
+    <Section icon={FileText} title={Copy.heading}>
       <Note>{Copy.intro}</Note>
       <CardList>
         {list.map((exam) => (

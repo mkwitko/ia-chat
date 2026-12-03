@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { X, Tag, StickyNote } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -31,7 +31,7 @@ function TagsSection({ customerId, tags }: Readonly<{ customerId: string; tags: 
     save.mutate({ tags: next }, { onError: feedback.onError });
   };
   return (
-    <Section title={Copy.tagsHeading}>
+    <Section icon={Tag} title={Copy.tagsHeading}>
       <div className="grid gap-3 px-4 md:px-0">
         <p className="text-sm text-muted-foreground">{Copy.tagsHint}</p>
         {tags.length === 0 && <p className="text-sm">{Copy.tagsEmpty}</p>}
@@ -101,7 +101,7 @@ function NotesSection({ customerId, notes }: Readonly<{ customerId: string; note
   const save = useSaveCrm(customerId);
   const [text, setText] = useState(notes);
   return (
-    <Section title={Copy.notesHeading}>
+    <Section icon={StickyNote} title={Copy.notesHeading}>
       <form
         className="grid gap-3 px-4 md:px-0"
         onSubmit={(event) => {

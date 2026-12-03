@@ -1,3 +1,4 @@
+import { UserCheck } from 'lucide-react';
 import { useState } from 'react';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { dateFormat } from '@/i18n/locale';
@@ -5,6 +6,8 @@ import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
 import { ChoicePills } from '../screens/choice-pills';
 import { EditorScreen } from '../screens/editor-screen';
+import { IconEmptyState } from '../screens/empty-state';
+import { RiseItem } from '../screens/rise';
 import { notifySaveError } from '../setup/feedback';
 import { formatPhone } from '../customers/customer-format';
 import {
@@ -52,7 +55,7 @@ function Content({ view }: Readonly<{ view: ReactivationView }>) {
         }}
       />
       {view.candidates.length === 0 ? (
-        <p className="text-muted-foreground">{Copy.empty}</p>
+        <IconEmptyState icon={UserCheck} title={Copy.empty} />
       ) : (
         <Review view={view} />
       )}
@@ -90,8 +93,8 @@ function Review({ view }: Readonly<{ view: ReactivationView }>) {
         {marks.marked.length > 0 ? Copy.selectNone : Copy.selectAll}
       </button>
       <ul className="grid gap-2">
-        {view.candidates.map((candidate) => (
-          <li key={candidate.id}>
+        {view.candidates.map((candidate, index) => (
+          <RiseItem key={candidate.id} index={index}>
             <Row
               candidate={candidate}
               checked={marks.isMarked(candidate.id)}
@@ -99,7 +102,7 @@ function Review({ view }: Readonly<{ view: ReactivationView }>) {
                 marks.toggle(candidate.id);
               }}
             />
-          </li>
+          </RiseItem>
         ))}
       </ul>
       {view.candidates.length >= view.limit && (
@@ -116,7 +119,7 @@ function Row({
   onToggle,
 }: Readonly<{ candidate: ReactivationCandidate; checked: boolean; onToggle: () => void }>) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line-strong bg-card p-3">
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-card p-3.5 shadow-card transition-colors hover:bg-muted/60">
       <input
         type="checkbox"
         className="size-5 shrink-0 accent-primary"

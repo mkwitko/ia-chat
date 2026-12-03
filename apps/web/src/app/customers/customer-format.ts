@@ -30,3 +30,14 @@ export function formatPhone(e164: string): string {
   const [, area = '', first = '', last = ''] = match;
   return `+55 ${area} ${first}-${last}`;
 }
+
+const INITIALS_MAX = 2;
+
+/** "Ana Souza" -> "AS"; a bare phone number has no letters, so it shows a dash. */
+export const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((word) => /^\p{L}/u.test(word))
+    .slice(0, INITIALS_MAX)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('') || '·';

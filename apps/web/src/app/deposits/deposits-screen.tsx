@@ -1,3 +1,5 @@
+import { AnimatePresence } from 'motion/react';
+import { Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { dateFormat } from '@/i18n/locale';
@@ -7,6 +9,8 @@ import { notifyError } from '@/lib/notify';
 import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
+import { IconEmptyState } from '../screens/empty-state';
+import { RiseItem } from '../screens/rise';
 import { CommonCopy } from '../setup/setup-copy';
 import { useConfirmDeposit, usePendingDeposits, type PendingDeposit } from './deposits-api';
 import { DepositsCopy as Copy } from './deposits-copy';
@@ -34,14 +38,16 @@ export function DepositsScreen() {
       {deposits.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void deposits.refetch()} />
       )}
-      {deposits.data?.length === 0 && <p className="text-muted-foreground">{Copy.empty}</p>}
+      {deposits.data?.length === 0 && <IconEmptyState icon={Wallet} title={Copy.empty} />}
       {deposits.data && deposits.data.length > 0 && (
-        <ul className="grid gap-3">
-          {deposits.data.map((deposit) => (
-            <li key={deposit.id}>
-              <DepositCard deposit={deposit} />
-            </li>
-          ))}
+        <ul className="grid gap-4 md:grid-cols-2">
+          <AnimatePresence initial={false}>
+            {deposits.data.map((deposit, index) => (
+              <RiseItem key={deposit.id} index={index}>
+                <DepositCard deposit={deposit} />
+              </RiseItem>
+            ))}
+          </AnimatePresence>
         </ul>
       )}
     </EditorScreen>
@@ -51,7 +57,7 @@ export function DepositsScreen() {
 function DepositCard({ deposit }: Readonly<{ deposit: PendingDeposit }>) {
   const confirm = useConfirmDeposit();
   return (
-    <div className="grid gap-2 rounded-lg border border-line-strong bg-card p-4">
+    <div className="grid h-full content-start gap-2 rounded-2xl bg-card p-5 shadow-card">
       <p className="font-medium">{deposit.contactName ?? Copy.unnamed}</p>
       <p className="text-sm">
         {Copy.line(deposit.serviceName, WHEN.format(new Date(deposit.startsAt)))}

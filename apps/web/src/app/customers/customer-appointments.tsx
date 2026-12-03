@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react';
 import { CardList, Note, Section } from '../screens/section';
 import { AttendanceButtons } from './attendance-buttons';
 import { dayTimeLabel } from './customer-format';
@@ -15,7 +16,7 @@ export function AppointmentsSection({
   appointments,
 }: Readonly<{ appointments: readonly CustomerAppointment[] }>) {
   return (
-    <Section title={Copy.appointmentsHeading}>
+    <Section icon={CalendarDays} title={Copy.appointmentsHeading}>
       {appointments.length === 0 && <Note>{Copy.appointmentsEmpty}</Note>}
       <CardList>
         {appointments.map((appointment) => (
