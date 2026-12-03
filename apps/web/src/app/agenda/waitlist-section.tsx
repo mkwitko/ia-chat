@@ -1,4 +1,5 @@
 import { Locale } from '@/i18n/locale';
+import { formatPhone } from '@/lib/phone';
 import { defineMessages } from '@/i18n/messages';
 import { Button } from '@/components/ui/button';
 import { RiseItem } from '../screens/rise';
@@ -51,7 +52,8 @@ export function WaitlistSection({ items, timezone, compact }: Readonly<SectionPr
 function WaitlistRow({ item, timezone }: Readonly<{ item: WaitlistItem; timezone: string }>) {
   const remove = useRemoveWaitlist();
   const { gone, leave } = useLeaving();
-  const name = item.patientName ?? item.patientPhone ?? AgendaCopy.noPatient;
+  const name =
+    item.patientName ?? (item.patientPhone ? formatPhone(item.patientPhone) : AgendaCopy.noPatient);
   if (gone) return null;
   return (
     <RiseItem className="flex min-h-[56px] items-center gap-3 py-1 pr-1 pl-3">

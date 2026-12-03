@@ -1,5 +1,5 @@
 import { Input } from '@/components/ui/input';
-import { formatCents, parseReais } from '@/lib/money';
+import { formatCents, maskReais, parseReais } from '@/lib/money';
 import { AvailabilityCopy } from '../agenda/agenda-copy';
 import type { PrefillSuggestion } from './onboarding-api';
 import type { ReviewDraft, ServiceDraft } from './prefill-model';
@@ -94,7 +94,7 @@ function ServiceInputs({
         placeholder={Copy.price}
         value={service.price}
         onChange={(event) => {
-          const price = event.target.value;
+          const price = maskReais(event.target.value);
           onPatch({ price, keep: parseReais(price) !== null });
         }}
       />

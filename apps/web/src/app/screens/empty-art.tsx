@@ -9,6 +9,8 @@ export const EmptyArt = {
   agenda: 'agenda',
   customers: 'customers',
   usage: 'usage',
+  services: 'services',
+  packages: 'packages',
 } as const;
 export type EmptyArt = (typeof EmptyArt)[keyof typeof EmptyArt];
 
@@ -69,6 +71,23 @@ const DRAWINGS: Record<EmptyArt, ReactNode> = {
       <rect x="54" y="40" width="12" height="40" rx="3" className="fill-jade stroke-foreground" />
       <rect x="78" y="26" width="12" height="54" rx="3" className={CARD} />
       <circle cx="96" cy="18" r="6" className="fill-sun" />
+    </>
+  ),
+  [EmptyArt.services]: (
+    <>
+      <path d="M34 30h34l26 26-28 28-32-32z" className={CARD} />
+      <circle cx="48" cy="44" r="5" className="fill-jade stroke-foreground" />
+      <path d="M60 62l12-12M64 70l10-10" className={LINE} />
+      <circle cx="96" cy="22" r="6" className="fill-sun" />
+    </>
+  ),
+  [EmptyArt.packages]: (
+    <>
+      <rect x="26" y="52" width="40" height="28" rx="5" className={CARD} />
+      <rect x="58" y="52" width="40" height="28" rx="5" className={CARD} />
+      <rect x="42" y="26" width="40" height="28" rx="5" className="fill-jade stroke-foreground" />
+      <path d="M62 26v28M46 66h12M78 66h12" className={LINE} />
+      <circle cx="100" cy="22" r="6" className="fill-sun" />
     </>
   ),
 };

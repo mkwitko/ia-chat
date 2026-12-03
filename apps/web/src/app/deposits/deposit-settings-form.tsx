@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ApiError } from '@/lib/api';
-import { centsToInput, parseReais } from '@/lib/money';
+import { centsToInput, maskReais, parseReais } from '@/lib/money';
 import { notifyError } from '@/lib/notify';
 import { feedback } from '../setup/feedback';
 import { useSaveDepositSettings, type DepositSettingsView } from './deposits-api';
@@ -162,7 +162,7 @@ function ServiceAmounts({ view, amounts, onChange }: Readonly<AmountsProps>) {
           inputMode="decimal"
           value={amounts[service.id] ?? ''}
           onChange={(event) => {
-            onChange({ ...amounts, [service.id]: event.target.value });
+            onChange({ ...amounts, [service.id]: maskReais(event.target.value) });
           }}
         />
       ))}

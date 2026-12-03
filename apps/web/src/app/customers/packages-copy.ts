@@ -58,15 +58,15 @@ export const PackagesCopy = defineMessages({
     adjustErrors: ADJUST_ERRORS,
     registerHeading: 'Registrar pacote',
     package: 'Pacote',
-    option: (name: string, sessions: number, price: string) =>
-      `${name} (${plural(sessions, 'sessão', 'sessões')}, ${price})`,
+    optionDetail: (sessions: number, price: string) =>
+      `${plural(sessions, 'sessão', 'sessões')} · ${price}`,
     date: 'Data da compra',
     paidLabel: 'Já foi pago',
     register: 'Registrar',
     registered: 'Pacote registrado.',
     noOptions:
-      'Para registrar, cadastre seus pacotes com o número de sessões em Mais > Perfil do negócio.',
-    openProfile: 'Abrir perfil do negócio',
+      'Para registrar, cadastre seus pacotes com o número de sessões em Meu consultório > Serviços e preços > Pacotes.',
+    openProfile: 'Abrir pacotes',
     failed: 'Não conseguimos salvar. Tente de novo.',
   },
   [Locale.enUS]: {},

@@ -34,12 +34,18 @@ export const ProfileCopy = defineMessages({
     packageSessions: 'Sessões',
     packageSessionsCount: (count: number) =>
       count === 1 ? '1 sessão' : `${String(count)} sessões`,
-    packagePrice: 'Valor (R$)',
+    packagePrice: 'Valor do pacote',
+    pricePlaceholder: 'R$ 0,00',
     addPackage: 'Adicionar pacote',
-    removePackage: (name: string) => `Remover o pacote ${name}`,
+    newPackage: 'Novo pacote',
+    editPackage: 'Editar pacote',
+    editPackageLabel: (name: string) => `Editar o pacote ${name}`,
+    perSession: (price: string) => `${price} por sessão`,
+    packagesEmptyTitle: 'Venda sessões em pacote',
     removePackageConfirm: (name: string) =>
       `Remover o pacote "${name}"? Quem já comprou continua com as sessões.`,
-    noPackages: 'Nenhum pacote. Se você vende sessões em pacote, cadastre aqui.',
+    noPackages:
+      'Cadastre o pacote com o número de sessões e o valor; o assistente informa o preço exato.',
     placesHeading: 'Endereços',
     placesIntro:
       'O primeiro é o endereço principal. Atende em mais de um lugar? Adicione os outros.',
