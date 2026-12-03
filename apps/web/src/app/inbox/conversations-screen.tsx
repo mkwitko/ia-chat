@@ -1,6 +1,6 @@
 import { SearchX } from 'lucide-react';
 import { useState } from 'react';
-import { RevealItem } from '@/components/ui/reveal';
+import { RiseItem } from '../screens/rise';
 import { EmptyCopy, NavCopy } from '@/copy';
 import { useNavigate, useParams } from 'react-router';
 import { Shortcut, useShortcut } from '@/lib/shortcuts';
@@ -121,9 +121,9 @@ function List({ items }: Readonly<{ items: readonly ConversationSummary[] }>) {
   return (
     <ul className="panel divide-y lg:mx-0 lg:rounded-none lg:bg-transparent lg:shadow-none">
       {items.map((item, index) => (
-        <RevealItem key={item.id} index={index}>
+        <RiseItem key={item.id} index={index}>
           <ConversationRow item={item} />
-        </RevealItem>
+        </RiseItem>
       ))}
     </ul>
   );

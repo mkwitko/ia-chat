@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useState, type ReactNode } from 'react';
-import { RevealItem } from '@/components/ui/reveal';
+import { RiseItem } from '../screens/rise';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { commitOrRestore, useLeaving } from '@/components/ui/undo';
@@ -37,7 +37,7 @@ export function AppointmentRow({ item, timezone, onMove, professional }: Readonl
   if (gone) return null;
   const unmarked = isUnmarkedPast(item);
   return (
-    <RevealItem>
+    <RiseItem>
       <RowToggle
         item={item}
         timezone={timezone}
@@ -67,7 +67,7 @@ export function AppointmentRow({ item, timezone, onMove, professional }: Readonl
           </Slide>
         )}
       </AnimatePresence>
-    </RevealItem>
+    </RiseItem>
   );
 }
 

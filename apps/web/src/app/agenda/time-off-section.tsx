@@ -1,6 +1,6 @@
 import { CalendarOff } from 'lucide-react';
 import { toast } from 'sonner';
-import { RevealItem } from '@/components/ui/reveal';
+import { RiseItem } from '../screens/rise';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { AddButton } from '../setup/add-button';
 import { feedback } from '../setup/feedback';
@@ -145,7 +145,7 @@ function TimeOffRow({
   const { gone, leave } = useLeaving();
   if (gone) return null;
   return (
-    <RevealItem
+    <RiseItem
       index={index}
       className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-card p-4 shadow-card"
     >
@@ -165,6 +165,6 @@ function TimeOffRow({
       >
         {CommonCopy.remove}
       </Button>
-    </RevealItem>
+    </RiseItem>
   );
 }

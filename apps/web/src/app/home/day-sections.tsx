@@ -1,6 +1,6 @@
 import { CalendarCheck } from 'lucide-react';
 import { Link } from 'react-router';
-import { RevealItem } from '@/components/ui/reveal';
+import { RiseItem } from '../screens/rise';
 import { Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
 import { timeLabel } from '../agenda/agenda-dates';
@@ -37,7 +37,7 @@ export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
         // Two columns once the track is wide enough (the wide column on a big screen), else one.
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 px-4 md:px-0 @2xl:grid-cols-2">
           {upcoming.map((item, index) => (
-            <RevealItem key={item.id} index={index}>
+            <RiseItem key={item.id} index={index}>
               <Link to={Route.agenda} className={TODAY_CARD}>
                 <span className="grid h-12 w-16 shrink-0 place-items-center rounded-xl bg-muted font-semibold tabular-nums">
                   {timeLabel(item.startsAt, home.timezone)}
@@ -51,7 +51,7 @@ export function TodaySection({ home }: Readonly<{ home: HomeView }>) {
                   </span>
                 </span>
               </Link>
-            </RevealItem>
+            </RiseItem>
           ))}
         </ul>
       )}

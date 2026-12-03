@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { RevealItem } from '@/components/ui/reveal';
+import { RiseItem } from '../screens/rise';
 import { confirmThen } from '@/components/ui/confirm-dialog';
 import { dayOf, shortDay, timeLabel } from '../agenda/agenda-dates';
 import { AttendanceButtons } from '../customers/attendance-buttons';
@@ -36,7 +36,7 @@ function ToMarkRow({
   index,
 }: Readonly<{ item: HomeAppointment; timezone: string; index: number }>) {
   return (
-    <RevealItem index={index} className="grid gap-2 px-4 py-3">
+    <RiseItem index={index} className="grid gap-2 px-4 py-3">
       <span className="grid">
         <span className="font-semibold text-pretty">{item.patientName ?? Copy.noPatient}</span>
         <span className="text-sm text-muted-foreground tabular-nums">
@@ -48,7 +48,7 @@ function ToMarkRow({
         appointmentId={item.id}
         className="[&>button]:flex-1 sm:[&>button]:flex-none"
       />
-    </RevealItem>
+    </RiseItem>
   );
 }
 

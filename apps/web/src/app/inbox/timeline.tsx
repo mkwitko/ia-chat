@@ -1,6 +1,6 @@
 import { MessageCircle } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
-import { RevealItem } from '@/components/ui/reveal';
+import { RiseItem } from '../screens/rise';
 import { cn } from '@/lib/utils';
 import { shortTime } from './conversation-row';
 import {
@@ -60,7 +60,7 @@ export function Timeline(props: Readonly<Pick<ConversationDetail, 'messages' | '
       {/* initial={false}: the history shows at once, only messages that arrive slide in. */}
       <AnimatePresence initial={false}>
         {entries.map((entry) => (
-          <RevealItem
+          <RiseItem
             key={entry.kind === Kind.message ? entry.message.id : `event-${entry.at}`}
             className="grid"
           >
@@ -71,7 +71,7 @@ export function Timeline(props: Readonly<Pick<ConversationDetail, 'messages' | '
                 {eventText(entry.event)} às {shortTime(entry.at)}
               </p>
             )}
-          </RevealItem>
+          </RiseItem>
         ))}
       </AnimatePresence>
     </ol>
