@@ -12,7 +12,6 @@ import type { Db } from '@app/db';
 import type { Alert } from '@app/observability';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAssistantSettingsRoutes } from './assistant/settings-routes.ts';
-import { registerPlaybookRoutes } from './assistant/playbook-routes.ts';
 import { createAuth, type Auth } from './auth/auth.ts';
 import { registerAgendaRoutes } from './agenda/register.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
@@ -205,7 +204,6 @@ function registerModelRoutes(app: FastifyInstance, deps: AppDeps): void {
 /** Panel settings and agenda: each module registers its own guarded routes. */
 function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider): void {
   registerAssistantSettingsRoutes(app);
-  registerPlaybookRoutes(app);
   registerServiceRoutes(app);
   registerLocationRoutes(app);
   registerPlacesRoutes(app);
