@@ -39,7 +39,6 @@ const RETRY_INTRO = 'Sua resposta anterior foi recusada pela verificação porqu
 const RETRY_OUTRO = 'Reescreva a resposta ao paciente sem isso.';
 const TOOL_ROLE = 'tool';
 const ASSISTANT_ROLE = 'assistant';
-const STRING_TYPE = 'string';
 const TOOL_RESULT = 'tool-result';
 
 export interface CheckedCall {
@@ -123,7 +122,7 @@ function toolOutputsOf(messages: readonly ModelMessage[]): ToolOutput[] {
 /** Times the assistant already offered in earlier replies: those replies passed this same check. */
 export function offeredTimes({ history }: Pick<AgentInput, 'history'>): string[] {
   return history.flatMap((message) =>
-    message.role === ASSISTANT_ROLE && typeof message.content === STRING_TYPE
+    message.role === ASSISTANT_ROLE && !Array.isArray(message.content)
       ? timesIn(message.content)
       : [],
   );
