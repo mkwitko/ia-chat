@@ -217,13 +217,18 @@ model KnowledgeItem {
   question  String
   answer    String?
   source    KnowledgeSource @default(manual)
-  active    Boolean         @default(true)
-  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  active     Boolean         @default(true)
+  /// H-78: the material an approved draft came from; cleared when that material is removed.
+  /// The API checks the id under RLS before linking.
+  documentId String?         @map("document_id") @db.Uuid
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  tenant   Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  document KnowledgeDocument? @relation("KnowledgeItem_document", fields: [documentId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, active])
+  @@index([tenantId, documentId])
   @@map("knowledge_items")
 }
 

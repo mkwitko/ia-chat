@@ -126,8 +126,9 @@ export const useArchiveService = () =>
   useWrite(Path.services, (id: string) => api(`${Path.services}/${id}`, { method: Method.delete }));
 export const useSaveLocation = () =>
   useWrite(Path.location, (body: Location) => api(Path.location, { method: Method.put, body }));
+/** H-78: a draft from the owner's material carries the source it came from. */
 export const useCreateKnowledge = () =>
-  useWrite(Path.knowledge, (body: KnowledgeInput) =>
+  useWrite(Path.knowledge, (body: KnowledgeInput & { documentId?: string }) =>
     api(Path.knowledge, { method: Method.post, body }),
   );
 export const useUpdateKnowledge = () =>
