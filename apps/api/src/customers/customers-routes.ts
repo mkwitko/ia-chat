@@ -32,6 +32,7 @@ const ENTITY = 'contact';
 const MAX_QUERY = 80;
 const MAX_NAME = 120;
 const MAX_REF = 60;
+const MAX_EMAIL = 254;
 
 const idParams = z.object({ id: z.uuid() });
 const listQuery = z.object({
@@ -44,6 +45,10 @@ const editSchema = z
     name: z.string().trim().min(1).max(MAX_NAME).optional(),
     origin: z.enum(ContactOrigin).optional(),
     originRef: z.string().trim().max(MAX_REF).nullable().optional(),
+    /** H-82: empty string clears it. */
+    email: z
+      .union([z.literal(''), z.string().trim().toLowerCase().max(MAX_EMAIL).pipe(z.email())])
+      .optional(),
   })
   .strict();
 /** Only "perdido" is set by hand; `stage: null` returns to the automatic status. */
@@ -103,7 +108,7 @@ async function edit(request: FastifyRequest, reply: FastifyReply) {
   const changed = await tenant.withTenant(async (tx) => {
     const before = await tx.contact.findUnique({
       where: { id: params.data.id },
-      select: { name: true, origin: true, originRef: true },
+      select: { name: true, origin: true, originRef: true, email: true },
     });
     if (!before) return false;
     await tx.contact.update({
@@ -112,6 +117,7 @@ async function edit(request: FastifyRequest, reply: FastifyReply) {
         ...(body.name ? { name: body.name } : {}),
         ...(body.origin ? { origin: body.origin } : {}),
         ...(body.originRef === undefined ? {} : { originRef: body.originRef }),
+        ...(body.email === undefined ? {} : { email: body.email || null }),
       },
     });
     await audit(tx, tenant, {

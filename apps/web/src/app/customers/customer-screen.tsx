@@ -20,6 +20,7 @@ import { ExamsSection } from './customer-exams';
 import { CustomerFacts } from './customer-facts-card';
 import { formatPhone } from '@/lib/phone';
 import { customerName, initialsOf } from './customer-format';
+import { EmailSection } from './customer-email';
 import { OriginSection } from './customer-origin';
 import { StageSection } from './customer-stage';
 import { useCustomer } from './customers-api';
@@ -59,6 +60,7 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
         <CustomerFacts customer={customer} />
       </div>
       <div className="grid content-start">
+        <EmailSection customer={customer} />
         <AppointmentsSection appointments={customer.appointments} />
         {packagesOn && <PackagesSection customerId={customer.id} />}
       </div>

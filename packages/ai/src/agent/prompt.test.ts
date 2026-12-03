@@ -78,6 +78,13 @@ describe('care rules in every area (H-69)', () => {
     expect(prompt).toContain('Trate a pessoa pelo nome');
     expect(prompt).not.toContain('Chame quem é atendido');
   });
+
+  it('asks for the full name when booking and for an optional e-mail, never blocking (H-82)', () => {
+    const prompt = text(Identity.assistant);
+    expect(prompt).toContain('peça antes de confirmar');
+    expect(prompt).toContain('registrar_email_do_contato');
+    expect(prompt).toContain('sem insistir e agende do mesmo jeito');
+  });
 });
 
 describe('business profile (M-04)', () => {

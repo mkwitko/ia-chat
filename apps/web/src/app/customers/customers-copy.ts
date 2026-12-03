@@ -40,6 +40,11 @@ export const CustomerCopy = defineMessages({
     nextAppointment: NEXT_APPOINTMENT,
     autoStatus:
       'A situação muda sozinha conforme as mensagens e os atendimentos. Você só precisa marcar à mão quando alguém desistir.',
+    emailHeading: 'E-mail',
+    emailLabel: 'E-mail do cliente',
+    emailHint: 'Opcional. Usado para enviar confirmações.',
+    emailSave: 'Salvar e-mail',
+    emailSaved: 'E-mail salvo.',
     originHeading: 'Origem',
     originLabel: 'Como chegou até você',
     originRefLabel: 'Código da indicação',
