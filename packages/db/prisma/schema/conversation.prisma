@@ -26,6 +26,12 @@ model Contact {
   tags            String[]       @default([])
   /// H-58 (Feature crm): private note of the owner. Never sent to the model, a report or a log.
   notes           String?
+  /// H-80: structured preferences the owner sets; the assistant uses them to address the client
+  /// and to rank free slots. Never health data.
+  callName          String?    @map("call_name")
+  preferredPeriod   DayPeriod? @map("preferred_period")
+  /// 0 = Sunday, like availability_rules.weekday.
+  preferredWeekdays Int[]      @default([]) @map("preferred_weekdays") @db.SmallInt
   createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -44,6 +50,13 @@ model Contact {
   @@unique([tenantId, bsuid])
   @@unique([tenantId, phoneKey])
   @@map("contacts")
+}
+
+/// H-80: same cut as the slot spread: morning before 12:00, evening from 18:00.
+enum DayPeriod {
+  morning
+  afternoon
+  evening
 }
 
 model Conversation {

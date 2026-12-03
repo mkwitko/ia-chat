@@ -1,4 +1,4 @@
-import { parsePolicy } from '@app/core';
+import { definedDetails, parsePolicy, serviceDetailsSchema } from '@app/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -7,7 +7,8 @@ import { HttpStatus } from '../http.ts';
 import { audit, AuditAction } from './audit.ts';
 import { notFound, parsed, tenantOf } from './guarded.ts';
 
-// Spec 10, "Serviços e local": services with duration and price (cents, RN money rule).
+// Spec 10, "Serviços e local": services with duration and price (cents, RN money rule) and the
+// four optional details the assistant quotes (H-80).
 
 const PATH = '/api/services';
 const ITEM_PATH = '/api/services/:id';
@@ -20,6 +21,11 @@ const SELECT = {
   durationMinutes: true,
   priceCents: true,
   visibleToPatient: true,
+  // H-80: short logistics per service; absent in a request leaves them as they are.
+  whatToBring: true,
+  preparation: true,
+  attire: true,
+  cancellationPolicy: true,
 } as const;
 
 const bodySchema = z
@@ -28,9 +34,15 @@ const bodySchema = z
     durationMinutes: z.int().positive().max(MAX_MINUTES),
     priceCents: z.int().nonnegative(),
     visibleToPatient: z.boolean(),
+    ...serviceDetailsSchema.shape,
   })
   .strict();
 const paramsSchema = z.object({ id: z.uuid() });
+
+const serviceData = (body: z.infer<typeof bodySchema>) => {
+  const { name, durationMinutes, priceCents, visibleToPatient } = body;
+  return { name, durationMinutes, priceCents, visibleToPatient, ...definedDetails(body) };
+};
 
 export function registerServiceRoutes(app: FastifyInstance): void {
   const read = { preHandler: requireTenant(Permission.assistantRead) };
@@ -65,7 +77,7 @@ async function createService(request: FastifyRequest, reply: FastifyReply) {
   const { tenant, body } = input;
   const service = await tenant.withTenant(async (tx) => {
     const created = await tx.service.create({
-      data: { ...body, tenantId: tenant.tenantId },
+      data: { ...serviceData(body), tenantId: tenant.tenantId },
       select: SELECT,
     });
     await audit(tx, tenant, {
@@ -90,7 +102,11 @@ async function updateService(request: FastifyRequest, reply: FastifyReply) {
     // RLS: another tenant's service is simply not found.
     const before = await tx.service.findFirst({ where, select: SELECT });
     if (!before) return null;
-    const after = await tx.service.update({ where: { id: before.id }, data: body, select: SELECT });
+    const after = await tx.service.update({
+      where: { id: before.id },
+      data: serviceData(body),
+      select: SELECT,
+    });
     await audit(tx, tenant, {
       entity: ENTITY,
       entityId: before.id,

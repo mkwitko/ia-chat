@@ -4,6 +4,7 @@ import { Path as AgendaPath } from '../agenda/agenda-api';
 import type {
   ConsentKind,
   CustomerDetail,
+  CustomerPreferences,
   CustomerSummary,
   LostReason,
   Origin,
@@ -16,7 +17,7 @@ export const CUSTOMERS_KEY = ['customers'];
 export const CUSTOMER_KEY = ['customer'];
 
 const BASE = '/api/customers';
-const Method = { post: 'POST', patch: 'PATCH' } as const;
+const Method = { post: 'POST', patch: 'PATCH', put: 'PUT' } as const;
 
 export function useCustomers({ q, stage, tag }: CustomerFilter) {
   const params = new URLSearchParams();
@@ -67,6 +68,12 @@ export interface CustomerPatch {
 
 export const useUpdateCustomer = (id: string) =>
   useWrite((body: CustomerPatch) => api(`${BASE}/${id}`, { method: Method.patch, body }));
+
+/** H-80: replaces the three preferences at once. */
+export const useSavePreferences = (id: string) =>
+  useWrite((body: CustomerPreferences) =>
+    api(`${BASE}/${id}/preferences`, { method: Method.put, body }),
+  );
 
 export interface StageChange {
   stage: Stage | null;
