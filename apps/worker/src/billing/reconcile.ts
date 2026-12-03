@@ -1,11 +1,18 @@
 import { applyPayment, markSubscriptionCancelled, SetupFee, TenantStatus } from '@app/db';
 import type { BillingDeps } from './types.ts';
 
-/** Tenants that hold a subscription (not cancelled), optionally just one. */
+/**
+ * Tenants that hold a subscription or an open first charge (the setup fee's first installment, or
+ * the first month), not cancelled; optionally just one.
+ */
 export function subscribedTenants(deps: BillingDeps) {
   return deps.db.client.tenant.findMany({
     where: {
-      billingSubscriptionId: { not: null },
+      OR: [
+        { billingSubscriptionId: { not: null } },
+        { setupFee: SetupFee.due, setupFeePaymentId: { not: null } },
+        { firstMonthPaymentId: { not: null } },
+      ],
       status: { not: TenantStatus.cancelled },
       ...(deps.onlyTenantId ? { id: deps.onlyTenantId } : {}),
     },
@@ -21,6 +28,7 @@ export function subscribedTenants(deps: BillingDeps) {
       billingOverageThrough: true,
       setupFee: true,
       setupFeePaymentId: true,
+      firstMonthPaymentId: true,
     },
   });
 }
@@ -41,13 +49,18 @@ export async function reconcileTenant(deps: BillingDeps, subscriptionId: string)
   for (const payment of payments) await applyPayment(deps.db.client, payment);
 }
 
-/** The open first charge (setup fee + first month) is not a subscription invoice: asked apart. */
+/** The open first charges (the fee's first installment, the first month) are asked apart. */
 export async function reconcileFirstCharge(
   deps: BillingDeps,
-  tenant: { setupFee: SetupFee; setupFeePaymentId: string | null },
+  tenant: {
+    setupFee: SetupFee;
+    setupFeePaymentId: string | null;
+    firstMonthPaymentId: string | null;
+  },
 ): Promise<void> {
-  if (tenant.setupFee !== SetupFee.due || !tenant.setupFeePaymentId) return;
-  await applyPayment(deps.db.client, await deps.provider.getPayment(tenant.setupFeePaymentId));
+  const fee = tenant.setupFee === SetupFee.due ? tenant.setupFeePaymentId : null;
+  for (const id of [fee, tenant.firstMonthPaymentId])
+    if (id) await applyPayment(deps.db.client, await deps.provider.getPayment(id));
 }
 
 /** A cancelled subscription whose paid period is over: the assistant stops now. */

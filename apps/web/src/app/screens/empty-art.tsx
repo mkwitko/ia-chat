@@ -13,8 +13,13 @@ export const EmptyArt = {
   library: 'library',
   /** H-77: WhatsApp conversations going into the assistant (tone import). */
   importChat: 'importChat',
+<<<<<<< HEAD
   /** H-78: the owner's own material (a page behind a page, with a reply). */
   material: 'material',
+=======
+  services: 'services',
+  packages: 'packages',
+>>>>>>> origin/feat/assistant-playbook
 } as const;
 export type EmptyArt = (typeof EmptyArt)[keyof typeof EmptyArt];
 
@@ -107,6 +112,23 @@ const DRAWINGS: Record<EmptyArt, ReactNode> = {
       <path d="M64 50h14M72 44l6 6-6 6" className={LINE} />
       <rect x="84" y="38" width="22" height="34" rx="5" className="fill-jade stroke-foreground" />
       <circle cx="95" cy="22" r="6" className="fill-sun" />
+    </>
+  ),
+  [EmptyArt.services]: (
+    <>
+      <path d="M34 30h34l26 26-28 28-32-32z" className={CARD} />
+      <circle cx="48" cy="44" r="5" className="fill-jade stroke-foreground" />
+      <path d="M60 62l12-12M64 70l10-10" className={LINE} />
+      <circle cx="96" cy="22" r="6" className="fill-sun" />
+    </>
+  ),
+  [EmptyArt.packages]: (
+    <>
+      <rect x="26" y="52" width="40" height="28" rx="5" className={CARD} />
+      <rect x="58" y="52" width="40" height="28" rx="5" className={CARD} />
+      <rect x="42" y="26" width="40" height="28" rx="5" className="fill-jade stroke-foreground" />
+      <path d="M62 26v28M46 66h12M78 66h12" className={LINE} />
+      <circle cx="100" cy="22" r="6" className="fill-sun" />
     </>
   ),
 };

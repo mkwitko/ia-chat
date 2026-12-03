@@ -23,6 +23,7 @@ const HttpStatus = { created: 201, tooMany: 429 } as const;
 const REF_PARAM = 'ref';
 const REF_STORAGE_KEY = 'referral-code';
 const MAX_REF = 16;
+const REFERRAL_NOTE = '[data-referral-note]';
 // A plan card links to ?plano=<id>#convite: the form starts with that plan chosen.
 const PLAN_PARAM = 'plano';
 const PLAN_FIELD = 'plan';
@@ -206,6 +207,9 @@ for (const box of document.querySelectorAll<HTMLElement>(BOX)) {
   allParts.push(parts);
   parts.submit.dataset.label = parts.submit.textContent;
   prefillPlan(parts.form);
+  // H-74: a visitor with a referral code sees the discount that comes with it.
+  const note = box.querySelector<HTMLElement>(REFERRAL_NOTE);
+  if (note && referralCode()) note.hidden = false;
   focusOnArrival(parts.email);
   parts.form.addEventListener('submit', (event) => {
     event.preventDefault();

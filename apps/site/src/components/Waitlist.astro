@@ -6,10 +6,19 @@ const api = import.meta.env.PUBLIC_API_URL ?? '';
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 import { CONTACT_EMAIL as CONTACT } from '../lib/contact.ts';
 import { PLAN_NAMES, PLAN_ORDER } from '../lib/plans-view.ts';
+import { REFERRAL_DISCOUNT_PERCENT } from '@app/core';
 const MAIL_SUBJECT = 'Pedido de convite';
+// H-74: shown only when the visitor came through a business's link (?ref=), by scripts/waitlist.ts.
+const percents = Object.values(REFERRAL_DISCOUNT_PERCENT);
+const lowest = Math.min(...percents);
+const highest = Math.max(...percents);
 ---
 
 <div class="card waitlist" data-waitlist-box>
+  <p class="hint" data-referral-note hidden>
+    Você veio por indicação: ao assinar, ganha de {lowest}% a {highest}% de desconto na primeira mensalidade,
+    conforme o plano. O desconto não vale para a taxa de implantação.
+  </p>
   <form data-waitlist data-api={api} aria-label="Pedir convite" novalidate>
     <div class="field">
       <label for="wl-email">E-mail</label>

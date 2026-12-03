@@ -40,7 +40,7 @@ Cada linha aponta o que existe hoje (inventário completo na auditoria) e a etap
 | Lista de espera de agenda | IMPLEMENTADO (spec 05, "Cancelamento, lista de espera e falta") | M-09 |
 | Recuperação de lead | IMPLEMENTADO (H-44) | M-10 |
 | Follow-up | IMPLEMENTADO para lead (H-44) e após falta (M-09) | M-10, Fase 4 |
-| Indicações | PARCIAL: código, link e contagem de cadastros (H-50); sem recompensa | M-11 |
+| Indicações | FEITO: código, link, contagem de pedidos de convite (H-50), estados cadastrou, ativou e assinou, e desconto para os dois lados (H-74 a H-76) | M-11 |
 | Avaliações | IMPLEMENTADO (pedido; H-48) | M-12 |
 | Origem do lead | AUSENTE | M-06 (em andamento) |
 | Relatórios simples | AUSENTE | M-07 (em andamento), M-12 |
@@ -129,11 +129,14 @@ Configurações > Retorno e avaliações. Desligado por padrão; só liga com o 
 Meta: o crescimento vem de quem já usa.
 
 - **Código e link por cliente (negócio assinante):** cada consultório ou negócio tem um código curto e um link com ele, para dar a outro negócio.
-- **Feito em M-11 (H-50):** código e link por negócio (`tenants.referral_code`), o formulário do site manda `?ref=` e o cadastro na lista de espera grava o código (`waitlist_entries.referral_code`); Configurações > Indique e ganhe mostra o link e a contagem. Estados "ativou" e "assinou" e a recompensa ficam para depois.
-- **Registro:** quando alguém se cadastra com o código, grava-se quem indicou, a data e o estado (cadastrou, ativou, assinou). Ligação feita pelo cadastro, não por mensagem.
+- **Feito em M-11 (H-50):** código e link por negócio (`tenants.referral_code`), o formulário do site manda `?ref=` e o cadastro na lista de espera grava o código (`waitlist_entries.referral_code`); Configurações > Indique e ganhe mostra o link e a contagem.
+- **Registro (H-76):** quando a conta aberta pelo convite tem um pedido de convite com código (pelo e-mail do usuário ou do convite), grava-se no negócio indicado quem indicou (`tenants.referred_by_tenant_id`), a data e o estado: cadastrou (conta aberta), ativou (1ª parcela da taxa de implantação paga), assinou (primeiro mês pago) ou não conta (mesmo titular, H-75). Ligação feita pelo cadastro, não por mensagem.
 - **Proibido:** o produto **não envia mensagem a um negócio indicado sem permissão** dele. O dono compartilha o link pelos próprios meios. Nada de importar contatos para disparo.
 - **Dado:** guarda-se o nome do negócio indicador e o código. Nada sobre o motivo da indicação.
-- **Recompensa:** não definida (H-27). Não prometer desconto antes de decidir.
+- **Recompensa (H-74, decisão do dono de 03/12/2026):** desconto em uma mensalidade, nunca na taxa de implantação, pelo plano que o indicado assina: Essencial 20%, Agenda 30%, Pro 40%, Clínica 50%. O indicado ganha na 1ª mensalidade (cobrada ao ligar o assistente); quem indicou ganha o mesmo percentual na próxima mensalidade, depois que o indicado paga a 1ª mensalidade. Um desconto por indicado e no máximo um por mensalidade; os outros ficam para os meses seguintes. Mecanismo em [05](05-agenda-e-pagamentos.md), "Assinatura do SaaS".
+- **Antifraude (H-75):** não vale indicar a si mesmo nem um negócio com o mesmo CPF/CNPJ ou a mesma raiz de CNPJ.
+- **Painel:** Indique e ganhe mostra a tabela de desconto por plano, quem abriu conta com o link (só o nome do negócio e o estado) e os descontos ganhos, aplicados e à espera.
+- **Site:** quem chega pelo link vê, junto do formulário de convite, uma frase sobre o desconto da primeira mensalidade.
 - **Indicação entre clientes finais (paciente indica amigo):** fora do P0. Quando entrar, usa o mesmo princípio: link do cliente, sem disparo por nós.
 
 ## Métricas do piloto

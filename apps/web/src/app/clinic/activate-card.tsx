@@ -1,26 +1,30 @@
 import { Power } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { ApiError } from '@/lib/api';
 import { notifyError } from '@/lib/notify';
-import { Status, Step, StepBlock, useOnboarding, useSaveStep } from '../onboarding/onboarding-api';
+import { useActivate, useBilling } from '../billing/billing-api';
+import { useOnboarding } from '../onboarding/onboarding-api';
 import { notifySaveError } from '../setup/feedback';
+import { activateErrorMessage, activateState } from './activate-model';
 import { ActivateCopy as Copy } from './clinic-copy';
 
 function onActivateError(error: Error) {
-  if (error instanceof ApiError && error.code === StepBlock.whatsappNotConnected)
-    notifyError(Copy.needsWhatsapp);
+  const message = activateErrorMessage(error);
+  if (message) notifyError(message);
   else notifySaveError(error);
 }
 
 /**
  * The guided tour went away (owner, 03/12/2026: our team sets up each client): the assistant is
- * turned on here, once every row is done. Gone once it is on.
+ * turned on here, once every row is done and the setup fee is paid. Turning it on charges the
+ * first month; it answers once that payment is confirmed. Gone once it is on.
  */
 export function ActivateCard({ ready }: Readonly<{ ready: boolean }>) {
   const onboarding = useOnboarding();
-  const save = useSaveStep();
+  const billing = useBilling();
+  const activate = useActivate();
   if (onboarding.data?.current == null) return null;
+  const { text, canTurnOn } = activateState(ready, billing.data);
   return (
     <section
       aria-label={Copy.title}
@@ -31,16 +35,16 @@ export function ActivateCard({ ready }: Readonly<{ ready: boolean }>) {
       </span>
       <div className="grid min-w-0 flex-1 gap-1">
         <h2 className="text-lg">{Copy.title}</h2>
-        <p className="text-sm text-muted-foreground">{ready ? Copy.ready : Copy.notReady}</p>
+        <p className="text-sm text-muted-foreground">{text}</p>
       </div>
       <Button
-        disabled={!ready}
-        pending={save.isPending}
+        disabled={!canTurnOn}
+        pending={activate.isPending}
         onClick={() => {
-          save.mutate(
-            { step: Step.activation, status: Status.done },
-            { onSuccess: () => toast.success(Copy.done), onError: onActivateError },
-          );
+          activate.mutate(undefined, {
+            onSuccess: () => toast.success(Copy.done),
+            onError: onActivateError,
+          });
         }}
       >
         {Copy.action}

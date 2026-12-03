@@ -2,6 +2,7 @@ import { Locale } from '@/i18n/locale';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { defineMessages } from '@/i18n/messages';
 import { useState } from 'react';
+import { maskPhone } from '@/lib/phone';
 import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
 import type { BusinessProfile, ProfileView } from '../profile/profile-api';
@@ -27,8 +28,16 @@ export const BusinessCopy = defineMessages({
   [Locale.enUS]: {},
 });
 
-const OPTIONAL: readonly { key: TextKey; label: string; hint?: string; url?: boolean }[] = [
-  { key: 'phone', label: ProfileCopy.phone },
+interface OptionalField {
+  key: TextKey;
+  label: string;
+  hint?: string;
+  url?: boolean;
+  mask?: (typed: string) => string;
+}
+
+const OPTIONAL: readonly OptionalField[] = [
+  { key: 'phone', label: ProfileCopy.phone, mask: maskPhone },
   { key: 'social', label: ProfileCopy.social },
   { key: 'otherSocial', label: ProfileCopy.otherSocial },
   { key: 'website', label: ProfileCopy.website, hint: ProfileCopy.websiteHint, url: true },
@@ -90,6 +99,8 @@ function BusinessForm({ initial, pending, onSave }: Readonly<FormProps>) {
   );
 }
 
+const masked = (field: OptionalField, value: string) => (field.mask ? field.mask(value) : value);
+
 interface OptionalProps {
   profile: BusinessProfile;
   set: (key: TextKey) => (value: string) => void;
@@ -105,8 +116,11 @@ function OptionalFields({ profile, set }: Readonly<OptionalProps>) {
           label={field.label}
           {...(field.hint ? { hint: field.hint } : {})}
           {...(field.url ? { type: 'url', inputMode: 'url' as const } : {})}
-          value={profile[field.key] ?? EMPTY}
-          onChange={set(field.key)}
+          {...(field.mask ? { inputMode: 'tel' as const } : {})}
+          value={masked(field, profile[field.key] ?? EMPTY)}
+          onChange={(value) => {
+            set(field.key)(masked(field, value));
+          }}
           maxLength={300}
         />
       ))}

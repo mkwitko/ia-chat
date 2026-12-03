@@ -12,7 +12,6 @@ import type { Db } from '@app/db';
 import type { Alert } from '@app/observability';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAssistantSettingsRoutes } from './assistant/settings-routes.ts';
-import { registerPlaybookRoutes } from './assistant/playbook-routes.ts';
 import { createAuth, type Auth } from './auth/auth.ts';
 import { registerAgendaRoutes } from './agenda/register.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
@@ -52,6 +51,7 @@ import { registerProfessionalServiceRoutes } from './setup/professional-services
 import { registerReferralRoutes } from './growth/referral-routes.ts';
 import { registerLeadFollowUpRoutes } from './growth/lead-follow-up-routes.ts';
 import { registerReviewRequestRoutes } from './growth/review-request-routes.ts';
+import { registerReminderRoutes } from './notifications/reminder-routes.ts';
 import { registerFeatureRoutes } from './features/feature-routes.ts';
 import { registerDepositRoutes } from './deposits/deposit-routes.ts';
 import { registerProfileRoutes } from './setup/profile-routes.ts';
@@ -204,7 +204,6 @@ function registerModelRoutes(app: FastifyInstance, deps: AppDeps): void {
 /** Panel settings and agenda: each module registers its own guarded routes. */
 function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider): void {
   registerAssistantSettingsRoutes(app);
-  registerPlaybookRoutes(app);
   registerServiceRoutes(app);
   registerLocationRoutes(app);
   registerPlacesRoutes(app);
@@ -213,6 +212,7 @@ function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider)
   registerProfileRoutes(app);
   registerLeadFollowUpRoutes(app);
   registerReviewRequestRoutes(app);
+  registerReminderRoutes(app);
   registerFeatureRoutes(app);
   registerDepositRoutes(app);
   registerKnowledgeRoutes(app);

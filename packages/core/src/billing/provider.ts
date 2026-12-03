@@ -46,6 +46,13 @@ export interface NewCharge {
   reference: string;
 }
 
+/** A new value for one open invoice (a referral credit, H-74); the due date stays. */
+export interface PaymentValue {
+  paymentId: string;
+  cents: number;
+  dueDate: string;
+}
+
 export interface ProviderSubscription {
   id: string;
   active: boolean;
@@ -64,6 +71,8 @@ export interface BillingProvider {
   getPayment(paymentId: string): Promise<ProviderPayment>;
   /** Removes an unpaid one-off charge, so nobody pays it later. */
   cancelCharge(paymentId: string): Promise<void>;
+  /** Changes the value of one pending or overdue invoice, subscription ones included. */
+  updatePayment(input: PaymentValue): Promise<void>;
 }
 
 export class BillingError extends Error {

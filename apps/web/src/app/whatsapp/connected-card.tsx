@@ -1,6 +1,6 @@
 import { MessageCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { formatPhone } from '../customers/customer-format';
+import { formatPhone } from '@/lib/phone';
 import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { ApiError } from '@/lib/api';

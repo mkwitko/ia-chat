@@ -21,6 +21,12 @@ model Tenant {
   reminderOffsetsMinutes Int[]        @default([1440, 120]) @map("reminder_offsets_minutes")
   /// M-11: the short code this business gives to others; created on first use.
   referralCode           String?      @unique @map("referral_code")
+  /// H-76: the business whose code brought this one (null = none, or the code was not valid).
+  referredByTenantId     String?      @map("referred_by_tenant_id") @db.Uuid
+  /// H-76: cadastrou -> ativou -> assinou, or ineligible (H-75); null when not referred.
+  referralState          ReferralState? @map("referral_state")
+  /// H-74: the discount of the plan this business subscribed to (its first month and the referrer's credit).
+  referralPercent        Int?         @map("referral_percent")
   /// M-10: wait before the one message to a lead that went quiet; on/off is Feature lead_follow_up (H-56).
   leadFollowUpDays       Int          @default(2) @map("lead_follow_up_days")
   /// The text the owner approved; null until they confirm one, and nothing is sent while null.
@@ -67,13 +73,16 @@ model Tenant {
   billingOverageThrough  DateTime?    @map("billing_overage_through") @db.Date
   /// Cancelled subscription: the assistant works until here (end of the paid period), then stops.
   billingEndsAt          DateTime?    @map("billing_ends_at") @db.Timestamptz
-  /// Setup fee (owner decision, 30/11/2026): due once, with the first month; waived for tenants
-  /// that existed before the decision.
+  /// Setup fee (owner decision, 30/11/2026): due once, charged when the client chooses a plan,
+  /// before the first month (owner, 03/12/2026); waived for tenants that existed before the decision.
   setupFee               SetupFee     @default(due) @map("setup_fee")
-  /// The one-off Asaas charge of the fee's first installment + first month; null until the client subscribes.
+  /// The one-off Asaas charge of the fee's first installment; null until the client chooses a plan.
   setupFeePaymentId      String?      @unique @map("setup_fee_payment_id")
-  /// The second installment of the fee, its own one-off charge due with the second month.
+  /// The second installment of the fee, its own one-off charge due a month after the first.
   setupFeeSecondPaymentId String?     @unique @map("setup_fee_second_payment_id")
+  /// The open one-off charge of the first month, created on activation (owner, 03/12/2026); null
+  /// once it is paid, and when there is none. The subscription's invoices start a month after it.
+  firstMonthPaymentId    String?      @unique @map("first_month_payment_id")
   /// E-26 (RF-63): when the status became cancelled (set by a trigger); the 30-day deletion clock starts here.
   cancelledAt            DateTime?    @map("cancelled_at") @db.Timestamptz
   /// E-26: when the deletion job erased this tenant's business data; null = not yet.
@@ -82,6 +91,8 @@ model Tenant {
   updatedAt              DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   specialtyPolicy SpecialtyPolicy? @relation(fields: [specialtyPolicyId], references: [id], onDelete: Restrict)
+  referredBy      Tenant?          @relation("Referral", fields: [referredByTenantId], references: [id], onDelete: SetNull)
+  referred        Tenant[]         @relation("Referral")
 
   memberships          Membership[]
   invitations          Invitation[]
@@ -123,7 +134,9 @@ model Tenant {
   depositSettings      DepositSettings?
   assistantPlaybook    AssistantPlaybook?
   imageReadings        ImageReading[]
+  referralCredits      ReferralCredit[]
 
+  @@index([referredByTenantId])
   @@map("tenants")
 }
 

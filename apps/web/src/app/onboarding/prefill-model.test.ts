@@ -23,7 +23,7 @@ describe('review draft', () => {
   it('keeps only priced services by default and fills a default duration', () => {
     const draft = draftOf(FOUND);
     expect(draft.services).toEqual([
-      { name: 'Primeira consulta', minutes: '60', price: '250', keep: true },
+      { name: 'Primeira consulta', minutes: '60', price: 'R$ 250', keep: true },
       { name: 'Retorno', minutes: '60', price: '', keep: false },
     ]);
     expect(draft.keepHours).toBe(false);

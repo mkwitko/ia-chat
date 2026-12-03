@@ -4,7 +4,7 @@ import { WEEK_ORDER } from '../agenda/rules-model';
 import { CalendarState, type CalendarStatus } from '../calendar/calendar-api';
 import type { PaymentMethod } from '../profile/profile-api';
 import { PAYMENT_LABEL } from '../profile/profile-copy';
-import { formatPhone } from '../customers/customer-format';
+import { formatPhone } from '@/lib/phone';
 import type { QrChannel } from '../whatsapp/qr-api';
 import { ChannelStatus, type WhatsappChannel } from '../whatsapp/whatsapp-api';
 import { ClinicCopy as Copy, WEEKDAY_SHORT } from './clinic-copy';

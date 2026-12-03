@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { centsToInput, parseReais } from '@/lib/money';
-import { FormActions, TextField } from './fields';
+import { centsToInput, maskReais, parseReais } from '@/lib/money';
+import { FormActions, MaskedField, TextField } from './fields';
 import type { ServiceInput } from './setup-api';
 import { ServicesCopy as Copy } from './setup-copy';
 
@@ -16,37 +16,34 @@ interface ServiceFormProps {
   onCancel: () => void;
 }
 
-/** Create or edit one service; the price is typed in reais and stored in cents. */
+/** Create or edit one service; the price is masked in reais while typed and stored in cents. */
 export function ServiceForm(props: Readonly<ServiceFormProps>) {
   const { pending, onSubmit, onCancel, onRemove } = props;
   const form = useServiceForm(props.initial);
   return (
     <form
-      className="grid gap-4 rounded-xl bg-card shadow-card p-4"
+      className="grid gap-5 rounded-2xl bg-card p-5 shadow-card md:p-6"
       onSubmit={(event) => {
         event.preventDefault();
         const input = form.input();
         if (input) onSubmit(input);
       }}
     >
+      <h2 className="text-lg">{props.initial ? Copy.editTitle : Copy.newTitle}</h2>
       <TextField
         id="service-name"
         label={Copy.name}
+        placeholder={Copy.namePlaceholder}
         value={form.name}
         onChange={form.setName}
         required
         maxLength={80}
       />
       <ServiceNumbers form={form} />
-      {form.invalidPrice && (
-        <p role="alert" className="text-sm text-danger">
-          {Copy.priceInvalid}
-        </p>
-      )}
       <VisibleCheckbox checked={form.visible} onChange={form.setVisible} />
       <FormActions
         pending={pending}
-        disabled={form.priceCents === null}
+        disabled={form.input() === null}
         onCancel={onCancel}
         onRemove={onRemove}
       />
@@ -59,25 +56,12 @@ function useServiceForm(initial: ServiceInput | undefined) {
   const [minutes, setMinutes] = useState(String(initial?.durationMinutes ?? DEFAULT_MINUTES));
   const [price, setPrice] = useState(initial ? centsToInput(initial.priceCents) : NO_PRICE);
   const [visible, setVisible] = useState(initial?.visibleToPatient ?? true);
-  const priceCents = parseReais(price);
-  const input = (): ServiceInput | null =>
-    priceCents === null
-      ? null
-      : { name, durationMinutes: Number(minutes), priceCents, visibleToPatient: visible };
-  const invalidPrice = price !== NO_PRICE && priceCents === null;
-  return {
-    name,
-    setName,
-    minutes,
-    setMinutes,
-    price,
-    setPrice,
-    visible,
-    setVisible,
-    priceCents,
-    invalidPrice,
-    input,
+  const input = (): ServiceInput | null => {
+    const priceCents = parseReais(price);
+    if (priceCents === null || !name.trim()) return null;
+    return { name, durationMinutes: Number(minutes), priceCents, visibleToPatient: visible };
   };
+  return { name, setName, minutes, setMinutes, price, setPrice, visible, setVisible, input };
 }
 
 function VisibleCheckbox({
@@ -101,7 +85,17 @@ function VisibleCheckbox({
 
 function ServiceNumbers({ form }: Readonly<{ form: ReturnType<typeof useServiceForm> }>) {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid gap-4 sm:grid-cols-2">
+      <MaskedField
+        id="service-price"
+        label={Copy.price}
+        mask={maskReais}
+        value={form.price}
+        onChange={form.setPrice}
+        placeholder={Copy.pricePlaceholder}
+        inputMode="decimal"
+        required
+      />
       <TextField
         id="service-minutes"
         label={Copy.duration}
@@ -112,15 +106,6 @@ function ServiceNumbers({ form }: Readonly<{ form: ReturnType<typeof useServiceF
         required
         min={1}
         max={MAX_MINUTES}
-      />
-      <TextField
-        id="service-price"
-        label={Copy.price}
-        value={form.price}
-        onChange={form.setPrice}
-        inputMode="decimal"
-        required
-        aria-invalid={form.invalidPrice}
       />
     </div>
   );

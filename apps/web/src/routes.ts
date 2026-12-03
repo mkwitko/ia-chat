@@ -40,7 +40,7 @@ export const Route = {
   clinicWhatsapp: '/mais/consultorio/whatsapp',
   importReview: '/mais/consultorio/whatsapp/revisar-importacao',
   account: '/mais/conta',
-  accountNotifications: '/mais/conta/avisos-e-aparencia',
+  accountNotifications: '/mais/conta/avisos',
   accountFeatures: '/mais/conta/recursos',
   depositSettings: '/mais/conta/recursos/sinal',
   deposits: '/sinais',
@@ -65,6 +65,8 @@ export const LegacyRoute = {
   billing: '/mais/assinatura',
   growth: '/mais/retorno',
   referral: '/mais/indicacao',
+  /** The theme left this screen for the shell toggle (owner, 03/12/2026). */
+  notifications: '/mais/conta/avisos-e-aparencia',
 } as const;
 export type LegacyRoute = (typeof LegacyRoute)[keyof typeof LegacyRoute];
 

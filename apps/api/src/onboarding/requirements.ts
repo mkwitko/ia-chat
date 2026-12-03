@@ -1,5 +1,5 @@
 import { OnboardingStep, StepStatus } from '@app/core';
-import { ChannelStatus, type Tx } from '@app/db';
+import { ChannelStatus, TenantStatus, type Tx } from '@app/db';
 import { ErrorCode } from '../http.ts';
 
 // Invite-only guided flow (H-37): the first step is the CPF/CNPJ (one trial per document, RF-81),
@@ -34,7 +34,7 @@ export async function stepBlocked(
       return (await whatsappConnected(tx)) ? null : ErrorCode.whatsappNotConnected;
     // Without the tour (owner, 03/12/2026) nothing orders the steps: activation checks both.
     case OnboardingStep.activation:
-      return activationBlocked(tx);
+      return (await activationBlocked(tx)) ?? firstMonthMissing(tx, tenantId);
     // Without a weekly grid the assistant has no hours to state and no slot to offer.
     case OnboardingStep.hours:
       return (await hoursSet(tx)) ? null : ErrorCode.hoursRequired;
@@ -43,7 +43,21 @@ export async function stepBlocked(
   }
 }
 
-async function activationBlocked(tx: Tx): Promise<ErrorCode | null> {
+/**
+ * Owner, 03/12/2026: turning the assistant on charges the first month, so a consultório still in
+ * setup marks this step through POST /api/billing/activation, never here.
+ */
+async function firstMonthMissing(tx: Tx, tenantId: string): Promise<ErrorCode | null> {
+  const tenant = await tx.tenant.findUniqueOrThrow({
+    where: { id: tenantId },
+    select: { status: true, billingSubscriptionId: true },
+  });
+  const missing = tenant.status === TenantStatus.setup && tenant.billingSubscriptionId === null;
+  return missing ? ErrorCode.firstMonthRequired : null;
+}
+
+/** WhatsApp connected and a weekly grid: what the assistant needs to answer at all. */
+export async function activationBlocked(tx: Tx): Promise<ErrorCode | null> {
   if (!(await whatsappConnected(tx))) return ErrorCode.whatsappNotConnected;
   return (await hoursSet(tx)) ? null : ErrorCode.hoursRequired;
 }

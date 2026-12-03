@@ -68,11 +68,9 @@ function useWhatsappLine(): StatusLine | null {
     : { icon: MessageCircle, text: StatusCopy.whatsappOff, tone: Tone.idle };
 }
 
-const SETUP = 'setup';
-
-/** Before the first payment (setup fee + first month) the assistant does not answer patients. */
+/** Activated, first month unpaid: the assistant does not answer patients until it is confirmed. */
 function usePaymentLine(): StatusLine | null {
-  if (useBilling().data?.status !== SETUP) return null;
+  if (!useBilling().data?.firstMonthOpen) return null;
   return { icon: Clock, text: BillingCopy.awaitingLine, tone: Tone.idle };
 }
 

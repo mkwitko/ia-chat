@@ -3,6 +3,7 @@
 
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
+import { formatCents } from '@/lib/money';
 
 const TITLE = 'Meu consultório';
 
@@ -107,9 +108,22 @@ export const ActivateCopy = defineMessages({
     title: TURN_ON,
     ready: 'Tudo configurado. Ao ligar, ele começa a sugerir respostas para você aprovar.',
     notReady: 'Termine os itens marcados “Falta configurar” para poder ligar.',
+    firstMonth: (cents: number, percent: number) => {
+      const discount = percent > 0 ? ` (com ${String(percent)}% de desconto da indicação)` : '';
+      return `Ao ligar, cobramos o primeiro mês: ${formatCents(cents)}${discount}. O assistente começa a atender assim que o pagamento for confirmado.`;
+    },
+    feeOpen:
+      'Falta o pagamento da 1ª parcela da taxa de implantação. Assim que ele for confirmado, você pode ligar.',
+    needsPlan: 'Escolha o plano em Conta › Assinatura para poder ligar.',
     action: TURN_ON,
-    done: 'Assistente ligado.',
+    done: 'Pronto. A fatura do primeiro mês chega por e-mail e fica em Assinatura; paga, o assistente começa a atender.',
     needsWhatsapp: 'Conecte o WhatsApp antes de ligar o assistente.',
+    needsHours: 'Cadastre os horários de atendimento antes de ligar o assistente.',
+    needsDocument: 'Informe o CPF ou CNPJ em Conta › Assinatura antes de ligar.',
+    billingOff: 'A cobrança ainda não está disponível nesta conta. Fale com o suporte.',
+    billingFailed:
+      'Não conseguimos gerar a cobrança do primeiro mês agora. Tente de novo em instantes.',
+    forbidden: 'Só o dono da conta pode ligar o assistente, porque isso gera a cobrança.',
   },
   [Locale.enUS]: {},
 });

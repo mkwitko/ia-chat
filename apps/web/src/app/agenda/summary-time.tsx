@@ -19,14 +19,14 @@ function SummaryForm({ minute }: Readonly<{ minute: number }>) {
   const save = useSaveSummaryTime();
   return (
     <form
-      className="grid gap-3 rounded-xl bg-muted/50 p-4"
+      className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         save.mutate(timeToMinute(time), feedback);
       }}
     >
       <div className="grid gap-1">
-        <h2 className="text-sm font-semibold">{Copy.summaryHeading}</h2>
+        <h3 className="text-base font-semibold">{Copy.summaryHeading}</h3>
         <p className="text-sm text-muted-foreground">{Copy.summaryIntro}</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">

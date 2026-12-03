@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isUrgent, StatusKind, topStatus, type StatusInputs } from './status-model';
 
 const action = { label: 'Abrir', to: '/x' };
-const payment = { title: 'Falta o primeiro pagamento', body: 'Taxa + primeiro mês', action };
+const payment = { title: 'Falta pagar o primeiro mês', body: 'Fatura do primeiro mês', action };
 const base: StatusInputs = {
   problems: [],
   payment: null,
