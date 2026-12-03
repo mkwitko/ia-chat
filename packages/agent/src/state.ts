@@ -1,4 +1,4 @@
-import type { AgentState } from '@app/ai';
+import type { AgentPreferences, AgentState } from '@app/ai';
 
 const DATE_TIME: Intl.DateTimeFormatOptions = {
   weekday: 'long',
@@ -18,6 +18,10 @@ export interface StateSources {
   summary: string | null;
   /** H-70: closed now and the owner chose to only promise the next business day. */
   nextDayOnly?: boolean;
+  /** H-78: chunks of the owner's material picked for this turn (`loadReference`). */
+  reference?: readonly string[];
+  /** H-80: the contact's preferences set by the owner. */
+  preferences?: AgentPreferences;
 }
 
 export function buildState({
@@ -27,6 +31,8 @@ export function buildState({
   firstMessage,
   summary,
   nextDayOnly = false,
+  reference = [],
+  preferences,
 }: StateSources): AgentState {
   return {
     now: now.toLocaleString(LOCALE, { ...DATE_TIME, timeZone: timezone }),
@@ -36,5 +42,7 @@ export function buildState({
     firstMessage,
     summary: summary ?? undefined,
     nextDayOnly,
+    reference,
+    ...(preferences ? { preferences } : {}),
   };
 }

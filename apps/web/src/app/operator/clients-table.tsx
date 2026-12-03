@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import type { ClientRow } from './operator-api';
+import { useSetQualityReview, type ClientRow } from './operator-api';
 import { OperatorCopy as Copy } from './operator-copy';
 
 interface Props {
@@ -53,6 +53,9 @@ function ClientLine({
         {Copy.problemsLine(row.failedTurns, row.discardedTurns, row.handoffs)}
       </td>
       <td className="px-3 py-2">
+        <ReviewToggle row={row} />
+      </td>
+      <td className="px-3 py-2">
         <Button
           variant="outline"
           size="sm"
@@ -64,5 +67,24 @@ function ClientLine({
         </Button>
       </td>
     </tr>
+  );
+}
+
+/** H-79: the weekly review costs Neurons, so it is the operator's switch, off by default. */
+function ReviewToggle({ row }: Readonly<{ row: ClientRow }>) {
+  const toggle = useSetQualityReview();
+  return (
+    <Button
+      variant={row.qualityReview ? 'default' : 'outline'}
+      size="sm"
+      aria-pressed={row.qualityReview}
+      aria-label={Copy.reviewHint(row.name, row.qualityReview)}
+      disabled={toggle.isPending}
+      onClick={() => {
+        toggle.mutate({ tenantId: row.id, enabled: !row.qualityReview });
+      }}
+    >
+      {row.qualityReview ? Copy.reviewOn : Copy.reviewOff}
+    </Button>
   );
 }

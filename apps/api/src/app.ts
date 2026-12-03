@@ -42,6 +42,8 @@ import { registerSupportRoutes } from './support/support-routes.ts';
 import { registerDocumentRoute } from './billing/document.ts';
 import { registerKnowledgeRoutes } from './setup/knowledge-routes.ts';
 import { registerUnansweredRoutes } from './setup/unanswered-routes.ts';
+import { registerFaqGenerateRoutes } from './setup/faq-generate-routes.ts';
+import { registerMaterialRoutes } from './setup/material/material-routes.ts';
 import { registerLocationRoutes } from './setup/location-routes.ts';
 import { registerPlacesRoutes } from './setup/places-routes.ts';
 import { registerProfessionalRoutes } from './setup/professionals-routes.ts';
@@ -192,11 +194,11 @@ function registerInbox(
 function registerModelRoutes(app: FastifyInstance, deps: AppDeps): void {
   registerSimulatorRoutes(app, { gateway: deps.simulatorGateway });
   registerUnansweredRoutes(app, { gateway: deps.simulatorGateway });
+  registerFaqGenerateRoutes(app, { gateway: deps.simulatorGateway });
   registerToneLearnRoutes(app, { gateway: deps.simulatorGateway });
-  registerPrefillRoutes(app, {
-    gateway: deps.simulatorGateway,
-    fetchPage: deps.prefillFetch ?? fetchPage,
-  });
+  const pages = deps.prefillFetch ?? fetchPage;
+  registerPrefillRoutes(app, { gateway: deps.simulatorGateway, fetchPage: pages });
+  registerMaterialRoutes(app, { fetchPage: pages });
 }
 
 /** Panel settings and agenda: each module registers its own guarded routes. */

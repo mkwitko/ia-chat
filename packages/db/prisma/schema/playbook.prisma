@@ -1,0 +1,14 @@
+// H-74: "Roteiro de atendimento" (spec 10, "Assistente"; spec 04, "Contexto do prompt").
+
+/// The owner's ordered steps for how the assistant conducts a conversation. Guidance only: the
+/// prompt puts it below the platform rules. No row = no roteiro in the prompt.
+model AssistantPlaybook {
+  tenantId  String   @id @map("tenant_id") @db.Uuid
+  /// [{ text, enabled }], at most 8 steps of 160 characters (core `playbookStepsSchema`).
+  steps     Json     @default("[]")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@map("assistant_playbooks")
+}

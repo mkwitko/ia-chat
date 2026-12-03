@@ -1,5 +1,5 @@
 // H-72: golden set candidates from the drafts the owner approved, edited or discarded
-// (turns.draft_text against what was sent). Anonymized in code; the file is local (gitignored),
+// (turns.draft_text against what was sent), and (H-79) the answers rated "Resposta errada". Anonymized in code; the file is local (gitignored),
 // never committed. The owner then fills each case's "label".
 //   node --env-file=.env packages/agent/scripts/golden-candidates.ts --tenant <uuid> [--limit 50]
 import { parseArgs } from 'node:util';
@@ -10,8 +10,10 @@ import {
   mergeGolden,
   readGolden,
   toCandidate,
+  toRatedCase,
   writeGolden,
   type DraftRow,
+  type RatedRow,
 } from '../../ai/eval/golden.ts';
 import { loadTenantContext } from '../src/profile.ts';
 
@@ -33,10 +35,12 @@ const db = createDb(parseEnv(process.env).DATABASE_URL);
 const rows = await db.withTenant(values.tenant, async (tx) => {
   const context = await loadTenantContext(tx, values.tenant ?? '');
   const shared = { facts: profileFacts(context.profile), names: context.personalNames };
-  return loadDraftRows(tx, { limit: Number(values.limit), ...shared });
+  const input = { limit: Number(values.limit), ...shared };
+  return { drafts: await loadDraftRows(tx, input), rated: await loadRatedRows(tx, input) };
 });
 const existing = readGolden(values.out);
-const merged = mergeGolden(existing, rows.map(toCandidate));
+const incoming = [...rows.drafts.map(toCandidate), ...rows.rated.map(toRatedCase)];
+const merged = mergeGolden(existing, incoming);
 writeGolden(values.out, merged);
 console.log(`${String(merged.length - existing.length)} novos candidatos em ${values.out}`);
 await db.client.$disconnect();
@@ -95,4 +99,45 @@ async function draftRow(tx: Tx, { turn, shared }: { turn: DraftTurn; shared: Sha
     names: [...shared.names, conversation.contact.name ?? ''].filter(Boolean),
     facts: shared.facts,
   } satisfies DraftRow;
+}
+
+async function loadRatedRows(tx: Tx, input: Shared & { limit: number }): Promise<RatedRow[]> {
+  const ratings = await tx.answerRating.findMany({
+    orderBy: { createdAt: 'desc' },
+    take: input.limit,
+    select: { messageId: true, reason: true },
+  });
+  const rows: RatedRow[] = [];
+  for (const rating of ratings) {
+    const message = await tx.message.findFirst({
+      where: { id: rating.messageId, text: { not: null } },
+      select: {
+        conversationId: true,
+        text: true,
+        createdAt: true,
+        conversation: { select: { contact: { select: { name: true } } } },
+      },
+    });
+    if (!message) continue;
+    const before = await tx.message.findMany({
+      where: {
+        conversationId: message.conversationId,
+        imported: false,
+        text: { not: null },
+        createdAt: { lt: message.createdAt },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: HISTORY,
+      select: { author: true, text: true },
+    });
+    rows.push({
+      messageId: rating.messageId,
+      reason: rating.reason,
+      reply: message.text ?? '',
+      history: before.toReversed().map((m) => ({ author: m.author, text: m.text ?? '' })),
+      names: [...input.names, message.conversation.contact.name ?? ''].filter(Boolean),
+      facts: input.facts,
+    });
+  }
+  return rows;
 }

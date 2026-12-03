@@ -9,6 +9,12 @@ export interface Service {
   durationMinutes: number;
   priceCents: number;
   visibleToPatient: boolean;
+  /** H-80: short logistics the assistant quotes; null = not filled. */
+  whatToBring?: string | null;
+  preparation?: string | null;
+  attire?: string | null;
+  /** Null falls back to the clinic-wide policy (Meu consultório). */
+  cancellationPolicy?: string | null;
 }
 export type ServiceInput = Omit<Service, 'id'>;
 export interface ServicesView {
@@ -120,8 +126,9 @@ export const useArchiveService = () =>
   useWrite(Path.services, (id: string) => api(`${Path.services}/${id}`, { method: Method.delete }));
 export const useSaveLocation = () =>
   useWrite(Path.location, (body: Location) => api(Path.location, { method: Method.put, body }));
+/** H-78: a draft from the owner's material carries the source it came from. */
 export const useCreateKnowledge = () =>
-  useWrite(Path.knowledge, (body: KnowledgeInput) =>
+  useWrite(Path.knowledge, (body: KnowledgeInput & { documentId?: string }) =>
     api(Path.knowledge, { method: Method.post, body }),
   );
 export const useUpdateKnowledge = () =>
@@ -142,6 +149,15 @@ export const useSuggestAnswer = () =>
       api<{ suggestion: string }>(`${Path.knowledge}/unanswered/suggest`, {
         method: Method.post,
         body: { question },
+      }),
+  });
+/** H-77, "Gerar perguntas": drafts only, behind a click; each one is added through the form. */
+export const useGenerateQuestions = () =>
+  useMutation({
+    mutationFn: () =>
+      api<{ items: KnowledgeInput[] }>(`${Path.knowledge}/generate`, {
+        method: Method.post,
+        body: {},
       }),
   });
 export const useArchiveKnowledge = () =>

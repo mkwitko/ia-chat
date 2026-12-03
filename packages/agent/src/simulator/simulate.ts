@@ -11,6 +11,7 @@ import { identified, introducedAfter } from '../identity.ts';
 import type { AgentInput } from '../input.ts';
 import { prefilter, PrefilterKind } from '../prefilter.ts';
 import { loadTenantContext, type TenantContext } from '../profile.ts';
+import { loadReference, patientQuery } from '../reference.ts';
 import { AgendaToolName, handoffTool, ToolName, unansweredTool } from '../shared-tools.ts';
 import { buildState } from '../state.ts';
 import { sourcesOf, type Source } from './sources.ts';
@@ -58,10 +59,12 @@ export async function simulateTurn(
   request: SimulationRequest,
 ): Promise<SimulationReply> {
   const now = deps.now?.() ?? new Date();
-  const tenant = await deps.db.withTenant(request.tenantId, (tx) =>
-    loadTenantContext(tx, request.tenantId),
-  );
   const chat = request.messages.slice(-HISTORY_LIMIT);
+  const history = chat.map(toModelMessage);
+  const { tenant, reference } = await deps.db.withTenant(request.tenantId, async (tx) => ({
+    tenant: await loadTenantContext(tx, request.tenantId),
+    reference: await loadReference(tx, patientQuery(history)),
+  }));
   const input: AgentInput = {
     ...tenant,
     profile: withFormality(tenant, request.formality),
@@ -72,8 +75,9 @@ export async function simulateTurn(
       firstMessage: !chat.some((message) => message.role === SimRole.assistant),
       summary: null,
       nextDayOnly: nextDayOnly(tenant, now),
+      reference,
     }),
-    history: chat.map(toModelMessage),
+    history,
   };
   const fixed = fixedReply(input, chat.at(-1)?.text ?? '');
   if (fixed)
@@ -149,7 +153,7 @@ function simulatorTools(
 ): ToolSet {
   const essential = {
     [ToolName.handoff]: handoffTool(effects),
-    [ToolName.unanswered]: unansweredTool(() => Promise.resolve()),
+    [ToolName.unanswered]: unansweredTool(() => Promise.resolve(), effects),
   };
   if (input.plan === Plan.essencial || input.state.nextDayOnly) return essential;
   // record: false leaves no offered slots behind; the conversation id is never stored.

@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
+import { registerLearningRoutes } from './learning-routes.ts';
 import { DraftAction, decideDraft, OutboundResult, sendFromPanel } from './outbound.ts';
 import { listConversations, readConversation } from './view.ts';
 
@@ -31,6 +32,8 @@ export function registerInboxRoutes(app: FastifyInstance, deps: { send: ChannelS
   app.post(READ_PATH, guard, markRead);
   app.post(MESSAGES_PATH, guard, (request, reply) => outbound(request, reply, deps.send));
   app.post(DRAFT_PATH, guard, (request, reply) => draft(request, reply, deps.send));
+  // H-79: the professional's reply as an answer, and "Resposta errada" (assistant managers only).
+  registerLearningRoutes(app);
 }
 
 const invalid = (reply: FastifyReply) =>

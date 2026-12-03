@@ -21,3 +21,55 @@ model QualityWeek {
   @@unique([tenantId, weekStart])
   @@map("quality_weeks")
 }
+
+/// Mirrors FailureKind in packages/ai/eval/taxonomy.ts (H-72).
+enum FailureKind {
+  invented_fact
+  wrong_price_or_time
+  missed_handoff
+  missed_urgency
+  clinical_advice
+  tone_off
+  too_long
+  asked_too_much
+  ignored_question
+  wrong_tool
+  privacy_leak
+}
+
+/// H-79: "Resposta errada" on one assistant message. Only the reason: the correct answer went to
+/// the knowledge base or the tone examples, never here. Feeds the quality card and the golden set.
+model AnswerRating {
+  id             String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId       String      @map("tenant_id") @db.Uuid
+  conversationId String      @map("conversation_id") @db.Uuid
+  messageId      String      @map("message_id") @db.Uuid
+  reason         FailureKind
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  conversation Conversation @relation("AnswerRating_conversation", fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, messageId])
+  @@map("answer_ratings")
+}
+
+/// H-79: the judge's grade of one conversation in one week. No text, no note: pass or fail, the
+/// failure kinds and the Neurons it cost (the weekly cap reads them).
+model QualityReview {
+  id             String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId       String        @map("tenant_id") @db.Uuid
+  conversationId String        @map("conversation_id") @db.Uuid
+  /// First local day of the week (Monday), as in quality_weeks.
+  weekStart      DateTime      @map("week_start") @db.Date
+  passed         Boolean
+  failures       FailureKind[] @default([])
+  neurons        Int           @default(0)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  conversation Conversation @relation("QualityReview_conversation", fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, weekStart, conversationId])
+  @@map("quality_reviews")
+}

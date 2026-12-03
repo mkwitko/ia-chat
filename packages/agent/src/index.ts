@@ -18,6 +18,7 @@ export { identified, introducedAfter } from './identity.ts';
 export type { AgentInput } from './input.ts';
 export { HEALTH_URGENCY_TERMS, prefilter, PrefilterKind } from './prefilter.ts';
 export { loadTenantContext, type TenantContext } from './profile.ts';
+export { loadReference, patientQuery } from './reference.ts';
 export {
   AgendaToolName,
   handoffTool,
@@ -37,4 +38,5 @@ export {
 } from './simulator/simulate.ts';
 export { SourceKind, sourcesOf, type Source } from './simulator/sources.ts';
 export { buildState } from './state.ts';
+export { conversationPreferences, preferencesOf } from './preferences.ts';
 export { cancellationText, hoursLines, nextDayOnly, withinHours, type HoursRule } from './hours.ts';

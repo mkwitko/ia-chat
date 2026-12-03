@@ -15,6 +15,7 @@ import { ConsentSection } from './customer-consent';
 import { FeatureKey, useFeatureOn } from '../features/features-api';
 import { CrmSections } from './customer-crm';
 import { PackagesSection } from './customer-packages';
+import { PreferencesSection } from './customer-preferences';
 import { ReadingsSection } from './customer-readings';
 import { ExamsSection } from './customer-exams';
 import { CustomerFacts } from './customer-facts-card';
@@ -62,6 +63,7 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
       <div className="grid content-start">
         <EmailSection customer={customer} />
         <AppointmentsSection appointments={customer.appointments} />
+        <PreferencesSection customer={customer} />
         {packagesOn && <PackagesSection customerId={customer.id} />}
       </div>
       <div className="grid content-start">

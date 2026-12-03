@@ -112,6 +112,12 @@ model Service {
   priceCents       Int      @map("price_cents")
   /// H-52: Pix deposit asked when the assistant books this service; null = no deposit.
   depositCents     Int?     @map("deposit_cents")
+  /// H-80: short logistics the assistant may quote; never clinical guidance. Null = not filled.
+  whatToBring        String? @map("what_to_bring")
+  preparation        String?
+  attire             String?
+  /// H-80: this service's own rule; null falls back to the clinic-wide one in business_profile.
+  cancellationPolicy String? @map("cancellation_policy")
   visibleToPatient Boolean  @default(true) @map("visible_to_patient")
   active           Boolean  @default(true)
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
@@ -211,13 +217,18 @@ model KnowledgeItem {
   question  String
   answer    String?
   source    KnowledgeSource @default(manual)
-  active    Boolean         @default(true)
-  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  active     Boolean         @default(true)
+  /// H-78: the material an approved draft came from; cleared when that material is removed.
+  /// The API checks the id under RLS before linking.
+  documentId String?         @map("document_id") @db.Uuid
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  tenant   Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  document KnowledgeDocument? @relation("KnowledgeItem_document", fields: [documentId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, active])
+  @@index([tenantId, documentId])
   @@map("knowledge_items")
 }
 
@@ -225,4 +236,6 @@ enum KnowledgeSource {
   manual
   unanswered
   history
+  /// H-79: the professional's own reply (or correction) saved as an answer.
+  correction
 }

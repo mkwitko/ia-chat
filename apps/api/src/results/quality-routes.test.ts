@@ -1,6 +1,12 @@
 import { KnowledgeSource, Plan } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
+import {
+  createTenant,
+  newConversation,
+  signUpVerified,
+  startTestApp,
+  type TestContext,
+} from '../test-support.ts';
 
 // H-59: the owner reads the latest weekly summary; it is a Pro feature the owner can turn off.
 
@@ -70,6 +76,40 @@ describe('GET /api/results/quality', () => {
       handedOff: 2,
       firstResponse: { sample: 8, medianSeconds: 90 },
       suggestions: [{ id: openId, question: 'Aceita convênio?', count: 3 }],
+    });
+  });
+
+  it('shows the weekly review only once the operator turns it on (H-79)', async () => {
+    expect((await get()).json()).toMatchObject({ review: null });
+    await ctx.db.client.tenant.update({
+      where: { id: tenantId },
+      data: { qualityReviewEnabled: true },
+    });
+    const conversationId = await newConversation(ctx, tenantId);
+    const passedId = await newConversation(ctx, tenantId);
+    await ctx.db.withTenant(tenantId, async (tx) => {
+      await tx.qualityReview.createMany({
+        data: [
+          { tenantId, conversationId, weekStart: WEEK, passed: false, failures: ['too_long'] },
+          { tenantId, conversationId: passedId, weekStart: WEEK, passed: true },
+        ],
+      });
+      await tx.answerRating.create({
+        data: {
+          tenantId,
+          conversationId,
+          messageId: conversationId,
+          reason: 'too_long',
+          createdAt: new Date('2027-01-05T12:00:00Z'),
+        },
+      });
+    });
+    expect((await get()).json()).toMatchObject({
+      review: {
+        weeks: [{ weekStart: '2027-01-04', reviewed: 2, passed: 1 }],
+        topFailures: [{ kind: 'too_long', count: 2 }],
+        worst: [{ conversationId, name: 'Paciente Fictício', failures: ['too_long'] }],
+      },
     });
   });
 

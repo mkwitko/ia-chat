@@ -1,6 +1,8 @@
 import type { AgentProfile } from '@app/ai';
 import {
+  activeSteps,
   mergePolicies,
+  parsePlaybook,
   parseBusinessProfile,
   parsePolicy,
   parseToneAnswers,
@@ -8,6 +10,7 @@ import {
   SPECIALTY_OPTIONS,
   type OutsideHours,
   TemplateId,
+  type ServiceDetailKey,
   type SpecialtyPolicy,
 } from '@app/core';
 import { businessOf } from './business.ts';
@@ -113,6 +116,7 @@ async function loadProfile(
     where: { active: true, answer: { not: null } },
     orderBy: { createdAt: 'asc' },
   });
+  const playbook = await tx.assistantPlaybook.findFirst({ select: { steps: true } });
   // The professional's weekly rules; without any, the assistant has no hours to state.
   const rules = professional
     ? await tx.availabilityRule.findMany({ where: { professionalId: professional.id } })
@@ -134,20 +138,27 @@ async function loadProfile(
     arrival: location?.arrivalInstructions ?? undefined,
     knowledge: knowledge.map((item) => ({ question: item.question, answer: item.answer ?? '' })),
     business: businessOf(tenant.businessProfile, { team, otherPlaces }),
+    playbook: activeSteps(parsePlaybook(playbook?.steps)),
   };
   return { profile, availability: rules, tone: parseToneAnswers(professional?.toneAnswers) };
 }
 
-function serviceOf(service: {
-  id: string;
-  name: string;
-  durationMinutes: number;
-  priceCents: number;
-}): AgentProfile['services'][number] {
+function serviceOf(
+  service: { id: string; name: string; durationMinutes: number; priceCents: number } & Required<
+    Record<ServiceDetailKey, string | null>
+  >,
+): AgentProfile['services'][number] {
   return {
     id: service.id,
     name: service.name,
     minutes: service.durationMinutes,
     priceCents: service.priceCents,
+    // H-80: the four short fields, as data for "o que preciso levar?".
+    details: {
+      whatToBring: service.whatToBring,
+      preparation: service.preparation,
+      attire: service.attire,
+      cancellationPolicy: service.cancellationPolicy,
+    },
   };
 }

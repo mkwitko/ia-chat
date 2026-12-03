@@ -1,3 +1,4 @@
+import { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from '@app/ai';
 import { tool } from 'ai';
 import * as z from 'zod';
 
@@ -56,15 +57,21 @@ export function handoffTool(effects: ToolEffects) {
   });
 }
 
-/** `record` stores the question (the worker) or does nothing (the simulator). */
-export function unansweredTool(record: (question: string) => Promise<unknown>) {
+/**
+ * `record` stores the question (the worker) or does nothing (the simulator). H-79: it also hands
+ * the conversation to the professional, the honest "não sei".
+ */
+export function unansweredTool(
+  record: (question: string) => Promise<unknown>,
+  effects: ToolEffects,
+) {
   return tool({
-    description:
-      'Registra uma pergunta sobre o consultório que o perfil não responde, para o profissional completar a base.',
+    description: UNANSWERED_TOOL_TEXT,
     inputSchema: z.object({ pergunta: z.string().min(1).max(MAX_QUESTION_LENGTH) }),
     execute: async ({ pergunta }) => {
       await record(pergunta);
-      return OK;
+      effects.handoff = true;
+      return UNANSWERED_DONE;
     },
   });
 }

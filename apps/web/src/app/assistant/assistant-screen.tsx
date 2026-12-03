@@ -1,4 +1,12 @@
-import { BookOpen, Gauge, MessageSquareText, PenLine, Send, UserRound } from 'lucide-react';
+import {
+  BookOpen,
+  Gauge,
+  ListOrdered,
+  MessageSquareText,
+  PenLine,
+  Send,
+  UserRound,
+} from 'lucide-react';
 import { MoreCopy } from '@/copy';
 import { Route } from '@/routes';
 import { summaryOf } from '../clinic/clinic-model';
@@ -16,14 +24,17 @@ import {
   identitySummary,
   knowledgeSummary,
   messagesSummary,
+  playbookSummary,
   toneSummary,
 } from './assistant-model';
+import { usePlaybook } from './playbook-api';
 import { useAssistantSettings } from './settings-api';
 
 /** How it answers: autonomy, introduction and the way it writes. */
 function useHowItems(): SummaryItem[] {
   const settings = useAssistantSettings();
   const onboarding = useOnboarding();
+  const playbook = usePlaybook();
   return [
     {
       label: Copy.autonomy,
@@ -36,6 +47,12 @@ function useHowItems(): SummaryItem[] {
       to: Route.assistantIdentity,
       icon: UserRound,
       summary: summaryOf(settings, (data) => identitySummary(data.identityMode)),
+    },
+    {
+      label: Copy.playbook,
+      to: Route.assistantPlaybook,
+      icon: ListOrdered,
+      summary: summaryOf(playbook, (data) => playbookSummary(data.steps)),
     },
     {
       label: Copy.tone,

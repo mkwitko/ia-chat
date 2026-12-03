@@ -34,8 +34,13 @@ export const OperatorCopy = defineMessages({
       'Custo de IA',
       'Margem',
       'Problemas',
+      'Avaliação semanal',
       'Acesso',
     ],
+    reviewOn: 'Ligada',
+    reviewOff: 'Desligada',
+    reviewHint: (name: string, on: boolean) =>
+      `${on ? 'Desligar' : 'Ligar'} a avaliação semanal das respostas de ${name} (até 20 conversas e 3.000 Neurons por semana)`,
     connected: 'Conectado',
     notConnected: 'Sem conexão',
     request: REQUEST,

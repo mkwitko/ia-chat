@@ -151,6 +151,12 @@ export async function readCustomer(tx: Tx, id: string, query: Pick<CustomerQuery
     /** H-58: the private note; null while the CRM feature is off. Never in the list. */
     notes: query.crm ? contact.notes : null,
     email: contact.email,
+    /** H-80: what the assistant uses to address the client and rank free slots. */
+    preferences: {
+      callName: contact.callName,
+      preferredPeriod: contact.preferredPeriod,
+      preferredWeekdays: contact.preferredWeekdays,
+    },
     createdAt: contact.createdAt,
     ...(await history(tx, id)),
   };

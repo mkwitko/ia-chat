@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
+import { EmptyArt, EmptyArtDrawing } from '../screens/empty-art';
 import { useLearnTone, type LearnedStyle } from './tone-learn-api';
 import { ToneLearnCopy as Copy } from './tone-learn-copy';
 import { ToneLearnPick } from './tone-learn-pick';
@@ -23,22 +25,29 @@ export function ToneLearn({
     learn.reset();
   };
   return (
-    <div className="grid justify-items-start gap-3 rounded-lg border bg-card p-4">
-      <p className="text-sm font-semibold">{Copy.title}</p>
+    <section className="grid gap-4 rounded-2xl border-2 border-jade/40 bg-jade-soft/60 p-5 md:p-6">
+      <div className="grid justify-items-center gap-3 text-center sm:flex sm:items-center sm:gap-6 sm:text-left">
+        <EmptyArtDrawing art={EmptyArt.importChat} />
+        <div className="grid justify-items-center gap-2 sm:justify-items-start">
+          <h2 className="text-xl">{Copy.title}</h2>
+          <p className="text-pretty text-muted-foreground">{Copy.lead}</p>
+          {!open && (
+            <Button
+              type="button"
+              className="mt-1"
+              onClick={() => {
+                setOpen(true);
+              }}
+            >
+              <MessageCircle aria-hidden="true" />
+              {Copy.open}
+            </Button>
+          )}
+        </div>
+      </div>
       <p className="text-sm text-muted-foreground">{Copy.why}</p>
-      {!open && (
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            setOpen(true);
-          }}
-        >
-          {Copy.open}
-        </Button>
-      )}
       {open && <Steps learn={learn} onClose={close} onUse={onUse} />}
-    </div>
+    </section>
   );
 }
 

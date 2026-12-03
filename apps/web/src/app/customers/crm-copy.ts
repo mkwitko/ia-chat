@@ -16,7 +16,7 @@ export const CrmCopy = defineMessages({
     notesHeading: 'Anotação particular',
     notesLabel: 'Anotação',
     notesHint:
-      'Só você vê. Não escreva queixa, diagnóstico nem dado de saúde: isso fica só na conversa. Aqui vão lembretes do dia a dia, como “prefere à tarde”.',
+      'Só você vê. Não escreva queixa, diagnóstico nem dado de saúde: isso fica só na conversa. Aqui vão lembretes do dia a dia, como “veio por indicação da irmã”. Horário preferido e apelido ficam em Preferências.',
     notesSave: 'Salvar anotação',
     notesSaved: 'Anotação salva.',
     filterTags: 'Filtrar por etiqueta',

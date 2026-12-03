@@ -4,9 +4,11 @@ import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { AddButton } from './add-button';
+import { FaqLibrary } from './faq-library';
 import { feedback } from './feedback';
 import { RowActions } from './fields';
 import { KnowledgeForm } from './knowledge-form';
+import { MaterialSection } from './material-section';
 import {
   useArchiveKnowledge,
   useCreateKnowledge,
@@ -43,6 +45,8 @@ function KnowledgeContent({ view }: Readonly<{ view: KnowledgeView }>) {
   return (
     <div className="grid gap-10 pt-4 pb-10">
       <UnansweredList items={view.unanswered} />
+      <FaqLibrary base={view.items} />
+      <MaterialSection />
       <section className="grid gap-3">
         <h2 className="text-lg">{Copy.baseHeading}</h2>
         {view.items.length === 0 && edit.editing !== NEW_ITEM && <EmptyBase />}

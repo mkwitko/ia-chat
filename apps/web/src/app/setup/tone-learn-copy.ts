@@ -6,9 +6,10 @@ import { EmojiUse, Formality, ReplyLength } from './setup-api';
 
 export const ToneLearnCopy = defineMessages({
   [Locale.ptBR]: {
-    title: 'Aprender com as minhas conversas',
+    title: 'Importar conversas do WhatsApp',
+    lead: 'O jeito mais rápido: o assistente lê as suas mensagens e aprende a escrever como você.',
     why: 'Escolha conversas ou cole mensagens suas. O assistente lê só o que você escreveu, nunca o que o cliente escreveu. Nomes, telefones, datas, horários, valores e endereços são trocados por marcadores antes de sair do sistema, e mensagens sobre saúde ficam de fora. Nada muda até você conferir e usar.',
-    open: 'Escolher conversas ou colar mensagens',
+    open: 'Importar minhas conversas',
     conversations: 'Conversas',
     conversationsEmpty: 'Ainda não há conversas. Cole mensagens suas abaixo.',
     selected: (count: number, max: number) => `${String(count)} de ${String(max)} conversas`,
