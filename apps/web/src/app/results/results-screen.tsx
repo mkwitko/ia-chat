@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
 import { ChoicePills } from '../screens/choice-pills';
+import { RiseBlock } from '../screens/rise';
 import { Screen } from '../screens/screen';
 import { HelpArticle } from '../screens/screen-help';
 import { MetricGridSkeleton } from './metric';
@@ -64,13 +65,21 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
   const shown = results.period === Period.month ? previous : undefined;
   return (
     <div className="grid gap-6 pt-6 pb-10">
-      <ConversationsSection results={results} previous={shown} />
-      <AgendaSection results={results} previous={shown} />
-      <ClientsSection results={results} previous={shown} />
+      <RiseBlock>
+        <ConversationsSection results={results} previous={shown} />
+      </RiseBlock>
+      <RiseBlock index={1}>
+        <AgendaSection results={results} previous={shown} />
+      </RiseBlock>
+      <RiseBlock index={2}>
+        <ClientsSection results={results} previous={shown} />
+      </RiseBlock>
       {results.recoveredMoney && (
-        <MoneySection results={results}>
-          <RecoveredSection money={results.recoveredMoney} minSample={results.minSample} />
-        </MoneySection>
+        <RiseBlock index={3}>
+          <MoneySection results={results}>
+            <RecoveredSection money={results.recoveredMoney} minSample={results.minSample} />
+          </MoneySection>
+        </RiseBlock>
       )}
       <TeamResults team={results.byProfessional} />
       <div className="px-4 md:px-0">
