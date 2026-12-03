@@ -10,7 +10,7 @@ import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { useBilling, useCancel, type Billing } from './billing-api';
-import { BillingCopy as Copy } from './billing-copy';
+import { BillingCopy as Copy, PLAN_LABEL } from './billing-copy';
 import { DocumentForm } from './document-form';
 import { Plans } from './billing-plans';
 import { onBillingError } from './billing-errors';
@@ -45,6 +45,18 @@ function BillingContent({ billing }: Readonly<{ billing: Billing }>) {
           <CreditCard className="size-6" aria-hidden="true" />
         </span>
         <p className="max-w-sm text-sm">{Copy.off}</p>
+      </div>
+    );
+  if (billing.complimentary)
+    return (
+      <div className={`${CARD} justify-items-center py-10 text-center`} role="status">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-jade-soft text-jade-ink">
+          <CreditCard className="size-6" aria-hidden="true" />
+        </span>
+        <p className="text-lg font-semibold">
+          {Copy.complimentary(PLAN_LABEL[billing.plan] ?? billing.plan)}
+        </p>
+        <p className="max-w-sm text-sm text-muted-foreground">{Copy.complimentaryHint}</p>
       </div>
     );
   return (

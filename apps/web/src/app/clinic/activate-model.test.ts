@@ -6,6 +6,7 @@ import { ActivateCopy as Copy } from './clinic-copy';
 const billing = {
   enabled: true,
   subscribed: false,
+  complimentary: false,
   setupFeeDue: false,
   setupFeeOpen: false,
   awaitingActivation: true,
@@ -14,6 +15,16 @@ const billing = {
 };
 
 describe('activate card (owner, 03/12/2026: the first month is charged on activation)', () => {
+  it('lets a courtesy account turn on with no plan and no fee', () => {
+    const courtesy = {
+      ...billing,
+      complimentary: true,
+      setupFeeDue: true,
+      awaitingActivation: false,
+    };
+    expect(activateState(true, courtesy)).toEqual({ text: Copy.ready, canTurnOn: true });
+  });
+
   it('waits for the setup, then for the plan and the setup fee', () => {
     expect(activateState(false, billing)).toEqual({ text: Copy.notReady, canTurnOn: false });
     const noPlan = { ...billing, setupFeeDue: true, awaitingActivation: false };
