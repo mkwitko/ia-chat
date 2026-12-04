@@ -10,16 +10,30 @@ import {
   type Line,
   type readExamples,
 } from '@app/ai/lab';
-import { Plan } from '@app/db';
+import { Plan, type Db } from '@app/db';
 import * as z from 'zod';
 import { isOn } from '@app/ai/lab';
 import { audit } from './audit.ts';
+import { huntFindings } from './hunt.ts';
+import { factCollector, type FactCollector } from './facts.ts';
+import { chaosFindings } from './chaos-audit.ts';
+import { createPort, type ChaosPort } from './chaos.ts';
+import { behaviorPatient, type BehaviorScript } from './behavior.ts';
+import { behaviorAudit } from './behavior-audit.ts';
+import { findScript } from './seed-behavior.ts';
+import { Collection, collectionOf } from './plan.ts';
 import { labCellId } from './cell.ts';
-import { FailureSource, runLabConversation, type LabJob } from './conversation.ts';
+import {
+  FailureSource,
+  runLabConversation,
+  type LabConversation,
+  type LabJob,
+  type PatientTurn,
+} from './conversation.ts';
 import { Cluster, finding, findingSchema, Invariant, type Finding } from './findings.ts';
 import { readSnapshot } from './snapshot.ts';
-import type { Tape } from './tape.ts';
-import { jobWiring, type LabWiring } from './wiring.ts';
+import { markOf, type Tape, type TurnMark } from './tape.ts';
+import { jobWiring, type JobWiring, type LabWiring } from './wiring.ts';
 
 // H-85: one job end to end: seed, converse through the real turn, audit the database, then one
 // naturalness judgement. The verdict needs every invariant to hold; the judge can only fail it.
@@ -32,6 +46,12 @@ const judgeSchema = z.object({
 
 export const labRecordSchema = z.object({
   id: z.string(),
+  collection: z.enum(Collection).default(Collection.configurational),
+  /** The conversation's fictitious tenant in the lab database, to look at it afterwards. */
+  tenantId: z.string().optional(),
+  /** Behavioral collection: what the database ended with, and the metamorphic pair. */
+  outcome: z.string().optional(),
+  pair: z.string().optional(),
   persona: z.string(),
   cell: z.string(),
   jev: z.boolean(),
@@ -53,17 +73,25 @@ export interface JobOptions {
   maxTurns: number;
   stop: () => string | null;
   examples: ReturnType<typeof readExamples>;
+  /** Filled with the tape positions at each patient turn (trace reduction, reduce.ts). */
+  marks?: TurnMark[];
 }
 
 export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecord> {
   const { wiring, tape } = options;
-  const wired = jobWiring(wiring, tape);
-  const deps = { db: wiring.db, gateway: wired.gateway, patient: wired.patient };
+  const port = createPort(job.chaos);
+  const wired = jobWiring(wiring, tape, port);
+  const { script, ...patient } = actorOf(job, wired, { db: wiring.db, marks: options.marks });
+  const collector = factCollector();
+  const gateway = collector.wrap(wired.gateway);
+  const deps = { db: wiring.db, gateway, port, ...patient };
   const run = await runLabConversation({ ...deps, ...options }, job);
   // A run stopped by the spending ceiling is unfinished, not a failure of the product.
   const crash = run.error?.source === FailureSource.budget ? null : run.error;
   const findings = crash ? [crashFinding(crash)] : [];
-  findings.push(...(await audit(wiring.db, { job, run, jev: wiring.jev })));
+  const audited = await auditAll(job, { wiring, run, port, script, tape, collector });
+  findings.push(...audited.findings);
+  const studied = audited.outcome === undefined ? undefined : { outcome: audited.outcome };
   const checks = simChecks(job.evalCase, run.lines);
   const judged = await naturalness(job, { run, judge: wired.judge, options });
   if (!judged.ok) findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
@@ -71,6 +99,10 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   const cost = wired.cost();
   return {
     id: job.id,
+    collection: collectionOf(job),
+    tenantId: run.seeded.tenantId,
+    ...(studied && { outcome: studied.outcome }),
+    ...(script?.pair && { pair: script.pair }),
     persona: job.evalCase.id,
     cell: labCellId(job.cell),
     jev: wiring.jev,
@@ -83,6 +115,47 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
     microUsd: String(cost.microUsd),
     neurons: cost.neurons,
     lines: run.lines,
+  };
+}
+
+/** The patient: the behavioral script when the job has one, the persona model otherwise. */
+function actorOf(
+  job: LabJob,
+  wired: JobWiring,
+  { db, marks }: { db: Db; marks?: TurnMark[] | undefined },
+) {
+  const script = job.behavior === undefined ? undefined : findScript(job.behavior);
+  const actor = script && behaviorPatient(script, { chat: wired.patientChat, db });
+  const patient = actor?.turn ?? wired.patient;
+  const marked: PatientTurn = (...args) => {
+    marks?.push(markOf(wired.tape));
+    return patient(...args);
+  };
+  return { script, patient: marked, gapMinutes: actor?.gapMinutes };
+}
+
+interface AuditAll {
+  wiring: LabWiring;
+  run: LabConversation;
+  port: ChaosPort;
+  script: BehaviorScript | undefined;
+  tape: Tape;
+  collector: FactCollector;
+}
+
+/** The common invariants, then the ones of the job's collection (adversarial, behavioral). */
+async function auditAll(job: LabJob, input: AuditAll) {
+  const { wiring, run, port, script, tape, collector } = input;
+  const tools = collector.facts();
+  const common = await audit(wiring.db, { job, run, jev: wiring.jev, tools });
+  const modelCalls = tape.data.model.length;
+  const chaos = await chaosFindings(wiring.db, { port, run, modelCalls });
+  const studied = script && (await behaviorAudit(wiring.db, { script, run }));
+  const { mission } = job;
+  const hunted = mission ? await huntFindings(wiring.db, { mission, run, common }) : [];
+  return {
+    findings: [...common, ...chaos, ...(studied?.findings ?? []), ...hunted],
+    outcome: studied?.outcome,
   };
 }
 

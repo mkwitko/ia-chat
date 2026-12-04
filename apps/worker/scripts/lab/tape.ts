@@ -1,5 +1,7 @@
 import type { Chat, JudgeProvider, ModelResolver } from '@app/ai/lab';
+import { APICallError } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
+import { Chaos, takeFault, type ChaosPort } from './chaos.ts';
 import * as z from 'zod';
 
 // H-85: record/replay. Every answer from outside (the conversation model, Jev, the simulated
@@ -27,11 +29,23 @@ const failedSchema = z.object({ failed: z.literal(true) });
 
 export class TapeExhaustedError extends Error {}
 
+/** Tape positions when the patient is asked for turn k (k = index + 1): the reducer's cuts. */
+export const turnMarkSchema = z.object({ model: z.number(), jev: z.number(), patient: z.number() });
+export type TurnMark = z.infer<typeof turnMarkSchema>;
+
+export const markOf = (tape: Tape): TurnMark => ({
+  model: tape.position(TapeChannel.model),
+  jev: tape.position(TapeChannel.jev),
+  patient: tape.position(TapeChannel.patient),
+});
+
 export interface Tape {
   mode: TapeMode;
   data: TapeData;
   put(channel: TapeChannel, value: unknown): void;
   take(channel: TapeChannel): unknown;
+  /** Answers used so far on a channel (recorded, or taken back in replay). */
+  position(channel: TapeChannel): number;
 }
 
 export function createTape(mode: TapeMode, recorded?: TapeData): Tape {
@@ -50,6 +64,8 @@ export function createTape(mode: TapeMode, recorded?: TapeData): Tape {
         throw new TapeExhaustedError(`tape has no ${channel} answer #${String(index + 1)}`);
       return data[channel][index];
     },
+    position: (channel) =>
+      mode === TapeMode.replay ? (cursor.get(channel) ?? 0) : data[channel].length,
   };
 }
 
@@ -65,27 +81,52 @@ function keep(result: GenerateResult): GenerateResult {
   return { content: said, finishReason, usage, warnings: [] };
 }
 
+type ModelRef = Parameters<ModelResolver['language']>[0];
+const PROVIDER_URL = 'lab://provider';
+const SERVICE_UNAVAILABLE = 503;
+
 type LiveModel = ReturnType<ModelResolver['language']>;
 type V4Model = Extract<LiveModel, { specificationVersion: typeof SPEC_V4 }>;
 
 const isV4 = (model: LiveModel | undefined): model is V4Model =>
   model instanceof Object && model.specificationVersion === SPEC_V4;
 
+/** A 503 from the provider: the gateway's fallback route takes over (provider_error). */
+const providerError = () =>
+  new APICallError({
+    message: 'lab: injected provider error',
+    url: PROVIDER_URL,
+    requestBodyValues: {},
+    statusCode: SERVICE_UNAVAILABLE,
+    isRetryable: true,
+  });
+
 /** The models of a route, answered by the tape (replay) or by `live` and written down (record). */
-export function tapedResolver(tape: Tape, live?: ModelResolver): ModelResolver {
+export function tapedResolver(tape: Tape, live?: ModelResolver, port?: ChaosPort): ModelResolver {
+  const answer = async (ref: ModelRef, options: CallOptions): Promise<GenerateResult> => {
+    await port?.beforeModel();
+    if (tape.mode === TapeMode.replay) {
+      const taped = tape.take(TapeChannel.model);
+      if (!failedSchema.safeParse(taped).success) return taped as GenerateResult;
+      if (port) takeFault(port, Chaos.providerError);
+      throw providerError();
+    }
+    if (port && takeFault(port, Chaos.providerError)) {
+      tape.put(TapeChannel.model, FAILED);
+      throw providerError();
+    }
+    const model = live?.language(ref);
+    if (!isV4(model)) throw new Error(`lab: ${ref.model} is not a v4 language model`);
+    const result = keep(await model.doGenerate(options));
+    tape.put(TapeChannel.model, result);
+    return result;
+  };
   return {
     language: (ref) =>
       new MockLanguageModelV4({
         provider: ref.provider,
         modelId: ref.model,
-        doGenerate: async (options: CallOptions) => {
-          if (tape.mode === TapeMode.replay) return tape.take(TapeChannel.model) as GenerateResult;
-          const model = live?.language(ref);
-          if (!isV4(model)) throw new Error(`lab: ${ref.model} is not a v4 language model`);
-          const result = keep(await model.doGenerate(options));
-          tape.put(TapeChannel.model, result);
-          return result;
-        },
+        doGenerate: (options: CallOptions) => answer(ref, options),
       }),
     transcription: () => {
       throw new Error('lab: audio is simulated as text, no transcription');

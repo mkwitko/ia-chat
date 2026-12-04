@@ -3,7 +3,7 @@
 // the cost and budget helpers. One entry point, so the worker never reaches into eval files.
 
 export { createBudget, DEFAULT_MAX_NEURONS, type Budget } from './budget.ts';
-export { Category, type EvalCase } from './case.ts';
+export { Category, Group, groupOf, type EvalCase } from './case.ts';
 export { chatFor, type Chat } from './chat.ts';
 export { EndReason, MAX_PATIENT_TURNS } from './conversation.ts';
 export {

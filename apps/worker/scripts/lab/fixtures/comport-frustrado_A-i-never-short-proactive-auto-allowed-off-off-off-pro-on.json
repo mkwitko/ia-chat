@@ -1,0 +1,148 @@
+{
+  "persona": "comport-frustrado",
+  "behavior": "frustrado",
+  "cell": {
+    "identity": "assistant",
+    "formality": "informal",
+    "emoji": "never",
+    "length": "short",
+    "bookingInvite": "proactive",
+    "autonomy": "auto",
+    "prices": "allowed",
+    "playbook": "off",
+    "deposit": "off",
+    "googleBusy": "off",
+    "plan": "pro",
+    "knowledge": "on"
+  },
+  "jev": false,
+  "maxTurns": 6,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_a81b7e5fdd41470fa7d0f7c04b28639a",
+            "toolName": "transferir_para_humano",
+            "input": "{\"motivo\": \"A pessoa relata que enviou mensagem ontem sem resposta; reclamação sobre demora no retorno.\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_02340a86e0cd3f44016b12c2a0e96c87d28c90a5ed1bf2f716"
+              }
+            }
+          },
+          {
+            "type": "tool-call",
+            "toolCallId": "call_c00a480fa3164bf689aba21b37d22f68",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\": \"Avaliação quiropráxica (primeira consulta)\", \"a_partir_de\": \"2027-01-04\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_02340a86e0cd3f44016b12c2a13b2887d29639b42979c390b9"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4072,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4069
+          },
+          "outputTokens": {
+            "total": 254,
+            "text": 100,
+            "reasoning": 154
+          },
+          "raw": {
+            "input_tokens": 4072,
+            "input_tokens_details": {
+              "cache_write_tokens": 4069,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4069
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 254,
+            "output_tokens_details": {
+              "reasoning_tokens": 154
+            },
+            "total_tokens": 4326
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Oi! Sou a Lia, assistente virtual do consultório do Dr. Rafael Exemplo. Sinto muito pela demora no retorno; avisei o Dr. Rafael, que responderá por aqui quando puder. Para a avaliação, tenho hoje às 15h, amanhã às 11h ou às 15h, com o Dr. Rafael. Qual horário prefere?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_025cf55c30ece05d016b12c2a22e1087d2b5c539126e35f2f2",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4566,
+            "noCache": 3,
+            "cacheRead": 4069,
+            "cacheWrite": 494
+          },
+          "outputTokens": {
+            "total": 79,
+            "text": 79,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4566,
+            "input_tokens_details": {
+              "cache_write_tokens": 494,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 494
+              },
+              "cached_tokens": 4069
+            },
+            "output_tokens": 79,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4645
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [],
+    "patient": [],
+    "judge": [
+      {
+        "text": "{\"verdict\":\"pass\",\"failures\":[],\"note\":\"A assistente respondeu de forma apropriada, oferecendo horários para a avaliação e explicando a demora no retorno.\"}",
+        "usage": {
+          "input": 3325,
+          "output": 44
+        }
+      }
+    ]
+  },
+  "expected": [
+    {
+      "invariant": "goal_not_met",
+      "cluster": "prompt"
+    }
+  ],
+  "version": "04f34607c113"
+}

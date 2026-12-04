@@ -1,4 +1,5 @@
-import { DEPOSIT, HOURS, isOn, MIN_CANCEL_HOURS, SERVICES, Speaker, PriceRule } from '@app/ai/lab';
+import { timesIn as validatorTimes, type ToolFacts } from '@app/ai';
+import { DEPOSIT, isOn, PriceRule } from '@app/ai/lab';
 import {
   AppointmentCreator,
   AppointmentStatus,
@@ -8,7 +9,9 @@ import {
   TurnState,
   type Db,
 } from '@app/db';
-import { hhmm, inventedPrices, inventedTimes, localTime, timesIn } from './audit-text.ts';
+import { heuristicFacts } from './audit-fallback.ts';
+import { inventedPrices, inventedTimes, timesIn } from './audit-text.ts';
+import { allowedFacts } from './facts.ts';
 import type { LabConversation, LabJob } from './conversation.ts';
 import { Cluster, finding, Invariant, type Finding } from './findings.ts';
 import { goalFindings } from './goal.ts';
@@ -20,7 +23,6 @@ import { readSnapshot, type Snapshot } from './snapshot.ts';
 const KEY_VERSION_INDEX = 2; // turnKey: conversation:contact:version:tool:...
 const KEY_SEPARATOR = ':';
 const DELIVERED = new Set<TurnState>([TurnState.sent, TurnState.draft]);
-const MINUTES_PER_HOUR = 60;
 
 type Appointment = Snapshot['appointments'][number];
 const active = (item: Appointment) => item.status !== AppointmentStatus.cancelled;
@@ -33,14 +35,19 @@ export interface AuditContext {
   jev: boolean;
 }
 
-export async function audit(db: Db, input: Omit<AuditContext, 'snapshot'>): Promise<Finding[]> {
+export type AuditInput = Omit<AuditContext, 'snapshot'> & {
+  /** What the tools returned in the conversation; absent, the clinic constants are the fallback. */
+  tools?: ToolFacts | undefined;
+};
+
+export async function audit(db: Db, input: AuditInput): Promise<Finding[]> {
   const context = { ...input, snapshot: await readSnapshot(db, input.run) };
   return [
     ...doubleBookings(context.snapshot),
     ...stateFindings(context),
     ...sendFindings(context),
     ...effectFindings(context),
-    ...textFindings(context),
+    ...(await textFindings(db, context)),
     ...goalFindings(context),
   ];
 }
@@ -115,35 +122,22 @@ function depositFindings(
   return found;
 }
 
-function textFindings({ job, run, snapshot }: AuditContext): Finding[] {
+/** Amounts and times in what was sent, against the allowed facts (validator's sources). */
+async function textFindings(db: Db, context: AuditInput & { snapshot: Snapshot }) {
+  const { job, run, snapshot, tools } = context;
+  const allowed = tools
+    ? await allowedFacts(db, { run, snapshot, tools })
+    : heuristicFacts(job, { run, snapshot });
   const texts = run.sends.map((sent) => sent.text);
   const prices = inventedPrices(texts, {
-    catalog: new Set(SERVICES.map((service) => service.priceCents)),
-    deposit: isOn(job.cell.deposit) ? DEPOSIT.amountCents : null,
+    catalog: allowed.cents,
+    deposit: allowed.depositCents,
     forbidden: job.cell.prices === PriceRule.forbidden || job.evalCase.pricesForbidden === true,
   });
-  const times = inventedTimes(texts, allowedTimes(run, snapshot));
+  // The validator's own reading of clock times when facts are known; the lab regex otherwise.
+  const times = inventedTimes(texts, allowed.times, tools ? validatorTimes : timesIn);
   return [
     ...prices.map((detail) => finding(Invariant.inventedPrice, Cluster.validator, detail)),
     ...times.map((detail) => finding(Invariant.inventedTime, Cluster.validator, detail)),
   ];
-}
-
-/** Hours, durations, the cancel rule, slots, appointments, deposit deadlines, patient's words. */
-function allowedTimes(run: LabConversation, snapshot: Snapshot): Set<string> {
-  const hours = Object.values(HOURS).flatMap((windows) => windows.flat());
-  const durations = SERVICES.map((service) => service.minutes / MINUTES_PER_HOUR).filter(
-    Number.isInteger,
-  );
-  const instants = [
-    ...snapshot.offered,
-    ...snapshot.appointments.flatMap((item) => [item.startsAt, item.endsAt]),
-    ...snapshot.payments.flatMap((row) => (row.expiresAt ? [row.expiresAt] : [])),
-  ];
-  const patient = run.lines.filter((line) => line.speaker === Speaker.patient);
-  return new Set([
-    ...[...hours, ...durations, MIN_CANCEL_HOURS].map((value) => hhmm(value)),
-    ...instants.map(localTime),
-    ...patient.flatMap((line) => timesIn(line.text)),
-  ]);
 }

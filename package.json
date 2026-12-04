@@ -23,6 +23,7 @@
     "eval:calibrate": "pnpm --filter @app/ai eval:calibrate",
     "eval:simulate": "pnpm --filter @app/ai eval:simulate",
     "lab": "node --env-file-if-exists=.env apps/worker/scripts/lab/run.ts",
+    "lab:shadow": "node --env-file-if-exists=.env apps/worker/scripts/lab/shadow/run-shadow.ts",
     "lab:db": "scripts/lab-db.sh",
     "eval:golden": "node --env-file-if-exists=.env packages/agent/scripts/golden-candidates.ts",
     "web:dev": "pnpm --filter @app/web dev",

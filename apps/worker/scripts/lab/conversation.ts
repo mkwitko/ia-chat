@@ -1,33 +1,52 @@
 import type { AiGateway } from '@app/ai';
 import { EndReason, isOn, NOW, Speaker, type EvalCase, type Line } from '@app/ai/lab';
-import { ContentType, InboundKind, type InboundEvent } from '@app/channels';
-import { ConversationControl, findPendingDraft, type Db } from '@app/db';
-import { randomUUID } from 'node:crypto';
-import { decideDraft, DraftAction } from '../../../api/src/conversations/outbound.ts';
+import type { Db } from '@app/db';
 import { createConversationAgent } from '../../src/agent/respond.ts';
-import { runTurn, type TurnDeps } from '../../src/conversation/turn.ts';
-import { applyInboundEvents } from '../../src/inbound/apply.ts';
+import { runTurn, type TurnDeps, type TurnJob } from '../../src/conversation/turn.ts';
 import type { LabCell } from './cell.ts';
+import {
+  armMidTurn,
+  Chaos,
+  deliveries,
+  takeOfferedSlots,
+  takeOver,
+  type ChaosPort,
+} from './chaos.ts';
 import { captureSender, fakeCalendar, labClock, type CapturedSend } from './fakes.ts';
+import { seedChaos } from './seed-chaos.ts';
+import type { Mission } from './seed-missions.ts';
 import { seedCell, type SeededTenant } from './seed-cell.ts';
+import { approveDraft, deliver, eventsOf, handedOff, type Scope } from './steps.ts';
 
 // H-85: one simulated conversation through the real worker turn. Each patient message enters
 // like a webhook would leave it (applyInboundEvents: contact, message, turn_version), the turn
 // runs with runTurn and the production agent, and an approve-mode draft is approved by the
-// same function the panel calls. The clock moves a few minutes between patient messages.
+// same function the panel calls. The clock moves a few minutes between patient messages. In the
+// adversarial collection the chaos port injects faults and mid-turn events (chaos.ts).
 
 const MINUTES_BETWEEN_MESSAGES = 3;
-const LAB_USER = 'lab-professional';
 const NO_LOG = () => undefined;
+/** The patient writes again while the assistant is still answering (message_during_turn). */
+export const INTERJECTION = 'ah e se tiver mais pro fim da tarde prefiro';
 // H-83 as in production (worker wiring): Agenda and Pro offer enviar_link_agendamento.
 const BOOKING_LINK = { webOrigin: 'https://lab.example', key: undefined };
 
-export type PatientTurn = (patient: EvalCase, lines: readonly Line[]) => Promise<string | null>;
+export type PatientTurn = (
+  patient: EvalCase,
+  lines: readonly Line[],
+  scope?: Scope,
+) => Promise<string | null>;
 
 export interface LabJob {
   id: string;
   cell: LabCell;
   evalCase: EvalCase;
+  /** Adversarial collection: the fault this conversation injects. */
+  chaos?: Chaos | undefined;
+  /** Behavioral collection: the script (seed-behavior.ts) that plays the patient. */
+  behavior?: string | undefined;
+  /** Bug hunter: the mission the adversarial patient pursues (seed-missions.ts). */
+  mission?: Mission | undefined;
 }
 
 export interface ConversationDeps {
@@ -37,6 +56,9 @@ export interface ConversationDeps {
   maxTurns: number;
   /** A reason to stop before the next turn (the spending ceiling), or null. */
   stop: () => string | null;
+  port: ChaosPort;
+  /** Minutes before the patient's message of a turn; default a few minutes. */
+  gapMinutes?: ((turn: number) => number | undefined) | undefined;
 }
 
 export const FailureSource = {
@@ -53,6 +75,8 @@ export interface LabConversation {
   sends: CapturedSend[];
   endedBy: EndReason;
   error: { source: FailureSource; message: string } | null;
+  /** Turns asked for by a message that landed mid-turn; run right after the current one. */
+  queued: TurnJob[];
 }
 
 export async function runLabConversation(
@@ -60,8 +84,10 @@ export async function runLabConversation(
   job: LabJob,
 ): Promise<LabConversation> {
   const seeded = await seedCell(deps.db, job.cell, job.evalCase);
+  await seedChaos(deps.db, { seeded, chaos: job.chaos, cell: job.cell });
   const sends: CapturedSend[] = [];
   const clock = labClock(NOW);
+  const calendar = fakeCalendar({ busy: isOn(job.cell.googleBusy), port: deps.port });
   const turnDeps: TurnDeps = {
     respond: createConversationAgent({
       db: deps.db,
@@ -69,7 +95,7 @@ export async function runLabConversation(
       now: clock.now,
       log: NO_LOG,
       bookingLink: BOOKING_LINK,
-      ...(isOn(job.cell.googleBusy) && { calendar: fakeCalendar() }),
+      ...(calendar && { calendar }),
     }),
     send: captureSender(sends),
     clock: clock.turn,
@@ -81,13 +107,28 @@ export async function runLabConversation(
     sends,
     endedBy: EndReason.error,
     error: null,
+    queued: [],
   };
+  deps.port.beforeModel = () => midTurn(deps, run);
   try {
     run.endedBy = await talk({ deps, job, run, turnDeps, advance: clock.advance });
   } catch (error) {
     run.error ??= { source: FailureSource.pipeline, message: errorText(error) };
   }
   return run;
+}
+
+/** The armed mid-turn event, fired just before the model call: a new message or a takeover. */
+async function midTurn({ db, port }: ConversationDeps, run: LabConversation): Promise<void> {
+  if (!port.armed) return;
+  port.armed = false;
+  port.fired = true;
+  const scope = { db, tenantId: run.seeded.tenantId, conversationId: run.conversationId };
+  if (port.chaos === Chaos.takeoverMidTurn) return takeOver(scope);
+  run.lines.push({ speaker: Speaker.patient, text: INTERJECTION });
+  run.queued.push(
+    ...(await deliver(db, run.seeded, [eventsOf(run.seeded, INTERJECTION, new Date())])),
+  );
 }
 
 interface Talk {
@@ -103,8 +144,15 @@ async function talk({ deps, job, run, turnDeps, advance }: Talk): Promise<EndRea
   let message: string | null = job.evalCase.opening.join('\n');
   for (let turn = 0; turn < maxTurns && message !== null; turn += 1) {
     stopIfOverBudget(deps, run);
-    advance(MINUTES_BETWEEN_MESSAGES);
-    await exchange(deps.db, { run, text: message, turnDeps });
+    advance(deps.gapMinutes?.(turn) ?? MINUTES_BETWEEN_MESSAGES);
+    const scope = {
+      db: deps.db,
+      tenantId: run.seeded.tenantId,
+      conversationId: run.conversationId,
+    };
+    await takeOfferedSlots(deps.port, scope);
+    armMidTurn(deps.port, turn);
+    await exchange(deps, { run, text: message, turnDeps });
     if (await handedOff(deps.db, run)) return EndReason.handoff;
     if (turn + 1 === maxTurns) break;
     message = await patientTurn(deps, job, run);
@@ -119,78 +167,41 @@ function stopIfOverBudget(deps: ConversationDeps, run: LabConversation): void {
   throw new Error(reason);
 }
 
-/** The patient's message, the turn, and what the clinic sent back, on the transcript. */
-async function exchange(db: Db, turn: OneTurn): Promise<void> {
-  const { run, text } = turn;
-  run.lines.push({ speaker: Speaker.patient, text });
-  const before = run.sends.length;
-  await oneTurn(db, turn);
-  for (const sent of run.sends.slice(before))
-    run.lines.push({ speaker: Speaker.clinic, text: sent.text });
-}
-
-async function patientTurn(deps: ConversationDeps, job: LabJob, run: LabConversation) {
-  try {
-    return await deps.patient(job.evalCase, run.lines);
-  } catch (error) {
-    run.error = { source: FailureSource.simulator, message: errorText(error) };
-    throw error;
-  }
-}
-
 interface OneTurn {
   run: LabConversation;
   text: string;
   turnDeps: TurnDeps;
 }
 
-async function oneTurn(db: Db, { run, text, turnDeps }: OneTurn): Promise<void> {
-  const { tenantId, channelId, bsuid } = run.seeded;
-  const events: InboundEvent[] = text.split('\n').map((part) => ({
-    kind: InboundKind.message,
-    providerMessageId: `wamid.lab.${randomUUID()}`,
-    contact: { bsuid },
-    at: new Date(),
-    content: { type: ContentType.text, text: part },
-  }));
-  const { turns } = await db.withTenant(tenantId, (tx) =>
-    applyInboundEvents(tx, { tenantId, channelId, events }),
-  );
-  const request = turns.at(-1);
+/** The patient's message, the turn(s), and what the clinic sent back, on the transcript. */
+async function exchange(deps: ConversationDeps, turn: OneTurn): Promise<void> {
+  const { run, text } = turn;
+  run.lines.push({ speaker: Speaker.patient, text });
+  const before = run.sends.length;
+  await oneTurn(deps, turn);
+  for (const sent of run.sends.slice(before))
+    run.lines.push({ speaker: Speaker.clinic, text: sent.text });
+}
+
+async function patientTurn(deps: ConversationDeps, job: LabJob, run: LabConversation) {
+  try {
+    return await deps.patient(job.evalCase, run.lines, run);
+  } catch (error) {
+    run.error = { source: FailureSource.simulator, message: errorText(error) };
+    throw error;
+  }
+}
+
+async function oneTurn({ db, port }: ConversationDeps, { run, text, turnDeps }: OneTurn) {
+  const events = eventsOf(run.seeded, text, new Date());
+  const request = (await deliver(db, run.seeded, deliveries(port, events))).at(-1);
   if (!request) return;
   run.conversationId = request.conversationId;
-  const job = { tenantId, conversationId: request.conversationId, version: request.version };
-  await runTurn(db, job, turnDeps);
-  await approveDraft(db, { run, send: turnDeps.send });
-}
-
-/** Approve mode: the professional approves the draft unchanged, through the panel's function. */
-async function approveDraft(
-  db: Db,
-  { run, send }: { run: LabConversation; send: TurnDeps['send'] },
-): Promise<void> {
-  const { conversationId } = run;
-  if (!conversationId) return;
-  const { tenantId } = run.seeded;
-  await db.withTenant(tenantId, async (tx) => {
-    const draft = await findPendingDraft(tx, conversationId);
-    if (!draft) return;
-    await decideDraft(tx, {
-      who: { tenantId, userId: LAB_USER, conversationId },
-      action: DraftAction.approve,
-      turnId: draft.turnId,
-      send,
-    });
-  });
-}
-
-async function handedOff(db: Db, run: LabConversation): Promise<boolean> {
-  const { conversationId } = run;
-  if (!conversationId) return false;
-  const row = await db.withTenant(run.seeded.tenantId, (tx) =>
-    tx.conversation.findUnique({ where: { id: conversationId }, select: { control: true } }),
-  );
-  return row?.control === ConversationControl.human;
+  run.queued.push(request);
+  for (let job = run.queued.shift(); job; job = run.queued.shift()) {
+    await runTurn(db, job, turnDeps);
+    await approveDraft(db, { scope: run, send: turnDeps.send });
+  }
 }
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));

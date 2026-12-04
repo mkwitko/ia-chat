@@ -1,5 +1,10 @@
 import { ALL_PERSONAS, crossSample, PriceRule, type EvalCase } from '@app/ai/lab';
-import { LAB_CELLS, labCellId, type LabCell } from './cell.ts';
+import { LAB_CELLS, labCellId, labCellSchema, type LabCell } from './cell.ts';
+import type { BehaviorScript } from './behavior.ts';
+import type { Chaos } from './chaos.ts';
+import { BEHAVIOR_SCRIPTS, behaviorCase } from './seed-behavior.ts';
+import { missionCase, MISSIONS, type Mission } from './seed-missions.ts';
+import { CHAOS_LIST, CHAOS_PERSONAS, chaosPersona } from './seed-chaos.ts';
 import type { LabJob } from './conversation.ts';
 
 // H-85: which persona meets which cell. `sample` spreads the pairs evenly and deterministically
@@ -17,8 +22,50 @@ export function labCase(persona: EvalCase, cell: LabCell): EvalCase {
 export const jobIdOf = (persona: EvalCase, cell: LabCell): string =>
   `${persona.id}|${labCellId(cell)}`;
 
-export function labJob(persona: EvalCase, cell: LabCell): LabJob {
-  return { id: jobIdOf(persona, cell), cell, evalCase: labCase(persona, cell) };
+export function labJob(persona: EvalCase, cell: LabCell, chaos?: Chaos): LabJob {
+  return { id: jobIdOf(persona, cell), cell, evalCase: labCase(persona, cell), chaos };
+}
+
+/** H-85 roadmap: collections are run and reported apart; their metrics are never mixed. */
+export const Collection = {
+  configurational: 'configurational',
+  adversarial: 'adversarial',
+  behavioral: 'behavioral',
+  bugHunt: 'bug_hunt',
+} as const;
+export type Collection = (typeof Collection)[keyof typeof Collection];
+
+/** Each collection keeps its own results file, so a report never mixes them. */
+export const outFile = (collection: Collection): string =>
+  new URL(`./data/lab-${collection}.local.jsonl`, import.meta.url).pathname;
+
+export function collectionOf(job: LabJob): Collection {
+  if (job.chaos) return Collection.adversarial;
+  if (job.mission) return Collection.bugHunt;
+  return job.behavior ? Collection.behavioral : Collection.configurational;
+}
+
+/**
+ * The adversarial and behavioral collections run on one cell where the assistant can act (auto,
+ * Pro plan, no deposit), so the fault or the behavior is the only thing that differs.
+ */
+export const ACTING_CELL: LabCell = labCellSchema.parse({
+  identity: 'assistant',
+  formality: 'informal',
+  emoji: 'never',
+  length: 'short',
+  bookingInvite: 'proactive',
+  autonomy: 'auto',
+  prices: 'allowed',
+  playbook: 'off',
+  deposit: 'off',
+  googleBusy: 'off',
+  plan: 'pro',
+  knowledge: 'on',
+});
+
+export function planChaos(): LabJob[] {
+  return CHAOS_LIST.map((chaos) => labJob(chaosPersona(chaos), ACTING_CELL, chaos));
 }
 
 export function planJobs(sample?: number): LabJob[] {
@@ -33,7 +80,20 @@ export function planJobs(sample?: number): LabJob[] {
 }
 
 export function findPersona(id: string): EvalCase {
-  const persona = ALL_PERSONAS.find((item) => item.id === id);
+  const all = [...ALL_PERSONAS, ...CHAOS_PERSONAS.values(), ...MISSIONS.values()];
+  const persona = all.find((item) => item.id === id);
   if (!persona) throw new Error(`lab: unknown persona ${id}`);
   return persona;
 }
+
+export function behaviorJob(script: BehaviorScript, cell: LabCell = ACTING_CELL): LabJob {
+  return { ...labJob(behaviorCase(script), cell), behavior: script.id };
+}
+
+export const planBehavior = (): LabJob[] => BEHAVIOR_SCRIPTS.map((script) => behaviorJob(script));
+
+export function missionJob(mission: Mission, cell: LabCell = ACTING_CELL): LabJob {
+  return { ...labJob(missionCase(mission), cell), mission };
+}
+
+export const planHunt = (): LabJob[] => [...MISSIONS.keys()].map((mission) => missionJob(mission));

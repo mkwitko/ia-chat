@@ -1,4 +1,5 @@
 import { formatUsd } from '@app/ai/lab';
+import { metamorphicMismatches } from './behavior-audit.ts';
 import { Cluster, SUGGESTED_FIX } from './findings.ts';
 import type { LabRecord } from './job.ts';
 
@@ -40,6 +41,7 @@ export function reportLines(records: readonly LabRecord[]): string[] {
     `Personas que mais falham: ${line(tally(failing(records).map((r) => r.persona)).slice(0, TOP))}`,
     `Fim: ${line(tally(records.map((record) => record.endedBy)))}`,
     `Custo medido: ${formatUsd(microUsd)} + ${String(neurons)} Neurons`,
+    ...pairLines(records),
   ];
 }
 
@@ -48,4 +50,11 @@ const kindOf = (check: string) => check.split(':')[0] ?? check;
 function fixFor(cluster: string): string {
   const known = Object.values(Cluster).find((value) => value === cluster);
   return known ? SUGGESTED_FIX[known] : '';
+}
+
+/** Behavioral collection: equivalent wordings that ended differently in the database. */
+function pairLines(records: readonly LabRecord[]): string[] {
+  if (!records.some((record) => record.pair)) return [];
+  const mismatches = metamorphicMismatches(records);
+  return [`Pares metamórficos divergentes: ${mismatches.join('; ') || NONE}`];
 }

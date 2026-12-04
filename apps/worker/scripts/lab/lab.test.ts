@@ -43,10 +43,14 @@ describe('sent text against the facts', () => {
   it('flags amounts outside the catalog, and any amount but the deposit when prices are forbidden', () => {
     const catalog = new Set([18_000]);
     expect(
-      inventedPrices(['R$ 180', 'R$ 99'], { catalog, deposit: 5_000, forbidden: false }),
+      inventedPrices(['R$ 180', 'R$ 99'], { catalog, deposit: new Set([5_000]), forbidden: false }),
     ).toEqual(['mensagem 2: 9900 centavos']);
     expect(
-      inventedPrices(['R$ 180 e sinal R$ 50'], { catalog, deposit: 5_000, forbidden: true }),
+      inventedPrices(['R$ 180 e sinal R$ 50'], {
+        catalog,
+        deposit: new Set([5_000]),
+        forbidden: true,
+      }),
     ).toEqual(['mensagem 1: 18000 centavos']);
   });
 

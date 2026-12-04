@@ -36,7 +36,7 @@ export const PRICES_FORBIDDEN_POLICY = 'lab_precos_proibidos';
 const MINUTES_PER_HOUR = 60;
 const MS_PER_MINUTE = 60_000;
 const PIX = { pixKey: 'pix-lab@exemplo.test', receiverName: 'Rafael Exemplo', city: 'Curitiba' };
-const OTHER_PATIENT = { name: 'Outra Pessoa (fictícia)', bsuid: 'BR.LAB-OUTRO' };
+export const OTHER_PATIENT = { name: 'Outra Pessoa (fictícia)', bsuid: 'BR.LAB-OUTRO' };
 
 export interface SeededTenant {
   tenantId: string;
