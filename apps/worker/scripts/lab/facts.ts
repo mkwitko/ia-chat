@@ -7,6 +7,7 @@ import {
   type ToolOutput,
 } from '@app/ai';
 import { Speaker } from '@app/ai/lab';
+import { parseBusinessProfile } from '@app/core';
 import type { Db } from '@app/db';
 import { hhmm, localTime } from './audit-text.ts';
 import type { LabConversation } from './conversation.ts';
@@ -85,7 +86,12 @@ export async function allowedFacts(
   const notice = rows.tenant.cancelNoticeMinutes / MINUTES_PER_HOUR;
   const written = [...rows.knowledge.map((item) => item.answer ?? ''), ...patientTexts(run)];
   return {
-    cents: new Set([...rows.services.map((service) => service.priceCents), ...tools.cents]),
+    cents: new Set([
+      ...rows.services.map((service) => service.priceCents),
+      // Package prices of the business profile are allowed like service prices (validate.ts).
+      ...parseBusinessProfile(rows.tenant.businessProfile).packages.map((item) => item.priceCents),
+      ...tools.cents,
+    ]),
     depositCents: new Set(rows.services.flatMap((s) => (s.depositCents ? [s.depositCents] : []))),
     times: new Set([
       ...tools.times,

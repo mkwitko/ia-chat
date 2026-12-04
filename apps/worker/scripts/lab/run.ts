@@ -11,6 +11,8 @@
 //   pnpm lab --reduce                                       cut fixtures to their fewest turns
 //   pnpm lab --rerun-stale --yes --max-usd 0.2              stale fixtures recorded again, live
 //   pnpm lab --repeat 5 --yes --max-usd 0.5 [--agenda]      pass^k of the critical cases
+//   pnpm lab --profile pilot --estimate                     the pilot clinic on every cell (H-89)
+//   pnpm lab --collection X --daily --yes --max-usd 0.04    today's window (lab-daily.yml, H-89)
 // Patient and judge: --patient-provider/--judge-provider auto|gemini|workers-ai (auto: Gemini
 // when GEMINI_API_KEY is set); models --gemini-patient/--gemini-judge and --patient/--judge.
 // Resumable: ids already in --out are skipped. Stops before --max-usd (default 2) or --max-neurons.
@@ -28,7 +30,9 @@ import { createDb } from '@app/db';
 import { unlinkSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import * as z from 'zod';
+import { LabProfile } from './cell.ts';
 import type { LabJob } from './conversation.ts';
+import { dailyShare, dailyTotal, dailyWindow, dayNumber, trackOf } from './daily.ts';
 import { costLine, measuredCost, plannedCost, times } from './estimate.ts';
 import { fixtureJob, isStale, readFixtures } from './fixtures.ts';
 import { labDatabaseUrl, scrubRealAdapters } from './guard.ts';
@@ -67,6 +71,8 @@ const { values } = parseArgs({
     'max-gemini-requests': { type: 'string', default: String(GEMINI_FREE_REQUESTS_PER_DAY) },
     jev: { type: 'boolean', default: false },
     collection: { type: 'string', default: Collection.configurational },
+    profile: { type: 'string', default: LabProfile.battery },
+    daily: { type: 'boolean', default: false },
     out: { type: 'string' },
     repeat: { type: 'string' },
     agenda: { type: 'boolean', default: false },
@@ -86,6 +92,7 @@ scrubRealAdapters(process.env);
 const routes = routeTable(env.AI_ROUTES);
 const turns = Number(values.turns);
 const collection = z.enum(Collection).parse(values.collection);
+const profile = z.enum(LabProfile).parse(values.profile);
 const repeat =
   values.repeat === undefined ? 0 : z.coerce.number().int().positive().parse(values.repeat);
 const stale = values['rerun-stale']
@@ -112,7 +119,7 @@ await db.client.$disconnect();
 
 function outPath(): string {
   if (repeat) return `${DATA_DIR}lab-passk.local.jsonl`;
-  return values['rerun-stale'] ? `${DATA_DIR}lab-rerun.local.jsonl` : outFile(collection);
+  return values['rerun-stale'] ? `${DATA_DIR}lab-rerun.local.jsonl` : outFile(collection, profile);
 }
 
 function planned(): LabJob[] {
@@ -120,12 +127,18 @@ function planned(): LabJob[] {
   if (values['rerun-stale']) return stale.map(({ fixture }) => fixtureJob(fixture));
   const sample = values.sample === undefined ? undefined : Number(values.sample);
   const plans = {
-    configurational: () => planJobs(sample),
+    configurational: () => planJobs(sample, profile),
     adversarial: planChaos,
     behavioral: planBehavior,
     bug_hunt: planHunt,
   };
-  return plans[collection]();
+  return values.daily ? today(plans[collection]()) : plans[collection]();
+}
+
+/** H-89: today's window of the track, sized by the judge's free daily quota. */
+function today(all: LabJob[]): LabJob[] {
+  const total = dailyTotal(primaryModel(judge, env));
+  return dailyWindow(all, dayNumber(new Date()), dailyShare(trackOf(collection, profile), total));
 }
 
 function pending(): LabJob[] {
@@ -148,7 +161,7 @@ async function liveRun(todo: LabJob[]): Promise<void> {
   const mode = repeat ? `, pass^${String(repeat)}` : '';
   console.log(`Coleção ${collection}${mode}.`);
   console.log(costLine(`${String(todo.length)} conversas a rodar`, times(each, todo.length)));
-  const full = planJobs().length;
+  const full = planJobs(undefined, profile).length;
   if (collection === Collection.configurational && !repeat)
     console.log(costLine(`Matriz inteira (${String(full)})`, times(each, full)));
   if (values.estimate) return;

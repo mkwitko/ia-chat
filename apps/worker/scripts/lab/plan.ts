@@ -1,5 +1,7 @@
 import { ALL_PERSONAS, crossSample, PriceRule, type EvalCase } from '@app/ai/lab';
-import { LAB_CELLS, labCellId, labCellSchema, type LabCell } from './cell.ts';
+import { LAB_CELLS, labCellId, labCellSchema, LabProfile, type LabCell } from './cell.ts';
+import { pilotCell } from './clinic.ts';
+import { PILOT_PERSONAS } from './seed-pilot-personas.ts';
 import type { BehaviorScript } from './behavior.ts';
 import type { Chaos } from './chaos.ts';
 import { BEHAVIOR_SCRIPTS, behaviorCase } from './seed-behavior.ts';
@@ -36,8 +38,11 @@ export const Collection = {
 export type Collection = (typeof Collection)[keyof typeof Collection];
 
 /** Each collection keeps its own results file, so a report never mixes them. */
-export const outFile = (collection: Collection): string =>
-  new URL(`./data/lab-${collection}.local.jsonl`, import.meta.url).pathname;
+export const outFile = (collection: Collection, profile: LabProfile = LabProfile.battery): string =>
+  new URL(
+    `./data/lab-${collection}${profile === LabProfile.pilot ? '-pilot' : ''}.local.jsonl`,
+    import.meta.url,
+  ).pathname;
 
 export function collectionOf(job: LabJob): Collection {
   if (job.chaos) return Collection.adversarial;
@@ -68,19 +73,31 @@ export function planChaos(): LabJob[] {
   return CHAOS_LIST.map((chaos) => labJob(chaosPersona(chaos), ACTING_CELL, chaos));
 }
 
-export function planJobs(sample?: number): LabJob[] {
-  const total = ALL_PERSONAS.length * LAB_CELLS.length;
-  return crossSample(ALL_PERSONAS.length, LAB_CELLS.length, sample ?? total).flatMap(
-    ([row, column]) => {
-      const persona = ALL_PERSONAS[row];
-      const cell = LAB_CELLS[column];
-      return persona && cell ? [labJob(persona, cell)] : [];
-    },
-  );
+/** H-89: the configurational cells with the pilot clinic's settings (duplicates dropped). */
+export const PILOT_CELLS: readonly LabCell[] = [
+  ...new Map(LAB_CELLS.map(pilotCell).map((cell) => [labCellId(cell), cell])).values(),
+];
+
+/** Personas × cells; `--profile pilot` crosses the pilot's personas with the pilot cells. */
+export function planJobs(sample?: number, profile: LabProfile = LabProfile.battery): LabJob[] {
+  const pilot = profile === LabProfile.pilot;
+  const personas = pilot ? PILOT_PERSONAS : ALL_PERSONAS;
+  const cells = pilot ? PILOT_CELLS : LAB_CELLS;
+  const total = personas.length * cells.length;
+  return crossSample(personas.length, cells.length, sample ?? total).flatMap(([row, column]) => {
+    const persona = personas[row];
+    const cell = cells[column];
+    return persona && cell ? [labJob(persona, cell)] : [];
+  });
 }
 
 export function findPersona(id: string): EvalCase {
-  const all = [...ALL_PERSONAS, ...CHAOS_PERSONAS.values(), ...MISSIONS.values()];
+  const all = [
+    ...ALL_PERSONAS,
+    ...PILOT_PERSONAS,
+    ...CHAOS_PERSONAS.values(),
+    ...MISSIONS.values(),
+  ];
   const persona = all.find((item) => item.id === id);
   if (!persona) throw new Error(`lab: unknown persona ${id}`);
   return persona;
