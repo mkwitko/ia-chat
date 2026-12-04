@@ -1,7 +1,7 @@
 import { PRICE_TABLE } from '../src/prices.ts';
 import { costMicroUsd, priceFor } from '../src/pricing.ts';
 import type { ChatUsage } from './chat.ts';
-import { isWorkersAi } from './chat.ts';
+import { isGeminiFree, isWorkersAi } from './chat.ts';
 import { MICRO_PER_USD } from './spend-guard.ts';
 
 // H-72: what a calibration or simulation will cost before it runs. Workers AI bills Neurons
@@ -25,7 +25,12 @@ export interface Cost {
 
 export const ZERO_COST: Cost = { neurons: 0, microUsd: 0n };
 
+/** H-72 second judge: Gemini API free tier; requests per day is a guess, check the limits page. */
+export const DEFAULT_SECOND_JUDGE = '@gemini/gemini-2.5-flash';
+export const GEMINI_FREE_REQUESTS_PER_DAY = 250;
+
 export function callCost(model: string, usage: ChatUsage, at = new Date()): Cost {
+  if (isGeminiFree(model)) return ZERO_COST;
   if (isWorkersAi(model)) {
     const price = NEURON_PRICES[model];
     if (!price) throw new Error(`no Neuron price for ${model}; add it to NEURON_PRICES`);
@@ -74,13 +79,18 @@ export function perDayLine(perItemNeurons: number, unit: string): string {
   return `Cabem ${String(fit)} ${unit}(s) por dia na cota grátis (${String(perItemNeurons)} Neurons cada).`;
 }
 
+function amountText(projection: Projection, cost: Cost): string {
+  if (isWorkersAi(projection.model)) return `${String(cost.neurons)} Neurons`;
+  if (!isGeminiFree(projection.model)) return formatUsd(cost.microUsd);
+  const days = Math.ceil(projection.calls / GEMINI_FREE_REQUESTS_PER_DAY);
+  return `grátis, ${String(days)} dia(s) de ~${String(GEMINI_FREE_REQUESTS_PER_DAY)} pedidos/dia`;
+}
+
 /** The estimate as lines for the terminal: each role, then the totals. */
 export function estimateLines(projections: readonly Projection[]): string[] {
   const lines = projections.map((projection) => {
     const cost = projectedCost(projection);
-    const amount = isWorkersAi(projection.model)
-      ? `${String(cost.neurons)} Neurons`
-      : formatUsd(cost.microUsd);
+    const amount = amountText(projection, cost);
     const tokens = `${String(projection.calls)} chamadas × ${String(projection.inputPerCall)} entrada + ${String(projection.outputPerCall)} saída`;
     return `  ${projection.role} (${projection.model}): ${tokens} = ${amount}`;
   });

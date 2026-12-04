@@ -44,11 +44,40 @@ export function workersAiUrl(accountId: string): string {
 
 /** OpenAI-compatible endpoint of Workers AI, with a plain fetch and the answer checked by Zod. */
 export function workersAiChat(env: WorkersAiEnv, model: string, fetcher = fetch): Chat {
+  const endpoint = {
+    label: 'Workers AI',
+    url: workersAiUrl(env.CLOUDFLARE_ACCOUNT_ID),
+    token: env.CLOUDFLARE_AI_TOKEN,
+  };
+  return openAiCompatibleChat(endpoint, model, fetcher);
+}
+
+// H-72: optional second judge on the Gemini API free tier, same OpenAI-compatible shape, only
+// when GEMINI_API_KEY is set. "@gemini/<model>" marks it; "google/<model>" stays the paid gateway.
+export const GEMINI_PREFIX = '@gemini/';
+export const isGeminiFree = (model: string): boolean => model.startsWith(GEMINI_PREFIX);
+export const isFreeTier = (model: string): boolean => isWorkersAi(model) || isGeminiFree(model);
+export const GEMINI_URL =
+  'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+export const geminiEnvSchema = z.object({ GEMINI_API_KEY: z.string().min(1) });
+
+export function geminiChat(apiKey: string, model: string, fetcher = fetch): Chat {
+  const endpoint = { label: 'Gemini API', url: GEMINI_URL, token: apiKey };
+  return openAiCompatibleChat(endpoint, model.slice(GEMINI_PREFIX.length), fetcher);
+}
+
+interface Endpoint {
+  label: string;
+  url: string;
+  token: string;
+}
+
+function openAiCompatibleChat(endpoint: Endpoint, model: string, fetcher: typeof fetch): Chat {
   return async ({ system, prompt, json }) => {
-    const response = await fetcher(workersAiUrl(env.CLOUDFLARE_ACCOUNT_ID), {
+    const response = await fetcher(endpoint.url, {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${env.CLOUDFLARE_AI_TOKEN}`,
+        authorization: `Bearer ${endpoint.token}`,
         'content-type': 'application/json',
       },
       body: JSON.stringify({
@@ -64,7 +93,7 @@ export function workersAiChat(env: WorkersAiEnv, model: string, fetcher = fetch)
     const body: unknown = await response.json().catch(() => null);
     if (!response.ok) {
       const detail = errorSchema.safeParse(body).data?.errors[0]?.message ?? '';
-      throw new Error(`Workers AI ${String(response.status)} ${detail}`.trim());
+      throw new Error(`${endpoint.label} ${String(response.status)} ${detail}`.trim());
     }
     const parsed = completionSchema.parse(body);
     return {
@@ -105,5 +134,6 @@ export function chatFor(
   deps: { env: NodeJS.ProcessEnv; resolver: () => ModelResolver },
 ): Chat {
   if (isWorkersAi(model)) return workersAiChat(workersAiEnvSchema.parse(deps.env), model);
+  if (isGeminiFree(model)) return geminiChat(geminiEnvSchema.parse(deps.env).GEMINI_API_KEY, model);
   return gatewayChat(deps.resolver(), parseModelRef(model));
 }

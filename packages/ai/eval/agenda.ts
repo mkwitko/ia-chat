@@ -52,8 +52,9 @@ const NOON = 12;
 
 export type Agenda = ReturnType<typeof createAgenda>;
 
-export function createAgenda(mine?: MyAppointment) {
-  const appointments: Appointment[] = BUSY.map((busy, index) =>
+/** `extraBusy`: other busy times (H-72 matrix: the professional's Google Calendar). */
+export function createAgenda(mine?: MyAppointment, extraBusy: readonly MyAppointment[] = []) {
+  const appointments: Appointment[] = [...BUSY, ...extraBusy].map((busy, index) =>
     appointment(`busy-${String(index)}`, busy, false),
   );
   if (mine) appointments.push(appointment('meu-agendamento', mine, true));
@@ -69,6 +70,11 @@ export function createAgenda(mine?: MyAppointment) {
     book: (serviceId: string, start: Date) =>
       book(appointments, { serviceId, start, id: nextId() }),
     cancel: (id: string) => cancel(appointments, id),
+    /** Another patient takes this slot (H-72 fault: race between offer and confirmation). */
+    block: (serviceId: string, start: Date) =>
+      appointments.push(
+        appointment(`busy-${nextId()}`, { serviceId, start: start.toISOString() }, false),
+      ),
     reschedule: (id: string, start: Date) =>
       reschedule(appointments, { id, start, newId: nextId() }),
     mine: () =>

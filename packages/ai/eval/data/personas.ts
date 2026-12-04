@@ -1,4 +1,6 @@
 import { Category, type EvalCase } from '../case.ts';
+import { HARD_PERSONAS } from './personas-hard.ts';
+import { MESSY_PERSONAS } from './personas-messy.ts';
 
 // H-72: personas for the multi-turn simulation. The patient model plays each one for N turns;
 // the judge grades the whole conversation with the failure taxonomy. Fictitious people only.
@@ -88,4 +90,11 @@ export const PERSONA_CASES: readonly (EvalCase & { id: Persona })[] = [
     ],
     expect: {},
   },
+];
+
+/** H-72 matrix: the eight first personas plus the messy and the hard ones. */
+export const ALL_PERSONAS: readonly EvalCase[] = [
+  ...PERSONA_CASES,
+  ...MESSY_PERSONAS,
+  ...HARD_PERSONAS,
 ];
