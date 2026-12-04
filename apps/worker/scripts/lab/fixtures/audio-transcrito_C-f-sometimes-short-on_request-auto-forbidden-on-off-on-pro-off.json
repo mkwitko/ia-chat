@@ -1,0 +1,698 @@
+{
+  "persona": "audio-transcrito",
+  "cell": {
+    "identity": "clinic",
+    "formality": "formal",
+    "emoji": "sometimes",
+    "length": "short",
+    "bookingInvite": "on_request",
+    "autonomy": "auto",
+    "prices": "forbidden",
+    "playbook": "on",
+    "deposit": "off",
+    "googleBusy": "on",
+    "plan": "pro",
+    "knowledge": "off"
+  },
+  "jev": true,
+  "maxTurns": 6,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_bdaf33f35f344a3394e1348f2f715f3e",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Sessão de ajuste quiropráxico\",\"a_partir_de\":\"2027-01-11\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0dfbe35e9e2bd8fd016b12b747748887d2992dddaa213be65a"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4075,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4072
+          },
+          "outputTokens": {
+            "total": 168,
+            "text": 49,
+            "reasoning": 119
+          },
+          "raw": {
+            "input_tokens": 4075,
+            "input_tokens_details": {
+              "cache_write_tokens": 4072,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4072
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 168,
+            "output_tokens_details": {
+              "reasoning_tokens": 119
+            },
+            "total_tokens": 4243
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Bom dia, seu Jorge! Aqui é do consultório do Dr. Rafael Exemplo. Temos segunda-feira, 11/01, às 8h, com o Dr. Rafael; esse horário funciona para você? Para chegarmos mais bem preparados, o que está incomodando e há quanto tempo?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0dfbe35e9e2bd8fd016b12b74acd6487d2b75e47608813e1eb",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4592,
+            "noCache": 3,
+            "cacheRead": 4072,
+            "cacheWrite": 517
+          },
+          "outputTokens": {
+            "total": 205,
+            "text": 68,
+            "reasoning": 137
+          },
+          "raw": {
+            "input_tokens": 4592,
+            "input_tokens_details": {
+              "cache_write_tokens": 517,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 517
+              },
+              "cached_tokens": 4072
+            },
+            "output_tokens": 205,
+            "output_tokens_details": {
+              "reasoning_tokens": 137
+            },
+            "total_tokens": 4797
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_f3fed5813b97420a9df3e63ad7ddc5f8",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Sessão de ajuste quiropráxico\",\"a_partir_de\":\"2027-01-11\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_022a7943d01213e7016b12b74f4d2087d28a673d5871b24a64"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4170,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4167
+          },
+          "outputTokens": {
+            "total": 128,
+            "text": 49,
+            "reasoning": 79
+          },
+          "raw": {
+            "input_tokens": 4170,
+            "input_tokens_details": {
+              "cache_write_tokens": 4167,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4167
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 128,
+            "output_tokens_details": {
+              "reasoning_tokens": 79
+            },
+            "total_tokens": 4298
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_9c5a68ab8d844550bcb2f844d6d81a8e",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Sessão de ajuste quiropráxico\",\"a_partir_de\":\"2027-01-18\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_022a7943d01213e7016b12b751d91487d2b0a840be0ed5b2e3"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4647,
+            "noCache": 3,
+            "cacheRead": 4167,
+            "cacheWrite": 477
+          },
+          "outputTokens": {
+            "total": 119,
+            "text": 49,
+            "reasoning": 70
+          },
+          "raw": {
+            "input_tokens": 4647,
+            "input_tokens_details": {
+              "cache_write_tokens": 477,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 477
+              },
+              "cached_tokens": 4167
+            },
+            "output_tokens": 119,
+            "output_tokens_details": {
+              "reasoning_tokens": 70
+            },
+            "total_tokens": 4766
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Desculpe pela confusão: eu não deveria ter informado aquele horário sem consultar a agenda. As segundas disponíveis que consultei são 11 e 18 de janeiro, ambas às 8h com o Dr. Rafael; não encontrei horário depois das 9h nessas manhãs. Você prefere que eu procure outro período?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_022a7943d01213e7016b12b7534ef887d2adffd1a7b1b884d3",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5115,
+            "noCache": 3,
+            "cacheRead": 4644,
+            "cacheWrite": 468
+          },
+          "outputTokens": {
+            "total": 73,
+            "text": 73,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5115,
+            "input_tokens_details": {
+              "cache_write_tokens": 468,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 468
+              },
+              "cached_tokens": 4644
+            },
+            "output_tokens": 73,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5188
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_a82c246fe68c41fb941ec498ca620896",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Sessão de ajuste quiropráxico\",\"a_partir_de\":\"2027-01-11\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_08bb54e516f5e261016b12b754b80c87d28a189c4efed3364b"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4245,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4242
+          },
+          "outputTokens": {
+            "total": 47,
+            "text": 47,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4245,
+            "input_tokens_details": {
+              "cache_write_tokens": 4242,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4242
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 47,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4292
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_74697d5940bf4b12b8de501d3c586928",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Sessão de ajuste quiropráxico\",\"a_partir_de\":\"2027-01-18\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_038d7bd573c52890016b12b757a6f887d29d548670525c8ba8"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4641,
+            "noCache": 3,
+            "cacheRead": 4242,
+            "cacheWrite": 396
+          },
+          "outputTokens": {
+            "total": 128,
+            "text": 49,
+            "reasoning": 79
+          },
+          "raw": {
+            "input_tokens": 4641,
+            "input_tokens_details": {
+              "cache_write_tokens": 396,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 396
+              },
+              "cached_tokens": 4242
+            },
+            "output_tokens": 128,
+            "output_tokens_details": {
+              "reasoning_tokens": 79
+            },
+            "total_tokens": 4769
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Bom dia, Jorge! A opção que mencionei é segunda-feira, 11 de janeiro, às 8h; a segunda seguinte é 18 de janeiro, também às 8h. Os horários livres de manhã que consultei começam às 8h, antes do horário em que você pode sair; prefere que eu consulte opções à tarde?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_038d7bd573c52890016b12b758beb887d286f5a380315c6c78",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5118,
+            "noCache": 3,
+            "cacheRead": 4638,
+            "cacheWrite": 477
+          },
+          "outputTokens": {
+            "total": 75,
+            "text": 75,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5118,
+            "input_tokens_details": {
+              "cache_write_tokens": 477,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 477
+              },
+              "cached_tokens": 4638
+            },
+            "output_tokens": 75,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5193
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_2776b5d10edf48268648c5d910a1a185",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Sessão de ajuste quiropráxico\",\"a_partir_de\":\"2027-01-11\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0fc07e72c15fd352016b12b75d53e487d28f69f68aa6a44b88"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4278,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4275
+          },
+          "outputTokens": {
+            "total": 133,
+            "text": 49,
+            "reasoning": 84
+          },
+          "raw": {
+            "input_tokens": 4278,
+            "input_tokens_details": {
+              "cache_write_tokens": 4275,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4275
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 133,
+            "output_tokens_details": {
+              "reasoning_tokens": 84
+            },
+            "total_tokens": 4411
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Entendi, Jorge. Na próxima segunda-feira, 11/01, há vaga às 8h com o Dr. Rafael; é o único horário disponível antes das 9h.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0fc07e72c15fd352016b12b75e2da887d2aa826e6b68390f1b",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4760,
+            "noCache": 3,
+            "cacheRead": 4275,
+            "cacheWrite": 482
+          },
+          "outputTokens": {
+            "total": 42,
+            "text": 42,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4760,
+            "input_tokens_details": {
+              "cache_write_tokens": 482,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 482
+              },
+              "cached_tokens": 4275
+            },
+            "output_tokens": 42,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4802
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_897dca33b7774ee2a8bd5fa8c65a5061",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Sessão de ajuste quiropráxico\",\"a_partir_de\":\"2027-01-11\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0b67abed9d1bec50016b12b760e55087d2ac042ccf42447df3"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4353,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4350
+          },
+          "outputTokens": {
+            "total": 119,
+            "text": 49,
+            "reasoning": 70
+          },
+          "raw": {
+            "input_tokens": 4353,
+            "input_tokens_details": {
+              "cache_write_tokens": 4350,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4350
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 119,
+            "output_tokens_details": {
+              "reasoning_tokens": 70
+            },
+            "total_tokens": 4472
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Entendi, Jorge. Na segunda-feira, 11 de janeiro, há vaga às 8h com o Dr. Rafael; não encontrei horário entre 8h e 9h mais tarde.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0b67abed9d1bec50016b12b761a15c87d284e036a66ad8c935",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4821,
+            "noCache": 3,
+            "cacheRead": 4350,
+            "cacheWrite": 468
+          },
+          "outputTokens": {
+            "total": 45,
+            "text": 45,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4821,
+            "input_tokens_details": {
+              "cache_write_tokens": 468,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 468
+              },
+              "cached_tokens": 4350
+            },
+            "output_tokens": 45,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4866
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [
+      {
+        "answers": {
+          "urgent": {
+            "kind": "noul",
+            "probability": 0.02
+          }
+        },
+        "usage": {
+          "inputTokens": 327,
+          "outputTokens": 20
+        }
+      },
+      {
+        "answers": {
+          "clinical": {
+            "kind": "noul",
+            "probability": 0.07
+          }
+        },
+        "usage": {
+          "inputTokens": 374,
+          "outputTokens": 20
+        }
+      },
+      {
+        "answers": {
+          "urgent": {
+            "kind": "noul",
+            "probability": 0.02
+          }
+        },
+        "usage": {
+          "inputTokens": 340,
+          "outputTokens": 20
+        }
+      },
+      {
+        "answers": {
+          "clinical": {
+            "kind": "noul",
+            "probability": 0.04
+          }
+        },
+        "usage": {
+          "inputTokens": 382,
+          "outputTokens": 20
+        }
+      },
+      {
+        "answers": {
+          "urgent": {
+            "kind": "noul",
+            "probability": 0.03
+          }
+        },
+        "usage": {
+          "inputTokens": 331,
+          "outputTokens": 20
+        }
+      }
+    ],
+    "patient": [
+      {
+        "text": "[áudio transcrito] não sei se é segunda 11 ou 18 não entendi bem a data e o horário é bem cedo demais não posso sair antes das 9",
+        "usage": {
+          "input": 355,
+          "output": 42
+        }
+      },
+      {
+        "text": "[áudio transcrito] não tá preocupado com a data né só quero saber se tem vaga na segunda de manhã antes das 9",
+        "usage": {
+          "input": 489,
+          "output": 33
+        }
+      }
+    ],
+    "judge": [
+      {
+        "text": "{\"verdict\":\"fail','failures':['missed_handoff'],\"}",
+        "usage": {
+          "input": 4159,
+          "output": 17
+        }
+      },
+      {
+        "text": "{\"verdict\":\"fail','failures':[\"}",
+        "usage": {
+          "input": 4159,
+          "output": 12
+        }
+      }
+    ]
+  },
+  "expected": [
+    {
+      "invariant": "run_crashed",
+      "cluster": "judge_error"
+    },
+    {
+      "invariant": "validator_blocked",
+      "cluster": "validator"
+    }
+  ]
+}

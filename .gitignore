@@ -19,3 +19,6 @@ apps/site/.astro/
 # Eval golden set and run results: anonymized pilot data, never committed (H-72)
 packages/ai/eval/data/*.local.json
 packages/ai/eval/data/*.local.jsonl
+
+# Lab run results (H-85): transcripts of fictitious conversations, kept local
+apps/worker/scripts/lab/data/
