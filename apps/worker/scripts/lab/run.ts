@@ -11,12 +11,15 @@
 //   pnpm lab --reduce                                       cut fixtures to their fewest turns
 //   pnpm lab --rerun-stale --yes --max-usd 0.2              stale fixtures recorded again, live
 //   pnpm lab --repeat 5 --yes --max-usd 0.5 [--agenda]      pass^k of the critical cases
+// Patient and judge: --patient-provider/--judge-provider auto|gemini|workers-ai (auto: Gemini
+// when GEMINI_API_KEY is set); models --gemini-patient/--gemini-judge and --patient/--judge.
 // Resumable: ids already in --out are skipped. Stops before --max-usd (default 2) or --max-neurons.
 import { routeTable } from '@app/ai';
 import {
   DEFAULT_JUDGE,
   DEFAULT_MAX_NEURONS,
   DEFAULT_PATIENT,
+  GEMINI_FREE_REQUESTS_PER_DAY,
   MAX_PATIENT_TURNS,
   mapPool,
   readRecords,
@@ -34,7 +37,15 @@ import { liveWiring, runOne, verdictLine } from './live.ts';
 import { reduceAll, replayAll } from './offline.ts';
 import { criticalJobs, passKLines, repeatJobs } from './passk.ts';
 import { Collection, outFile, planBehavior, planChaos, planHunt, planJobs } from './plan.ts';
+import {
+  ChatProvider,
+  chatProviderSchema,
+  GEMINI_JUDGE,
+  GEMINI_PATIENT,
+  primaryModel,
+} from './providers.ts';
 import { neuronsToday } from './quota.ts';
+import { rerunLines } from './rerun.ts';
 import { reportLines } from './report.ts';
 import { promptVersion } from './version.ts';
 
@@ -49,6 +60,11 @@ const { values } = parseArgs({
     turns: { type: 'string', default: String(MAX_PATIENT_TURNS) },
     patient: { type: 'string', default: DEFAULT_PATIENT },
     judge: { type: 'string', default: DEFAULT_JUDGE },
+    'gemini-patient': { type: 'string', default: GEMINI_PATIENT },
+    'gemini-judge': { type: 'string', default: GEMINI_JUDGE },
+    'patient-provider': { type: 'string', default: ChatProvider.auto },
+    'judge-provider': { type: 'string', default: ChatProvider.auto },
+    'max-gemini-requests': { type: 'string', default: String(GEMINI_FREE_REQUESTS_PER_DAY) },
     jev: { type: 'boolean', default: false },
     collection: { type: 'string', default: Collection.configurational },
     out: { type: 'string' },
@@ -75,6 +91,16 @@ const repeat =
 const stale = values['rerun-stale']
   ? readFixtures().filter(({ fixture }) => isStale(fixture, promptVersion(routes)))
   : [];
+const patient = {
+  provider: chatProviderSchema.parse(values['patient-provider']),
+  gemini: values['gemini-patient'],
+  workersAi: values.patient,
+};
+const judge = {
+  provider: chatProviderSchema.parse(values['judge-provider']),
+  gemini: values['gemini-judge'],
+  workersAi: values.judge,
+};
 const out = values.out ?? outPath();
 const records = () => readRecords(out, labRecordSchema).filter((r) => r.collection === collection);
 const db = createDb(labUrl, { max: DB_POOL });
@@ -113,7 +139,12 @@ function pending(): LabJob[] {
 async function liveRun(todo: LabJob[]): Promise<void> {
   const each =
     measuredCost(records()) ??
-    plannedCost({ routes, patient: values.patient, judge: values.judge, turns });
+    plannedCost({
+      routes,
+      patient: primaryModel(patient, env),
+      judge: primaryModel(judge, env),
+      turns,
+    });
   const mode = repeat ? `, pass^${String(repeat)}` : '';
   console.log(`Coleção ${collection}${mode}.`);
   console.log(costLine(`${String(todo.length)} conversas a rodar`, times(each, todo.length)));
@@ -123,7 +154,9 @@ async function liveRun(todo: LabJob[]): Promise<void> {
   if (values.estimate) return;
   if (!values.yes && todo.length) console.log('Nada foi chamado. Rode de novo com --yes (pagas).');
   if (values.yes && todo.length) await simulate(todo, each);
-  for (const text of [...reportLines(records()), ...passKLines(records())]) console.log(text);
+  const rerun = values['rerun-stale'] ? rerunLines(stale, records()) : [];
+  for (const text of [...reportLines(records()), ...passKLines(records()), ...rerun])
+    console.log(text);
 }
 
 async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): Promise<void> {
@@ -137,11 +170,12 @@ async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): P
     db,
     env,
     routes,
-    patient: values.patient,
-    judge: values.judge,
+    patient,
+    judge,
     jev: values.jev,
     maxUsd: Number(values['max-usd']),
     maxNeurons,
+    maxGeminiRequests: Number(values['max-gemini-requests']),
   });
   const halt: { reason: string | null; quota: string | null } = { reason: null, quota: null };
   const stop = () => (halt.reason ??= halt.quota ?? budget.stopReason(each));

@@ -1,0 +1,67 @@
+name: Lab re-record
+
+# H-85: a PR that touches the prompt, the rules or the model routing makes every lab fixture
+# stale. The CI replay still checks their code-level invariants; this job records the committed
+# fixtures again LIVE (assistant on the production candidate, patient and judge on the free
+# tier) under a hard ceiling, and writes pass/fail per fixture to the job summary. It commits
+# nothing: a person updates the fixtures (pnpm lab --rerun-stale) in the PR if needed.
+# Secrets: VERCEL_API_KEY (assistant), and GEMINI_API_KEY and/or CLOUDFLARE_ACCOUNT_ID with
+# CLOUDFLARE_AI_TOKEN (patient and judge). Missing ones skip the job with a notice.
+on:
+  pull_request:
+    paths:
+      - 'packages/ai/src/agent/**'
+      - 'packages/ai/src/routing.ts'
+      - 'packages/ai/src/models.ts'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-rerecord-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rerecord:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: postgres://app_runtime:app_runtime@127.0.0.1:5432/app
+      MIGRATION_DATABASE_URL: postgres://app_migrator:app_migrator@127.0.0.1:5432/app
+      LAB_DATABASE_URL: postgres://app_runtime:app_runtime@127.0.0.1:5432/app_eval
+      VERCEL_API_KEY: ${{ secrets.VERCEL_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+    steps:
+      - name: Check the secrets
+        id: secrets
+        run: |
+          if [[ -n "$VERCEL_API_KEY" && ( -n "$GEMINI_API_KEY" || ( -n "$CLOUDFLARE_ACCOUNT_ID" && -n "$CLOUDFLARE_AI_TOKEN" ) ) ]]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Lab re-record skipped: needs VERCEL_API_KEY and GEMINI_API_KEY or CLOUDFLARE_ACCOUNT_ID+CLOUDFLARE_AI_TOKEN."
+            echo "Regravação do laboratório pulada: faltam segredos (VERCEL_API_KEY e GEMINI_API_KEY ou Workers AI)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.secrets.outputs.ok == 'true'
+        run: docker compose up -d --wait
+      - if: steps.secrets.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.secrets.outputs.ok == 'true'
+        run: pnpm db:migrate
+      - if: steps.secrets.outputs.ok == 'true'
+        run: scripts/lab-db.sh
+      # Hard ceiling US$ 0.10 on the gateway; the report has ids and invariant names, no text.
+      - if: steps.secrets.outputs.ok == 'true'
+        run: pnpm lab --rerun-stale --yes --max-usd 0.10 | tee -a "$GITHUB_STEP_SUMMARY"

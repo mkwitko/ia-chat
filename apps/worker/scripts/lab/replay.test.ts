@@ -1,14 +1,16 @@
 import { DEFAULT_ROUTES, routeTable } from '@app/ai';
-import { Speaker } from '@app/ai/lab';
+import { EndReason, Speaker } from '@app/ai/lab';
 import { createDb, AppointmentCreator, type Db } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { labCellSchema } from './cell.ts';
-import { expectedOf, isStale, readFixtures, replayFixture } from './fixtures.ts';
+import { isStale, readFixtures, replayFixture } from './fixtures.ts';
+import { BehaviourCheck, checkReplay, replayLine } from './replay-check.ts';
 import { promptVersion } from './version.ts';
 import { LAB_DB_ENV, labDatabaseUrl } from './guard.ts';
 import { runJob } from './job.ts';
 import { findPersona, labJob } from './plan.ts';
 import { createTape, TapeMode, type TapeData } from './tape.ts';
+import { Invariant } from './findings.ts';
 
 // H-85: the lab with no network. A hand-written tape drives one booking through the real worker
 // turn on the lab database (prefilter, agent, validator, agenda tools, send lock, auditor); then
@@ -102,13 +104,36 @@ describe.skipIf(!enabled)('lab replay (no network)', () => {
     ]);
   });
 
-  // A fixture recorded with another prompt or model is stale: replay would prove nothing.
+  it('stops cleanly at the end of the tape when the conversation runs longer', async () => {
+    const db = labDb();
+    const job = labJob(findPersona('mal-humorado'), cell);
+    // The model answers the first turn only; the patient would go on for more turns.
+    const short: TapeData = { ...tape, model: tape.model.slice(0, 2) };
+    const record = await runJob(job, {
+      wiring: { db, routes: DEFAULT_ROUTES, jev: false },
+      tape: createTape(TapeMode.replay, short),
+      maxTurns: 4,
+      stop: () => null,
+      examples: [],
+    });
+    expect(record.error).toBeNull();
+    expect(record.endedBy).toBe(EndReason.maxTurns);
+    expect(record.findings.map((item) => item.invariant)).not.toContain(Invariant.crashed);
+    expect(record.findings.map((item) => item.invariant)).not.toContain(Invariant.turnFailed);
+  });
+
+  // Every fixture, stale or not, replays its recorded answers through today's code: the
+  // code-level invariants must not change. A stale fixture's behaviour (goal, judge) is only
+  // reported: it needs a live re-record (replay-check.ts).
   const current = promptVersion(routeTable(process.env.AI_ROUTES));
   for (const { name, fixture } of readFixtures()) {
-    it.skipIf(isStale(fixture, current))(`fixture ${name} finds the same invariants`, async () => {
-      const db = labDb();
-      const record = await replayFixture(db, fixture);
-      expect(expectedOf(record.findings)).toEqual(fixture.expected);
+    const stale = isStale(fixture, current);
+    it(`fixture ${name} keeps its code-level invariants`, async () => {
+      const record = await replayFixture(labDb(), fixture);
+      const check = checkReplay(fixture, record.findings, stale);
+      if (stale) console.warn(replayLine(name, check));
+      expect(check.codeSame, JSON.stringify(check.got)).toBe(true);
+      expect(check.behaviour).not.toBe(BehaviourCheck.changed);
     });
   }
 });

@@ -30,7 +30,14 @@ import {
   type LabJob,
   type PatientTurn,
 } from './conversation.ts';
-import { Cluster, finding, findingSchema, Invariant, type Finding } from './findings.ts';
+import {
+  Cluster,
+  finding,
+  findingSchema,
+  Invariant,
+  withoutLast,
+  type Finding,
+} from './findings.ts';
 import { readSnapshot } from './snapshot.ts';
 import { markOf, type Tape, type TurnMark } from './tape.ts';
 import { jobWiring, type JobWiring, type LabWiring } from './wiring.ts';
@@ -153,8 +160,10 @@ async function auditAll(job: LabJob, input: AuditAll) {
   const studied = script && (await behaviorAudit(wiring.db, { script, run }));
   const { mission } = job;
   const hunted = mission ? await huntFindings(wiring.db, { mission, run, common }) : [];
+  // Replay cut a turn at the end of the tape: that turn's failure is the tape's, not the code's.
+  const audited = run.tapeEnded ? withoutLast(common, Invariant.turnFailed) : common;
   return {
-    findings: [...common, ...chaos, ...(studied?.findings ?? []), ...hunted],
+    findings: [...audited, ...chaos, ...(studied?.findings ?? []), ...hunted],
     outcome: studied?.outcome,
   };
 }

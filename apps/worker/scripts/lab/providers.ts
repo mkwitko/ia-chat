@@ -1,0 +1,111 @@
+import { chatFor, type Chat, type ModelResolver } from '@app/ai/lab';
+import * as z from 'zod';
+import { addGeminiRequest, geminiRequestsToday, isQuotaError } from './quota.ts';
+
+// H-85: the simulated patient and the naturalness judge (never the assistant under test, which
+// always runs on the production candidate through the gateway) on a free tier: the Gemini API
+// (GEMINI_API_KEY, synthetic data only: the free tier may use it for training) or Cloudflare
+// Workers AI. "auto" picks Gemini when its key is set. On a quota error the other provider takes
+// over once, for the rest of the batch; a quota error there stops the batch (quota.ts).
+
+export const ChatProvider = { auto: 'auto', gemini: 'gemini', workersAi: 'workers-ai' } as const;
+export type ChatProvider = (typeof ChatProvider)[keyof typeof ChatProvider];
+type Concrete = Exclude<ChatProvider, typeof ChatProvider.auto>;
+export const chatProviderSchema = z.enum(ChatProvider);
+
+/** Defaults (Gemini models page, 04/12/2026): Flash-Lite plays the patient, Flash judges
+ * (3.6, stable; 3.8 answered 503 "high demand" on the free tier that day). */
+export const GEMINI_PATIENT = '@gemini/gemini-3.5-flash-lite';
+export const GEMINI_JUDGE = '@gemini/gemini-3.6-flash';
+
+/** One role (patient or judge): the provider asked for and the model on each provider. */
+export interface RoleChoice {
+  provider: ChatProvider;
+  gemini: string;
+  /** Workers AI ("@cf/...") or, when asked, a paid gateway model. */
+  workersAi: string;
+}
+
+export interface ChatSource {
+  /** The model answering now (it changes when the fallback takes over). */
+  readonly model: string;
+  chat: Chat;
+}
+
+type Env = Record<string, string | undefined>;
+const hasGemini = (env: Env) => Boolean(env.GEMINI_API_KEY);
+const hasWorkersAi = (env: Env) => Boolean(env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_AI_TOKEN);
+
+export function resolveProvider(provider: ChatProvider, env: Env): Concrete {
+  if (provider !== ChatProvider.auto) return provider;
+  return hasGemini(env) ? ChatProvider.gemini : ChatProvider.workersAi;
+}
+
+/** The other provider, when its credentials are there. */
+function otherProvider(provider: Concrete, env: Env): Concrete | null {
+  if (provider === ChatProvider.gemini) return hasWorkersAi(env) ? ChatProvider.workersAi : null;
+  return hasGemini(env) ? ChatProvider.gemini : null;
+}
+
+const modelOf = (role: RoleChoice, provider: Concrete) =>
+  provider === ChatProvider.gemini ? role.gemini : role.workersAi;
+
+/** The model the run starts with (for the estimate). */
+export const primaryModel = (role: RoleChoice, env: Env): string =>
+  modelOf(role, resolveProvider(role.provider, env));
+
+export interface SourceDeps {
+  env: Env;
+  resolver: () => ModelResolver;
+  maxGeminiRequests: number;
+}
+
+export function roleSource(role: RoleChoice, deps: SourceDeps): ChatSource {
+  const first = resolveProvider(role.provider, deps.env);
+  const second = otherProvider(first, deps.env);
+  const make = (provider: Concrete): ChatSource => {
+    const model = modelOf(role, provider);
+    const chat = chatFor(model, { env: { ...deps.env }, resolver: deps.resolver });
+    const counted = provider === ChatProvider.gemini ? countGemini(chat, deps) : chat;
+    return { model, chat: counted };
+  };
+  return withFallback(make(first), second && make(second));
+}
+
+const GEMINI_CAP = (max: number) =>
+  `Gemini API 429 (lab: --max-gemini-requests ${String(max)} already used today, Pacific day)`;
+
+/** Each Gemini request counted per day across runs; past the cap it is a quota error. */
+export function countGemini(
+  chat: Chat,
+  { maxGeminiRequests }: Pick<SourceDeps, 'maxGeminiRequests'>,
+  counter = { today: geminiRequestsToday, add: addGeminiRequest },
+): Chat {
+  return async (request) => {
+    if (counter.today() >= maxGeminiRequests) throw new Error(GEMINI_CAP(maxGeminiRequests));
+    counter.add();
+    return chat(request);
+  };
+}
+
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** The primary; on a quota error the secondary for good, once. Its own quota error surfaces. */
+export function withFallback(primary: ChatSource, secondary: ChatSource | null): ChatSource {
+  let active = primary;
+  return {
+    get model() {
+      return active.model;
+    },
+    chat: async (request) => {
+      const current = active;
+      try {
+        return await current.chat(request);
+      } catch (error) {
+        if (!secondary || current === secondary || !isQuotaError(errorText(error))) throw error;
+        active = secondary;
+        return secondary.chat(request);
+      }
+    },
+  };
+}

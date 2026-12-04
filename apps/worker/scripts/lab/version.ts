@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 
 // H-85 reproducibility: a tape is only valid for the prompt and the models it was recorded
 // with. The version hashes the prompt's source files and the conversation route's models; a
-// fixture with another version is stale: replay skips it and `pnpm lab --rerun-stale` records
+// fixture with another version is stale: replay checks only its code-level invariants
+// (replay-check.ts) and `pnpm lab --rerun-stale` records
 // it again live. Code outside the prompt (validator, tools, state) is what replay measures, so
 // it is left out on purpose.
 

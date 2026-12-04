@@ -36,6 +36,7 @@ jobs:
       MIGRATION_DATABASE_URL: postgres://app_migrator:app_migrator@127.0.0.1:5432/app
       LAB_DATABASE_URL: postgres://app_runtime:app_runtime@127.0.0.1:5432/app_eval
       VERCEL_API_KEY: ${{ secrets.VERCEL_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
       K: ${{ inputs.k }}

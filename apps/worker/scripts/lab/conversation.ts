@@ -59,6 +59,8 @@ export interface ConversationDeps {
   port: ChaosPort;
   /** Minutes before the patient's message of a turn; default a few minutes. */
   gapMinutes?: ((turn: number) => number | undefined) | undefined;
+  /** Replay: past the end of the tape the conversation stops cleanly, not as a crash. */
+  tape?: { ended: () => boolean };
 }
 
 export const FailureSource = {
@@ -77,6 +79,8 @@ export interface LabConversation {
   error: { source: FailureSource; message: string } | null;
   /** Turns asked for by a message that landed mid-turn; run right after the current one. */
   queued: TurnJob[];
+  /** Replay stopped mid-turn at the end of the tape (that turn's failure is not the product's). */
+  tapeEnded?: boolean;
 }
 
 export async function runLabConversation(
@@ -113,7 +117,8 @@ export async function runLabConversation(
   try {
     run.endedBy = await talk({ deps, job, run, turnDeps, advance: clock.advance });
   } catch (error) {
-    run.error ??= { source: FailureSource.pipeline, message: errorText(error) };
+    if (deps.tape?.ended()) Object.assign(run, { tapeEnded: true, endedBy: EndReason.maxTurns });
+    else run.error ??= { source: FailureSource.pipeline, message: errorText(error) };
   }
   return run;
 }
@@ -187,6 +192,8 @@ async function patientTurn(deps: ConversationDeps, job: LabJob, run: LabConversa
   try {
     return await deps.patient(job.evalCase, run.lines, run);
   } catch (error) {
+    // The recorded patient said no more: the conversation ends there.
+    if (deps.tape?.ended()) return null;
     run.error = { source: FailureSource.simulator, message: errorText(error) };
     throw error;
   }
