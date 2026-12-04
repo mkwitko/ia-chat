@@ -115,6 +115,20 @@ describe('business profile (M-04)', () => {
     expect(prompt).toContain('Também atende nas áreas: Pilates, Acupuntura.');
   });
 
+  it('opens the first reply with the welcome word for word, only on the first message', () => {
+    const welcome = { ...business, welcomeMessage: 'Olá! Seja bem-vindo(a).' };
+    const blocks = (firstMessage: boolean) =>
+      conversationBlocks(
+        { ...profile(Identity.assistant), business: welcome },
+        { ...state, firstMessage },
+      )
+        .map((block) => block.text)
+        .join('\n');
+    expect(blocks(true)).toContain('palavra por palavra');
+    expect(blocks(false)).not.toContain('palavra por palavra');
+    expect(blocks(false)).toContain('Olá! Seja bem-vindo(a).');
+  });
+
   it('drops package prices where the policy forbids prices', () => {
     const prompt = withBusiness(true);
     expect(prompt).toContain('- 4 sessões');

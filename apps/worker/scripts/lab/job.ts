@@ -22,6 +22,7 @@ import { behaviorAudit } from './behavior-audit.ts';
 import { findScript } from './seed-behavior.ts';
 import { Collection, collectionOf } from './plan.ts';
 import { labCellId } from './cell.ts';
+import { clinicOf } from './clinic.ts';
 import {
   FailureSource,
   runLabConversation,
@@ -97,7 +98,7 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   const audited = await auditAll(job, { wiring, run, port, script, tape, collector });
   findings.push(...audited.findings);
   const studied = audited.outcome === undefined ? undefined : { outcome: audited.outcome };
-  const checks = simChecks(job.evalCase, run.lines);
+  const checks = simChecks(job.evalCase, run.lines, clinicOf(job.cell).business?.welcomeMessage);
   const tools = collector.outputs();
   const judged = await naturalness(job, { run, judge: wired.judge, options, tools });
   if (!judged.ok) findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));

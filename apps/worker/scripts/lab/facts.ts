@@ -1,5 +1,6 @@
 import {
   factsFromToolOutputs,
+  centsIn,
   timesIn,
   type AiGateway,
   type GenerateResult,
@@ -90,6 +91,8 @@ export async function allowedFacts(
       ...rows.services.map((service) => service.priceCents),
       // Package prices of the business profile are allowed like service prices (validate.ts).
       ...parseBusinessProfile(rows.tenant.businessProfile).packages.map((item) => item.priceCents),
+      // So are the amounts the owner wrote in the knowledge base (checked.ts).
+      ...rows.knowledge.flatMap((item) => centsIn(`${item.question} ${item.answer ?? ''}`)),
       ...tools.cents,
     ]),
     depositCents: new Set(rows.services.flatMap((s) => (s.depositCents ? [s.depositCents] : []))),

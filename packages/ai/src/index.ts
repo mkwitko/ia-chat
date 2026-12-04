@@ -49,6 +49,7 @@ export type { AgentPreferences } from './agent/details.ts';
 export { JUDGE_QUESTIONS, JUDGE_THRESHOLDS, JudgeQuestionId } from './agent/judgments.ts';
 export { ActionKind, BOOKING_LINK_KEY } from './agent/facts.ts';
 export {
+  centsIn,
   timesIn,
   factsFromToolOutputs,
   validateReply,

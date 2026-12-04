@@ -1,4 +1,5 @@
 import {
+  centsIn,
   conversationBlocks,
   factsFromToolOutputs,
   JUDGE_QUESTIONS,
@@ -9,6 +10,7 @@ import {
   timesIn,
   validateReply,
   Violation,
+  type AgentProfile,
   type AiGateway,
   type GenerateResult,
   type ToolOutput,
@@ -51,6 +53,8 @@ export interface CheckedCall {
   tools: ToolSet;
 }
 
+type CatalogProfile = Pick<AgentProfile, 'services' | 'business' | 'knowledge'>;
+
 export type Checked = { ok: true; result: GenerateResult } | { ok: false; violations: Violation[] };
 
 export async function generateChecked(call: CheckedCall): Promise<Checked> {
@@ -87,10 +91,7 @@ async function check(
   { turn, input, result }: { turn: CheckedCall['turn']; input: AgentInput; result: GenerateResult },
 ): Promise<Violation[]> {
   const violations = validateReply(result.text, {
-    catalogCents: [
-      ...input.profile.services.map((service) => service.priceCents),
-      ...(input.profile.business?.packages ?? []).map((item) => item.priceCents),
-    ],
+    catalogCents: catalogCents(input.profile),
     pricesForbidden: input.profile.pricesForbidden,
     sensitivity: input.profile.sensitivity,
     forbiddenTerms: input.forbiddenTerms,
@@ -144,12 +145,25 @@ function textTimes({ history }: Pick<AgentInput, 'history'>, role: string): stri
   );
 }
 
-function profileTimes({ profile }: AgentInput): string[] {
+function profileTimes(input: AgentInput): string[] {
+  const { profile } = input;
   const texts = [
     ...profile.hours,
-    ...profile.knowledge.map((item) => `${item.question} ${item.answer}`),
+    ...knowledgeTexts(profile),
     profile.arrival ?? '',
     profile.cancellationRule ?? '',
   ];
   return texts.flatMap(timesIn);
 }
+
+/** Services, packages and the amounts the owner wrote in the knowledge base ("pelo site: R$ 790"). */
+export function catalogCents(profile: CatalogProfile): number[] {
+  return [
+    ...profile.services.map((service) => service.priceCents),
+    ...(profile.business?.packages ?? []).map((item) => item.priceCents),
+    ...knowledgeTexts(profile).flatMap(centsIn),
+  ];
+}
+
+const knowledgeTexts = (profile: Pick<AgentProfile, 'knowledge'>): string[] =>
+  profile.knowledge.map((item) => `${item.question} ${item.answer}`);

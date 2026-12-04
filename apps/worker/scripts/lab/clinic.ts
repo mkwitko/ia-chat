@@ -23,6 +23,7 @@ import {
   PILOT_PLAYBOOK,
   PILOT_PROFILE,
   PILOT_SERVICES,
+  PILOT_WELCOME,
 } from './seed-pilot.ts';
 
 // H-89: the clinic a cell's tenant is seeded with. The battery's fictitious clinic by default;
@@ -119,6 +120,7 @@ export function pilotFacts(evalCase: EvalCase): string {
     `Atendimento (fora disso fechado):\n${hours.join('\n')}`,
     `Cancelamento: ${PILOT_PROFILE.cancellationPolicy ?? ''}`,
     `Roteiro do profissional:\n${PILOT_PLAYBOOK.map(bullet).join('\n')}`,
+    `Mensagem de boas-vindas do profissional (a primeira resposta a usa palavra por palavra, com os emojis dele):\n${PILOT_WELCOME}`,
     `Base de conhecimento:\n${PILOT_KNOWLEDGE.join('\n')}`,
     `Endereço: ${PILOT.address}. ${PILOT.addressNotes}`,
     ...(evalCase.mine

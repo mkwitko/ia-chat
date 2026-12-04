@@ -122,11 +122,16 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
   return found.filter((violation) => violation !== null);
 }
 
-function priceViolation(text: string, rules: ReplyRules): Violation | null {
-  const values = [...text.matchAll(MONEY), ...text.matchAll(MONEY_REAIS)].map(
+/** Every amount written in a text, in cents. Also used to allow the owner's own knowledge base. */
+export function centsIn(text: string): number[] {
+  return [...text.matchAll(MONEY), ...text.matchAll(MONEY_REAIS)].map(
     ([, reais = '0', cents = '0']) =>
       Number(reais.replace(TRAILING_DOT, '').replace(DOTS, '')) * CENTS_PER_REAL + Number(cents),
   );
+}
+
+function priceViolation(text: string, rules: ReplyRules): Violation | null {
+  const values = centsIn(text);
   // H-88: only the deposit tool returns an amount; the sum to pay is not a price list.
   if (rules.pricesForbidden) {
     const deposit = new Set(rules.facts.cents);

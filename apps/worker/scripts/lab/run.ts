@@ -12,6 +12,7 @@
 //   pnpm lab --rerun-stale --yes --max-usd 0.2              stale fixtures recorded again, live
 //   pnpm lab --repeat 5 --yes --max-usd 0.5 [--agenda]      pass^k of the critical cases
 //   pnpm lab --profile pilot --estimate                     the pilot clinic on every cell (H-89)
+//   pnpm lab --personas a,b --cells agenda-on,pro-off       only these personas and cell ids
 //   pnpm lab --collection X --daily --yes --max-usd 0.04    today's window (lab-daily.yml, H-89)
 // Patient and judge: --patient-provider/--judge-provider auto|gemini|workers-ai (auto: Gemini
 // when GEMINI_API_KEY is set); models --gemini-patient/--gemini-judge and --patient/--judge.
@@ -61,6 +62,7 @@ const { values } = parseArgs({
   options: {
     sample: { type: 'string' },
     personas: { type: 'string' },
+    cells: { type: 'string' },
     turns: { type: 'string', default: String(MAX_PATIENT_TURNS) },
     patient: { type: 'string', default: DEFAULT_PATIENT },
     judge: { type: 'string', default: DEFAULT_JUDGE },
@@ -143,9 +145,11 @@ function today(all: LabJob[]): LabJob[] {
 
 function pending(): LabJob[] {
   const names = values.personas?.split(',');
+  const cells = values.cells?.split(',');
   const done = new Set(records().map((record) => record.id));
   return planned()
     .filter((job) => !names || names.includes(job.evalCase.id))
+    .filter((job) => !cells || cells.some((cell) => job.id.includes(cell)))
     .filter((job) => !done.has(job.id));
 }
 
