@@ -45,6 +45,13 @@ export async function recordOffers(tx: Tx, offer: OfferedSlots & { slots: Offere
   await tx.conversation.update({ where: { id: conversationId }, data: { offeredSlots: kept } });
 }
 
+/** The slots of the latest consultar_horarios call: what the patient may pick from now. */
+export async function latestOffers(tx: Tx, conversationId: string): Promise<Offer[]> {
+  const offers = await readOffers(tx, conversationId);
+  const last = offers.at(-1)?.offeredAt;
+  return offers.filter((offer) => offer.offeredAt === last);
+}
+
 /**
  * The offer of this slot made before `turnStartedAt` (never in the current turn), latest first.
  * With `professionalId`, an offer made with another professional does not count.

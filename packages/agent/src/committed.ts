@@ -1,4 +1,4 @@
-import { AppointmentStatus, PaymentStatus, type Tx } from '@app/db';
+import { AppointmentStatus, latestOffers, PaymentStatus, type Tx } from '@app/db';
 import { whenLabel } from './proposal.ts';
 
 // Spec 04, "Contexto do prompt": what the agenda says now, read from the appointments and
@@ -63,7 +63,25 @@ export async function loadCommitted(tx: Tx, scope: CommittedScope) {
   return {
     appointments: upcoming.map((row) => line(row, scope.timezone)),
     done: mine.map((row) => doneLine(row, scope.timezone)),
+    offers: await offerLines(tx, scope),
   };
+}
+
+/**
+ * Lab batch 2: the slots of the latest offer, still ahead. Without them a later turn saw only
+ * its own earlier text, doubted the times came from the tool and handed the booking off.
+ */
+async function offerLines(tx: Tx, scope: CommittedScope): Promise<string[]> {
+  const offers = (await latestOffers(tx, scope.conversationId)).filter(
+    (offer) => new Date(offer.startsAt) > scope.now,
+  );
+  const ids = [...new Set(offers.map((offer) => offer.serviceId))];
+  const services = await tx.service.findMany({ where: { id: { in: ids } } });
+  const names = new Map(services.map((service) => [service.id, service.name]));
+  return offers.map(
+    (offer) =>
+      `${names.get(offer.serviceId) ?? ''}, ${whenLabel(new Date(offer.startsAt), scope.timezone)}`,
+  );
 }
 
 function line(row: Row, timezone: string): string {

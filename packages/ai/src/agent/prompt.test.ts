@@ -87,7 +87,7 @@ describe('care rules in every area (H-69)', () => {
     const prompt = text(Identity.assistant);
     expect(prompt).toContain('peça antes de confirmar');
     expect(prompt).toContain('registrar_email_do_contato');
-    expect(prompt).toContain('sem insistir e agende do mesmo jeito');
+    expect(prompt).toContain('O e-mail é opcional e nunca vem antes do agendamento');
   });
 });
 
@@ -169,5 +169,18 @@ describe('outside hours (H-70)', () => {
   it('adds the next-business-day rule to the state only when it applies', () => {
     expect(stateText(true)).toContain('não ofereça nem marque horários');
     expect(stateText(false)).not.toContain('não ofereça nem marque horários');
+  });
+});
+
+describe('latest offer in the state (lab batch 2)', () => {
+  const OFFERED = 'consultar_horarios ofereceu por último';
+  const blocks = (offers: string[]) =>
+    conversationBlocks(profile(Identity.assistant), { ...state, offers })
+      .map((block) => block.text)
+      .join('\n');
+
+  it('lists the slots the tool offered last, so a later turn can book one', () => {
+    expect(blocks(['Avaliação, terça, 05/01, 11:00'])).toContain(OFFERED);
+    expect(blocks([])).not.toContain(OFFERED);
   });
 });

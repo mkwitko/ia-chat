@@ -102,7 +102,7 @@ export {
   type Performer,
   type ProfessionalSlot,
 } from './agenda/professionals.ts';
-export { offeredBefore, recordOffers, wasOfferedBefore } from './agenda/offers.ts';
+export { latestOffers, offeredBefore, recordOffers, wasOfferedBefore } from './agenda/offers.ts';
 export { dayBounds, isoDay, localDayRange, tomorrowCount } from './agenda/day.ts';
 export { vacationReturn } from './agenda/vacation.ts';
 export {

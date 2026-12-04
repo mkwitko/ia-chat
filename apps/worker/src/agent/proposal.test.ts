@@ -169,4 +169,13 @@ describe('committed state (orphan effects)', () => {
     );
     expect(later.done).toEqual([]);
   });
+
+  it('shows the latest offer, so a later turn can book a slot the tool offered', async () => {
+    const query = { servico: 'Sessão', a_partir_de: '2027-01-04' };
+    await call(AgendaToolName.availability, query, { now: OFFER_TIME });
+    const committed = await db.withTenant(tenantId, (tx) =>
+      loadCommitted(tx, { ...base, since: null, now: NEXT_TURN, timezone: TIMEZONE }),
+    );
+    expect(committed.offers).toContainEqual(expect.stringMatching(/^Sessão, .*09:00$/));
+  });
 });

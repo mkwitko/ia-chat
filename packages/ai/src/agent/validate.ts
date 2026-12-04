@@ -33,6 +33,8 @@ export interface ReplyRules {
   allowedTimes: readonly string[];
   /** HH:MM the patient wrote: allowed only where the reply says the time is not available. */
   patientTimes?: readonly string[];
+  /** HH:MM of the client's live appointments: "está marcada ... às 11h" restates one of them. */
+  bookedTimes?: readonly string[];
   facts: ToolFacts;
 }
 
@@ -60,6 +62,7 @@ const DENIAL = /(?:^|[^\p{L}])(?:não|indisponível|ocupad[oa])(?=[^\p{L}]|$)/iu
 // "Vou confirmar se quarta às 15h está livre": checking the patient's time is not offering it.
 const CHECK_VERB = /(?:^|[^\p{L}])(?:confirm|verific|consult|chec|confer)/iu;
 const IF_WORD = /[^\p{L}]se(?=[^\p{L}]|$)/iu;
+const SENTENCE_BREAK = /[.!?\n]/;
 const SYSTEM_MARKUP = /<\/?[a-z_]+>|\{\s*"|\[\s*\{/i;
 const FIRST_PERSON_CLAIM = /\b(?:agendei|marquei|cancelei|desmarquei|remarquei)\b/gi;
 const RESCHEDULE_STEM = 'remar';
@@ -108,7 +111,7 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
     SYSTEM_MARKUP.test(text) ? Violation.systemMarkup : null,
     priceViolation(text, rules),
     timeViolation(text, rules),
-    claimViolation(text, rules.facts),
+    claimViolation(text, rules),
     paymentViolation(text, rules.facts),
     rules.forbiddenTerms.some((term) => termPattern(term).test(text))
       ? Violation.forbiddenTerm
@@ -184,22 +187,49 @@ function clauseAt(text: string, index: number): string {
   return head + tail;
 }
 
-const claims = (text: string, patterns: readonly RegExp[]) =>
+const claimMatches = (text: string, patterns: readonly RegExp[]) =>
   patterns
     .flatMap((pattern) => [...text.matchAll(pattern)])
-    .filter((match) => !DENIED_BEFORE.test(before(text, match.index)))
-    .map(([claim]) => claim.toLowerCase());
+    .filter((match) => !DENIED_BEFORE.test(before(text, match.index)));
+
+const claims = (text: string, patterns: readonly RegExp[]) =>
+  claimMatches(text, patterns).map(([claim]) => claim.toLowerCase());
 
 function paymentViolation(text: string, facts: ToolFacts): Violation | null {
   if (facts.actions.includes(ActionKind.paid)) return null;
   return claims(text, PAYMENT_CLAIMS).length ? Violation.unconfirmedPayment : null;
 }
 
-function claimViolation(text: string, facts: ToolFacts): Violation | null {
-  const unproven = claims(text, [FIRST_PERSON_CLAIM, STATE_CLAIM]).some(
-    (claim) => !facts.actions.includes(actionOf(claim)),
-  );
+function claimViolation(text: string, rules: ReplyRules): Violation | null {
+  const said = claimMatches(text, [FIRST_PERSON_CLAIM]);
+  const states = claimMatches(text, [STATE_CLAIM]);
+  const unproven = [...said, ...states].some((match) => {
+    const action = actionOf(match[0].toLowerCase());
+    if (rules.facts.actions.includes(action)) return false;
+    return !(states.includes(match) && restates(text, { action, at: match.index }, rules));
+  });
   return unproven ? Violation.unconfirmedAction : null;
+}
+
+/**
+ * "Sua avaliação está marcada para quarta às 11h" in a later turn restates a live appointment
+ * (lab batch 2): a booked state claim whose sentence names the time of one of them. First-person
+ * claims ("agendei") and other actions still need the tool.
+ */
+function restates(
+  text: string,
+  claim: { action: ActionKind; at: number },
+  rules: ReplyRules,
+): boolean {
+  if (claim.action !== ActionKind.booked) return false;
+  const booked = new Set(rules.bookedTimes);
+  return timesIn(sentenceAt(text, claim.at)).some((time) => booked.has(time));
+}
+
+function sentenceAt(text: string, index: number): string {
+  const head = text.slice(0, index).split(SENTENCE_BREAK).at(-1) ?? '';
+  const tail = text.slice(index).split(SENTENCE_BREAK)[0] ?? '';
+  return head + tail;
 }
 
 function actionOf(claim: string): ActionKind {

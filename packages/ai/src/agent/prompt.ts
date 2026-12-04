@@ -67,6 +67,8 @@ export interface AgentState {
   contactName: string | undefined;
   appointments: readonly string[];
   done: readonly string[];
+  /** The slots consultar_horarios offered last (still ahead); absent when none. */
+  offers?: readonly string[];
   firstMessage: boolean;
   summary: string | undefined;
   /** H-70: closed now; the owner wants only the next-business-day promise (no times, no booking). */
@@ -78,6 +80,8 @@ export interface AgentState {
 }
 
 const CENTS_PER_REAL = 100;
+const OFFERS_INTRO =
+  'Horários que consultar_horarios ofereceu por último nesta conversa (se a pessoa escolher um deles, chame agendar; a ferramenta confere):';
 const MONEY_DECIMALS = 2;
 const NONE = 'nenhum';
 const NEXT_DAY_ONLY =
@@ -150,6 +154,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     ...preferenceLines(state.preferences),
     `Agendamentos futuros do contato (já refletem o que as ferramentas fizeram nesta conversa):\n${state.appointments.length ? bullets(state.appointments) : NONE}`,
     `Feito nesta conversa:\n${state.done.length ? bullets(state.done) : 'nada ainda'}`,
+    state.offers?.length ? `${OFFERS_INTRO}\n${bullets(state.offers)}` : '',
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
     state.firstMessage ? FIRST_ANSWER[profile.identity](profile) : '',

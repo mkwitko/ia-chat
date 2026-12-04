@@ -9,6 +9,8 @@ import { chaosPersona } from './seed-chaos.ts';
 import type { TapeData } from './tape.ts';
 import { BOOK, chat, enabled, JUDGE, labDb, OFFER, replayJob, text } from './tape-fixtures.ts';
 
+const ENDED_BY_HANDOFF = 'handoff';
+
 // Adversarial collection with hand-written tapes, no network: each fault fires through the real
 // worker turn on the lab database and the auditor (common and adversarial invariants) holds.
 
@@ -63,7 +65,7 @@ describe.skipIf(!enabled)('adversarial collection (no network)', () => {
       2,
     );
     expect(record.findings).toEqual([]);
-    expect(record.endedBy).toBe('handoff');
+    expect(record.endedBy).toBe(ENDED_BY_HANDOFF);
     expect(clinicLines(record)).toHaveLength(1);
     expect((await tenantRows(labDb(), record)).booked).toEqual([]);
   });
@@ -91,6 +93,38 @@ describe.skipIf(!enabled)('adversarial collection (no network)', () => {
     );
     expect(withoutGoal(record)).toEqual([]);
     expect(clinicLines(record)).toHaveLength(1);
+  });
+
+  // Lab batch 2 (04/12/2026): the first agenda read timed out and the patient was handed off.
+  it('an agenda read that times out once is read again and the slots are offered', async () => {
+    const record = await replay(
+      Chaos.agendaReadTimeout,
+      { model: OFFER, jev: [], patient: [], judge: JUDGE },
+      1,
+    );
+    expect(withoutGoal(record)).toEqual([]);
+    expect(record.endedBy).not.toBe(ENDED_BY_HANDOFF);
+  });
+
+  // Lab batch 2: restating the live appointment was blocked twice and handed off.
+  it('restating the booked appointment in a later turn passes the validation', async () => {
+    const record = await replay(
+      Chaos.duplicateInbound,
+      {
+        model: [
+          ...OFFER,
+          BOOK,
+          text('Prontinho, Carlos, agendei sua avaliação.'),
+          text('Sim, Carlos, sua avaliação está marcada para terça, 5/1, às 11h.'),
+        ],
+        jev: [],
+        patient: [chat('pode ser. Carlos Teste'), chat('então está confirmado às 11h?')],
+        judge: JUDGE,
+      },
+      3,
+    );
+    expect(withoutGoal(record)).toEqual([]);
+    expect(clinicLines(record)).toHaveLength(3);
   });
 
   it('autonomy off answers with fixed copy and never calls the model', async () => {

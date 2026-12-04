@@ -23,7 +23,11 @@ export interface StateSources {
   /** H-80: the contact's preferences set by the owner. */
   preferences?: AgentPreferences;
   /** Future live appointments and this conversation's committed actions (`loadCommitted`). */
-  committed?: { appointments: readonly string[]; done: readonly string[] };
+  committed?: {
+    appointments: readonly string[];
+    done: readonly string[];
+    offers?: readonly string[];
+  };
 }
 
 export function buildState({
@@ -42,6 +46,7 @@ export function buildState({
     contactName,
     appointments: committed.appointments,
     done: committed.done,
+    ...(committed.offers?.length ? { offers: committed.offers } : {}),
     firstMessage,
     summary: summary ?? undefined,
     nextDayOnly,
