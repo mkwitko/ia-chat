@@ -6,7 +6,7 @@ Fontes: [pesquisa 01](../research/01-meta-whatsapp-compliance.md). Esta seção 
 
 - O profissional é o **controlador** dos dados dos pacientes. Nós somos **operador** (nv quanto ao detalhamento no guia da ANPD).
 - Somos controladores dos dados dos nossos clientes (cadastro, cobrança).
-- Provedores de LLM, transcrição, banco e armazenamento são suboperadores, inclusive o intermediário Vercel AI Gateway e o Langfuse Cloud (região UE, recebe traços já mascarados). A lista é pública e versionada.
+- Provedores de LLM, transcrição, banco e armazenamento são suboperadores, inclusive o intermediário Vercel AI Gateway e o Langfuse Cloud (região UE, recebe só metadados dos traços, sem conteúdo de mensagem). A lista é pública e versionada.
 
 ## Dados de saúde
 
@@ -18,7 +18,7 @@ Mensagem de paciente a profissional de saúde pode conter dado sensível mesmo q
 | RN-21 | Informação de saúde que o paciente envia, espontaneamente ou porque o assistente perguntou, fica só no texto da mensagem. Não é extraída para campos de cadastro, CRM, resumos de longo prazo ou relatórios. Exceções deliberadas do dono: o resumo factual de pedido médico ou exame enviado em foto (26/11/2026, H-53, ver "Leitura de imagens") e as respostas da anamnese, dadas num formulário próprio e nunca pelo chat (03/12/2026, H-81, ver "Anamnese") |
 | RN-22 | Imagens e documentos não vão ao modelo da conversa. Exceção (decisão do dono, 26/11/2026, H-53): com o recurso de leitura ligado, a imagem do paciente vai a um modelo de visão só para preencher campos de uma sugestão ao profissional (ver "Leitura de imagens"); o que foi lido nunca volta ao modelo da conversa |
 | RN-23 | Relatórios e análises trabalham com metadados e categorias administrativas |
-| RN-24 | Traços de IA têm nome e telefone mascarados |
+| RN-24 | Traços de IA não levam conteúdo (mensagem, prompt, resposta, estado, argumentos de ferramenta); só metadados |
 
 ## Leitura de imagens (H-53)
 
@@ -112,7 +112,7 @@ O prazo de guarda de prontuário não se aplica aqui: o sistema não é prontuá
 | RN-35 | Acesso do operador da plataforma a um tenant exige motivo, é temporário e gera auditoria visível ao cliente |
 | RN-36 | Mídia no R2 em caminho por tenant, acesso só por URL assinada de curta duração |
 | RN-37 | Backups diários e recuperação em ponto no tempo; teste de restauração a cada trimestre |
-| RN-38 | Logs sem conteúdo de mensagem. Conteúdo fica só no banco e no traço mascarado |
+| RN-38 | Logs sem conteúdo de mensagem. Conteúdo fica só no banco |
 | RN-39 | Segredos em cofre do provedor de execução; rotação documentada |
 | RN-40 | Ambiente de teste nunca usa dados reais de pacientes |
 

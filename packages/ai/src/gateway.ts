@@ -14,7 +14,7 @@ import { modelKey, type ModelRef } from './models.ts';
 import { costMicroUsd, priceFor, type PriceEntry, type TokenUsage } from './pricing.ts';
 import { NO_RETENTION, type ModelResolver } from './providers.ts';
 import { traceAttributes } from './trace-attributes.ts';
-import { traceMasker } from './trace-masking.ts';
+import { NO_CONTENT } from './trace-masking.ts';
 import { Task, type RouteTable } from './routing.ts';
 import { transcribe, type TranscribeRequest } from './transcribe.ts';
 import { JEV_MODEL } from './typesafe-judge.ts';
@@ -48,8 +48,6 @@ export interface GenerateRequest extends CallScope {
   messages: readonly ModelMessage[];
   tools?: ToolSet;
   maxSteps?: number;
-  /** Names that appear in this call (contact, professional); masked in traces. */
-  personalNames?: readonly string[];
 }
 
 export interface GenerateResult {
@@ -102,7 +100,6 @@ async function generate({ deps, now }: Context, request: GenerateRequest) {
     await deps.store.spend({ tenantId, conversationId, turnId, monthStart }),
   );
 
-  traceMasker.remember(request.personalNames ?? []);
   // ponytail: a fallback after a write tool already ran could repeat it; E-13/E-20 make
   // write tools idempotent per turn before any write tool exists.
   const { value, model } = await propagateAttributes(traceAttributes(task, request), () =>
@@ -175,7 +172,7 @@ function callModel(deps: GatewayDeps, request: GenerateRequest, { ref, abortSign
       gateway: NO_RETENTION,
       ...(CONVERSATION_TASKS.has(request.task) ? { openai: LOW_REASONING } : {}),
     },
-    telemetry: { functionId: request.task },
+    telemetry: { functionId: request.task, ...NO_CONTENT },
   });
 }
 

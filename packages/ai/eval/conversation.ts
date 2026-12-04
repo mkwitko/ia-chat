@@ -121,7 +121,6 @@ async function talk(deps: RunDeps, { evalCase, state, result }: Talk): Promise<E
       }),
       messages: history,
       tools: evalTools(state, turn),
-      personalNames: [evalCase.contactName, state.contactName].filter((name) => name !== undefined),
     });
     result.latenciesMs.push(performance.now() - started);
     result.lines.push(...state.log.filter((call) => call.turn === turn).map(toolLine));
