@@ -57,6 +57,11 @@ const OPT_OUT_PHRASES = [
   'para de me mandar',
   'me tira da lista',
   'nao me mandem mais',
+  'nao me mande mais',
+  // "para de mandar mensagem" (lab batch 1, 04/12/2026): the model only handed off.
+  'para de mandar mensage',
+  'pare de mandar mensage',
+  'parem de mandar mensage',
 ];
 const OPT_IN_WORDS = new Set(['voltar', 'reativar']);
 const OPT_IN_PHRASES = [

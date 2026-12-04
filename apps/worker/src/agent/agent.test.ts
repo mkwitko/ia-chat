@@ -90,6 +90,16 @@ describe('conversation agent (E-13)', () => {
     expect(JSON.stringify(fake.prompts[0])).toContain('R$ 180,00');
   });
 
+  it('still introduces itself when the checks block the first answer (lab batch 1)', async () => {
+    const scope = await conversation();
+    const fake = scripted([{ text: 'Custa R$ 99,00.' }, { text: 'Sai por R$ 99,00.' }]);
+    const reply = await agentWith(fake.model)(turnOf(scope, ['oi']));
+    expect(reply).toMatchObject({ handoff: true, validationBlocked: true });
+    expect(reply?.text).toBe(
+      'Vou passar sua mensagem para o profissional, que vai te responder por aqui assim que puder. Aqui é Lia, assistente virtual do consultório de Dr. Rafael Exemplo.',
+    );
+  });
+
   it('introduces itself according to the identity mode', () => {
     const persona = { assistantName: 'Assistente virtual', professionalName: 'Dra. Ana Exemplo' };
     expect(AgentCopy.identification({ ...persona, identity: Identity.assistant })).toBe(
