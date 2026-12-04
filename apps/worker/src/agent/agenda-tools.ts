@@ -81,7 +81,7 @@ const EFFECT_TOOLS: ReadonlySet<string> = new Set([
   AgendaToolName.waitlist,
 ]);
 
-/** H-83, approve mode: availability, listing and handoff stay; the professional books. */
+/** H-84, approve mode: availability, listing and handoff stay; the professional books. */
 export function withoutEffects(tools: ToolSet): ToolSet {
   return Object.fromEntries(Object.entries(tools).filter(([name]) => !EFFECT_TOOLS.has(name)));
 }

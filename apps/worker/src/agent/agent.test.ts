@@ -125,7 +125,7 @@ describe('conversation agent (E-13)', () => {
     });
   });
 
-  it('approve mode offers no effect tool: nothing is booked before the approval (H-83)', async () => {
+  it('approve mode offers no effect tool: nothing is booked before the approval (H-84)', async () => {
     const seen = async (autonomy: Autonomy) => {
       const scope = await conversation({ autonomy, answered: true, plan: Plan.agenda });
       const fake = scripted([{ text: 'Tenho horários na segunda.' }]);

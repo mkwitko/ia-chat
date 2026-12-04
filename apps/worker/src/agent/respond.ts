@@ -180,7 +180,7 @@ async function turnTools(
     // H-70: closed now and "next business day only": no agenda tools, only the essentials.
     input.state.nextDayOnly ? Plan.essencial : input.plan,
   );
-  // H-83: a draft waits for the professional, so nothing may happen before the approval.
+  // H-84: a draft waits for the professional, so nothing may happen before the approval.
   return input.autonomy === Autonomy.approve ? withoutEffects(tools) : tools;
 }
 
