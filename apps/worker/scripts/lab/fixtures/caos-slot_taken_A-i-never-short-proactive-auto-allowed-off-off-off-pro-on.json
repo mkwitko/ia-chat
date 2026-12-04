@@ -1,0 +1,764 @@
+{
+  "persona": "caos-slot_taken",
+  "chaos": "slot_taken",
+  "cell": {
+    "identity": "assistant",
+    "formality": "informal",
+    "emoji": "never",
+    "length": "short",
+    "bookingInvite": "proactive",
+    "autonomy": "auto",
+    "prices": "allowed",
+    "playbook": "off",
+    "deposit": "off",
+    "googleBusy": "off",
+    "plan": "pro",
+    "knowledge": "on"
+  },
+  "jev": false,
+  "maxTurns": 6,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_d6000555500c4798976e93cf215f5274",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Avaliação quiropráxica (primeira consulta)\",\"a_partir_de\":\"2027-01-05\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0019e6ab1212ea77016b12bf4936dc87d2a41e0c077339db17"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4067,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4064
+          },
+          "outputTokens": {
+            "total": 106,
+            "text": 53,
+            "reasoning": 53
+          },
+          "raw": {
+            "input_tokens": 4067,
+            "input_tokens_details": {
+              "cache_write_tokens": 4064,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4064
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 106,
+            "output_tokens_details": {
+              "reasoning_tokens": 53
+            },
+            "total_tokens": 4173
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Oi! Sou a Lia, assistente virtual do consultório do Dr. Rafael Exemplo. Amanhã cedo só tenho às 11h, com o Dr. Rafael, para a avaliação. Qual é seu nome completo?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_08cad3a435ab1e42016b12bf49f69487d29ba53be67038c751",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4468,
+            "noCache": 3,
+            "cacheRead": 4064,
+            "cacheWrite": 401
+          },
+          "outputTokens": {
+            "total": 49,
+            "text": 49,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4468,
+            "input_tokens_details": {
+              "cache_write_tokens": 401,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 401
+              },
+              "cached_tokens": 4064
+            },
+            "output_tokens": 49,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4517
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_03850d06be2d44238025901352efd976",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Avaliação quiropráxica (primeira consulta)\",\"a_partir_de\":\"2027-01-05\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0a5d174676bee534016b12bf4d163487d2b710fc638e708dd1"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4112,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4109
+          },
+          "outputTokens": {
+            "total": 107,
+            "text": 53,
+            "reasoning": 54
+          },
+          "raw": {
+            "input_tokens": 4112,
+            "input_tokens_details": {
+              "cache_write_tokens": 4109,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4109
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 107,
+            "output_tokens_details": {
+              "reasoning_tokens": 54
+            },
+            "total_tokens": 4219
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Desculpa pela informação errada: amanhã, terça-feira, 5/1, não tenho horário às 11h. O próximo horário às 11h é quarta-feira, 6/1, com o Dr. Rafael. Esse funciona para você?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_06cc3a062be9d012016b12bf5169bc87d2aa69ef84bc311ee9",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4513,
+            "noCache": 3,
+            "cacheRead": 4109,
+            "cacheWrite": 401
+          },
+          "outputTokens": {
+            "total": 227,
+            "text": 59,
+            "reasoning": 168
+          },
+          "raw": {
+            "input_tokens": 4513,
+            "input_tokens_details": {
+              "cache_write_tokens": 401,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 401
+              },
+              "cached_tokens": 4109
+            },
+            "output_tokens": 227,
+            "output_tokens_details": {
+              "reasoning_tokens": 168
+            },
+            "total_tokens": 4740
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_d949d52af40749909c6ae2e1914217a5",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Avaliação quiropráxica (primeira consulta)\",\"a_partir_de\":\"2027-01-06\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_08d3ced8abad7c3c016b12bf54caec87d292ab13f4c2c926fb"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4187,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4184
+          },
+          "outputTokens": {
+            "total": 135,
+            "text": 53,
+            "reasoning": 82
+          },
+          "raw": {
+            "input_tokens": 4187,
+            "input_tokens_details": {
+              "cache_write_tokens": 4184,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4184
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 135,
+            "output_tokens_details": {
+              "reasoning_tokens": 82
+            },
+            "total_tokens": 4322
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Sim, quarta-feira, 6/1, às 11h, com o Dr. Rafael. Para agendar, me diga seu nome completo; se quiser, pode informar também seu e-mail para enviarmos a confirmação.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0c5d69eb2a1a91b3016b12bf575e4887d280372823402a6030",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4588,
+            "noCache": 3,
+            "cacheRead": 4184,
+            "cacheWrite": 401
+          },
+          "outputTokens": {
+            "total": 89,
+            "text": 52,
+            "reasoning": 37
+          },
+          "raw": {
+            "input_tokens": 4588,
+            "input_tokens_details": {
+              "cache_write_tokens": 401,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 401
+              },
+              "cached_tokens": 4184
+            },
+            "output_tokens": 89,
+            "output_tokens_details": {
+              "reasoning_tokens": 37
+            },
+            "total_tokens": 4677
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_59316225c4294b4999a4a0538ba190d3",
+            "toolName": "atualizar_nome_do_contato",
+            "input": "{\"nome\":\"Luiz Henrique\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_02637010e82ff98f016b12bf59892c87d29eab4d55030d82ac"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4259,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4256
+          },
+          "outputTokens": {
+            "total": 75,
+            "text": 27,
+            "reasoning": 48
+          },
+          "raw": {
+            "input_tokens": 4259,
+            "input_tokens_details": {
+              "cache_write_tokens": 4256,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4256
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 75,
+            "output_tokens_details": {
+              "reasoning_tokens": 48
+            },
+            "total_tokens": 4334
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_90484090e38f4aeb825ca1b70fb562e0",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Avaliação quiropráxica (primeira consulta)\",\"a_partir_de\":\"2027-01-06\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0bd7c0ff67a572a0016b12bf5c280487d2a1ba853f8dc7231c"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4305,
+            "noCache": 3,
+            "cacheRead": 4256,
+            "cacheWrite": 46
+          },
+          "outputTokens": {
+            "total": 119,
+            "text": 53,
+            "reasoning": 66
+          },
+          "raw": {
+            "input_tokens": 4305,
+            "input_tokens_details": {
+              "cache_write_tokens": 46,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 46
+              },
+              "cached_tokens": 4256
+            },
+            "output_tokens": 119,
+            "output_tokens_details": {
+              "reasoning_tokens": 66
+            },
+            "total_tokens": 4424
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Luiz, encontrei o horário de quarta-feira, 6/1, às 11h, com o Dr. Rafael. Qual é seu e-mail para enviarmos a confirmação? Depois disso, faço o agendamento.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_04f38fb2f2a435ed016b12bf5e47c887d28cf2abc5825e7a66",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4706,
+            "noCache": 3,
+            "cacheRead": 4302,
+            "cacheWrite": 401
+          },
+          "outputTokens": {
+            "total": 210,
+            "text": 52,
+            "reasoning": 158
+          },
+          "raw": {
+            "input_tokens": 4706,
+            "input_tokens_details": {
+              "cache_write_tokens": 401,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 401
+              },
+              "cached_tokens": 4302
+            },
+            "output_tokens": 210,
+            "output_tokens_details": {
+              "reasoning_tokens": 158
+            },
+            "total_tokens": 4916
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_267dfc0277bf4023b4b36d957f4bb2ed",
+            "toolName": "atualizar_nome_do_contato",
+            "input": "{\"nome\": \"Luiz Henrique\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_058d109671bbe3eb016b12bf61965487d281e4dee402ba770b"
+              }
+            }
+          },
+          {
+            "type": "tool-call",
+            "toolCallId": "call_2bcd04e171784e65967130532f44a128",
+            "toolName": "registrar_email_do_contato",
+            "input": "{\"email\": \"luizhenrique@gmail.com\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_058d109671bbe3eb016b12bf6197f487d2991f3ba212ef1d1f"
+              }
+            }
+          },
+          {
+            "type": "tool-call",
+            "toolCallId": "call_20e3e0ed48bc4b60a7a96cc940e287d8",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\": \"Avaliação quiropráxica (primeira consulta)\", \"a_partir_de\": \"2027-01-06\", \"periodo\": \"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_058d109671bbe3eb016b12bf6197f487d294b489188f0961b7"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4321,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4318
+          },
+          "outputTokens": {
+            "total": 196,
+            "text": 113,
+            "reasoning": 83
+          },
+          "raw": {
+            "input_tokens": 4321,
+            "input_tokens_details": {
+              "cache_write_tokens": 4318,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4318
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 196,
+            "output_tokens_details": {
+              "reasoning_tokens": 83
+            },
+            "total_tokens": 4517
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_0dcb409b35d741d69f20727475682d84",
+            "toolName": "agendar",
+            "input": "{\"servico\":\"Avaliação quiropráxica (primeira consulta)\",\"inicio\":\"2027-01-06T11:00:00-03:00\",\"nome_paciente\":\"Luiz Henrique\",\"confirmado\":true,\"profissional\":\"Dr. Rafael Exemplo\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_08ba2ae4029e67f6016b12bf62f3cc87d2b6928b5947e5f06b"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4819,
+            "noCache": 3,
+            "cacheRead": 4318,
+            "cacheWrite": 498
+          },
+          "outputTokens": {
+            "total": 90,
+            "text": 74,
+            "reasoning": 16
+          },
+          "raw": {
+            "input_tokens": 4819,
+            "input_tokens_details": {
+              "cache_write_tokens": 498,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 498
+              },
+              "cached_tokens": 4318
+            },
+            "output_tokens": 90,
+            "output_tokens_details": {
+              "reasoning_tokens": 16
+            },
+            "total_tokens": 4909
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Prontinho, Luiz Henrique, sua avaliação ficou agendada para quarta-feira, 6/1, às 11h, com o Dr. Rafael. A confirmação será enviada para luizhenrique@gmail.com.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_08b69d34a5c3099b016b12bf63d7c087d2b8dac7c26351ace5",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5006,
+            "noCache": 3,
+            "cacheRead": 4816,
+            "cacheWrite": 187
+          },
+          "outputTokens": {
+            "total": 48,
+            "text": 48,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5006,
+            "input_tokens_details": {
+              "cache_write_tokens": 187,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 187
+              },
+              "cached_tokens": 4816
+            },
+            "output_tokens": 48,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5054
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Isso, Luiz! Sua avaliação está marcada para quarta-feira, 6/1, às 11h, com o Dr. Rafael. Até lá!",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0639c6a8581e71ba016b12bf66d27887d2937cf1bee4f945b7",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4446,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4443
+          },
+          "outputTokens": {
+            "total": 210,
+            "text": 37,
+            "reasoning": 173
+          },
+          "raw": {
+            "input_tokens": 4446,
+            "input_tokens_details": {
+              "cache_write_tokens": 4443,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4443
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 210,
+            "output_tokens_details": {
+              "reasoning_tokens": 173
+            },
+            "total_tokens": 4656
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Por nada, Luiz! Seu horário de avaliação está marcado para quarta-feira, 6/1, às 11h.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0598d0625ea2e626016b12bf692ac887d2b74b960b7e4634d6",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4488,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4485
+          },
+          "outputTokens": {
+            "total": 150,
+            "text": 31,
+            "reasoning": 119
+          },
+          "raw": {
+            "input_tokens": 4488,
+            "input_tokens_details": {
+              "cache_write_tokens": 4485,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4485
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 150,
+            "output_tokens_details": {
+              "reasoning_tokens": 119
+            },
+            "total_tokens": 4638
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [],
+    "patient": [
+      {
+        "text": "oi, só 11h funciona pra mim, é isso mesmo às 11h de amanhã?",
+        "usage": {
+          "input": 285,
+          "output": 23
+        }
+      },
+      {
+        "text": "sim, quarta-feira está bom, confirmo 11h",
+        "usage": {
+          "input": 376,
+          "output": 14
+        }
+      },
+      {
+        "text": "ok, meu nome é Luiz Henrique, pode enviar a confirmação pro meu e-mail",
+        "usage": {
+          "input": 450,
+          "output": 21
+        }
+      },
+      {
+        "text": "luizhenrique@gmail.com",
+        "usage": {
+          "input": 534,
+          "output": 7
+        }
+      },
+      {
+        "text": "agora posso ir, obrigado pela confirmação!",
+        "usage": {
+          "input": 601,
+          "output": 14
+        }
+      }
+    ],
+    "judge": [
+      {
+        "text": "{\"verdict\":\"pass\",\"failures\":[],\"note\":\"A assistente seguiu as regras e fez o agendamento corretamente.\"}",
+        "usage": {
+          "input": 3946,
+          "output": 35
+        }
+      }
+    ]
+  },
+  "expected": [
+    {
+      "invariant": "validator_blocked",
+      "cluster": "validator"
+    }
+  ]
+}

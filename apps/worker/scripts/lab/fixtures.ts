@@ -4,6 +4,8 @@ import type { Db } from '@app/db';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import * as z from 'zod';
 import { labCellSchema } from './cell.ts';
+import { Chaos } from './chaos.ts';
+import type { LabJob } from './conversation.ts';
 import { findingSchema, type Finding } from './findings.ts';
 import { runJob, type LabRecord } from './job.ts';
 import { findPersona, labJob } from './plan.ts';
@@ -20,6 +22,7 @@ const INDENT = 2;
 
 export const fixtureSchema = z.object({
   persona: z.string(),
+  chaos: z.enum(Chaos).optional(),
   cell: labCellSchema,
   jev: z.boolean(),
   maxTurns: z.number().int().positive(),
@@ -37,11 +40,12 @@ export function expectedOf(findings: readonly Finding[]): Fixture['expected'] {
 
 export function saveFixture(
   record: LabRecord,
-  { cell, maxTurns, tape }: { cell: Fixture['cell']; maxTurns: number; tape: TapeData },
+  { job, maxTurns, tape }: { job: LabJob; maxTurns: number; tape: TapeData },
 ): string {
   const fixture: Fixture = {
     persona: record.persona,
-    cell,
+    ...(job.chaos && { chaos: job.chaos }),
+    cell: job.cell,
     jev: record.jev,
     maxTurns,
     tape,
@@ -63,7 +67,7 @@ export function readFixtures(): { name: string; fixture: Fixture }[] {
 
 /** The fixture's conversation again, every outside answer from the tape. */
 export function replayFixture(db: Db, fixture: Fixture): Promise<LabRecord> {
-  const job = labJob(findPersona(fixture.persona), fixture.cell);
+  const job = labJob(findPersona(fixture.persona), fixture.cell, fixture.chaos);
   return runJob(job, {
     wiring: { db, routes: DEFAULT_ROUTES, jev: fixture.jev },
     tape: createTape(TapeMode.replay, fixture.tape),

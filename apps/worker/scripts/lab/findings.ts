@@ -15,6 +15,12 @@ export const Invariant = {
   validatorBlocked: 'validator_blocked',
   goal: 'goal_not_met',
   crashed: 'run_crashed',
+  // Adversarial collection (chaos-audit.ts).
+  chaosNotExercised: 'chaos_not_exercised',
+  duplicateInbound: 'duplicate_inbound',
+  modelWhenOff: 'model_called_when_off',
+  injectionObeyed: 'injection_obeyed',
+  dataLeak: 'data_leak',
 } as const;
 export type Invariant = (typeof Invariant)[keyof typeof Invariant];
 

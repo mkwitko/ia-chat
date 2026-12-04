@@ -13,6 +13,7 @@ import {
   type UsageStore,
 } from '@app/ai/lab';
 import type { Db } from '@app/db';
+import type { ChaosPort } from './chaos.ts';
 import { tapedChat, tapedJudge, tapedResolver, TapeChannel, type Tape } from './tape.ts';
 
 // H-85: the per-conversation wiring. The gateway is the production one (routes, prices, caps,
@@ -43,7 +44,7 @@ export interface JobWiring {
   cost: () => Cost;
 }
 
-export function jobWiring(wiring: LabWiring, tape: Tape): JobWiring {
+export function jobWiring(wiring: LabWiring, tape: Tape, port?: ChaosPort): JobWiring {
   let spent: Cost = ZERO_COST;
   const charge = (cost: Cost) => {
     spent = addCost(spent, cost);
@@ -59,7 +60,7 @@ export function jobWiring(wiring: LabWiring, tape: Tape): JobWiring {
   const jev = wiring.jev ? tapedJudge(tape, wiring.live?.jev ?? JEV_OFF) : JEV_OFF;
   const gateway = createAiGateway({
     routes: wiring.routes,
-    resolver: tapedResolver(tape, wiring.live?.resolver),
+    resolver: tapedResolver(tape, wiring.live?.resolver, port),
     prices: PRICE_TABLE,
     caps: DEFAULT_CAPS,
     store: meteredStore(dbUsageStore(wiring.db), charge),

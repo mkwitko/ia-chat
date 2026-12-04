@@ -8,6 +8,7 @@
 //   pnpm lab --sample 150 --estimate
 //   pnpm lab --sample 3 --yes --max-usd 0.2                 smoke (paid: ask the owner first)
 //   pnpm lab --replay                                       fixtures again, no network
+//   pnpm lab --collection adversarial --estimate            faults and races (chaos.ts), apart
 // Resumable: ids already in --out are skipped. Stops before --max-usd (default 2) or --max-neurons.
 import { aiEnvSchema, gatewayModelResolver, routeTable, typeSafeJudge } from '@app/ai';
 import {
@@ -29,7 +30,8 @@ import { costLine, measuredCost, plannedCost, times } from './estimate.ts';
 import { expectedOf, readFixtures, replayFixture, saveFixture } from './fixtures.ts';
 import { labDatabaseUrl, scrubRealAdapters } from './guard.ts';
 import { labRecordSchema, runJob, type LabRecord } from './job.ts';
-import { planJobs } from './plan.ts';
+import { Collection, outFile, planChaos, planJobs } from './plan.ts';
+import * as z from 'zod';
 import { reportLines } from './report.ts';
 import { createTape, TapeMode } from './tape.ts';
 import { withoutJsonMode, type LabWiring } from './wiring.ts';
@@ -50,7 +52,8 @@ const { values } = parseArgs({
     patient: { type: 'string', default: DEFAULT_PATIENT },
     judge: { type: 'string', default: DEFAULT_JUDGE },
     jev: { type: 'boolean', default: false },
-    out: { type: 'string', default: new URL('./data/lab.local.jsonl', import.meta.url).pathname },
+    collection: { type: 'string', default: Collection.configurational },
+    out: { type: 'string' },
     'max-usd': { type: 'string', default: String(DEFAULT_MAX_USD) },
     'max-neurons': { type: 'string', default: String(DEFAULT_MAX_NEURONS) },
     estimate: { type: 'boolean', default: false },
@@ -64,9 +67,13 @@ const labUrl = labDatabaseUrl(env);
 scrubRealAdapters(process.env);
 const routes = routeTable(env.AI_ROUTES);
 const turns = Number(values.turns);
-const records = () => readRecords(values.out, labRecordSchema);
+const collection = z.enum(Collection).parse(values.collection);
+const out = values.out ?? outFile(collection);
+const records = () => readRecords(out, labRecordSchema).filter((r) => r.collection === collection);
 const names = values.personas?.split(',');
-const todo = planJobs(values.sample === undefined ? undefined : Number(values.sample))
+const sample = values.sample === undefined ? undefined : Number(values.sample);
+const planned = collection === Collection.adversarial ? planChaos() : planJobs(sample);
+const todo = planned
   .filter((job) => !names || names.includes(job.evalCase.id))
   .filter((job) => !new Set(records().map((record) => record.id)).has(job.id));
 const perConversation =
@@ -90,15 +97,11 @@ async function replayAll(): Promise<void> {
 }
 
 async function liveRun(): Promise<void> {
-  const full = ALL_PERSONAS.length * LAB_CELLS.length;
-  console.log(
-    `Matriz: ${String(LAB_CELLS.length)} células × ${String(ALL_PERSONAS.length)} personas = ${String(full)} conversas.`,
-  );
+  console.log(`Coleção ${collection}.`);
   console.log(
     costLine(`${String(todo.length)} conversas a rodar`, times(perConversation, todo.length)),
   );
-  console.log(costLine(`--sample ${String(SMOKE_SAMPLE)}`, times(perConversation, SMOKE_SAMPLE)));
-  console.log(costLine(`Matriz inteira (${String(full)})`, times(perConversation, full)));
+  if (collection === Collection.configurational) matrixLines();
   if (values.estimate) return;
   if (!values.yes || !todo.length) {
     if (todo.length) console.log('Nada foi chamado. Rode de novo com --yes (chamadas pagas).');
@@ -107,6 +110,15 @@ async function liveRun(): Promise<void> {
   }
   await simulate();
   for (const text of reportLines(records())) console.log(text);
+}
+
+function matrixLines(): void {
+  const full = ALL_PERSONAS.length * LAB_CELLS.length;
+  console.log(
+    `Matriz: ${String(LAB_CELLS.length)} células × ${String(ALL_PERSONAS.length)} personas = ${String(full)} conversas.`,
+  );
+  console.log(costLine(`--sample ${String(SMOKE_SAMPLE)}`, times(perConversation, SMOKE_SAMPLE)));
+  console.log(costLine(`Matriz inteira (${String(full)})`, times(perConversation, full)));
 }
 
 async function simulate(): Promise<void> {
@@ -144,13 +156,13 @@ async function runOne(wiring: LabWiring, job: LabJob, stop: () => string | null)
   const tape = createTape(TapeMode.record);
   const examples = readExamples();
   const record: LabRecord = await runJob(job, { wiring, tape, maxTurns: turns, stop, examples });
-  appendRecord(values.out, record);
+  appendRecord(out, record);
   const reproducible =
     record.error?.source !== FailureSource.budget &&
     record.error?.source !== FailureSource.simulator &&
     record.findings.some((item) => !NOT_REPRODUCIBLE.has(item.cluster));
   const saved = reproducible
-    ? ` → ${saveFixture(record, { cell: job.cell, maxTurns: turns, tape: tape.data })}`
+    ? ` → ${saveFixture(record, { job, maxTurns: turns, tape: tape.data })}`
     : '';
   const broken = record.findings.map((item) => item.invariant).join(', ');
   console.log(`${record.passed ? 'ok' : 'falhou'} ${record.id} ${broken}${saved}`);

@@ -91,8 +91,9 @@ describe.skipIf(!enabled)('lab replay (no network)', () => {
     expect(record.error).toBeNull();
     expect(record.findings).toEqual([]);
     expect(record.lines.filter((line) => line.speaker === Speaker.clinic)).toHaveLength(2);
-    const tenant = await db.client.tenant.findFirstOrThrow({ orderBy: { createdAt: 'desc' } });
-    const booked = await db.withTenant(tenant.id, (tx) =>
+    // The record's own tenant: other test files seed tenants at the same time.
+    const tenantId = record.tenantId ?? '';
+    const booked = await db.withTenant(tenantId, (tx) =>
       tx.appointment.findMany({ where: { createdBy: AppointmentCreator.ai } }),
     );
     expect(booked.map((item) => item.startsAt.toISOString())).toEqual([

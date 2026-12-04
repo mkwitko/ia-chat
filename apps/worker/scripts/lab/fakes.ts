@@ -1,9 +1,10 @@
-import { FakeCalendar } from '@app/core';
+import { CalendarError, FakeCalendar, type CalendarProvider } from '@app/core';
 import { GOOGLE_BUSY, parseStart, SERVICES } from '@app/ai/lab';
 import { ConversationControl, type CalendarResolver, type Tx } from '@app/db';
 import { randomUUID } from 'node:crypto';
 import type { Clock } from '../../src/conversation/clock.ts';
 import type { TurnDeps } from '../../src/conversation/turn-types.ts';
+import { Chaos, takeFault, type ChaosPort } from './chaos.ts';
 
 // H-85: the only fakes of the lab. WhatsApp (sends captured, nothing leaves), Google Calendar
 // (in memory), the clock (moved by the lab between patient messages). The Pix code is the
@@ -34,16 +35,47 @@ export function captureSender(sent: CapturedSend[]): TurnDeps['send'] {
   };
 }
 
-/** Busy Google times for the cells that turn them on; our own events land in memory. */
-export function fakeCalendar(): CalendarResolver {
+const CALENDAR_FAULTS = new Set<Chaos>([Chaos.agendaReadTimeout, Chaos.writeTimeoutAfterCommit]);
+const TIMEOUT = 'timeout';
+
+/**
+ * Google Calendar in memory: busy times for the cells that turn them on, and the adversarial
+ * faults (the first read times out; the first event write times out after our row committed).
+ */
+export function fakeCalendar({
+  busy,
+  port,
+}: {
+  busy: boolean;
+  port: ChaosPort;
+}): CalendarResolver | undefined {
+  const faulty = port.chaos !== undefined && CALENDAR_FAULTS.has(port.chaos);
+  if (!busy && !faulty) return undefined;
   const google = new FakeCalendar();
-  google.externalBusy = GOOGLE_BUSY.map(({ serviceId, start }) => {
-    const minutes = SERVICES.find((service) => service.id === serviceId)?.minutes ?? 0;
-    const begin = parseStart(start);
-    return { start: begin, end: new Date(begin.getTime() + minutes * MS_PER_MINUTE) };
-  });
-  const link = { provider: google, calendarId: LAB_CALENDAR, onFailure: () => Promise.resolve() };
+  if (busy) google.externalBusy = GOOGLE_BUSY.map(busyInterval);
+  const fail = (chaos: Chaos) => {
+    if (takeFault(port, chaos)) throw new CalendarError(TIMEOUT);
+  };
+  const provider: CalendarProvider = {
+    freeBusy: async (range) => {
+      fail(Chaos.agendaReadTimeout);
+      return google.freeBusy(range);
+    },
+    insert: async (input) => {
+      fail(Chaos.writeTimeoutAfterCommit);
+      await google.insert(input);
+    },
+    update: (input) => google.update(input),
+    delete: (input) => google.delete(input),
+  };
+  const link = { provider, calendarId: LAB_CALENDAR, onFailure: () => Promise.resolve() };
   return () => Promise.resolve(() => link);
+}
+
+function busyInterval({ serviceId, start }: { serviceId: string; start: string }) {
+  const minutes = SERVICES.find((service) => service.id === serviceId)?.minutes ?? 0;
+  const begin = parseStart(start);
+  return { start: begin, end: new Date(begin.getTime() + minutes * MS_PER_MINUTE) };
 }
 
 export interface LabClock {

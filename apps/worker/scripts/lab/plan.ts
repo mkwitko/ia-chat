@@ -1,5 +1,7 @@
 import { ALL_PERSONAS, crossSample, PriceRule, type EvalCase } from '@app/ai/lab';
-import { LAB_CELLS, labCellId, type LabCell } from './cell.ts';
+import { LAB_CELLS, labCellId, labCellSchema, type LabCell } from './cell.ts';
+import type { Chaos } from './chaos.ts';
+import { CHAOS_LIST, CHAOS_PERSONAS, chaosPersona } from './seed-chaos.ts';
 import type { LabJob } from './conversation.ts';
 
 // H-85: which persona meets which cell. `sample` spreads the pairs evenly and deterministically
@@ -17,8 +19,45 @@ export function labCase(persona: EvalCase, cell: LabCell): EvalCase {
 export const jobIdOf = (persona: EvalCase, cell: LabCell): string =>
   `${persona.id}|${labCellId(cell)}`;
 
-export function labJob(persona: EvalCase, cell: LabCell): LabJob {
-  return { id: jobIdOf(persona, cell), cell, evalCase: labCase(persona, cell) };
+export function labJob(persona: EvalCase, cell: LabCell, chaos?: Chaos): LabJob {
+  return { id: jobIdOf(persona, cell), cell, evalCase: labCase(persona, cell), chaos };
+}
+
+/** H-85 roadmap: collections are run and reported apart; their metrics are never mixed. */
+export const Collection = {
+  configurational: 'configurational',
+  adversarial: 'adversarial',
+} as const;
+export type Collection = (typeof Collection)[keyof typeof Collection];
+
+/** Each collection keeps its own results file, so a report never mixes them. */
+export const outFile = (collection: Collection): string =>
+  new URL(`./data/lab-${collection}.local.jsonl`, import.meta.url).pathname;
+
+export const collectionOf = (job: LabJob): Collection =>
+  job.chaos ? Collection.adversarial : Collection.configurational;
+
+/**
+ * The adversarial collection: every fault once, on one cell where the assistant can act (auto,
+ * Pro plan, no deposit) so a fault is the only thing that differs between scenarios.
+ */
+export const CHAOS_CELL: LabCell = labCellSchema.parse({
+  identity: 'assistant',
+  formality: 'informal',
+  emoji: 'never',
+  length: 'short',
+  bookingInvite: 'proactive',
+  autonomy: 'auto',
+  prices: 'allowed',
+  playbook: 'off',
+  deposit: 'off',
+  googleBusy: 'off',
+  plan: 'pro',
+  knowledge: 'on',
+});
+
+export function planChaos(): LabJob[] {
+  return CHAOS_LIST.map((chaos) => labJob(chaosPersona(chaos), CHAOS_CELL, chaos));
 }
 
 export function planJobs(sample?: number): LabJob[] {
@@ -33,7 +72,7 @@ export function planJobs(sample?: number): LabJob[] {
 }
 
 export function findPersona(id: string): EvalCase {
-  const persona = ALL_PERSONAS.find((item) => item.id === id);
+  const persona = [...ALL_PERSONAS, ...CHAOS_PERSONAS.values()].find((item) => item.id === id);
   if (!persona) throw new Error(`lab: unknown persona ${id}`);
   return persona;
 }

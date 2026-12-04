@@ -14,6 +14,9 @@ import { Plan } from '@app/db';
 import * as z from 'zod';
 import { isOn } from '@app/ai/lab';
 import { audit } from './audit.ts';
+import { chaosFindings } from './chaos-audit.ts';
+import { createPort } from './chaos.ts';
+import { Collection, collectionOf } from './plan.ts';
 import { labCellId } from './cell.ts';
 import { FailureSource, runLabConversation, type LabJob } from './conversation.ts';
 import { Cluster, finding, findingSchema, Invariant, type Finding } from './findings.ts';
@@ -32,6 +35,9 @@ const judgeSchema = z.object({
 
 export const labRecordSchema = z.object({
   id: z.string(),
+  collection: z.enum(Collection).default(Collection.configurational),
+  /** The conversation's fictitious tenant in the lab database, to look at it afterwards. */
+  tenantId: z.string().optional(),
   persona: z.string(),
   cell: z.string(),
   jev: z.boolean(),
@@ -57,13 +63,16 @@ export interface JobOptions {
 
 export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecord> {
   const { wiring, tape } = options;
-  const wired = jobWiring(wiring, tape);
-  const deps = { db: wiring.db, gateway: wired.gateway, patient: wired.patient };
+  const port = createPort(job.chaos);
+  const wired = jobWiring(wiring, tape, port);
+  const deps = { db: wiring.db, gateway: wired.gateway, patient: wired.patient, port };
   const run = await runLabConversation({ ...deps, ...options }, job);
   // A run stopped by the spending ceiling is unfinished, not a failure of the product.
   const crash = run.error?.source === FailureSource.budget ? null : run.error;
   const findings = crash ? [crashFinding(crash)] : [];
   findings.push(...(await audit(wiring.db, { job, run, jev: wiring.jev })));
+  const modelCalls = tape.data.model.length;
+  findings.push(...(await chaosFindings(wiring.db, { port, run, modelCalls })));
   const checks = simChecks(job.evalCase, run.lines);
   const judged = await naturalness(job, { run, judge: wired.judge, options });
   if (!judged.ok) findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
@@ -71,6 +80,8 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   const cost = wired.cost();
   return {
     id: job.id,
+    collection: collectionOf(job),
+    tenantId: run.seeded.tenantId,
     persona: job.evalCase.id,
     cell: labCellId(job.cell),
     jev: wiring.jev,

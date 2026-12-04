@@ -1,0 +1,70 @@
+import { ContentType, InboundKind, type InboundEvent } from '@app/channels';
+import { ConversationControl, findPendingDraft, type Db } from '@app/db';
+import { randomUUID } from 'node:crypto';
+import { decideDraft, DraftAction } from '../../../api/src/conversations/outbound.ts';
+import type { TurnDeps, TurnJob } from '../../src/conversation/turn.ts';
+import { applyInboundEvents } from '../../src/inbound/apply.ts';
+import type { SeededTenant } from './seed-cell.ts';
+
+// H-85: the steps around a lab turn: the webhook's events, the panel's approval, the handoff.
+
+const LAB_USER = 'lab-professional';
+const SECOND_MS = 1_000;
+
+export interface Scope {
+  seeded: SeededTenant;
+  conversationId: string | null;
+}
+
+/** One patient message as webhook events, one per line, a second apart (provider time). */
+export function eventsOf(seeded: SeededTenant, text: string, at: Date): InboundEvent[] {
+  return text.split('\n').map((part, index) => ({
+    kind: InboundKind.message,
+    providerMessageId: `wamid.lab.${randomUUID()}`,
+    contact: { bsuid: seeded.bsuid },
+    at: new Date(at.getTime() + index * SECOND_MS),
+    content: { type: ContentType.text, text: part },
+  }));
+}
+
+/** Each delivery goes through the webhook path in its own transaction; the turns it asked for. */
+export async function deliver(db: Db, seeded: SeededTenant, batches: InboundEvent[][]) {
+  const { tenantId, channelId } = seeded;
+  const requested: TurnJob[] = [];
+  for (const events of batches) {
+    const { turns } = await db.withTenant(tenantId, (tx) =>
+      applyInboundEvents(tx, { tenantId, channelId, events }),
+    );
+    requested.push(...turns.map((turn) => ({ tenantId, ...turn })));
+  }
+  return requested;
+}
+
+/** Approve mode: the professional approves the draft unchanged, through the panel's function. */
+export async function approveDraft(
+  db: Db,
+  { scope, send }: { scope: Scope; send: TurnDeps['send'] },
+): Promise<void> {
+  const { conversationId } = scope;
+  if (!conversationId) return;
+  const { tenantId } = scope.seeded;
+  await db.withTenant(tenantId, async (tx) => {
+    const draft = await findPendingDraft(tx, conversationId);
+    if (!draft) return;
+    await decideDraft(tx, {
+      who: { tenantId, userId: LAB_USER, conversationId },
+      action: DraftAction.approve,
+      turnId: draft.turnId,
+      send,
+    });
+  });
+}
+
+export async function handedOff(db: Db, scope: Scope): Promise<boolean> {
+  const { conversationId } = scope;
+  if (!conversationId) return false;
+  const row = await db.withTenant(scope.seeded.tenantId, (tx) =>
+    tx.conversation.findUnique({ where: { id: conversationId }, select: { control: true } }),
+  );
+  return row?.control === ConversationControl.human;
+}
