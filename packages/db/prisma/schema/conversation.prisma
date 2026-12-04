@@ -198,6 +198,8 @@ model Turn {
   state          TurnState @default(pending)
   /// RF-13 "aprovar antes de enviar": the answer waiting for the professional.
   draftText      String?   @map("draft_text")
+  /// H-84: the action the draft proposes (agendar, remarcar...); runs only on approval.
+  proposal       Json?
   model          String?
   costMicroUsd   BigInt    @default(0) @map("cost_micro_usd")
   /// H-59: failed the output checks twice and went to the professional (a flag, no text).

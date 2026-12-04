@@ -1,5 +1,13 @@
 import { MS_PER_DAY, addDays, zonedToUtc, type LocalDate } from '@app/core';
-import { failure, findService, serviceMissing, ToolError } from '@app/agent';
+import {
+  AgendaToolName,
+  failure,
+  findService,
+  serviceMissing,
+  ToolError,
+  windowLabel,
+} from '@app/agent';
+import { propose } from './propose.ts';
 import { joinWaitlist } from '@app/db';
 import { TURN_CHANGED, turnOf } from './turn-guard.ts';
 import { tool } from 'ai';
@@ -44,6 +52,8 @@ export function waitlistTool(context: ToolContext) {
       const windowEnd = zonedToUtc(addDays(localDate(ate), 1), 0, timezone);
       const days = (windowEnd.getTime() - windowStart.getTime()) / MS_PER_DAY;
       if (days <= 0 || days > MAX_WAIT_DAYS) return failure(WaitlistError.invalidRange);
+      if (context.proposeOnly)
+        return proposeWait(context, { service, from: windowStart, to: windowEnd });
       const entry = await joinWaitlist(db, {
         tenantId,
         contactId,
@@ -55,5 +65,20 @@ export function waitlistTool(context: ToolContext) {
       if (!entry) return TURN_CHANGED;
       return { lista_de_espera: { servico: service.name, de, ate, aviso: NOTICE } };
     },
+  });
+}
+
+/** H-84: the waitlist entry the approval makes; the label shows the last day, not the midnight after. */
+function proposeWait(
+  context: ToolContext,
+  { service, from, to }: { service: { id: string; name: string }; from: Date; to: Date },
+) {
+  return propose(context, {
+    action: AgendaToolName.waitlist,
+    serviceId: service.id,
+    windowStart: from.toISOString(),
+    windowEnd: to.toISOString(),
+    service: service.name,
+    when: windowLabel({ from, to: new Date(to.getTime() - 1) }, context.timezone),
   });
 }

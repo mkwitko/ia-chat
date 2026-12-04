@@ -4,7 +4,9 @@ import * as z from 'zod';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { registerLearningRoutes } from './learning-routes.ts';
-import { DraftAction, decideDraft, OutboundResult, sendFromPanel } from './outbound.ts';
+import { calendarOf } from '../agenda/booking-routes.ts';
+import { decideWithAction, type DraftOutcome } from './draft-action.ts';
+import { DraftAction, OutboundResult, sendFromPanel } from './outbound.ts';
 import { listConversations, readConversation } from './view.ts';
 
 export const CONVERSATIONS_PATH = '/api/conversations';
@@ -79,7 +81,12 @@ async function draft(request: FastifyRequest, reply: FastifyReply, send: Channel
   if (!params.success || !body.success || !tenant) return invalid(reply);
   const who = { tenantId: tenant.tenantId, userId: tenant.userId, conversationId: params.data.id };
   const result = await attempt(reply, () =>
-    tenant.withTenant((tx) => decideDraft(tx, { who, send, ...body.data })),
+    decideWithAction({
+      db: request.server.db,
+      tenantId: tenant.tenantId,
+      calendar: () => calendarOf(request, tenant),
+      decision: { who, send, ...body.data },
+    }),
   );
   return result === undefined ? reply : answer(reply, result);
 }
@@ -87,8 +94,8 @@ async function draft(request: FastifyRequest, reply: FastifyReply, send: Channel
 /** The channel failing must roll back and say so, never look like a sent message. */
 async function attempt(
   reply: FastifyReply,
-  run: () => Promise<OutboundResult>,
-): Promise<OutboundResult | undefined> {
+  run: () => Promise<DraftOutcome>,
+): Promise<DraftOutcome | undefined> {
   try {
     return await run();
   } catch (error) {
@@ -98,7 +105,10 @@ async function attempt(
   }
 }
 
-function answer(reply: FastifyReply, result: OutboundResult) {
+function answer(reply: FastifyReply, result: DraftOutcome) {
+  if (result instanceof Object)
+    // H-84: the action's own code (slot_taken...): nothing was sent, the panel says why.
+    return reply.code(HttpStatus.conflict).send({ error: result.failed });
   if (result === OutboundResult.notFound) return notFound(reply);
   if (result === OutboundResult.stale)
     return reply.code(HttpStatus.conflict).send({ error: ErrorCode.staleDraft });
