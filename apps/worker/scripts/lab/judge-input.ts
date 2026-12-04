@@ -1,6 +1,7 @@
 import type { ToolOutput } from '@app/ai';
-import { clinicFacts, isOn, JudgeScope, Speaker, type Line } from '@app/ai/lab';
+import { isOn, JudgeScope, Speaker, type Line } from '@app/ai/lab';
 import { ConversationControl, Plan, type Db } from '@app/db';
+import { clinicOf } from './clinic.ts';
 import type { LabConversation, LabJob } from './conversation.ts';
 import { readSnapshot, type Snapshot, type SnapshotRun } from './snapshot.ts';
 
@@ -26,7 +27,7 @@ interface JudgeSource {
 
 export async function judgeInput(db: Db, { job, run, tools = [] }: JudgeSource) {
   const snapshot = await readSnapshot(db, run);
-  const facts = [clinicFacts(job.evalCase), ...cellFacts(job)].join('\n\n');
+  const facts = [clinicOf(job.cell).facts(job.evalCase), ...cellFacts(job)].join('\n\n');
   const lines = [...run.lines, ...tools.map(toolLine), databaseLine(snapshot)];
   return { facts, lines, scope: JudgeScope.conversation };
 }

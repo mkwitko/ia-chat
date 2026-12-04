@@ -1,9 +1,10 @@
 import type { AiGateway } from '@app/ai';
-import { EndReason, isOn, NOW, Speaker, type EvalCase, type Line } from '@app/ai/lab';
+import { EndReason, isOn, Speaker, type EvalCase, type Line } from '@app/ai/lab';
 import type { Db } from '@app/db';
 import { createConversationAgent } from '../../src/agent/respond.ts';
 import { runTurn, type TurnDeps, type TurnJob } from '../../src/conversation/turn.ts';
 import type { LabCell } from './cell.ts';
+import { clinicOf } from './clinic.ts';
 import {
   armMidTurn,
   Chaos,
@@ -90,7 +91,7 @@ export async function runLabConversation(
   const seeded = await seedCell(deps.db, job.cell, job.evalCase);
   await seedChaos(deps.db, { seeded, chaos: job.chaos, cell: job.cell });
   const sends: CapturedSend[] = [];
-  const clock = labClock(NOW);
+  const clock = labClock(clinicOf(job.cell).now);
   const calendar = fakeCalendar({ busy: isOn(job.cell.googleBusy), port: deps.port });
   const turnDeps: TurnDeps = {
     respond: createConversationAgent({

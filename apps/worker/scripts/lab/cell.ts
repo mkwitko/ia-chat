@@ -14,9 +14,14 @@ export const LAB_MATRIX = {
   knowledge: Object.values(Toggle),
 } as const;
 
+/** H-89: whose clinic the tenant is seeded with; absent, the battery's fictitious clinic. */
+export const LabProfile = { battery: 'battery', pilot: 'pilot' } as const;
+export type LabProfile = (typeof LabProfile)[keyof typeof LabProfile];
+
 export const labCellSchema = simConfigSchema.extend({
   plan: z.enum(LAB_PLANS),
   knowledge: z.enum(Toggle),
+  profile: z.enum(LabProfile).optional(),
 });
 export type LabCell = z.infer<typeof labCellSchema>;
 
@@ -35,6 +40,6 @@ const SHORT: Readonly<Record<string, string>> = {
 /** Stable short id of a cell ("A-f-never-short-...-pro-on"). */
 export function labCellId(cell: LabCell): string {
   return Object.values(labCellSchema.parse(cell))
-    .map((value) => SHORT[value] ?? value)
+    .flatMap((value) => (value === undefined ? [] : [SHORT[value] ?? value]))
     .join('-');
 }
