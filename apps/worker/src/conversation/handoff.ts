@@ -13,8 +13,7 @@ import {
 
 export const HANDOFF_NOTICE =
   'Vou passar sua mensagem para o profissional, que vai te responder por aqui assim que puder.';
-/** RF-36 default: 2 hours. ponytail: counts wall-clock time; business hours come with E-16 settings. */
-export const HANDOFF_REMINDER_DELAY_MS = 7_200_000;
+export { HANDOFF_REMINDER_DELAY_MS } from '@app/db';
 
 const HANDOFF_REASONS: ReadonlySet<string | null> = new Set([
   ControlReason.agentHandoff,

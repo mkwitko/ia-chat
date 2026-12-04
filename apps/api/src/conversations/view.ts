@@ -7,7 +7,7 @@ import {
   type PendingDraft,
   type Tx,
 } from '@app/db';
-import { proposalLabel, proposalSchema } from '@app/agent';
+import { draftActionLabel, proposalSchema } from '@app/agent';
 import { MediaState, readMediaInfo } from '@app/core';
 import * as z from 'zod';
 import { HandoffReason, handoffReasonOf } from './handoff-reason.ts';
@@ -180,9 +180,10 @@ export async function readConversation(tx: Tx, conversationId: string) {
 }
 
 /** H-84: the panel reads what the approval will do, never the raw proposal. */
-function draftView({ turnId, text, version, proposal }: PendingDraft) {
+function draftView({ turnId, text, version, proposal, handoff }: PendingDraft) {
   const parsed = proposalSchema.safeParse(proposal);
-  return { turnId, text, version, action: parsed.success ? proposalLabel(parsed.data) : null };
+  const action = draftActionLabel(parsed.success ? parsed.data : null, handoff);
+  return { turnId, text, version, action };
 }
 
 const controlAfter = z.object({

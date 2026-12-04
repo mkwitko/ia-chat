@@ -211,6 +211,8 @@ async function finish(tx: Tx, turnId: string, { state, reply, draftText }: Finis
       finishedAt: new Date(),
       draftText: draftText ?? null,
       ...(draftText && reply?.proposal ? { proposal: reply.proposal } : {}),
+      // Approve mode: the handoff the model asked for waits for the approval (decideDraft).
+      ...(draftText && reply?.handoff ? { handoff: true } : {}),
       validationBlocked: reply?.validationBlocked ?? false,
       ...(reply ? { model: reply.model, costMicroUsd: reply.costMicroUsd } : {}),
     },

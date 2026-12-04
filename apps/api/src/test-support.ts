@@ -61,6 +61,7 @@ export interface TestAppOptions {
   prefillFetch?: PageFetcher;
   waha?: WahaConfig;
   mediaStore?: AppDeps['mediaStore'];
+  remindHandoff?: NonNullable<AppDeps['remindHandoff']>;
   verifyTurnstile?: TurnstileVerifier;
 }
 

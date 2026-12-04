@@ -79,6 +79,17 @@ const DONE: Record<ProposalAction, (p: Proposal) => string> = {
 /** The panel's "Ao aprovar: …" line. */
 export const proposalLabel = (proposal: Proposal): string => PLANNED[proposal.action](proposal);
 
+/** "Ao aprovar: passa a conversa para você": the draft's turn called transferir_para_humano. */
+export const HANDOFF_LABEL = 'passa a conversa para você';
+const AND = ' e ';
+
+/** Everything the approval does, for the panel; null when it only sends the text. */
+export function draftActionLabel(proposal: Proposal | null, handoff: boolean): string | null {
+  const parts = [proposal && proposalLabel(proposal), handoff ? HANDOFF_LABEL : null];
+  const label = parts.filter((part) => part !== null).join(AND);
+  return label || null;
+}
+
 /** The message code sends after the approved draft, once the write committed. */
 export const proposalDone = (proposal: Proposal): string => DONE[proposal.action](proposal);
 

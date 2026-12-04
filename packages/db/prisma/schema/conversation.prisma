@@ -200,6 +200,8 @@ model Turn {
   draftText      String?   @map("draft_text")
   /// H-84: the action the draft proposes (agendar, remarcar...); runs only on approval.
   proposal       Json?
+  /// The draft's turn called transferir_para_humano; approving it hands the conversation off.
+  handoff        Boolean   @default(false)
   model          String?
   costMicroUsd   BigInt    @default(0) @map("cost_micro_usd")
   /// H-59: failed the output checks twice and went to the professional (a flag, no text).

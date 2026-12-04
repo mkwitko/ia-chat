@@ -36,6 +36,8 @@ export const TURN_QUEUE: QueueDefinition = { name: 'conversation.turn' };
 
 /** E-12 (RF-36): reminds the professional of a handoff nobody answered. */
 export const HANDOFF_REMINDER_QUEUE: QueueDefinition = { name: 'conversation.handoff_reminder' };
+/** RF-36 default: 2 hours. ponytail: wall-clock time; business hours come with E-16 settings. */
+export const HANDOFF_REMINDER_DELAY_MS = 7_200_000;
 
 /** E-18b (RF-13): a draft nobody approved; the professional is reminded, nothing is sent. */
 export const DRAFT_REMINDER_QUEUE: QueueDefinition = { name: 'conversation.draft_reminder' };
