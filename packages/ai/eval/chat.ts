@@ -35,6 +35,16 @@ const completionSchema = z.object({
   usage: z.object({ prompt_tokens: z.number(), completion_tokens: z.number() }),
 });
 const errorSchema = z.object({ errors: z.array(z.object({ message: z.string() })).min(1) });
+/** Google's error body ([{error}] or {error}): its message says per minute or per day. */
+const googleErrorSchema = z.object({ error: z.object({ message: z.string() }) });
+const googleErrorsSchema = z.union([googleErrorSchema, z.array(googleErrorSchema).min(1)]);
+
+function errorDetail(body: unknown): string {
+  const workers = errorSchema.safeParse(body).data?.errors[0]?.message;
+  if (workers) return workers;
+  const google = googleErrorsSchema.safeParse(body).data;
+  return (Array.isArray(google) ? google[0]?.error.message : google?.error.message) ?? '';
+}
 const LOW_TEMPERATURE = 0.2;
 const JSON_FORMAT = { type: 'json_object' } as const;
 
@@ -92,7 +102,7 @@ function openAiCompatibleChat(endpoint: Endpoint, model: string, fetcher: typeof
     });
     const body: unknown = await response.json().catch(() => null);
     if (!response.ok) {
-      const detail = errorSchema.safeParse(body).data?.errors[0]?.message ?? '';
+      const detail = errorDetail(body);
       throw new Error(`${endpoint.label} ${String(response.status)} ${detail}`.trim());
     }
     const parsed = completionSchema.parse(body);

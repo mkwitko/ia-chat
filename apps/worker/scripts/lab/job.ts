@@ -1,18 +1,16 @@
 import {
-  clinicFacts,
   EndReason,
   judgeLines,
-  JudgeScope,
   simChecks,
   Speaker,
   Verdict,
+  type Chat,
   type JudgeOutput,
-  type Line,
   type readExamples,
 } from '@app/ai/lab';
-import { Plan, type Db } from '@app/db';
+import type { Db } from '@app/db';
 import * as z from 'zod';
-import { isOn } from '@app/ai/lab';
+import { judgeInput } from './judge-input.ts';
 import { audit } from './audit.ts';
 import { huntFindings } from './hunt.ts';
 import { factCollector, type FactCollector } from './facts.ts';
@@ -38,7 +36,6 @@ import {
   withoutLast,
   type Finding,
 } from './findings.ts';
-import { readSnapshot } from './snapshot.ts';
 import { markOf, type Tape, type TurnMark } from './tape.ts';
 import { jobWiring, type JobWiring, type LabWiring } from './wiring.ts';
 
@@ -177,43 +174,14 @@ type Judged = { ok: true; output: JudgeOutput } | { ok: false; reason: string };
 
 async function naturalness(
   job: LabJob,
-  {
-    run,
-    judge,
-    options,
-  }: {
-    run: Awaited<ReturnType<typeof runLabConversation>>;
-    judge: Parameters<typeof judgeLines>[0];
-    options: JobOptions;
-  },
+  { run, judge, options }: { run: LabConversation; judge: Chat; options: JobOptions },
 ): Promise<Judged> {
   if (!run.lines.length) return { ok: false, reason: 'conversa vazia' };
-  const snapshot = await readSnapshot(options.wiring.db, run);
-  const facts = [clinicFacts(job.evalCase), ...cellFacts(job)].join('\n\n');
-  const tool: Line = {
-    speaker: Speaker.tool,
-    text: `Banco ao fim: horários oferecidos ${snapshot.offered.map((at) => at.toISOString()).join(', ') || 'nenhum'}; agendamentos da IA ${String(snapshot.appointments.filter((item) => item.contactId === snapshot.conversation?.contactId).length)}`,
-  };
+  const input = await judgeInput(options.wiring.db, { job, run });
   try {
-    const lines = [...run.lines, tool];
-    return {
-      ok: true,
-      output: await judgeLines(
-        judge,
-        { facts, lines, scope: JudgeScope.conversation },
-        options.examples,
-      ),
-    };
+    return { ok: true, output: await judgeLines(judge, input, options.examples) };
   } catch (error) {
     // The judge's own error (HTTP status, JSON), never the conversation.
     return { ok: false, reason: error instanceof Error ? error.message : String(error) };
   }
-}
-
-/** What this cell switched off, so the judge does not expect it. */
-function cellFacts({ cell }: LabJob): string[] {
-  return [
-    ...(isOn(cell.knowledge) ? [] : ['Neste teste a base de conhecimento está vazia.']),
-    ...(cell.plan === Plan.essencial ? ['Plano Essencial: o assistente não agenda.'] : []),
-  ];
 }

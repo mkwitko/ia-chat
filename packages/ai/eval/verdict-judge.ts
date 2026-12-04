@@ -86,8 +86,12 @@ export function judgePrompt(input: JudgeInput, examples: readonly JudgeExample[]
   return { system, prompt };
 }
 
+/** Gemma on the Gemini API writes its reasoning first, braces included. */
+const THOUGHT = /<thought>[\s\S]*?<\/thought>/g;
+
 /** The JSON object in the model's answer, even inside a code fence or with words around it. */
-export function parseJudgeOutput(text: string): JudgeOutput {
+export function parseJudgeOutput(answer: string): JudgeOutput {
+  const text = answer.replace(THOUGHT, '');
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start < 0 || end < start) throw new Error('judge answer has no JSON object');

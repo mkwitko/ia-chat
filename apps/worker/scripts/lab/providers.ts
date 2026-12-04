@@ -1,12 +1,14 @@
 import { chatFor, type Chat, type ModelResolver } from '@app/ai/lab';
 import * as z from 'zod';
+import { pacedGemini } from './gemini-pace.ts';
 import { addGeminiRequest, geminiRequestsToday, isQuotaError } from './quota.ts';
 
 // H-85: the simulated patient and the naturalness judge (never the assistant under test, which
 // always runs on the production candidate through the gateway) on a free tier: the Gemini API
 // (GEMINI_API_KEY, synthetic data only: the free tier may use it for training) or Cloudflare
-// Workers AI. "auto" picks Gemini when its key is set. On a quota error the other provider takes
-// over once, for the rest of the batch; a quota error there stops the batch (quota.ts).
+// Workers AI. "auto" picks Gemini when its key is set. Gemini calls are paced under each model's
+// per-minute limit (gemini-pace.ts). On a daily quota error the other provider takes over once,
+// for the rest of the batch; a quota error there stops the batch (quota.ts).
 
 export const ChatProvider = { auto: 'auto', gemini: 'gemini', workersAi: 'workers-ai' } as const;
 export type ChatProvider = (typeof ChatProvider)[keyof typeof ChatProvider];
@@ -66,7 +68,8 @@ export function roleSource(role: RoleChoice, deps: SourceDeps): ChatSource {
   const make = (provider: Concrete): ChatSource => {
     const model = modelOf(role, provider);
     const chat = chatFor(model, { env: { ...deps.env }, resolver: deps.resolver });
-    const counted = provider === ChatProvider.gemini ? countGemini(chat, deps) : chat;
+    const counted =
+      provider === ChatProvider.gemini ? countGemini(pacedGemini(chat, model), deps) : chat;
     return { model, chat: counted };
   };
   return withFallback(make(first), second && make(second));

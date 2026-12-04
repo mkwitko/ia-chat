@@ -32,7 +32,12 @@ async function readRows(tx: Tx, conversationId: string | null) {
   };
 }
 
-export async function readSnapshot(db: Db, run: LabConversation): Promise<Snapshot> {
+/** The run, or a recorded one read back (rejudge.ts): its tenant and conversation are enough. */
+export type SnapshotRun = Pick<LabConversation, 'conversationId'> & {
+  seeded: { tenantId: string };
+};
+
+export async function readSnapshot(db: Db, run: SnapshotRun): Promise<Snapshot> {
   const { tenantId } = run.seeded;
   const rows = await db.withTenant(tenantId, (tx) => readRows(tx, run.conversationId));
   const offered = offeredSchema.safeParse(rows.conversation?.offeredSlots).data ?? [];
