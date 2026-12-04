@@ -16,6 +16,7 @@ export {
   type GenerateResult,
 } from './gateway.ts';
 export {
+  judge,
   JudgeKind,
   JUDGE_TIMEOUT_MS,
   type JudgeAnswers,

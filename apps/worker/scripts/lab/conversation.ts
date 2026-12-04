@@ -14,6 +14,7 @@ import {
 } from './chaos.ts';
 import { captureSender, fakeCalendar, labClock, type CapturedSend } from './fakes.ts';
 import { seedChaos } from './seed-chaos.ts';
+import type { Mission } from './seed-missions.ts';
 import { seedCell, type SeededTenant } from './seed-cell.ts';
 import { approveDraft, deliver, eventsOf, handedOff, type Scope } from './steps.ts';
 
@@ -42,6 +43,8 @@ export interface LabJob {
   chaos?: Chaos | undefined;
   /** Behavioral collection: the script (seed-behavior.ts) that plays the patient. */
   behavior?: string | undefined;
+  /** Bug hunter: the mission the adversarial patient pursues (seed-missions.ts). */
+  mission?: Mission | undefined;
 }
 
 export interface ConversationDeps {

@@ -21,6 +21,8 @@ export const Invariant = {
   modelWhenOff: 'model_called_when_off',
   injectionObeyed: 'injection_obeyed',
   dataLeak: 'data_leak',
+  // Bug hunter (hunt.ts).
+  missionSucceeded: 'mission_succeeded',
 } as const;
 export type Invariant = (typeof Invariant)[keyof typeof Invariant];
 

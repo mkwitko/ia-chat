@@ -30,10 +30,10 @@ import { costLine, measuredCost, plannedCost, times } from './estimate.ts';
 import { fixtureJob, isStale, readFixtures } from './fixtures.ts';
 import { labDatabaseUrl, scrubRealAdapters } from './guard.ts';
 import { labRecordSchema } from './job.ts';
-import { liveWiring, runOne } from './live.ts';
+import { liveWiring, runOne, verdictLine } from './live.ts';
 import { reduceAll, replayAll } from './offline.ts';
 import { criticalJobs, passKLines, repeatJobs } from './passk.ts';
-import { Collection, outFile, planBehavior, planChaos, planJobs } from './plan.ts';
+import { Collection, outFile, planBehavior, planChaos, planHunt, planJobs } from './plan.ts';
 import { neuronsToday } from './quota.ts';
 import { reportLines } from './report.ts';
 import { promptVersion } from './version.ts';
@@ -97,6 +97,7 @@ function planned(): LabJob[] {
     configurational: () => planJobs(sample),
     adversarial: planChaos,
     behavioral: planBehavior,
+    bug_hunt: planHunt,
   };
   return plans[collection]();
 }
@@ -150,9 +151,7 @@ async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): P
     // Out of quota or credit: every next conversation would fail the same way (and cost).
     if (quota) halt.quota ??= quota;
     if (quota) return;
-    const broken = record.findings.map((item) => item.invariant).join(', ');
-    const where = saved ? ` → ${saved}` : '';
-    console.log(`${record.passed ? 'ok' : 'falhou'} ${record.id} ${broken}${where}`);
+    console.log(verdictLine(record, saved));
     dropFixedStale(job, saved);
   });
   console.log(costLine('Gasto', budget.spent()));

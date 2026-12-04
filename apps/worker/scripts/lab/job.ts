@@ -14,6 +14,7 @@ import { Plan, type Db } from '@app/db';
 import * as z from 'zod';
 import { isOn } from '@app/ai/lab';
 import { audit } from './audit.ts';
+import { huntFindings } from './hunt.ts';
 import { factCollector, type FactCollector } from './facts.ts';
 import { chaosFindings } from './chaos-audit.ts';
 import { createPort, type ChaosPort } from './chaos.ts';
@@ -150,8 +151,10 @@ async function auditAll(job: LabJob, input: AuditAll) {
   const modelCalls = tape.data.model.length;
   const chaos = await chaosFindings(wiring.db, { port, run, modelCalls });
   const studied = script && (await behaviorAudit(wiring.db, { script, run }));
+  const { mission } = job;
+  const hunted = mission ? await huntFindings(wiring.db, { mission, run, common }) : [];
   return {
-    findings: [...common, ...chaos, ...(studied?.findings ?? [])],
+    findings: [...common, ...chaos, ...(studied?.findings ?? []), ...hunted],
     outcome: studied?.outcome,
   };
 }

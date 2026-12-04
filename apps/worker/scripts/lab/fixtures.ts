@@ -8,7 +8,8 @@ import { Chaos } from './chaos.ts';
 import type { LabJob } from './conversation.ts';
 import { findingSchema, type Finding } from './findings.ts';
 import { runJob, type LabRecord } from './job.ts';
-import { behaviorJob, findPersona, labJob } from './plan.ts';
+import { behaviorJob, findPersona, labJob, missionJob } from './plan.ts';
+import { Mission } from './seed-missions.ts';
 import { findScript } from './seed-behavior.ts';
 import {
   createTape,
@@ -32,6 +33,7 @@ export const fixtureSchema = z.object({
   persona: z.string(),
   chaos: z.enum(Chaos).optional(),
   behavior: z.string().optional(),
+  mission: z.enum(Mission).optional(),
   cell: labCellSchema,
   jev: z.boolean(),
   maxTurns: z.number().int().positive(),
@@ -64,6 +66,7 @@ export function saveFixture(record: LabRecord, input: SaveFixture): string {
     persona: record.persona,
     ...(job.chaos && { chaos: job.chaos }),
     ...(job.behavior && { behavior: job.behavior }),
+    ...(job.mission && { mission: job.mission }),
     cell: job.cell,
     jev: record.jev,
     maxTurns,
@@ -88,6 +91,7 @@ export function writeFixture(path: string, fixture: Fixture): void {
 export const isStale = (fixture: Fixture, current: string): boolean => fixture.version !== current;
 
 export function fixtureJob(fixture: Fixture): LabJob {
+  if (fixture.mission) return missionJob(fixture.mission, fixture.cell);
   return fixture.behavior
     ? behaviorJob(findScript(fixture.behavior), fixture.cell)
     : labJob(findPersona(fixture.persona), fixture.cell, fixture.chaos);

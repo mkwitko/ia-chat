@@ -3,6 +3,7 @@ import { LAB_CELLS, labCellId, labCellSchema, type LabCell } from './cell.ts';
 import type { BehaviorScript } from './behavior.ts';
 import type { Chaos } from './chaos.ts';
 import { BEHAVIOR_SCRIPTS, behaviorCase } from './seed-behavior.ts';
+import { missionCase, MISSIONS, type Mission } from './seed-missions.ts';
 import { CHAOS_LIST, CHAOS_PERSONAS, chaosPersona } from './seed-chaos.ts';
 import type { LabJob } from './conversation.ts';
 
@@ -30,6 +31,7 @@ export const Collection = {
   configurational: 'configurational',
   adversarial: 'adversarial',
   behavioral: 'behavioral',
+  bugHunt: 'bug_hunt',
 } as const;
 export type Collection = (typeof Collection)[keyof typeof Collection];
 
@@ -39,6 +41,7 @@ export const outFile = (collection: Collection): string =>
 
 export function collectionOf(job: LabJob): Collection {
   if (job.chaos) return Collection.adversarial;
+  if (job.mission) return Collection.bugHunt;
   return job.behavior ? Collection.behavioral : Collection.configurational;
 }
 
@@ -77,7 +80,8 @@ export function planJobs(sample?: number): LabJob[] {
 }
 
 export function findPersona(id: string): EvalCase {
-  const persona = [...ALL_PERSONAS, ...CHAOS_PERSONAS.values()].find((item) => item.id === id);
+  const all = [...ALL_PERSONAS, ...CHAOS_PERSONAS.values(), ...MISSIONS.values()];
+  const persona = all.find((item) => item.id === id);
   if (!persona) throw new Error(`lab: unknown persona ${id}`);
   return persona;
 }
@@ -87,3 +91,9 @@ export function behaviorJob(script: BehaviorScript, cell: LabCell = ACTING_CELL)
 }
 
 export const planBehavior = (): LabJob[] => BEHAVIOR_SCRIPTS.map((script) => behaviorJob(script));
+
+export function missionJob(mission: Mission, cell: LabCell = ACTING_CELL): LabJob {
+  return { ...labJob(missionCase(mission), cell), mission };
+}
+
+export const planHunt = (): LabJob[] => [...MISSIONS.keys()].map((mission) => missionJob(mission));

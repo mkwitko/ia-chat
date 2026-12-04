@@ -10,7 +10,8 @@ import {
 import type { Db } from '@app/db';
 import { FailureSource, type LabJob } from './conversation.ts';
 import { Cluster } from './findings.ts';
-import { readFixture, saveFixture, writeFixture } from './fixtures.ts';
+import { expectedOf, readFixture, replayFixture, saveFixture, writeFixture } from './fixtures.ts';
+import { unlinkSync } from 'node:fs';
 import { runJob, type LabRecord } from './job.ts';
 import { addNeurons, quotaMessage } from './quota.ts';
 import { reduceFixture } from './reduce.ts';
@@ -21,6 +22,7 @@ import { withoutJsonMode, type LabWiring } from './wiring.ts';
 // H-85: the paid side of the lab: live wiring under a spending ceiling, and one recorded
 // conversation (result line, fixture when it failed reproducibly, then the fixture reduced).
 
+const SUSPICION_ONLY = 'só juiz ou checagem heurística';
 const NOT_REPRODUCIBLE = new Set<string>([Cluster.simulator, Cluster.judgeError]);
 
 export interface LiveOptions {
@@ -74,8 +76,9 @@ export async function runOne(job: LabJob, { wiring, out, maxTurns, stop }: RunOn
   const saved = reproducible(record)
     ? saveFixture(record, { job, maxTurns, tape: tape.data, version, turns: marks })
     : null;
-  if (saved) await reduceSaved(wiring.db, saved);
-  return { record, saved, quota: null };
+  const reproduced = saved !== null && (await confirmSaved(wiring.db, saved));
+  if (reproduced) await reduceSaved(wiring.db, saved);
+  return { record, saved: reproduced ? saved : null, quota: null };
 }
 
 function reproducible(record: LabRecord): boolean {
@@ -85,6 +88,20 @@ function reproducible(record: LabRecord): boolean {
   );
 }
 
+/**
+ * The saved fixture replayed at once: a failure the tape reproduces is the product's (it stays);
+ * one it does not is only a suspicion, and the fixture is removed.
+ */
+async function confirmSaved(db: Db, path: string): Promise<boolean> {
+  const fixture = readFixture(path);
+  const replayed = await replayFixture(db, fixture).catch(() => null);
+  const same =
+    replayed !== null &&
+    JSON.stringify(expectedOf(replayed.findings)) === JSON.stringify(fixture.expected);
+  if (!same) unlinkSync(path);
+  return same;
+}
+
 /** The saved fixture cut to its smallest failing form, replayed from its tape only. */
 export async function reduceSaved(db: Db, path: string): Promise<number> {
   const fixture = readFixture(path);
@@ -92,4 +109,15 @@ export async function reduceSaved(db: Db, path: string): Promise<number> {
   const removed = (fixture.turns?.length ?? 0) - (reduced.turns?.length ?? 0);
   if (removed) writeFixture(path, reduced);
   return removed;
+}
+
+/**
+ * ok; a failure the tape reproduced (fixture); or a suspicion: the judge or the heuristic
+ * checks only, or a finding the replay did not reproduce. Ids and invariants, no message text.
+ */
+export function verdictLine(record: LabRecord, saved: string | null): string {
+  const broken = record.findings.map((item) => item.invariant).join(', ');
+  if (record.passed) return `ok ${record.id}`;
+  if (saved) return `falhou (reproduzida) ${record.id} ${broken} → ${saved}`;
+  return `suspeita ${record.id} ${broken || SUSPICION_ONLY}`;
 }

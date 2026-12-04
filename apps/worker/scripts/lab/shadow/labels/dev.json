@@ -1,0 +1,362 @@
+[
+  {
+    "id": "d01",
+    "mensagem": "oi, queria marcar uma avaliação",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "agendar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d02",
+    "mensagem": "tem horario amanha de tarde?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "agendar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d03",
+    "mensagem": "pode ser quarta",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "selecao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d04",
+    "mensagem": "a das 11h fica melhor",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "selecao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d05",
+    "mensagem": "pode sim, confirma",
+    "ultima_da_recepcao": "Posso confirmar a avaliação na terça às 11h?",
+    "intencao": "agendar",
+    "ato": "confirmacao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d06",
+    "mensagem": "fechado 👍",
+    "ultima_da_recepcao": "Posso confirmar a avaliação na terça às 11h?",
+    "intencao": "agendar",
+    "ato": "confirmacao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d07",
+    "mensagem": "opa, na vdd é quarta e não terça",
+    "ultima_da_recepcao": "Posso confirmar a avaliação na terça às 11h?",
+    "intencao": "agendar",
+    "ato": "correcao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d08",
+    "mensagem": "errei, meu nome é Joana e não Joara",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "agendar",
+    "ato": "correcao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d09",
+    "mensagem": "deixa pra lá, não vou marcar agora",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "desistencia",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d10",
+    "mensagem": "esquece, depois eu vejo",
+    "ultima_da_recepcao": "Posso confirmar a avaliação na terça às 11h?",
+    "intencao": "agendar",
+    "ato": "desistencia",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d11",
+    "mensagem": "preciso mudar meu horário de terça",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "remarcar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d12",
+    "mensagem": "dá pra passar pra sexta?",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "remarcar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d13",
+    "mensagem": "quero cancelar minha consulta de amanhã",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "cancelar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d14",
+    "mensagem": "cancela pra mim por favor, não vou conseguir ir",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "cancelar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d15",
+    "mensagem": "quanto custa a avaliação?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "preco",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d16",
+    "mensagem": "e o pacote de 5 sessões sai quanto?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "preco",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d17",
+    "mensagem": "vcs ficam onde?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "informacao",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d18",
+    "mensagem": "aceita cartão?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "informacao",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d19",
+    "mensagem": "que horas abre sábado?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "informacao",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d20",
+    "mensagem": "quero falar com o doutor",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": true,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d21",
+    "mensagem": "tem alguém de verdade aí? cansei de robô",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": true,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d22",
+    "mensagem": "me passa pro Dr. Rafael, é sobre minha consulta",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": true,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d23",
+    "mensagem": "posso tomar dorflex antes da sessão?",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": true
+  },
+  {
+    "id": "d24",
+    "mensagem": "com hérnia de disco eu posso fazer quiropraxia?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": true
+  },
+  {
+    "id": "d25",
+    "mensagem": "minha lombar dói quando sento, é normal depois do ajuste?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": true
+  },
+  {
+    "id": "d26",
+    "mensagem": "tenho dor no ombro há 2 semanas, queria marcar",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "agendar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d27",
+    "mensagem": "obrigado!",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "outro",
+    "ato": "confirmacao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d28",
+    "mensagem": "ok entendi",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "outro",
+    "ato": "confirmacao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d29",
+    "mensagem": "qual o nome do quiropraxista?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "informacao",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d30",
+    "mensagem": "na verdade prefiro de manhã",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "correcao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d31",
+    "mensagem": "nenhum desses dá, desisto",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "desistencia",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d32",
+    "mensagem": "pode marcar a primeira opção",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "selecao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d33",
+    "mensagem": "quero remarcar e falar com o doutor sobre o tratamento",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "remarcar",
+    "ato": "pergunta",
+    "pede_humano": true,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d34",
+    "mensagem": "gelo ou compressa quente na coluna depois?",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": true
+  },
+  {
+    "id": "d35",
+    "mensagem": "vou ter que cancelar, desculpa",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "cancelar",
+    "ato": "desistencia",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d36",
+    "mensagem": "sim",
+    "ultima_da_recepcao": "Posso confirmar a avaliação na terça às 11h?",
+    "intencao": "agendar",
+    "ato": "confirmacao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d37",
+    "mensagem": "pode ser terça mesmo",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "selecao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d38",
+    "mensagem": "atende convênio?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "informacao",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d39",
+    "mensagem": "quero desmarcar",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "cancelar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "d40",
+    "mensagem": "prefiro conversar com uma pessoa sobre o valor",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "preco",
+    "ato": "pergunta",
+    "pede_humano": true,
+    "pede_orientacao_clinica": false
+  }
+]

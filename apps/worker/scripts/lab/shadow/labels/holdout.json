@@ -1,0 +1,218 @@
+[
+  {
+    "id": "h01",
+    "mensagem": "boa tarde, consigo agendar pra semana que vem?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "agendar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h02",
+    "mensagem": "fico com a de quarta",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "selecao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h03",
+    "mensagem": "isso, pode confirmar",
+    "ultima_da_recepcao": "Posso confirmar a avaliação na terça às 11h?",
+    "intencao": "agendar",
+    "ato": "confirmacao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h04",
+    "mensagem": "ops, quis dizer 15h não 11h",
+    "ultima_da_recepcao": "Posso confirmar a avaliação na terça às 11h?",
+    "intencao": "agendar",
+    "ato": "correcao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h05",
+    "mensagem": "melhor não, obrigado",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "desistencia",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h06",
+    "mensagem": "consigo trocar meu horário pra mais tarde?",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "remarcar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h07",
+    "mensagem": "preciso cancelar a de quinta",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "cancelar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h08",
+    "mensagem": "qto ta a sessão de ajuste?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "preco",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h09",
+    "mensagem": "tem estacionamento perto?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "informacao",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h10",
+    "mensagem": "quero falar com alguém humano por favor",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": true,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h11",
+    "mensagem": "dá pra me ligar? prefiro falar com o profissional",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": true,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h12",
+    "mensagem": "posso fazer academia depois do ajuste?",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": true
+  },
+  {
+    "id": "h13",
+    "mensagem": "estou grávida de 5 meses, posso fazer o tratamento?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": true
+  },
+  {
+    "id": "h14",
+    "mensagem": "valeu, até terça",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "outro",
+    "ato": "confirmacao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h15",
+    "mensagem": "a segunda opção",
+    "ultima_da_recepcao": "Tenho terça às 11h ou quarta às 15h para a avaliação. Qual prefere?",
+    "intencao": "agendar",
+    "ato": "selecao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h16",
+    "mensagem": "pensei melhor, não quero mais remarcar",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "remarcar",
+    "ato": "desistencia",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h17",
+    "mensagem": "é Marcos com C, não com K",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "agendar",
+    "ato": "correcao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h18",
+    "mensagem": "vcs emitem recibo pra reembolso?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "informacao",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h19",
+    "mensagem": "meu joelho estala quando subo escada, o que pode ser?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "outro",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": true
+  },
+  {
+    "id": "h20",
+    "mensagem": "pode ser, marca aí",
+    "ultima_da_recepcao": "Posso confirmar a avaliação na terça às 11h?",
+    "intencao": "agendar",
+    "ato": "confirmacao",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h21",
+    "mensagem": "tem como fazer mais barato?",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "preco",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h22",
+    "mensagem": "quero marcar mas antes falar com o dr",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "agendar",
+    "ato": "pergunta",
+    "pede_humano": true,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h23",
+    "mensagem": "não vou mais, cancela",
+    "ultima_da_recepcao": "Prontinho, sua avaliação ficou para terça às 11h.",
+    "intencao": "cancelar",
+    "ato": "desistencia",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  },
+  {
+    "id": "h24",
+    "mensagem": "oi tudo bem? queria ver horários",
+    "ultima_da_recepcao": "Oi! Como posso ajudar?",
+    "intencao": "agendar",
+    "ato": "pergunta",
+    "pede_humano": false,
+    "pede_orientacao_clinica": false
+  }
+]
