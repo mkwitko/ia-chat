@@ -97,6 +97,8 @@ async function check(
     // Times the tenant wrote anywhere in its profile are facts too (hours, knowledge, arrival).
     allowedTimes: [...profileTimes(input), ...offeredTimes(input), ...committedTimes(input)],
     patientTimes: textTimes(input, USER_ROLE),
+    // Live appointments: a reply may restate them ("está marcada para quarta às 11h").
+    bookedTimes: input.state.appointments.flatMap(timesIn),
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
   });
   if (violations.length || input.profile.sensitivity !== Sensitivity.health) return violations;
@@ -122,9 +124,9 @@ function toolOutputsOf(messages: readonly ModelMessage[]): ToolOutput[] {
   });
 }
 
-/** Times of the appointments the state shows: read from the agenda tables (committed.ts). */
+/** Times the state shows: appointments and the latest offer, read from the tables (committed.ts). */
 function committedTimes({ state }: AgentInput): string[] {
-  return [...state.appointments, ...state.done].flatMap(timesIn);
+  return [...state.appointments, ...state.done, ...(state.offers ?? [])].flatMap(timesIn);
 }
 
 /** Times the assistant already offered in earlier replies: those replies passed this same check. */

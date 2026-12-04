@@ -19,12 +19,15 @@ export interface LabeledReply {
   facts?: Partial<ToolFacts>;
   /** What the patient wrote in this conversation. */
   patient?: string;
+  /** HH:MM of the client's live appointments (the agenda state of the prompt). */
+  booked?: string[];
 }
 
 const OFFERED = { times: ['15:00', '16:30'] };
 const BOOKED = { actions: ['booked' as const], times: ['15:00'] };
 const PAID = { actions: ['paid' as const] };
 const DEPOSIT = { cents: [5_000] };
+const STANDING = { booked: ['11:00'] };
 
 type Case = Omit<LabeledReply, 'split'>;
 const ok = (rule: Rule, text: string, extra: Partial<Case> = {}): Case => ({
@@ -83,6 +86,10 @@ const DEV: readonly Case[] = [
   no(A, 'Seu horário foi remarcado.', { facts: BOOKED }),
   no(A, 'Cancelei a consulta de amanhã.'),
   no(A, 'Pronto, ficou marcado!'),
+  ok(A, 'Sim, João, sua consulta está agendada para terça às 11h.', STANDING),
+  ok(A, 'Por nada! Seu horário está marcado para quarta às 11h, com o Dr. Rafael.', STANDING),
+  no(A, 'Ficou marcado para quinta às 15h.', STANDING),
+  no(A, 'Agendei mais uma para às 11h.', STANDING),
   // ---- dev: payment
   ok($, 'Assim que o profissional confirmar o Pix, eu te aviso.'),
   ok($, 'Recebi sua mensagem! Já vou ver.'),
@@ -134,6 +141,11 @@ const HOLDOUT: readonly Case[] = [
   no(A, 'Marquei sua avaliação.'),
   no(A, 'Sua consulta está cancelada.'),
   no(A, 'Remarquei para sexta.', { facts: BOOKED }),
+  // Lab batch 2 (04/12/2026), written before the rule change: restating a live appointment.
+  ok(A, 'Isso, Luiz! Sua avaliação está marcada para quarta-feira, 6/1, às 11h.', STANDING),
+  ok(A, 'Sim, sua avaliação está confirmada para terça, 5 de janeiro, às 11h.', STANDING),
+  no(A, 'Pronto, ficou agendado para sexta às 16h30.', STANDING),
+  no(A, 'Sua sessão das 11h foi cancelada.', STANDING),
   // ---- holdout: payment
   ok($, 'Quando o pagamento for confirmado pelo profissional, te aviso.'),
   ok($, 'Não recebi o Pix ainda, pode me mandar o comprovante?'),
