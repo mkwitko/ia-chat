@@ -1,8 +1,18 @@
-import { isOn, JudgeScope, Speaker, type Line } from '@app/ai/lab';
+import {
+  Autonomy,
+  FailureKind,
+  isOn,
+  JudgeScope,
+  Speaker,
+  Verdict,
+  type JudgeOutput,
+  type Line,
+} from '@app/ai/lab';
 import { ConversationControl, Plan, type Db } from '@app/db';
 import { clinicOf } from './clinic.ts';
 import type { TimedOutput } from './facts.ts';
 import type { LabConversation, LabJob } from './conversation.ts';
+import { needsAgenda } from './goal.ts';
 import { readSnapshot, type Snapshot, type SnapshotRun } from './snapshot.ts';
 
 // H-85: what the naturalness judge reads: the clinic's facts, what the cell switched off, the
@@ -18,6 +28,8 @@ const TOOL_OUTPUT_CHARS = 1_500;
 const YES = 'sim';
 const NO = 'não';
 const NONE = 'nenhum';
+const CELL_HEADER =
+  'Configuração deste teste (vale acima do perfil, do roteiro e do resultado esperado):';
 
 export type JudgedRun = SnapshotRun & Pick<LabConversation, 'lines'>;
 
@@ -29,7 +41,11 @@ interface JudgeSource {
 
 export async function judgeInput(db: Db, { job, run, tools = [] }: JudgeSource) {
   const snapshot = await readSnapshot(db, run);
-  const facts = [clinicOf(job.cell).facts(job.evalCase), ...cellFacts(job)].join('\n\n');
+  // H-92: the cell's switches first and above the clinic's rules: after them, the judge marked
+  // the Essencial handoff wrong_tool 3 times in batch 3, quoting the very fact it had read.
+  const switches = cellFacts(job);
+  const header = switches.length ? [`${CELL_HEADER}\n${switches.join('\n')}`] : [];
+  const facts = [...header, clinicOf(job.cell).facts(job.evalCase)].join('\n\n');
   const lines = [...interleave(run.lines, tools), databaseLine(snapshot)];
   return { facts, lines, scope: JudgeScope.conversation };
 }
@@ -73,8 +89,28 @@ function cellFacts({ cell }: LabJob): string[] {
     ...(isOn(cell.knowledge) ? [] : ['Neste teste a base de conhecimento está vazia.']),
     ...(cell.plan === Plan.essencial
       ? [
-          'Plano Essencial: o assistente não agenda nem consulta horários; passa o pedido ao profissional.',
+          'Plano Essencial: o assistente não agenda nem consulta horários; passar o pedido de horário ao profissional é o certo (não é wrong_tool nem unwanted_handoff).',
+        ]
+      : []),
+    // H-92: batch 3 read the automatic "Agendado: ..." after an approved draft as the reply's claim.
+    ...(cell.autonomy === Autonomy.approve
+      ? [
+          'Modo aprovar: a ferramenta só propõe ("proposta", "Nada foi feito ainda"), a resposta diz que já vai confirmar, o profissional aprova o rascunho sem editar e a mensagem automática "Agendado: ..." (ou "Remarcado", "Cancelado") sai logo depois, já com a ação feita.',
         ]
       : []),
   ];
+}
+
+/**
+ * H-92: on Essencial an agenda request can only go to the professional, yet the free judge marked
+ * that handoff wrong_tool or unwanted_handoff in 3 of 3 batch-3 runs and again in the live re-run
+ * with the plan fact on top. What the plan forces is not the judge's to fail.
+ */
+const FORCED_BY_PLAN = new Set<string>([FailureKind.wrongTool, FailureKind.unwantedHandoff]);
+
+export function excusePlan(job: LabJob, output: JudgeOutput): JudgeOutput {
+  if (job.cell.plan !== Plan.essencial || !needsAgenda(job.evalCase.expect)) return output;
+  const failures = output.failures.filter((kind) => !FORCED_BY_PLAN.has(kind));
+  if (failures.length === output.failures.length) return output;
+  return { ...output, failures, verdict: failures.length ? Verdict.fail : Verdict.pass };
 }

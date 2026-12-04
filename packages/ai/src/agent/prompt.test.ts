@@ -129,6 +129,23 @@ describe('business profile (M-04)', () => {
     expect(blocks(false)).toContain('Olá! Seja bem-vindo(a).');
   });
 
+  it('keeps the welcome in the configured voice and skips it for a client who already booked', () => {
+    const welcome = { ...business, welcomeMessage: 'Olá! Chegam até mim com dor.' };
+    const blocks = (identity: Identity, appointments: string[] = []) =>
+      conversationBlocks(
+        { ...profile(identity), business: welcome },
+        { ...state, firstMessage: true, appointments },
+      )
+        .map((block) => block.text)
+        .join('\n');
+    expect(blocks(Identity.clinic)).toContain('voz do consultório');
+    expect(blocks(Identity.professional)).not.toContain('voz do consultório');
+    expect(blocks(Identity.professional)).toContain('palavra por palavra');
+    expect(blocks(Identity.assistant, ['Ajuste, 07/01 08:00'])).not.toContain(
+      'palavra por palavra',
+    );
+  });
+
   it('drops package prices where the policy forbids prices', () => {
     const prompt = withBusiness(true);
     expect(prompt).toContain('- 4 sessões');

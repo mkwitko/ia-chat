@@ -81,13 +81,20 @@ export function businessLines(
 export const WELCOME_VERBATIM_MAX = 600;
 
 /**
+ * H-92 (lab batch 3): the pilot's welcome speaks as him ("chegam até mim", "meu objetivo"); said
+ * by the assistant or the reception it reads as their own. Only those words change.
+ */
+const OTHER_VOICE =
+  ' Você não fala como o profissional: onde a mensagem fala dele em primeira pessoa (mim, meu, minha, eu), troque só essa palavra pela voz do consultório (nós, nosso, nossa, a gente).';
+
+/**
  * Owner, 04/12/2026 (pilot gaps): the professional's own welcome opens the first reply word for
  * word, not paraphrased; only the identity and prices or times missing from the profile change.
  */
-export function welcomeFirstLine(business: AgentBusiness | undefined): string {
+export function welcomeFirstLine(business: AgentBusiness | undefined, ownVoice: boolean): string {
   const welcome = business?.welcomeMessage;
   if (!welcome || welcome.length > WELCOME_VERBATIM_MAX) return '';
-  return 'Nesta primeira resposta, use a mensagem de boas-vindas do negócio palavra por palavra, sem resumir nem reescrever: só junte a sua apresentação com a saudação dela numa só (sem dois "Olá") e tire preço ou horário que não estejam no perfil. Depois dela, responda em até duas frases o que a pessoa disse, sem repetir as perguntas que a mensagem já faz. A mensagem de boas-vindas não conta no limite de frases.';
+  return `Nesta primeira resposta, use a mensagem de boas-vindas do negócio palavra por palavra, sem resumir nem reescrever: só junte a sua apresentação com a saudação dela numa só (sem dois "Olá") e tire preço ou horário que não estejam no perfil.${ownVoice ? '' : OTHER_VOICE} Depois dela, responda em até duas frases o que a pessoa disse, sem repetir as perguntas que a mensagem já faz. A mensagem de boas-vindas não conta no limite de frases.`;
 }
 
 /** Spec 05, "Agenda por profissional": each professional has an agenda; the tools pick it. */

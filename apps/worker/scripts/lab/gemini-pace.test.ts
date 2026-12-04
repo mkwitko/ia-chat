@@ -44,6 +44,7 @@ describe('Gemini pacing', () => {
     expect(isQuotaError(PER_DAY)).toBe(true);
     expect(isQuotaError('Workers AI 429 daily free allocation')).toBe(true);
     expect(isTransient('The operation was aborted due to timeout')).toBe(true);
+    expect(isTransient('TypeError: fetch failed')).toBe(true);
   });
 
   it('spaces concurrent calls to one model under its per-minute limit', async () => {

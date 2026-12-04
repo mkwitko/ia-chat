@@ -15,6 +15,7 @@ import {
   appointmentOutput,
   calendarOf,
   failure,
+  handedOver,
   needsProfessional,
   ToolError,
 } from '@app/agent';
@@ -123,7 +124,10 @@ async function depositStates(db: Db, tenantId: string, upcoming: readonly Appoin
 export function outcome(context: ToolContext, result: AgendaResult<AppointmentView>) {
   if (result.ok) return { agendamento: appointmentOutput(result.value, context.timezone) };
   if (result.error === AgendaError.turnChanged) return TURN_CHANGED;
-  if (result.error === AgendaError.tooLateToCancel || needsProfessional(result.error))
+  if (needsProfessional(result.error)) {
     context.effects.handoff = true;
+    return handedOver(result.error);
+  }
+  if (result.error === AgendaError.tooLateToCancel) context.effects.handoff = true;
   return failure(result.error);
 }

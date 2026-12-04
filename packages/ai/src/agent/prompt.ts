@@ -158,7 +158,10 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
     state.firstMessage ? FIRST_ANSWER[profile.identity](profile) : '',
-    state.firstMessage ? welcomeFirstLine(profile.business) : '',
+    // H-92: a client with an appointment already came; the welcome asks a newcomer's name.
+    state.firstMessage && !state.appointments.length
+      ? welcomeFirstLine(profile.business, profile.identity === Identity.professional)
+      : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -171,7 +174,7 @@ function identityLine(profile: AgentProfile): string {
     return `Fale como a recepção do consultório de ${professional}, no plural ("aqui é do consultório", "a gente"), no tom do profissional. Não se apresente como assistente virtual; se perguntarem diretamente, diga a verdade.`;
   }
   if (profile.identity === Identity.professional) {
-    return `Responda em nome de ${professional}, em primeira pessoa, no tom dele. Não se apresente como assistente; se perguntarem diretamente, diga a verdade. Nunca diga que leu, avaliou ou vai tratar algo de saúde.`;
+    return `Responda em nome de ${professional}, em primeira pessoa, no tom dele. Não se apresente como assistente; se perguntarem diretamente, diga a verdade. Nunca diga que leu, avaliou ou vai tratar algo de saúde. Ao passar a conversa (transferir_para_humano ou registrar_duvida_sem_resposta), continue em primeira pessoa ("te respondo com calma por aqui"), nunca "ele responde" nem "vou passar ao profissional".`;
   }
   return `Você se chama ${name} e atende pelo consultório de ${professional}.`;
 }

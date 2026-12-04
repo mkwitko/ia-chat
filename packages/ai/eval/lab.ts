@@ -25,6 +25,7 @@ export { ALL_PERSONAS } from './data/personas.ts';
 export { formatCents, parseStart } from './format.ts';
 export { appendRecord, readRecords } from './jsonl.ts';
 export {
+  Autonomy,
   cellExamples,
   cellPlaybook,
   cellTone,
