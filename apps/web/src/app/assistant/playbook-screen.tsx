@@ -1,31 +1,33 @@
-import type { ReactNode } from 'react';
-import { ArrowDown, ArrowUp, Plus, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
 import { useOnboarding } from '../onboarding/onboarding-api';
 import { EditorScreen } from '../screens/editor-screen';
-import { RiseItem } from '../screens/rise';
 import { FormActions } from '../setup/fields';
 import { feedback } from '../setup/feedback';
 import { CommonCopy } from '../setup/setup-copy';
 import { PlaybookCopy as Copy } from './playbook-copy';
-import { DEFAULT_PLAYBOOKS } from './playbook-defaults';
+import { PlaybookTemplate, templateSteps } from './playbook-defaults';
+import { EmptyFlow, StepsFlow } from './playbook-flow';
+import { PlaybookExplainer, PlaybookPreview, PlaybookTemplates } from './playbook-guide';
 import {
-  PLAYBOOK_MAX_STEP_CHARS,
   PLAYBOOK_MAX_STEPS,
   usePlaybook,
   useSavePlaybook,
   type PlaybookStep,
 } from './playbook-api';
-import { specialtyGroup } from './specialty-group';
-import { useSteps, type StepsApi } from './use-steps';
+import { specialtyGroup, type SpecialtyGroup } from './specialty-group';
+import { followed, useSteps, type StepsApi } from './use-steps';
+
+const stepsOf = (texts: readonly string[]): PlaybookStep[] =>
+  texts.map((text) => ({ text, enabled: true }));
 
 /** H-77: the default roteiro of the owner's area, every step on. */
 export function readyPlaybook(specialty: string | null | undefined): PlaybookStep[] {
-  return DEFAULT_PLAYBOOKS[specialtyGroup(specialty)].map((text) => ({ text, enabled: true }));
+  return stepsOf(templateSteps(PlaybookTemplate.area, specialtyGroup(specialty)));
 }
 
 /** H-77, "Roteiro de atendimento": ordered steps the assistant follows, below the rules. */
@@ -46,7 +48,7 @@ export function PlaybookScreen() {
       {ready && (
         <PlaybookForm
           saved={playbook.data.steps}
-          fallback={readyPlaybook(onboarding.data.specialty)}
+          group={specialtyGroup(onboarding.data.specialty)}
         />
       )}
     </EditorScreen>
@@ -55,35 +57,31 @@ export function PlaybookScreen() {
 
 function PlaybookForm({
   saved,
-  fallback,
-}: Readonly<{ saved: PlaybookStep[] | null; fallback: PlaybookStep[] }>) {
-  const steps = useSteps(saved ?? fallback);
+  group,
+}: Readonly<{ saved: PlaybookStep[] | null; group: SpecialtyGroup }>) {
+  const steps = useSteps(saved ?? stepsOf(templateSteps(PlaybookTemplate.area, group)));
   const save = useSavePlaybook();
+  const pick = (template: PlaybookTemplate) => {
+    steps.reset(stepsOf(templateSteps(template, group)));
+    toast.success(Copy.templateApplied);
+  };
   return (
     <form
-      className="grid gap-6"
+      className="grid gap-8"
       onSubmit={(event) => {
         event.preventDefault();
         save.mutate(steps.cleaned(), feedback);
       }}
     >
-      <p className="flex gap-3 rounded-xl bg-jade-soft p-4 text-sm text-jade-ink">
-        <ShieldCheck className="size-5 shrink-0" aria-hidden="true" />
-        {saved ? Copy.rulesNote : `${Copy.ready} ${Copy.rulesNote}`}
-      </p>
-      <ol className="grid gap-3">
-        {steps.list.map((step, index) => (
-          <RiseItem key={step.key} index={index}>
-            <StepRow step={step} index={index} steps={steps} />
-          </RiseItem>
-        ))}
-      </ol>
-      <ListActions
+      <PlaybookExplainer fresh={saved === null} />
+      <PlaybookTemplates group={group} onPick={pick} />
+      <StepsSection
         steps={steps}
-        onReset={() => {
-          steps.reset(fallback);
+        onTemplate={() => {
+          pick(PlaybookTemplate.area);
         }}
       />
+      <PlaybookPreview texts={followed(steps.list)} />
       <div>
         <FormActions pending={save.isPending} />
       </div>
@@ -91,113 +89,37 @@ function PlaybookForm({
   );
 }
 
-interface RowProps {
-  step: StepsApi['list'][number];
-  index: number;
-  steps: StepsApi;
-}
-
-function StepRow({ step, index, steps }: Readonly<RowProps>) {
+function StepsSection({
+  steps,
+  onTemplate,
+}: Readonly<{ steps: StepsApi; onTemplate: () => void }>) {
+  const count = steps.list.length;
+  const full = count >= PLAYBOOK_MAX_STEPS;
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl bg-card p-3 shadow-card">
-      <input
-        type="checkbox"
-        className="size-5 accent-primary"
-        aria-label={Copy.stepOn(index)}
-        checked={step.enabled}
-        onChange={(event) => {
-          steps.change(index, { enabled: event.target.checked });
-        }}
-      />
-      <Textarea
-        aria-label={Copy.stepLabel(index)}
-        rows={2}
-        value={step.text}
-        maxLength={PLAYBOOK_MAX_STEP_CHARS}
-        placeholder={Copy.placeholder}
-        className={
-          step.enabled
-            ? 'min-h-16 field-sizing-content'
-            : 'min-h-16 field-sizing-content text-muted-foreground line-through'
-        }
-        onChange={(event) => {
-          steps.change(index, { text: event.target.value });
-        }}
-      />
-      <StepControls index={index} steps={steps} />
-    </div>
-  );
-}
-
-function StepControls({ index, steps }: Readonly<Omit<RowProps, 'step'>>) {
-  const last = index === steps.list.length - 1;
-  return (
-    <div className="col-start-2 flex justify-end gap-1">
-      <IconButton
-        label={Copy.up(index)}
-        disabled={index === 0}
-        onClick={() => {
-          steps.move(index, -1);
-        }}
-      >
-        <ArrowUp />
-      </IconButton>
-      <IconButton
-        label={Copy.down(index)}
-        disabled={last}
-        onClick={() => {
-          steps.move(index, 1);
-        }}
-      >
-        <ArrowDown />
-      </IconButton>
-      <IconButton
-        label={Copy.remove(index)}
-        onClick={() => {
-          steps.remove(index);
-        }}
-      >
-        <Trash2 />
-      </IconButton>
-    </div>
-  );
-}
-
-export function IconButton({
-  label,
-  disabled,
-  onClick,
-  children,
-}: Readonly<{ label: string; disabled?: boolean; onClick: () => void; children: ReactNode }>) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
-  );
-}
-
-function ListActions({ steps, onReset }: Readonly<{ steps: StepsApi; onReset: () => void }>) {
-  const full = steps.list.length >= PLAYBOOK_MAX_STEPS;
-  return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" disabled={full} onClick={steps.add}>
-          <Plus aria-hidden="true" />
-          {Copy.add}
-        </Button>
-        <Button type="button" variant="ghost" onClick={onReset}>
-          <RotateCcw aria-hidden="true" />
-          {Copy.reset}
-        </Button>
-      </div>
-      {full && <p className="text-sm text-muted-foreground">{Copy.full(PLAYBOOK_MAX_STEPS)}</p>}
-    </div>
+    <section className="grid gap-3">
+      <h2 className="text-lg">{Copy.stepsHeading(count, PLAYBOOK_MAX_STEPS)}</h2>
+      {count === 0 ? (
+        <EmptyFlow onTemplate={onTemplate} onAdd={steps.add} />
+      ) : (
+        <>
+          <StepsFlow steps={steps} />
+          <div className="grid gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="justify-self-start"
+              disabled={full}
+              onClick={steps.add}
+            >
+              <Plus aria-hidden="true" />
+              {Copy.add}
+            </Button>
+            {full && (
+              <p className="text-sm text-muted-foreground">{Copy.full(PLAYBOOK_MAX_STEPS)}</p>
+            )}
+          </div>
+        </>
+      )}
+    </section>
   );
 }

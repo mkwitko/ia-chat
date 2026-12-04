@@ -59,3 +59,33 @@ export const DEFAULT_PLAYBOOKS: Readonly<Record<SpecialtyGroup, readonly string[
     ADDRESS,
   ],
 };
+
+/** Owner, 03/12/2026: ready roteiros to start from; the area's one first. */
+export const PlaybookTemplate = { area: 'area', quick: 'quick', careful: 'careful' } as const;
+export type PlaybookTemplate = (typeof PlaybookTemplate)[keyof typeof PlaybookTemplate];
+
+const FIXED_TEMPLATES: Readonly<Record<Exclude<PlaybookTemplate, 'area'>, readonly string[]>> = {
+  [PlaybookTemplate.quick]: [
+    GREET,
+    'Pergunte o que a pessoa procura, em uma frase.',
+    TWO_TIMES,
+    'Confirme o horário escolhido e se despeça.',
+  ],
+  [PlaybookTemplate.careful]: [
+    GREET,
+    'Agradeça o contato e pergunte como pode ajudar.',
+    'Escute o que a pessoa conta antes de falar de horário.',
+    'Explique como funciona o primeiro atendimento e tire as dúvidas.',
+    TWO_TIMES,
+    DEPOSIT,
+    ADDRESS,
+    'No fim, pergunte se ficou alguma dúvida.',
+  ],
+};
+
+/** The steps of a ready roteiro; `area` follows the owner's specialty group. */
+export function templateSteps(template: PlaybookTemplate, group: SpecialtyGroup): string[] {
+  return [
+    ...(template === PlaybookTemplate.area ? DEFAULT_PLAYBOOKS[group] : FIXED_TEMPLATES[template]),
+  ];
+}

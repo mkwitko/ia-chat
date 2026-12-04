@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { libraryOf } from '../setup/faq-library-data';
 import { PLAYBOOK_MAX_STEP_CHARS, PLAYBOOK_MAX_STEPS } from './playbook-api';
-import { DEFAULT_PLAYBOOKS } from './playbook-defaults';
+import { DEFAULT_PLAYBOOKS, PlaybookTemplate, templateSteps } from './playbook-defaults';
 import { SpecialtyGroup, specialtyGroup } from './specialty-group';
-import { cleaned, moved } from './use-steps';
+import { cleaned, followed, moved } from './use-steps';
 
 // H-77: the ready roteiros and the question library never state a price or a time.
 
@@ -25,6 +25,21 @@ describe('ready content (H-77)', () => {
         for (const pattern of PRICE_OR_TIME) expect(step).not.toMatch(pattern);
       }
     }
+  });
+
+  it('every template fits the limits, has no price or time, and area follows the specialty', () => {
+    for (const template of Object.values(PlaybookTemplate)) {
+      const steps = templateSteps(template, SpecialtyGroup.general);
+      expect(steps.length).toBeGreaterThan(0);
+      expect(steps.length).toBeLessThanOrEqual(PLAYBOOK_MAX_STEPS);
+      for (const step of steps) {
+        expect(step.length).toBeLessThanOrEqual(PLAYBOOK_MAX_STEP_CHARS);
+        for (const pattern of PRICE_OR_TIME) expect(step).not.toMatch(pattern);
+      }
+    }
+    expect(templateSteps(PlaybookTemplate.area, SpecialtyGroup.psychology)).toEqual(
+      DEFAULT_PLAYBOOKS[SpecialtyGroup.psychology],
+    );
   });
 
   it('every library has 10 to 15 questions and no answer with a price or a time', () => {
@@ -49,6 +64,17 @@ describe('roteiro draft', () => {
   it('moves a step and stays put at the edges', () => {
     expect(moved(['a', 'b', 'c'], 2, -1)).toEqual(['a', 'c', 'b']);
     expect(moved(['a', 'b'], 0, -1)).toEqual(['a', 'b']);
+  });
+
+  it('previews only the steps that are on and not blank, in order', () => {
+    expect(
+      followed([
+        { text: ' A ', enabled: true },
+        { text: 'B', enabled: false },
+        { text: '  ', enabled: true },
+        { text: 'C', enabled: true },
+      ]),
+    ).toEqual(['A', 'C']);
   });
 
   it('drops blank steps and trims the rest', () => {
