@@ -234,10 +234,5 @@
       }
     ]
   },
-  "expected": [
-    {
-      "invariant": "goal_not_met",
-      "cluster": "prompt"
-    }
-  ]
+  "expected": []
 }
