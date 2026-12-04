@@ -37,6 +37,8 @@ describe('lab guard', () => {
 describe('sent text against the facts', () => {
   it('reads reais and clock times', () => {
     expect(moneyIn('Custa R$ 180,00 ou R$1.500')).toEqual([18_000, 150_000]);
+    // H-91: without the thousands dot ("R$ 1800,00", lab pilot run) it is still 1800 reais.
+    expect(moneyIn('R$ 1800,00 e R$ 800,00')).toEqual([180_000, 80_000]);
     expect(timesIn('às 9h, 15h30 ou 16:45; 24 horas antes')).toEqual(['09:00', '15:30', '16:45']);
   });
 

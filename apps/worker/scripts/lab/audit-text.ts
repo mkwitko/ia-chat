@@ -4,7 +4,7 @@ import { TIME_ZONE } from '@app/ai/lab';
 // patient received must come from the database (catalog, deposit, offered slots, appointments,
 // hours) or from the patient's own words. Heuristic on purpose: regular expressions, no model.
 
-const MONEY = /R\$\s?(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{2}))?/g;
+const MONEY = /R\$\s?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?/g;
 const TIME = /\b(\d{1,2})(?::(\d{2})|h(\d{2})?)(?!\w)/gi;
 const CENTS_PER_REAL = 100;
 const THOUSANDS = /\./g;

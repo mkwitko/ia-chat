@@ -25,8 +25,12 @@ const DEPOSIT: Partial<Record<PaymentStatus, string>> = {
 
 const DONE_PREFIX = 'Agendamento feito nesta conversa: ';
 const MOVED_PREFIX = 'Remarcação feita nesta conversa: ';
+const CANCELLED_PREFIX = 'Cancelamento feito nesta conversa: ';
+const ID_LABEL = ' — agendamento: ';
+const INCLUDE = { service: true, payments: true } as const;
 
 interface Row {
+  id: string;
   startsAt: Date;
   status: AppointmentStatus;
   rescheduledFromId: string | null;
@@ -44,7 +48,7 @@ export interface CommittedScope {
 }
 
 export async function loadCommitted(tx: Tx, scope: CommittedScope) {
-  const include = { service: true, payments: true } as const;
+  const include = INCLUDE;
   const upcoming = await tx.appointment.findMany({
     where: { contactId: scope.contactId, status: { in: LIVE }, startsAt: { gte: scope.now } },
     include,
@@ -61,10 +65,37 @@ export async function loadCommitted(tx: Tx, scope: CommittedScope) {
     orderBy: { createdAt: 'asc' },
   });
   return {
-    appointments: upcoming.map((row) => line(row, scope.timezone)),
-    done: mine.map((row) => doneLine(row, scope.timezone)),
+    appointments: upcoming.map((row) => upcomingLine(row, scope.timezone)),
+    done: [
+      ...mine.map((row) => doneLine(row, scope.timezone)),
+      ...(await cancelledLines(tx, scope)),
+    ],
     offers: await offerLines(tx, scope),
   };
+}
+
+/**
+ * H-91: a future appointment cancelled since the conversation began (or since the summary), not
+ * replaced by a remarcação. Without it the next turn saw no appointment, thought its own
+ * "cancelei" was wrong, took it back and handed off (lab daily run 1, cancelar-no-prazo).
+ */
+async function cancelledLines(tx: Tx, scope: CommittedScope): Promise<string[]> {
+  const conversation = await tx.conversation.findUniqueOrThrow({
+    where: { id: scope.conversationId },
+    select: { createdAt: true },
+  });
+  const rows = await tx.appointment.findMany({
+    where: {
+      contactId: scope.contactId,
+      status: AppointmentStatus.cancelled,
+      startsAt: { gte: scope.now },
+      updatedAt: { gte: scope.since ?? conversation.createdAt },
+      rescheduledTo: { is: null },
+    },
+    include: INCLUDE,
+    orderBy: { updatedAt: 'asc' },
+  });
+  return rows.map((row) => CANCELLED_PREFIX + line(row, scope.timezone));
 }
 
 /**
@@ -88,6 +119,14 @@ function line(row: Row, timezone: string): string {
   const deposit = row.payments.map((payment) => DEPOSIT[payment.status]).find(Boolean);
   const state = deposit ? `${STATUS[row.status]}, ${deposit}` : STATUS[row.status];
   return `${row.service.name}, ${whenLabel(row.startsAt, timezone)} (${state})`;
+}
+
+/**
+ * H-91: the id goes with each live appointment. Without it the model guessed one for
+ * remarcar/cancelar and the tool answered "agendamento_nao_encontrado" (lab daily run 1).
+ */
+function upcomingLine(row: Row, timezone: string): string {
+  return `${line(row, timezone)}${ID_LABEL}${row.id}`;
 }
 
 function doneLine(row: Row, timezone: string): string {

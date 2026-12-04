@@ -38,16 +38,21 @@ const Period = { morning: 'manha', afternoon: 'tarde', evening: 'noite' } as con
 const NOON_MINUTE = 720;
 const EVENING_MINUTE = 1_080;
 const SEARCH_DAYS = 14;
+const ONE_DAY = 1;
 
 /** `record: false` (simulator) searches without leaving offered slots behind. */
 export function availabilityTool(context: OfferContext, record = true) {
   return tool({
     description:
-      'Consulta horários livres de um serviço (até 6 opções, espalhadas). Cada opção traz o `profissional`: diga o nome junto do horário. Não reserva nada: proponha ao paciente e espere ele escolher. Se vier `ferias`, o profissional está de férias: diga ao paciente a data de retorno exatamente como veio.',
+      'Consulta horários livres de um serviço (até 6 opções, espalhadas por até 14 dias: um dia pode ter mais horários livres que os que vieram). Para ver os horários de um dia só (a pessoa quer aquele dia, ou pede outro horário nele), use apenas_esse_dia; só diga que um dia não tem outro horário livre depois dessa consulta. Cada opção traz o `profissional`: diga o nome junto do horário. Não reserva nada: proponha ao paciente e espere ele escolher. Se vier `ferias`, o profissional está de férias: diga ao paciente a data de retorno exatamente como veio.',
     inputSchema: z.object({
       servico: z.string().min(1),
       a_partir_de: z.iso.date().describe('AAAA-MM-DD, no fuso do consultório'),
       periodo: z.enum(Object.values(Period)).optional(),
+      apenas_esse_dia: z
+        .boolean()
+        .optional()
+        .describe('true: só o dia de a_partir_de, com até 6 horários dele'),
       profissional: professionalArg,
     }),
     execute: (query) => offered(context, { record, query }),
@@ -81,6 +86,7 @@ interface AvailabilityQuery {
   servico: string;
   a_partir_de: string;
   periodo?: string | undefined;
+  apenas_esse_dia?: boolean | undefined;
   profissional?: string | undefined;
 }
 
@@ -91,7 +97,8 @@ async function offerSlots(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
   const wanted = await wantedProfessional(tx, query.profissional);
   if (!wanted.ok) return wanted.refusal;
   const { timezone } = await loadScope(tx);
-  const window = searchWindow(query.a_partir_de, { timezone, now });
+  const days = query.apenas_esse_dia ? ONE_DAY : SEARCH_DAYS;
+  const window = searchWindow(query.a_partir_de, { timezone, now, days });
   const scope = { serviceId: service.id, professionalId: wanted.id };
   const slots = await slotsAcross(tx, {
     ...scope,
@@ -141,11 +148,19 @@ async function rankForClient<T extends Interval>(
   return hasPreference(preference) ? ranked : ranked.map(({ slot }) => ({ slot }));
 }
 
-function searchWindow(day: string, { timezone, now }: { timezone: string; now: Date }) {
+interface WindowOptions {
+  timezone: string;
+  now: Date;
+  days: number;
+}
+
+/** H-91: `days` from the local midnight of `day` (from now, if later); one day ends at midnight. */
+function searchWindow(day: string, { timezone, now, days }: WindowOptions) {
   const [year = 0, month = 0, date = 0] = day.split('-').map(Number);
   const start = zonedToUtc({ year, month, day: date }, 0, timezone);
   const from = start > now ? start : now;
-  return { from, to: new Date(from.getTime() + SEARCH_DAYS * MINUTES_PER_DAY * MS_PER_MINUTE) };
+  const base = days === ONE_DAY ? start : from;
+  return { from, to: new Date(base.getTime() + days * MINUTES_PER_DAY * MS_PER_MINUTE) };
 }
 
 /** RF-14 per professional: the notice only when one professional is in play (named or the only one). */

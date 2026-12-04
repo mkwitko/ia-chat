@@ -76,7 +76,8 @@ jobs:
           run --collection adversarial
           run --collection behavioral
           run --collection bug_hunt
-      # Counts, clusters and fixture names only; transcripts go to the artifact.
+      # Counts, clusters, fixture names and judge-only conversation ids (H-91: the issue also
+      # opens for those, as suspicions); transcripts go to the artifact.
       - if: steps.secrets.outputs.ok == 'true'
         name: Summary
         run: |

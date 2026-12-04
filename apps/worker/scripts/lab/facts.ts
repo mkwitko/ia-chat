@@ -23,22 +23,28 @@ const TOOL_ROLE = 'tool';
 const TOOL_RESULT = 'tool-result';
 const MINUTES_PER_HOUR = 60;
 
+const ASSISTANT_ROLE = 'assistant';
+
+/** H-91: a tool result and how many replies the patient had before it (it ran for the next). */
+export type TimedOutput = ToolOutput & { reply: number };
+
 /** Every tool result the conversation's model calls received, kept as the validator reads them. */
 export interface FactCollector {
   wrap: (gateway: AiGateway) => AiGateway;
   facts: () => ToolFacts;
   /** The raw results, for the judge's tool lines (judge-input.ts). */
-  outputs: () => readonly ToolOutput[];
+  outputs: () => readonly TimedOutput[];
 }
 
 export function factCollector(): FactCollector {
-  const outputs: ToolOutput[] = [];
+  const outputs: TimedOutput[] = [];
   return {
     wrap: (gateway) => ({
       ...gateway,
       generate: async (request) => {
         const result = await gateway.generate(request);
-        outputs.push(...toolOutputsOf(result.messages));
+        const reply = request.messages.filter((m) => m.role === ASSISTANT_ROLE).length;
+        outputs.push(...toolOutputsOf(result.messages).map((output) => ({ ...output, reply })));
         return result;
       },
     }),

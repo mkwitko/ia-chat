@@ -8,7 +8,7 @@ import {
   type JudgeOutput,
   type readExamples,
 } from '@app/ai/lab';
-import type { ToolOutput } from '@app/ai';
+import type { TimedOutput } from './facts.ts';
 import type { Db } from '@app/db';
 import * as z from 'zod';
 import { judgeInput } from './judge-input.ts';
@@ -179,7 +179,7 @@ interface Naturalness {
   run: LabConversation;
   judge: Chat;
   options: JobOptions;
-  tools: readonly ToolOutput[];
+  tools: readonly TimedOutput[];
 }
 
 async function naturalness(

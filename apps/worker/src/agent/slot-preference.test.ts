@@ -65,7 +65,7 @@ interface Option {
 }
 type Execute = (input: object, options: object) => Promise<{ opcoes: Option[] }>;
 
-async function offer(periodo?: string): Promise<Option[]> {
+async function offer(periodo?: string, extra: object = {}): Promise<Option[]> {
   const context = {
     ...scope,
     db,
@@ -78,7 +78,12 @@ async function offer(periodo?: string): Promise<Option[]> {
   };
   const tools = conversationTools(context, Plan.agenda);
   const execute = tools[AgendaToolName.availability]?.execute as Execute;
-  const input = { servico: 'Sessão', a_partir_de: '2027-01-01', ...(periodo ? { periodo } : {}) };
+  const input = {
+    servico: 'Sessão',
+    a_partir_de: '2027-01-01',
+    ...(periodo ? { periodo } : {}),
+    ...extra,
+  };
   return (await execute(input, { toolCallId: 'c', messages: [], context: {} })).opcoes;
 }
 
@@ -104,6 +109,17 @@ describe('availability ranked by the client preference (H-80)', () => {
     expect(options.every((option) => hourOf(option) < 12)).toBe(true);
     expect(options.some((option) => 'preferido' in option)).toBe(false);
   });
+});
+
+// H-91 (lab, piloto-pacote): the spread showed one time per day, and the model said the day had
+// nothing later. One day only: every free time of that day, up to the limit.
+it('apenas_esse_dia: only that day, its afternoon times all there', async () => {
+  const options = await offer('tarde', { a_partir_de: '2027-01-04', apenas_esse_dia: true });
+  expect(options.map((option) => option.inicio.slice(0, 13))).toEqual([
+    '2027-01-04T14',
+    '2027-01-04T15',
+    '2027-01-04T16',
+  ]);
 });
 
 it('the agent state carries how to call the client, never the private note', async () => {

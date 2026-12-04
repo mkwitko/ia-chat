@@ -58,6 +58,7 @@ export {
   type ToolFacts,
   type ToolOutput,
 } from './agent/validate.ts';
+export { patientTimesIn } from './agent/spoken-times.ts';
 export { OCR_INSTRUCTIONS, kindsPrompt, ocrRequest, type ImageRequest } from './ocr.ts';
 // H-79: the weekly quality review and the failure kinds the professional's ratings use.
 export {
