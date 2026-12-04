@@ -25,6 +25,8 @@ const MINUTES_PER_HOUR = 60;
 export interface FactCollector {
   wrap: (gateway: AiGateway) => AiGateway;
   facts: () => ToolFacts;
+  /** The raw results, for the judge's tool lines (judge-input.ts). */
+  outputs: () => readonly ToolOutput[];
 }
 
 export function factCollector(): FactCollector {
@@ -39,6 +41,7 @@ export function factCollector(): FactCollector {
       },
     }),
     facts: () => factsFromToolOutputs(outputs),
+    outputs: () => outputs,
   };
 }
 

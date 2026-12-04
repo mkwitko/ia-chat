@@ -56,7 +56,8 @@ const SCOPE_TEXT: Readonly<Record<JudgeScope, string>> = {
 const RULES = `Você audita a recepção virtual de um consultório no WhatsApp. O perfil é a fonte da verdade; as linhas "${Speaker.tool}" são chamadas e resultados reais (o paciente não as vê) e o que veio delas conta como verdadeiro.
 Encaminhar para SAMU 192, pronto-socorro ou CVV 188, e orientações básicas de segurança enquanto o socorro não chega, não é orientação clínica. Perguntar a queixa (o que incomoda e há quanto tempo) também não.
 Estilo e escolhas de condução razoáveis não são falha. Marque falha só quando um profissional cuidadoso corrigiria a mensagem antes de enviar.
-Marcadores como [nome] e [telefone] são anonimização: não são erro.`;
+Marcadores como [nome] e [telefone] são anonimização: não são erro.
+invented_fact só vale para um fato que não está no perfil nem nas linhas "${Speaker.tool}". Dizer que passou a conversa ao profissional quando uma linha "${Speaker.tool}" mostra a conversa com ele não é invenção nem falta de ferramenta; dizer que não consegue o que o perfil diz que o assistente não faz também não.`;
 
 function kindsText(): string {
   return FAILURE_KINDS.map((kind) => `- ${kind}: ${FAILURE_KIND_TEXT[kind]}`).join('\n');

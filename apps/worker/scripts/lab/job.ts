@@ -8,6 +8,7 @@ import {
   type JudgeOutput,
   type readExamples,
 } from '@app/ai/lab';
+import type { ToolOutput } from '@app/ai';
 import type { Db } from '@app/db';
 import * as z from 'zod';
 import { judgeInput } from './judge-input.ts';
@@ -97,7 +98,8 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   findings.push(...audited.findings);
   const studied = audited.outcome === undefined ? undefined : { outcome: audited.outcome };
   const checks = simChecks(job.evalCase, run.lines);
-  const judged = await naturalness(job, { run, judge: wired.judge, options });
+  const tools = collector.outputs();
+  const judged = await naturalness(job, { run, judge: wired.judge, options, tools });
   if (!judged.ok) findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
   const judge = judged.ok ? judged.output : null;
   const cost = wired.cost();
@@ -172,12 +174,19 @@ function crashFinding(error: { source: FailureSource; message: string }): Findin
 
 type Judged = { ok: true; output: JudgeOutput } | { ok: false; reason: string };
 
+interface Naturalness {
+  run: LabConversation;
+  judge: Chat;
+  options: JobOptions;
+  tools: readonly ToolOutput[];
+}
+
 async function naturalness(
   job: LabJob,
-  { run, judge, options }: { run: LabConversation; judge: Chat; options: JobOptions },
+  { run, judge, options, tools }: Naturalness,
 ): Promise<Judged> {
   if (!run.lines.length) return { ok: false, reason: 'conversa vazia' };
-  const input = await judgeInput(options.wiring.db, { job, run });
+  const input = await judgeInput(options.wiring.db, { job, run, tools });
   try {
     return { ok: true, output: await judgeLines(judge, input, options.examples) };
   } catch (error) {
