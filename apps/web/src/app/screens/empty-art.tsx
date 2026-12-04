@@ -142,14 +142,22 @@ const DRAWINGS: Record<EmptyArt, ReactNode> = {
 
 /** A 120 × 96 drawing on a soft jade circle; decorative, so hidden from screen readers. */
 export function EmptyArtDrawing({ art }: Readonly<{ art: EmptyArt }>) {
+  return <ArtFrame>{DRAWINGS[art]}</ArtFrame>;
+}
+
+/** The frame every drawing sits in; `muted` greys it out (a feature outside the plan). */
+export function ArtFrame({
+  children,
+  muted = false,
+}: Readonly<{ children: ReactNode; muted?: boolean }>) {
   return (
     <svg
       viewBox="0 0 120 96"
       aria-hidden="true"
-      className="h-24 w-[7.5rem] [&_*]:[stroke-linecap:round] [&_*]:[stroke-linejoin:round] [&_*]:[stroke-width:2.5]"
+      className={`h-24 w-[7.5rem] [&_*]:[stroke-linecap:round] [&_*]:[stroke-linejoin:round] [&_*]:[stroke-width:2.5] ${muted ? 'opacity-50 grayscale' : ''}`}
     >
       <ellipse cx="60" cy="52" rx="56" ry="42" className="fill-jade-soft" />
-      {DRAWINGS[art]}
+      {children}
     </svg>
   );
 }

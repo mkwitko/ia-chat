@@ -89,6 +89,10 @@ O assistente recebe no máximo 6 opções por consulta, espalhadas em dias e per
 - **Mensagem de oferta e de falta.** Texto escrito pelo código, nunca pelo modelo. Passa pela trava de consentimento (`proactiveGate`; opt-out tira a pessoa da lista), só sai com o assistente no controle da conversa (RF-31, trava de envio) e só como texto livre dentro da janela de 24 h. Ainda não há template UTILITY aprovado para estas mensagens (E-00b): fora da janela ou em controle humano, a oferta é pulada e o profissional recebe uma notificação; no máximo 5 tentativas por horário por varredura, sem disparo em massa.
 - **Falta.** Com o interruptor do dono ligado (`tenants.no_show_follow_up`, padrão desligado, em Mais > Perfil), marcar "Faltou" faz o assistente perguntar uma vez quando o cliente quer remarcar. Só na primeira falta do cliente: o que acontece na segunda (no piloto, a sessão é perdida) é decisão do dono, e o assistente não fala nada. O registro em `scheduled_messages` (`follow_up`) garante uma mensagem só.
 
+### Link para marcar (H-83)
+
+O profissional (botão "Link para marcar" na ficha do cliente e na conversa) ou o assistente (`enviar_link_agendamento`, quando a pessoa pede mais horários ou nada do oferecido serve) gera o link pessoal do cliente: `/agendar#<tenant>.<segredo>`, só o hash em `booking_links`, 7 dias, reaproveitado enquanto vivo. A página mostra os serviços visíveis ao paciente e os horários livres dos próximos 14 dias pelo mesmo cálculo da agenda (Google incluído); o toque marca por `bookAppointment` com criador `link` (conflito, idempotência, evento e lembretes iguais ao painel e ao assistente), depois de conferir no servidor que o horário ainda está livre. Um agendamento vivo por link. Serviço com sinal não se marca pelo link: a página manda para o WhatsApp. API pública: `POST /api/booking-link/view`, `/slots` e `/book`, com o token no corpo.
+
 ### Google Calendar
 
 Escopo do MVP (E-21, enxuto): o Google é a fonte de disponibilidade; não existe cópia local da agenda do Google.

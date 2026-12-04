@@ -34,6 +34,8 @@ const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'disse que o pagamento ou o sinal foi recebido sem a ferramenta mostrar o sinal pago; diga que o profissional confirma o recebimento',
   [Violation.forbiddenTerm]: 'usou um termo proibido pela especialidade',
   [Violation.clinicalConduct]: 'deu orientação clínica',
+  [Violation.unknownLink]:
+    'escreveu um link de agendamento que não veio de enviar_link_agendamento; use só o link que a ferramenta devolveu',
 };
 const RETRY_INTRO = 'Sua resposta anterior foi recusada pela verificação porque';
 const RETRY_OUTRO = 'Reescreva a resposta ao paciente sem isso.';

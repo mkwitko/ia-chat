@@ -139,6 +139,7 @@ model Tenant {
   assistantPlaybook    AssistantPlaybook?
   anamnesisSettings    AnamnesisSettings?
   anamnesisForms       AnamnesisForm[]
+  bookingLinks         BookingLink[]
   imageReadings        ImageReading[]
   referralCredits      ReferralCredit[]
 

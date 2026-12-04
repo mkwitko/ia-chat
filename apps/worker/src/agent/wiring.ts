@@ -36,6 +36,7 @@ const workerEnvSchema = aiEnvSchema
   .extend({
     META_ACCESS_TOKEN: z.string().min(1).optional(),
     META_TOKEN_KEY: z.string().min(1).optional(),
+    WEB_ORIGIN: z.url().optional(),
   })
   .extend(pushEnvSchema.shape)
   .extend(googleCalendarEnvSchema.shape)
@@ -110,6 +111,10 @@ function turnDeps({ db, boss, notifier, alert, env, nodeEnv, log }: DepsSources)
       gateway,
       pushEnabled: vapidFrom(env) !== null,
       log: alertOnJudgeDown(log.warn, alert),
+      // H-83: the booking link needs the panel's address; without it the tool stays off.
+      ...(env.WEB_ORIGIN && {
+        bookingLink: { webOrigin: env.WEB_ORIGIN.replace(/\/$/, ''), key: env.META_TOKEN_KEY },
+      }),
       ...calendarDeps({ db, env, alert }),
     }),
     alert,

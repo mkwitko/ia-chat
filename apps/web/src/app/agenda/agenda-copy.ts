@@ -41,6 +41,7 @@ export const AgendaCopy = defineMessages({
     noPatient: 'Paciente sem nome',
     byAssistant: 'Marcado pelo assistente',
     byYou: 'Marcado por você',
+    byLink: 'Marcado pelo cliente no link',
     notSynced: 'Não sincronizado com o Google',
     vacation: 'Férias',
     block: 'Bloqueado',

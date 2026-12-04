@@ -4,6 +4,7 @@ import { KnowledgeSource, Plan, type CalendarResolver, type Db } from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import { agendaTools } from './agenda-tools.ts';
+import type { BookingLinkConfig } from './booking-link-tool.ts';
 import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 
@@ -41,6 +42,8 @@ export interface ToolContext {
   calendar?: CalendarResolver | undefined;
   /** Recursos (H-51) on for the tenant now; absent (tests): the plan's defaults. */
   features?: ReadonlySet<Feature> | undefined;
+  /** H-83: where the booking link points; absent, enviar_link_agendamento is not offered. */
+  bookingLink?: BookingLinkConfig | undefined;
 }
 
 /** Spec 04: the tools of the tenant's plan. Agenda tools only where the plan includes Agenda. */

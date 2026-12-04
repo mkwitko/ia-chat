@@ -16,6 +16,7 @@ import { ConversationCopy as Copy } from './inbox-copy';
 import { LoadError } from './query-states';
 import { StateBadge } from './state-badge';
 import { Timeline } from './timeline';
+import { BookingLinkButton } from '../customers/booking-link-button';
 
 const NOT_FOUND = 404;
 
@@ -65,6 +66,7 @@ function Header({ detail }: Readonly<{ detail: ConversationDetail | undefined }>
               <StateBadge state={detail.state} />
             </span>
           )}
+          <BookingLinkButton contactId={detail.contactId} compact />
           <ControlBar conversationId={detail.id} control={detail.control} />
         </>
       )}

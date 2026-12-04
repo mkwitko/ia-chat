@@ -1,38 +1,104 @@
+import { useSearchParams } from 'react-router';
 import { Route } from '@/routes';
 import { CardSkeleton } from '@/components/ui/skeleton';
+import { useReminders } from '../account-settings/reminders-api';
+import { useFeatures } from '../features/features-api';
 import { LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { CommonCopy } from '../setup/setup-copy';
+import { AutomationCard } from './automation-card';
+import { AutomationCopy } from './automation-copy';
+import { automationCards, EDIT_PARAM, EditTarget } from './automation-model';
 import { useLeadFollowUp, useReviewRequest } from './growth-api';
 import { GrowthCopy as Copy } from './growth-copy';
 import { LeadFollowUpSection } from './lead-follow-up-section';
 import { ReviewRequestSection } from './review-request-section';
 
-/** M-10 and M-12 (spec 11): Mais > Retorno e avaliações. */
+/**
+ * Mais › Assistente › Mensagens automáticas (owner, 03/12/2026): one card per message the assistant
+ * sends on its own. M-10 and M-12 (spec 11) open their forms here; the rest link to their screen.
+ */
 export function GrowthScreen() {
-  const followUp = useLeadFollowUp();
-  const review = useReviewRequest();
+  const [params] = useSearchParams();
+  const editing = params.get(EDIT_PARAM);
+  if (editing === EditTarget.followUp || editing === EditTarget.review)
+    return <EditScreen target={editing} />;
   return (
     <EditorScreen
       title={Copy.title}
-      intro={Copy.intro}
+      intro={AutomationCopy.intro}
       back={{ to: Route.assistant, label: CommonCopy.assistant }}
       bare
     >
-      <div className="grid items-start gap-5 xl:grid-cols-2">
-        {(followUp.isPending || review.isPending) && <CardSkeleton />}
-        {(followUp.isError || review.isError) && (
-          <LoadError
-            message={Copy.loadFailed}
-            onRetry={() => {
-              void followUp.refetch();
-              void review.refetch();
-            }}
-          />
-        )}
-        {followUp.data && <LeadFollowUpSection view={followUp.data} />}
-        {review.data && <ReviewRequestSection view={review.data} />}
+      <div className="grid gap-6">
+        <Rules />
+        <Hub />
       </div>
+    </EditorScreen>
+  );
+}
+
+function Hub() {
+  const queries = [useFeatures(), useLeadFollowUp(), useReviewRequest(), useReminders()] as const;
+  const [features, followUp, review, reminders] = queries;
+  if (queries.some((query) => query.isError))
+    return (
+      <LoadError
+        message={Copy.loadFailed}
+        onRetry={() => {
+          for (const query of queries) void query.refetch();
+        }}
+      />
+    );
+  if (!features.data || !followUp.data || !review.data || !reminders.data) return <CardSkeleton />;
+  const cards = automationCards({
+    features: features.data.features,
+    followUp: followUp.data,
+    review: review.data,
+    reminders: reminders.data,
+  });
+  return (
+    <ul className="grid auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      {cards.map((card, index) => (
+        <AutomationCard key={card.key} card={card} index={index} />
+      ))}
+    </ul>
+  );
+}
+
+/** The guardrails every automatic message keeps, short and always in sight. */
+function Rules() {
+  const rules = AutomationCopy.rules;
+  return (
+    <section aria-label={rules.heading} className="grid gap-2">
+      <h2 className="text-sm font-semibold text-muted-foreground">{rules.heading}</h2>
+      <ul className="flex flex-wrap gap-2">
+        {rules.items.map((rule) => (
+          <li key={rule} className="rounded-full bg-muted px-3 py-1.5 text-sm">
+            {rule}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** M-10 or M-12 on its own, with the way back to the cards. */
+function EditScreen({ target }: Readonly<{ target: EditTarget }>) {
+  const followUp = useLeadFollowUp();
+  const review = useReviewRequest();
+  const query = target === EditTarget.followUp ? followUp : review;
+  const title = target === EditTarget.followUp ? Copy.followUp.heading : Copy.review.heading;
+  return (
+    <EditorScreen title={title} back={{ to: Route.growth, label: AutomationCopy.back }} bare>
+      {query.isPending && <CardSkeleton />}
+      {query.isError && (
+        <LoadError message={Copy.loadFailed} onRetry={() => void query.refetch()} />
+      )}
+      {target === EditTarget.followUp && followUp.data && (
+        <LeadFollowUpSection view={followUp.data} />
+      )}
+      {target === EditTarget.review && review.data && <ReviewRequestSection view={review.data} />}
     </EditorScreen>
   );
 }

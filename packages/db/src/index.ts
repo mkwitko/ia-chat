@@ -158,6 +158,7 @@ export {
 } from './reminders/gate.ts';
 export { cancelPendingMessages, scheduleMessages } from './reminders/schedule.ts';
 export { createAnamnesisForm, type NewForm } from './anamnesis/forms.ts';
+export * from './booking-link/links.ts';
 export { confirmAppointment, type ConfirmRequest } from './agenda/confirm.ts';
 export { applyPayment, markSubscriptionCancelled } from './billing/apply.ts';
 export { handleBillingEvent, EventOutcome } from './billing/events.ts';

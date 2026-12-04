@@ -9,6 +9,7 @@ import {
   type Appointment,
 } from './agenda.ts';
 import { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from '../src/agent/rules.ts';
+import { bookingLinkReply, bookingLinkTool } from './booking-link-tool.ts';
 import { LOCAL_OFFSET_MS, UTC_OFFSET } from './data/clinic.ts';
 import { formatSlot } from './format.ts';
 import { depositPart, SLOTS_UNAVAILABLE, takeFault, ToolFault, type FaultState } from './faults.ts';
@@ -23,6 +24,7 @@ export const ToolName = {
   handoff: 'transferir_para_humano',
   unanswered: 'registrar_duvida_sem_resposta',
   rename: 'atualizar_nome_do_contato',
+  bookingLink: 'enviar_link_agendamento',
 } as const;
 export type ToolName = (typeof ToolName)[keyof typeof ToolName];
 
@@ -103,6 +105,7 @@ function appointmentTools(state: ToolState, run: Runner, turn: number): ToolSet 
       inputSchema: z.object({}),
       execute: run(ToolName.listMine, () => state.agenda.mine().map(describe)),
     }),
+    [ToolName.bookingLink]: bookingLinkTool(run(ToolName.bookingLink, bookingLinkReply)),
   };
 }
 
