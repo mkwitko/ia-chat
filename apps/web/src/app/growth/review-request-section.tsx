@@ -18,15 +18,12 @@ export function ReviewRequestSection({ view }: Readonly<{ view: ReviewRequestVie
   return (
     <form
       className="grid content-start gap-5 rounded-2xl bg-card p-5 shadow-card md:p-6"
-      aria-labelledby="growth-review"
+      aria-label={Copy.heading}
       onSubmit={(event) => {
         event.preventDefault();
         save.mutate({ delayHours: hours }, feedback);
       }}
     >
-      <h2 id="growth-review" className="text-lg">
-        {Copy.heading}
-      </h2>
       <LinkStatus link={view.reviewLink} />
       <p className="text-sm text-muted-foreground">{Copy.toggleHint}</p>
       <FeatureStatus state={view.feature} />
