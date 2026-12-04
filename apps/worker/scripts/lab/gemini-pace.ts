@@ -22,7 +22,7 @@ const HEADROOM = 0.8;
 const MINUTE_MS = 60_000;
 const SECOND_MS = 1000;
 export const MAX_TRIES = 3;
-const BACKOFF_MS = 5000;
+const BACKOFF_MS = 10_000;
 const BACKOFF_FACTOR = 2;
 const RETRY_IN = /retry in (\d+(?:\.\d+)?)s/i;
 /** No "429" in it: a per-minute limit that outlasted the retries is not a daily quota. */
@@ -55,7 +55,7 @@ async function waitSlot(model: string, deps: PaceDeps): Promise<void> {
   if (at > now) await deps.sleep(at - now);
 }
 
-/** The delay the 429 body asks for ("Please retry in 33.3s"), else 5 s, 10 s... */
+/** The delay the 429 body asks for ("Please retry in 33.3s"), else 10 s, 20 s... */
 export function retryDelayMs(message: string, attempt: number): number {
   const asked = RETRY_IN.exec(message)?.[1];
   return asked

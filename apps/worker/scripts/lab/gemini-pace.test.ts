@@ -2,7 +2,7 @@ import type { Chat } from '@app/ai/lab';
 import { describe, expect, it } from 'vitest';
 import { GAVE_UP, intervalMs, MAX_TRIES, pacedGemini, retryDelayMs } from './gemini-pace.ts';
 import { GEMINI_JUDGE, GEMINI_PATIENT, withFallback } from './providers.ts';
-import { isQuotaError } from './quota.ts';
+import { isQuotaError, isTransient } from './quota.ts';
 
 // H-87: Gemini paced under each model's per-minute limit; a per-minute 429 retried, only the
 // daily one switches provider. Bodies as the API sent them on 04/12/2026 (shortened).
@@ -43,6 +43,7 @@ describe('Gemini pacing', () => {
     expect(isQuotaError(PER_MINUTE)).toBe(false);
     expect(isQuotaError(PER_DAY)).toBe(true);
     expect(isQuotaError('Workers AI 429 daily free allocation')).toBe(true);
+    expect(isTransient('The operation was aborted due to timeout')).toBe(true);
   });
 
   it('spaces concurrent calls to one model under its per-minute limit', async () => {
@@ -61,7 +62,7 @@ describe('Gemini pacing', () => {
     expect(await pacedGemini(inner, GEMINI_PATIENT, deps)(request)).toEqual(reply);
     expect(inner.calls).toHaveLength(3);
     expect(state.slept).toContain(33_320);
-    expect(retryDelayMs('Gemini API 503', 2)).toBe(10_000);
+    expect(retryDelayMs('Gemini API 503', 2)).toBe(20_000);
   });
 
   it(`gives up after ${String(MAX_TRIES)} tries without calling it a daily quota`, async () => {

@@ -46,6 +46,8 @@ function errorDetail(body: unknown): string {
   return (Array.isArray(google) ? google[0]?.error.message : google?.error.message) ?? '';
 }
 const LOW_TEMPERATURE = 0.2;
+/** A free tier under high demand can hold a request for minutes: give up and let the caller retry. */
+const CALL_TIMEOUT_MS = 90_000;
 const JSON_FORMAT = { type: 'json_object' } as const;
 
 export function workersAiUrl(accountId: string): string {
@@ -86,6 +88,7 @@ function openAiCompatibleChat(endpoint: Endpoint, model: string, fetcher: typeof
   return async ({ system, prompt, json }) => {
     const response = await fetcher(endpoint.url, {
       method: 'POST',
+      signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
       headers: {
         authorization: `Bearer ${endpoint.token}`,
         'content-type': 'application/json',
