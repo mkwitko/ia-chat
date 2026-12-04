@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as z from 'zod';
-import { parseModelRef, workersAiChat, workersAiUrl } from './chat.ts';
+import { geminiChat, parseModelRef, workersAiChat, workersAiUrl } from './chat.ts';
 import { DEFAULT_PATIENT } from './cost.ts';
 
 const env = { CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_AI_TOKEN: 'fake-token' };
@@ -44,6 +44,14 @@ describe('Workers AI chat', () => {
     await expect(
       workersAiChat(env, DEFAULT_PATIENT, fetcher)({ system: '', prompt: '' }),
     ).rejects.toThrow('Workers AI 429 daily free allocation');
+  });
+
+  it("keeps Google's message, which tells per minute from per day", async () => {
+    const message = 'Generate content requests per minute limit exceeded. Please retry in 33s.';
+    const { fetcher } = fakeFetch(429, [{ error: { code: 429, message } }]);
+    await expect(
+      geminiChat('fake-key', '@gemini/m', fetcher)({ system: '', prompt: '' }),
+    ).rejects.toThrow(`Gemini API 429 ${message}`);
   });
 });
 

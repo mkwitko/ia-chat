@@ -41,6 +41,8 @@ describe('verdict judge', () => {
     });
     expect(parseJudgeOutput('{"verdict":"pass","failures":[]}').note).toBe('');
     expect(() => parseJudgeOutput('não sei')).toThrow(/no JSON/);
+    const thought = '<thought>só {JSON}, nada mais</thought>{"verdict":"pass","failures":[]}';
+    expect(parseJudgeOutput(thought).verdict).toBe(Verdict.pass);
   });
 
   it('retries once on an unreadable answer', async () => {

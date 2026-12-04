@@ -18,7 +18,13 @@ const PACIFIC = 'America/Los_Angeles';
 const ISO_DATE = 'en-CA'; // YYYY-MM-DD
 const NEW_LINE = '\n';
 
-export const isQuotaError = (message: string): boolean => QUOTA.test(message);
+/** Gemini's per-minute 429, its 503 "high demand" and a timed-out call: wait and retry. */
+const TRANSIENT = /\b429\b.*per minute|\b503\b|aborted due to timeout/is;
+export const isTransient = (message: string): boolean => TRANSIENT.test(message);
+
+/** A per-minute limit is not an exhausted quota: only the daily one switches or stops. */
+export const isQuotaError = (message: string): boolean =>
+  QUOTA.test(message) && !isTransient(message);
 
 /** The run hit a quota: the crash, or the judge's own error. */
 export function quotaMessage(record: LabRecord): string | null {
