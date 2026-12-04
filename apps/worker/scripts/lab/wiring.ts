@@ -40,6 +40,8 @@ export interface JobWiring {
   tape: Tape;
   gateway: AiGateway;
   patient: ReturnType<typeof chatPatient>;
+  /** The same taped, metered patient model, for the behavioral patient's wording. */
+  patientChat: Chat;
   judge: Chat;
   cost: () => Cost;
 }
@@ -58,6 +60,7 @@ export function jobWiring(wiring: LabWiring, tape: Tape, port?: ChaosPort): JobW
       return reply;
     });
   const jev = wiring.jev ? tapedJudge(tape, wiring.live?.jev ?? JEV_OFF) : JEV_OFF;
+  const patientChat = tapedChat(tape, TapeChannel.patient, metered(wiring.live?.patient));
   const gateway = createAiGateway({
     routes: wiring.routes,
     resolver: tapedResolver(tape, wiring.live?.resolver, port),
@@ -69,7 +72,8 @@ export function jobWiring(wiring: LabWiring, tape: Tape, port?: ChaosPort): JobW
   return {
     tape,
     gateway,
-    patient: chatPatient(tapedChat(tape, TapeChannel.patient, metered(wiring.live?.patient))),
+    patient: chatPatient(patientChat),
+    patientChat,
     judge: tapedChat(tape, TapeChannel.judge, metered(wiring.live?.judge)),
     cost: () => spent,
   };

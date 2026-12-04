@@ -15,7 +15,7 @@ import {
 import { captureSender, fakeCalendar, labClock, type CapturedSend } from './fakes.ts';
 import { seedChaos } from './seed-chaos.ts';
 import { seedCell, type SeededTenant } from './seed-cell.ts';
-import { approveDraft, deliver, eventsOf, handedOff } from './steps.ts';
+import { approveDraft, deliver, eventsOf, handedOff, type Scope } from './steps.ts';
 
 // H-85: one simulated conversation through the real worker turn. Each patient message enters
 // like a webhook would leave it (applyInboundEvents: contact, message, turn_version), the turn
@@ -28,7 +28,11 @@ const NO_LOG = () => undefined;
 /** The patient writes again while the assistant is still answering (message_during_turn). */
 export const INTERJECTION = 'ah e se tiver mais pro fim da tarde prefiro';
 
-export type PatientTurn = (patient: EvalCase, lines: readonly Line[]) => Promise<string | null>;
+export type PatientTurn = (
+  patient: EvalCase,
+  lines: readonly Line[],
+  scope?: Scope,
+) => Promise<string | null>;
 
 export interface LabJob {
   id: string;
@@ -36,6 +40,8 @@ export interface LabJob {
   evalCase: EvalCase;
   /** Adversarial collection: the fault this conversation injects. */
   chaos?: Chaos | undefined;
+  /** Behavioral collection: the script (seed-behavior.ts) that plays the patient. */
+  behavior?: string | undefined;
 }
 
 export interface ConversationDeps {
@@ -46,6 +52,8 @@ export interface ConversationDeps {
   /** A reason to stop before the next turn (the spending ceiling), or null. */
   stop: () => string | null;
   port: ChaosPort;
+  /** Minutes before the patient's message of a turn; default a few minutes. */
+  gapMinutes?: ((turn: number) => number | undefined) | undefined;
 }
 
 export const FailureSource = {
@@ -130,7 +138,7 @@ async function talk({ deps, job, run, turnDeps, advance }: Talk): Promise<EndRea
   let message: string | null = job.evalCase.opening.join('\n');
   for (let turn = 0; turn < maxTurns && message !== null; turn += 1) {
     stopIfOverBudget(deps, run);
-    advance(MINUTES_BETWEEN_MESSAGES);
+    advance(deps.gapMinutes?.(turn) ?? MINUTES_BETWEEN_MESSAGES);
     const scope = {
       db: deps.db,
       tenantId: run.seeded.tenantId,
@@ -171,7 +179,7 @@ async function exchange(deps: ConversationDeps, turn: OneTurn): Promise<void> {
 
 async function patientTurn(deps: ConversationDeps, job: LabJob, run: LabConversation) {
   try {
-    return await deps.patient(job.evalCase, run.lines);
+    return await deps.patient(job.evalCase, run.lines, run);
   } catch (error) {
     run.error = { source: FailureSource.simulator, message: errorText(error) };
     throw error;

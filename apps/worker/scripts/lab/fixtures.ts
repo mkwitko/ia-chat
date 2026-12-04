@@ -8,7 +8,8 @@ import { Chaos } from './chaos.ts';
 import type { LabJob } from './conversation.ts';
 import { findingSchema, type Finding } from './findings.ts';
 import { runJob, type LabRecord } from './job.ts';
-import { findPersona, labJob } from './plan.ts';
+import { behaviorJob, findPersona, labJob } from './plan.ts';
+import { findScript } from './seed-behavior.ts';
 import { createTape, tapeDataSchema, TapeMode, type TapeData } from './tape.ts';
 
 // H-85: a failed conversation becomes a regression fixture: the job, the tape and what the
@@ -23,6 +24,7 @@ const INDENT = 2;
 export const fixtureSchema = z.object({
   persona: z.string(),
   chaos: z.enum(Chaos).optional(),
+  behavior: z.string().optional(),
   cell: labCellSchema,
   jev: z.boolean(),
   maxTurns: z.number().int().positive(),
@@ -45,6 +47,7 @@ export function saveFixture(
   const fixture: Fixture = {
     persona: record.persona,
     ...(job.chaos && { chaos: job.chaos }),
+    ...(job.behavior && { behavior: job.behavior }),
     cell: job.cell,
     jev: record.jev,
     maxTurns,
@@ -67,7 +70,9 @@ export function readFixtures(): { name: string; fixture: Fixture }[] {
 
 /** The fixture's conversation again, every outside answer from the tape. */
 export function replayFixture(db: Db, fixture: Fixture): Promise<LabRecord> {
-  const job = labJob(findPersona(fixture.persona), fixture.cell, fixture.chaos);
+  const job = fixture.behavior
+    ? behaviorJob(findScript(fixture.behavior), fixture.cell)
+    : labJob(findPersona(fixture.persona), fixture.cell, fixture.chaos);
   return runJob(job, {
     wiring: { db, routes: DEFAULT_ROUTES, jev: fixture.jev },
     tape: createTape(TapeMode.replay, fixture.tape),

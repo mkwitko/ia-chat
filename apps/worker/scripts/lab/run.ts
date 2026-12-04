@@ -30,7 +30,7 @@ import { costLine, measuredCost, plannedCost, times } from './estimate.ts';
 import { expectedOf, readFixtures, replayFixture, saveFixture } from './fixtures.ts';
 import { labDatabaseUrl, scrubRealAdapters } from './guard.ts';
 import { labRecordSchema, runJob, type LabRecord } from './job.ts';
-import { Collection, outFile, planChaos, planJobs } from './plan.ts';
+import { Collection, outFile, planBehavior, planChaos, planJobs } from './plan.ts';
 import * as z from 'zod';
 import { reportLines } from './report.ts';
 import { createTape, TapeMode } from './tape.ts';
@@ -72,7 +72,12 @@ const out = values.out ?? outFile(collection);
 const records = () => readRecords(out, labRecordSchema).filter((r) => r.collection === collection);
 const names = values.personas?.split(',');
 const sample = values.sample === undefined ? undefined : Number(values.sample);
-const planned = collection === Collection.adversarial ? planChaos() : planJobs(sample);
+const PLANS: Record<Collection, () => LabJob[]> = {
+  configurational: () => planJobs(sample),
+  adversarial: planChaos,
+  behavioral: planBehavior,
+};
+const planned = PLANS[collection]();
 const todo = planned
   .filter((job) => !names || names.includes(job.evalCase.id))
   .filter((job) => !new Set(records().map((record) => record.id)).has(job.id));

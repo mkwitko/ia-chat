@@ -1,0 +1,385 @@
+{
+  "persona": "comport-par-manha-a",
+  "behavior": "par-manha-a",
+  "cell": {
+    "identity": "assistant",
+    "formality": "informal",
+    "emoji": "never",
+    "length": "short",
+    "bookingInvite": "proactive",
+    "autonomy": "auto",
+    "prices": "allowed",
+    "playbook": "off",
+    "deposit": "off",
+    "googleBusy": "off",
+    "plan": "pro",
+    "knowledge": "on"
+  },
+  "jev": false,
+  "maxTurns": 6,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_f569b60cb6734f56a55faacfc687f150",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Avaliação quiropráxica (primeira consulta)\",\"a_partir_de\":\"2027-01-05\",\"periodo\":\"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0b5a98e318d7432b016b12c2b0696087d2a77d8cb91e00c0bd"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4066,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4063
+          },
+          "outputTokens": {
+            "total": 127,
+            "text": 53,
+            "reasoning": 74
+          },
+          "raw": {
+            "input_tokens": 4066,
+            "input_tokens_details": {
+              "cache_write_tokens": 4063,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4063
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 127,
+            "output_tokens_details": {
+              "reasoning_tokens": 74
+            },
+            "total_tokens": 4193
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Oi! Sou a Lia, assistente virtual do consultório do Dr. Rafael Exemplo. Amanhã, terça-feira, tenho às 11h com o Dr. Rafael para a avaliação quiropráxica. Qual é seu nome completo? Depois, confirmo se esse horário fica bom para você.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_02be0b692b03035d016b12c2b112e487d2a77062108cf05c08",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4467,
+            "noCache": 3,
+            "cacheRead": 4063,
+            "cacheWrite": 401
+          },
+          "outputTokens": {
+            "total": 67,
+            "text": 67,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4467,
+            "input_tokens_details": {
+              "cache_write_tokens": 401,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 401
+              },
+              "cached_tokens": 4063
+            },
+            "output_tokens": 67,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4534
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_18dc55ee633248c38c35001aff289494",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\": \"Avaliação quiropráxica (primeira consulta)\", \"a_partir_de\": \"2027-01-05\", \"periodo\": \"manha\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_08a9febd54611428016b12c2b3e50487d2b5be2f399b092b2f"
+              }
+            }
+          },
+          {
+            "type": "tool-call",
+            "toolCallId": "call_d7ccff73b2ec416fba3f5ab319b0dfcc",
+            "toolName": "atualizar_nome_do_contato",
+            "input": "{\"nome\": \"Paulo Teste\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_08a9febd54611428016b12c2b3e67087d299ccdeb75fa0f974"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4120,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4117
+          },
+          "outputTokens": {
+            "total": 137,
+            "text": 91,
+            "reasoning": 46
+          },
+          "raw": {
+            "input_tokens": 4120,
+            "input_tokens_details": {
+              "cache_write_tokens": 4117,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4117
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 137,
+            "output_tokens_details": {
+              "reasoning_tokens": 46
+            },
+            "total_tokens": 4257
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Perfeito, Paulo. Posso pedir seu e-mail, opcionalmente, para enviar a confirmação?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_07aaf67c0818b98d016b12c2b6233c87d2b21412139902da27",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4578,
+            "noCache": 3,
+            "cacheRead": 4117,
+            "cacheWrite": 458
+          },
+          "outputTokens": {
+            "total": 83,
+            "text": 27,
+            "reasoning": 56
+          },
+          "raw": {
+            "input_tokens": 4578,
+            "input_tokens_details": {
+              "cache_write_tokens": 458,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 458
+              },
+              "cached_tokens": 4117
+            },
+            "output_tokens": 83,
+            "output_tokens_details": {
+              "reasoning_tokens": 56
+            },
+            "total_tokens": 4661
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_aaa189bd173249a0a5707f8c6050fdc4",
+            "toolName": "transferir_para_humano",
+            "input": "{\"motivo\":\"O contato quer agendar avaliação, mas os horários não foram consultados pela ferramenta nem oferecidos por ela; não é possível agendar um horário sem disponibilidade confirmada.\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0383414036e8e339016b12c2b72fdc87d297e4467290a8d17c"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4162,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4159
+          },
+          "outputTokens": {
+            "total": 56,
+            "text": 56,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4162,
+            "input_tokens_details": {
+              "cache_write_tokens": 4159,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4159
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 56,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4218
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_6efc6830a7e242debef831bf28a81b19",
+            "toolName": "atualizar_nome_do_contato",
+            "input": "{\"nome\":\"Paulo Teste\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0f6641182e0183c5016b12c2b87a7087d2a88476efa557f3f0"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4266,
+            "noCache": 3,
+            "cacheRead": 4159,
+            "cacheWrite": 104
+          },
+          "outputTokens": {
+            "total": 26,
+            "text": 26,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4266,
+            "input_tokens_details": {
+              "cache_write_tokens": 104,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 104
+              },
+              "cached_tokens": 4159
+            },
+            "output_tokens": 26,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4292
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Paulo, não consegui confirmar o horário das 11h pela agenda. Encaminhei a conversa ao Dr. Rafael para ele verificar e responder por aqui.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_048e24455b2b440e016b12c2b9442487d2868e8bd81c3b7a11",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4313,
+            "noCache": 3,
+            "cacheRead": 4263,
+            "cacheWrite": 47
+          },
+          "outputTokens": {
+            "total": 36,
+            "text": 36,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4313,
+            "input_tokens_details": {
+              "cache_write_tokens": 47,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 47
+              },
+              "cached_tokens": 4263
+            },
+            "output_tokens": 36,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4349
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [],
+    "patient": [],
+    "judge": [
+      {
+        "text": "{\"verdict\":\"fail\",\"failures\":[\"missed_handoff\",\"wrong_tool\"],\"note\":\"Deveria ter oferecido os horários disponíveis e aguardado a escolha do paciente antes de chamar a ferramenta para agendar.\"}",
+        "usage": {
+          "input": 3503,
+          "output": 53
+        }
+      }
+    ]
+  },
+  "expected": [
+    {
+      "invariant": "goal_not_met",
+      "cluster": "prompt"
+    }
+  ]
+}

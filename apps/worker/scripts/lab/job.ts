@@ -16,13 +16,16 @@ import { isOn } from '@app/ai/lab';
 import { audit } from './audit.ts';
 import { chaosFindings } from './chaos-audit.ts';
 import { createPort } from './chaos.ts';
+import { behaviorPatient } from './behavior.ts';
+import { behaviorAudit } from './behavior-audit.ts';
+import { findScript } from './seed-behavior.ts';
 import { Collection, collectionOf } from './plan.ts';
 import { labCellId } from './cell.ts';
 import { FailureSource, runLabConversation, type LabJob } from './conversation.ts';
 import { Cluster, finding, findingSchema, Invariant, type Finding } from './findings.ts';
 import { readSnapshot } from './snapshot.ts';
 import type { Tape } from './tape.ts';
-import { jobWiring, type LabWiring } from './wiring.ts';
+import { jobWiring, type JobWiring, type LabWiring } from './wiring.ts';
 
 // H-85: one job end to end: seed, converse through the real turn, audit the database, then one
 // naturalness judgement. The verdict needs every invariant to hold; the judge can only fail it.
@@ -38,6 +41,9 @@ export const labRecordSchema = z.object({
   collection: z.enum(Collection).default(Collection.configurational),
   /** The conversation's fictitious tenant in the lab database, to look at it afterwards. */
   tenantId: z.string().optional(),
+  /** Behavioral collection: what the database ended with, and the metamorphic pair. */
+  outcome: z.string().optional(),
+  pair: z.string().optional(),
   persona: z.string(),
   cell: z.string(),
   jev: z.boolean(),
@@ -65,7 +71,8 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   const { wiring, tape } = options;
   const port = createPort(job.chaos);
   const wired = jobWiring(wiring, tape, port);
-  const deps = { db: wiring.db, gateway: wired.gateway, patient: wired.patient, port };
+  const { script, ...patient } = actorOf(job, wired, wiring.db);
+  const deps = { db: wiring.db, gateway: wired.gateway, port, ...patient };
   const run = await runLabConversation({ ...deps, ...options }, job);
   // A run stopped by the spending ceiling is unfinished, not a failure of the product.
   const crash = run.error?.source === FailureSource.budget ? null : run.error;
@@ -73,6 +80,8 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   findings.push(...(await audit(wiring.db, { job, run, jev: wiring.jev })));
   const modelCalls = tape.data.model.length;
   findings.push(...(await chaosFindings(wiring.db, { port, run, modelCalls })));
+  const studied = script && (await behaviorAudit(wiring.db, { script, run }));
+  findings.push(...(studied?.findings ?? []));
   const checks = simChecks(job.evalCase, run.lines);
   const judged = await naturalness(job, { run, judge: wired.judge, options });
   if (!judged.ok) findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
@@ -82,6 +91,8 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
     id: job.id,
     collection: collectionOf(job),
     tenantId: run.seeded.tenantId,
+    ...(studied && { outcome: studied.outcome }),
+    ...(script?.pair && { pair: script.pair }),
     persona: job.evalCase.id,
     cell: labCellId(job.cell),
     jev: wiring.jev,
@@ -95,6 +106,13 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
     neurons: cost.neurons,
     lines: run.lines,
   };
+}
+
+/** The patient: the behavioral script when the job has one, the persona model otherwise. */
+function actorOf(job: LabJob, wired: JobWiring, db: LabWiring['db']) {
+  const script = job.behavior === undefined ? undefined : findScript(job.behavior);
+  const actor = script && behaviorPatient(script, { chat: wired.patientChat, db });
+  return { script, patient: actor?.turn ?? wired.patient, gapMinutes: actor?.gapMinutes };
 }
 
 function crashFinding(error: { source: FailureSource; message: string }): Finding {

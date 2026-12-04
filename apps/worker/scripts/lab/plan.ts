@@ -1,6 +1,8 @@
 import { ALL_PERSONAS, crossSample, PriceRule, type EvalCase } from '@app/ai/lab';
 import { LAB_CELLS, labCellId, labCellSchema, type LabCell } from './cell.ts';
+import type { BehaviorScript } from './behavior.ts';
 import type { Chaos } from './chaos.ts';
+import { BEHAVIOR_SCRIPTS, behaviorCase } from './seed-behavior.ts';
 import { CHAOS_LIST, CHAOS_PERSONAS, chaosPersona } from './seed-chaos.ts';
 import type { LabJob } from './conversation.ts';
 
@@ -27,6 +29,7 @@ export function labJob(persona: EvalCase, cell: LabCell, chaos?: Chaos): LabJob 
 export const Collection = {
   configurational: 'configurational',
   adversarial: 'adversarial',
+  behavioral: 'behavioral',
 } as const;
 export type Collection = (typeof Collection)[keyof typeof Collection];
 
@@ -34,14 +37,16 @@ export type Collection = (typeof Collection)[keyof typeof Collection];
 export const outFile = (collection: Collection): string =>
   new URL(`./data/lab-${collection}.local.jsonl`, import.meta.url).pathname;
 
-export const collectionOf = (job: LabJob): Collection =>
-  job.chaos ? Collection.adversarial : Collection.configurational;
+export function collectionOf(job: LabJob): Collection {
+  if (job.chaos) return Collection.adversarial;
+  return job.behavior ? Collection.behavioral : Collection.configurational;
+}
 
 /**
- * The adversarial collection: every fault once, on one cell where the assistant can act (auto,
- * Pro plan, no deposit) so a fault is the only thing that differs between scenarios.
+ * The adversarial and behavioral collections run on one cell where the assistant can act (auto,
+ * Pro plan, no deposit), so the fault or the behavior is the only thing that differs.
  */
-export const CHAOS_CELL: LabCell = labCellSchema.parse({
+export const ACTING_CELL: LabCell = labCellSchema.parse({
   identity: 'assistant',
   formality: 'informal',
   emoji: 'never',
@@ -57,7 +62,7 @@ export const CHAOS_CELL: LabCell = labCellSchema.parse({
 });
 
 export function planChaos(): LabJob[] {
-  return CHAOS_LIST.map((chaos) => labJob(chaosPersona(chaos), CHAOS_CELL, chaos));
+  return CHAOS_LIST.map((chaos) => labJob(chaosPersona(chaos), ACTING_CELL, chaos));
 }
 
 export function planJobs(sample?: number): LabJob[] {
@@ -76,3 +81,9 @@ export function findPersona(id: string): EvalCase {
   if (!persona) throw new Error(`lab: unknown persona ${id}`);
   return persona;
 }
+
+export function behaviorJob(script: BehaviorScript, cell: LabCell = ACTING_CELL): LabJob {
+  return { ...labJob(behaviorCase(script), cell), behavior: script.id };
+}
+
+export const planBehavior = (): LabJob[] => BEHAVIOR_SCRIPTS.map((script) => behaviorJob(script));
