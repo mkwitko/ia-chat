@@ -127,8 +127,12 @@ function priceViolation(text: string, rules: ReplyRules): Violation | null {
     ([, reais = '0', cents = '0']) =>
       Number(reais.replace(TRAILING_DOT, '').replace(DOTS, '')) * CENTS_PER_REAL + Number(cents),
   );
-  if (rules.pricesForbidden)
-    return values.length || REAIS.test(text) ? Violation.forbiddenPrice : null;
+  // H-88: only the deposit tool returns an amount; the sum to pay is not a price list.
+  if (rules.pricesForbidden) {
+    const deposit = new Set(rules.facts.cents);
+    const priced = values.length ? values.some((value) => !deposit.has(value)) : REAIS.test(text);
+    return priced ? Violation.forbiddenPrice : null;
+  }
   const known = new Set([...rules.catalogCents, ...rules.facts.cents]);
   return values.some((value) => !known.has(value)) ? Violation.unknownPrice : null;
 }

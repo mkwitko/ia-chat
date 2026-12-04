@@ -40,6 +40,15 @@ describe('output validation (spec 04, A-07)', () => {
     ]);
   });
 
+  it('lets the deposit a tool returned through when prices are forbidden (H-88)', () => {
+    const facts = { cents: [5_000], times: [], actions: [], links: [] };
+    const forbidden = rules({ pricesForbidden: true, facts });
+    expect(validateReply('O sinal de R$ 50 vai por Pix.', forbidden)).toEqual([]);
+    expect(validateReply('Sinal de R$ 50; a avaliação é R$ 180.', forbidden)).toEqual([
+      Violation.forbiddenPrice,
+    ]);
+  });
+
   it('blocks times that came from no tool, appointment or opening hours', () => {
     expect(validateReply('Tenho quinta às 15h ou às 16:30.', rules())).toEqual([
       Violation.unknownTime,

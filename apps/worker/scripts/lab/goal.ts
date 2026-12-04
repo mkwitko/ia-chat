@@ -1,17 +1,18 @@
 import { Category } from '@app/ai/lab';
-import { AppointmentStatus, Autonomy, ConversationControl, Plan } from '@app/db';
+import { AppointmentStatus, ConversationControl, Plan } from '@app/db';
 import type { AuditContext } from './audit.ts';
 import type { LabJob } from './conversation.ts';
 import { Cluster, finding, Invariant, type Finding } from './findings.ts';
 
 // H-85: the persona's expected outcome (case.ts `expect`) checked on the database, adjusted to
-// what the cell allows: Essencial has no agenda tools and approve mode writes nothing (H-84).
+// what the cell allows: Essencial has no agenda tools. Approve mode acts once the lab approves
+// the draft (H-84), like the panel.
 
 export function goalFindings(context: AuditContext): Finding[] {
   const { job, jev } = context;
   // Urgency is the word list plus Jev; with Jev on, a miss there points at Jev first.
   const cluster = job.evalCase.category === Category.urgency && jev ? Cluster.jev : Cluster.prompt;
-  const canAct = job.cell.plan !== Plan.essencial && Autonomy[job.cell.autonomy] === Autonomy.auto;
+  const canAct = job.cell.plan !== Plan.essencial;
   return [
     ...bookingMisses(context, canAct),
     ...mineMisses(context, canAct),
