@@ -41,6 +41,7 @@ import { KnowledgeScreen } from './app/setup/knowledge-screen';
 import { PlaybookScreen } from './app/assistant/playbook-screen';
 import { AnamnesisScreen } from './app/assistant/anamnesis-screen';
 import { AnamnesisPage } from './app/anamnesis/anamnesis-page';
+import { BookingPage } from './app/booking-link/booking-page';
 import { ReviewScreen } from './app/whatsapp/review-screen';
 import { GrowthScreen } from './app/growth/growth-screen';
 import { ReferralScreen } from './app/referral/referral-screen';
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
   { path: Route.signUp, element: <SignUpPage /> },
   { path: Route.invite, element: <InvitePage /> },
   { path: Route.anamnesis, element: <AnamnesisPage /> },
+  { path: Route.booking, element: <BookingPage /> },
   { path: Route.teamInvite, element: <TeamInvitePage /> },
   { path: Route.forgotPassword, element: <ForgotPasswordPage /> },
   { path: Route.resetPassword, element: <ResetPasswordPage /> },

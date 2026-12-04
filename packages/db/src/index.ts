@@ -84,14 +84,7 @@ export {
   type OutboundRecord,
 } from './conversation/send-lock.ts';
 export { findPendingDraft, type PendingDraft } from './conversation/draft.ts';
-export {
-  bookAppointment,
-  cancelAppointment,
-  rescheduleAppointment,
-  type BookRequest,
-  type CancelRequest,
-  type MoveRequest,
-} from './agenda/appointments.ts';
+export * from './agenda/appointments.ts';
 export {
   calendarAccessToken,
   createCalendarResolver,
@@ -159,6 +152,7 @@ export {
 } from './reminders/gate.ts';
 export { cancelPendingMessages, scheduleMessages } from './reminders/schedule.ts';
 export { createAnamnesisForm, type NewForm } from './anamnesis/forms.ts';
+export * from './booking-link/links.ts';
 export { confirmAppointment, type ConfirmRequest } from './agenda/confirm.ts';
 export { applyPayment, markSubscriptionCancelled } from './billing/apply.ts';
 export { handleBillingEvent, EventOutcome } from './billing/events.ts';

@@ -13,6 +13,7 @@ import type { Alert } from '@app/observability';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAssistantSettingsRoutes } from './assistant/settings-routes.ts';
 import { registerAnamnesis } from './anamnesis/register.ts';
+import { registerBookingLink } from './booking-link/register.ts';
 import { createAuth, type Auth } from './auth/auth.ts';
 import { registerAgendaRoutes } from './agenda/register.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
@@ -137,6 +138,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerWaitlistIfConfigured(app, deps);
   registerReferralRoutes(app, { siteOrigin: env.SITE_ORIGIN });
   registerAnamnesis(app, env);
+  registerBookingLink(app, env);
   registerInbox(app, deps);
   registerPushRoutes(app, { publicKey: env.PUSH_VAPID_PUBLIC_KEY });
   const hub = createInboxHub(env.DATABASE_URL, app.log);

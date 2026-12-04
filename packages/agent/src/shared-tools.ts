@@ -21,6 +21,8 @@ export const AgendaToolName = {
   confirm: 'confirmar_presenca',
   list: 'listar_agendamentos_do_paciente',
   waitlist: 'entrar_lista_de_espera',
+  /** H-83: the client's personal booking link, for more times than the offer shows. */
+  bookingLink: 'enviar_link_agendamento',
 } as const;
 
 export const OK = { ok: true } as const;
@@ -43,6 +45,8 @@ export interface ToolEffects {
   handoff: boolean;
   /** H-52: the Pix "copia e cola" the turn sends in its own message after the answer. */
   pixCode?: string;
+  /** H-83: the booking link the tool made; the turn makes sure the reply carries it. */
+  bookingLink?: string;
 }
 
 export function handoffTool(effects: ToolEffects) {

@@ -88,7 +88,14 @@ const appointmentCount = () => db.withTenant(tenantId, (tx) => tx.appointment.co
 
 describe('plan gating', () => {
   it('Essencial gets no agenda tool; Pro gets every agenda tool; Agenda all but the waitlist', () => {
-    const context = { ...base, now: OFFER_TIME, turnId: 't', effects: { handoff: false } };
+    const bookingLink = { webOrigin: 'https://app.example', key: undefined };
+    const context = {
+      ...base,
+      now: OFFER_TIME,
+      turnId: 't',
+      effects: { handoff: false },
+      bookingLink,
+    };
     const essential = Object.keys(conversationTools(context, Plan.essencial));
     const agenda = Object.keys(conversationTools(context, Plan.agenda));
     const pro = Object.keys(conversationTools(context, Plan.pro));

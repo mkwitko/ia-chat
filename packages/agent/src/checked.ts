@@ -34,6 +34,8 @@ const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'disse que o pagamento ou o sinal foi recebido sem a ferramenta mostrar o sinal pago; diga que o profissional confirma o recebimento',
   [Violation.forbiddenTerm]: 'usou um termo proibido pela especialidade',
   [Violation.clinicalConduct]: 'deu orientação clínica',
+  [Violation.unknownLink]:
+    'escreveu um link de agendamento que não veio de enviar_link_agendamento; use só o link que a ferramenta devolveu',
 };
 const RETRY_INTRO = 'Sua resposta anterior foi recusada pela verificação porque';
 const RETRY_OUTRO = 'Reescreva a resposta ao paciente sem isso.';
@@ -129,7 +131,10 @@ export function offeredTimes(input: Pick<AgentInput, 'history'>): string[] {
 /** Times written in the plain-text messages of one role. */
 function textTimes({ history }: Pick<AgentInput, 'history'>, role: string): string[] {
   return history.flatMap((message) =>
-    message.role === role && !Array.isArray(message.content) ? timesIn(message.content) : [],
+    // JSON.stringify: the content type narrows differently under tsc and eslint; text is all we need.
+    message.role === role && !Array.isArray(message.content)
+      ? timesIn(JSON.stringify(message.content))
+      : [],
   );
 }
 

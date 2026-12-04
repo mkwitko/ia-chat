@@ -21,7 +21,7 @@ function rulesFor(reply: LabeledReply): ReplyRules {
     forbiddenTerms: [],
     allowedTimes: ['08:00', '12:00', '18:00'],
     patientTimes: timesIn(reply.patient ?? ''),
-    facts: { cents: [], times: [], actions: [], ...reply.facts },
+    facts: { cents: [], times: [], actions: [], links: [], ...reply.facts },
   };
 }
 

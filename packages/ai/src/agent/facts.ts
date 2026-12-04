@@ -23,12 +23,15 @@ const DEPOSIT_KEY = 'situacao_sinal';
 const DEPOSIT_PAID = 'pago';
 const CENTS_KEYS = new Set(['valor_centavos', 'price_cents', 'priceCents']);
 const ERROR_KEY = 'erro';
+/** H-83: the booking link enviar_link_agendamento made; the only one the reply may carry. */
+export const BOOKING_LINK_KEY = 'link_agendamento';
 const ISO_TIME = /T(\d{2}:\d{2})/;
 
 export interface ToolFacts {
   cents: number[];
   times: string[];
   actions: ActionKind[];
+  links: string[];
 }
 
 export interface ToolOutput {
@@ -37,7 +40,7 @@ export interface ToolOutput {
 }
 
 export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts {
-  const facts: ToolFacts = { cents: [], times: [], actions: [] };
+  const facts: ToolFacts = { cents: [], times: [], actions: [], links: [] };
   for (const { tool, output } of outputs) {
     collect(output, facts);
     const action = ACTION_BY_TOOL[tool];
@@ -47,6 +50,7 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     cents: [...new Set(facts.cents)],
     times: [...new Set(facts.times)],
     actions: [...new Set(facts.actions)],
+    links: [...new Set(facts.links)],
   };
 }
 
@@ -63,6 +67,10 @@ function collectEntry(key: string, item: unknown, facts: ToolFacts): void {
   if (TIME_KEYS.has(key)) {
     const time = ISO_TIME.exec(String(item))?.[1];
     if (time) facts.times.push(time);
+    return;
+  }
+  if (key === BOOKING_LINK_KEY) {
+    facts.links.push(String(item));
     return;
   }
   if (key === DEPOSIT_KEY) {

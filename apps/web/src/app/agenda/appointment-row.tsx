@@ -162,10 +162,17 @@ function RowText({ item, professional }: Readonly<Pick<RowProps, 'item' | 'profe
       </span>
       <span className="block truncate text-sm text-muted-foreground">{item.serviceName}</span>
       <span className="block text-sm text-pretty text-muted-foreground">
-        {state} · {item.createdBy === CreatedBy.ai ? Copy.byAssistant : Copy.byYou}
+        {state} · {creatorLabel(item.createdBy)}
         {item.calendarSync === CalendarSync.failed && ` · ${Copy.notSynced}`}
       </span>
       {professional && <ProfessionalTag name={professional} />}
     </span>
   );
+}
+
+/** Who booked (H-83 adds the client's own link). */
+function creatorLabel(createdBy: string): string {
+  if (createdBy === CreatedBy.ai) return Copy.byAssistant;
+  if (createdBy === CreatedBy.link) return Copy.byLink;
+  return Copy.byYou;
 }

@@ -48,6 +48,7 @@ model Contact {
   reactivationSends   ReactivationSend[]  @relation("ReactivationSend_contact")
   clientPackages      ClientPackage[]     @relation("ClientPackage_contact")
   anamnesisForms      AnamnesisForm[]     @relation("AnamnesisForm_contact")
+  bookingLinks        BookingLink[]       @relation("BookingLink_contact")
 
   @@unique([tenantId, id])
   @@unique([tenantId, bsuid])

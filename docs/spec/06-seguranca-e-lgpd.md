@@ -46,6 +46,10 @@ Decisão do dono, 03/12/2026. Exceção à RN-21, com as mesmas cercas do resumo
 - **Retenção.** 90 dias depois de enviadas (link sem resposta: 90 dias depois de criado), na rotina diária da retenção; na hora pelo "Apagar" da ficha, pelo pedido de exclusão do cliente (RF-61) e com o consultório encerrado. Escolhemos 90 dias, como H-53, e não o prazo do cadastro: este canal não é prontuário; o profissional leva ao prontuário dele o que precisar guardar.
 - **Base legal:** tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f"); o paciente é informado no aviso (versão 1.2, item 3.4).
 
+## Link para marcar (H-83)
+
+Link pessoal de um cliente, não página aberta: token no fragmento da URL e no corpo das chamadas (nunca em caminho ou consulta que o log guarda), só o hash do segredo no banco (`booking_links`, RLS), 7 dias, um agendamento vivo por link, 120 chamadas públicas por endereço por hora. A página mostra só o nome do consultório, serviços e horários livres: nenhum dado do cliente. Logs nunca levam o token nem dado do cliente; a auditoria guarda só que o link foi feito e para qual contato (id). Com `META_TOKEN_KEY` o segredo é derivado (HMAC) do id do link para o mesmo link poder ser reenviado; sem a chave, aleatório. Os links saem com o consultório encerrado.
+
 ## Transferência internacional
 
 Nenhum provedor de LLM processa integralmente no Brasil. Por isso:

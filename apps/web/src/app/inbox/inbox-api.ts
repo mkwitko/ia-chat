@@ -93,6 +93,7 @@ export interface PendingDraft {
 }
 
 export interface ConversationDetail extends Omit<ConversationSummary, 'lastMessage'> {
+  contactId: string;
   draft: PendingDraft | null;
   messages: MessageView[];
   events: ControlEvent[];

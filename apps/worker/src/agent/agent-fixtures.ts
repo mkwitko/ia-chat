@@ -69,11 +69,13 @@ export function agentWith(
     judge,
     pushEnabled = false,
     log,
+    bookingLink,
   }: {
     caps?: typeof OPEN_CAPS;
     judge?: Record<string, number> | undefined;
     pushEnabled?: boolean;
     log?: (fields: object, message: string) => void;
+    bookingLink?: { webOrigin: string; key: string | undefined };
   } = {},
 ) {
   const gateway = createAiGateway({
@@ -113,6 +115,7 @@ export function agentWith(
     gateway,
     pushEnabled,
     log,
+    bookingLink,
     now: () => new Date('2027-01-04T12:00:00Z'),
   });
 }
