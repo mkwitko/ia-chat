@@ -201,6 +201,7 @@ describe('sending from the panel', () => {
     failNext = true;
     const response = await post(`/api/conversations/${id}/messages`, { text: 'não vai' });
     expect(response.statusCode).toBe(502);
+    expect(response.json()).toMatchObject({ error: 'send_failed', reason: 'unknown' });
     const body = await detail(id);
     expect(body.messages).toHaveLength(0);
     expect(body.control).toBe('ai');

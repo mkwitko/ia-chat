@@ -16,14 +16,15 @@ export const NotifyCopy = defineMessages({
 });
 
 const ERROR_MS = 10_000;
+const ERROR_WITH_RETRY_MS = 20_000;
 
 /** An error toast: the message, what to do, and "Tentar de novo" when a change just failed. */
 export function notifyError(message: string, hint: string = NotifyCopy.hint) {
   const retry = takeFailedChange();
   return toast.error(message, {
     description: hint,
-    // With a retry the message stays until it is used or closed; otherwise 10 s to read it.
-    duration: retry ? Number.POSITIVE_INFINITY : ERROR_MS,
+    // Every error closes by itself: 10 s to read it, 20 s when there is a retry to press.
+    duration: retry ? ERROR_WITH_RETRY_MS : ERROR_MS,
     closeButton: true,
     ...(retry && {
       action: {
