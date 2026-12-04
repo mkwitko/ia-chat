@@ -158,6 +158,11 @@ export const DraftCopy = defineMessages({
     cancelEdit: 'Cancelar',
     failed: 'Não foi possível concluir. Tente de novo.',
     stale: 'Chegou mensagem nova ou a conversa mudou. O rascunho antigo saiu da tela.',
+    onApprove: 'Ao aprovar:',
+    slotTaken:
+      'Esse horário acabou de ser ocupado. Nada foi enviado: edite a resposta ou descarte.',
+    actionFailed:
+      'Não deu para fazer a ação da resposta. Nada foi enviado: edite a resposta ou descarte.',
   },
   [Locale.enUS]: {},
 });

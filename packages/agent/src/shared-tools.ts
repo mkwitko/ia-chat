@@ -1,6 +1,7 @@
 import { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from '@app/ai';
 import { tool } from 'ai';
 import * as z from 'zod';
+import type { Proposal } from './proposal.ts';
 
 // Tools the conversation agent and the simulator share. The tenant comes from the caller's
 // context, never from the model. The handoff only marks the intent (RF-35).
@@ -47,6 +48,8 @@ export interface ToolEffects {
   pixCode?: string;
   /** H-83: the booking link the tool made; the turn makes sure the reply carries it. */
   bookingLink?: string;
+  /** H-84, approve mode: what the effect tool would do; runs when the professional approves. */
+  proposal?: Proposal;
 }
 
 export function handoffTool(effects: ToolEffects) {

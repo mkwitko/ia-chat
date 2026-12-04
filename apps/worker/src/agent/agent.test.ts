@@ -125,18 +125,17 @@ describe('conversation agent (E-13)', () => {
     });
   });
 
-  it('approve mode offers no effect tool: nothing is booked before the approval (H-84)', async () => {
-    const seen = async (autonomy: Autonomy) => {
-      const scope = await conversation({ autonomy, answered: true, plan: Plan.agenda });
-      const fake = scripted([{ text: 'Tenho horários na segunda.' }]);
-      await agentWith(fake.model)(turnOf(scope, ['quero agendar']));
-      return fake.toolNames[0] ?? [];
-    };
-    const draft = await seen(Autonomy.approve);
-    expect(draft).toEqual(expect.arrayContaining([AgendaToolName.availability, ToolName.handoff]));
-    for (const name of [AgendaToolName.book, AgendaToolName.reschedule, AgendaToolName.cancel])
-      expect(draft).not.toContain(name);
-    expect(await seen(Autonomy.auto)).toContain(AgendaToolName.book);
+  it('approve mode keeps the effect tools: they only propose, the approval acts (H-84)', async () => {
+    const scope = await conversation({
+      autonomy: Autonomy.approve,
+      answered: true,
+      plan: Plan.agenda,
+    });
+    const fake = scripted([{ text: 'Tenho horários na segunda.' }]);
+    await agentWith(fake.model)(turnOf(scope, ['quero agendar']));
+    expect(fake.toolNames[0]).toEqual(
+      expect.arrayContaining([AgendaToolName.availability, AgendaToolName.book, ToolName.handoff]),
+    );
   });
 
   it('marks the handoff and records the unanswered question through the tools', async () => {

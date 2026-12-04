@@ -8,6 +8,8 @@ export interface PendingDraft {
   text: string;
   /** turn_version the draft was written for. */
   version: number;
+  /** H-84: the action the approval runs (parsed by @app/agent's proposalSchema); null: none. */
+  proposal: unknown;
 }
 
 /**
@@ -28,5 +30,10 @@ export async function findPendingDraft(
     orderBy: { startedAt: 'desc' },
   });
   if (!turn?.draftText) return null;
-  return { turnId: turn.id, text: turn.draftText, version: turn.version };
+  return {
+    turnId: turn.id,
+    text: turn.draftText,
+    version: turn.version,
+    proposal: turn.proposal,
+  };
 }

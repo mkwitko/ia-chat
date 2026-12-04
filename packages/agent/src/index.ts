@@ -38,5 +38,17 @@ export {
 } from './simulator/simulate.ts';
 export { SourceKind, sourcesOf, type Source } from './simulator/sources.ts';
 export { buildState } from './state.ts';
+export { loadCommitted } from './committed.ts';
+export { depositHold, pixCharge } from './deposit-hold.ts';
+export {
+  proposalLabel,
+  proposalSchema,
+  PROPOSAL_INSTRUCTION,
+  PROPOSAL_KEY,
+  whenLabel,
+  windowLabel,
+  type Proposal,
+} from './proposal.ts';
+export { executeProposal, type ProposalResult, type ProposalScope } from './proposal-execute.ts';
 export { conversationPreferences, preferencesOf } from './preferences.ts';
 export { cancellationText, hoursLines, nextDayOnly, withinHours, type HoursRule } from './hours.ts';

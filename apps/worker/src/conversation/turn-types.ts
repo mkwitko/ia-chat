@@ -1,3 +1,4 @@
+import type { Proposal } from '@app/agent';
 import type { MessageType, Tx } from '@app/db';
 import type { Alert } from '@app/observability';
 import type { NotifyReason } from '../notify/reasons.ts';
@@ -48,6 +49,8 @@ export interface TurnReply {
   validationBlocked?: boolean;
   /** H-52: a second message right after the answer (the Pix code, easy to copy on its own). */
   followUp?: string;
+  /** H-84: the action a draft carries; it runs only when the professional approves. */
+  proposal?: Proposal | undefined;
 }
 
 export interface RespondInput {

@@ -23,6 +23,8 @@ const DEPOSIT_KEY = 'situacao_sinal';
 const DEPOSIT_PAID = 'pago';
 const CENTS_KEYS = new Set(['valor_centavos', 'price_cents', 'priceCents']);
 const ERROR_KEY = 'erro';
+/** H-84, approve mode: the tool only proposed; nothing is done until the professional approves. */
+const PROPOSAL_KEY = 'proposta';
 /** H-83: the booking link enviar_link_agendamento made; the only one the reply may carry. */
 export const BOOKING_LINK_KEY = 'link_agendamento';
 const ISO_TIME = /T(\d{2}:\d{2})/;
@@ -44,7 +46,7 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
   for (const { tool, output } of outputs) {
     collect(output, facts);
     const action = ACTION_BY_TOOL[tool];
-    if (action && !hasError(output)) facts.actions.push(action);
+    if (action && !hasError(output) && !proposed(output)) facts.actions.push(action);
   }
   return {
     cents: [...new Set(facts.cents)],
@@ -52,6 +54,10 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     actions: [...new Set(facts.actions)],
     links: [...new Set(facts.links)],
   };
+}
+
+function proposed(output: unknown): boolean {
+  return output instanceof Object && PROPOSAL_KEY in output;
 }
 
 function collect(value: unknown, facts: ToolFacts): void {

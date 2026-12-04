@@ -10,7 +10,15 @@ import {
 } from '@app/db';
 import { tool } from 'ai';
 import * as z from 'zod';
-import { appointmentOutput, calendarOf, failure, needsProfessional, ToolError } from '@app/agent';
+import {
+  AgendaToolName,
+  appointmentOutput,
+  calendarOf,
+  failure,
+  needsProfessional,
+  ToolError,
+} from '@app/agent';
+import { proposeOn } from './propose.ts';
 import type { ToolContext } from './tools.ts';
 import { DEPOSIT_PAID, DEPOSIT_WAITING } from './deposit.ts';
 import { TURN_CHANGED, turnOf } from './turn-guard.ts';
@@ -38,6 +46,8 @@ export function cancelTool(context: ToolContext) {
     // The reason stays out of the database: it can carry health information (privacy rule).
     execute: async ({ agendamento, confirmado }) => {
       if (!confirmado) return failure(ToolError.notConfirmed);
+      if (context.proposeOnly)
+        return proposeOn(context, { action: AgendaToolName.cancel, appointmentId: agendamento });
       const result = await cancelAppointment(db, {
         tenantId,
         contactId,
@@ -59,16 +69,18 @@ export function confirmTool(context: ToolContext) {
       'Marca como confirmado o agendamento do paciente quando ele responde "confirmar" a um lembrete.',
     inputSchema: z.object({ agendamento: z.uuid() }),
     execute: async ({ agendamento }) =>
-      outcome(
-        context,
-        await confirmAppointment(db, {
-          tenantId,
-          contactId,
-          appointmentId: agendamento,
-          now,
-          turn: turnOf(context),
-        }),
-      ),
+      context.proposeOnly
+        ? proposeOn(context, { action: AgendaToolName.confirm, appointmentId: agendamento })
+        : outcome(
+            context,
+            await confirmAppointment(db, {
+              tenantId,
+              contactId,
+              appointmentId: agendamento,
+              now,
+              turn: turnOf(context),
+            }),
+          ),
   });
 }
 

@@ -47,6 +47,8 @@ export interface ToolContext {
   features?: ReadonlySet<Feature> | undefined;
   /** H-83: where the booking link points; absent, enviar_link_agendamento is not offered. */
   bookingLink?: BookingLinkConfig | undefined;
+  /** H-84, approve mode: effect tools record a proposal on the draft instead of writing. */
+  proposeOnly?: boolean | undefined;
 }
 
 /** Spec 04: the tools of the tenant's plan. Agenda tools only where the plan includes Agenda. */

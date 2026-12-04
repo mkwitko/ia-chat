@@ -1,5 +1,6 @@
 import {
   buildState,
+  loadCommitted,
   loadReference,
   loadTenantContext,
   nextDayOnly,
@@ -56,6 +57,13 @@ export async function loadAgentInput(
       nextDayOnly: nextDayOnly(tenant, now),
       reference: await loadReference(tx, patientQuery(history)),
       preferences: preferencesOf(conversation.contact), // H-80: structured only, never the notes
+      committed: await loadCommitted(tx, {
+        conversationId,
+        contactId: conversation.contactId,
+        since: conversation.summaryUntil,
+        now,
+        timezone: tenant.timezone,
+      }),
     }),
     history,
     personalNames: [contactName, ...tenant.personalNames].filter((name): name is string =>

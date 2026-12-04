@@ -52,6 +52,8 @@ export interface DraftDecision {
   /** Required by `edit`. */
   text?: string | undefined;
   send: ChannelSend;
+  /** H-84: what the approved action adds after the draft (its confirmation, the Pix code). */
+  followUps?: readonly string[] | undefined;
 }
 
 /**
@@ -76,6 +78,8 @@ export async function decideDraft(tx: Tx, decision: DraftDecision): Promise<Outb
   const text = edited ? (decision.text ?? draft.text) : draft.text;
   const author = edited ? MessageAuthor.human : MessageAuthor.ai;
   await deliver(tx, { who, text, author, send });
+  for (const followUp of decision.followUps ?? [])
+    await deliver(tx, { who, text: followUp, author: MessageAuthor.ai, send });
   await tx.turn.update({ where: { id: turnId }, data: { state: TurnState.sent } });
   return OutboundResult.sent;
 }

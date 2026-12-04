@@ -22,6 +22,8 @@ export interface StateSources {
   reference?: readonly string[];
   /** H-80: the contact's preferences set by the owner. */
   preferences?: AgentPreferences;
+  /** Future live appointments and this conversation's committed actions (`loadCommitted`). */
+  committed?: { appointments: readonly string[]; done: readonly string[] };
 }
 
 export function buildState({
@@ -33,12 +35,13 @@ export function buildState({
   nextDayOnly = false,
   reference = [],
   preferences,
+  committed = { appointments: [], done: [] },
 }: StateSources): AgentState {
   return {
     now: now.toLocaleString(LOCALE, { ...DATE_TIME, timeZone: timezone }),
     contactName,
-    appointments: [], // ponytail: the model lists them with a tool, so any time it cites comes from a tool output
-    done: [],
+    appointments: committed.appointments,
+    done: committed.done,
     firstMessage,
     summary: summary ?? undefined,
     nextDayOnly,
