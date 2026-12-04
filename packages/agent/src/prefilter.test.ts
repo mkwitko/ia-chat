@@ -52,6 +52,9 @@ describe('deterministic pre-filters (spec 04, "Fluxo de um turno")', () => {
     ).toEqual({
       kind: PrefilterKind.optOut,
     });
+    expect(prefilter([text('para de mandar mensagem')], [])).toEqual({
+      kind: PrefilterKind.optOut,
+    });
     expect(
       prefilter([text('quero sair mais cedo do trabalho pra ir aí')], HEALTH_URGENCY_TERMS),
     ).toEqual({

@@ -89,7 +89,7 @@ async function run(answer: TurnReply, during: During = () => Promise.resolve()) 
     await h.clock.advance(PACING_STEP_MS);
   }
   await running;
-  return { notified: h.notified, reminders: h.reminders };
+  return { notified: h.notified, reminders: h.reminders, tenantId, conversationId };
 }
 
 describe('notifying the professional', () => {
@@ -108,6 +108,20 @@ describe('notifying the professional', () => {
     const { notified, reminders } = await run(reply({ mode: DeliveryMode.draft }));
     expect(notified).toEqual([NotifyReason.draftPending]);
     expect(reminders).toEqual([ReminderKind.draft]);
+  });
+
+  it('a draft that hands off waits for the approval and keeps the intent on the turn', async () => {
+    const { tenantId, conversationId } = await run(
+      reply({ mode: DeliveryMode.draft, handoff: true }),
+    );
+    const { control, turns } = await db.withTenant(tenantId, (tx) =>
+      tx.conversation.findUniqueOrThrow({
+        where: { id: conversationId },
+        select: { control: true, turns: { select: { handoff: true } } },
+      }),
+    );
+    expect(control).toBe(ConversationControl.ai);
+    expect(turns).toEqual([{ handoff: true }]);
   });
 
   it('a plain answer notifies nobody', async () => {

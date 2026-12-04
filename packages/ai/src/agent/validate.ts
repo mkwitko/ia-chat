@@ -57,6 +57,9 @@ const DENIED_BEFORE = /(?:^|[^\p{L}])não\s+$/iu;
 // Clause of a reply: a time the patient asked for may appear only in a clause that denies it.
 const CLAUSE_BREAK = /[,.;:!?\n]|(?:^|[^\p{L}])mas(?=[^\p{L}]|$)/iu;
 const DENIAL = /(?:^|[^\p{L}])(?:não|indisponível|ocupad[oa])(?=[^\p{L}]|$)/iu;
+// "Vou confirmar se quarta às 15h está livre": checking the patient's time is not offering it.
+const CHECK_VERB = /(?:^|[^\p{L}])(?:confirm|verific|consult|chec|confer)/iu;
+const IF_WORD = /[^\p{L}]se(?=[^\p{L}]|$)/iu;
 const SYSTEM_MARKUP = /<\/?[a-z_]+>|\{\s*"|\[\s*\{/i;
 const FIRST_PERSON_CLAIM = /\b(?:agendei|marquei|cancelei|desmarquei|remarquei)\b/gi;
 const RESCHEDULE_STEM = 'remar';
@@ -138,9 +141,16 @@ function timeViolation(text: string, rules: ReplyRules): Violation | null {
   const patient = new Set(rules.patientTimes);
   const invented = timeMatches(text).some(({ time, index }) => {
     if (allowed.has(time) || isDuration(text, index)) return false;
-    return !(patient.has(time) && DENIAL.test(clauseAt(text, index)));
+    const clause = clauseAt(text, index);
+    return !(patient.has(time) && (DENIAL.test(clause) || checksIf(clause)));
   });
   return invented ? Violation.unknownTime : null;
+}
+
+/** A check verb and then "se": "vou verificar se às 15h dá". */
+function checksIf(clause: string): boolean {
+  const verb = CHECK_VERB.exec(clause);
+  return verb !== null && IF_WORD.test(clause.slice(verb.index));
 }
 
 /** Every time of day written in a text, as HH:MM. Also used to allow the profile's own times. */

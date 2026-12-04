@@ -28,6 +28,8 @@ const MINUTES_BETWEEN_MESSAGES = 3;
 const NO_LOG = () => undefined;
 /** The patient writes again while the assistant is still answering (message_during_turn). */
 export const INTERJECTION = 'ah e se tiver mais pro fim da tarde prefiro';
+// H-83 as in production (worker wiring): Agenda and Pro offer enviar_link_agendamento.
+const BOOKING_LINK = { webOrigin: 'https://lab.example', key: undefined };
 
 export type PatientTurn = (
   patient: EvalCase,
@@ -92,6 +94,7 @@ export async function runLabConversation(
       gateway: deps.gateway,
       now: clock.now,
       log: NO_LOG,
+      bookingLink: BOOKING_LINK,
       ...(calendar && { calendar }),
     }),
     send: captureSender(sends),

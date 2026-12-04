@@ -42,6 +42,8 @@ export { loadCommitted } from './committed.ts';
 export { depositHold, pixCharge } from './deposit-hold.ts';
 export {
   proposalLabel,
+  draftActionLabel,
+  HANDOFF_LABEL,
   proposalSchema,
   PROPOSAL_INSTRUCTION,
   PROPOSAL_KEY,

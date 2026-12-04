@@ -22,7 +22,7 @@ import { setupCalendar } from './calendar/setup.ts';
 import type { HealthDeps } from './health/health-routes.ts';
 import { fastifyObservability, setupObservability } from './observability.ts';
 import { registerControlRoutes } from './conversations/control-routes.ts';
-import { registerInboxRoutes } from './conversations/inbox-routes.ts';
+import { registerInboxRoutes, type RemindHandoff } from './conversations/inbox-routes.ts';
 import { registerReactivationRoutes } from './reactivation/reactivation-routes.ts';
 import { mediaStoreOf, registerMediaRoute } from './conversations/media-route.ts';
 import { registerEraseMessagesRoute } from './customers/erase-messages.ts';
@@ -93,6 +93,8 @@ export interface AppDeps extends HealthDeps {
   enqueueInbound?: EnqueueInbound;
   /** Sends the professional's messages. Defaults to the Cloud API (records only in dev without token). */
   send?: ChannelSend;
+  /** RF-36: queues the handoff reminder after an approved draft hands off; absent in tests. */
+  remindHandoff?: RemindHandoff;
   /** Sends approved templates (reactivation, H-57). Defaults like `send`. */
   sendTemplate?: ChannelSendTemplate;
   /** Model access of the simulator (spec 10); without it the simulator answers 503. */
@@ -165,7 +167,8 @@ function registerInbox(
     send,
     sendTemplate,
     mediaStore,
-  }: Pick<AppDeps, 'env' | 'send' | 'sendTemplate' | 'mediaStore'>,
+    remindHandoff,
+  }: Pick<AppDeps, 'env' | 'send' | 'sendTemplate' | 'mediaStore' | 'remindHandoff'>,
 ): void {
   const config = {
     accessToken: env.META_ACCESS_TOKEN,
@@ -176,7 +179,7 @@ function registerInbox(
       app.log.info(fields, message);
     },
   };
-  registerInboxRoutes(app, { send: send ?? createChannelSender(config) });
+  registerInboxRoutes(app, { send: send ?? createChannelSender(config), remindHandoff });
   registerReactivationRoutes(app, { sendTemplate: sendTemplate ?? createTemplateSender(config) });
   const store = mediaStore ?? mediaStoreOf(env);
   registerMediaRoute(app, store);

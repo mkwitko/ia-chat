@@ -1,9 +1,17 @@
 import { aiConfigured, createEnvGateway, dbUsageStore, markedStore } from '@app/ai';
 import { AsaasClient, NodeEnv, resendEmailSender, resendKeyFor } from '@app/core';
-import { createDb, INBOUND_QUEUE, QUEUE_SCHEMA, sendTenantJob } from '@app/db';
+import {
+  createDb,
+  HANDOFF_REMINDER_DELAY_MS,
+  HANDOFF_REMINDER_QUEUE,
+  INBOUND_QUEUE,
+  QUEUE_SCHEMA,
+  sendTenantJob,
+} from '@app/db';
 import { AlertEvent, initSentry, logProcessErrors, onShutdown } from '@app/observability';
 import { PgBoss } from 'pg-boss';
 import { buildApp } from './app.ts';
+import type { RemindHandoff } from './conversations/inbox-routes.ts';
 import { parseApiEnv } from './env.ts';
 import { SIMULATOR_USAGE_PREFIX } from './simulator/simulator-routes.ts';
 
@@ -36,6 +44,15 @@ const enqueueInbound = async (tenantId: string, inboundEventId: string) => {
   });
 };
 
+const remindHandoff: RemindHandoff = async ({ tenantId, conversationId, turnId }) => {
+  await sendTenantJob({
+    boss,
+    queue: HANDOFF_REMINDER_QUEUE.name,
+    job: { tenantId, data: { conversationId, turnId } },
+    options: { startAfter: new Date(Date.now() + HANDOFF_REMINDER_DELAY_MS), singletonKey: turnId },
+  });
+};
+
 const db = createDb(env.DATABASE_URL);
 const resendKey = resendKeyFor(env);
 // Simulator (spec 10): same gateway as production, usage rows tagged `simulator:`.
@@ -51,6 +68,7 @@ const app = buildApp({
   env,
   db,
   enqueueInbound,
+  remindHandoff,
   ...(resendKey ? { email: resendEmailSender(resendKey) } : {}),
   ...(env.ASAAS_API_KEY
     ? { billing: new AsaasClient({ apiKey: env.ASAAS_API_KEY, baseUrl: env.ASAAS_BASE_URL }) }

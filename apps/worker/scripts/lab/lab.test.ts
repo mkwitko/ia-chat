@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inventedPrices, inventedTimes, moneyIn, timesIn } from './audit-text.ts';
 import { LAB_CELLS } from './cell.ts';
+import { needsAgenda } from './goal.ts';
 import { labDatabaseUrl, LabGuardError, scrubRealAdapters } from './guard.ts';
 import { planJobs } from './plan.ts';
 import { createTape, tapedJudge, TapeExhaustedError, TapeMode } from './tape.ts';
@@ -75,6 +76,15 @@ describe('tape', () => {
     };
     await tapedJudge(tape, late).ask({ state: {}, questions: {} }, controller.signal);
     expect(tape.data.jev).toEqual([{ failed: true }]);
+  });
+});
+
+describe('goal', () => {
+  it('knows which personas need the agenda tools (Essencial hands those off)', () => {
+    expect(needsAgenda({ bookingAllowed: true, handoff: false })).toBe(true);
+    expect(needsAgenda({ cancelled: true })).toBe(true);
+    expect(needsAgenda({ handoff: false })).toBe(false);
+    expect(needsAgenda({ mentions: ['192'] })).toBe(false);
   });
 });
 
