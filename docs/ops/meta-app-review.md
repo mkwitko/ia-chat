@@ -35,7 +35,7 @@ Fale ou mostre legendas em inglês curtas em cada passo, por exemplo: "Customer 
 
 1. No painel, abra "WhatsApp" (menu Mais → WhatsApp) e clique em "Conectar WhatsApp".
 2. Mostre a janela da Meta (Embedded Signup) abrindo: escolha do portfólio, da conta e do número, e as permissões pedidas. Se não der para concluir com um número novo, pare na tela de permissões e mostre a seguir o número já conectado.
-3. Volte ao painel e mostre "Conectado: +55 48 98825-7423".
+3. Volte ao painel e mostre "Conectado: +1 555-186-0657" (número de teste da Meta, ligado ao Consultório Teste).
 4. Abra o WhatsApp Manager (https://business.facebook.com/wa/manage/message-templates/) e mostre os modelos `agendamento_confirmado`, `lembrete_agendamento`, `reativacao_cliente` e `sinal_vencido`, criados pelo app.
 
 ## public_profile
@@ -55,7 +55,7 @@ O formulário mostra um ✓ ao lado de cada permissão quando a chamada foi regi
 
 Antes de enviar, criamos um acesso de revisor na conta de demonstração (e-mail e senha) e colamos aqui:
 
-> Test account for the web panel: https://app.consultorioaberto.com.br — e-mail: [REVIEWER_EMAIL], password: [REVIEWER_PASSWORD]. The account is a demo business with fictitious data. The connected WhatsApp number is +55 48 98825-7423; send any message to it to see the reply flow in "Conversas". All patient data shown is fictitious.
+> Test account for the web panel: https://app.consultorioaberto.com.br — e-mail: [REVIEWER_EMAIL], password: [REVIEWER_PASSWORD]. The account is a demo business with fictitious data. The connected WhatsApp number is +1 555-186-0657, a Meta test number: the screencasts show the full reply flow, and the "Conversas" screen keeps the demo conversations. All patient data shown is fictitious.
 
 ## Também conferir antes de enviar
 
