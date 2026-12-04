@@ -1,11 +1,10 @@
-import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
 import { AccountCopy, ResetCopy as Copy } from './account-copy';
-import { NewPasswordField } from './account-fields';
+import { NewPasswordFields, usePasswordPair } from './account-fields';
 import { AuthFrame, FormAlert } from './auth-frame';
 import { useAuthAction } from './use-auth-action';
 
@@ -26,11 +25,13 @@ export function ResetPasswordPage() {
 
 function ResetForm({ token }: Readonly<{ token: string | null }>) {
   const navigate = useNavigate();
-  const [password, setPassword] = useState('');
+  const pair = usePasswordPair();
   const action = useAuthAction();
   const submit = async () => {
-    if (!token) return;
-    const ok = await action.run(() => authClient.resetPassword({ newPassword: password, token }));
+    if (!token || !pair.matches) return;
+    const ok = await action.run(() =>
+      authClient.resetPassword({ newPassword: pair.password, token }),
+    );
     if (!ok) return;
     toast.success(Copy.done);
     void navigate(Route.login, { replace: true });
@@ -45,7 +46,7 @@ function ResetForm({ token }: Readonly<{ token: string | null }>) {
         void submit();
       }}
     >
-      <NewPasswordField id="reset-password" value={password} onChange={setPassword} />
+      <NewPasswordFields id="reset-password" pair={pair} />
       <FormAlert message={failed ? Copy.invalid : null} />
       <Button type="submit" pending={action.pending} disabled={!token}>
         {Copy.submit}

@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
+import { loginPathWithNext } from '../login/next-path';
 import { TextField } from '../setup/fields';
 import { AccountCopy, SignUpCopy as Copy } from './account-copy';
-import { EmailField, NewPasswordField } from './account-fields';
+import { EmailField, NewPasswordFields, usePasswordPair } from './account-fields';
 import { panelUrl } from './auth-errors';
 import { AuthFrame, FormAlert } from './auth-frame';
 import { CheckEmail } from './check-email';
@@ -34,9 +35,16 @@ interface InviteSignUpProps {
  * cookie that lets the API create the account and the consultório; the guided setup follows.
  */
 export function InviteSignUp(props: Readonly<InviteSignUpProps>) {
-  const { practiceName, email, returnTo, team, loginHref = Route.login } = props;
+  const {
+    practiceName,
+    email,
+    returnTo,
+    team,
+    loginHref = loginPathWithNext(Route.login, returnTo),
+  } = props;
   const [sentTo, setSentTo] = useState<string | null>(null);
-  if (sentTo) return <CheckEmail email={sentTo} />;
+  const after = team ? returnTo : Route.start;
+  if (sentTo) return <CheckEmail email={sentTo} after={after} loginHref={loginHref} />;
   const google = () =>
     void authClient.signIn.social({
       provider: GOOGLE,
@@ -53,11 +61,7 @@ export function InviteSignUp(props: Readonly<InviteSignUpProps>) {
         {Copy.google}
       </Button>
       <p className="text-center text-xs text-muted-foreground">{Copy.divider}</p>
-      <SignUpForm
-        initialEmail={email ?? ''}
-        onSent={setSentTo}
-        after={team ? returnTo : Route.start}
-      />
+      <SignUpForm initialEmail={email ?? ''} onSent={setSentTo} after={after} />
     </AuthFrame>
   );
 }
@@ -68,23 +72,30 @@ interface FormProps {
   after: string;
 }
 
-function SignUpForm({ initialEmail, onSent, after }: Readonly<FormProps>) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState(initialEmail);
-  const [password, setPassword] = useState('');
+function useSignUp({ onSent, after }: Pick<FormProps, 'onSent' | 'after'>) {
+  const pair = usePasswordPair();
   const action = useAuthAction();
-  const submit = async () => {
+  const submit = async (name: string, email: string) => {
+    if (!pair.matches) return;
+    const { password } = pair;
     const ok = await action.run(() =>
       authClient.signUp.email({ name, email, password, callbackURL: panelUrl(after) }),
     );
     if (ok) onSent(email);
   };
+  return { pair, action, submit };
+}
+
+function SignUpForm({ initialEmail, onSent, after }: Readonly<FormProps>) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState(initialEmail);
+  const { pair, action, submit } = useSignUp({ onSent, after });
   return (
     <form
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
-        void submit();
+        void submit(name, email);
       }}
     >
       <TextField
@@ -97,7 +108,7 @@ function SignUpForm({ initialEmail, onSent, after }: Readonly<FormProps>) {
         maxLength={80}
       />
       <EmailField id="signup-email" value={email} onChange={setEmail} />
-      <NewPasswordField id="signup-password" value={password} onChange={setPassword} />
+      <NewPasswordFields id="signup-password" pair={pair} />
       <FormAlert message={action.error} />
       <Button type="submit" pending={action.pending}>
         {Copy.submit}
