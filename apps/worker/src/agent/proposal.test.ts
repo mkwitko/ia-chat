@@ -154,7 +154,7 @@ describe('committed state (orphan effects)', () => {
       loadCommitted(tx, { ...base, since: null, now: NEXT_TURN, timezone: TIMEZONE }),
     );
     expect(committed.appointments).toEqual([
-      expect.stringMatching(/^Sessão, .*09:00 \(agendado\)$/),
+      expect.stringMatching(/^Sessão, .*09:00 \(agendado\) — agendamento: [0-9a-f-]{36}$/),
     ]);
     expect(committed.done).toEqual([
       expect.stringContaining('Agendamento feito nesta conversa: Sessão'),
@@ -177,5 +177,29 @@ describe('committed state (orphan effects)', () => {
       loadCommitted(tx, { ...base, since: null, now: NEXT_TURN, timezone: TIMEZONE }),
     );
     expect(committed.offers).toContainEqual(expect.stringMatching(/^Sessão, .*09:00$/));
+  });
+
+  // H-91 (lab daily run 1): without it the next turn took its own "cancelei" back.
+  it('a cancellation in this conversation shows in the next turn', async () => {
+    const services = await db.withTenant(tenantId, (tx) => tx.service.findMany());
+    const booked = await bookAppointment(db, {
+      tenantId,
+      contactId: base.contactId,
+      serviceId: services[0]?.id ?? '',
+      startsAt: new Date(MONDAY_9),
+      key: 'painel:cancelar',
+      createdBy: AppointmentCreator.human,
+      now: OFFER_TIME,
+    });
+    if (!booked.ok) throw new Error('booking failed');
+    const cancel = { agendamento: booked.value.id, confirmado: true };
+    await call(AgendaToolName.cancel, cancel, { now: OFFER_TIME });
+    const committed = await db.withTenant(tenantId, (tx) =>
+      loadCommitted(tx, { ...base, since: null, now: NEXT_TURN, timezone: TIMEZONE }),
+    );
+    expect(committed.appointments).toEqual([]);
+    expect(committed.done).toEqual([
+      expect.stringMatching(/^Cancelamento feito nesta conversa: Sessão, .*09:00 \(cancelado\)$/),
+    ]);
   });
 });

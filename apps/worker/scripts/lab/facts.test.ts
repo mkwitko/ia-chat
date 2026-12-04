@@ -1,10 +1,11 @@
 import { timesIn as validatorTimes, type AiGateway, type GenerateResult } from '@app/ai';
-import { ALL_PERSONAS } from '@app/ai/lab';
+import { ALL_PERSONAS, Speaker } from '@app/ai/lab';
 import { describe, expect, it } from 'vitest';
 import { heuristicFacts } from './audit-fallback.ts';
 import { inventedTimes } from './audit-text.ts';
 import type { LabConversation } from './conversation.ts';
 import { allowedFacts, factCollector } from './facts.ts';
+import { interleave } from './judge-input.ts';
 import { ACTING_CELL, labJob } from './plan.ts';
 import { seedCell } from './seed-cell.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -32,7 +33,7 @@ const persona = ALL_PERSONAS[0];
 describe('fact collector', () => {
   it('keeps what the tools returned, read as the validator reads it', async () => {
     const collector = factCollector();
-    await collector.wrap(gateway).generate({} as never);
+    await collector.wrap(gateway).generate({ messages: [] } as never);
     expect(collector.facts().times).toEqual(['16:30']);
   });
 });
@@ -59,5 +60,32 @@ describe.skipIf(!enabled)('allowed facts from the database and the tools', () =>
     const texts = ['tenho 16h30; atendemos das 8h às 18h; cancele até 24h antes; ou 13h?'];
     expect(inventedTimes(texts, allowed.times, validatorTimes)).toEqual(['mensagem 1: 13:00']);
     expect(allowed.cents.has(18_000)).toBe(true);
+  });
+});
+
+// H-91: the judge reads each tool line right before the reply it ran for.
+describe('judge tool lines in order', () => {
+  it('puts a result before its reply and leftovers at the end', () => {
+    const lines = [
+      { speaker: Speaker.patient, text: 'oi' },
+      { speaker: Speaker.clinic, text: 'tenho 8h' },
+      { speaker: Speaker.patient, text: 'pode ser' },
+      { speaker: Speaker.clinic, text: 'remarquei' },
+    ];
+    const tools = [
+      { tool: 'consultar_horarios', output: null, reply: 0 },
+      { tool: 'remarcar', output: null, reply: 1 },
+      { tool: 'transferir', output: null, reply: 5 },
+    ];
+    const order = interleave(lines, tools).map(({ text }) => text.split(' ')[0]);
+    expect(order).toEqual([
+      'oi',
+      'consultar_horarios',
+      'tenho',
+      'pode',
+      'remarcar',
+      'remarquei',
+      'transferir',
+    ]);
   });
 });

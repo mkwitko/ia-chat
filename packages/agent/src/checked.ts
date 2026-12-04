@@ -7,6 +7,7 @@ import {
   JudgeKind,
   JudgeQuestionId,
   Task,
+  patientTimesIn,
   timesIn,
   validateReply,
   Violation,
@@ -97,7 +98,7 @@ async function check(
     forbiddenTerms: input.forbiddenTerms,
     // Times the tenant wrote anywhere in its profile are facts too (hours, knowledge, arrival).
     allowedTimes: [...profileTimes(input), ...offeredTimes(input), ...committedTimes(input)],
-    patientTimes: textTimes(input, USER_ROLE),
+    patientTimes: textTimes(input, USER_ROLE, patientTimesIn),
     // Live appointments: a reply may restate them ("está marcada para quarta às 11h").
     bookedTimes: input.state.appointments.flatMap(timesIn),
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
@@ -136,11 +137,15 @@ export function offeredTimes(input: Pick<AgentInput, 'history'>): string[] {
 }
 
 /** Times written in the plain-text messages of one role. */
-function textTimes({ history }: Pick<AgentInput, 'history'>, role: string): string[] {
+function textTimes(
+  { history }: Pick<AgentInput, 'history'>,
+  role: string,
+  read: (text: string) => string[] = timesIn,
+): string[] {
   return history.flatMap((message) =>
     // JSON.stringify: the content type narrows differently under tsc and eslint; text is all we need.
     message.role === role && !Array.isArray(message.content)
-      ? timesIn(JSON.stringify(message.content))
+      ? read(JSON.stringify(message.content))
       : [],
   );
 }

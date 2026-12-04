@@ -152,7 +152,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     `Agora: ${state.now}, no fuso do consultório.`,
     `Nome do contato: ${state.contactName ?? 'não informado'}.`,
     ...preferenceLines(state.preferences),
-    `Agendamentos futuros do contato (já refletem o que as ferramentas fizeram nesta conversa):\n${state.appointments.length ? bullets(state.appointments) : NONE}`,
+    `Agendamentos futuros do contato (já refletem o que as ferramentas fizeram nesta conversa; para remarcar, cancelar ou confirmar, passe o id que vem depois de "agendamento:"):\n${state.appointments.length ? bullets(state.appointments) : NONE}`,
     `Feito nesta conversa:\n${state.done.length ? bullets(state.done) : 'nada ainda'}`,
     state.offers?.length ? `${OFFERS_INTRO}\n${bullets(state.offers)}` : '',
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
