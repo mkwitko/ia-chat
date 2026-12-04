@@ -26,6 +26,11 @@ export const LoginCopy = defineMessages({
 
 const CLINIC = 'Meu consultório';
 
+export const PasswordCopy = defineMessages({
+  [Locale.ptBR]: { show: 'Mostrar senha', hide: 'Ocultar senha' },
+  [Locale.enUS]: {},
+});
+
 export const NavCopy = defineMessages({
   [Locale.ptBR]: {
     home: 'Início',

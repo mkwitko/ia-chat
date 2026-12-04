@@ -10,6 +10,8 @@ export const AccountCopy = defineMessages({
     name: 'Seu nome',
     email: 'E-mail',
     password: 'Senha',
+    confirmPassword: 'Confirmar senha',
+    passwordMismatch: 'As senhas não conferem.',
     passwordHint: 'Pelo menos 8 caracteres.',
     backToLogin: 'Voltar para entrar',
     createAccount: CREATE_ACCOUNT,
@@ -44,9 +46,12 @@ export const CheckEmailCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Confirme seu e-mail',
     body: (email: string) =>
-      `Enviamos um link para ${email}. Abra o e-mail e toque no link para continuar. Confira também a caixa de spam.`,
-    resend: 'Reenviar o link',
-    resent: 'Link reenviado.',
+      `Enviamos um link para ${email}. Abra o e-mail para confirmar e voltar a este convite.`,
+    spamHint: 'Não chegou? Veja o Spam ou Promoções.',
+    resend: 'Reenviar e-mail',
+    resendIn: (seconds: number) => `Reenviar e-mail (${String(seconds)}s)`,
+    resent: 'E-mail reenviado.',
+    confirmed: 'Já confirmei, entrar',
   },
   [Locale.enUS]: {},
 });

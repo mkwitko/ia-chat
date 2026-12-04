@@ -1,6 +1,7 @@
 import { Link, Navigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { LoginCopy } from '@/copy';
 import { authClient } from '@/lib/auth-client';
@@ -68,10 +69,9 @@ function EmailForm() {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor={LoginField.password}>{LoginCopy.password}</Label>
-        <Input
+        <PasswordInput
           id={LoginField.password}
           name={LoginField.password}
-          type="password"
           autoComplete="current-password"
           required
           aria-invalid={invalid}
