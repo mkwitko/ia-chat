@@ -124,8 +124,9 @@ function toolOutputsOf(messages: readonly ModelMessage[]): ToolOutput[] {
 /** Times the assistant already offered in earlier replies: those replies passed this same check. */
 export function offeredTimes({ history }: Pick<AgentInput, 'history'>): string[] {
   return history.flatMap((message) =>
+    // JSON.stringify: the content type narrows differently under tsc and eslint; text is all we need.
     message.role === ASSISTANT_ROLE && !Array.isArray(message.content)
-      ? timesIn(String(message.content))
+      ? timesIn(JSON.stringify(message.content))
       : [],
   );
 }
