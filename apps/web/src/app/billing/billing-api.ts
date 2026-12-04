@@ -19,6 +19,8 @@ export interface Billing {
   /** setup: no first payment yet (the assistant waits); trial: legacy, until its end date. */
   status: 'setup' | 'trial' | 'active' | 'restricted' | 'cancelled';
   subscribed: boolean;
+  /** Courtesy account: active with nothing to charge; no plan choice, no cancel. */
+  complimentary: boolean;
   documentSet: boolean;
   /** ISO date of the oldest unpaid invoice, or null. */
   overdueSince: string | null;

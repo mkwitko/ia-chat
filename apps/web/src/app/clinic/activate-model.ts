@@ -35,7 +35,7 @@ export function activateErrorMessage(error: Error): string | null {
 
 type BillingFacts = Pick<
   Billing,
-  'enabled' | 'subscribed' | 'setupFeeDue' | 'setupFeeOpen' | 'awaitingActivation'
+  'enabled' | 'subscribed' | 'complimentary' | 'setupFeeDue' | 'setupFeeOpen' | 'awaitingActivation'
 > &
   Pick<Billing, 'firstMonthCents' | 'referralPercent'>;
 
@@ -45,7 +45,8 @@ export function activateState(
   billing: BillingFacts | undefined,
 ): { text: string; canTurnOn: boolean } {
   if (!ready) return { text: Copy.notReady, canTurnOn: false };
-  if (!billing?.enabled || billing.subscribed) return { text: Copy.ready, canTurnOn: true };
+  if (!billing?.enabled || billing.subscribed || billing.complimentary)
+    return { text: Copy.ready, canTurnOn: true };
   if (billing.setupFeeOpen) return { text: Copy.feeOpen, canTurnOn: false };
   if (billing.setupFeeDue && !billing.awaitingActivation)
     return { text: Copy.needsPlan, canTurnOn: false };
