@@ -3,9 +3,8 @@ import { conversationBlocks, Identity, type AgentProfile } from '../src/agent/pr
 import type { CacheableBlock } from '../src/gateway.ts';
 import type { Appointment } from './agenda.ts';
 import { CLINIC, HOURS, MIN_CANCEL_HOURS, NOW, SERVICES } from './data/clinic.ts';
-import { formatSlot } from './format.ts';
+import { formatSlot, isoLocal } from './format.ts';
 import { cellExamples, cellPlaybook, cellTone, type SimConfig } from './matrix.ts';
-import { isoLocal } from './tools.ts';
 
 // The battery runs the production prompt (packages/ai/src/agent) over the fictitious clinic.
 
