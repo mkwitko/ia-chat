@@ -1,8 +1,15 @@
 import { ContentType, InboundKind, type InboundEvent } from '@app/channels';
-import { AppointmentCreator, ConversationControl, findPendingDraft, type Db } from '@app/db';
+import {
+  AppointmentCreator,
+  ConversationControl,
+  findPendingDraft,
+  type CalendarResolver,
+  type Db,
+} from '@app/db';
 import { randomUUID } from 'node:crypto';
 import * as z from 'zod';
-import { decideDraft, DraftAction } from '../../../api/src/conversations/outbound.ts';
+import { decideWithAction } from '../../../api/src/conversations/draft-action.ts';
+import { DraftAction } from '../../../api/src/conversations/outbound.ts';
 import type { TurnDeps, TurnJob } from '../../src/conversation/turn.ts';
 import { applyInboundEvents } from '../../src/inbound/apply.ts';
 import type { SeededTenant } from './seed-cell.ts';
@@ -41,23 +48,33 @@ export async function deliver(db: Db, seeded: SeededTenant, batches: InboundEven
   return requested;
 }
 
-/** Approve mode: the professional approves the draft unchanged, through the panel's function. */
-export async function approveDraft(
-  db: Db,
-  { scope, send }: { scope: Scope; send: TurnDeps['send'] },
-): Promise<void> {
+export interface Approval {
+  send: TurnDeps['send'];
+  calendar: CalendarResolver | undefined;
+  now: () => Date;
+}
+
+/**
+ * Approve mode: the professional approves the draft unchanged, through the panel's own path
+ * (decideWithAction): a proposed action (H-84) runs first, then the draft and its confirmation go.
+ */
+export async function approveDraft(db: Db, scope: Scope, approval: Approval): Promise<void> {
   const { conversationId } = scope;
   if (!conversationId) return;
   const { tenantId } = scope.seeded;
-  await db.withTenant(tenantId, async (tx) => {
-    const draft = await findPendingDraft(tx, conversationId);
-    if (!draft) return;
-    await decideDraft(tx, {
+  const draft = await db.withTenant(tenantId, (tx) => findPendingDraft(tx, conversationId));
+  if (!draft) return;
+  await decideWithAction({
+    db,
+    tenantId,
+    calendar: async () => (await approval.calendar?.(tenantId)) ?? undefined,
+    now: approval.now,
+    decision: {
       who: { tenantId, userId: LAB_USER, conversationId },
       action: DraftAction.approve,
       turnId: draft.turnId,
-      send,
-    });
+      send: approval.send,
+    },
   });
 }
 

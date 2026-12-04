@@ -16,6 +16,8 @@ export interface DraftRun {
   tenantId: string;
   calendar: () => Promise<Calendars | undefined>;
   decision: DraftDecision;
+  /** The lab's clock; production uses the real time. */
+  now?: (() => Date) | undefined;
 }
 
 export async function decideWithAction(run: DraftRun): Promise<DraftOutcome> {
@@ -34,7 +36,7 @@ export async function decideWithAction(run: DraftRun): Promise<DraftOutcome> {
       contactId: pending.contactId,
       conversationId: decision.who.conversationId,
       version: pending.draft.version,
-      now: new Date(),
+      now: run.now?.() ?? new Date(),
       calendar: await run.calendar(),
     },
     proposal.data,

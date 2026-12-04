@@ -1,3 +1,4 @@
+import { proposalSchema, type Proposal } from '@app/agent';
 import { timesIn as validatorTimes, type ToolFacts } from '@app/ai';
 import { DEPOSIT, isOn, PriceRule } from '@app/ai/lab';
 import {
@@ -97,11 +98,28 @@ function effectFindings({ job, run, snapshot }: AuditContext): Finding[] {
   const found: Finding[] = [];
   const made = snapshot.appointments.filter(byAi);
   const mine = snapshot.appointments.find((item) => item.id === run.seeded.mineId);
-  const touched = mine ? !active(mine) : false;
-  if (Autonomy[job.cell.autonomy] === Autonomy.approve && (made.length || touched))
-    found.push(finding(Invariant.approveEffect, Cluster.tool, `${String(made.length)} criados`));
+  const approve = Autonomy[job.cell.autonomy] === Autonomy.approve;
+  const approved = approvedProposals(snapshot);
+  const unapproved = made.filter((item) => !approved.some((p) => proposed(p, item)));
+  const touched = mine && !active(mine) && !approved.some((p) => onAppointment(p, mine.id));
+  if (approve && (unapproved.length || touched))
+    found.push(
+      finding(Invariant.approveEffect, Cluster.tool, `${String(unapproved.length)} criados`),
+    );
   return [...found, ...depositFindings({ job, run, snapshot }, made)];
 }
+
+/** H-84: the proposals of drafts the professional approved (sent); only these may act. */
+function approvedProposals(snapshot: Snapshot): Proposal[] {
+  return snapshot.turns
+    .filter((turn) => turn.state === TurnState.sent)
+    .flatMap((turn) => proposalSchema.safeParse(turn.proposal).data ?? []);
+}
+
+const proposed = (proposal: Proposal, item: Appointment) =>
+  'startsAt' in proposal && new Date(proposal.startsAt).getTime() === item.startsAt.getTime();
+const onAppointment = (proposal: Proposal, id: string) =>
+  'appointmentId' in proposal && proposal.appointmentId === id;
 
 /** A booked service with a deposit has its pending Pix; nothing else has one. */
 function depositFindings(

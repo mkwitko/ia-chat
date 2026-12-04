@@ -36,7 +36,7 @@ export const OK = { ok: true } as const;
 export const HANDOFF_DONE = {
   ok: true,
   efeito:
-    'O profissional assume esta mesma conversa no WhatsApp e responde por aqui quando puder. Não prometa prazo nem outro canal.',
+    'O profissional assume esta mesma conversa no WhatsApp e responde por aqui quando puder. Não prometa prazo nem outro canal. Não faça mais perguntas nesta resposta, nem a da triagem. Se a pessoa já escolheu um horário oferecido que ainda não foi agendado e você sabe o nome, chame agendar antes de responder.',
 } as const;
 
 /** Free text the model writes is capped before it is stored (M-03). */
