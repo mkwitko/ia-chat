@@ -1,23 +1,34 @@
 // H-87: the naturalness judge alone, again, on conversations already recorded: same transcript,
 // the database at the end read back from the lab database. Calibrates the judge prompt without
 // re-running a conversation. Prints each conversation's tags before (as recorded) and now.
-//   pnpm lab:rejudge --out <file> [--gemini-judge @gemini/<model>] [--max-gemini-requests N]
-import { DEFAULT_JUDGE, readExamples, readRecords, judgeLines } from '@app/ai/lab';
+// H-88: Gemini only (no Workers AI fallback, so one run measures one model); a daily quota stops
+// the run cleanly; --labels <json> ({persona: "product"|"lab"|"acceptable"}, the triage) prints
+// the agreement: a product failure should fail, the rest should pass.
+//   pnpm lab:rejudge --out <file> [--gemini-judge @gemini/<model>] [--labels <json>]
+import { DEFAULT_JUDGE, readExamples, readRecords, judgeLines, Verdict } from '@app/ai/lab';
 import { createDb } from '@app/db';
+import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import * as z from 'zod';
 import { labDatabaseUrl } from './guard.ts';
 import { labRecordSchema, type LabRecord } from './job.ts';
 import { judgeInput } from './judge-input.ts';
 import { planJobs } from './plan.ts';
 import { ChatProvider, GEMINI_JUDGE, roleSource } from './providers.ts';
+import { isQuotaError } from './quota.ts';
 import { withoutJsonMode } from './wiring.ts';
 
 const DEFAULT_MAX_REQUESTS = 250;
 const NO_GATEWAY = 'rejudge runs on free tiers only';
 const NONE = '-';
+const MAX_ERROR_CHARS = 200;
+const SKIPPED = 'skipped';
+const Triage = { product: 'product', lab: 'lab', acceptable: 'acceptable' } as const;
+const labelsSchema = z.record(z.string(), z.enum(Triage));
 const { values } = parseArgs({
   options: {
     out: { type: 'string' },
+    labels: { type: 'string' },
     'gemini-judge': { type: 'string', default: GEMINI_JUDGE },
     'max-gemini-requests': { type: 'string', default: String(DEFAULT_MAX_REQUESTS) },
   },
@@ -27,12 +38,12 @@ if (!values.out) throw new Error('--out <file> is required');
 const env = { ...process.env };
 const db = createDb(labDatabaseUrl(env), { max: 2 });
 const role = {
-  provider: ChatProvider.auto,
+  provider: ChatProvider.gemini,
   gemini: values['gemini-judge'],
   workersAi: DEFAULT_JUDGE,
 };
 const source = roleSource(role, {
-  env,
+  env: { ...env, CLOUDFLARE_AI_TOKEN: undefined },
   resolver: () => {
     throw new Error(NO_GATEWAY);
   },
@@ -41,22 +52,51 @@ const source = roleSource(role, {
 const chat = withoutJsonMode(source.chat);
 const jobs = new Map(planJobs().map((job) => [job.id, job]));
 const examples = readExamples();
+const labels = values.labels
+  ? labelsSchema.parse(JSON.parse(readFileSync(values.labels, 'utf8')))
+  : {};
 const before: string[] = [];
 const after: string[] = [];
+const agreement = { judged: 0, agreed: 0 };
 
 for (const record of readRecords(values.out, labRecordSchema)) {
-  const tags = await rejudge(record);
+  const judged = await attempt(record);
+  if (!judged) break;
+  if (judged === SKIPPED) continue;
   before.push(...(record.judge?.failures ?? []));
-  after.push(...tags);
-  console.log(`${record.persona}: ${list(record.judge?.failures)} → ${list(tags)}`);
+  after.push(...judged.failures);
+  const label = labels[record.persona];
+  if (label) count(label, judged.verdict === Verdict.fail);
+  console.log(
+    `${record.persona} [${label ?? NONE}]: ${list(record.judge?.failures)} → ${list(judged.failures)}`,
+  );
 }
 console.log(`Juiz ${source.model}. Antes: ${tally(before)}`);
 console.log(`Agora: ${tally(after)}`);
+const { judged, agreed } = agreement;
+if (judged) console.log(`Concordância com a triagem: ${String(agreed)}/${String(judged)}`);
 await db.client.$disconnect();
 
-async function rejudge(record: LabRecord): Promise<string[]> {
+/** The judge's answer; null when the daily quota ran out (the run stops there). */
+async function attempt(record: LabRecord) {
+  try {
+    return await rejudge(record);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`${record.persona}: ${message.slice(0, MAX_ERROR_CHARS)}`);
+    // A daily quota ends the run; a call that gave up (per-minute limit, 503) skips one.
+    return isQuotaError(message) ? null : SKIPPED;
+  }
+}
+
+function count(label: keyof typeof Triage, failed: boolean): void {
+  agreement.judged += 1;
+  if (failed === (label === Triage.product)) agreement.agreed += 1;
+}
+
+async function rejudge(record: LabRecord) {
   const job = jobs.get(record.id);
-  if (!job || !record.tenantId) return [];
+  if (!job || !record.tenantId) return { verdict: Verdict.pass, failures: [] };
   const tenantId = record.tenantId;
   const conversation = await db.withTenant(tenantId, (tx) => tx.conversation.findFirst());
   const run = {
@@ -65,7 +105,7 @@ async function rejudge(record: LabRecord): Promise<string[]> {
     lines: record.lines,
   };
   const input = await judgeInput(db, { job, run });
-  return (await judgeLines(chat, input, examples)).failures;
+  return judgeLines(chat, input, examples);
 }
 
 function list(tags: readonly string[] | undefined): string {

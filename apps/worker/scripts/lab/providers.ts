@@ -15,10 +15,11 @@ export type ChatProvider = (typeof ChatProvider)[keyof typeof ChatProvider];
 type Concrete = Exclude<ChatProvider, typeof ChatProvider.auto>;
 export const chatProviderSchema = z.enum(ChatProvider);
 
-/** Defaults (Gemini models page, 04/12/2026): Flash-Lite plays the patient, Flash judges
- * (3.6, stable; 3.8 answered 503 "high demand" on the free tier that day). */
+/** Defaults (Gemini models page, 04/12/2026): 3.5 Flash-Lite plays the patient. H-88: 3.1
+ * Flash-Lite judges; 3.6 Flash allows 20 requests a day, and on the 40 triaged batch-2
+ * conversations 3.1 Flash-Lite flagged all 9 product failures (3.5 Flash-Lite missed 8). */
 export const GEMINI_PATIENT = '@gemini/gemini-3.5-flash-lite';
-export const GEMINI_JUDGE = '@gemini/gemini-3.6-flash';
+export const GEMINI_JUDGE = '@gemini/gemini-3.1-flash-lite';
 
 /** One role (patient or judge): the provider asked for and the model on each provider. */
 export interface RoleChoice {

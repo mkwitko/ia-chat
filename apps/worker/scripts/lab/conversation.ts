@@ -12,11 +12,20 @@ import {
   takeOver,
   type ChaosPort,
 } from './chaos.ts';
-import { captureSender, fakeCalendar, labClock, type CapturedSend } from './fakes.ts';
+import {
+  captureSender,
+  fakeCalendar,
+  labClock,
+  type CapturedSend,
+  type LabClock,
+} from './fakes.ts';
 import { seedChaos } from './seed-chaos.ts';
 import type { Mission } from './seed-missions.ts';
 import { seedCell, type SeededTenant } from './seed-cell.ts';
 import { approveDraft, deliver, eventsOf, handedOff, type Scope } from './steps.ts';
+
+/** The worker's turn deps plus the panel's approval of an approve-mode draft. */
+type LabTurnDeps = TurnDeps & { approve: (scope: Scope) => Promise<void> };
 
 // H-85: one simulated conversation through the real worker turn. Each patient message enters
 // like a webhook would leave it (applyInboundEvents: contact, message, turn_version), the turn
@@ -91,19 +100,7 @@ export async function runLabConversation(
   await seedChaos(deps.db, { seeded, chaos: job.chaos, cell: job.cell });
   const sends: CapturedSend[] = [];
   const clock = labClock(NOW);
-  const calendar = fakeCalendar({ busy: isOn(job.cell.googleBusy), port: deps.port });
-  const turnDeps: TurnDeps = {
-    respond: createConversationAgent({
-      db: deps.db,
-      gateway: deps.gateway,
-      now: clock.now,
-      log: NO_LOG,
-      bookingLink: BOOKING_LINK,
-      ...(calendar && { calendar }),
-    }),
-    send: captureSender(sends),
-    clock: clock.turn,
-  };
+  const turnDeps = labTurnDeps({ deps, job, clock, send: captureSender(sends) });
   const run: LabConversation = {
     seeded,
     conversationId: null,
@@ -123,6 +120,31 @@ export async function runLabConversation(
   return run;
 }
 
+/** The production agent with the lab's fakes, and the panel's approval with the same ones. */
+function labTurnDeps(input: {
+  deps: ConversationDeps;
+  job: LabJob;
+  clock: LabClock;
+  send: TurnDeps['send'];
+}): LabTurnDeps {
+  const { deps, job, clock, send } = input;
+  const calendar = fakeCalendar({ busy: isOn(job.cell.googleBusy), port: deps.port });
+  const approval = { send, calendar, now: clock.now };
+  return {
+    respond: createConversationAgent({
+      db: deps.db,
+      gateway: deps.gateway,
+      now: clock.now,
+      log: NO_LOG,
+      bookingLink: BOOKING_LINK,
+      ...(calendar && { calendar }),
+    }),
+    send,
+    clock: clock.turn,
+    approve: (scope) => approveDraft(deps.db, scope, approval),
+  };
+}
+
 /** The armed mid-turn event, fired just before the model call: a new message or a takeover. */
 async function midTurn({ db, port }: ConversationDeps, run: LabConversation): Promise<void> {
   if (!port.armed) return;
@@ -140,7 +162,7 @@ interface Talk {
   deps: ConversationDeps;
   job: LabJob;
   run: LabConversation;
-  turnDeps: TurnDeps;
+  turnDeps: LabTurnDeps;
   advance: (minutes: number) => void;
 }
 
@@ -175,7 +197,7 @@ function stopIfOverBudget(deps: ConversationDeps, run: LabConversation): void {
 interface OneTurn {
   run: LabConversation;
   text: string;
-  turnDeps: TurnDeps;
+  turnDeps: LabTurnDeps;
 }
 
 /** The patient's message, the turn(s), and what the clinic sent back, on the transcript. */
@@ -207,7 +229,7 @@ async function oneTurn({ db, port }: ConversationDeps, { run, text, turnDeps }: 
   run.queued.push(request);
   for (let job = run.queued.shift(); job; job = run.queued.shift()) {
     await runTurn(db, job, turnDeps);
-    await approveDraft(db, { scope: run, send: turnDeps.send });
+    await turnDeps.approve(run);
   }
 }
 
