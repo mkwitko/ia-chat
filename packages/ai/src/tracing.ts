@@ -3,7 +3,7 @@ import { LangfuseVercelAiSdkIntegration } from '@langfuse/vercel-ai-sdk';
 import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
 import { registerTelemetry } from 'ai';
 import type { AiEnv } from './env.ts';
-import { genAiMaskingProcessor, traceMasker } from './trace-masking.ts';
+import { contentStrippingProcessor } from './trace-masking.ts';
 
 export interface Tracing {
   /** Flushes pending spans; call before the process exits. */
@@ -11,7 +11,7 @@ export interface Tracing {
 }
 
 /**
- * Sends every AI call to Langfuse with names and phones masked (spec 04). Call once at
+ * Sends every AI call to Langfuse without content (spec 04, RN-24): no message, prompt, completion or tool payload. Call once at
  * startup, before any model call. Returns null (tracing off) when the keys are empty.
  */
 export function startTracing(env: AiEnv, environment: string): Tracing | null {
@@ -22,11 +22,10 @@ export function startTracing(env: AiEnv, environment: string): Tracing | null {
     secretKey,
     ...(env.LANGFUSE_BASE_URL ? { baseUrl: env.LANGFUSE_BASE_URL } : {}),
     environment,
-    mask: (params) => traceMasker.mask(params),
   });
   const provider = new NodeTracerProvider({
-    // Order matters: mask the gen_ai.* attributes before Langfuse exports the span.
-    spanProcessors: [genAiMaskingProcessor(traceMasker), processor],
+    // Order matters: strip content attributes before Langfuse exports the span.
+    spanProcessors: [contentStrippingProcessor, processor],
   });
   provider.register();
   registerTelemetry(new LangfuseVercelAiSdkIntegration());

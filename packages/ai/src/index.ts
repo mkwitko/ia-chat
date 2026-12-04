@@ -22,7 +22,6 @@ export {
   type JudgeQuestion,
   type JudgeQuestions,
 } from './judge.ts';
-export { maskPersonalData } from './mask.ts';
 export { modelKey, Provider, type ModelRef } from './models.ts';
 export { PRICE_TABLE } from './prices.ts';
 export { devModelResolver, gatewayModelResolver, MissingCredentialError } from './providers.ts';

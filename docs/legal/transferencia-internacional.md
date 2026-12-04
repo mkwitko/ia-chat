@@ -40,7 +40,7 @@ Leitura: "LGPD/ANPD no DPA" é o que a página pública diz. Data de leitura de 
 | OpenAI (via Vercel) | EUA | Texto, áudio (transcrição), imagens | Cláusulas da UE (módulos 2 e 3), adendos UK e Suíça | Não cita | Suboperador do Vercel; sem contrato direto | Coberto pelo Vercel (ZDR) |
 | Anthropic (via Vercel) | EUA | Texto, contexto de agenda, imagens | Cláusulas da UE (módulos 2 e 3), adendos UK e Suíça, "na medida exigida" pela lei aplicável | Não cita | Suboperador do Vercel; sem contrato direto | Coberto pelo Vercel (ZDR) |
 | TypeSafe (Jev) | Não informado na DPA (nossa lista diz EUA, informado em 24/11/2026) | Só conversas fictícias da bateria de avaliação | Cláusulas da UE e adendo UK | Não cita | Não se aplica (sem dado de paciente) | — |
-| Langfuse Cloud (ClickHouse) | UE (região escolhida na conta; DPA cita "região selecionada") | Texto das conversas com nome e telefone mascarados | Cláusulas da UE, adendos UK e Suíça, Data Privacy Framework | Não cita | A fazer pelo dono | Parte do contrato; sem passo descrito |
+| Langfuse Cloud (ClickHouse) | UE (região escolhida na conta; DPA cita "região selecionada") | Só metadados técnicos (modelo, tokens, latência, custo, ids), sem texto de conversa | Cláusulas da UE, adendos UK e Suíça, Data Privacy Framework | Não cita | A fazer pelo dono | Parte do contrato; sem passo descrito |
 | Sentry | EUA e outros países onde opera (sem escolha de região na DPA) | Dados técnicos, sem texto de mensagem | Data Privacy Framework e cláusulas da UE | Não cita | A fazer pelo dono | Aceite eletrônico, instruções na página |
 | Axiom | Conforme região da conta (não verificado) | Identificadores e códigos técnicos, sem texto de mensagem | Não verificado | Não verificado | A fazer pelo dono | Vale pelos termos; assinada sob pedido a privacy@axiom.co |
 | Cloudflare (R2, Tunnel) | Conforme região do bucket (sem dica para a América do Sul) | Mídia (áudio, imagem, documento) e backup do banco | Cláusulas da UE, adendo UK, Data Privacy Framework, Global CBPR/PRP | Não cita | A fazer pelo dono | Vale "a partir da data em que o cliente assinou"; assinar no painel |
@@ -89,7 +89,7 @@ Cláusula 4: Opção B (operadores) ou Opção A (nós controladores), conforme 
 
 (i) Governança e supervisão: encarregado designado ([E-MAIL DO ENCARREGADO]); lista pública de suboperadores; registro de incidentes e comunicação ao controlador; Contrato de Operador com cada cliente.
 
-(ii) Medidas técnicas e administrativas: isolamento por consultório (RLS em todas as tabelas de negócio); acesso mínimo; segredos fora do repositório e dos logs; logs sem conteúdo de mensagem; nome e telefone mascarados nos traços enviados ao Langfuse; trava de envio; criptografia em trânsito (TLS) e das chaves de integração em repouso; backup contínuo com retenção definida; retenção do texto das mensagens de 90 dias após a última mensagem da conversa, com exclusão sob pedido; chaves de API por ambiente. Conferir cada item com o código antes de assinar.
+(ii) Medidas técnicas e administrativas: isolamento por consultório (RLS em todas as tabelas de negócio); acesso mínimo; segredos fora do repositório e dos logs; logs sem conteúdo de mensagem; nenhum conteúdo de mensagem nos traços enviados ao Langfuse; trava de envio; criptografia em trânsito (TLS) e das chaves de integração em repouso; backup contínuo com retenção definida; retenção do texto das mensagens de 90 dias após a última mensagem da conversa, com exclusão sob pedido; chaves de API por ambiente. Conferir cada item com o código antes de assinar.
 
 ### Seção IV
 

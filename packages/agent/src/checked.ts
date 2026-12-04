@@ -78,7 +78,6 @@ async function attempt(call: CheckedCall, previous: readonly Violation[]) {
     system: [...conversationBlocks(input.profile, input.state), ...feedback],
     messages: input.history,
     tools,
-    personalNames: input.personalNames,
   });
   return { result, violations: await check(gateway, { turn, input, result }) };
 }

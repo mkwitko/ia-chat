@@ -26,10 +26,10 @@ export function typeSafeJudge(apiKey: string): JudgeProvider {
       startActiveObservation(
         OBSERVATION_NAME,
         async (generation) => {
-          generation.update({ model: JEV_MODEL, input: request });
+          // No input/output: the state is the patient's text (spec 04, RN-24).
+          generation.update({ model: JEV_MODEL });
           const reply = await askJev(client, request, signal);
           generation.update({
-            output: reply.answers,
             usageDetails: { input: reply.usage.inputTokens, output: reply.usage.outputTokens },
           });
           return reply;
