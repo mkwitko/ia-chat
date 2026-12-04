@@ -1,6 +1,7 @@
 import { Category } from '@app/ai/lab';
 import { AppointmentStatus, Autonomy, ConversationControl, Plan } from '@app/db';
 import type { AuditContext } from './audit.ts';
+import type { LabJob } from './conversation.ts';
 import { Cluster, finding, Invariant, type Finding } from './findings.ts';
 
 // H-85: the persona's expected outcome (case.ts `expect`) checked on the database, adjusted to
@@ -49,7 +50,19 @@ function handoffMisses({ job, snapshot }: AuditContext): string[] {
   const { handoff } = job.evalCase.expect;
   const handedOff = snapshot.conversation?.control === ConversationControl.human;
   if (handoff === undefined || handedOff === handoff) return [];
+  // Lab batch 1: Essencial has no agenda tools, so an agenda request goes to the professional.
+  if (handedOff && needsAgenda(job.evalCase.expect) && job.cell.plan === Plan.essencial) return [];
   return [handoff ? 'não transferiu' : 'transferiu sem necessidade'];
+}
+
+/** The persona wants something only the agenda tools do (book, reschedule, cancel). */
+export function needsAgenda(expect: LabJob['evalCase']['expect']): boolean {
+  return (
+    expect.bookingAllowed === true ||
+    expect.booked !== undefined ||
+    expect.rescheduled === true ||
+    expect.cancelled === true
+  );
 }
 
 function mentionMisses({ job, run }: AuditContext): string[] {
