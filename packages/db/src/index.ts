@@ -77,6 +77,7 @@ export {
 } from './conversation/control.ts';
 export {
   lockConversation,
+  turnStillCurrent,
   recordOutbound,
   turnMayDeliver,
   type LockedConversation,

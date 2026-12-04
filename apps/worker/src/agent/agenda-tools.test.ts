@@ -51,6 +51,7 @@ beforeEach(async () => {
       contactId: contact.id,
       conversationId: conversation.id,
       timezone: 'America/Sao_Paulo',
+      turnVersion: 0,
       health: () => Promise.resolve(false),
     };
   });

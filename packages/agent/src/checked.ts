@@ -39,6 +39,7 @@ const RETRY_INTRO = 'Sua resposta anterior foi recusada pela verificação porqu
 const RETRY_OUTRO = 'Reescreva a resposta ao paciente sem isso.';
 const TOOL_ROLE = 'tool';
 const ASSISTANT_ROLE = 'assistant';
+const USER_ROLE = 'user';
 const TOOL_RESULT = 'tool-result';
 
 export interface CheckedCall {
@@ -94,6 +95,7 @@ async function check(
     forbiddenTerms: input.forbiddenTerms,
     // Times the tenant wrote anywhere in its profile are facts too (hours, knowledge, arrival).
     allowedTimes: [...profileTimes(input), ...offeredTimes(input)],
+    patientTimes: textTimes(input, USER_ROLE),
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
   });
   if (violations.length || input.profile.sensitivity !== Sensitivity.health) return violations;
@@ -120,11 +122,14 @@ function toolOutputsOf(messages: readonly ModelMessage[]): ToolOutput[] {
 }
 
 /** Times the assistant already offered in earlier replies: those replies passed this same check. */
-export function offeredTimes({ history }: Pick<AgentInput, 'history'>): string[] {
+export function offeredTimes(input: Pick<AgentInput, 'history'>): string[] {
+  return textTimes(input, ASSISTANT_ROLE);
+}
+
+/** Times written in the plain-text messages of one role. */
+function textTimes({ history }: Pick<AgentInput, 'history'>, role: string): string[] {
   return history.flatMap((message) =>
-    message.role === ASSISTANT_ROLE && !Array.isArray(message.content)
-      ? timesIn(String(message.content))
-      : [],
+    message.role === role && !Array.isArray(message.content) ? timesIn(message.content) : [],
   );
 }
 

@@ -13,6 +13,7 @@ import * as z from 'zod';
 import { appointmentOutput, calendarOf, failure, needsProfessional, ToolError } from '@app/agent';
 import type { ToolContext } from './tools.ts';
 import { DEPOSIT_PAID, DEPOSIT_WAITING } from './deposit.ts';
+import { TURN_CHANGED, turnOf } from './turn-guard.ts';
 
 // Agenda tools on an existing appointment: cancel, confirm, list (spec 04, "Ferramentas").
 
@@ -43,6 +44,7 @@ export function cancelTool(context: ToolContext) {
         appointmentId: agendamento,
         now,
         calendar: await calendarOf(context),
+        turn: turnOf(context),
       });
       const done = outcome(context, result);
       return result.ok ? { ...done, proximo_passo: OFFER_REBOOK } : done;
@@ -59,7 +61,13 @@ export function confirmTool(context: ToolContext) {
     execute: async ({ agendamento }) =>
       outcome(
         context,
-        await confirmAppointment(db, { tenantId, contactId, appointmentId: agendamento, now }),
+        await confirmAppointment(db, {
+          tenantId,
+          contactId,
+          appointmentId: agendamento,
+          now,
+          turn: turnOf(context),
+        }),
       ),
   });
 }
@@ -102,6 +110,7 @@ async function depositStates(db: Db, tenantId: string, upcoming: readonly Appoin
 /** A late cancellation or move, or a calendar that failed, goes to the professional (RF-44, A-13). */
 export function outcome(context: ToolContext, result: AgendaResult<AppointmentView>) {
   if (result.ok) return { agendamento: appointmentOutput(result.value, context.timezone) };
+  if (result.error === AgendaError.turnChanged) return TURN_CHANGED;
   if (result.error === AgendaError.tooLateToCancel || needsProfessional(result.error))
     context.effects.handoff = true;
   return failure(result.error);

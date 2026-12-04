@@ -8,6 +8,7 @@ import {
   MessageDirection,
   MessageStatus,
   MessageType,
+  Plan,
 } from '@app/db';
 import { MockLanguageModelV3 } from 'ai/test';
 import { createConversationAgent } from './respond.ts';
@@ -26,9 +27,11 @@ type Step = { text: string } | { tool: string; input: object };
 /** A fake model that plays the given steps in order and records what it was sent. */
 export function scripted(steps: Step[]) {
   const prompts: unknown[] = [];
+  const toolNames: string[][] = [];
   const model = new MockLanguageModelV3({
     doGenerate: (options) => {
       prompts.push(options.prompt);
+      toolNames.push((options.tools ?? []).map((one) => one.name));
       const step = steps.shift() ?? { text: 'ok' };
       if ('tool' in step) {
         return Promise.resolve({
@@ -53,7 +56,7 @@ export function scripted(steps: Step[]) {
       });
     },
   });
-  return { model, prompts };
+  return { model, prompts, toolNames };
 }
 
 const OPEN_CAPS = { turn: 1_000_000n, conversation: 1_000_000n, tenantMonth: 1_000_000n };
@@ -118,7 +121,8 @@ export async function conversation({
   autonomy = Autonomy.auto,
   answered = false,
   identityMode = IdentityMode.assistant,
-}: { autonomy?: Autonomy; answered?: boolean; identityMode?: IdentityMode } = {}) {
+  plan,
+}: { autonomy?: Autonomy; answered?: boolean; identityMode?: IdentityMode; plan?: Plan } = {}) {
   const tenant = await db.client.tenant.create({
     data: {
       name: 'Agente (fictício)',
@@ -126,6 +130,7 @@ export async function conversation({
       autonomy,
       identityMode,
       assistantName: 'Lia',
+      ...(plan ? { plan } : {}),
     },
   });
   const tenantId = tenant.id;
@@ -175,6 +180,7 @@ export const turnOf = (
 ) => ({
   ...scope,
   turnId: randomUUID(),
+  version: 0,
   messages: texts.map((text) => ({ id: randomUUID(), type, text })),
 });
 

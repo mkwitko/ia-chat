@@ -1,5 +1,6 @@
 import { AppointmentStatus, SlotOfferState, WaitlistStatus } from '../../generated/prisma/enums.ts';
 import type { Db, Tx } from '../index.ts';
+import { turnStillCurrent, type TurnRef } from '../conversation/send-lock.ts';
 
 // M-09 (spec 05, "Lista de espera"): the client's request and what closes it. The offers sent
 // from it live in slot-offers.ts; booking goes through bookAppointment like any other.
@@ -10,12 +11,15 @@ export interface JoinRequest {
   serviceId: string;
   windowStart: Date;
   windowEnd: Date;
+  turn?: TurnRef | undefined;
 }
 
 /** One waiting entry per client and service: asking again moves the window (partial unique index). */
 export async function joinWaitlist(db: Db, req: JoinRequest) {
   const { tenantId, contactId, serviceId, windowStart, windowEnd } = req;
   return db.withTenant(tenantId, async (tx) => {
+    // null: the conversation moved on before the commit (assistant turn only).
+    if (req.turn && !(await turnStillCurrent(tx, req.turn))) return null;
     const current = await tx.slotWaitlistEntry.findFirst({
       where: { contactId, serviceId, status: WaitlistStatus.waiting },
     });

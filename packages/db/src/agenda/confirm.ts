@@ -1,5 +1,6 @@
 import { AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Db } from '../index.ts';
+import { turnStillCurrent, type TurnRef } from '../conversation/send-lock.ts';
 import { LIVE } from './guards.ts';
 import { toView } from './view.ts';
 import { AgendaError, type AgendaResult, type AppointmentView } from './types.ts';
@@ -9,6 +10,7 @@ export interface ConfirmRequest {
   contactId: string;
   appointmentId: string;
   now: Date;
+  turn?: TurnRef | undefined;
 }
 
 /**
@@ -20,6 +22,8 @@ export async function confirmAppointment(
   req: ConfirmRequest,
 ): Promise<AgendaResult<AppointmentView>> {
   return db.withTenant(req.tenantId, async (tx) => {
+    if (req.turn && !(await turnStillCurrent(tx, req.turn)))
+      return { ok: false, error: AgendaError.turnChanged } as const;
     const found = await tx.appointment.findFirst({
       where: {
         id: req.appointmentId,

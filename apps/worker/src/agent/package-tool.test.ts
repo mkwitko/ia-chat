@@ -46,6 +46,7 @@ async function ask(tenantId: string, contactId: string) {
       turnId: randomUUID(),
       now: new Date(),
       timezone: 'America/Sao_Paulo',
+      turnVersion: 0,
       effects: { handoff: false },
       health: () => Promise.resolve(false),
     },

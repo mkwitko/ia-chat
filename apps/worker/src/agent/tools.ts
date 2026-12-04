@@ -6,6 +6,7 @@ import * as z from 'zod';
 import { agendaTools } from './agenda-tools.ts';
 import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
+import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
 
 // Essencial plan tools (spec 04, "Ferramentas"). tenant_id comes from the context, never
 // from the model. The handoff only marks the intent: the turn applies it under the send
@@ -31,6 +32,8 @@ export interface ToolContext {
   conversationId: string;
   /** Idempotency scope of the write tools: one per turn. */
   turnId: string;
+  /** turn_version this turn runs for: every write re-checks it before committing (spec 03). */
+  turnVersion: number;
   /** Start of this turn: offers made from here on do not count as confirmed yet. */
   now: Date;
   timezone: string;
@@ -64,10 +67,11 @@ function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): T
 
 const UNANSWERED_TARGET = 'knowledge_items.question';
 
-function recordUnanswered({ db, tenantId, health }: ToolContext) {
+function recordUnanswered(context: ToolContext) {
+  const { tenantId, health } = context;
   return async (pergunta: string) => {
     if (await health(pergunta, UNANSWERED_TARGET)) return;
-    await db.withTenant(tenantId, (tx) =>
+    await writeInTurn(context, (tx) =>
       tx.knowledgeItem.create({
         data: { tenantId, question: pergunta, source: KnowledgeSource.unanswered, active: false },
       }),
@@ -75,16 +79,17 @@ function recordUnanswered({ db, tenantId, health }: ToolContext) {
   };
 }
 
-function renameTool({ db, tenantId, contactId, health }: ToolContext) {
+function renameTool(context: ToolContext) {
+  const { contactId, health } = context;
   return tool({
     description: 'Atualiza o nome do contato quando o paciente disser como se chama.',
     inputSchema: z.object({ nome: z.string().min(1).max(MAX_NAME_LENGTH) }),
     execute: async ({ nome }) => {
       if (!looksLikeName(nome) || (await health(nome, NAME_TARGET))) return OK;
-      await db.withTenant(tenantId, (tx) =>
+      const written = await writeInTurn(context, (tx) =>
         tx.contact.update({ where: { id: contactId }, data: { name: nome } }),
       );
-      return OK;
+      return written ? OK : TURN_CHANGED;
     },
   });
 }
@@ -92,17 +97,18 @@ function renameTool({ db, tenantId, contactId, health }: ToolContext) {
 const MAX_EMAIL_LENGTH = 254;
 
 /** H-82: optional e-mail; the value is stored and never logged. */
-function emailTool({ db, tenantId, contactId }: ToolContext) {
+function emailTool(context: ToolContext) {
+  const { contactId } = context;
   return tool({
     description: 'Registra o e-mail do contato quando ele informar (opcional).',
     inputSchema: z.object({
       email: z.string().trim().toLowerCase().max(MAX_EMAIL_LENGTH).pipe(z.email()),
     }),
     execute: async ({ email }) => {
-      await db.withTenant(tenantId, (tx) =>
+      const written = await writeInTurn(context, (tx) =>
         tx.contact.update({ where: { id: contactId }, data: { email } }),
       );
-      return OK;
+      return written ? OK : TURN_CHANGED;
     },
   });
 }
