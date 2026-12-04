@@ -29,6 +29,12 @@ export function cleaned(list: readonly PlaybookStep[]): PlaybookStep[] {
     .filter((step) => step.text.length > 0);
 }
 
+/** What the assistant follows, in order: the steps that are on and not blank (the preview). */
+export const followed = (list: readonly PlaybookStep[]): string[] =>
+  cleaned(list)
+    .filter((step) => step.enabled)
+    .map((step) => step.text);
+
 export function useSteps(initial: readonly PlaybookStep[]) {
   const [list, setList] = useState(() => keyed(initial));
   return {

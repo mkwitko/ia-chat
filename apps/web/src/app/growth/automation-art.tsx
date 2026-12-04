@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ArtFrame, CARD, LINE } from '../screens/empty-art';
+import { ArtFrame } from '../screens/empty-art';
+import { CARD, LINE } from '../screens/empty-art-extra';
 import { Automation } from './automation-model';
 
 // One drawing per automatic message, in the empty-screen style: ink strokes, jade, one sun.

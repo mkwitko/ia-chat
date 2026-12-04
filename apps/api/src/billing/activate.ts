@@ -5,7 +5,13 @@ import { ErrorCode } from '../http.ts';
 import { completeStep } from '../onboarding/progress.ts';
 import { activationBlocked } from '../onboarding/requirements.ts';
 import { tenantOf } from '../setup/guarded.ts';
-import { failContract, prepareContract, readTenant, type TenantRow } from './contract.ts';
+import {
+  complimentary,
+  failContract,
+  prepareContract,
+  readTenant,
+  type TenantRow,
+} from './contract.ts';
 import { providerFailed } from './failures.ts';
 import { startFirstMonth } from './first-month.ts';
 
@@ -32,7 +38,7 @@ export async function activate(
   const blocked = await tenant.withTenant((tx) => activationBlocked(tx));
   if (blocked) return failContract(reply, blocked);
   const row = await readTenant(tenant);
-  if (!row.billingSubscriptionId) {
+  if (!row.billingSubscriptionId && !complimentary(row)) {
     const missing = feeBlocked(row);
     if (missing) return failContract(reply, missing);
     const prepared = await prepareContract(request, { tenant, row, plan: PlanId[row.plan] });

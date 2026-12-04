@@ -22,18 +22,16 @@ export const Automation = {
 } as const;
 export type Automation = (typeof Automation)[keyof typeof Automation];
 
-/** How the card is turned on: always, a switch here, a state set elsewhere, or not in the plan. */
+/** How the card is on: always, a state (switched in Recursos, H-56, or set elsewhere), or not in the plan. */
 export const ControlKind = {
   always: 'always',
-  switch: 'switch',
   status: 'status',
   locked: 'locked',
 } as const;
 
 export type Control =
   | { kind: typeof ControlKind.always }
-  | { kind: typeof ControlKind.switch; feature: FeatureState }
-  | { kind: typeof ControlKind.status; on: boolean }
+  | { kind: typeof ControlKind.status; on: boolean; inRecursos: boolean }
   | { kind: typeof ControlKind.locked; plan: string };
 
 export interface AutomationCard {
@@ -57,12 +55,10 @@ export interface HubData {
 
 const editHere = (target: EditTarget) => `?${new URLSearchParams({ [EDIT_PARAM]: target })}`;
 
-/** A plan feature: locked outside the plan, else a switch (or only its state, set elsewhere). */
-function featureControl(state: FeatureState | undefined, switchHere: boolean): Control {
+/** A plan feature: locked outside the plan, else its state; on/off lives only in Recursos (H-56). */
+function featureControl(state: FeatureState | undefined): Control {
   if (!state?.included) return { kind: ControlKind.locked, plan: state?.plan ?? '' };
-  return switchHere
-    ? { kind: ControlKind.switch, feature: state }
-    : { kind: ControlKind.status, on: state.enabled };
+  return { kind: ControlKind.status, on: state.enabled, inRecursos: true };
 }
 
 type Find = (key: FeatureKey) => FeatureState | undefined;
@@ -83,7 +79,11 @@ function appointmentCards({ reminders }: HubData): AutomationCard[] {
       title: items.reminders.title,
       when: items.reminders.when(reminders.offsetsMinutes.map(offsetLabel)),
       preview: reminders.preview.first,
-      control: { kind: ControlKind.status, on: reminders.offsetsMinutes.length > 0 },
+      control: {
+        kind: ControlKind.status,
+        on: reminders.offsetsMinutes.length > 0,
+        inRecursos: false,
+      },
       edit: Route.accountNotifications,
     },
   ];
@@ -96,7 +96,7 @@ function growthCards({ followUp, review }: HubData, feature: Find): AutomationCa
       title: items.followUp.title,
       when: items.followUp.when(followUp.days),
       preview: followUp.text ?? followUp.defaultText,
-      control: featureControl(feature(FeatureKey.leadFollowUp), true),
+      control: featureControl(feature(FeatureKey.leadFollowUp)),
       ...(followUp.text === null && { warning: Copy.needsApproval }),
       edit: editHere(EditTarget.followUp),
     },
@@ -105,14 +105,14 @@ function growthCards({ followUp, review }: HubData, feature: Find): AutomationCa
       title: items.noShow.title,
       when: items.noShow.when,
       preview: Copy.preview.noShow,
-      control: featureControl(feature(FeatureKey.noShowFollowUp), true),
+      control: featureControl(feature(FeatureKey.noShowFollowUp)),
     },
     {
       key: Automation.review,
       title: items.review.title,
       when: items.review.when(review.delayHours),
       preview: Copy.preview.review(review.reviewLink ?? Copy.preview.reviewLink),
-      control: featureControl(feature(FeatureKey.reviewRequest), true),
+      control: featureControl(feature(FeatureKey.reviewRequest)),
       ...(review.reviewLink === null && { warning: Copy.needsLink }),
       edit: editHere(EditTarget.review),
     },
@@ -126,8 +126,7 @@ function slotCards(feature: Find): AutomationCard[] {
       title: items.depositExpired.title,
       when: items.depositExpired.when,
       preview: Copy.preview.depositExpired,
-      // Its switch turns the whole deposit off, so it stays on the deposit screen.
-      control: featureControl(feature(FeatureKey.pixDeposit), false),
+      control: featureControl(feature(FeatureKey.pixDeposit)),
       edit: Route.depositSettings,
     },
     {
@@ -135,14 +134,14 @@ function slotCards(feature: Find): AutomationCard[] {
       title: items.waitlist.title,
       when: items.waitlist.when,
       preview: Copy.preview.waitlist,
-      control: featureControl(feature(FeatureKey.waitlist), true),
+      control: featureControl(feature(FeatureKey.waitlist)),
     },
     {
       key: Automation.reactivation,
       title: items.reactivation.title,
       when: items.reactivation.when,
       preview: Copy.preview.reactivation,
-      control: featureControl(feature(FeatureKey.reactivation), true),
+      control: featureControl(feature(FeatureKey.reactivation)),
       edit: Route.reactivation,
     },
   ];

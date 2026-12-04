@@ -20,7 +20,7 @@ const hours = (count: number) => (count === 1 ? '1 hora' : `${String(count)} hor
 export const AutomationCopy = defineMessages({
   [Locale.ptBR]: {
     intro:
-      'Tudo o que o assistente manda sozinho no WhatsApp dos seus clientes. Ligue, desligue e veja o texto que o cliente recebe.',
+      'Tudo o que o assistente manda sozinho no WhatsApp dos seus clientes. Veja quando cada uma sai e o texto que o cliente recebe.',
     rules: {
       heading: 'Em todas elas',
       items: [

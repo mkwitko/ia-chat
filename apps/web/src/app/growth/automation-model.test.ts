@@ -55,13 +55,11 @@ describe('automationCards', () => {
     expect(card(base, Automation.reactivation).control.kind).toBe('locked');
   });
 
-  it('gives a switch to a feature in the plan', () => {
-    const control = card(base, Automation.followUp).control;
-    expect(control.kind === ControlKind.switch && control.feature.enabled).toBe(true);
-  });
-
-  it('only shows the state of the deposit, whose switch lives on its screen', () => {
-    expect(card(base, Automation.depositExpired).control).toEqual({ kind: 'status', on: true });
+  it('shows the state of a feature in the plan, switched only in Recursos (H-56)', () => {
+    const on = { kind: ControlKind.status, on: true, inRecursos: true };
+    expect(card(base, Automation.followUp).control).toEqual(on);
+    expect(card(base, Automation.depositExpired).control).toEqual(on);
+    expect(card(base, Automation.noShow).control).toEqual({ ...on, on: false });
   });
 
   it('warns while the follow-up text is not approved and previews the suggestion', () => {
@@ -75,7 +73,11 @@ describe('automationCards', () => {
   it('describes reminders in words and turns them off with none', () => {
     expect(card(base, Automation.reminders).when).toBe('1 dia antes');
     const none = { ...base, reminders: { ...base.reminders, offsetsMinutes: [] } };
-    expect(card(none, Automation.reminders).control).toEqual({ kind: 'status', on: false });
+    expect(card(none, Automation.reminders).control).toEqual({
+      kind: ControlKind.status,
+      on: false,
+      inRecursos: false,
+    });
   });
 
   it('opens the forms of this screen in place', () => {

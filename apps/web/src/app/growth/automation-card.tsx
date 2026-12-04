@@ -4,13 +4,11 @@ import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
 import { MessagePreview } from '../account-settings/notice-card';
 import { PLAN_LABEL } from '../billing/billing-copy';
-import { useSaveFeature } from '../features/features-api';
+import { FeaturesCopy } from '../features/features-copy';
 import { RiseItem } from '../screens/rise';
-import { feedback } from '../setup/feedback';
 import { AutomationArt } from './automation-art';
 import { AutomationCopy as Copy } from './automation-copy';
 import { ControlKind, type AutomationCard as Card, type Control } from './automation-model';
-import { SwitchRow } from './switch-row';
 
 /** One automatic message: drawing, when it goes out, on/off, the text the client reads. */
 export function AutomationCard({ card, index }: Readonly<{ card: Card; index: number }>) {
@@ -34,35 +32,20 @@ export function AutomationCard({ card, index }: Readonly<{ card: Card; index: nu
 }
 
 function Heading({ card }: Readonly<{ card: Card }>) {
-  if (card.control.kind === ControlKind.switch)
-    return <FeatureSwitch card={card} control={card.control} />;
+  const { control } = card;
   return (
     <div className="grid gap-1">
       <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
         {card.title}
-        <StatePill control={card.control} />
+        <StatePill control={control} />
       </h3>
       <p className="text-sm text-muted-foreground">{card.when}</p>
+      {control.kind === ControlKind.status && control.inRecursos && (
+        <Link to={Route.accountFeatures} className="text-sm underline underline-offset-4">
+          {FeaturesCopy.status.change}
+        </Link>
+      )}
     </div>
-  );
-}
-
-type SwitchControl = Extract<Control, { kind: typeof ControlKind.switch }>;
-
-function FeatureSwitch({ card, control }: Readonly<{ card: Card; control: SwitchControl }>) {
-  const save = useSaveFeature();
-  const { feature, enabled } = control.feature;
-  return (
-    <SwitchRow
-      id={`automation-${card.key}`}
-      label={card.title}
-      hint={card.when}
-      checked={enabled}
-      disabled={save.isPending}
-      onChange={(next) => {
-        save.mutate({ feature, enabled: next }, feedback);
-      }}
-    />
   );
 }
 
@@ -70,7 +53,7 @@ const PILL = 'rounded-full px-2 py-0.5 text-xs font-medium';
 const PILL_ON = 'bg-jade-soft text-jade-ink';
 const PILL_OFF = 'bg-muted text-muted-foreground';
 
-function StatePill({ control }: Readonly<{ control: Exclude<Control, SwitchControl> }>) {
+function StatePill({ control }: Readonly<{ control: Control }>) {
   switch (control.kind) {
     case ControlKind.always:
       return <span className={cn(PILL, PILL_ON)}>{Copy.always}</span>;
