@@ -29,11 +29,23 @@ const failedSchema = z.object({ failed: z.literal(true) });
 
 export class TapeExhaustedError extends Error {}
 
+/** Tape positions when the patient is asked for turn k (k = index + 1): the reducer's cuts. */
+export const turnMarkSchema = z.object({ model: z.number(), jev: z.number(), patient: z.number() });
+export type TurnMark = z.infer<typeof turnMarkSchema>;
+
+export const markOf = (tape: Tape): TurnMark => ({
+  model: tape.position(TapeChannel.model),
+  jev: tape.position(TapeChannel.jev),
+  patient: tape.position(TapeChannel.patient),
+});
+
 export interface Tape {
   mode: TapeMode;
   data: TapeData;
   put(channel: TapeChannel, value: unknown): void;
   take(channel: TapeChannel): unknown;
+  /** Answers used so far on a channel (recorded, or taken back in replay). */
+  position(channel: TapeChannel): number;
 }
 
 export function createTape(mode: TapeMode, recorded?: TapeData): Tape {
@@ -52,6 +64,8 @@ export function createTape(mode: TapeMode, recorded?: TapeData): Tape {
         throw new TapeExhaustedError(`tape has no ${channel} answer #${String(index + 1)}`);
       return data[channel][index];
     },
+    position: (channel) =>
+      mode === TapeMode.replay ? (cursor.get(channel) ?? 0) : data[channel].length,
   };
 }
 

@@ -760,5 +760,6 @@
       "invariant": "validator_blocked",
       "cluster": "validator"
     }
-  ]
+  ],
+  "version": "04f34607c113"
 }

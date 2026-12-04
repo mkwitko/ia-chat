@@ -10,7 +10,14 @@ import { findingSchema, type Finding } from './findings.ts';
 import { runJob, type LabRecord } from './job.ts';
 import { behaviorJob, findPersona, labJob } from './plan.ts';
 import { findScript } from './seed-behavior.ts';
-import { createTape, tapeDataSchema, TapeMode, type TapeData } from './tape.ts';
+import {
+  createTape,
+  tapeDataSchema,
+  TapeMode,
+  turnMarkSchema,
+  type TapeData,
+  type TurnMark,
+} from './tape.ts';
 
 // H-85: a failed conversation becomes a regression fixture: the job, the tape and what the
 // auditor found. CI replays it with no network against the lab database and expects the same
@@ -30,6 +37,9 @@ export const fixtureSchema = z.object({
   maxTurns: z.number().int().positive(),
   tape: tapeDataSchema,
   expected: z.array(findingSchema.pick({ invariant: true, cluster: true })),
+  /** Prompt and model version the tape belongs to (version.ts); another one is stale. */
+  version: z.string().optional(),
+  turns: z.array(turnMarkSchema).optional(),
 });
 export type Fixture = z.infer<typeof fixtureSchema>;
 
@@ -40,10 +50,16 @@ export function expectedOf(findings: readonly Finding[]): Fixture['expected'] {
     .sort((a, b) => `${a.invariant}${a.cluster}`.localeCompare(`${b.invariant}${b.cluster}`));
 }
 
-export function saveFixture(
-  record: LabRecord,
-  { job, maxTurns, tape }: { job: LabJob; maxTurns: number; tape: TapeData },
-): string {
+export interface SaveFixture {
+  job: LabJob;
+  maxTurns: number;
+  tape: TapeData;
+  version: string;
+  turns: TurnMark[];
+}
+
+export function saveFixture(record: LabRecord, input: SaveFixture): string {
+  const { job, maxTurns, tape, version, turns } = input;
   const fixture: Fixture = {
     persona: record.persona,
     ...(job.chaos && { chaos: job.chaos }),
@@ -53,31 +69,51 @@ export function saveFixture(
     maxTurns,
     tape,
     expected: expectedOf(record.findings),
+    version,
+    turns,
   };
-  const path = `${FIXTURES_DIR}${record.id.replace(UNSAFE, '_')}${JSON_EXT}`;
-  writeFileSync(path, JSON.stringify(fixture, null, INDENT) + '\n');
+  const path = fixturePath(record.id);
+  writeFixture(path, fixture);
   return path;
 }
 
-export function readFixtures(): { name: string; fixture: Fixture }[] {
+export const fixturePath = (id: string): string =>
+  `${FIXTURES_DIR}${id.replace(UNSAFE, '_')}${JSON_EXT}`;
+
+export function writeFixture(path: string, fixture: Fixture): void {
+  writeFileSync(path, JSON.stringify(fixture, null, INDENT) + '\n');
+}
+
+/** Recorded with another prompt or model: replay would prove nothing (rerun it live). */
+export const isStale = (fixture: Fixture, current: string): boolean => fixture.version !== current;
+
+export function fixtureJob(fixture: Fixture): LabJob {
+  return fixture.behavior
+    ? behaviorJob(findScript(fixture.behavior), fixture.cell)
+    : labJob(findPersona(fixture.persona), fixture.cell, fixture.chaos);
+}
+
+export const readFixture = (path: string): Fixture =>
+  fixtureSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+
+export function readFixtures(): { name: string; path: string; fixture: Fixture }[] {
   return readdirSync(FIXTURES_DIR)
     .filter((name) => name.endsWith(JSON_EXT))
     .map((name) => ({
       name,
-      fixture: fixtureSchema.parse(JSON.parse(readFileSync(`${FIXTURES_DIR}${name}`, 'utf8'))),
+      path: `${FIXTURES_DIR}${name}`,
+      fixture: readFixture(`${FIXTURES_DIR}${name}`),
     }));
 }
 
 /** The fixture's conversation again, every outside answer from the tape. */
-export function replayFixture(db: Db, fixture: Fixture): Promise<LabRecord> {
-  const job = fixture.behavior
-    ? behaviorJob(findScript(fixture.behavior), fixture.cell)
-    : labJob(findPersona(fixture.persona), fixture.cell, fixture.chaos);
-  return runJob(job, {
+export function replayFixture(db: Db, fixture: Fixture, marks?: TurnMark[]): Promise<LabRecord> {
+  return runJob(fixtureJob(fixture), {
     wiring: { db, routes: DEFAULT_ROUTES, jev: fixture.jev },
     tape: createTape(TapeMode.replay, fixture.tape),
     maxTurns: fixture.maxTurns,
     stop: () => null,
     examples: readExamples(),
+    ...(marks && { marks }),
   });
 }

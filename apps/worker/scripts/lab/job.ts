@@ -10,7 +10,7 @@ import {
   type Line,
   type readExamples,
 } from '@app/ai/lab';
-import { Plan } from '@app/db';
+import { Plan, type Db } from '@app/db';
 import * as z from 'zod';
 import { isOn } from '@app/ai/lab';
 import { audit } from './audit.ts';
@@ -27,10 +27,11 @@ import {
   runLabConversation,
   type LabConversation,
   type LabJob,
+  type PatientTurn,
 } from './conversation.ts';
 import { Cluster, finding, findingSchema, Invariant, type Finding } from './findings.ts';
 import { readSnapshot } from './snapshot.ts';
-import type { Tape } from './tape.ts';
+import { markOf, type Tape, type TurnMark } from './tape.ts';
 import { jobWiring, type JobWiring, type LabWiring } from './wiring.ts';
 
 // H-85: one job end to end: seed, converse through the real turn, audit the database, then one
@@ -71,13 +72,15 @@ export interface JobOptions {
   maxTurns: number;
   stop: () => string | null;
   examples: ReturnType<typeof readExamples>;
+  /** Filled with the tape positions at each patient turn (trace reduction, reduce.ts). */
+  marks?: TurnMark[];
 }
 
 export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecord> {
   const { wiring, tape } = options;
   const port = createPort(job.chaos);
   const wired = jobWiring(wiring, tape, port);
-  const { script, ...patient } = actorOf(job, wired, wiring.db);
+  const { script, ...patient } = actorOf(job, wired, { db: wiring.db, marks: options.marks });
   const collector = factCollector();
   const gateway = collector.wrap(wired.gateway);
   const deps = { db: wiring.db, gateway, port, ...patient };
@@ -115,10 +118,19 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
 }
 
 /** The patient: the behavioral script when the job has one, the persona model otherwise. */
-function actorOf(job: LabJob, wired: JobWiring, db: LabWiring['db']) {
+function actorOf(
+  job: LabJob,
+  wired: JobWiring,
+  { db, marks }: { db: Db; marks?: TurnMark[] | undefined },
+) {
   const script = job.behavior === undefined ? undefined : findScript(job.behavior);
   const actor = script && behaviorPatient(script, { chat: wired.patientChat, db });
-  return { script, patient: actor?.turn ?? wired.patient, gapMinutes: actor?.gapMinutes };
+  const patient = actor?.turn ?? wired.patient;
+  const marked: PatientTurn = (...args) => {
+    marks?.push(markOf(wired.tape));
+    return patient(...args);
+  };
+  return { script, patient: marked, gapMinutes: actor?.gapMinutes };
 }
 
 interface AuditAll {

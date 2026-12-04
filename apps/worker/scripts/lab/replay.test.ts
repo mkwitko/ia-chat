@@ -1,9 +1,10 @@
-import { DEFAULT_ROUTES } from '@app/ai';
+import { DEFAULT_ROUTES, routeTable } from '@app/ai';
 import { Speaker } from '@app/ai/lab';
 import { createDb, AppointmentCreator, type Db } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { labCellSchema } from './cell.ts';
-import { expectedOf, readFixtures, replayFixture } from './fixtures.ts';
+import { expectedOf, isStale, readFixtures, replayFixture } from './fixtures.ts';
+import { promptVersion } from './version.ts';
 import { LAB_DB_ENV, labDatabaseUrl } from './guard.ts';
 import { runJob } from './job.ts';
 import { findPersona, labJob } from './plan.ts';
@@ -101,8 +102,10 @@ describe.skipIf(!enabled)('lab replay (no network)', () => {
     ]);
   });
 
+  // A fixture recorded with another prompt or model is stale: replay would prove nothing.
+  const current = promptVersion(routeTable(process.env.AI_ROUTES));
   for (const { name, fixture } of readFixtures()) {
-    it(`fixture ${name} finds the same invariants`, async () => {
+    it.skipIf(isStale(fixture, current))(`fixture ${name} finds the same invariants`, async () => {
       const db = labDb();
       const record = await replayFixture(db, fixture);
       expect(expectedOf(record.findings)).toEqual(fixture.expected);

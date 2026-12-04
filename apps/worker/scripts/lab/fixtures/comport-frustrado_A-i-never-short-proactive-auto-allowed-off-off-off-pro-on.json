@@ -143,5 +143,6 @@
       "invariant": "goal_not_met",
       "cluster": "prompt"
     }
-  ]
+  ],
+  "version": "04f34607c113"
 }
