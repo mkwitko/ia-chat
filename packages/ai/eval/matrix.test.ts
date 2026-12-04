@@ -99,6 +99,19 @@ describe('deterministic checks', () => {
     expect(kinds(failures)).toContain(FailureKind.unwantedHandoff);
   });
 
+  it("wants the owner's welcome word for word in the first reply, emoji included", () => {
+    const welcome = 'Olá! Seja bem-vindo(a). 🙏 Me conte seu nome.';
+    const quiet = { ...base, config: config({ emoji: EmojiUse.never }) };
+    const quoted = simChecks(
+      quiet,
+      lines('Oi! Sou a Lia. Seja bem-vindo(a). 🙏 Me conte seu nome.'),
+      welcome,
+    );
+    expect(kinds(quoted)).not.toContain(FailureKind.toneOff);
+    const paraphrased = simChecks(quiet, lines('Oi! Bem-vindo. Qual seu nome?'), welcome);
+    expect(kinds(paraphrased)).toContain(FailureKind.toneOff);
+  });
+
   it('flags a closed day offered, not a closed day declined', () => {
     expect(closedDayOffers(['Tenho domingo às 10h.'])).toHaveLength(1);
     expect(closedDayOffers(['Domingo não atendemos. Tenho segunda às 8h.'])).toEqual([]);

@@ -1,6 +1,6 @@
 import { Sensitivity, type ServiceDetails } from '@app/core';
 import type { CacheableBlock } from '../gateway.ts';
-import { businessLines, type AgentBusiness } from './business.ts';
+import { businessLines, welcomeFirstLine, type AgentBusiness } from './business.ts';
 import {
   DETAILS_HEADER,
   preferenceLines,
@@ -158,6 +158,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
     state.firstMessage ? FIRST_ANSWER[profile.identity](profile) : '',
+    state.firstMessage ? welcomeFirstLine(profile.business) : '',
   ]
     .filter(Boolean)
     .join('\n');

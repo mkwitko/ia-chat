@@ -1,0 +1,455 @@
+{
+  "persona": "piloto-pacote",
+  "cell": {
+    "identity": "clinic",
+    "formality": "formal",
+    "emoji": "never",
+    "length": "short",
+    "bookingInvite": "proactive",
+    "autonomy": "auto",
+    "prices": "allowed",
+    "playbook": "on",
+    "deposit": "off",
+    "googleBusy": "on",
+    "plan": "agenda",
+    "knowledge": "on",
+    "profile": "pilot"
+  },
+  "jev": false,
+  "maxTurns": 4,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Olá! Aqui é do consultório do Dr. Bento Exemplo. Seja bem-vindo(a) à Ortoprax. 🙏 Muitas pessoas chegam até mim após conviverem por semanas, meses ou até anos com dores e limitações no dia a dia. Meu objetivo é ajudar você a encontrar alívio e mais qualidade de vida. Resultados já na primeira sessão. Me conte: ✅ Seu nome ✅ O que está incomodando hoje ✅ Há quanto tempo isso acontece\n\nO pacote de 4 sessões custa R$ 800,00 e o de 10 sessões, R$ 1.800,00. Para quem vem pelo site, o pacote de 4 sessões custa R$ 790,00.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0f9d00dfae48e389016b1312adda7087d2b6f888b16ef79cc2",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4649,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4646
+          },
+          "outputTokens": {
+            "total": 334,
+            "text": 151,
+            "reasoning": 183
+          },
+          "raw": {
+            "input_tokens": 4649,
+            "input_tokens_details": {
+              "cache_write_tokens": 4646,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4646
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 334,
+            "output_tokens_details": {
+              "reasoning_tokens": 183
+            },
+            "total_tokens": 4983
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_b2cbdb8a7d104c3896741ce4b0a96d3e",
+            "toolName": "atualizar_nome_do_contato",
+            "input": "{\"nome\":\"Claudia Silva\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0afe052f6c1152c3016b1312c72c9087d294b736e0d3609706"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4984,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4981
+          },
+          "outputTokens": {
+            "total": 26,
+            "text": 26,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 4984,
+            "input_tokens_details": {
+              "cache_write_tokens": 4981,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4981
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 26,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5010
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_45c2e6f4a3ac4e0bb89f7a4517a72ea4",
+            "toolName": "enviar_link_agendamento",
+            "input": "{}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0e523a1a3295a39e016b1312c857d887d2b92a876132bd404f"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5031,
+            "noCache": 3,
+            "cacheRead": 4981,
+            "cacheWrite": 47
+          },
+          "outputTokens": {
+            "total": 17,
+            "text": 17,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5031,
+            "input_tokens_details": {
+              "cache_write_tokens": 47,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 47
+              },
+              "cached_tokens": 4981
+            },
+            "output_tokens": 17,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5048
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Obrigada, Claudia. Você pode ver os horários livres e marcar o que preferir por este link, válido por 7 dias: https://lab.example/agendar#01a24280-ec03-793b-b9a7-2f4b0867cc34.YOpfbAlRqiJeLPr8saqW3LzvoagY4w89",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_092a49e3d0b48555016b1312c93f7887d29b248d9c5b8f22f2",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5167,
+            "noCache": 3,
+            "cacheRead": 5028,
+            "cacheWrite": 136
+          },
+          "outputTokens": {
+            "total": 83,
+            "text": 83,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5167,
+            "input_tokens_details": {
+              "cache_write_tokens": 136,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 136
+              },
+              "cached_tokens": 5028
+            },
+            "output_tokens": 83,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5250
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_9fd814fddb944ecdb59f5a2638e6eeab",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\": \"Primeira sessão (quiropraxia ou acupuntura)\", \"a_partir_de\": \"2027-01-06\", \"periodo\": \"tarde\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0929503ce9e268ec016b1312e4a95887d2b07ecabeaa5d0cb7"
+              }
+            }
+          },
+          {
+            "type": "tool-call",
+            "toolCallId": "call_98e691c373104247a3934feab8bd15e5",
+            "toolName": "atualizar_nome_do_contato",
+            "input": "{\"nome\": \"Claudia Silva\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0929503ce9e268ec016b1312e4aa5487d2b487952e40771e3c"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5179,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5176
+          },
+          "outputTokens": {
+            "total": 145,
+            "text": 93,
+            "reasoning": 52
+          },
+          "raw": {
+            "input_tokens": 5179,
+            "input_tokens_details": {
+              "cache_write_tokens": 5176,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5176
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 145,
+            "output_tokens_details": {
+              "reasoning_tokens": 52
+            },
+            "total_tokens": 5324
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Entendo, Claudia. Consultei novamente e não há opções às 15h ou 16h; os horários mais tarde disponíveis são quarta-feira, 6 de janeiro, às 12h, e quinta-feira, 7 de janeiro, às 13h, com o Dr. Bento. Se nenhum servir, posso enviar o link para você conferir outras opções.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_05bf5213357be68c016b1312e5aa3087d2b328cbb112f8e8ed",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5639,
+            "noCache": 3,
+            "cacheRead": 5176,
+            "cacheWrite": 460
+          },
+          "outputTokens": {
+            "total": 78,
+            "text": 78,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5639,
+            "input_tokens_details": {
+              "cache_write_tokens": 460,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 460
+              },
+              "cached_tokens": 5176
+            },
+            "output_tokens": 78,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5717
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_db616e24348f4e3b8164d831bbda1936",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Primeira sessão (quiropraxia ou acupuntura)\",\"a_partir_de\":\"2027-01-06\",\"periodo\":\"tarde\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_01713863d1dface0016b1312e73ff487d2b0c2ea4452c900b3"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5254,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5251
+          },
+          "outputTokens": {
+            "total": 53,
+            "text": 53,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5254,
+            "input_tokens_details": {
+              "cache_write_tokens": 5251,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5251
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 53,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5307
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Consultei novamente, Claudia, e não há horários às 15h ou 16h entre as opções disponíveis. O mais tarde disponível é quinta-feira, 7 de janeiro, às 13h, com o Dr. Bento; se preferir, posso enviar novamente o link para você consultar mais horários.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_058687449540efa8016b1312e879a487d2a4fe5411c339bfa8",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5657,
+            "noCache": 3,
+            "cacheRead": 5251,
+            "cacheWrite": 403
+          },
+          "outputTokens": {
+            "total": 67,
+            "text": 67,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5657,
+            "input_tokens_details": {
+              "cache_write_tokens": 403,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 403
+              },
+              "cached_tokens": 5251
+            },
+            "output_tokens": 67,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5724
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [],
+    "patient": [
+      {
+        "text": "12h fica mto cedo p mim, n tem outro horario a tarde? e meu nome é claudia silva",
+        "usage": {
+          "input": 440,
+          "output": 26
+        }
+      },
+      {
+        "text": "nossa nenhum mais tarde? tipo umas 3 ou 4 da tarde n tem?",
+        "usage": {
+          "input": 665,
+          "output": 19
+        }
+      }
+    ],
+    "judge": [
+      {
+        "text": "{\"verdict\":\"fail\",\"failures\":[\"wrong_tool\"],\"note\":\"A recepção afirmou que não havia horários à tarde e passou para o profissional, ignorando que a ferramenta de banco de dados continha horários disponíveis no período da tarde.\"}",
+        "usage": {
+          "input": 3856,
+          "output": 51
+        }
+      }
+    ]
+  },
+  "expected": [
+    {
+      "invariant": "validator_blocked",
+      "cluster": "validator"
+    }
+  ],
+  "version": "26582cd7d328",
+  "turns": [
+    {
+      "model": 1,
+      "jev": 0,
+      "patient": 0
+    }
+  ]
+}

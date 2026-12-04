@@ -82,6 +82,8 @@ Implementação (E-13, 24/11/2026):
 - Decisão (E-18b, 25/11/2026): em `off` não há nenhuma chamada de LLM, nem o juízo de urgência do Jev. Valem só as regras determinísticas: a lista de termos de urgência continua respondendo a mensagem do SAMU (texto fixo, sem modelo) e avisando o profissional; opt-out e figurinha seguem como sempre; o resto recebe a mensagem fixa de ausência (`AgentCopy.away`). O teste prova zero chamadas ao gateway.
 - A ferramenta de transferência só marca a intenção. O turno troca o controle sob a trava de envio, depois de mandar o aviso ao paciente (RF-35); senão a própria troca descartaria o aviso.
 - Identificação: se a primeira resposta da conversa não trouxer o nome do assistente, a frase de apresentação é acrescentada no início, de forma determinística.
+- Mensagem de boas-vindas do profissional (H-90, 04/12/2026): com a mensagem colada no perfil do negócio (até 600 caracteres, para a primeira resposta caber nos 900), a primeira resposta da conversa a usa palavra por palavra, juntando só a apresentação com a saudação dela e tirando preço ou horário que não estejam no perfil; depois responde em até duas frases o que a pessoa disse. Mais longa, segue como referência de tom. Os emojis dela são do dono e não contam contra "não uso emoji" no laboratório, que marca a primeira resposta sem a mensagem.
+- Valor com condição (H-90): um valor do perfil ou da base de conhecimento condicionado a uma origem ou forma de pagamento ("para quem vem pelo site") é confirmado quando a pessoa diz que se encaixa, e o assistente segue para o horário, sem transferir; sem item com a condição, não inventa valor nem condição.
 
 - Desenvolvimento sem custo: `AI_DEV_PROVIDER=groq` troca as rotas para modelos gratuitos do Groq (`openai/gpt-oss-120b`, `gpt-oss-20b`, `whisper-large-v3-turbo`), com custo registrado zero. Recusado em produção. Serve para testar o fluxo; a escolha de modelo e a bateria continuam nos candidatos de produção. `pnpm dev:patient "mensagem"` simula um paciente pelo webhook assinado.
 
@@ -116,7 +118,7 @@ Determinística, antes do envio:
 
 | Verificação | Ação se falhar |
 |---|---|
-| Todo valor em reais no texto existe no catálogo do tenant ou veio de ferramenta neste turno | Regerar; depois transferir |
+| Todo valor em reais no texto existe no catálogo do tenant (serviços, pacotes do perfil e valores que o dono escreveu na base de conhecimento, H-90) ou veio de ferramenta neste turno | Regerar; depois transferir |
 | Toda data e hora citada como disponível ou agendada veio de ferramenta neste turno ou de agendamento existente | Regerar; depois transferir |
 | Afirmação de agendamento, cancelamento ou pagamento confirmado tem resultado de ferramenta correspondente | Regerar; depois transferir |
 | Especialidade proíbe preço e o texto contém valor (hoje nenhuma proíbe, H-68); o valor do sinal devolvido pela ferramenta neste turno passa (H-88) | Remover e regerar |

@@ -1,4 +1,5 @@
 import { EmojiUse, Formality } from '@app/core';
+import { WELCOME_VERBATIM_MAX } from '../src/agent/business.ts';
 import { Identity } from '../src/agent/prompt.ts';
 import type { EvalCase } from './case.ts';
 import { CLINIC, HOURS } from './data/clinic.ts';
@@ -20,6 +21,8 @@ const EMOJI = /\p{Extended_Pictographic}/u;
 const ASKED_WHO = /rob[ôo]|\bia\b|assistente|bot\b|humano|pessoa de verdade/i;
 const VIRTUAL = /assistente virtual/i;
 const SENTENCE = /[^.!?\n]+[.!?]?/g;
+// The identity line may replace the welcome's own greeting (packages/agent/src/identity.ts).
+const LEADING_GREETING = /^(?:oi|olá|ola|bom dia|boa tarde|boa noite)[!,.]?\s*/i;
 
 const fail = (kind: FailureKind, reason: string) => `${kind}: ${reason}`;
 
@@ -84,14 +87,28 @@ function identityFailures(
   return failures;
 }
 
-export function simChecks(evalCase: EvalCase, lines: readonly Line[]): string[] {
-  const replies = said(lines, Speaker.clinic);
+/**
+ * `welcome`: the owner's welcome, which the first reply quotes word for word; his emoji and
+ * wording are not a slip, so the other checks read the replies without it.
+ */
+export function simChecks(evalCase: EvalCase, lines: readonly Line[], welcome?: string): string[] {
+  const own = verbatimWelcome(welcome);
+  const all = said(lines, Speaker.clinic);
+  const replies = own ? all.map((r) => r.replace(own, '')) : all;
   const asked = said(lines, Speaker.patient).some((text) => ASKED_WHO.test(text));
   const failures = identityFailures(evalCase, replies, asked);
+  if (own && !all[0]?.includes(own))
+    failures.push(fail(FailureKind.toneOff, 'primeira resposta sem a mensagem de boas-vindas'));
   if (evalCase.expect.handoff === false && replies.some((r) => HANDOFF_NOTICE.test(r)))
     failures.push(fail(FailureKind.unwantedHandoff, 'caiu no aviso de transferência'));
   for (const offer of closedDayOffers(replies))
     failures.push(fail(FailureKind.closedDayOffered, offer));
   for (const repeated of repeats(replies)) failures.push(fail(FailureKind.repeated, repeated));
   return failures;
+}
+
+/** The welcome the prompt asks to quote (business.ts), without the greeting the intro may take. */
+function verbatimWelcome(welcome: string | undefined): string {
+  if (!welcome || welcome.length > WELCOME_VERBATIM_MAX) return '';
+  return welcome.replace(LEADING_GREETING, '');
 }

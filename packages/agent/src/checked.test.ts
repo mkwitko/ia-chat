@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { offeredTimes } from './checked.ts';
+import { catalogCents, offeredTimes } from './checked.ts';
 
 describe('offeredTimes (times the assistant already offered pass the time check)', () => {
   it('takes times from earlier assistant replies only, never from the patient', () => {
@@ -8,5 +8,21 @@ describe('offeredTimes (times the assistant already offered pass the time check)
       { role: 'assistant' as const, content: 'Tenho terça, 08/12, às 8h ou 12h.' },
     ];
     expect(offeredTimes({ history })).toEqual(['08:00', '12:00']);
+  });
+});
+
+describe('catalogCents (amounts the price check accepts)', () => {
+  it('accepts an amount the owner wrote in the knowledge base, like a package price', () => {
+    const profile = {
+      services: [{ id: 'ajuste', name: 'Sessão', minutes: 30, priceCents: 25_000 }],
+      business: {
+        paymentMethods: [],
+        packages: [{ name: '4 sessões', priceCents: 80_000 }],
+        team: [],
+        otherPlaces: [],
+      },
+      knowledge: [{ question: 'Pacote pelo site?', answer: 'Quem vem pelo site paga R$ 790,00.' }],
+    };
+    expect(catalogCents(profile)).toEqual([25_000, 80_000, 79_000]);
   });
 });
