@@ -3,14 +3,20 @@ import { dirname } from 'node:path';
 import type { LabRecord } from './job.ts';
 
 // H-85: provider quota and credit. A conversation that met an exhausted quota (Workers AI 429
-// "daily free allocation", gateway out of credit) proves nothing: it is not recorded, not
-// saved as a fixture, and the batch stops at once with a non-zero exit. Neurons are counted
-// per UTC day across runs, so several runs on the same day cannot pass --max-neurons.
+// "daily free allocation", Gemini API 429, gateway out of credit) proves nothing: it is not
+// recorded, not saved as a fixture, and the batch stops at once with a non-zero exit. Neurons are
+// counted per UTC day across runs, so several runs on the same day cannot pass --max-neurons;
+// Gemini API requests the same way, per Pacific day (--max-gemini-requests).
 
 /** HTTP 429 or the provider's words for an exhausted allocation or balance. */
 const QUOTA = /\b429\b|daily free allocation|insufficient (?:funds|credits?|balance)/i;
 const DATA_DIR = new URL('./data/', import.meta.url).pathname;
 const DAY_CHARS = 10; // 2026-12-04 (the free allocation resets at 00:00 UTC)
+const NEURONS = 'neurons';
+const GEMINI = 'gemini-requests';
+const PACIFIC = 'America/Los_Angeles';
+const ISO_DATE = 'en-CA'; // YYYY-MM-DD
+const NEW_LINE = '\n';
 
 export const isQuotaError = (message: string): boolean => QUOTA.test(message);
 
@@ -20,21 +26,45 @@ export function quotaMessage(record: LabRecord): string | null {
   return texts.find(isQuotaError) ?? null;
 }
 
-const dayFile = (at: Date) =>
-  `${DATA_DIR}neurons-${at.toISOString().slice(0, DAY_CHARS)}.local.log`;
+const dayFile = (kind: string, day: string) => `${DATA_DIR}${kind}-${day}.local.log`;
+const utcDay = (at: Date) => at.toISOString().slice(0, DAY_CHARS);
+/** The Gemini API's requests per day reset at midnight Pacific time (its rate-limits page). */
+const pacificDay = (at: Date) => at.toLocaleDateString(ISO_DATE, { timeZone: PACIFIC });
 
-/** Neurons all lab runs spent today (UTC), from the day's log. */
-export function neuronsToday(at = new Date(), file = dayFile(at)): number {
+function sumOf(file: string): number {
   if (!existsSync(file)) return 0;
   return readFileSync(file, 'utf8')
-    .split('\n')
+    .split(NEW_LINE)
     .filter((line) => line.trim())
     .reduce((sum, line) => sum + Number(line), 0);
 }
 
-/** Appended per conversation (one line each): concurrent runs never overwrite each other. */
-export function addNeurons(neurons: number, at = new Date(), file = dayFile(at)): void {
-  if (!neurons) return;
+/** One line per entry: concurrent runs never overwrite each other. */
+function append(file: string, amount: number): void {
+  if (!amount) return;
   mkdirSync(dirname(file), { recursive: true });
-  appendFileSync(file, `${String(neurons)}\n`);
+  appendFileSync(file, `${String(amount)}${NEW_LINE}`);
+}
+
+/** Neurons all lab runs spent today (UTC), from the day's log. */
+export function neuronsToday(at = new Date(), file = dayFile(NEURONS, utcDay(at))): number {
+  return sumOf(file);
+}
+
+/** Appended per conversation. */
+export function addNeurons(
+  neurons: number,
+  at = new Date(),
+  file = dayFile(NEURONS, utcDay(at)),
+): void {
+  append(file, neurons);
+}
+
+/** Gemini API requests all lab runs made today (Pacific day), counted like the Neurons. */
+export function geminiRequestsToday(at = new Date(), file = dayFile(GEMINI, pacificDay(at))) {
+  return sumOf(file);
+}
+
+export function addGeminiRequest(at = new Date(), file = dayFile(GEMINI, pacificDay(at))): void {
+  append(file, 1);
 }

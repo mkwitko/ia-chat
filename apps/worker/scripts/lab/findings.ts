@@ -50,6 +50,12 @@ export const finding = (invariant: Invariant, cluster: Cluster, detail: string):
   detail,
 });
 
+/** The list without the last finding of an invariant (the turn cut by the end of the tape). */
+export function withoutLast(findings: readonly Finding[], invariant: Invariant): Finding[] {
+  const last = findings.findLastIndex((item) => item.invariant === invariant);
+  return findings.filter((_, index) => index !== last);
+}
+
 /** Where to look first; the report prints it next to each cluster. */
 export const SUGGESTED_FIX: Readonly<Record<Cluster, string>> = {
   prompt:

@@ -1,27 +1,24 @@
 import type { RouteTable } from '@app/ai/lab';
 import type { Db } from '@app/db';
-import { expectedOf, isStale, readFixtures } from './fixtures.ts';
-import { replayFixture } from './fixtures.ts';
+import { isStale, readFixtures, replayFixture } from './fixtures.ts';
+import { BehaviourCheck, checkReplay, replayLine } from './replay-check.ts';
 import { reduceSaved } from './live.ts';
 import { promptVersion } from './version.ts';
 
-// H-85: what the lab does with its fixtures and no network: replay (stale ones skipped and
-// named), and trace reduction of the saved failures.
+// H-85: what the lab does with its fixtures and no network: replay (code-level invariants on
+// every fixture; behaviour only on the current ones), and trace reduction of the saved failures.
 
 export async function replayAll(db: Db, routes: RouteTable): Promise<void> {
   const current = promptVersion(routes);
   let changed = 0;
   for (const { name, fixture } of readFixtures()) {
-    if (isStale(fixture, current)) {
-      console.log(`VENCIDA ${name} (prompt ou modelo mudou: pnpm lab --rerun-stale)`);
-      continue;
-    }
     const record = await replayFixture(db, fixture);
-    const same = JSON.stringify(expectedOf(record.findings)) === JSON.stringify(fixture.expected);
-    if (!same) changed += 1;
-    console.log(`${same ? 'igual' : 'MUDOU'} ${name}`);
+    const check = checkReplay(fixture, record.findings, isStale(fixture, current));
+    if (!check.codeSame || check.behaviour === BehaviourCheck.changed) changed += 1;
+    console.log(replayLine(name, check));
   }
   console.log(`${String(changed)} fixture(s) mudaram.`);
+  if (changed) process.exitCode = 1;
 }
 
 export async function reduceAll(db: Db): Promise<void> {

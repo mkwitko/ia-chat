@@ -25,7 +25,11 @@ export interface Cost {
 
 export const ZERO_COST: Cost = { neurons: 0, microUsd: 0n };
 
-/** H-72 second judge: Gemini API free tier; requests per day is a guess, check the limits page. */
+/**
+ * H-72 second judge: Gemini API free tier. Google publishes no free-tier requests per day for the
+ * Flash models (aistudio.google.com/docs/rate-limits, 04/12/2026: per project, shown in AI
+ * Studio), so this stays a conservative guess; the lab's --max-gemini-requests overrides it.
+ */
 export const DEFAULT_SECOND_JUDGE = '@gemini/gemini-2.5-flash';
 export const GEMINI_FREE_REQUESTS_PER_DAY = 250;
 

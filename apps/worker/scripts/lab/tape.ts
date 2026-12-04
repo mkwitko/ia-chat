@@ -46,11 +46,14 @@ export interface Tape {
   take(channel: TapeChannel): unknown;
   /** Answers used so far on a channel (recorded, or taken back in replay). */
   position(channel: TapeChannel): number;
+  /** Replay asked past the end of the tape: the conversation ran longer than recorded. */
+  ended(): boolean;
 }
 
 export function createTape(mode: TapeMode, recorded?: TapeData): Tape {
   const data: TapeData = recorded ?? { model: [], jev: [], patient: [], judge: [] };
   const cursor = new Map<TapeChannel, number>();
+  let ended = false;
   return {
     mode,
     data,
@@ -60,12 +63,15 @@ export function createTape(mode: TapeMode, recorded?: TapeData): Tape {
     take: (channel) => {
       const index = cursor.get(channel) ?? 0;
       cursor.set(channel, index + 1);
-      if (index >= data[channel].length)
+      if (index >= data[channel].length) {
+        ended = true;
         throw new TapeExhaustedError(`tape has no ${channel} answer #${String(index + 1)}`);
+      }
       return data[channel][index];
     },
     position: (channel) =>
       mode === TapeMode.replay ? (cursor.get(channel) ?? 0) : data[channel].length,
+    ended: () => ended,
   };
 }
 

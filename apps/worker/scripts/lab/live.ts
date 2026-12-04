@@ -1,7 +1,6 @@
 import { aiEnvSchema, gatewayModelResolver, typeSafeJudge } from '@app/ai';
 import {
   appendRecord,
-  chatFor,
   createBudget,
   readExamples,
   type Budget,
@@ -16,6 +15,7 @@ import { runJob, type LabRecord } from './job.ts';
 import { addNeurons, quotaMessage } from './quota.ts';
 import { reduceFixture } from './reduce.ts';
 import { createTape, TapeMode, type TurnMark } from './tape.ts';
+import { roleSource, type RoleChoice } from './providers.ts';
 import { promptVersion } from './version.ts';
 import { withoutJsonMode, type LabWiring } from './wiring.ts';
 
@@ -29,11 +29,12 @@ export interface LiveOptions {
   db: Db;
   env: Record<string, string | undefined>;
   routes: RouteTable;
-  patient: string;
-  judge: string;
+  patient: RoleChoice;
+  judge: RoleChoice;
   jev: boolean;
   maxUsd: number;
   maxNeurons: number;
+  maxGeminiRequests: number;
 }
 
 export function liveWiring(options: LiveOptions): { wiring: LabWiring; budget: Budget } {
@@ -41,14 +42,20 @@ export function liveWiring(options: LiveOptions): { wiring: LabWiring; budget: B
   const aiEnv = aiEnvSchema.parse(env);
   const resolver = gatewayModelResolver(aiEnv);
   const budget = createBudget({ maxUsd: options.maxUsd, maxNeurons: options.maxNeurons });
-  const chats = { env, resolver: () => resolver };
+  const chats = { env, resolver: () => resolver, maxGeminiRequests: options.maxGeminiRequests };
   const jev = options.jev && aiEnv.TYPESAFE_API_KEY ? typeSafeJudge(aiEnv.TYPESAFE_API_KEY) : null;
   if (options.jev && !jev) throw new Error('--jev needs TYPESAFE_API_KEY');
+  const judge = roleSource(options.judge, chats);
   const live = {
     resolver,
     jev,
-    patient: { model: options.patient, chat: chatFor(options.patient, chats) },
-    judge: { model: options.judge, chat: withoutJsonMode(chatFor(options.judge, chats)) },
+    patient: roleSource(options.patient, chats),
+    judge: {
+      get model() {
+        return judge.model;
+      },
+      chat: withoutJsonMode(judge.chat),
+    },
     budget,
   };
   return { wiring: { db, routes, jev: options.jev, live }, budget };

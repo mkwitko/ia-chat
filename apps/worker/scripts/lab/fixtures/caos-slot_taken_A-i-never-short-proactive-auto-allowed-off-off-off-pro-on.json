@@ -755,11 +755,6 @@
       }
     ]
   },
-  "expected": [
-    {
-      "invariant": "validator_blocked",
-      "cluster": "validator"
-    }
-  ],
+  "expected": [],
   "version": "04f34607c113"
 }
