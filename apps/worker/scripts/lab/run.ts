@@ -34,14 +34,13 @@ import { liveWiring, runOne } from './live.ts';
 import { reduceAll, replayAll } from './offline.ts';
 import { criticalJobs, passKLines, repeatJobs } from './passk.ts';
 import { Collection, outFile, planBehavior, planChaos, planJobs } from './plan.ts';
+import { neuronsToday } from './quota.ts';
 import { reportLines } from './report.ts';
 import { promptVersion } from './version.ts';
 
 const CONCURRENCY = 3;
 const DB_POOL = 6;
 const DEFAULT_MAX_USD = 2;
-/** HTTP 429 or the provider's own words for an exhausted allocation or balance. */
-const QUOTA = /\b429\b|daily free allocation|insufficient (?:funds|credits)/i;
 const DATA_DIR = new URL('./data/', import.meta.url).pathname;
 const { values } = parseArgs({
   options: {
@@ -127,6 +126,12 @@ async function liveRun(todo: LabJob[]): Promise<void> {
 }
 
 async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): Promise<void> {
+  // The Neurons ceiling is per UTC day across runs, not per run.
+  const maxNeurons = Number(values['max-neurons']) - neuronsToday();
+  if (maxNeurons <= 0) {
+    quotaExit(`--max-neurons já gasto hoje (${String(neuronsToday())} Neurons, dia UTC)`);
+    return;
+  }
   const { wiring, budget } = liveWiring({
     db,
     env,
@@ -135,22 +140,30 @@ async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): P
     judge: values.judge,
     jev: values.jev,
     maxUsd: Number(values['max-usd']),
-    maxNeurons: Number(values['max-neurons']),
+    maxNeurons,
   });
-  const halt: { reason: string | null } = { reason: null };
-  const stop = () => (halt.reason ??= budget.stopReason(each));
+  const halt: { reason: string | null; quota: string | null } = { reason: null, quota: null };
+  const stop = () => (halt.reason ??= halt.quota ?? budget.stopReason(each));
   await mapPool(todo, CONCURRENCY, async (job) => {
     if (stop()) return;
-    const { record, saved } = await runOne(job, { wiring, out, maxTurns: turns, stop });
+    const { record, saved, quota } = await runOne(job, { wiring, out, maxTurns: turns, stop });
+    // Out of quota or credit: every next conversation would fail the same way (and cost).
+    if (quota) halt.quota ??= quota;
+    if (quota) return;
     const broken = record.findings.map((item) => item.invariant).join(', ');
     const where = saved ? ` → ${saved}` : '';
     console.log(`${record.passed ? 'ok' : 'falhou'} ${record.id} ${broken}${where}`);
     dropFixedStale(job, saved);
-    // Out of credits or quota: every next conversation would fail the same way (and cost).
-    if (QUOTA.test(record.error?.message ?? '')) halt.reason ??= record.error?.message ?? null;
   });
   console.log(costLine('Gasto', budget.spent()));
-  if (halt.reason) console.log(`Parou: ${halt.reason}`);
+  if (halt.quota) quotaExit(halt.quota);
+  else if (halt.reason) console.log(`Parou: ${halt.reason}`);
+}
+
+/** Nothing more runs today; the conversations not started stay pending for a resume. */
+function quotaExit(reason: string): void {
+  console.error(`Parou por cota ou crédito: ${reason}. Conversas não iniciadas ficam para depois.`);
+  process.exitCode = 1;
 }
 
 /** A stale fixture whose conversation no longer fails: the failure is gone, so is the fixture. */

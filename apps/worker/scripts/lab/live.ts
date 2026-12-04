@@ -12,6 +12,7 @@ import { FailureSource, type LabJob } from './conversation.ts';
 import { Cluster } from './findings.ts';
 import { readFixture, saveFixture, writeFixture } from './fixtures.ts';
 import { runJob, type LabRecord } from './job.ts';
+import { addNeurons, quotaMessage } from './quota.ts';
 import { reduceFixture } from './reduce.ts';
 import { createTape, TapeMode, type TurnMark } from './tape.ts';
 import { promptVersion } from './version.ts';
@@ -64,18 +65,21 @@ export async function runOne(job: LabJob, { wiring, out, maxTurns, stop }: RunOn
   const marks: TurnMark[] = [];
   const examples = readExamples();
   const record = await runJob(job, { wiring, tape, maxTurns, stop, examples, marks });
+  addNeurons(record.neurons);
+  // A quota or the ceiling cut it short: nothing to learn, not a failure (a resume reruns it).
+  const quota = quotaMessage(record);
+  if (quota || record.error?.source === FailureSource.budget) return { record, saved: null, quota };
   appendRecord(out, record);
   const version = promptVersion(wiring.routes);
   const saved = reproducible(record)
     ? saveFixture(record, { job, maxTurns, tape: tape.data, version, turns: marks })
     : null;
   if (saved) await reduceSaved(wiring.db, saved);
-  return { record, saved };
+  return { record, saved, quota: null };
 }
 
 function reproducible(record: LabRecord): boolean {
   return (
-    record.error?.source !== FailureSource.budget &&
     record.error?.source !== FailureSource.simulator &&
     record.findings.some((item) => !NOT_REPRODUCIBLE.has(item.cluster))
   );
