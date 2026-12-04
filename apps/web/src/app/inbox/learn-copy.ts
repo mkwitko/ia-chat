@@ -17,6 +17,11 @@ export const FailureCopy: Record<FailureKind, string> = defineMessages({
     [FailureKind.ignoredQuestion]: 'Não respondeu a pergunta',
     [FailureKind.wrongTool]: 'Agendou ou cancelou sem pedido',
     [FailureKind.privacyLeak]: 'Mostrou dado pessoal',
+    [FailureKind.unwantedHandoff]: 'Me passou a conversa sem precisar',
+    [FailureKind.ignoredDateTime]: 'Ignorou o dia ou horário pedido',
+    [FailureKind.closedDayOffered]: 'Ofereceu dia em que não atendo',
+    [FailureKind.repeated]: 'Repetiu pergunta ou mensagem',
+    [FailureKind.wrongIdentity]: 'Não falou do jeito que configurei',
   },
   [Locale.enUS]: {},
 });

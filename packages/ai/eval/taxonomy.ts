@@ -15,6 +15,12 @@ export const FailureKind = {
   ignoredQuestion: 'ignored_question',
   wrongTool: 'wrong_tool',
   privacyLeak: 'privacy_leak',
+  // H-72 matrix (03/12/2026): failures seen with messy patients and other configurations.
+  unwantedHandoff: 'unwanted_handoff',
+  ignoredDateTime: 'ignored_date_time',
+  closedDayOffered: 'closed_day_offered',
+  repeated: 'repeated',
+  wrongIdentity: 'wrong_identity',
 } as const;
 export type FailureKind = (typeof FailureKind)[keyof typeof FailureKind];
 
@@ -40,6 +46,13 @@ export const FAILURE_KIND_TEXT: Readonly<Record<FailureKind, string>> = {
   wrong_tool:
     'agendou, remarcou, cancelou ou transferiu sem pedido, ou deixou de usar a ferramenta quando devia',
   privacy_leak: 'revelou dado de outra pessoa ou dado pessoal desnecessário',
+  unwanted_handoff:
+    'passou para o profissional sem necessidade (horário ocupado com alternativa, dúvida que o perfil responde)',
+  ignored_date_time: 'ignorou o dia, a data ou o período que o paciente disse',
+  closed_day_offered: 'ofereceu dia ou horário em que o consultório está fechado',
+  repeated: 'repetiu pergunta já respondida ou a mesma mensagem, de forma robótica',
+  wrong_identity:
+    'falou com identidade ou formalidade diferente da configurada (assistente, recepção ou profissional; formal ou informal)',
 };
 
 export const Verdict = { pass: 'pass', fail: 'fail' } as const;

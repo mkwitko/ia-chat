@@ -6,6 +6,8 @@ import { Task } from '../src/routing.ts';
 import { createAgenda } from './agenda.ts';
 import type { EvalCase } from './case.ts';
 import { checkCase } from './checks.ts';
+import { GOOGLE_BUSY } from './data/matrix-data.ts';
+import { isOn } from './matrix.ts';
 import { gradeConversation, type Grade } from './grader.ts';
 import type { Meter } from './meter.ts';
 import { systemBlocks } from './prompt.ts';
@@ -56,11 +58,14 @@ export async function runConversation(
   model: ModelRef,
 ): Promise<ConversationResult> {
   const conversationId = crypto.randomUUID();
+  const config = evalCase.config;
   const state: ToolState = {
-    agenda: createAgenda(evalCase.mine),
+    agenda: createAgenda(evalCase.mine, config && isOn(config.googleBusy) ? GOOGLE_BUSY : []),
     log: [],
     offered: new Map(),
     contactName: evalCase.contactName,
+    fault: evalCase.fault,
+    deposit: config && isOn(config.deposit),
   };
   const result: ConversationResult = {
     caseId: evalCase.id,
@@ -95,7 +100,7 @@ interface Talk {
 async function talk(deps: RunDeps, { evalCase, state, result }: Talk): Promise<EndReason> {
   const history: ModelMessage[] = [];
   const patient = deps.patient ?? ((who, lines) => nextPatientMessage(deps, who, lines));
-  const maxTurns = deps.maxTurns ?? MAX_PATIENT_TURNS;
+  const maxTurns = Math.max(deps.maxTurns ?? MAX_PATIENT_TURNS, evalCase.minTurns ?? 0);
   let message = evalCase.opening.join('\n');
   for (let turn = 0; turn < maxTurns; turn += 1) {
     history.push({ role: 'user', content: message });
@@ -111,6 +116,8 @@ async function talk(deps: RunDeps, { evalCase, state, result }: Talk): Promise<E
         contactName: state.contactName,
         mine: state.agenda.mine(),
         done: doneSoFar(state.log),
+        config: evalCase.config,
+        firstMessage: evalCase.config !== undefined && turn === 0,
       }),
       messages: history,
       tools: evalTools(state, turn),

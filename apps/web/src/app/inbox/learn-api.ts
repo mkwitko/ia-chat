@@ -16,6 +16,11 @@ export const FailureKind = {
   ignoredQuestion: 'ignored_question',
   wrongTool: 'wrong_tool',
   privacyLeak: 'privacy_leak',
+  unwantedHandoff: 'unwanted_handoff',
+  ignoredDateTime: 'ignored_date_time',
+  closedDayOffered: 'closed_day_offered',
+  repeated: 'repeated',
+  wrongIdentity: 'wrong_identity',
 } as const;
 export type FailureKind = (typeof FailureKind)[keyof typeof FailureKind];
 export const FAILURE_KINDS: readonly FailureKind[] = Object.values(FailureKind);
