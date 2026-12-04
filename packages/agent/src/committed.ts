@@ -25,8 +25,10 @@ const DEPOSIT: Partial<Record<PaymentStatus, string>> = {
 
 const DONE_PREFIX = 'Agendamento feito nesta conversa: ';
 const MOVED_PREFIX = 'Remarcação feita nesta conversa: ';
+const ID_LABEL = ' — agendamento: ';
 
 interface Row {
+  id: string;
   startsAt: Date;
   status: AppointmentStatus;
   rescheduledFromId: string | null;
@@ -61,7 +63,7 @@ export async function loadCommitted(tx: Tx, scope: CommittedScope) {
     orderBy: { createdAt: 'asc' },
   });
   return {
-    appointments: upcoming.map((row) => line(row, scope.timezone)),
+    appointments: upcoming.map((row) => upcomingLine(row, scope.timezone)),
     done: mine.map((row) => doneLine(row, scope.timezone)),
     offers: await offerLines(tx, scope),
   };
@@ -88,6 +90,14 @@ function line(row: Row, timezone: string): string {
   const deposit = row.payments.map((payment) => DEPOSIT[payment.status]).find(Boolean);
   const state = deposit ? `${STATUS[row.status]}, ${deposit}` : STATUS[row.status];
   return `${row.service.name}, ${whenLabel(row.startsAt, timezone)} (${state})`;
+}
+
+/**
+ * H-91: the id goes with each live appointment. Without it the model guessed one for
+ * remarcar/cancelar and the tool answered "agendamento_nao_encontrado" (lab daily run 1).
+ */
+function upcomingLine(row: Row, timezone: string): string {
+  return `${line(row, timezone)}${ID_LABEL}${row.id}`;
 }
 
 function doneLine(row: Row, timezone: string): string {

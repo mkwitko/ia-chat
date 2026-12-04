@@ -154,7 +154,7 @@ describe('committed state (orphan effects)', () => {
       loadCommitted(tx, { ...base, since: null, now: NEXT_TURN, timezone: TIMEZONE }),
     );
     expect(committed.appointments).toEqual([
-      expect.stringMatching(/^Sessão, .*09:00 \(agendado\)$/),
+      expect.stringMatching(/^Sessão, .*09:00 \(agendado\) — agendamento: [0-9a-f-]{36}$/),
     ]);
     expect(committed.done).toEqual([
       expect.stringContaining('Agendamento feito nesta conversa: Sessão'),
