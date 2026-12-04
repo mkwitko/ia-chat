@@ -54,6 +54,8 @@ export interface DraftDecision {
   send: ChannelSend;
   /** H-84: what the approved action adds after the draft (its confirmation, the Pix code). */
   followUps?: readonly string[] | undefined;
+  /** RF-36: queues the handoff reminder once an approved draft handed the conversation off. */
+  remindHandoff?: ((turnId: string) => Promise<void>) | undefined;
 }
 
 /**
@@ -81,7 +83,27 @@ export async function decideDraft(tx: Tx, decision: DraftDecision): Promise<Outb
   for (const followUp of decision.followUps ?? [])
     await deliver(tx, { who, text: followUp, author: MessageAuthor.ai, send });
   await tx.turn.update({ where: { id: turnId }, data: { state: TurnState.sent } });
+  if (draft.handoff) await handOffApproved(tx, { decision, edited });
   return OutboundResult.sent;
+}
+
+/**
+ * The draft's turn called transferir_para_humano: the approval applies the control change the
+ * auto mode applies. An edited send is the professional answering, so no reminder follows.
+ */
+async function handOffApproved(
+  tx: Tx,
+  { decision, edited }: { decision: DraftDecision; edited: boolean },
+): Promise<void> {
+  const { who, turnId } = decision;
+  await setControl(tx, {
+    tenantId: who.tenantId,
+    conversationId: who.conversationId,
+    to: ConversationControl.human,
+    reason: ControlReason.agentHandoff,
+    actor: { type: ActorType.assistant },
+  });
+  if (!edited) await decision.remindHandoff?.(turnId);
 }
 
 async function takeOver(tx: Tx, who: Who): Promise<void> {

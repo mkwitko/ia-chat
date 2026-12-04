@@ -24,8 +24,20 @@ const draftSchema = z
   .strict()
   .refine((body) => body.action !== DraftAction.edit || body.text !== undefined);
 
+/** RF-36: queues the reminder of a handoff an approved draft made (tenant, conversation, turn). */
+export type RemindHandoff = (scope: {
+  tenantId: string;
+  conversationId: string;
+  turnId: string;
+}) => Promise<void>;
+
+interface InboxDeps {
+  send: ChannelSend;
+  remindHandoff?: RemindHandoff | undefined;
+}
+
 /** Inbox for the panel (spec 10, "Conversas"): list, detail, send, draft decisions. Any member. */
-export function registerInboxRoutes(app: FastifyInstance, deps: { send: ChannelSend }): void {
+export function registerInboxRoutes(app: FastifyInstance, deps: InboxDeps): void {
   const guard = { preHandler: requireTenant() };
   app.get(CONVERSATIONS_PATH, guard, async (request) =>
     request.tenant?.withTenant(listConversations),
@@ -33,7 +45,7 @@ export function registerInboxRoutes(app: FastifyInstance, deps: { send: ChannelS
   app.get(CONVERSATION_PATH, guard, detail);
   app.post(READ_PATH, guard, markRead);
   app.post(MESSAGES_PATH, guard, (request, reply) => outbound(request, reply, deps.send));
-  app.post(DRAFT_PATH, guard, (request, reply) => draft(request, reply, deps.send));
+  app.post(DRAFT_PATH, guard, (request, reply) => draft(request, reply, deps));
   // H-79: the professional's reply as an answer, and "Resposta errada" (assistant managers only).
   registerLearningRoutes(app);
 }
@@ -74,7 +86,7 @@ async function outbound(request: FastifyRequest, reply: FastifyReply, send: Chan
   return result === undefined ? reply : answer(reply, result);
 }
 
-async function draft(request: FastifyRequest, reply: FastifyReply, send: ChannelSend) {
+async function draft(request: FastifyRequest, reply: FastifyReply, deps: InboxDeps) {
   const params = paramsSchema.safeParse(request.params);
   const body = draftSchema.safeParse(request.body);
   const tenant = request.tenant;
@@ -85,7 +97,12 @@ async function draft(request: FastifyRequest, reply: FastifyReply, send: Channel
       db: request.server.db,
       tenantId: tenant.tenantId,
       calendar: () => calendarOf(request, tenant),
-      decision: { who, send, ...body.data },
+      decision: {
+        who,
+        send: deps.send,
+        ...body.data,
+        remindHandoff: (turnId) => deps.remindHandoff?.({ ...who, turnId }) ?? Promise.resolve(),
+      },
     }),
   );
   return result === undefined ? reply : answer(reply, result);

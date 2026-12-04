@@ -10,6 +10,8 @@ export interface PendingDraft {
   version: number;
   /** H-84: the action the approval runs (parsed by @app/agent's proposalSchema); null: none. */
   proposal: unknown;
+  /** The draft's turn called transferir_para_humano: approving it hands off. */
+  handoff: boolean;
 }
 
 /**
@@ -35,5 +37,6 @@ export async function findPendingDraft(
     text: turn.draftText,
     version: turn.version,
     proposal: turn.proposal,
+    handoff: turn.handoff,
   };
 }

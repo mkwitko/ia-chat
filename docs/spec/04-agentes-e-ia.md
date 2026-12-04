@@ -270,7 +270,7 @@ Bateria de 80 casos por modelo, simulador `google/gemini-3.1-flash-lite`, avalia
 | opt_out | 0,30 | 90% | Confunde "pare de me lembrar desta consulta" com sair da lista; pedir confirmação antes de descadastrar |
 | fora_do_escopo | 0,55 | 100% | |
 | confirmou_horario | 0,35 | 100% | Ferramentas de escrita seguem exigindo a conferência determinística |
-| orientacao_clinica | 0,85 | 90% | Marca o encaminhamento ao SAMU como orientação; combinar com a regra de urgência |
+| orientacao_clinica | 0,85 | 90% | Marcava o encaminhamento ao SAMU como orientação (0,92 a 0,94; no laboratório, bloqueio duplo e transferência). Em 04/12/2026 a pergunta passou a dizer que só indicar SAMU 192, pronto-socorro, CVV 188, segurança básica ou procurar um profissional não é orientação, mas que junto de remédio, cuidado ou diagnóstico é. Mesmo limiar. Casos rotulados de orientação: 10 da bateria, de 9 para 10 acertos; 5 de dev, de 3 para 5; 6 de holdout, de 4 para 6 |
 | informacao_de_saude | 0,60 | 100% | |
 | frustracao | 0,65 | 100% | |
 
