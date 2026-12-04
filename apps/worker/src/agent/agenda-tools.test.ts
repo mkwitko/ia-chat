@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { HANDED_OVER } from '@app/agent';
 import { ActionKind, factsFromToolOutputs } from '@app/ai';
 import { FakeCalendar, FakeFailure } from '@app/core';
 import { createDb, Plan } from '@app/db';
@@ -302,7 +303,7 @@ describe('Google Calendar as the source of availability (E-21)', () => {
     const google = new FakeCalendar();
     google.failWith = FakeFailure.auth;
     const { out, effects } = await run(google);
-    expect(out).toEqual({ erro: 'agenda_externa_indisponivel' });
+    expect(out).toEqual({ erro: 'agenda_externa_indisponivel', efeito: HANDED_OVER });
     expect(effects.handoff).toBe(true);
   });
 });

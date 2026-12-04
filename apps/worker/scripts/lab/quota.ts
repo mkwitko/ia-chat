@@ -18,8 +18,11 @@ const PACIFIC = 'America/Los_Angeles';
 const ISO_DATE = 'en-CA'; // YYYY-MM-DD
 const NEW_LINE = '\n';
 
-/** Gemini's per-minute 429, its 503 "high demand" and a timed-out call: wait and retry. */
-const TRANSIENT = /\b429\b.*per minute|\b503\b|aborted due to timeout/is;
+/**
+ * Gemini's per-minute 429, its 503 "high demand", a timed-out call and (H-92, batch 3 crashed a
+ * conversation on it) a dropped connection, Node's "fetch failed": wait and retry.
+ */
+const TRANSIENT = /\b429\b.*per minute|\b503\b|aborted due to timeout|fetch failed/is;
 export const isTransient = (message: string): boolean => TRANSIENT.test(message);
 
 /** A per-minute limit is not an exhausted quota: only the daily one switches or stops. */

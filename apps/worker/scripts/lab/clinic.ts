@@ -120,12 +120,13 @@ export function pilotFacts(evalCase: EvalCase): string {
     `Atendimento (fora disso fechado):\n${hours.join('\n')}`,
     `Cancelamento: ${PILOT_PROFILE.cancellationPolicy ?? ''}`,
     `Roteiro do profissional:\n${PILOT_PLAYBOOK.map(bullet).join('\n')}`,
-    `Mensagem de boas-vindas do profissional (a primeira resposta a usa palavra por palavra, com os emojis dele):\n${PILOT_WELCOME}`,
+    `Mensagem de boas-vindas do profissional (a primeira resposta a um cliente novo a usa palavra por palavra, com os emojis dele; o tamanho é escolha do dono, não é too_long; fora da identidade profissional, só a primeira pessoa dele vira "nós", "nosso"):\n${PILOT_WELCOME}`,
     `Base de conhecimento:\n${PILOT_KNOWLEDGE.join('\n')}`,
     `Endereço: ${PILOT.address}. ${PILOT.addressNotes}`,
-    ...(evalCase.mine
-      ? [`Agendamento do paciente: ${evalCase.mine.serviceId}, ${evalCase.mine.start}`]
-      : []),
+    // H-92: the live re-run's judge called the welcome "only for new patients" on a new one.
+    evalCase.mine
+      ? `Agendamento do paciente: ${evalCase.mine.serviceId}, ${evalCase.mine.start}`
+      : 'Paciente novo: nunca veio e não tem agendamento.',
     ...(evalCase.outcome
       ? [`Resultado esperado desta conversa de teste: ${evalCase.outcome}`]
       : []),

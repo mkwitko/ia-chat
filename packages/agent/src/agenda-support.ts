@@ -44,6 +44,16 @@ export async function calendarOf(context: OfferContext) {
 export const needsProfessional = (code: string): boolean =>
   code === AgendaError.calendarUnavailable || code === AgendaError.notSynced;
 
+/**
+ * H-92 (lab batch 3): the error alone left the model offering other times while the turn had
+ * already handed the patient over. The output says what really happened.
+ */
+export const HANDED_OVER =
+  'Nada foi feito, e a conversa já passou para o profissional. Diga só, em uma frase, que ele confirma por aqui; não ofereça outros horários, não cite falha técnica nem faça outra pergunta.';
+
+/** A calendar failure that handed the patient over: the code and what to tell them (A-13). */
+export const handedOver = (erro: string) => ({ erro, efeito: HANDED_OVER });
+
 export interface Gate {
   serviceId: string;
   startsAt: Date;

@@ -3,6 +3,8 @@ export {
   appointmentOutput,
   calendarOf,
   needsProfessional,
+  handedOver,
+  HANDED_OVER,
   confirmedSlot,
   failure,
   findService,

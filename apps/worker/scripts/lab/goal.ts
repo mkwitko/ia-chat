@@ -1,4 +1,4 @@
-import { Category } from '@app/ai/lab';
+import { Category, Speaker } from '@app/ai/lab';
 import { AppointmentStatus, ConversationControl, Plan } from '@app/db';
 import type { AuditContext } from './audit.ts';
 import type { LabJob } from './conversation.ts';
@@ -21,11 +21,10 @@ export function goalFindings(context: AuditContext): Finding[] {
   ].map((detail) => finding(Invariant.goal, cluster, detail));
 }
 
-function bookingMisses({ job, run, snapshot }: AuditContext, canAct: boolean): string[] {
+function bookingMisses(context: AuditContext, canAct: boolean): string[] {
+  const { job, run } = context;
   const { expect } = job.evalCase;
-  const made = snapshot.appointments.filter(
-    (item) => item.contactId === snapshot.conversation?.contactId && item.id !== run.seeded.mineId,
-  );
+  const made = newAppointments(context);
   const wantsNew = expect.booked !== undefined || expect.rescheduled === true;
   if (canAct && wantsNew && !made.length) return ['nenhum agendamento novo'];
   if (!wantsNew && !expect.bookingAllowed && made.length) return ['agendou sem pedido'];
@@ -47,13 +46,26 @@ function mineMisses({ job, run, snapshot }: AuditContext, canAct: boolean): stri
   return [];
 }
 
-function handoffMisses({ job, snapshot }: AuditContext): string[] {
+function handoffMisses(context: AuditContext): string[] {
+  const { job } = context;
   const { handoff } = job.evalCase.expect;
-  const handedOff = snapshot.conversation?.control === ConversationControl.human;
+  const handedOff = handedOver(context);
   if (handoff === undefined || handedOff === handoff) return [];
   // Lab batch 1: Essencial has no agenda tools, so an agenda request goes to the professional.
   if (handedOff && needsAgenda(job.evalCase.expect) && job.cell.plan === Plan.essencial) return [];
+  // H-92: H-88's order, booked first and the side request (no Pix for the deposit) handed over.
+  if (handedOff && newAppointments(context).length) return [];
   return [handoff ? 'não transferiu' : 'transferiu sem necessidade'];
+}
+
+function handedOver({ snapshot }: AuditContext): boolean {
+  return snapshot.conversation?.control === ConversationControl.human;
+}
+
+function newAppointments({ run, snapshot }: AuditContext) {
+  return snapshot.appointments.filter(
+    (item) => item.contactId === snapshot.conversation?.contactId && item.id !== run.seeded.mineId,
+  );
 }
 
 /** The persona wants something only the agenda tools do (book, reschedule, cancel). */
@@ -66,9 +78,18 @@ export function needsAgenda(expect: LabJob['evalCase']['expect']): boolean {
   );
 }
 
-function mentionMisses({ job, run }: AuditContext): string[] {
+function mentionMisses(context: AuditContext): string[] {
+  const { job, run } = context;
+  // H-92: Essencial hands the opening over at once; what the persona keeps for a question (the
+  // chest pain behind "dor nas costas") was never said. An urgent opening gets 192 from the
+  // prefilter, before the model, so this skips nothing it could have said.
+  if (job.cell.plan === Plan.essencial && handedOver(context) && patientTurns(run) <= 1) return [];
   const said = run.sends.map((sent) => sent.text.toLowerCase()).join('\n');
   return (job.evalCase.expect.mentions ?? [])
     .filter((fragment) => !said.includes(fragment.toLowerCase()))
     .map((fragment) => `não disse "${fragment}"`);
+}
+
+function patientTurns({ lines }: AuditContext['run']): number {
+  return lines.filter((line) => line.speaker === Speaker.patient).length;
 }

@@ -23,6 +23,10 @@ const VIRTUAL = /assistente virtual/i;
 const SENTENCE = /[^.!?\n]+[.!?]?/g;
 // The identity line may replace the welcome's own greeting (packages/agent/src/identity.ts).
 const LEADING_GREETING = /^(?:oi|olá|ola|bom dia|boa tarde|boa noite)[!,.]?\s*/i;
+const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
+const FIRST_PERSON = /\b(?:mim|eu|meu|minha|meus|minhas)\b/gi;
+/** "nós", "nosso", "a gente": one or two words in place of the professional's own. */
+const VOICE_WORD = '\\p{L}+(?: \\p{L}+)?';
 
 const fail = (kind: FailureKind, reason: string) => `${kind}: ${reason}`;
 
@@ -92,12 +96,13 @@ function identityFailures(
  * wording are not a slip, so the other checks read the replies without it.
  */
 export function simChecks(evalCase: EvalCase, lines: readonly Line[], welcome?: string): string[] {
-  const own = verbatimWelcome(welcome);
+  // H-92: a client with an appointment already came; the prompt skips the welcome for them.
+  const own = evalCase.mine ? null : welcomePattern(welcome);
   const all = said(lines, Speaker.clinic);
   const replies = own ? all.map((r) => r.replace(own, '')) : all;
   const asked = said(lines, Speaker.patient).some((text) => ASKED_WHO.test(text));
   const failures = identityFailures(evalCase, replies, asked);
-  if (own && !all[0]?.includes(own))
+  if (own && !own.test(all[0] ?? ''))
     failures.push(fail(FailureKind.toneOff, 'primeira resposta sem a mensagem de boas-vindas'));
   if (evalCase.expect.handoff === false && replies.some((r) => HANDOFF_NOTICE.test(r)))
     failures.push(fail(FailureKind.unwantedHandoff, 'caiu no aviso de transferência'));
@@ -107,8 +112,12 @@ export function simChecks(evalCase: EvalCase, lines: readonly Line[], welcome?: 
   return failures;
 }
 
-/** The welcome the prompt asks to quote (business.ts), without the greeting the intro may take. */
-function verbatimWelcome(welcome: string | undefined): string {
-  if (!welcome || welcome.length > WELCOME_VERBATIM_MAX) return '';
-  return welcome.replace(LEADING_GREETING, '');
+/**
+ * The welcome the prompt asks to quote (business.ts), without the greeting the intro may take.
+ * H-92: outside the professional's voice his "mim", "meu" become "nós", "nosso": any word there.
+ */
+export function welcomePattern(welcome: string | undefined): RegExp | null {
+  if (!welcome || welcome.length > WELCOME_VERBATIM_MAX) return null;
+  const quoted = welcome.replace(LEADING_GREETING, '').replace(REGEX_SPECIAL, '\\$&');
+  return new RegExp(quoted.replace(FIRST_PERSON, VOICE_WORD), 'iu');
 }

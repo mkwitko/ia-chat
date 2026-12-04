@@ -22,7 +22,7 @@ import { tool } from 'ai';
 import * as z from 'zod';
 import {
   calendarOf,
-  failure,
+  handedOver,
   findService,
   needsProfessional,
   professionalArg,
@@ -72,7 +72,7 @@ async function offered(
   } catch (error) {
     if (!(error instanceof AgendaFailure) || !needsProfessional(error.code)) throw error;
     if (context.effects) context.effects.handoff = true;
-    return failure(error.code);
+    return handedOver(error.code);
   }
 }
 

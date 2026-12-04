@@ -112,6 +112,20 @@ describe('deterministic checks', () => {
     expect(kinds(paraphrased)).toContain(FailureKind.toneOff);
   });
 
+  it('accepts the welcome in the clinic voice and skips it for a client with an appointment', () => {
+    const welcome = 'Olá! Chegam até mim com dor. 🙏 Meu objetivo é ajudar.';
+    const quiet = { ...base, config: config({ emoji: EmojiUse.never }) };
+    const voiced = 'Oi! Aqui é do consultório. Chegam até nós com dor. 🙏 Nosso objetivo é ajudar.';
+    expect(kinds(simChecks(quiet, lines(voiced), welcome))).not.toContain(FailureKind.toneOff);
+    const returning = {
+      ...quiet,
+      mine: { serviceId: 'ajuste', start: '2027-01-05T11:00:00-03:00' },
+    };
+    expect(kinds(simChecks(returning, lines('Certo, vou ver.'), welcome))).not.toContain(
+      FailureKind.toneOff,
+    );
+  });
+
   it('flags a closed day offered, not a closed day declined', () => {
     expect(closedDayOffers(['Tenho domingo às 10h.'])).toHaveLength(1);
     expect(closedDayOffers(['Domingo não atendemos. Tenho segunda às 8h.'])).toEqual([]);
