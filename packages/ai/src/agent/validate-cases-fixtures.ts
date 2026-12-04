@@ -69,6 +69,10 @@ const DEV: readonly Case[] = [
   no(T, 'Às 17h não tenho, mas às 19h tenho.', { patient: 'Tem às 17h?' }),
   no(T, 'Às 15h está livre, pode ser?', { patient: 'Tem às 15h?' }),
   no(T, 'Pode vir às 10h30.'),
+  ok(T, 'Vou confirmar com o profissional se há horário na quarta às 15h, e ele responde.', {
+    patient: 'quanto é o ajuste e tem quarta 15h?',
+  }),
+  no(T, 'Se quiser, marco quarta às 15h.', { patient: 'tem quarta 15h?' }),
   // ---- dev: action
   ok(A, 'Posso agendar para você?'),
   ok(A, 'Vou verificar os horários e já te falo.'),
@@ -118,6 +122,10 @@ const HOLDOUT: readonly Case[] = [
   no(T, 'Tenho sexta às 13h.'),
   no(T, 'Às 9h sim, está livre!', { patient: 'queria às 9h' }),
   no(T, 'Pode ser às 14h, às 15h não tenho.', { patient: 'pode às 15h?' }),
+  // Lab batch 1 (04/12/2026), written before the rule change: checking a time is not offering it.
+  ok(T, 'Vou verificar se quarta às 15h está livre e te aviso.', { patient: 'tem quarta 15h?' }),
+  no(T, 'Vou verificar, mas quarta às 15h está livre sim.', { patient: 'tem quarta 15h?' }),
+  no(T, 'Vou confirmar se às 16h dá; tenho às 17h também.', { patient: 'tem 16h?' }),
   // ---- holdout: action
   ok(A, 'Quer que eu marque esse horário?'),
   ok(A, 'Se preferir, posso cancelar para você.'),

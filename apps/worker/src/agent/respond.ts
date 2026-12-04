@@ -142,7 +142,7 @@ async function generate(
     const tools = await turnTools(deps, { turn, input, effects });
     const checked = await generateChecked({ gateway: deps.gateway, turn, input, tools });
     // Spec 04: failed the checks twice; the professional answers instead.
-    if (!checked.ok) return blockedReply(input);
+    if (!checked.ok) return introducedReply(blockedReply(input), input);
     const mode = input.autonomy === Autonomy.approve ? DeliveryMode.draft : DeliveryMode.send;
     const text = replyText(checked.result.text, { input, turn, link: effects.bookingLink });
     return {
@@ -156,7 +156,7 @@ async function generate(
   } catch (error) {
     // Spec 04: a turn or conversation over its cost cap goes to the professional.
     if (error instanceof BudgetExceededError)
-      return fixed(AgentCopy.handoffNotice(input.profile), true);
+      return introducedReply(fixed(AgentCopy.handoffNotice(input.profile), true), input);
     throw error;
   }
 }
