@@ -54,6 +54,8 @@ export interface RespondInput {
   tenantId: string;
   conversationId: string;
   turnId: string;
+  /** turn_version claimed: the tools' writes re-check it (spec 03). */
+  version: number;
   messages: readonly TurnMessage[];
 }
 

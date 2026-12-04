@@ -18,6 +18,8 @@ export const AgendaError = {
   calendarUnavailable: 'agenda_externa_indisponivel',
   /** Booked here, but Google rejected the event: not confirmed to the patient. */
   notSynced: 'agendamento_nao_sincronizado',
+  /** The conversation moved on (new message or human control) while the tool ran: nothing done. */
+  turnChanged: 'conversa_mudou',
 } as const;
 export type AgendaError = (typeof AgendaError)[keyof typeof AgendaError];
 

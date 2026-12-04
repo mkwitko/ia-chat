@@ -7,7 +7,8 @@ import {
 import type { Db, Tx } from '../index.ts';
 import { finishBook, removeEvent } from '../calendar/sync.ts';
 import type { Calendars } from '../calendar/link.ts';
-import { withStageSync } from '../customers/sync.ts';
+import type { TurnRef } from '../conversation/send-lock.ts';
+import { lockKey, synced } from './turn-write.ts';
 import { assertBelowLimit, assertNotice, ownedLive, professionalFor } from './guards.ts';
 import { loadScope } from './availability.ts';
 import { toView } from './view.ts';
@@ -46,6 +47,8 @@ export interface BookRequest {
   calendar?: Calendars | undefined;
   /** H-52: hold the slot until the deposit is confirmed; no message goes out before that. */
   deposit?: DepositHold | undefined;
+  /** Assistant tools: refuse if the conversation moved on before the commit. */
+  turn?: TurnRef | undefined;
 }
 
 export interface MoveRequest extends Omit<BookRequest, 'serviceId'> {
@@ -60,6 +63,7 @@ export interface CancelRequest {
   appointmentId: string;
   now: Date;
   calendar?: Calendars | undefined;
+  turn?: TurnRef | undefined;
 }
 
 export async function bookAppointment(db: Db, req: BookRequest) {
@@ -103,12 +107,6 @@ export async function cancelAppointment(db: Db, req: CancelRequest) {
   return result;
 }
 
-/** The customer's stage history follows the booking, in the same transaction (spec 10, "Clientes"). */
-const synced =
-  <T>(req: { tenantId: string; contactId: string; now: Date }, work: (tx: Tx) => Promise<T>) =>
-  (tx: Tx) =>
-    withStageSync(tx, req, () => work(tx));
-
 async function runAgenda<T>(
   db: Db,
   tenantId: string,
@@ -124,6 +122,7 @@ async function runAgenda<T>(
 }
 
 async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
+  await lockKey(tx, req.key);
   const done = await tx.appointment.findFirst({
     where: { idempotencyKey: req.key },
     include: { service: true, professional: true },
@@ -164,6 +163,7 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
 }
 
 async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
+  await lockKey(tx, req.key);
   const done = await tx.appointment.findFirst({
     where: { idempotencyKey: req.key },
     include: { service: true, professional: true },

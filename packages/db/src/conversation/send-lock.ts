@@ -32,6 +32,27 @@ export function turnMayDeliver(locked: LockedConversation | null, version: numbe
   return locked?.control === ConversationControl.ai && locked.turnVersion === version;
 }
 
+/** The assistant turn a side effect belongs to (spec 03, "Trava de envio" for effects). */
+export interface TurnRef {
+  conversationId: string;
+  version: number;
+}
+
+/**
+ * Same check as the send lock, for a tool's write: call it inside the write's transaction, after
+ * any network read and before the commit. False when a new message bumped the version or a
+ * human took over.
+ *
+ * Linearization point: the `for update` on the conversation row. Inbound messages
+ * (scheduleTurn) and takeovers (setControl) bump turn_version/control with an UPDATE of that
+ * same row, so they serialize with the write: a bump committed before the lock is seen here and
+ * the write is refused; a bump that comes after waits for the write to commit and counts as
+ * "after the operation" (the next turn sees the effect). Never a check-then-act gap.
+ */
+export async function turnStillCurrent(tx: Tx, turn: TurnRef): Promise<boolean> {
+  return turnMayDeliver(await lockConversation(tx, turn.conversationId), turn.version);
+}
+
 export interface OutboundRecord {
   tenantId: string;
   conversationId: string;

@@ -1,6 +1,7 @@
 import { MS_PER_DAY, addDays, zonedToUtc, type LocalDate } from '@app/core';
 import { failure, findService, serviceMissing, ToolError } from '@app/agent';
 import { joinWaitlist } from '@app/db';
+import { TURN_CHANGED, turnOf } from './turn-guard.ts';
 import { tool } from 'ai';
 import * as z from 'zod';
 import type { ToolContext } from './tools.ts';
@@ -43,13 +44,15 @@ export function waitlistTool(context: ToolContext) {
       const windowEnd = zonedToUtc(addDays(localDate(ate), 1), 0, timezone);
       const days = (windowEnd.getTime() - windowStart.getTime()) / MS_PER_DAY;
       if (days <= 0 || days > MAX_WAIT_DAYS) return failure(WaitlistError.invalidRange);
-      await joinWaitlist(db, {
+      const entry = await joinWaitlist(db, {
         tenantId,
         contactId,
         serviceId: service.id,
         windowStart,
         windowEnd,
+        turn: turnOf(context),
       });
+      if (!entry) return TURN_CHANGED;
       return { lista_de_espera: { servico: service.name, de, ate, aviso: NOTICE } };
     },
   });

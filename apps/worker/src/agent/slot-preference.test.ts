@@ -70,6 +70,7 @@ async function offer(periodo?: string): Promise<Option[]> {
     ...scope,
     db,
     timezone: 'America/Sao_Paulo',
+    turnVersion: 0,
     health: () => Promise.resolve(false),
     now: NOW,
     turnId: randomUUID(),

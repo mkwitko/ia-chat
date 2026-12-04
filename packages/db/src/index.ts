@@ -77,20 +77,14 @@ export {
 } from './conversation/control.ts';
 export {
   lockConversation,
+  turnStillCurrent,
   recordOutbound,
   turnMayDeliver,
   type LockedConversation,
   type OutboundRecord,
 } from './conversation/send-lock.ts';
 export { findPendingDraft, type PendingDraft } from './conversation/draft.ts';
-export {
-  bookAppointment,
-  cancelAppointment,
-  rescheduleAppointment,
-  type BookRequest,
-  type CancelRequest,
-  type MoveRequest,
-} from './agenda/appointments.ts';
+export * from './agenda/appointments.ts';
 export {
   calendarAccessToken,
   createCalendarResolver,

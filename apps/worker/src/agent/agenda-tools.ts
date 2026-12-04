@@ -1,5 +1,11 @@
 import { Feature } from '@app/core';
-import { AgendaError, AppointmentCreator, bookAppointment, rescheduleAppointment } from '@app/db';
+import {
+  AgendaError,
+  AppointmentCreator,
+  bookAppointment,
+  rescheduleAppointment,
+  type BookRequest,
+} from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import {
@@ -17,6 +23,7 @@ import { cancelTool, confirmTool, listTool, outcome } from './appointment-tools.
 import type { ToolContext } from './tools.ts';
 import { waitlistTool } from './waitlist-tool.ts';
 import { depositHold, depositOutput } from './deposit.ts';
+import { TURN_CHANGED, turnKey, turnOf, writeInTurn } from './turn-guard.ts';
 import { bookingLinkTools } from './booking-link-tool.ts';
 
 // Agenda plan tools (spec 04, "Ferramentas"; spec 05). Booking, moving and cancelling happen
@@ -67,8 +74,22 @@ export function agendaTools(context: ToolContext, features: ReadonlySet<Feature>
   };
 }
 
+/** Agenda tools that change something (booking, Pix hold, cancel, confirm, waitlist). */
+const EFFECT_TOOLS: ReadonlySet<string> = new Set([
+  AgendaToolName.book,
+  AgendaToolName.reschedule,
+  AgendaToolName.cancel,
+  AgendaToolName.confirm,
+  AgendaToolName.waitlist,
+]);
+
+/** H-84, approve mode: availability, listing and handoff stay; the professional books. */
+export function withoutEffects(tools: ToolSet): ToolSet {
+  return Object.fromEntries(Object.entries(tools).filter(([name]) => !EFFECT_TOOLS.has(name)));
+}
+
 function bookTool(context: ToolContext) {
-  const { db, tenantId, contactId, turnId, now } = context;
+  const { db, tenantId } = context;
   return tool({
     description:
       'Agenda o horário que o paciente escolheu e confirmou. O horário precisa ter sido oferecido em uma mensagem anterior (por consultar_horarios ou pelo aviso da lista de espera).',
@@ -86,20 +107,10 @@ function bookTool(context: ToolContext) {
       const choice = { serviceId: service.id, startsAt, confirmado, profissional };
       const gate = await gateOf(context, choice);
       if (gate.refusal) return gate.refusal;
-      await rememberName(context, nome_paciente);
+      if (!(await rememberName(context, nome_paciente))) return TURN_CHANGED;
       const deposit = await depositHold(context, service);
-      const result = await bookAppointment(db, {
-        tenantId,
-        contactId,
-        serviceId: service.id,
-        professionalId: gate.professionalId,
-        startsAt,
-        key: `${turnId}:${AgendaToolName.book}:${startsAt.toISOString()}`,
-        createdBy: AppointmentCreator.ai,
-        now,
-        calendar: await calendarOf(context),
-        deposit,
-      });
+      const slot = { serviceId: service.id, professionalId: gate.professionalId, startsAt };
+      const result = await book(context, { ...slot, deposit });
       const done = outcome(context, result);
       return deposit && result.ok
         ? { ...done, ...(await depositOutput(context, result.value.id)) }
@@ -108,14 +119,32 @@ function bookTool(context: ToolContext) {
   });
 }
 
-function rememberName({ db, tenantId, contactId }: ToolContext, name: string) {
-  return db.withTenant(tenantId, (tx) =>
+type BookSlot = Pick<BookRequest, 'serviceId' | 'professionalId' | 'startsAt' | 'deposit'>;
+
+/** The booking itself, under the turn guard (the write re-checks turn_version, spec 03). */
+async function book(context: ToolContext, slot: BookSlot) {
+  const { db, tenantId, contactId, now } = context;
+  return bookAppointment(db, {
+    ...slot,
+    tenantId,
+    contactId,
+    key: `${turnKey(context)}:${AgendaToolName.book}:${slot.startsAt.toISOString()}`,
+    createdBy: AppointmentCreator.ai,
+    now,
+    calendar: await calendarOf(context),
+    turn: turnOf(context),
+  });
+}
+
+function rememberName(context: ToolContext, name: string) {
+  const { contactId } = context;
+  return writeInTurn(context, (tx) =>
     tx.contact.updateMany({ where: { id: contactId, name: null }, data: { name } }),
   );
 }
 
 function rescheduleTool(context: ToolContext) {
-  const { db, tenantId, contactId, turnId, now } = context;
+  const { db, tenantId, contactId, now } = context;
   return tool({
     description:
       'Remarca um agendamento para o horário que o paciente escolheu e confirmou (oferecido antes por consultar_horarios). Se o novo horário falhar, o original continua.',
@@ -140,10 +169,11 @@ function rescheduleTool(context: ToolContext) {
         appointmentId: agendamento,
         professionalId: gate.professionalId,
         startsAt,
-        key: `${turnId}:${AgendaToolName.reschedule}:${agendamento}:${startsAt.toISOString()}`,
+        key: `${turnKey(context)}:${AgendaToolName.reschedule}:${agendamento}:${startsAt.toISOString()}`,
         createdBy: AppointmentCreator.ai,
         now,
         calendar: await calendarOf(context),
+        turn: turnOf(context),
       });
       return outcome(context, result);
     },

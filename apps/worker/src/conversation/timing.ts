@@ -12,6 +12,7 @@ export interface Generation {
   tenantId: string;
   conversationId: string;
   turnId: string;
+  version: number;
   messages: readonly TurnMessage[];
   lastProviderMessageId: string | null;
 }
@@ -42,6 +43,7 @@ export async function generateInTime(deps: TurnDeps, input: Generation): Promise
     tenantId: input.tenantId,
     conversationId: input.conversationId,
     turnId: input.turnId,
+    version: input.version,
     messages: input.messages,
   });
   answer.catch(() => undefined); // a failure after the abort is no longer anyone's business

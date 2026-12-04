@@ -78,7 +78,7 @@ O cache mais barato expira em 5 minutos. Paciente costuma demorar mais que isso.
 Implementação (E-13, 24/11/2026):
 
 - O prompt de produção fica em `packages/ai/src/agent` (`conversationBlocks`) e recebe um perfil tipado. A bateria da E-07 monta o perfil da clínica fictícia e chama a mesma função: avaliar é sempre avaliar o prompt de produção.
-- Nível de autonomia e nome do assistente ficam no tenant (`autonomy`, padrão `approve`; `assistant_name`). Em `approve`, o turno grava `turns.draft_text` e não envia; a aprovação entra com o inbox (E-16). Respostas fixas (urgência, opt-out) saem sem esperar aprovação.
+- Nível de autonomia e nome do assistente ficam no tenant (`autonomy`, padrão `approve`; `assistant_name`). Em `approve`, o turno grava `turns.draft_text` e não envia; a aprovação entra com o inbox (E-16). Nesse modo o assistente não recebe as ferramentas com efeito (agendar, remarcar, cancelar, confirmar presença, lista de espera; H-84): nada acontece antes da aprovação, e o profissional agenda pelo painel. Respostas fixas (urgência, opt-out) saem sem esperar aprovação.
 - Decisão (E-18b, 25/11/2026): em `off` não há nenhuma chamada de LLM, nem o juízo de urgência do Jev. Valem só as regras determinísticas: a lista de termos de urgência continua respondendo a mensagem do SAMU (texto fixo, sem modelo) e avisando o profissional; opt-out e figurinha seguem como sempre; o resto recebe a mensagem fixa de ausência (`AgentCopy.away`). O teste prova zero chamadas ao gateway.
 - A ferramenta de transferência só marca a intenção. O turno troca o controle sob a trava de envio, depois de mandar o aviso ao paciente (RF-35); senão a própria troca descartaria o aviso.
 - Identificação: se a primeira resposta da conversa não trouxer o nome do assistente, a frase de apresentação é acrescentada no início, de forma determinística.
@@ -125,6 +125,15 @@ Determinística, antes do envio:
 | Texto vazio ou com marcação de sistema | Regerar |
 
 Implementação (E-14, 24/11/2026): `validateReply` em `packages/ai/src/agent/validate.ts`, função pura usada pelo agente. Horários permitidos: os que vieram de ferramenta neste turno e os que o próprio tenant escreveu no cadastro (horário de atendimento, base de conhecimento, instruções). Datas citadas ainda não são conferidas (entra com a agenda, E-19). Reprovou, uma nova tentativa recebe a lista do que foi barrado; reprovou de novo, a conversa vai para o profissional com o aviso fixo. Depois das regras, o Jev confere orientação clínica na resposta (limiar 0,85) e urgência na mensagem do paciente (0,50); fora do ar, valem só as regras.
+
+Ajustes das regras (03/12/2026), medidos por um conjunto rotulado de 70 respostas fictícias (`validate-cases-fixtures.ts`, `validate-cases.test.ts`) dividido em `dev` (usado para ajustar) e `holdout` (só mede), com precisão e recall por regra impressos no teste:
+
+- Preço: "200 reais" sem "R$" conta como valor e passa pela mesma conferência do catálogo (antes só era barrado quando a especialidade proíbe preço). "A partir de R$ 150" passa quando 150 está no catálogo. Valor negado ("não custa R$ 150") ou repetido do paciente continua barrado se não estiver no catálogo nem em ferramenta: o paciente não é fonte de preço.
+- Horário: duração não é horário ("dura 1h", "em até 2h", "leva cerca de 1h30": número com "h" logo depois de dura, leva, em, em até, por, duração de, cerca de, aproximadamente, mais de, menos de). Um horário que o paciente escreveu pode aparecer só na oração que o nega ("às 15h não tenho", "esse horário das 17h não está livre", "às 9h está indisponível"); a oração termina em vírgula, ponto, ponto e vírgula, dois-pontos ou "mas", então "às 17h não tenho, mas às 19h tenho" barra o 19h inventado. Pergunta com horário ("você prefere às 15h?") é oferta: só passa se o horário veio de ferramenta ou de oferta anterior.
+- Ação e pagamento: afirmação logo depois de "não" não é afirmação ("ainda não está agendado", "não marquei", "não recebemos o Pix"). Corrigido também "remarquei" e "desmarquei", que eram lidos como agendamento (o radical "remarc" não casa com a grafia com "q") e passavam quando havia um agendamento no turno. Este veio de um erro no holdout e foi corrigido por ser defeito de código, não ajuste de regra; o caso continua no holdout e o número do holdout de ação depois da correção fica contaminado por ele.
+- Futuro e condicional ("posso agendar", "vou verificar", "o profissional confirma o valor", "quando o pagamento for confirmado") já passavam.
+
+Conhecido e não ajustado (achado no holdout, que não é usado para ajustar): "Pagamento recebido, obrigada!" sem verbo de estado passa. Entra no `dev` numa próxima rodada.
 
 ## Juízos tipados (Jev)
 

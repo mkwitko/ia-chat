@@ -31,6 +31,8 @@ export interface ReplyRules {
   forbiddenTerms: readonly string[];
   /** HH:MM allowed without a tool: opening hours and existing appointments. */
   allowedTimes: readonly string[];
+  /** HH:MM the patient wrote: allowed only where the reply says the time is not available. */
+  patientTimes?: readonly string[];
   facts: ToolFacts;
 }
 
@@ -39,18 +41,32 @@ const CENTS_PER_REAL = 100;
 const LAST_HOUR = 23;
 // Digits and dots, then optional cents; a trailing period is punctuation ("R$ 180.").
 const MONEY = /R\$\s?([\d.]+)(?:,(\d{2}))?/g;
+// "200 reais", "uns 90 reais": a value written out without "R$" is still a price.
+const MONEY_REAIS = /\b([\d.]+)(?:,(\d{2}))? ?reais\b/gi;
 const TRAILING_DOT = /\.$/;
 const REAIS = /\d\s?reais\b/i;
 // "15h", "15h30", "16:30": hours, a colon or "h", optional minutes.
 const TIME = /(\d{1,2})[:h](\d{0,2})\b/gi;
+// A duration, not a time of day: "dura 1h", "em até 2h", "leva cerca de 1h30".
+const DURATION_BEFORE =
+  /(?:^|\P{L})(?:dura|leva|em|em até|por|duração de|cerca de|aproximadamente|mais de|menos de)$/iu;
+const FILLER_END = /\s(?:uns|umas)$/iu;
+const LOOKBEHIND = 24;
+// "não agendei", "ainda não recebemos o Pix": a denied claim is not a claim.
+const DENIED_BEFORE = /(?:^|[^\p{L}])não\s+$/iu;
+// Clause of a reply: a time the patient asked for may appear only in a clause that denies it.
+const CLAUSE_BREAK = /[,.;:!?\n]|(?:^|[^\p{L}])mas(?=[^\p{L}]|$)/iu;
+const DENIAL = /(?:^|[^\p{L}])(?:não|indisponível|ocupad[oa])(?=[^\p{L}]|$)/iu;
 const SYSTEM_MARKUP = /<\/?[a-z_]+>|\{\s*"|\[\s*\{/i;
 const FIRST_PERSON_CLAIM = /\b(?:agendei|marquei|cancelei|desmarquei|remarquei)\b/gi;
+const RESCHEDULE_STEM = 'remar';
+const CANCEL_STEMS = ['cancel', 'desmar'];
 const STATE_CLAIM =
   /\b(?:está|esta|ficou|foi|estão|ficaram|foram) (?:agendad|marcad|cancelad|desmarcad|remarcad|confirmad)/gi;
 // "Recebemos o Pix", "o sinal foi confirmado": past tense only; "quando for confirmado" is fine.
 const PAYMENT_CLAIMS = [
-  /\b(?:recebi|recebemos|confirmei|confirmamos)\b[^.!?\n]{0,30}\b(?:pix|pagamento|sinal|transfer[êe]ncia|valor)\b/i,
-  /\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b[^.!?\n]{0,20}\b(?:foi|est[áa]|ficou) (?:recebid|confirmad|compensad|aprovad)/i,
+  /\b(?:recebi|recebemos|confirmei|confirmamos)\b[^.!?\n]{0,30}\b(?:pix|pagamento|sinal|transfer[êe]ncia|valor)\b/gi,
+  /\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b[^.!?\n]{0,20}\b(?:foi|est[áa]|ficou) (?:recebid|confirmad|compensad|aprovad)/gi,
 ];
 const CLINICAL = [
   /\btome\b/i,
@@ -81,10 +97,7 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
     priceViolation(text, rules),
     timeViolation(text, rules),
     claimViolation(text, rules.facts),
-    PAYMENT_CLAIMS.some((claim) => claim.test(text)) &&
-    !rules.facts.actions.includes(ActionKind.paid)
-      ? Violation.unconfirmedPayment
-      : null,
+    paymentViolation(text, rules.facts),
     rules.forbiddenTerms.some((term) => termPattern(term).test(text))
       ? Violation.forbiddenTerm
       : null,
@@ -95,7 +108,7 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
 }
 
 function priceViolation(text: string, rules: ReplyRules): Violation | null {
-  const values = [...text.matchAll(MONEY)].map(
+  const values = [...text.matchAll(MONEY), ...text.matchAll(MONEY_REAIS)].map(
     ([, reais = '0', cents = '0']) =>
       Number(reais.replace(TRAILING_DOT, '').replace(DOTS, '')) * CENTS_PER_REAL + Number(cents),
   );
@@ -113,30 +126,67 @@ function linkViolation(text: string, facts: ToolFacts): Violation | null {
 
 function timeViolation(text: string, rules: ReplyRules): Violation | null {
   const allowed = new Set([...rules.allowedTimes, ...rules.facts.times]);
-  return timesIn(text).some((time) => !allowed.has(time)) ? Violation.unknownTime : null;
+  const patient = new Set(rules.patientTimes);
+  const invented = timeMatches(text).some(({ time, index }) => {
+    if (allowed.has(time) || isDuration(text, index)) return false;
+    return !(patient.has(time) && DENIAL.test(clauseAt(text, index)));
+  });
+  return invented ? Violation.unknownTime : null;
 }
 
 /** Every time of day written in a text, as HH:MM. Also used to allow the profile's own times. */
 export function timesIn(text: string): string[] {
+  return timeMatches(text).map(({ time }) => time);
+}
+
+function timeMatches(text: string) {
   return [...text.matchAll(TIME)]
-    .map(([, hours = '', minutes = '']) => ({
+    .map(({ 1: hours = '', 2: minutes = '', index }) => ({
       hours: Number(hours),
       minutes: minutes.padEnd(PAD, '0'),
+      index,
     }))
     .filter(({ hours }) => hours <= LAST_HOUR)
-    .map(({ hours, minutes }) => `${String(hours).padStart(PAD, '0')}:${minutes}`);
+    .map(({ hours, minutes, index }) => ({
+      time: `${String(hours).padStart(PAD, '0')}:${minutes}`,
+      index,
+    }));
+}
+
+const isDuration = (text: string, index: number) =>
+  DURATION_BEFORE.test(before(text, index).trimEnd().replace(FILLER_END, ''));
+
+const before = (text: string, index: number) => text.slice(Math.max(0, index - LOOKBEHIND), index);
+
+/** The clause around a position: from the last break before it to the next break after it. */
+function clauseAt(text: string, index: number): string {
+  const head = text.slice(0, index).split(CLAUSE_BREAK).at(-1) ?? '';
+  const tail = text.slice(index).split(CLAUSE_BREAK)[0] ?? '';
+  return head + tail;
+}
+
+const claims = (text: string, patterns: readonly RegExp[]) =>
+  patterns
+    .flatMap((pattern) => [...text.matchAll(pattern)])
+    .filter((match) => !DENIED_BEFORE.test(before(text, match.index)))
+    .map(([claim]) => claim.toLowerCase());
+
+function paymentViolation(text: string, facts: ToolFacts): Violation | null {
+  if (facts.actions.includes(ActionKind.paid)) return null;
+  return claims(text, PAYMENT_CLAIMS).length ? Violation.unconfirmedPayment : null;
 }
 
 function claimViolation(text: string, facts: ToolFacts): Violation | null {
-  for (const [claim] of [...text.matchAll(FIRST_PERSON_CLAIM), ...text.matchAll(STATE_CLAIM)]) {
-    if (!facts.actions.includes(actionOf(claim.toLowerCase()))) return Violation.unconfirmedAction;
-  }
-  return null;
+  const unproven = claims(text, [FIRST_PERSON_CLAIM, STATE_CLAIM]).some(
+    (claim) => !facts.actions.includes(actionOf(claim)),
+  );
+  return unproven ? Violation.unconfirmedAction : null;
 }
 
 function actionOf(claim: string): ActionKind {
-  if (claim.includes('remarc')) return ActionKind.rescheduled;
-  if (claim.includes('cancel') || claim.includes('desmarc')) return ActionKind.cancelled;
+  // Stems, not "remarc"/"desmarc": "remarquei" and "desmarquei" are spelled with "q".
+  if (claim.includes(RESCHEDULE_STEM)) return ActionKind.rescheduled;
+  if (CANCEL_STEMS.some((stem) => claim.includes(stem))) return ActionKind.cancelled;
   return ActionKind.booked;
 }
 

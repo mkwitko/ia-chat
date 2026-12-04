@@ -1,9 +1,10 @@
 import { Identity } from '@app/ai';
-import { Autonomy, IdentityMode, KnowledgeSource, MessageType } from '@app/db';
+import { Autonomy, IdentityMode, KnowledgeSource, MessageType, Plan } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { agentWith, conversation, db, scripted, subscribePush, turnOf } from './agent-fixtures.ts';
 import { AgentCopy } from '@app/agent';
 import { ToolName } from './tools.ts';
+import { AgendaToolName } from './agenda-tools.ts';
 
 const AWAY_PERSONA = {
   identity: Identity.assistant,
@@ -122,6 +123,20 @@ describe('conversation agent (E-13)', () => {
       mode: 'draft',
       handoff: false,
     });
+  });
+
+  it('approve mode offers no effect tool: nothing is booked before the approval (H-84)', async () => {
+    const seen = async (autonomy: Autonomy) => {
+      const scope = await conversation({ autonomy, answered: true, plan: Plan.agenda });
+      const fake = scripted([{ text: 'Tenho horários na segunda.' }]);
+      await agentWith(fake.model)(turnOf(scope, ['quero agendar']));
+      return fake.toolNames[0] ?? [];
+    };
+    const draft = await seen(Autonomy.approve);
+    expect(draft).toEqual(expect.arrayContaining([AgendaToolName.availability, ToolName.handoff]));
+    for (const name of [AgendaToolName.book, AgendaToolName.reschedule, AgendaToolName.cancel])
+      expect(draft).not.toContain(name);
+    expect(await seen(Autonomy.auto)).toContain(AgendaToolName.book);
   });
 
   it('marks the handoff and records the unanswered question through the tools', async () => {
