@@ -90,6 +90,8 @@ export interface PendingDraft {
   turnId: string;
   text: string;
   version: number;
+  /** H-84: what approving also does ("agendar Avaliação, sexta-feira, 05/12, 15:00"); null: nothing. */
+  action: string | null;
 }
 
 export interface ConversationDetail extends Omit<ConversationSummary, 'lastMessage'> {

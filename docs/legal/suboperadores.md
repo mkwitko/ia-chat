@@ -15,7 +15,7 @@ Lista pública e versionada. Para cada fornecedor no exterior, o mecanismo de tr
 | OpenAI (via Vercel AI Gateway) | Modelos de linguagem que geram as respostas; transcrição de áudio | Texto das conversas, áudios, contexto de agenda | Estados Unidos | Cláusulas-padrão ANPD |
 | Anthropic (via Vercel AI Gateway) | Modelos de linguagem de reserva e de escalada | Texto das conversas, contexto de agenda | Estados Unidos | Cláusulas-padrão ANPD |
 | TypeSafe (modelo Jev) | Verificações automáticas: urgência, confirmação, validação da resposta, presença de dado de saúde | Trechos do texto das conversas | Estados Unidos (informado na documentação do provedor em 24/11/2026) | Cláusulas-padrão ANPD |
-| Langfuse (Langfuse Cloud) | Registro técnico das chamadas de IA, para qualidade e custo | Texto das conversas com nome e telefone mascarados | União Europeia | Cláusulas-padrão ANPD |
+| Langfuse (Langfuse Cloud) | Registro técnico das chamadas de IA, para qualidade e custo | Só metadados técnicos (modelo, tokens, latência, custo, ids), sem texto de conversa | União Europeia | Cláusulas-padrão ANPD |
 | Functional Software, Inc. (Sentry) | Relatórios de erro | Dados técnicos, **sem conteúdo de mensagem**, com telefone e e-mail removidos | Exterior, conforme a região da conta | Cláusulas-padrão ANPD, se fora do Brasil |
 | Axiom, Inc. | Registros técnicos (logs) | Identificadores e códigos técnicos, **sem conteúdo de mensagem** | Exterior, conforme a região da conta | Cláusulas-padrão ANPD, se fora do Brasil |
 

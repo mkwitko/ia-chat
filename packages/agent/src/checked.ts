@@ -78,7 +78,6 @@ async function attempt(call: CheckedCall, previous: readonly Violation[]) {
     system: [...conversationBlocks(input.profile, input.state), ...feedback],
     messages: input.history,
     tools,
-    personalNames: input.personalNames,
   });
   return { result, violations: await check(gateway, { turn, input, result }) };
 }
@@ -96,7 +95,7 @@ async function check(
     sensitivity: input.profile.sensitivity,
     forbiddenTerms: input.forbiddenTerms,
     // Times the tenant wrote anywhere in its profile are facts too (hours, knowledge, arrival).
-    allowedTimes: [...profileTimes(input), ...offeredTimes(input)],
+    allowedTimes: [...profileTimes(input), ...offeredTimes(input), ...committedTimes(input)],
     patientTimes: textTimes(input, USER_ROLE),
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
   });
@@ -121,6 +120,11 @@ function toolOutputsOf(messages: readonly ModelMessage[]): ToolOutput[] {
         : [],
     );
   });
+}
+
+/** Times of the appointments the state shows: read from the agenda tables (committed.ts). */
+function committedTimes({ state }: AgentInput): string[] {
+  return [...state.appointments, ...state.done].flatMap(timesIn);
 }
 
 /** Times the assistant already offered in earlier replies: those replies passed this same check. */

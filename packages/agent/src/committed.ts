@@ -1,0 +1,77 @@
+import { AppointmentStatus, PaymentStatus, type Tx } from '@app/db';
+import { whenLabel } from './proposal.ts';
+
+// Spec 04, "Contexto do prompt": what the agenda says now, read from the appointments and
+// payments tables (the only source of truth). A write that committed while its reply was
+// discarded (turn changed, draft discarded) still shows here, so the next turn knows it.
+
+const LIVE: AppointmentStatus[] = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
+
+const STATUS: Record<AppointmentStatus, string> = {
+  [AppointmentStatus.scheduled]: 'agendado',
+  [AppointmentStatus.confirmed]: 'presença confirmada',
+  [AppointmentStatus.cancelled]: 'cancelado',
+  [AppointmentStatus.completed]: 'atendido',
+  [AppointmentStatus.no_show]: 'faltou',
+};
+
+/** H-52: the deposit as the payments table has it; never an amount the reply could misquote. */
+const DEPOSIT_WAITING = 'sinal pendente';
+const DEPOSIT: Partial<Record<PaymentStatus, string>> = {
+  [PaymentStatus.pending]: DEPOSIT_WAITING,
+  [PaymentStatus.held]: DEPOSIT_WAITING,
+  [PaymentStatus.paid]: 'sinal pago',
+};
+
+const DONE_PREFIX = 'Agendamento feito nesta conversa: ';
+const MOVED_PREFIX = 'Remarcação feita nesta conversa: ';
+
+interface Row {
+  startsAt: Date;
+  status: AppointmentStatus;
+  rescheduledFromId: string | null;
+  service: { name: string };
+  payments: { status: PaymentStatus }[];
+}
+
+export interface CommittedScope {
+  conversationId: string;
+  contactId: string;
+  /** Older actions are in the summary already; null: since the conversation began. */
+  since: Date | null;
+  now: Date;
+  timezone: string;
+}
+
+export async function loadCommitted(tx: Tx, scope: CommittedScope) {
+  const include = { service: true, payments: true } as const;
+  const upcoming = await tx.appointment.findMany({
+    where: { contactId: scope.contactId, status: { in: LIVE }, startsAt: { gte: scope.now } },
+    include,
+    orderBy: { startsAt: 'asc' },
+  });
+  // Assistant writes carry the conversation id first in their idempotency key (turn-guard.ts).
+  const mine = await tx.appointment.findMany({
+    where: {
+      contactId: scope.contactId,
+      idempotencyKey: { startsWith: `${scope.conversationId}:` },
+      ...(scope.since ? { createdAt: { gte: scope.since } } : {}),
+    },
+    include,
+    orderBy: { createdAt: 'asc' },
+  });
+  return {
+    appointments: upcoming.map((row) => line(row, scope.timezone)),
+    done: mine.map((row) => doneLine(row, scope.timezone)),
+  };
+}
+
+function line(row: Row, timezone: string): string {
+  const deposit = row.payments.map((payment) => DEPOSIT[payment.status]).find(Boolean);
+  const state = deposit ? `${STATUS[row.status]}, ${deposit}` : STATUS[row.status];
+  return `${row.service.name}, ${whenLabel(row.startsAt, timezone)} (${state})`;
+}
+
+function doneLine(row: Row, timezone: string): string {
+  return (row.rescheduledFromId ? MOVED_PREFIX : DONE_PREFIX) + line(row, timezone);
+}

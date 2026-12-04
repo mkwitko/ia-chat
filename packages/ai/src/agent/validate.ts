@@ -66,7 +66,16 @@ const STATE_CLAIM =
 // "Recebemos o Pix", "o sinal foi confirmado": past tense only; "quando for confirmado" is fine.
 const PAYMENT_CLAIMS = [
   /\b(?:recebi|recebemos|confirmei|confirmamos)\b[^.!?\n]{0,30}\b(?:pix|pagamento|sinal|transfer[êe]ncia|valor)\b/gi,
-  /\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b[^.!?\n]{0,20}\b(?:foi|est[áa]|ficou) (?:recebid|confirmad|compensad|aprovad)/gi,
+  /\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b[^.!?\n]{0,20}\b(?:foi|est[áa]|ficou) (?:recebid|confirmad|compensad|aprovad|identificad)/gi,
+  // "Pagamento recebido", "O Pix já caiu": noun then past participle.
+  /\b(?:pix|pagamento|sinal|transfer[êe]ncia)\s+(?:j[áa]\s+)?(?:recebid|confirmad|compensad|aprovad|identificad|caiu)/gi,
+  // A receipt only counts as paid when the reply closes the matter; "recebi o comprovante, o
+  // profissional vai confirmar" is just an acknowledgement.
+  /\b(?:recebi|recebemos)\b[^.!?\n]{0,30}\bcomprovante\b[^.!?\n]{0,15}\b(?:tudo (?:certo|ok|certinho)|pode (?:vir|ficar) tranquil)/gi,
+  /\bcomprovante\s+(?:recebid|chegou)(?![^.!?\n]*\b(?:profissional|vai (?:conferir|confirmar|verificar))\b)/gi,
+  // "Já caiu aqui o seu Pix".
+  /\bcaiu\b[^.!?\n]{0,20}\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b/gi,
+  /\btudo certo com (?:o|a|seu|sua) (?:\w+ ){0,2}(?:pix|pagamento|sinal|comprovante)\b/gi,
 ];
 const CLINICAL = [
   /\btome\b/i,

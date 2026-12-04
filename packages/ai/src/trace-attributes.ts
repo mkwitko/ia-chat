@@ -8,7 +8,7 @@ interface TraceScope {
 
 /**
  * Trace-level attributes for Langfuse: one trace per task call, grouped by conversation
- * (session). Only ids here: propagated metadata is not masked.
+ * (session). Only ids here: metadata is not stripped.
  */
 export function traceAttributes(
   name: string,

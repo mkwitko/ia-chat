@@ -41,7 +41,6 @@ const request = {
       content: `Sou ${FICTITIOUS_NAME}, meu telefone é ${FICTITIOUS_PHONE}. Diga olá usando meu nome.`,
     },
   ],
-  personalNames: [FICTITIOUS_NAME],
 };
 
 const live = createAiGateway({ ...deps, resolver: real, judgeProvider: judgeDown });

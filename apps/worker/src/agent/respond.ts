@@ -29,7 +29,6 @@ import { isOptedOut, recordClientConsent } from './client-consent.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
-import { withoutEffects } from './agenda-tools.ts';
 import { withBookingLink, type BookingLinkConfig } from './booking-link-tool.ts';
 
 // Spec 04, "Fluxo de um turno": pre-filters, context, one model call with tools, limits.
@@ -152,6 +151,7 @@ async function generate(
       costMicroUsd: checked.result.costMicroUsd,
       mode,
       handoff: effects.handoff,
+      proposal: mode === DeliveryMode.draft ? effects.proposal : undefined,
     };
   } catch (error) {
     // Spec 04: a turn or conversation over its cost cap goes to the professional.
@@ -165,7 +165,7 @@ async function turnTools(
   deps: AgentDeps,
   { turn, input, effects }: { turn: RespondInput; input: AgentInput; effects: ToolEffects },
 ) {
-  const tools = conversationTools(
+  return conversationTools(
     {
       db: deps.db,
       tenantId: turn.tenantId,
@@ -180,12 +180,12 @@ async function turnTools(
       calendar: deps.calendar,
       bookingLink: deps.bookingLink,
       features: await tenantFeatures(deps.db, turn.tenantId),
+      // H-84: a draft waits for the professional; effect tools only propose, the approval acts.
+      proposeOnly: input.autonomy === Autonomy.approve,
     },
     // H-70: closed now and "next business day only": no agenda tools, only the essentials.
     input.state.nextDayOnly ? Plan.essencial : input.plan,
   );
-  // H-84: a draft waits for the professional, so nothing may happen before the approval.
-  return input.autonomy === Autonomy.approve ? withoutEffects(tools) : tools;
 }
 
 /** H-52: the Pix code goes alone after the answer; a draft carries it for the professional to see. */

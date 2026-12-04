@@ -10,6 +10,9 @@ import { DraftCopy as Copy } from './inbox-copy';
 import { ensureOnline } from './online';
 
 const CONFLICT = 409;
+/** The API's codes for a 409 on a draft: stale, or the proposed action failed (H-84). */
+const STALE_DRAFT = 'stale_draft';
+const SLOT_TAKEN = 'slot_taken';
 const EDIT_FIELD = 'draft-edit';
 const TITLE_ID = 'draft-title';
 const Mode = { view: 'view', edit: 'edit' } as const;
@@ -53,6 +56,7 @@ export function DraftCard({
       ) : (
         <p className="text-base whitespace-pre-wrap">{draft.text}</p>
       )}
+      <ProposalLine action={draft.action} />
       <p className="text-sm text-muted-foreground">{Copy.hint}</p>
       {/* Phone: "Enviar" across the top, the other actions side by side below it (never one alone). */}
       <div className="grid grid-cols-2 gap-2 *:first:col-span-2 sm:flex sm:flex-wrap">
@@ -60,6 +64,16 @@ export function DraftCard({
         {mode === Mode.edit && <EditButtons {...buttons} text={text.trim()} />}
       </div>
     </section>
+  );
+}
+
+/** H-84: what approving also does (book, move...), said before the professional taps. */
+function ProposalLine({ action }: Readonly<{ action: string | null }>) {
+  if (!action) return null;
+  return (
+    <p className="text-sm font-medium">
+      {Copy.onApprove} {action}
+    </p>
   );
 }
 
@@ -136,8 +150,11 @@ function EditButtons({ busy, run, go, text }: Readonly<Buttons & { text: string 
   );
 }
 
-const failureText = (error: Error) =>
-  error instanceof ApiError && error.status === CONFLICT ? Copy.stale : Copy.failed;
+function failureText(error: Error): string {
+  if (!(error instanceof ApiError) || error.status !== CONFLICT) return Copy.failed;
+  if (error.code === STALE_DRAFT) return Copy.stale;
+  return error.code === SLOT_TAKEN ? Copy.slotTaken : Copy.actionFailed;
+}
 
 /** Offline actions are refused, not queued (spec 10); a stale draft (409) says so. */
 function runner(decide: ReturnType<typeof useDecideDraft>, turnId: string): Run {

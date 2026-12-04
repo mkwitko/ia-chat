@@ -4,8 +4,10 @@ import {
   MessageAuthor,
   TurnState,
   type MessageType,
+  type PendingDraft,
   type Tx,
 } from '@app/db';
+import { proposalLabel, proposalSchema } from '@app/agent';
 import { MediaState, readMediaInfo } from '@app/core';
 import * as z from 'zod';
 import { HandoffReason, handoffReasonOf } from './handoff-reason.ts';
@@ -171,10 +173,16 @@ export async function readConversation(tx: Tx, conversationId: string) {
     state,
     handoffReason: handoffReasonOf({ ...row, needsYou: state === InboxState.needsYou }),
     unreadCount: row.unreadCount,
-    draft,
+    draft: draft && draftView(draft),
     messages: messages.toReversed().map((m) => messageView(m, conversationId)),
     events: audit.map((entry) => controlEvent(entry.createdAt, entry.after)),
   };
+}
+
+/** H-84: the panel reads what the approval will do, never the raw proposal. */
+function draftView({ turnId, text, version, proposal }: PendingDraft) {
+  const parsed = proposalSchema.safeParse(proposal);
+  return { turnId, text, version, action: parsed.success ? proposalLabel(parsed.data) : null };
 }
 
 const controlAfter = z.object({
