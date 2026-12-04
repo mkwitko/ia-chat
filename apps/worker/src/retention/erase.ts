@@ -19,6 +19,7 @@ const ERASERS: readonly Eraser[] = [
   (tx, tenantId) => tx.turn.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.scheduledMessage.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.anamnesisForm.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.bookingLink.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.anamnesisSettings.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.payment.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.packageEntry.deleteMany({ where: { tenantId } }),

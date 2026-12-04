@@ -29,6 +29,7 @@ import { isOptedOut, recordClientConsent } from './client-consent.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
+import { withBookingLink, type BookingLinkConfig } from './booking-link-tool.ts';
 
 // Spec 04, "Fluxo de um turno": pre-filters, context, one model call with tools, limits.
 
@@ -45,6 +46,8 @@ export interface AgentDeps {
   calendar?: CalendarResolver;
   /** Structured events without message content. */
   log?: EventLog | undefined;
+  /** H-83: the web origin and key of the booking link; absent, the tool is not offered. */
+  bookingLink?: BookingLinkConfig | undefined;
 }
 
 const NO_LOG: EventLog = () => undefined;
@@ -148,6 +151,7 @@ async function generate(
         effects,
         health: healthGuard({ gateway: deps.gateway, log: deps.log ?? NO_LOG, scope: turn }),
         calendar: deps.calendar,
+        bookingLink: deps.bookingLink,
         features: await tenantFeatures(deps.db, turn.tenantId),
       },
       // H-70: closed now and "next business day only": no agenda tools, only the essentials.
@@ -156,13 +160,12 @@ async function generate(
     const checked = await generateChecked({ gateway: deps.gateway, turn, input, tools });
     // Spec 04: failed the checks twice; the professional answers instead.
     if (!checked.ok) return blockedReply(input);
-    const { result } = checked;
     const mode = input.autonomy === Autonomy.approve ? DeliveryMode.draft : DeliveryMode.send;
-    const text = audioNotice(identified(result.text, input), turn);
+    const text = replyText(checked.result.text, { input, turn, link: effects.bookingLink });
     return {
       ...withPixCode(text, { mode, code: effects.pixCode }),
-      model: modelKey(result.model),
-      costMicroUsd: result.costMicroUsd,
+      model: modelKey(checked.result.model),
+      costMicroUsd: checked.result.costMicroUsd,
       mode,
       handoff: effects.handoff,
     };
@@ -181,6 +184,14 @@ function withPixCode(
 ) {
   if (!code) return { text };
   return mode === DeliveryMode.draft ? { text: `${text}\n\n${code}` } : { text, followUp: code };
+}
+
+/** The model's text with the persona, the audio notice and the booking link (H-83) in code. */
+function replyText(
+  text: string,
+  { input, turn, link }: { input: AgentInput; turn: RespondInput; link: string | undefined },
+): string {
+  return withBookingLink(audioNotice(identified(text, input), turn), link);
 }
 
 /** Spec 03: an audio cut at three minutes is always said, whatever the model wrote. */

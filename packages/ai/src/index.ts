@@ -39,10 +39,15 @@ export {
   type AgentState,
 } from './agent/prompt.ts';
 export type { AgentBusiness, AgentPackage, AgentPlace } from './agent/business.ts';
-export { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from './agent/rules.ts';
+export {
+  BOOKING_LINK_INSTRUCTION,
+  BOOKING_LINK_TOOL_TEXT,
+  UNANSWERED_DONE,
+  UNANSWERED_TOOL_TEXT,
+} from './agent/rules.ts';
 export type { AgentPreferences } from './agent/details.ts';
 export { JUDGE_QUESTIONS, JUDGE_THRESHOLDS, JudgeQuestionId } from './agent/judgments.ts';
-export { ActionKind } from './agent/facts.ts';
+export { ActionKind, BOOKING_LINK_KEY } from './agent/facts.ts';
 export {
   timesIn,
   factsFromToolOutputs,

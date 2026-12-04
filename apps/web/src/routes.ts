@@ -4,6 +4,8 @@ export const Route = {
   invite: '/convite/:token',
   /** H-81: the client's questionnaire, public; the token is in the fragment. */
   anamnesis: '/anamnese',
+  /** H-83: the client's personal booking link, public; the token is in the fragment. */
+  booking: '/agendar',
   forgotPassword: '/esqueci-a-senha',
   resetPassword: '/nova-senha',
   start: '/comecar',

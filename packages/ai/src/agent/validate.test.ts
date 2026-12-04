@@ -14,7 +14,7 @@ const rules = (overrides: Partial<ReplyRules> = {}): ReplyRules => ({
   sensitivity: Sensitivity.health,
   forbiddenTerms: ['cura', 'garantido'],
   allowedTimes: ['08:00', '12:00'],
-  facts: { cents: [], times: [], actions: [] },
+  facts: { cents: [], times: [], actions: [], links: [] },
   ...overrides,
 });
 
@@ -44,7 +44,7 @@ describe('output validation (spec 04, A-07)', () => {
     expect(validateReply('Tenho quinta às 15h ou às 16:30.', rules())).toEqual([
       Violation.unknownTime,
     ]);
-    const facts = { cents: [], times: ['15:00', '16:30'], actions: [] };
+    const facts = { cents: [], times: ['15:00', '16:30'], actions: [], links: [] };
     expect(validateReply('Tenho quinta às 15h ou às 16:30.', rules({ facts }))).toEqual([]);
     expect(validateReply('Atendemos a partir das 8h.', rules())).toEqual([]);
   });
@@ -58,7 +58,7 @@ describe('output validation (spec 04, A-07)', () => {
     expect(
       validateReply(
         'Prontinho, está agendado!',
-        rules({ facts: { cents: [], times: [], actions: ['booked'] } }),
+        rules({ facts: { cents: [], times: [], actions: ['booked'], links: [] } }),
       ),
     ).toEqual([]);
   });
@@ -129,7 +129,7 @@ describe('facts from tool results', () => {
       },
       { tool: 'cancelar', output: { erro: 'too_late' } },
     ]);
-    expect(facts).toEqual({ cents: [18_000], times: ['15:00'], actions: ['booked'] });
+    expect(facts).toEqual({ cents: [18_000], times: ['15:00'], actions: ['booked'], links: [] });
   });
 });
 
@@ -166,5 +166,26 @@ describe('deposit claims (H-52: only a paid status allows them)', () => {
       { tool: 'agendar', output: { sinal: { expira_em: '2027-01-07T10:30:00-03:00' } } },
     ]);
     expect(facts.times).toEqual(['10:30']);
+  });
+});
+
+describe("booking link (H-83: only the tool's link)", () => {
+  const link = 'https://app.example/agendar#tenant.segredo-ficticio';
+  const facts = factsFromToolOutputs([
+    { tool: 'enviar_link_agendamento', output: { link_agendamento: link } },
+  ]);
+
+  it('accepts the link the tool made, even before punctuation', () => {
+    expect(validateReply(`Escolha aqui: ${link}.`, rules({ facts }))).toEqual([]);
+  });
+
+  it('blocks a booking link that did not come from the tool', () => {
+    const made = 'Escolha aqui: https://app.example/agendar#outro-token';
+    expect(validateReply(made, rules({ facts }))).toEqual([Violation.unknownLink]);
+    expect(validateReply(`Escolha aqui: ${link}`, rules())).toEqual([Violation.unknownLink]);
+  });
+
+  it('leaves other links alone', () => {
+    expect(validateReply('Nosso site: https://consultorio.example', rules())).toEqual([]);
   });
 });
