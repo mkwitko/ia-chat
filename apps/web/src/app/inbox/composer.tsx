@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useSendMessage } from './inbox-api';
 import { ConversationCopy as Copy } from './inbox-copy';
 import { ensureOnline } from './online';
+import { sendFailureText } from './send-failure-text';
 
 const FIELD = 'composer';
 const MAX_LENGTH = 4096; // same limit as the API
@@ -24,7 +25,7 @@ export function Composer({
       onSuccess: () => {
         setText('');
       },
-      onError: () => notifyError(Copy.sendFailed),
+      onError: (error) => notifyError(sendFailureText(error, Copy.sendFailed)),
     });
   };
   return (

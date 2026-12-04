@@ -142,6 +142,21 @@ export const ConversationCopy = defineMessages({
   [Locale.enUS]: {},
 });
 
+/** One message per `reason` the API gives when the channel refuses a send (what to do, in order). */
+export const SendFailureCopy = defineMessages({
+  [Locale.ptBR]: {
+    recipient_not_allowed:
+      'Esse número ainda não pode receber mensagens do número de teste. Cadastre-o na Meta.',
+    outside_window:
+      'Passou de 24 horas desde a última mensagem do cliente. Use um modelo de mensagem.',
+    undeliverable: 'Esse número não está no WhatsApp ou não recebe mensagens. Confira o cadastro.',
+    rate_limited: 'Foram muitos envios em pouco tempo. Espere alguns minutos e tente de novo.',
+    auth_expired: 'A conexão com o WhatsApp venceu. Reconecte em Mais › WhatsApp.',
+    disconnected: 'A conexão com o WhatsApp caiu. Reconecte em Mais › WhatsApp.',
+  },
+  [Locale.enUS]: {},
+});
+
 export const DraftCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Resposta do assistente para você aprovar',

@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/api';
 import { DraftAction, useDecideDraft, type PendingDraft } from './inbox-api';
 import { DraftCopy as Copy } from './inbox-copy';
 import { ensureOnline } from './online';
+import { sendFailureText } from './send-failure-text';
 
 const CONFLICT = 409;
 /** The API's codes for a 409 on a draft: stale, or the proposed action failed (H-84). */
@@ -151,7 +152,8 @@ function EditButtons({ busy, run, go, text }: Readonly<Buttons & { text: string 
 }
 
 function failureText(error: Error): string {
-  if (!(error instanceof ApiError) || error.status !== CONFLICT) return Copy.failed;
+  if (!(error instanceof ApiError) || error.status !== CONFLICT)
+    return sendFailureText(error, Copy.failed);
   if (error.code === STALE_DRAFT) return Copy.stale;
   return error.code === SLOT_TAKEN ? Copy.slotTaken : Copy.actionFailed;
 }

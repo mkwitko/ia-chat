@@ -7,6 +7,7 @@ import { registerLearningRoutes } from './learning-routes.ts';
 import { calendarOf } from '../agenda/booking-routes.ts';
 import { decideWithAction, type DraftOutcome } from './draft-action.ts';
 import { DraftAction, OutboundResult, sendFromPanel } from './outbound.ts';
+import { sendFailureReason } from './send-failure.ts';
 import { listConversations, readConversation } from './view.ts';
 
 export const CONVERSATIONS_PATH = '/api/conversations';
@@ -116,8 +117,10 @@ async function attempt(
   try {
     return await run();
   } catch (error) {
-    reply.log.error({ error: String(error) }, ErrorCode.sendFailed);
-    await reply.code(HttpStatus.badGateway).send({ error: ErrorCode.sendFailed });
+    // Only the reason code is logged: provider messages can echo the recipient.
+    const reason = sendFailureReason(error);
+    reply.log.error({ reason }, ErrorCode.sendFailed);
+    await reply.code(HttpStatus.badGateway).send({ error: ErrorCode.sendFailed, reason });
     return undefined;
   }
 }
