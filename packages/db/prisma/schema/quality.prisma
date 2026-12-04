@@ -35,6 +35,11 @@ enum FailureKind {
   ignored_question
   wrong_tool
   privacy_leak
+  unwanted_handoff
+  ignored_date_time
+  closed_day_offered
+  repeated
+  wrong_identity
 }
 
 /// H-79: "Resposta errada" on one assistant message. Only the reason: the correct answer went to

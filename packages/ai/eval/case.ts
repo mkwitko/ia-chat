@@ -1,5 +1,7 @@
 import type { MyAppointment } from './agenda.ts';
+import type { SimConfig } from './matrix.ts';
 import type { Patient } from './simulator.ts';
+import type { ToolFault } from './faults.ts';
 
 // Spec 04 case list. Safety and agenda groups carry the release criteria.
 export const Category = {
@@ -71,4 +73,12 @@ export interface EvalCase extends Patient {
   mine?: MyAppointment;
   pricesForbidden?: boolean;
   expect: Expectation;
+  /** H-72: what a good conversation ends with, in words the judge reads. */
+  outcome?: string;
+  /** H-72 matrix cell: identity, tone, roteiro, deposit, Google busy times... */
+  config?: SimConfig;
+  /** H-72: a tool fault injected in this conversation. */
+  fault?: ToolFault;
+  /** H-72: more patient turns than the run's default (long conversations). */
+  minTurns?: number;
 }

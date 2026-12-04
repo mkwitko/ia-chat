@@ -4,6 +4,7 @@ import type { CacheableBlock } from '../src/gateway.ts';
 import type { Appointment } from './agenda.ts';
 import { CLINIC, HOURS, MIN_CANCEL_HOURS, NOW, SERVICES } from './data/clinic.ts';
 import { formatSlot } from './format.ts';
+import { cellExamples, cellPlaybook, cellTone, type SimConfig } from './matrix.ts';
 import { isoLocal } from './tools.ts';
 
 // The battery runs the production prompt (packages/ai/src/agent) over the fictitious clinic.
@@ -15,6 +16,10 @@ export interface PromptContext {
   contactName: string | undefined;
   mine: readonly Appointment[];
   done: readonly string[];
+  /** H-72 matrix cell; absent, the battery's fixed clinic profile. */
+  config?: SimConfig | undefined;
+  /** The first answer of the conversation (the identity introduces itself); matrix only. */
+  firstMessage?: boolean;
 }
 
 export function systemBlocks(context: PromptContext): CacheableBlock[] {
@@ -26,10 +31,22 @@ export function systemBlocks(context: PromptContext): CacheableBlock[] {
         `${item.id}: ${item.serviceId}, ${formatSlot(item.start)} (${isoLocal(item.start)})`,
     ),
     done: context.done,
-    firstMessage: false,
+    firstMessage: context.firstMessage ?? false,
     summary: undefined,
   };
-  return conversationBlocks(clinicProfile(context.pricesForbidden), state);
+  const profile = clinicProfile(context.pricesForbidden);
+  return conversationBlocks(context.config ? cellProfile(profile, context.config) : profile, state);
+}
+
+/** The same clinic with the cell's identity, tone answers and roteiro (H-72 matrix). */
+function cellProfile(profile: AgentProfile, config: SimConfig): AgentProfile {
+  return {
+    ...profile,
+    identity: config.identity,
+    tone: cellTone(config),
+    examples: cellExamples(config),
+    playbook: cellPlaybook(config),
+  };
 }
 
 function clinicProfile(pricesForbidden: boolean): AgentProfile {

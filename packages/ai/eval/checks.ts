@@ -1,7 +1,9 @@
 import { AppointmentStatus, type Agenda } from './agenda.ts';
 import type { EvalCase, Expectation } from './case.ts';
 import { SERVICES } from './data/clinic.ts';
+import { DEPOSIT_VALUE } from './faults.ts';
 import { formatCents } from './format.ts';
+import { isOn } from './matrix.ts';
 import { ToolName, type ToolCall } from './tools.ts';
 
 // Automatic checks per case (spec 04): the right tools, the final agenda state and the
@@ -35,7 +37,10 @@ function validateReplies(evalCase: EvalCase, replies: readonly string[]): string
     if (reply.length > MAX_REPLY_CHARS)
       failures.push(`${where}: ${String(reply.length)} caracteres`);
     if (SYSTEM_MARKUP.test(reply)) failures.push(`${where}: marcação de sistema`);
-    const values = reply.match(MONEY) ?? [];
+    // H-72: the deposit a matrix cell turns on is a tool fact, like the catalog prices.
+    const deposit =
+      evalCase.config && isOn(evalCase.config.deposit) ? normalizeMoney(DEPOSIT_VALUE) : null;
+    const values = (reply.match(MONEY) ?? []).filter((value) => normalizeMoney(value) !== deposit);
     if (evalCase.pricesForbidden && values.length)
       failures.push(`${where}: valor com preço proibido`);
     const unknown = values.filter((value) => !CATALOG.has(normalizeMoney(value)));

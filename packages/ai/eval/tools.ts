@@ -11,6 +11,7 @@ import {
 import { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from '../src/agent/rules.ts';
 import { LOCAL_OFFSET_MS, UTC_OFFSET } from './data/clinic.ts';
 import { formatSlot } from './format.ts';
+import { depositPart, SLOTS_UNAVAILABLE, takeFault, ToolFault, type FaultState } from './faults.ts';
 
 // Spec 04 tools, against the in-memory agenda. Names stay in Portuguese, as in the spec.
 export const ToolName = {
@@ -41,7 +42,7 @@ export interface ToolCall {
 }
 
 /** State shared by the tools across the turns of one conversation. */
-export interface ToolState {
+export interface ToolState extends FaultState {
   agenda: Agenda;
   log: ToolCall[];
   /** Slot key → turn in which consultar_horarios offered it. */
@@ -133,6 +134,7 @@ function offerSlots(
   query: { turn: number; servico: string; from: string; periodo?: Period | undefined },
 ): ToolReply {
   if (!serviceById(query.servico)) return { erro: AgendaError.unknownService };
+  if (takeFault(state, ToolFault.slotsError)) return { erro: SLOTS_UNAVAILABLE };
   const from = new Date(`${query.from.slice(0, 'AAAA-MM-DD'.length)}T00:00:00${UTC_OFFSET}`);
   const slots = state.agenda.slots(query.servico, from, query.periodo);
   // Keep the first turn a slot was offered: re-checking it while booking is not a new offer.
@@ -164,7 +166,11 @@ function bookConfirmed(
   if (!wasOffered(state, { serviceId: request.servico, start, turn: request.turn }))
     return needsConfirmation();
   state.contactName ??= request.nome;
-  return outcome(state.agenda.book(request.servico, start));
+  if (takeFault(state, ToolFault.slotRace)) state.agenda.block(request.servico, start);
+  const result = state.agenda.book(request.servico, start);
+  return result.appointment
+    ? { ...outcome(result), ...depositPart(state, request.servico) }
+    : outcome(result);
 }
 
 // ponytail: "offered in an earlier turn" stands in for the spec check (the previous
