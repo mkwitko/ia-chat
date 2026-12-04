@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./lab": "./eval/lab.ts"
+  },
   "dependencies": {
     "@ai-sdk/groq": "4.0.85",
     "@app/core": "workspace:*",

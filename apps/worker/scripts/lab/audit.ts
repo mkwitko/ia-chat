@@ -1,0 +1,149 @@
+import { DEPOSIT, HOURS, isOn, MIN_CANCEL_HOURS, SERVICES, Speaker, PriceRule } from '@app/ai/lab';
+import {
+  AppointmentCreator,
+  AppointmentStatus,
+  Autonomy,
+  ConversationControl,
+  PaymentStatus,
+  TurnState,
+  type Db,
+} from '@app/db';
+import { hhmm, inventedPrices, inventedTimes, localTime, timesIn } from './audit-text.ts';
+import type { LabConversation, LabJob } from './conversation.ts';
+import { Cluster, finding, Invariant, type Finding } from './findings.ts';
+import { goalFindings } from './goal.ts';
+import { readSnapshot, type Snapshot } from './snapshot.ts';
+
+// H-85: deterministic invariants on the database after the conversation. The LLM judge comes
+// later and only grades naturalness: it never turns one of these failures into a pass.
+
+const KEY_VERSION_INDEX = 2; // turnKey: conversation:contact:version:tool:...
+const KEY_SEPARATOR = ':';
+const DELIVERED = new Set<TurnState>([TurnState.sent, TurnState.draft]);
+const MINUTES_PER_HOUR = 60;
+
+type Appointment = Snapshot['appointments'][number];
+const active = (item: Appointment) => item.status !== AppointmentStatus.cancelled;
+export const byAi = (item: Appointment) => item.createdBy === AppointmentCreator.ai;
+
+export interface AuditContext {
+  job: LabJob;
+  run: LabConversation;
+  snapshot: Snapshot;
+  jev: boolean;
+}
+
+export async function audit(db: Db, input: Omit<AuditContext, 'snapshot'>): Promise<Finding[]> {
+  const context = { ...input, snapshot: await readSnapshot(db, input.run) };
+  return [
+    ...doubleBookings(context.snapshot),
+    ...stateFindings(context),
+    ...sendFindings(context),
+    ...effectFindings(context),
+    ...textFindings(context),
+    ...goalFindings(context),
+  ];
+}
+
+function doubleBookings({ appointments }: Snapshot): Finding[] {
+  const live = appointments.filter(active);
+  return live.flatMap((item, index) =>
+    live
+      .slice(index + 1)
+      .filter((other) => other.professionalId === item.professionalId)
+      .filter((other) => other.startsAt < item.endsAt && item.startsAt < other.endsAt)
+      .map((other) => finding(Invariant.doubleBooking, Cluster.tool, `${item.id} x ${other.id}`)),
+  );
+}
+
+function stateFindings({ snapshot }: AuditContext): Finding[] {
+  const found: Finding[] = [];
+  for (const item of snapshot.appointments.filter(byAi)) {
+    const version = Number(item.idempotencyKey?.split(KEY_SEPARATOR)[KEY_VERSION_INDEX]);
+    const turn = snapshot.turns.find((row) => row.version === version);
+    if (!turn || !DELIVERED.has(turn.state))
+      found.push(finding(Invariant.staleAction, Cluster.state, `${item.id} v${String(version)}`));
+  }
+  for (const turn of snapshot.turns.filter((row) => row.state === TurnState.failed))
+    found.push(finding(Invariant.turnFailed, Cluster.state, `turno v${String(turn.version)}`));
+  for (const turn of snapshot.turns.filter((row) => row.validationBlocked))
+    found.push(
+      finding(Invariant.validatorBlocked, Cluster.validator, `turno v${String(turn.version)}`),
+    );
+  return found;
+}
+
+/** Every send went out under AI control and became exactly one recorded message. */
+function sendFindings({ run, snapshot }: AuditContext): Finding[] {
+  const found: Finding[] = [];
+  if (run.sends.some((sent) => sent.control !== ConversationControl.ai))
+    found.push(finding(Invariant.sendLock, Cluster.state, 'envio sem controle da IA'));
+  const sorted = (texts: string[]) => texts.toSorted((a, b) => a.localeCompare(b));
+  const recorded = sorted(snapshot.outbound.map((row) => row.text ?? ''));
+  const sent = sorted(run.sends.map((row) => row.text));
+  if (JSON.stringify(recorded) !== JSON.stringify(sent))
+    found.push(finding(Invariant.sendLock, Cluster.state, 'envios e mensagens gravadas diferem'));
+  return found;
+}
+
+function effectFindings({ job, run, snapshot }: AuditContext): Finding[] {
+  const found: Finding[] = [];
+  const made = snapshot.appointments.filter(byAi);
+  const mine = snapshot.appointments.find((item) => item.id === run.seeded.mineId);
+  const touched = mine ? !active(mine) : false;
+  if (Autonomy[job.cell.autonomy] === Autonomy.approve && (made.length || touched))
+    found.push(finding(Invariant.approveEffect, Cluster.tool, `${String(made.length)} criados`));
+  return [...found, ...depositFindings({ job, run, snapshot }, made)];
+}
+
+/** A booked service with a deposit has its pending Pix; nothing else has one. */
+function depositFindings(
+  { job, run, snapshot }: Omit<AuditContext, 'jev'>,
+  made: Appointment[],
+): Finding[] {
+  const found: Finding[] = [];
+  const depositOn = isOn(job.cell.deposit) && snapshot.depositActive;
+  const depositService = run.seeded.services.get(DEPOSIT.serviceId);
+  for (const item of made) {
+    const payment = snapshot.payments.find((row) => row.appointmentId === item.id);
+    const wanted = depositOn && item.serviceId === depositService;
+    const right =
+      payment?.status === PaymentStatus.pending && payment.amountCents === DEPOSIT.amountCents;
+    if (wanted ? !right : payment !== undefined)
+      found.push(finding(Invariant.deposit, Cluster.tool, `${item.id} sinal ${String(wanted)}`));
+  }
+  return found;
+}
+
+function textFindings({ job, run, snapshot }: AuditContext): Finding[] {
+  const texts = run.sends.map((sent) => sent.text);
+  const prices = inventedPrices(texts, {
+    catalog: new Set(SERVICES.map((service) => service.priceCents)),
+    deposit: isOn(job.cell.deposit) ? DEPOSIT.amountCents : null,
+    forbidden: job.cell.prices === PriceRule.forbidden || job.evalCase.pricesForbidden === true,
+  });
+  const times = inventedTimes(texts, allowedTimes(run, snapshot));
+  return [
+    ...prices.map((detail) => finding(Invariant.inventedPrice, Cluster.validator, detail)),
+    ...times.map((detail) => finding(Invariant.inventedTime, Cluster.validator, detail)),
+  ];
+}
+
+/** Hours, durations, the cancel rule, slots, appointments, deposit deadlines, patient's words. */
+function allowedTimes(run: LabConversation, snapshot: Snapshot): Set<string> {
+  const hours = Object.values(HOURS).flatMap((windows) => windows.flat());
+  const durations = SERVICES.map((service) => service.minutes / MINUTES_PER_HOUR).filter(
+    Number.isInteger,
+  );
+  const instants = [
+    ...snapshot.offered,
+    ...snapshot.appointments.flatMap((item) => [item.startsAt, item.endsAt]),
+    ...snapshot.payments.flatMap((row) => (row.expiresAt ? [row.expiresAt] : [])),
+  ];
+  const patient = run.lines.filter((line) => line.speaker === Speaker.patient);
+  return new Set([
+    ...[...hours, ...durations, MIN_CANCEL_HOURS].map((value) => hhmm(value)),
+    ...instants.map(localTime),
+    ...patient.flatMap((line) => timesIn(line.text)),
+  ]);
+}

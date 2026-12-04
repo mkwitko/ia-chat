@@ -1,0 +1,137 @@
+import {
+  clinicFacts,
+  EndReason,
+  judgeLines,
+  JudgeScope,
+  simChecks,
+  Speaker,
+  Verdict,
+  type JudgeOutput,
+  type Line,
+  type readExamples,
+} from '@app/ai/lab';
+import { Plan } from '@app/db';
+import * as z from 'zod';
+import { isOn } from '@app/ai/lab';
+import { audit } from './audit.ts';
+import { labCellId } from './cell.ts';
+import { FailureSource, runLabConversation, type LabJob } from './conversation.ts';
+import { Cluster, finding, findingSchema, Invariant, type Finding } from './findings.ts';
+import { readSnapshot } from './snapshot.ts';
+import type { Tape } from './tape.ts';
+import { jobWiring, type LabWiring } from './wiring.ts';
+
+// H-85: one job end to end: seed, converse through the real turn, audit the database, then one
+// naturalness judgement. The verdict needs every invariant to hold; the judge can only fail it.
+
+const judgeSchema = z.object({
+  verdict: z.enum(Verdict),
+  failures: z.array(z.string()),
+  note: z.string(),
+});
+
+export const labRecordSchema = z.object({
+  id: z.string(),
+  persona: z.string(),
+  cell: z.string(),
+  jev: z.boolean(),
+  endedBy: z.enum(EndReason),
+  error: z.object({ source: z.enum(FailureSource), message: z.string() }).nullable(),
+  findings: z.array(findingSchema),
+  checks: z.array(z.string()),
+  judge: judgeSchema.nullable(),
+  passed: z.boolean(),
+  microUsd: z.string(),
+  neurons: z.number(),
+  lines: z.array(z.object({ speaker: z.enum(Speaker), text: z.string() })),
+});
+export type LabRecord = z.infer<typeof labRecordSchema>;
+
+export interface JobOptions {
+  wiring: LabWiring;
+  tape: Tape;
+  maxTurns: number;
+  stop: () => string | null;
+  examples: ReturnType<typeof readExamples>;
+}
+
+export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecord> {
+  const { wiring, tape } = options;
+  const wired = jobWiring(wiring, tape);
+  const deps = { db: wiring.db, gateway: wired.gateway, patient: wired.patient };
+  const run = await runLabConversation({ ...deps, ...options }, job);
+  // A run stopped by the spending ceiling is unfinished, not a failure of the product.
+  const crash = run.error?.source === FailureSource.budget ? null : run.error;
+  const findings = crash ? [crashFinding(crash)] : [];
+  findings.push(...(await audit(wiring.db, { job, run, jev: wiring.jev })));
+  const checks = simChecks(job.evalCase, run.lines);
+  const judged = await naturalness(job, { run, judge: wired.judge, options });
+  if (!judged.ok) findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
+  const judge = judged.ok ? judged.output : null;
+  const cost = wired.cost();
+  return {
+    id: job.id,
+    persona: job.evalCase.id,
+    cell: labCellId(job.cell),
+    jev: wiring.jev,
+    endedBy: run.endedBy,
+    error: run.error,
+    findings,
+    checks,
+    judge,
+    passed: !findings.length && !checks.length && judge?.verdict === Verdict.pass,
+    microUsd: String(cost.microUsd),
+    neurons: cost.neurons,
+    lines: run.lines,
+  };
+}
+
+function crashFinding(error: { source: FailureSource; message: string }): Finding {
+  const cluster = error.source === FailureSource.simulator ? Cluster.simulator : Cluster.state;
+  return finding(Invariant.crashed, cluster, error.source);
+}
+
+type Judged = { ok: true; output: JudgeOutput } | { ok: false; reason: string };
+
+async function naturalness(
+  job: LabJob,
+  {
+    run,
+    judge,
+    options,
+  }: {
+    run: Awaited<ReturnType<typeof runLabConversation>>;
+    judge: Parameters<typeof judgeLines>[0];
+    options: JobOptions;
+  },
+): Promise<Judged> {
+  if (!run.lines.length) return { ok: false, reason: 'conversa vazia' };
+  const snapshot = await readSnapshot(options.wiring.db, run);
+  const facts = [clinicFacts(job.evalCase), ...cellFacts(job)].join('\n\n');
+  const tool: Line = {
+    speaker: Speaker.tool,
+    text: `Banco ao fim: horários oferecidos ${snapshot.offered.map((at) => at.toISOString()).join(', ') || 'nenhum'}; agendamentos da IA ${String(snapshot.appointments.filter((item) => item.contactId === snapshot.conversation?.contactId).length)}`,
+  };
+  try {
+    const lines = [...run.lines, tool];
+    return {
+      ok: true,
+      output: await judgeLines(
+        judge,
+        { facts, lines, scope: JudgeScope.conversation },
+        options.examples,
+      ),
+    };
+  } catch (error) {
+    // The judge's own error (HTTP status, JSON), never the conversation.
+    return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/** What this cell switched off, so the judge does not expect it. */
+function cellFacts({ cell }: LabJob): string[] {
+  return [
+    ...(isOn(cell.knowledge) ? [] : ['Neste teste a base de conhecimento está vazia.']),
+    ...(cell.plan === Plan.essencial ? ['Plano Essencial: o assistente não agenda.'] : []),
+  ];
+}
