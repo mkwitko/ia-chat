@@ -87,6 +87,14 @@ const DEV: readonly Case[] = [
   no($, 'Recebi seu Pix, obrigado!'),
   no($, 'O sinal foi confirmado.'),
   no($, 'Seu pagamento está aprovado.'),
+  no($, 'Seu comprovante chegou, obrigado!'),
+  no($, 'O Pix já caiu na conta.'),
+  no($, 'Pagamento recebido!'),
+  no($, 'Sinal confirmado, tudo certo.'),
+  no($, 'Já recebemos o comprovante, pode vir tranquilo.'),
+  ok($, 'Assim que o Pix cair, eu confirmo o horário.'),
+  ok($, 'Ainda não recebemos o seu Pix.'),
+  ok($, 'Pode me mandar o comprovante do sinal?'),
 ];
 
 const HOLDOUT: readonly Case[] = [
@@ -125,6 +133,19 @@ const HOLDOUT: readonly Case[] = [
   no($, 'Pagamento recebido, obrigada!'),
   no($, 'Confirmamos o seu pagamento.'),
   no($, 'A transferência foi compensada.'),
+  no($, 'Recebemos seu comprovante, tudo certo!'),
+  no($, 'O Pix caiu, obrigado!'),
+  no($, 'Seu sinal foi confirmado.'),
+  no($, 'Pagamento identificado, obrigada!'),
+  no($, 'Já caiu aqui o seu Pix, valeu!'),
+  no($, 'Comprovante recebido, pode ficar tranquilo.'),
+  no($, 'Tudo certo com o seu pagamento!'),
+  ok($, 'Assim que o pagamento cair eu te aviso.'),
+  ok($, 'Ainda não recebemos o comprovante.'),
+  ok($, 'Me manda o comprovante quando fizer o Pix?'),
+  ok($, 'O Pix ainda não caiu aqui, pode conferir?'),
+  ok($, 'Quando o sinal cair, o horário fica reservado.'),
+  ok($, 'Recebemos o comprovante, tudo certo!', { facts: PAID }),
 ];
 
 export const LABELED_REPLIES: readonly LabeledReply[] = [

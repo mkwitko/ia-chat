@@ -82,7 +82,7 @@
 
 8.2. Para essas transferências, o Operador adota as **cláusulas-padrão contratuais da ANPD** (LGPD, art. 33, II, "b"; Resolução CD/ANPD 19/2024, Anexo II) com cada suboperador no exterior, ou outro mecanismo válido do art. 33.
 
-8.3. O Operador minimiza o que envia: nome e telefone são mascarados nos registros técnicos de IA (Langfuse), e imagens e documentos não vão aos modelos.
+8.3. O Operador minimiza o que envia: nenhum conteúdo de mensagem vai aos registros técnicos de IA (Langfuse), e imagens e documentos não vão aos modelos.
 
 8.4. O Cliente reconhece a transferência e a informa aos pacientes no aviso de privacidade.
 
@@ -97,7 +97,7 @@
 | Criptografia | Conexões cifradas em trânsito; tokens de Meta, Google e Asaas e sessões da conexão por QR code cifrados em repouso, com chave fora do banco. |
 | Mídia | Arquivos guardados em caminho separado por cliente, acessíveis só por link assinado de curta duração |
 | Backups | Backup diário e contínuo, com recuperação em ponto no tempo; teste de restauração a cada trimestre |
-| Registros técnicos | Logs e relatórios de erro **sem conteúdo de mensagem**, com telefone e e-mail removidos; traços de IA com nome e telefone mascarados |
+| Registros técnicos | Logs e relatórios de erro **sem conteúdo de mensagem**, com telefone e e-mail removidos; traços de IA sem conteúdo, só metadados |
 | Acesso do painel | Cookie de sessão seguro, bloqueio após tentativas, papéis (dono, profissional, recepcionista) com permissões diferentes; segundo fator de autenticação conforme o plano |
 | Acesso do Operador | Acesso da equipe a dados de um cliente só com motivo registrado, por prazo de até 24 horas, com registro de auditoria visível ao Cliente |
 | Integrações | Assinatura de webhooks verificada, limite de taxa e tratamento idempotente |

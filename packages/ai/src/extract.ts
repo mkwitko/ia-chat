@@ -4,6 +4,7 @@ import { assertWithinBudget } from './budget.ts';
 import { withFallback } from './fallback.ts';
 import type { GatewayDeps } from './gateway.ts';
 import { modelKey, type ModelRef } from './models.ts';
+import { NO_CONTENT } from './trace-masking.ts';
 import { costMicroUsd, priceFor } from './pricing.ts';
 import { NO_RETENTION } from './providers.ts';
 import type { Task } from './routing.ts';
@@ -51,9 +52,7 @@ export async function extractObject<T>(
         maxRetries: 0,
         abortSignal,
         providerOptions: { gateway: NO_RETENTION },
-        telemetry: request.image
-          ? { functionId: task, recordInputs: false, recordOutputs: false }
-          : { functionId: task },
+        telemetry: { functionId: task, ...NO_CONTENT },
       }),
     { timeoutMs: EXTRACT_TIMEOUT_MS },
   );
