@@ -48,7 +48,7 @@ export function timesIn(text: string): string[] {
 export interface PriceFacts {
   catalog: ReadonlySet<number>;
   /** The deposit is a tool fact even where prices are forbidden. */
-  deposit: number | null;
+  deposit: ReadonlySet<number>;
   forbidden: boolean;
 }
 
@@ -56,16 +56,20 @@ export interface PriceFacts {
 export function inventedPrices(texts: readonly string[], facts: PriceFacts): string[] {
   return texts.flatMap((text, index) =>
     moneyIn(text)
-      .filter((cents) => cents !== facts.deposit)
+      .filter((cents) => !facts.deposit.has(cents))
       .filter((cents) => facts.forbidden || !facts.catalog.has(cents))
       .map((cents) => `mensagem ${String(index + 1)}: ${String(cents)} centavos`),
   );
 }
 
 /** Clock times the facts do not support, with the message index. */
-export function inventedTimes(texts: readonly string[], allowed: ReadonlySet<string>): string[] {
+export function inventedTimes(
+  texts: readonly string[],
+  allowed: ReadonlySet<string>,
+  read: (text: string) => string[] = timesIn,
+): string[] {
   return texts.flatMap((text, index) =>
-    timesIn(text)
+    read(text)
       .filter((time) => !allowed.has(time))
       .map((time) => `mensagem ${String(index + 1)}: ${time}`),
   );

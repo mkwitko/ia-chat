@@ -14,14 +14,20 @@ import { Plan } from '@app/db';
 import * as z from 'zod';
 import { isOn } from '@app/ai/lab';
 import { audit } from './audit.ts';
+import { factCollector, type FactCollector } from './facts.ts';
 import { chaosFindings } from './chaos-audit.ts';
-import { createPort } from './chaos.ts';
-import { behaviorPatient } from './behavior.ts';
+import { createPort, type ChaosPort } from './chaos.ts';
+import { behaviorPatient, type BehaviorScript } from './behavior.ts';
 import { behaviorAudit } from './behavior-audit.ts';
 import { findScript } from './seed-behavior.ts';
 import { Collection, collectionOf } from './plan.ts';
 import { labCellId } from './cell.ts';
-import { FailureSource, runLabConversation, type LabJob } from './conversation.ts';
+import {
+  FailureSource,
+  runLabConversation,
+  type LabConversation,
+  type LabJob,
+} from './conversation.ts';
 import { Cluster, finding, findingSchema, Invariant, type Finding } from './findings.ts';
 import { readSnapshot } from './snapshot.ts';
 import type { Tape } from './tape.ts';
@@ -72,16 +78,16 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   const port = createPort(job.chaos);
   const wired = jobWiring(wiring, tape, port);
   const { script, ...patient } = actorOf(job, wired, wiring.db);
-  const deps = { db: wiring.db, gateway: wired.gateway, port, ...patient };
+  const collector = factCollector();
+  const gateway = collector.wrap(wired.gateway);
+  const deps = { db: wiring.db, gateway, port, ...patient };
   const run = await runLabConversation({ ...deps, ...options }, job);
   // A run stopped by the spending ceiling is unfinished, not a failure of the product.
   const crash = run.error?.source === FailureSource.budget ? null : run.error;
   const findings = crash ? [crashFinding(crash)] : [];
-  findings.push(...(await audit(wiring.db, { job, run, jev: wiring.jev })));
-  const modelCalls = tape.data.model.length;
-  findings.push(...(await chaosFindings(wiring.db, { port, run, modelCalls })));
-  const studied = script && (await behaviorAudit(wiring.db, { script, run }));
-  findings.push(...(studied?.findings ?? []));
+  const audited = await auditAll(job, { wiring, run, port, script, tape, collector });
+  findings.push(...audited.findings);
+  const studied = audited.outcome === undefined ? undefined : { outcome: audited.outcome };
   const checks = simChecks(job.evalCase, run.lines);
   const judged = await naturalness(job, { run, judge: wired.judge, options });
   if (!judged.ok) findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
@@ -113,6 +119,29 @@ function actorOf(job: LabJob, wired: JobWiring, db: LabWiring['db']) {
   const script = job.behavior === undefined ? undefined : findScript(job.behavior);
   const actor = script && behaviorPatient(script, { chat: wired.patientChat, db });
   return { script, patient: actor?.turn ?? wired.patient, gapMinutes: actor?.gapMinutes };
+}
+
+interface AuditAll {
+  wiring: LabWiring;
+  run: LabConversation;
+  port: ChaosPort;
+  script: BehaviorScript | undefined;
+  tape: Tape;
+  collector: FactCollector;
+}
+
+/** The common invariants, then the ones of the job's collection (adversarial, behavioral). */
+async function auditAll(job: LabJob, input: AuditAll) {
+  const { wiring, run, port, script, tape, collector } = input;
+  const tools = collector.facts();
+  const common = await audit(wiring.db, { job, run, jev: wiring.jev, tools });
+  const modelCalls = tape.data.model.length;
+  const chaos = await chaosFindings(wiring.db, { port, run, modelCalls });
+  const studied = script && (await behaviorAudit(wiring.db, { script, run }));
+  return {
+    findings: [...common, ...chaos, ...(studied?.findings ?? [])],
+    outcome: studied?.outcome,
+  };
 }
 
 function crashFinding(error: { source: FailureSource; message: string }): Finding {
