@@ -5,12 +5,15 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { LAB_CELLS, labCellId, LabProfile } from './cell.ts';
 import { BATTERY_CLINIC, clinicOf, PILOT_CLINIC, pilotFacts } from './clinic.ts';
 import { LAB_DB_ENV, labDatabaseUrl } from './guard.ts';
+import { cellFacts } from './judge-input.ts';
 import { PILOT_CELLS, planJobs } from './plan.ts';
 import { seedCell } from './seed-cell.ts';
 import { PILOT_PERSONAS } from './seed-pilot-personas.ts';
 import { PILOT_PROFILE } from './seed-pilot.ts';
 
 // H-89: the pilot clinic profile: its cells, its judge facts and the rows it seeds.
+
+const RECEPTION = 'recepção do consultório';
 
 function first<T>(list: readonly T[]): T {
   const [item] = list;
@@ -56,6 +59,16 @@ describe('pilot profile', () => {
     ])
       expect(facts).toContain(fragment);
     expect(facts).not.toContain('sábado');
+  });
+
+  // H-93: without the identity the judge read a correct reception reply as wrong_identity.
+  it('tells the judge the pilot cell identity and formality; the battery has them in its prompt', () => {
+    const jobs = planJobs(undefined, LabProfile.pilot);
+    const reception = jobs.find((job) => cellFacts(job).join().includes(RECEPTION));
+    if (!reception) throw new Error('no reception cell');
+    const facts = cellFacts(reception).join('\n');
+    expect(facts).toContain(`Tratamento ${reception.cell.formality}`);
+    expect(cellFacts(first(planJobs(1, LabProfile.battery))).join()).not.toContain('Identidade');
   });
 });
 

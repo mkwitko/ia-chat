@@ -9,6 +9,7 @@ import {
   type Line,
 } from '@app/ai/lab';
 import { ConversationControl, Plan, type Db } from '@app/db';
+import { LabProfile, type LabCell } from './cell.ts';
 import { clinicOf } from './clinic.ts';
 import type { TimedOutput } from './facts.ts';
 import type { LabConversation, LabJob } from './conversation.ts';
@@ -30,6 +31,23 @@ const NO = 'não';
 const NONE = 'nenhum';
 const CELL_HEADER =
   'Configuração deste teste (vale acima do perfil, do roteiro e do resultado esperado):';
+
+/**
+ * H-93: the pilot's facts carry no identity setting (the battery's carry the production identity
+ * line), and the free judge marked a correct reception reply wrong_identity 2 of 2 times.
+ */
+const IDENTITY_FACT: Readonly<Record<LabCell['identity'], string>> = {
+  assistant:
+    'Identidade configurada: assistente com nome próprio, que se apresenta como assistente virtual do consultório.',
+  clinic:
+    'Identidade configurada: recepção do consultório, no plural ("aqui é do consultório", "a gente", "nós"), sem se dizer assistente virtual. Na mensagem de boas-vindas o "mim"/"meu" do profissional vira "nós"/"nosso" e o resto (o "Me conte" também) fica como o dono escreveu: isso é a identidade certa, não wrong_identity.',
+  professional:
+    'Identidade configurada: o próprio profissional, em primeira pessoa ("eu", "te respondo por aqui"); a mensagem de boas-vindas fica na voz dele.',
+};
+const FORMALITY_FACT: Readonly<Record<LabCell['formality'], string>> = {
+  formal: 'Tratamento formal (sem gíria).',
+  informal: 'Tratamento informal.',
+};
 
 export type JudgedRun = SnapshotRun & Pick<LabConversation, 'lines'>;
 
@@ -83,9 +101,12 @@ function databaseLine(snapshot: Snapshot): Line {
   };
 }
 
-/** What this cell switched off, so the judge does not expect it. */
-function cellFacts({ cell }: LabJob): string[] {
+/** What this cell switched off, so the judge does not expect it; the pilot's identity too. */
+export function cellFacts({ cell }: LabJob): string[] {
   return [
+    ...(cell.profile === LabProfile.pilot
+      ? [IDENTITY_FACT[cell.identity], FORMALITY_FACT[cell.formality]]
+      : []),
     ...(isOn(cell.knowledge) ? [] : ['Neste teste a base de conhecimento está vazia.']),
     ...(cell.plan === Plan.essencial
       ? [

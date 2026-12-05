@@ -15,7 +15,7 @@
 //   pnpm lab --personas a,b --cells agenda-on,pro-off       only these personas and cell ids
 //   pnpm lab --collection X --daily --yes --max-usd 0.04    today's window (lab-daily.yml, H-89)
 // Patient and judge: --patient-provider/--judge-provider auto|gemini|workers-ai (auto: Gemini
-// when GEMINI_API_KEY is set); models --gemini-patient/--gemini-judge and --patient/--judge.
+// when GEMINI_API_KEY is set; explicit never falls back, H-93); --gemini-patient/judge, --patient/judge.
 // Resumable: ids already in --out are skipped. Stops before --max-usd (default 2) or --max-neurons.
 import { routeTable } from '@app/ai';
 import {
