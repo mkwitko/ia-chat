@@ -1,6 +1,6 @@
 import { Sensitivity } from '@app/core';
 import { describe, expect, it } from 'vitest';
-import type { AgentBusiness } from './business.ts';
+import { WELCOME_VERBATIM_MAX, welcomeText, type AgentBusiness } from './business.ts';
 import { conversationBlocks, Identity, type AgentProfile, type AgentState } from './prompt.ts';
 
 const profile = (
@@ -129,7 +129,7 @@ describe('business profile (M-04)', () => {
     expect(blocks(false)).toContain('Olá! Seja bem-vindo(a).');
   });
 
-  it('keeps the welcome in the configured voice and skips it for a client who already booked', () => {
+  it('H-94: the code sends the welcome, so the model only continues; none once booked', () => {
     const welcome = { ...business, welcomeMessage: 'Olá! Chegam até mim com dor.' };
     const blocks = (identity: Identity, appointments: string[] = []) =>
       conversationBlocks(
@@ -138,12 +138,26 @@ describe('business profile (M-04)', () => {
       )
         .map((block) => block.text)
         .join('\n');
-    expect(blocks(Identity.clinic)).toContain('voz do consultório');
-    expect(blocks(Identity.professional)).not.toContain('voz do consultório');
+    expect(blocks(Identity.clinic)).toContain('Não se apresente');
+    expect(blocks(Identity.clinic)).not.toContain('comece dizendo');
     expect(blocks(Identity.professional)).toContain('palavra por palavra');
-    expect(blocks(Identity.assistant, ['Ajuste, 07/01 08:00'])).not.toContain(
-      'palavra por palavra',
+    const booked = blocks(Identity.assistant, ['Ajuste, 07/01 08:00']);
+    expect(booked).not.toContain('palavra por palavra');
+    expect(booked).toContain('comece se apresentando');
+    expect(booked).toContain('não use a mensagem de boas-vindas');
+  });
+
+  it('H-94: the welcome the code sends, in the practice voice outside the professional', () => {
+    const of = (welcomeMessage: string, ownVoice = false) =>
+      welcomeText({ ...business, welcomeMessage }, ownVoice);
+    expect(of('Chegam até mim. Meu objetivo é ajudar.')).toBe(
+      'Chegam até nós. Nosso objetivo é ajudar.',
     );
+    expect(of('Chegam até mim.', true)).toBe('Chegam até mim.');
+    expect(of('Eu atendo com calma.')).toBeNull();
+    expect(of('Consulta por R$ 200.')).toBeNull();
+    expect(of('Abrimos às 8h.')).toBeNull();
+    expect(of('x'.repeat(WELCOME_VERBATIM_MAX + 1))).toBeNull();
   });
 
   it('drops package prices where the policy forbids prices', () => {

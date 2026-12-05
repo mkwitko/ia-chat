@@ -57,6 +57,7 @@ export async function loadAgentInput(
       nextDayOnly: nextDayOnly(tenant, now),
       reference: await loadReference(tx, patientQuery(history)),
       preferences: preferencesOf(conversation.contact), // H-80: structured only, never the notes
+      returning: firstMessage && (await hasAppointment(tx, conversation.contactId)),
       committed: await loadCommitted(tx, {
         conversationId,
         contactId: conversation.contactId,
@@ -71,6 +72,12 @@ export async function loadAgentInput(
     ),
     contactId: conversation.contactId,
   };
+}
+
+/** H-94: any appointment on file, past or cancelled too: the welcome is for newcomers only. */
+async function hasAppointment(tx: Tx, contactId: string): Promise<boolean> {
+  const found = await tx.appointment.findFirst({ where: { contactId }, select: { id: true } });
+  return found !== null;
 }
 
 async function loadHistory(

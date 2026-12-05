@@ -80,22 +80,54 @@ export function businessLines(
 /** A welcome longer than this would push the first reply past the 900-character check. */
 export const WELCOME_VERBATIM_MAX = 600;
 
+/** The professional's own words that become the practice's voice (H-92), by lower case. */
+const CLINIC_VOICE: Readonly<Record<string, string>> = {
+  mim: 'nós',
+  meu: 'nosso',
+  minha: 'nossa',
+  meus: 'nossos',
+  minhas: 'nossas',
+  comigo: 'conosco',
+};
+const OWN_WORD = /(?<!\p{L})(?:mim|meus?|minhas?|comigo)(?!\p{L})/giu;
+/** "eu" changes the verb too: no safe word swap, so that welcome stays a reference (H-94). */
+const OWN_SUBJECT = /(?<!\p{L})eu(?!\p{L})/iu;
+/** A price or a clock time: the model used to drop the ones the profile lacks; code cannot. */
+const PRICE_OR_TIME = /R\$\s*\d|\d{1,2}\s*(?:h(?!\p{L})|:\d{2})/iu;
+
+const sameCase = (word: string, swap: string): string =>
+  word === word.toLowerCase() ? swap : swap.charAt(0).toUpperCase() + swap.slice(1);
+
 /**
- * H-92 (lab batch 3): the pilot's welcome speaks as him ("chegam até mim", "meu objetivo"); said
- * by the assistant or the reception it reads as their own. Only those words change.
+ * H-94 (lab batch 5): the welcome the code puts at the top of the first reply, word for word.
+ * Left to the model it came paraphrased, cut, doubled ("Oi! ... Olá!") or missing in 14 of 40
+ * pilot first replies. Null keeps it a tone reference: too long, a price or time in it, or an
+ * "eu" that a reception or assistant cannot say as is.
  */
-const OTHER_VOICE =
-  ' Você não fala como o profissional: onde a mensagem fala dele em primeira pessoa (mim, meu, minha, eu), troque só essa palavra pela voz do consultório (nós, nosso, nossa, a gente).';
+export function welcomeText(business: AgentBusiness | undefined, ownVoice: boolean): string | null {
+  const welcome = business?.welcomeMessage?.trim();
+  if (!welcome || welcome.length > WELCOME_VERBATIM_MAX || PRICE_OR_TIME.test(welcome)) return null;
+  if (ownVoice) return welcome;
+  if (OWN_SUBJECT.test(welcome)) return null;
+  return welcome.replace(OWN_WORD, (word) =>
+    sameCase(word, CLINIC_VOICE[word.toLowerCase()] ?? word),
+  );
+}
+
+/** The welcome the first reply opens with; H-92: none for a client who already booked. */
+export function openingWelcome(
+  business: AgentBusiness | undefined,
+  { ownVoice, booked }: { ownVoice: boolean; booked: boolean },
+): string | null {
+  return booked ? null : welcomeText(business, ownVoice);
+}
 
 /**
  * Owner, 04/12/2026 (pilot gaps): the professional's own welcome opens the first reply word for
- * word, not paraphrased; only the identity and prices or times missing from the profile change.
+ * word. H-94: the code sends it (welcomeText); the model writes only what comes after it.
  */
-export function welcomeFirstLine(business: AgentBusiness | undefined, ownVoice: boolean): string {
-  const welcome = business?.welcomeMessage;
-  if (!welcome || welcome.length > WELCOME_VERBATIM_MAX) return '';
-  return `Nesta primeira resposta, use a mensagem de boas-vindas do negócio palavra por palavra, sem resumir nem reescrever: só junte a sua apresentação com a saudação dela numa só (sem dois "Olá") e tire preço ou horário que não estejam no perfil.${ownVoice ? '' : OTHER_VOICE} Depois dela, responda em até duas frases o que a pessoa disse, sem repetir as perguntas que a mensagem já faz. A mensagem de boas-vindas não conta no limite de frases.`;
-}
+export const WELCOME_FIRST_LINE =
+  'Nesta primeira resposta o sistema já põe, antes do seu texto, a apresentação e a mensagem de boas-vindas do negócio palavra por palavra. Não se apresente, não cumprimente e não repita a mensagem nem as perguntas dela. Escreva só a continuação: responda em até duas frases o que a pessoa perguntou ou pediu (dia, horário, preço, dúvida) com o que o perfil, a base e as ferramentas dizem, também quando for passar a conversa ao profissional; se ela só cumprimentou, uma frase curta basta.';
 
 /** Spec 05, "Agenda por profissional": each professional has an agenda; the tools pick it. */
 function teamLine(team: readonly string[]): string {
