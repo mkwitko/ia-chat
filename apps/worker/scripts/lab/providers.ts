@@ -7,8 +7,10 @@ import { addGeminiRequest, geminiRequestsToday, isQuotaError } from './quota.ts'
 // always runs on the production candidate through the gateway) on a free tier: the Gemini API
 // (GEMINI_API_KEY, synthetic data only: the free tier may use it for training) or Cloudflare
 // Workers AI. "auto" picks Gemini when its key is set. Gemini calls are paced under each model's
-// per-minute limit (gemini-pace.ts). On a daily quota error the other provider takes over once,
-// for the rest of the batch; a quota error there stops the batch (quota.ts).
+// per-minute limit (gemini-pace.ts). Only under "auto" does the other provider take over once on a
+// daily quota error, for the rest of the batch; a quota error there stops the batch (quota.ts).
+// An explicit --patient-provider/--judge-provider is authoritative: never swapped, and its quota
+// error stops the batch naming it (H-93: a workers-ai run once died on a Gemini 429).
 
 export const ChatProvider = { auto: 'auto', gemini: 'gemini', workersAi: 'workers-ai' } as const;
 export type ChatProvider = (typeof ChatProvider)[keyof typeof ChatProvider];
@@ -65,7 +67,6 @@ export interface SourceDeps {
 
 export function roleSource(role: RoleChoice, deps: SourceDeps): ChatSource {
   const first = resolveProvider(role.provider, deps.env);
-  const second = otherProvider(first, deps.env);
   const make = (provider: Concrete): ChatSource => {
     const model = modelOf(role, provider);
     const chat = chatFor(model, { env: { ...deps.env }, resolver: deps.resolver });
@@ -73,7 +74,29 @@ export function roleSource(role: RoleChoice, deps: SourceDeps): ChatSource {
       provider === ChatProvider.gemini ? countGemini(pacedGemini(chat, model), deps) : chat;
     return { model, chat: counted };
   };
+  if (role.provider !== ChatProvider.auto) return namingQuota(make(first), first);
+  const second = otherProvider(first, deps.env);
   return withFallback(make(first), second && make(second));
+}
+
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+const EXPLICIT_QUOTA = (provider: Concrete) =>
+  `cota diária do provedor escolhido (${provider}) esgotada, sem troca de provedor`;
+
+/** An explicitly chosen provider: its daily quota error says which provider it was. */
+export function namingQuota(source: ChatSource, provider: Concrete): ChatSource {
+  return {
+    model: source.model,
+    chat: async (request) => {
+      try {
+        return await source.chat(request);
+      } catch (error) {
+        if (!isQuotaError(errorText(error))) throw error;
+        throw new Error(`${EXPLICIT_QUOTA(provider)}: ${errorText(error)}`, { cause: error });
+      }
+    },
+  };
 }
 
 const GEMINI_CAP = (max: number) =>
@@ -91,8 +114,6 @@ export function countGemini(
     return chat(request);
   };
 }
-
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** The primary; on a quota error the secondary for good, once. Its own quota error surfaces. */
 export function withFallback(primary: ChatSource, secondary: ChatSource | null): ChatSource {
