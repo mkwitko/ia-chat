@@ -73,7 +73,7 @@ export async function seedCell(db: Db, cell: LabCell, evalCase: EvalCase): Promi
   return db.withTenant(tenant.id, (tx) => seedRows(tx, { tenantId: tenant.id, cell, evalCase }));
 }
 
-/** The pilot's business profile (packages, welcome, policy); the battery clinic has none. */
+/** The clinic's business profile: the pilot's (packages, welcome, policy), the battery's package. */
 function businessOf(cell: LabCell) {
   const { business } = clinicOf(cell);
   return business ? { businessProfile: business } : {};
