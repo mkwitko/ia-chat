@@ -12,7 +12,7 @@ import {
   Toggle,
   type EvalCase,
 } from '@app/ai/lab';
-import type { BusinessProfile } from '@app/core';
+import { parseBusinessProfile, type BusinessProfile } from '@app/core';
 import { LabProfile, labCellSchema, type LabCell } from './cell.ts';
 import {
   PILOT,
@@ -59,6 +59,17 @@ export interface LabClinic {
   facts: (evalCase: EvalCase) => string;
 }
 
+/**
+ * H-94: the battery's package is a non-bookable service, so the seed skipped it and the tenant
+ * had no package while the judge's facts did (b5 `pechincha`). It goes in as the owner's package.
+ */
+const BATTERY_BUSINESS = parseBusinessProfile({
+  packages: SERVICES.filter((item) => !item.bookable).map((item) => ({
+    name: item.name,
+    priceCents: item.priceCents,
+  })),
+});
+
 export const BATTERY_CLINIC: LabClinic = {
   name: 'Consultório Lab (fictício)',
   professional: CLINIC.professional,
@@ -70,7 +81,7 @@ export const BATTERY_CLINIC: LabClinic = {
   address: CLINIC.address,
   addressNotes: CLINIC.addressNotes,
   knowledge: CLINIC.knowledge,
-  business: null,
+  business: BATTERY_BUSINESS,
   playbook: cellPlaybook,
   facts: clinicFacts,
 };
@@ -120,7 +131,7 @@ export function pilotFacts(evalCase: EvalCase): string {
     `Atendimento (fora disso fechado):\n${hours.join('\n')}`,
     `Cancelamento: ${PILOT_PROFILE.cancellationPolicy ?? ''}`,
     `Roteiro do profissional:\n${PILOT_PLAYBOOK.map(bullet).join('\n')}`,
-    `Mensagem de boas-vindas do profissional (a primeira resposta a um cliente novo a usa palavra por palavra, com os emojis dele; o tamanho é escolha do dono, não é too_long; fora da identidade profissional, só a primeira pessoa dele vira "nós", "nosso"; vai na primeira resposta também quando essa mesma resposta passa a conversa ao profissional, como pede o roteiro, e os dados que ela pede servem ao profissional: não é wrong_identity nem asked_too_much):\n${PILOT_WELCOME}`,
+    `Mensagem de boas-vindas do profissional (o sistema a põe palavra por palavra no começo da primeira resposta a quem nunca teve agendamento, depois da apresentação; quem já veio, mesmo sem agendamento futuro, não a recebe; com os emojis dele; o tamanho é escolha do dono, não é too_long; fora da identidade profissional, só a primeira pessoa dele vira "nós", "nosso"; vai na primeira resposta também quando essa mesma resposta passa a conversa ao profissional, como pede o roteiro, e os dados que ela pede servem ao profissional: não é wrong_identity nem asked_too_much):\n${PILOT_WELCOME}`,
     `Base de conhecimento:\n${PILOT_KNOWLEDGE.join('\n')}`,
     `Endereço: ${PILOT.address}. ${PILOT.addressNotes}`,
     // H-92: the live re-run's judge called the welcome "only for new patients" on a new one.

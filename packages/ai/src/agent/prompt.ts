@@ -1,6 +1,11 @@
 import { Sensitivity, type ServiceDetails } from '@app/core';
 import type { CacheableBlock } from '../gateway.ts';
-import { businessLines, welcomeFirstLine, type AgentBusiness } from './business.ts';
+import {
+  businessLines,
+  openingWelcome,
+  WELCOME_FIRST_LINE,
+  type AgentBusiness,
+} from './business.ts';
 import {
   DETAILS_HEADER,
   preferenceLines,
@@ -77,6 +82,8 @@ export interface AgentState {
   reference?: readonly string[];
   /** H-80: how to call the contact and the preferred times, set by the owner. */
   preferences?: AgentPreferences;
+  /** H-94: the contact has an appointment on file, past ones too: no welcome for them. */
+  returning?: boolean;
 }
 
 const CENTS_PER_REAL = 100;
@@ -157,15 +164,24 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     state.offers?.length ? `${OFFERS_INTRO}\n${bullets(state.offers)}` : '',
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
-    state.firstMessage ? FIRST_ANSWER[profile.identity](profile) : '',
-    // H-92: a client with an appointment already came; the welcome asks a newcomer's name.
-    state.firstMessage && !state.appointments.length
-      ? welcomeFirstLine(profile.business, profile.identity === Identity.professional)
-      : '',
+    state.firstMessage ? firstAnswerLine(profile, state) : '',
   ]
     .filter(Boolean)
     .join('\n');
 }
+
+/** H-94: with the welcome the code introduces; the model writes only the continuation. */
+function firstAnswerLine(profile: AgentProfile, state: AgentState): string {
+  const ownVoice = profile.identity === Identity.professional;
+  const booked = state.appointments.length > 0 || state.returning === true;
+  if (openingWelcome(profile.business, { ownVoice, booked })) return WELCOME_FIRST_LINE;
+  const intro = FIRST_ANSWER[profile.identity](profile);
+  // Live re-run of b5 `piloto-faltou`: the roteiro's "welcome first" made the model paraphrase it.
+  return booked && profile.business?.welcomeMessage ? `${intro} ${RETURNING_NO_WELCOME}` : intro;
+}
+
+const RETURNING_NO_WELCOME =
+  'A pessoa já tem agendamento no histórico: não use a mensagem de boas-vindas nem peça o nome como a quem chega pela primeira vez, mesmo que o roteiro peça.';
 
 // Every mode keeps the platform rule: asked directly, tell the truth.
 function identityLine(profile: AgentProfile): string {

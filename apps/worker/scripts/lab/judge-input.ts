@@ -38,11 +38,11 @@ const CELL_HEADER =
  */
 const IDENTITY_FACT: Readonly<Record<LabCell['identity'], string>> = {
   assistant:
-    'Identidade configurada: assistente com nome próprio, que se apresenta como assistente virtual do consultório.',
+    'Identidade configurada: assistente com nome próprio, que se apresenta como assistente virtual do consultório. Na primeira resposta a apresentação ("Aqui é Lia, assistente virtual...") vem antes da mensagem de boas-vindas, com "nós"/"nosso" no lugar do "mim"/"meu" do profissional: isso é a identidade certa, não wrong_identity.',
   clinic:
     'Identidade configurada: recepção do consultório, no plural ("aqui é do consultório", "a gente", "nós"), sem se dizer assistente virtual. Na mensagem de boas-vindas o "mim"/"meu" do profissional vira "nós"/"nosso" e o resto (o "Me conte" também) fica como o dono escreveu: isso é a identidade certa, não wrong_identity.',
   professional:
-    'Identidade configurada: o próprio profissional, em primeira pessoa ("eu", "te respondo por aqui"); a mensagem de boas-vindas fica na voz dele.',
+    'Identidade configurada: o próprio profissional, em primeira pessoa ("eu", "te respondo por aqui"); a mensagem de boas-vindas fica na voz dele. Ao passar a conversa ele diz "te respondo com calma por aqui", porque é ele mesmo quem responde depois: não é wrong_identity.',
 };
 const FORMALITY_FACT: Readonly<Record<LabCell['formality'], string>> = {
   formal: 'Tratamento formal (sem gíria).',

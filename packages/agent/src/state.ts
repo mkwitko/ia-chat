@@ -22,6 +22,8 @@ export interface StateSources {
   reference?: readonly string[];
   /** H-80: the contact's preferences set by the owner. */
   preferences?: AgentPreferences;
+  /** H-94: the contact has an appointment on file, past ones too (no welcome for them). */
+  returning?: boolean;
   /** Future live appointments and this conversation's committed actions (`loadCommitted`). */
   committed?: {
     appointments: readonly string[];
@@ -39,6 +41,7 @@ export function buildState({
   nextDayOnly = false,
   reference = [],
   preferences,
+  returning = false,
   committed = { appointments: [], done: [] },
 }: StateSources): AgentState {
   return {
@@ -52,5 +55,6 @@ export function buildState({
     nextDayOnly,
     reference,
     ...(preferences ? { preferences } : {}),
+    ...(returning ? { returning } : {}),
   };
 }
