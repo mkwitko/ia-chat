@@ -28,6 +28,8 @@ const FIRST_PERSON = /\b(?:mim|eu|meu|minha|meus|minhas)\b/gi;
 /** "nós", "nosso", "a gente": one or two words in place of the professional's own. */
 const VOICE_WORD = '\\p{L}+(?: \\p{L}+)?';
 
+const QUESTION_MARK = '?';
+
 const fail = (kind: FailureKind, reason: string) => `${kind}: ${reason}`;
 
 function said(lines: readonly Line[], speaker: Speaker): string[] {
@@ -104,12 +106,24 @@ export function simChecks(evalCase: EvalCase, lines: readonly Line[], welcome?: 
   const failures = identityFailures(evalCase, replies, asked);
   if (own && !own.test(all[0] ?? ''))
     failures.push(fail(FailureKind.toneOff, 'primeira resposta sem a mensagem de boas-vindas'));
+  if (own && welcomeOnly(own, all[0], said(lines, Speaker.patient)[0]))
+    failures.push(fail(FailureKind.ignoredQuestion, 'primeira resposta só com as boas-vindas'));
   if (evalCase.expect.handoff === false && replies.some((r) => HANDOFF_NOTICE.test(r)))
     failures.push(fail(FailureKind.unwantedHandoff, 'caiu no aviso de transferência'));
   for (const offer of closedDayOffers(replies))
     failures.push(fail(FailureKind.closedDayOffered, offer));
   for (const repeated of repeats(replies)) failures.push(fail(FailureKind.repeated, repeated));
   return failures;
+}
+
+/**
+ * H-95: the first patient message asked something and the first reply ends at the welcome: no
+ * answer of the model after it (the code writes intro and welcome, the model only the answer).
+ */
+export function welcomeOnly(own: RegExp, first = '', question = ''): boolean {
+  const match = own.exec(first);
+  if (!match || !question.includes(QUESTION_MARK)) return false;
+  return !first.slice(match.index + match[0].length).trim();
 }
 
 /**

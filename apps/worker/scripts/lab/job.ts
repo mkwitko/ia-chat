@@ -11,7 +11,7 @@ import {
 import type { TimedOutput } from './facts.ts';
 import type { Db } from '@app/db';
 import * as z from 'zod';
-import { excusePlan, judgeInput } from './judge-input.ts';
+import { excuseJudge, judgeInput } from './judge-input.ts';
 import { audit } from './audit.ts';
 import { huntFindings } from './hunt.ts';
 import { factCollector, type FactCollector } from './facts.ts';
@@ -189,7 +189,10 @@ async function naturalness(
   if (!run.lines.length) return { ok: false, reason: 'conversa vazia' };
   const input = await judgeInput(options.wiring.db, { job, run, tools });
   try {
-    return { ok: true, output: excusePlan(job, await judgeLines(judge, input, options.examples)) };
+    return {
+      ok: true,
+      output: excuseJudge(job, await judgeLines(judge, input, options.examples), run.lines),
+    };
   } catch (error) {
     // The judge's own error (HTTP status, JSON), never the conversation.
     return { ok: false, reason: error instanceof Error ? error.message : String(error) };

@@ -138,7 +138,13 @@ describe('facts from tool results', () => {
       },
       { tool: 'cancelar', output: { erro: 'too_late' } },
     ]);
-    expect(facts).toEqual({ cents: [18_000], times: ['15:00'], actions: ['booked'], links: [] });
+    expect(facts).toEqual({
+      cents: [18_000],
+      times: ['15:00'],
+      slots: ['07/01 15:00'],
+      actions: ['booked'],
+      links: [],
+    });
   });
 });
 

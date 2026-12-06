@@ -1,7 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { ActionKind, factsFromToolOutputs } from '@app/ai';
 import { executeProposal, loadCommitted, type Proposal } from '@app/agent';
-import { AgendaError, AppointmentCreator, bookAppointment, createDb, Plan } from '@app/db';
+import {
+  AgendaError,
+  AppointmentCreator,
+  bookAppointment,
+  createDb,
+  joinWaitlist,
+  Plan,
+} from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgendaToolName } from './agenda-tools.ts';
 import { conversationTools, type ToolContext } from './tools.ts';
@@ -200,6 +207,24 @@ describe('committed state (orphan effects)', () => {
     expect(committed.appointments).toEqual([]);
     expect(committed.done).toEqual([
       expect.stringMatching(/^Cancelamento feito nesta conversa: Sessão, .*09:00 \(cancelado\)$/),
+    ]);
+  });
+
+  // H-95 (lab batch 6, sabado-lotado): without it the next turn said it had not done it.
+  it('a waitlist entry made in this conversation shows in the next turn', async () => {
+    const services = await db.withTenant(tenantId, (tx) => tx.service.findMany());
+    await joinWaitlist(db, {
+      tenantId,
+      contactId: base.contactId,
+      serviceId: services[0]?.id ?? '',
+      windowStart: new Date('2027-01-09T03:00:00Z'),
+      windowEnd: new Date('2027-01-10T03:00:00Z'),
+    });
+    const committed = await db.withTenant(tenantId, (tx) =>
+      loadCommitted(tx, { ...base, since: null, now: NEXT_TURN, timezone: TIMEZONE }),
+    );
+    expect(committed.done).toEqual([
+      'Entrada na lista de espera feita nesta conversa (continua valendo): Sessão, de 09/01 a 09/01',
     ]);
   });
 });

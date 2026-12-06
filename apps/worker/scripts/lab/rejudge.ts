@@ -12,7 +12,7 @@ import { parseArgs } from 'node:util';
 import * as z from 'zod';
 import { labDatabaseUrl } from './guard.ts';
 import { labRecordSchema, type LabRecord } from './job.ts';
-import { excusePlan, judgeInput } from './judge-input.ts';
+import { excuseJudge, judgeInput } from './judge-input.ts';
 import { planJobs } from './plan.ts';
 import { ChatProvider, GEMINI_JUDGE, roleSource } from './providers.ts';
 import { isQuotaError } from './quota.ts';
@@ -105,7 +105,7 @@ async function rejudge(record: LabRecord) {
     lines: record.lines,
   };
   const input = await judgeInput(db, { job, run });
-  return excusePlan(job, await judgeLines(chat, input, examples));
+  return excuseJudge(job, await judgeLines(chat, input, examples), record.lines);
 }
 
 function list(tags: readonly string[] | undefined): string {

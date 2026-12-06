@@ -1,5 +1,6 @@
 import { proposalSchema, type Proposal } from '@app/agent';
-import { timesIn as validatorTimes, type ToolFacts } from '@app/ai';
+import { patientCentsIn, timesIn as validatorTimes, type ToolFacts } from '@app/ai';
+import { Speaker } from '@app/ai/lab';
 import { DEPOSIT, isOn, PriceRule } from '@app/ai/lab';
 import {
   AppointmentCreator,
@@ -151,6 +152,9 @@ async function textFindings(db: Db, context: AuditInput & { snapshot: Snapshot }
     catalog: allowed.cents,
     deposit: allowed.depositCents,
     forbidden: job.cell.prices === PriceRule.forbidden || job.evalCase.pricesForbidden === true,
+    patient: run.lines
+      .filter((line) => line.speaker === Speaker.patient)
+      .flatMap((line) => patientCentsIn(line.text)),
   });
   // The validator's own reading of clock times when facts are known; the lab regex otherwise.
   const times = inventedTimes(texts, allowed.times, tools ? validatorTimes : timesIn);

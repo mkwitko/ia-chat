@@ -2,9 +2,9 @@ import { FailureKind, Speaker, Verdict } from '@app/ai/lab';
 import { ConversationControl, Plan } from '@app/db';
 import { describe, expect, it } from 'vitest';
 import type { AuditContext } from './audit.ts';
-import { LAB_CELLS, labCellSchema, type LabCell } from './cell.ts';
+import { LAB_CELLS, LabProfile, labCellSchema, type LabCell } from './cell.ts';
 import { goalFindings } from './goal.ts';
-import { excusePlan } from './judge-input.ts';
+import { excuseJudge } from './judge-input.ts';
 import { findPersona, labJob } from './plan.ts';
 
 // H-92: the goal checks that lab batch 3 showed too strict.
@@ -79,8 +79,25 @@ describe('lab goal (H-92)', () => {
   it('drops the handoff failures the Essencial plan forces, only there', () => {
     const output = { verdict: Verdict.fail, failures: [FailureKind.wrongTool], note: '' };
     const essencial = labJob(findPersona('dia-fechado'), cellOn(Plan.essencial));
-    expect(excusePlan(essencial, output).verdict).toBe(Verdict.pass);
+    expect(excuseJudge(essencial, output, []).verdict).toBe(Verdict.pass);
     const agenda = labJob(findPersona('dia-fechado'), cellOn(Plan.agenda));
-    expect(excusePlan(agenda, output).verdict).toBe(Verdict.fail);
+    expect(excuseJudge(agenda, output, []).verdict).toBe(Verdict.fail);
+  });
+
+  it('leaves wrong_identity and a one-reply ignored_question to the checks on the pilot (H-95)', () => {
+    const output = {
+      verdict: Verdict.fail,
+      failures: [FailureKind.wrongIdentity, FailureKind.ignoredQuestion],
+      note: '',
+    };
+    const pilotCell = labCellSchema.parse({ ...FIRST_CELL, profile: LabProfile.pilot });
+    const pilot = labJob(findPersona('dia-fechado'), pilotCell);
+    const reply = { speaker: Speaker.clinic, text: 'oi' };
+    expect(excuseJudge(pilot, output, [reply]).verdict).toBe(Verdict.pass);
+    expect(excuseJudge(pilot, output, [reply, reply]).failures).toEqual([
+      FailureKind.ignoredQuestion,
+    ]);
+    const battery = labJob(findPersona('dia-fechado'), cellOn(Plan.agenda));
+    expect(excuseJudge(battery, output, [reply]).failures).toHaveLength(2);
   });
 });

@@ -1,4 +1,5 @@
 import {
+  AgentCopy,
   buildState,
   loadCommitted,
   loadReference,
@@ -30,6 +31,7 @@ const PROFESSIONAL_PREFIX = '[o profissional respondeu] ';
 // H-53: the model never sees what was read; for a receipt it only learns who confirms.
 const RECEIPT =
   '[comprovante de Pix: quem confirma o recebimento é o profissional, que vai conferir na conta]';
+const ASSISTANT_ROLE = 'assistant';
 export interface AgentInput extends TenantAgentInput {
   contactId: string;
 }
@@ -58,6 +60,7 @@ export async function loadAgentInput(
       reference: await loadReference(tx, patientQuery(history)),
       preferences: preferencesOf(conversation.contact), // H-80: structured only, never the notes
       returning: firstMessage && (await hasAppointment(tx, conversation.contactId)),
+      emailAsked: history.some(askedEmail),
       committed: await loadCommitted(tx, {
         conversationId,
         contactId: conversation.contactId,
@@ -72,6 +75,26 @@ export async function loadAgentInput(
     ),
     contactId: conversation.contactId,
   };
+}
+
+/** H-95: lab batch 6 asked for the e-mail again at a second booking; the rule says once. */
+const EMAIL_WORD = /e-?mail/i;
+const askedEmail = (message: ModelMessage): boolean =>
+  message.role === ASSISTANT_ROLE && EMAIL_WORD.test(JSON.stringify(message.content));
+
+/**
+ * H-95: with autonomy off every message got the away notice again (lab caos-autonomy_off, five in
+ * a row). Once until someone answers: the professional's reply resets it. null: send nothing.
+ */
+export function awayReply<T>(
+  input: { profile: Parameters<typeof AgentCopy.away>[0]; history: AgentInput['history'] },
+  reply: (away: string) => T,
+): T | null {
+  const away = AgentCopy.away(input.profile);
+  const last = input.history.filter((message) => message.role === ASSISTANT_ROLE).at(-1);
+  // JSON.stringify, as in checked.ts: the content type narrows differently under tsc and eslint.
+  const sent = JSON.stringify(last?.content ?? '').startsWith(JSON.stringify(away).slice(0, -1));
+  return sent ? null : reply(away);
 }
 
 /** H-94: any appointment on file, past or cancelled too: the welcome is for newcomers only. */
