@@ -2,55 +2,67 @@
 // the database at the end read back from the lab database. Calibrates the judge prompt without
 // re-running a conversation. Prints each conversation's tags before (as recorded) and now.
 // H-88: Gemini only (no Workers AI fallback, so one run measures one model); a daily quota stops
-// the run cleanly; --labels <json> ({persona: "product"|"lab"|"acceptable"}, the triage) prints
-// the agreement: a product failure should fail, the rest should pass.
+// the run cleanly; --labels <json> ({persona or record id: "product"|"lab"|"acceptable"}, the
+// triage) prints the agreement: a product failure should fail, the rest should pass.
+// H-96: --model <provider/model> judges on a paid gateway model instead (the second-opinion
+// calibration), only the labelled records, under --max-usd (default 0.40), with the cost.
 //   pnpm lab:rejudge --out <file> [--gemini-judge @gemini/<model>] [--labels <json>]
-import { DEFAULT_JUDGE, readExamples, readRecords, judgeLines, Verdict } from '@app/ai/lab';
+//   pnpm lab:rejudge --out <file> --labels <json> --model anthropic/claude-haiku-5.5 --yes
+import {
+  createBudget,
+  DEFAULT_JUDGE,
+  formatUsd,
+  readExamples,
+  readRecords,
+  judgeLines,
+  Verdict,
+  type JudgeOutput,
+} from '@app/ai/lab';
 import { createDb } from '@app/db';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import * as z from 'zod';
 import { labDatabaseUrl } from './guard.ts';
-import { labRecordSchema, type LabRecord } from './job.ts';
-import { excusePlan, judgeInput } from './judge-input.ts';
-import { planJobs } from './plan.ts';
+import { excusePlan } from './judge-input.ts';
+import { paidJudge } from './paid-judge.ts';
 import { ChatProvider, GEMINI_JUDGE, roleSource } from './providers.ts';
 import { isQuotaError } from './quota.ts';
+import { labRecordSchema, type LabRecord } from './record.ts';
+import { allJobs, jobOf, jobText, recordedInput } from './recorded.ts';
+import { estimateCost } from './strong.ts';
+import { demote } from './text-checks.ts';
 import { withoutJsonMode } from './wiring.ts';
 
 const DEFAULT_MAX_REQUESTS = 250;
+const DEFAULT_MAX_USD = 0.4;
+const NO_NEURONS = Number.MAX_SAFE_INTEGER;
 const NO_GATEWAY = 'rejudge runs on free tiers only';
 const NONE = '-';
 const MAX_ERROR_CHARS = 200;
 const SKIPPED = 'skipped';
+const CAPPED = 'capped';
 const Triage = { product: 'product', lab: 'lab', acceptable: 'acceptable' } as const;
 const labelsSchema = z.record(z.string(), z.enum(Triage));
 const { values } = parseArgs({
   options: {
     out: { type: 'string' },
     labels: { type: 'string' },
+    model: { type: 'string' },
+    yes: { type: 'boolean', default: false },
+    'max-usd': { type: 'string', default: String(DEFAULT_MAX_USD) },
     'gemini-judge': { type: 'string', default: GEMINI_JUDGE },
     'max-gemini-requests': { type: 'string', default: String(DEFAULT_MAX_REQUESTS) },
   },
 });
 if (!values.out) throw new Error('--out <file> is required');
+if (values.model && !values.yes) throw new Error('--model is paid: run again with --yes');
 
 const env = { ...process.env };
 const db = createDb(labDatabaseUrl(env), { max: 2 });
-const role = {
-  provider: ChatProvider.gemini,
-  gemini: values['gemini-judge'],
-  workersAi: DEFAULT_JUDGE,
-};
-const source = roleSource(role, {
-  env: { ...env, CLOUDFLARE_AI_TOKEN: undefined },
-  resolver: () => {
-    throw new Error(NO_GATEWAY);
-  },
-  maxGeminiRequests: Number(values['max-gemini-requests']),
-});
-const chat = withoutJsonMode(source.chat);
-const jobs = new Map(planJobs().map((job) => [job.id, job]));
+const budget = createBudget({ maxUsd: Number(values['max-usd']), maxNeurons: NO_NEURONS });
+const paid = values.model ? paidJudge(values.model, { env, budget }) : null;
+const free = paid ? null : freeChat();
+const jobs = allJobs();
 const examples = readExamples();
 const labels = values.labels
   ? labelsSchema.parse(JSON.parse(readFileSync(values.labels, 'utf8')))
@@ -60,22 +72,40 @@ const after: string[] = [];
 const agreement = { judged: 0, agreed: 0 };
 
 for (const record of readRecords(values.out, labRecordSchema)) {
+  const label = labels[record.id] ?? labels[record.persona];
+  if (paid && !label) continue;
   const judged = await attempt(record);
-  if (!judged) break;
+  if (!judged || judged === CAPPED) break;
   if (judged === SKIPPED) continue;
   before.push(...(record.judge?.failures ?? []));
   after.push(...judged.failures);
-  const label = labels[record.persona];
   if (label) count(label, judged.verdict === Verdict.fail);
   console.log(
     `${record.persona} [${label ?? NONE}]: ${list(record.judge?.failures)} → ${list(judged.failures)}`,
   );
 }
-console.log(`Juiz ${source.model}. Antes: ${tally(before)}`);
+console.log(`Juiz ${values.model ?? values['gemini-judge']}. Antes: ${tally(before)}`);
 console.log(`Agora: ${tally(after)}`);
 const { judged, agreed } = agreement;
 if (judged) console.log(`Concordância com a triagem: ${String(agreed)}/${String(judged)}`);
+if (paid) console.log(`Gasto: ${formatUsd(budget.spent().microUsd)}`);
 await db.client.$disconnect();
+
+function freeChat() {
+  const role = {
+    provider: ChatProvider.gemini,
+    gemini: values['gemini-judge'],
+    workersAi: DEFAULT_JUDGE,
+  };
+  const source = roleSource(role, {
+    env: { ...env, CLOUDFLARE_AI_TOKEN: undefined },
+    resolver: () => {
+      throw new Error(NO_GATEWAY);
+    },
+    maxGeminiRequests: Number(values['max-gemini-requests']),
+  });
+  return withoutJsonMode(source.chat);
+}
 
 /** The judge's answer; null when the daily quota ran out (the run stops there). */
 async function attempt(record: LabRecord) {
@@ -94,18 +124,23 @@ function count(label: keyof typeof Triage, failed: boolean): void {
   if (failed === (label === Triage.product)) agreement.agreed += 1;
 }
 
-async function rejudge(record: LabRecord) {
-  const job = jobs.get(record.id);
-  if (!job || !record.tenantId) return { verdict: Verdict.pass, failures: [] };
-  const tenantId = record.tenantId;
-  const conversation = await db.withTenant(tenantId, (tx) => tx.conversation.findFirst());
-  const run = {
-    seeded: { tenantId },
-    conversationId: conversation?.id ?? null,
-    lines: record.lines,
-  };
-  const input = await judgeInput(db, { job, run });
-  return excusePlan(job, await judgeLines(chat, input, examples));
+async function rejudge(record: LabRecord): Promise<JudgeOutput | typeof CAPPED> {
+  const job = jobOf(jobs, record.id);
+  if (!job || !record.tenantId) return { verdict: Verdict.pass, failures: [], note: '' };
+  const input = await recordedInput(db, job, record);
+  if (!paid) return excusePlan(job, await judgeLines(free ?? never(), input, examples));
+  const reason = budget.stopReason(estimateCost(values.model ?? '', paid.chars(input)));
+  if (reason) console.error(`Parou: ${reason}`);
+  if (reason) return CAPPED;
+  // As the daily second opinion runs: tags a passing deterministic check covers are advisory.
+  const { output } = await paid.judge(input, job);
+  const { judge, advisory } = demote(output, jobText(job, record.lines).passed);
+  if (advisory.length) console.log(`  ${record.persona} aviso: ${advisory.join(', ')}`);
+  return judge;
+}
+
+function never(): never {
+  throw new Error(NO_GATEWAY);
 }
 
 function list(tags: readonly string[] | undefined): string {
