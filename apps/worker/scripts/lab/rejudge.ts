@@ -4,10 +4,10 @@
 // H-88: Gemini only (no Workers AI fallback, so one run measures one model); a daily quota stops
 // the run cleanly; --labels <json> ({persona or record id: "product"|"lab"|"acceptable"}, the
 // triage) prints the agreement: a product failure should fail, the rest should pass.
-// H-96: --model <provider/model> judges on a paid gateway model instead (the second-opinion
+// H-96: --review judges on the quality_review route plus Jev instead (the second-opinion
 // calibration), only the labelled records, under --max-usd (default 0.40), with the cost.
 //   pnpm lab:rejudge --out <file> [--gemini-judge @gemini/<model>] [--labels <json>]
-//   pnpm lab:rejudge --out <file> --labels <json> --model anthropic/claude-haiku-5.5 --yes
+//   pnpm lab:rejudge --out <file> --labels <json> --review --yes
 import {
   createBudget,
   DEFAULT_JUDGE,
@@ -24,7 +24,7 @@ import { parseArgs } from 'node:util';
 import * as z from 'zod';
 import { labDatabaseUrl } from './guard.ts';
 import { excuseJudge } from './judge-input.ts';
-import { paidJudge } from './paid-judge.ts';
+import { reviewJudge } from './review-judge.ts';
 import { ChatProvider, GEMINI_JUDGE, roleSource } from './providers.ts';
 import { isQuotaError } from './quota.ts';
 import { labRecordSchema, type LabRecord } from './record.ts';
@@ -47,7 +47,7 @@ const { values } = parseArgs({
   options: {
     out: { type: 'string' },
     labels: { type: 'string' },
-    model: { type: 'string' },
+    review: { type: 'boolean', default: false },
     yes: { type: 'boolean', default: false },
     'max-usd': { type: 'string', default: String(DEFAULT_MAX_USD) },
     'gemini-judge': { type: 'string', default: GEMINI_JUDGE },
@@ -55,12 +55,12 @@ const { values } = parseArgs({
   },
 });
 if (!values.out) throw new Error('--out <file> is required');
-if (values.model && !values.yes) throw new Error('--model is paid: run again with --yes');
+if (values.review && !values.yes) throw new Error('--review is paid: run again with --yes');
 
 const env = { ...process.env };
 const db = createDb(labDatabaseUrl(env), { max: 2 });
 const budget = createBudget({ maxUsd: Number(values['max-usd']), maxNeurons: NO_NEURONS });
-const paid = values.model ? paidJudge(values.model, { env, budget }) : null;
+const paid = values.review ? reviewJudge({ env, budget, db }) : null;
 const free = paid ? null : freeChat();
 const jobs = allJobs();
 const examples = readExamples();
@@ -84,7 +84,7 @@ for (const record of readRecords(values.out, labRecordSchema)) {
     `${record.persona} [${label ?? NONE}]: ${list(record.judge?.failures)} → ${list(judged.failures)}`,
   );
 }
-console.log(`Juiz ${values.model ?? values['gemini-judge']}. Antes: ${tally(before)}`);
+console.log(`Juiz ${paid?.model ?? values['gemini-judge']}. Antes: ${tally(before)}`);
 console.log(`Agora: ${tally(after)}`);
 const { judged, agreed } = agreement;
 if (judged) console.log(`Concordância com a triagem: ${String(agreed)}/${String(judged)}`);
@@ -130,11 +130,14 @@ async function rejudge(record: LabRecord): Promise<JudgeOutput | typeof CAPPED> 
   const input = await recordedInput(db, job, record);
   if (!paid)
     return excuseJudge(job, await judgeLines(free ?? never(), input, examples), record.lines);
-  const reason = budget.stopReason(estimateCost(values.model ?? '', paid.chars(input)));
+  const reason = budget.stopReason(estimateCost(paid.model, paid.chars(input)));
   if (reason) console.error(`Parou: ${reason}`);
   if (reason) return CAPPED;
   // As the daily second opinion runs: tags a passing deterministic check covers are advisory.
-  const { output } = await paid.judge(input, job, record.lines);
+  const { output } = await paid.judge(input, job, {
+    lines: record.lines,
+    tenantId: record.tenantId,
+  });
   const { judge, advisory } = demote(output, jobText(job, record.lines).passed);
   if (advisory.length) console.log(`  ${record.persona} aviso: ${advisory.join(', ')}`);
   return judge;

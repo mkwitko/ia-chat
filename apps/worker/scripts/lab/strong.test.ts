@@ -1,7 +1,10 @@
 import { createBudget, FailureKind, Verdict, type JudgeOutput } from '@app/ai/lab';
 import { describe, expect, it } from 'vitest';
 import type { LabRecord } from './record.ts';
-import { estimateCost, Outcome, secondOpinion, STRONG_JUDGE } from './strong.ts';
+import { estimateCost, Outcome, secondOpinion } from './strong.ts';
+
+const STRONG_JUDGE = 'openai/gpt-6.2-sol';
+import { withSafety } from './review-judge.ts';
 import { TextCheck } from './text-checks.ts';
 
 // H-96: only free-judge failures go to the paid judge, its answer is the verdict, and the daily
@@ -99,5 +102,13 @@ describe('second opinion', () => {
     expect(second.kind).toBe(Outcome.capped);
     expect(second.record.strong).toBeUndefined();
     expect(calls).toEqual(['a']);
+  });
+});
+
+describe('Jev safety flags', () => {
+  it('join the review tags and fail the verdict; nothing is dropped', () => {
+    const output = withSafety(PASS, [FailureKind.clinicalAdvice]);
+    expect(output).toMatchObject({ verdict: Verdict.fail, failures: [FailureKind.clinicalAdvice] });
+    expect(withSafety(PASS, [])).toBe(PASS);
   });
 });

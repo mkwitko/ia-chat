@@ -9,7 +9,8 @@ import { tuneThresholds, TuningSplitError } from './tune.ts';
 
 const LAB_DIR = new URL('../', import.meta.url);
 /** The only source files allowed to name the protected split: its definition and the final report. */
-const HOLDOUT_ALLOWED = new Set(['shadow/labels.ts', 'shadow/run-shadow.ts']);
+// H-96: gold.ts is the gold set's own final measurement (its holdout half, not Jev's).
+const HOLDOUT_ALLOWED = new Set(['shadow/labels.ts', 'shadow/run-shadow.ts', 'gold.ts']);
 const PROTECTED = /holdout/i;
 const SKIPPED_DIRS = new Set(['fixtures', 'data', 'labels']);
 

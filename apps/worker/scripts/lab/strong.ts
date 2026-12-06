@@ -3,17 +3,11 @@ import type { LabRecord } from './record.ts';
 import { demote, type TextCheck } from './text-checks.ts';
 
 // H-96 (owner, 06/12/2026): the free judge over-flags, so a conversation it fails is judged once
-// more by a paid model through the Vercel AI Gateway. Authoritative, that answer is the verdict;
+// more by the quality_review route plus Jev (review-judge.ts). Authoritative, that answer is the verdict;
 // in shadow it is only recorded next to the free one. A safety tag always fails the free verdict
 // (no check demotes it), so it always gets the second opinion. The day's spend is capped in code:
 // past the cap the re-judging stops, the run does not, and the rest stay unconfirmed.
 
-/**
- * Calibration (06/12/2026, spec 04 "Segundo juiz"): agreement with the hand triage on product vs
- * not, Haiku 5.5 43/84, Gemini 3.8 Flash 10/14, Sonnet 5.5 5/9. None reached the 90% the owner
- * set, so the best one runs in shadow until a recalibration passes (then --authoritative).
- */
-export const STRONG_JUDGE = 'google/gemini-3.8-flash';
 export const DEFAULT_MAX_STRONG_USD = 0.05;
 /** Characters per token for the pre-call estimate (Portuguese runs near 3.5; err high). */
 const CHARS_PER_TOKEN = 3;
@@ -35,6 +29,8 @@ export const estimateCost = (model: string, promptChars: number): Cost =>
 export interface Judged {
   output: JudgeOutput;
   microUsd: bigint;
+  /** Safety tags Jev raised (review-judge.ts), for the log. */
+  safety?: readonly string[];
 }
 
 export interface StrongDeps {
@@ -60,7 +56,7 @@ export async function secondOpinion(record: LabRecord, deps: StrongDeps): Promis
   const { chars, judge } = await deps.prepare(record);
   const reason = deps.budget.stopReason(estimateCost(deps.model, chars));
   if (reason) return { kind: Outcome.capped, record, reason };
-  // The judge charges each call to the budget itself (paid-judge.ts), a failed one too.
+  // The judge charges each call to the budget itself (review-judge.ts), a failed one too.
   const judged = await judge();
   return { kind: Outcome.judged, record: withStrong(record, judged, deps) };
 }

@@ -7,7 +7,7 @@ name: Lab diário
 # Gemini tier (sized to the judge's daily quota); the assistant under test on the paid production
 # model, hard-capped at US$ 0.20 per day (US$ 0.032 per track plus US$ 0.04 for pass^3 of the 7
 # safety cases, H-96). Without Jev, and Workers AI only as the quota fallback when its secrets
-# exist. H-96: every conversation the free judge failed is judged again by a paid model (second
+# exist. H-96: every conversation the free judge failed is judged again on the lab_judge route plus Jev (second
 # opinion, hard cap US$ 0.05 per day, separate from the 0.20), whose answer is the verdict; the
 # issue carries the days in a row without a real product failure. Nothing here changes a prompt
 # or production.
@@ -35,6 +35,8 @@ jobs:
       LAB_DATABASE_URL: postgres://app_runtime:app_runtime@127.0.0.1:5432/app_eval
       VERCEL_API_KEY: ${{ secrets.VERCEL_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # H-96: Jev on the second judge's safety questions; without it the lab_judge route alone.
+      TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
       # The ceiling is hard: 5 tracks x 0.032 + pass^3 0.04 = US$ 0.20 per day; the second
