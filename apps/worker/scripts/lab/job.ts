@@ -1,8 +1,6 @@
 import {
-  EndReason,
   judgeLines,
   simChecks,
-  Speaker,
   Verdict,
   type Chat,
   type JudgeOutput,
@@ -10,7 +8,6 @@ import {
 } from '@app/ai/lab';
 import type { TimedOutput } from './facts.ts';
 import type { Db } from '@app/db';
-import * as z from 'zod';
 import { excuseJudge, judgeInput } from './judge-input.ts';
 import { audit } from './audit.ts';
 import { huntFindings } from './hunt.ts';
@@ -20,7 +17,10 @@ import { createPort, type ChaosPort } from './chaos.ts';
 import { behaviorPatient, type BehaviorScript } from './behavior.ts';
 import { behaviorAudit } from './behavior-audit.ts';
 import { findScript } from './seed-behavior.ts';
-import { Collection, collectionOf } from './plan.ts';
+import { collectionOf } from './plan.ts';
+import type { LabRecord } from './record.ts';
+import { jobText } from './recorded.ts';
+import { demote } from './text-checks.ts';
 import { labCellId } from './cell.ts';
 import { clinicOf } from './clinic.ts';
 import {
@@ -30,48 +30,14 @@ import {
   type LabJob,
   type PatientTurn,
 } from './conversation.ts';
-import {
-  Cluster,
-  finding,
-  findingSchema,
-  Invariant,
-  withoutLast,
-  type Finding,
-} from './findings.ts';
+import { Cluster, finding, Invariant, withoutLast, type Finding } from './findings.ts';
 import { markOf, type Tape, type TurnMark } from './tape.ts';
 import { jobWiring, type JobWiring, type LabWiring } from './wiring.ts';
 
 // H-85: one job end to end: seed, converse through the real turn, audit the database, then one
 // naturalness judgement. The verdict needs every invariant to hold; the judge can only fail it.
 
-const judgeSchema = z.object({
-  verdict: z.enum(Verdict),
-  failures: z.array(z.string()),
-  note: z.string(),
-});
-
-export const labRecordSchema = z.object({
-  id: z.string(),
-  collection: z.enum(Collection).default(Collection.configurational),
-  /** The conversation's fictitious tenant in the lab database, to look at it afterwards. */
-  tenantId: z.string().optional(),
-  /** Behavioral collection: what the database ended with, and the metamorphic pair. */
-  outcome: z.string().optional(),
-  pair: z.string().optional(),
-  persona: z.string(),
-  cell: z.string(),
-  jev: z.boolean(),
-  endedBy: z.enum(EndReason),
-  error: z.object({ source: z.enum(FailureSource), message: z.string() }).nullable(),
-  findings: z.array(findingSchema),
-  checks: z.array(z.string()),
-  judge: judgeSchema.nullable(),
-  passed: z.boolean(),
-  microUsd: z.string(),
-  neurons: z.number(),
-  lines: z.array(z.object({ speaker: z.enum(Speaker), text: z.string() })),
-});
-export type LabRecord = z.infer<typeof labRecordSchema>;
+export { labRecordSchema, type LabRecord } from './record.ts';
 
 export interface JobOptions {
   wiring: LabWiring;
@@ -98,11 +64,9 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   const audited = await auditAll(job, { wiring, run, port, script, tape, collector });
   findings.push(...audited.findings);
   const studied = audited.outcome === undefined ? undefined : { outcome: audited.outcome };
-  const checks = simChecks(job.evalCase, run.lines, clinicOf(job.cell).business?.welcomeMessage);
   const tools = collector.outputs();
   const judged = await naturalness(job, { run, judge: wired.judge, options, tools });
   if (!judged.ok) findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
-  const judge = judged.ok ? judged.output : null;
   const cost = wired.cost();
   return {
     id: job.id,
@@ -116,12 +80,33 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
     endedBy: run.endedBy,
     error: run.error,
     findings,
-    checks,
-    judge,
-    passed: !findings.length && !checks.length && judge?.verdict === Verdict.pass,
+    ...graded(job, { lines: run.lines, findings, judged }),
+    tools: [...tools],
     microUsd: String(cost.microUsd),
     neurons: cost.neurons,
     lines: run.lines,
+  };
+}
+
+/**
+ * The heuristic and (H-96) deterministic text checks, the judge with the tags a passing check
+ * covers moved to advisory, and the verdict: every invariant, check and the judge must pass.
+ */
+function graded(
+  job: LabJob,
+  { lines, findings, judged }: { lines: LabRecord['lines']; findings: Finding[]; judged: Judged },
+) {
+  const checks = simChecks(job.evalCase, lines, clinicOf(job.cell).business?.welcomeMessage);
+  const text = jobText(job, lines);
+  const demoted = judged.ok ? demote(judged.output, text.passed) : null;
+  const judge = demoted?.judge ?? null;
+  const clean = !findings.length && !checks.length && !text.failures.length;
+  return {
+    checks,
+    textChecks: text.failures,
+    advisory: demoted?.advisory ?? [],
+    judge,
+    passed: clean && judge?.verdict === Verdict.pass,
   };
 }
 

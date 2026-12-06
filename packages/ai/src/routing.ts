@@ -14,6 +14,8 @@ export const Task = {
   faqSuggest: 'faq_suggest',
   /** H-53: reads an image the patient sent (receipt, document, exam) into fields. */
   ocr: 'ocr',
+  /** H-96: the lab's second-opinion judge and gold-set labeler (never in production turns). */
+  labJudge: 'lab_judge',
 } as const;
 
 export type Task = (typeof Task)[keyof typeof Task];
@@ -44,6 +46,9 @@ export const DEFAULT_ROUTES: RouteTable = {
   faq_suggest: { primary: LUNA, fallback: HAIKU },
   // H-53: provisional until the image cases of the battery run (owner approves the cost first).
   ocr: { primary: LUNA, fallback: HAIKU },
+  // H-96 (owner, 06/12/2026): the lab judges on SOL, as quality_review does; the fallback stays
+  // on OpenAI because the lab must not call Claude or paid Gemini.
+  lab_judge: { primary: SOL, fallback: TERRA },
 };
 
 // AI_DEV_PROVIDER=groq: free models to try the whole flow locally. Not for choosing models
@@ -60,6 +65,7 @@ export const GROQ_DEV_ROUTES: RouteTable = {
   prefill: { primary: GROQ_LARGE },
   faq_suggest: { primary: GROQ_LARGE },
   ocr: { primary: { provider: Provider.groq, model: 'meta-llama/llama-4-scout-17b-16e-instruct' } },
+  lab_judge: { primary: GROQ_LARGE },
 };
 
 const modelRefSchema = z.object({ provider: z.enum(Provider), model: z.string().min(1) });

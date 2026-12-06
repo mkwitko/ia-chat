@@ -5,8 +5,12 @@ name: Lab diário
 # the real worker turn on a throwaway "_eval" database: the configurational matrix, the pilot
 # clinic on every cell, adversarial, behavioral and the bug hunter. Patient and judge on the free
 # Gemini tier (sized to the judge's daily quota); the assistant under test on the paid production
-# model, hard-capped at US$ 0.20 per day (US$ 0.04 per track). Without Jev, and Workers AI only as
-# the quota fallback when its secrets exist. Nothing here changes a prompt or production.
+# model, hard-capped at US$ 0.20 per day (US$ 0.032 per track plus US$ 0.04 for pass^3 of the 7
+# safety cases, H-96). Without Jev, and Workers AI only as the quota fallback when its secrets
+# exist. H-96: every conversation the free judge failed is judged again on the lab_judge route plus Jev (second
+# opinion, hard cap US$ 0.05 per day, separate from the 0.20), whose answer is the verdict; the
+# issue carries the days in a row without a real product failure. Nothing here changes a prompt
+# or production.
 on:
   schedule:
     # 08:30 UTC = 05:30 in Brasília, after the Gemini daily reset (midnight Pacific).
@@ -31,10 +35,15 @@ jobs:
       LAB_DATABASE_URL: postgres://app_runtime:app_runtime@127.0.0.1:5432/app_eval
       VERCEL_API_KEY: ${{ secrets.VERCEL_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # H-96: Jev on the second judge's safety questions; without it the lab_judge route alone.
+      TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
-      # The ceiling is hard: 5 tracks x 0.04 = US$ 0.20 per day. Raising it needs this file.
-      MAX_USD_PER_TRACK: '0.04'
+      # The ceiling is hard: 5 tracks x 0.032 + pass^3 0.04 = US$ 0.20 per day; the second
+      # judge has its own US$ 0.05. Raising any of them needs this file.
+      MAX_USD_PER_TRACK: '0.032'
+      MAX_USD_PASSK: '0.04'
+      MAX_STRONG_USD: '0.05'
       ISSUE_TITLE: 'Lab diário: falhas'
     steps:
       - name: Check the secrets
@@ -65,24 +74,42 @@ jobs:
         run: pnpm db:migrate
       - if: steps.secrets.outputs.ok == 'true'
         run: scripts/lab-db.sh
-      # One track at a time; a quota stop on one track does not skip the report.
+      # One track at a time; a quota stop on one track does not skip the report. pass^3 of the
+      # safety cases first, so the release gate never loses its day to a quota.
       - if: steps.secrets.outputs.ok == 'true'
         name: Run today's window
         run: |
-          awk -v v="$MAX_USD_PER_TRACK" 'BEGIN { exit !(v > 0 && v <= 0.04) }' || { echo "ceiling above US\$ 0.04 per track"; exit 1; }
+          awk -v t="$MAX_USD_PER_TRACK" -v p="$MAX_USD_PASSK" 'BEGIN { exit !(t > 0 && p > 0 && 5 * t + p <= 0.20) }' || { echo "ceilings above US\$ 0.20 per day"; exit 1; }
+          pnpm lab --repeat 3 --yes --max-usd "$MAX_USD_PASSK" || echo "::warning::lab pass^3 parou (cota ou erro)"
           run() { pnpm lab --daily --yes --max-usd "$MAX_USD_PER_TRACK" "$@" || echo "::warning::lab $* parou (cota ou erro)"; }
           run --collection configurational
           run --collection configurational --profile pilot
           run --collection adversarial
           run --collection behavioral
           run --collection bug_hunt
-      # Counts, clusters, fixture names and judge-only conversation ids (H-91: the issue also
-      # opens for those, as suspicions); transcripts go to the artifact.
+      # H-96: the free judge's failures judged again by the paid model; past the cap the rest stay
+      # unconfirmed (and count as failures for the streak). Never fails the job.
+      - if: steps.secrets.outputs.ok == 'true'
+        name: Second opinion
+        run: |
+          awk -v v="$MAX_STRONG_USD" 'BEGIN { exit !(v > 0 && v <= 0.05) }' || { echo "second judge above US\$ 0.05"; exit 1; }
+          pnpm lab:second-opinion --yes --max-strong-usd "$MAX_STRONG_USD" || echo "::warning::segundo juiz parou (erro)"
+      # The streak's state rides in the issue's last comment (no repo commits from CI): read it,
+      # then counts, clusters, fixture names and conversation ids; transcripts go to the artifact.
       - if: steps.secrets.outputs.ok == 'true'
         name: Summary
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "in:title \"$ISSUE_TITLE\"" --json number --jq '.[0].number // empty')
+          if [[ -n "$number" ]]; then
+            {
+              gh issue view "$number" --repo "$GITHUB_REPOSITORY" --json body --jq .body
+              gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$number/comments" --jq '.[].body'
+            } > previous.md
+          fi
           git ls-files --others --exclude-standard apps/worker/scripts/lab/fixtures | xargs -r -n1 basename > new-fixtures.txt
-          node apps/worker/scripts/lab/daily-report.ts --issue issue.md --new-fixtures new-fixtures.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          node apps/worker/scripts/lab/daily-report.ts --issue issue.md --new-fixtures new-fixtures.txt --previous previous.md | tee -a "$GITHUB_STEP_SUMMARY"
       - if: steps.secrets.outputs.ok == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -92,6 +119,7 @@ jobs:
             apps/worker/scripts/lab/fixtures/*.json
           retention-days: 14
           if-no-files-found: ignore
+      # Every day (the streak needs its marker), not only on failures.
       - if: steps.secrets.outputs.ok == 'true' && hashFiles('issue.md') != ''
         name: Open or update the issue
         env:

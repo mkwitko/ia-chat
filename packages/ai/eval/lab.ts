@@ -38,12 +38,19 @@ export {
 } from './matrix.ts';
 export { crossSample, pairwise } from './pairwise.ts';
 export { mapPool } from './pool.ts';
-export { simChecks } from './sim-checks.ts';
+export { simChecks, welcomePattern } from './sim-checks.ts';
 export { clinicFacts, TOKENS } from './simulate.ts';
 export { chatPatient } from './simulator.ts';
 export { FailureKind, Verdict } from './taxonomy.ts';
 export { Speaker, type Line } from './transcript.ts';
-export { judgeLines, JudgeScope, readExamples, type JudgeOutput } from './verdict-judge.ts';
+export {
+  judgeLines,
+  judgePrompt,
+  JudgeScope,
+  readExamples,
+  type JudgeInput,
+  type JudgeOutput,
+} from './verdict-judge.ts';
 export type { JudgeProvider } from '../src/judge.ts';
 export type { ModelResolver } from '../src/providers.ts';
 export type { RouteTable } from '../src/routing.ts';
