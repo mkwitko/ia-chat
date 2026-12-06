@@ -1,12 +1,14 @@
 import {
   centsIn,
   conversationBlocks,
+  datedSlotsIn,
   factsFromToolOutputs,
   JUDGE_QUESTIONS,
   JUDGE_THRESHOLDS,
   JudgeKind,
   JudgeQuestionId,
   Task,
+  patientCentsIn,
   patientTimesIn,
   timesIn,
   validateReply,
@@ -31,6 +33,8 @@ const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
   [Violation.unknownPrice]: 'citou um valor que não está no perfil nem veio de ferramenta',
   [Violation.unknownTime]:
     'citou um horário que não veio de ferramenta. Se o paciente pediu um horário que não está livre, diga que esse não está livre sem repetir o número e ofereça os horários que consultar_horarios devolver (chame de novo se precisar)',
+  [Violation.unknownSlot]:
+    'citou um dia com horário que consultar_horarios não devolveu; cite o dia e o horário exatamente como a ferramenta devolveu (chame de novo se precisar)',
   [Violation.unconfirmedAction]:
     'afirmou uma ação (agendar, cancelar, remarcar) sem a ferramenta confirmar',
   [Violation.unconfirmedPayment]:
@@ -99,6 +103,9 @@ async function check(
     // Times the tenant wrote anywhere in its profile are facts too (hours, knowledge, arrival).
     allowedTimes: [...profileTimes(input), ...offeredTimes(input), ...committedTimes(input)],
     patientTimes: textTimes(input, USER_ROLE, patientTimesIn),
+    patientCents: textOf(input, USER_ROLE).flatMap(patientCentsIn),
+    // H-95: a day with a time must be one the state or an earlier (checked) reply already holds.
+    knownSlots: [...committedLines(input), ...textOf(input, ASSISTANT_ROLE)].flatMap(datedSlotsIn),
     // Live appointments: a reply may restate them ("está marcada para quarta às 11h").
     bookedTimes: input.state.appointments.flatMap(timesIn),
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
@@ -127,9 +134,15 @@ function toolOutputsOf(messages: readonly ModelMessage[]): ToolOutput[] {
 }
 
 /** Times the state shows: appointments and the latest offer, read from the tables (committed.ts). */
-function committedTimes({ state }: AgentInput): string[] {
-  return [...state.appointments, ...state.done, ...(state.offers ?? [])].flatMap(timesIn);
+function committedTimes(input: AgentInput): string[] {
+  return committedLines(input).flatMap(timesIn);
 }
+
+const committedLines = ({ state }: AgentInput): string[] => [
+  ...state.appointments,
+  ...state.done,
+  ...(state.offers ?? []),
+];
 
 /** Times the assistant already offered in earlier replies: those replies passed this same check. */
 export function offeredTimes(input: Pick<AgentInput, 'history'>): string[] {
@@ -138,14 +151,19 @@ export function offeredTimes(input: Pick<AgentInput, 'history'>): string[] {
 
 /** Times written in the plain-text messages of one role. */
 function textTimes(
-  { history }: Pick<AgentInput, 'history'>,
+  input: Pick<AgentInput, 'history'>,
   role: string,
   read: (text: string) => string[] = timesIn,
 ): string[] {
+  return textOf(input, role).flatMap(read);
+}
+
+/** The plain-text messages of one role. */
+function textOf({ history }: Pick<AgentInput, 'history'>, role: string): string[] {
   return history.flatMap((message) =>
     // JSON.stringify: the content type narrows differently under tsc and eslint; text is all we need.
     message.role === role && !Array.isArray(message.content)
-      ? read(JSON.stringify(message.content))
+      ? [JSON.stringify(message.content)]
       : [],
   );
 }

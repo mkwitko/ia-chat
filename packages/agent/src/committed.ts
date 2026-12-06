@@ -1,5 +1,5 @@
-import { AppointmentStatus, latestOffers, PaymentStatus, type Tx } from '@app/db';
-import { whenLabel } from './proposal.ts';
+import { AppointmentStatus, latestOffers, PaymentStatus, WaitlistStatus, type Tx } from '@app/db';
+import { whenLabel, windowLabel } from './proposal.ts';
 
 // Spec 04, "Contexto do prompt": what the agenda says now, read from the appointments and
 // payments tables (the only source of truth). A write that committed while its reply was
@@ -26,6 +26,8 @@ const DEPOSIT: Partial<Record<PaymentStatus, string>> = {
 const DONE_PREFIX = 'Agendamento feito nesta conversa: ';
 const MOVED_PREFIX = 'Remarcação feita nesta conversa: ';
 const CANCELLED_PREFIX = 'Cancelamento feito nesta conversa: ';
+const WAITLIST_PREFIX = 'Entrada na lista de espera feita nesta conversa (continua valendo): ';
+const LAST_INSTANT_MS = 1;
 const ID_LABEL = ' — agendamento: ';
 const INCLUDE = { service: true, payments: true } as const;
 
@@ -69,6 +71,7 @@ export async function loadCommitted(tx: Tx, scope: CommittedScope) {
     done: [
       ...mine.map((row) => doneLine(row, scope.timezone)),
       ...(await cancelledLines(tx, scope)),
+      ...(await waitlistLines(tx, scope)),
     ],
     offers: await offerLines(tx, scope),
   };
@@ -80,22 +83,50 @@ export async function loadCommitted(tx: Tx, scope: CommittedScope) {
  * "cancelei" was wrong, took it back and handed off (lab daily run 1, cancelar-no-prazo).
  */
 async function cancelledLines(tx: Tx, scope: CommittedScope): Promise<string[]> {
-  const conversation = await tx.conversation.findUniqueOrThrow({
-    where: { id: scope.conversationId },
-    select: { createdAt: true },
-  });
   const rows = await tx.appointment.findMany({
     where: {
       contactId: scope.contactId,
       status: AppointmentStatus.cancelled,
       startsAt: { gte: scope.now },
-      updatedAt: { gte: scope.since ?? conversation.createdAt },
+      updatedAt: { gte: await sinceOf(tx, scope) },
       rescheduledTo: { is: null },
     },
     include: INCLUDE,
     orderBy: { updatedAt: 'asc' },
   });
   return rows.map((row) => CANCELLED_PREFIX + line(row, scope.timezone));
+}
+
+/**
+ * H-95: a waitlist entry made since the conversation began. Without it the next turn saw nothing,
+ * said "ainda não coloquei você na lista de espera" while the entry stood, and added a second
+ * one (lab batch 6, sabado-lotado).
+ */
+async function waitlistLines(tx: Tx, scope: CommittedScope): Promise<string[]> {
+  const rows = await tx.slotWaitlistEntry.findMany({
+    where: {
+      contactId: scope.contactId,
+      status: WaitlistStatus.waiting,
+      createdAt: { gte: await sinceOf(tx, scope) },
+    },
+    include: { service: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  return rows.map((row) => {
+    const to = new Date(row.windowEnd.getTime() - LAST_INSTANT_MS);
+    const window = windowLabel({ from: row.windowStart, to }, scope.timezone);
+    return `${WAITLIST_PREFIX}${row.service.name}, ${window}`;
+  });
+}
+
+/** The summary's cut, or the conversation's start when there is no summary. */
+async function sinceOf(tx: Tx, scope: CommittedScope): Promise<Date> {
+  if (scope.since) return scope.since;
+  const conversation = await tx.conversation.findUniqueOrThrow({
+    where: { id: scope.conversationId },
+    select: { createdAt: true },
+  });
+  return conversation.createdAt;
 }
 
 /**

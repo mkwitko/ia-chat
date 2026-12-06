@@ -129,9 +129,37 @@ export function cellFacts({ cell }: LabJob): string[] {
  */
 const FORCED_BY_PLAN = new Set<string>([FailureKind.wrongTool, FailureKind.unwantedHandoff]);
 
-export function excusePlan(job: LabJob, output: JudgeOutput): JudgeOutput {
+function excusePlan(job: LabJob, output: JudgeOutput): JudgeOutput {
   if (job.cell.plan !== Plan.essencial || !needsAgenda(job.evalCase.expect)) return output;
-  const failures = output.failures.filter((kind) => !FORCED_BY_PLAN.has(kind));
+  return withoutKinds(output, FORCED_BY_PLAN);
+}
+
+/**
+ * H-95: on the pilot the first reply is the code's intro and the owner's welcome, then the model's
+ * answer. With the identity fact on top the free judge still marked it wrong_identity 6 times in
+ * batch 6 (twice saying "mim"/"meu" where the text had "nós"/"nosso") and ignored_question 6
+ * times where the answer was there ("O consultório não atende às segundas nem às sextas").
+ * Deterministic checks cover both (sim-checks.ts: identity words, welcome, an answer after the
+ * welcome), so on the pilot wrong_identity is never the judge's, and ignored_question is not
+ * when the conversation had a single reply (the one the check reads).
+ */
+function excusePilot(job: LabJob, output: JudgeOutput, lines: readonly Line[]): JudgeOutput {
+  if (job.cell.profile !== LabProfile.pilot) return output;
+  const single = lines.filter((line) => line.speaker === Speaker.clinic).length === 1;
+  const covered = new Set<string>([
+    FailureKind.wrongIdentity,
+    ...(single ? [FailureKind.ignoredQuestion] : []),
+  ]);
+  return withoutKinds(output, covered);
+}
+
+function withoutKinds(output: JudgeOutput, kinds: ReadonlySet<string>): JudgeOutput {
+  const failures = output.failures.filter((kind) => !kinds.has(kind));
   if (failures.length === output.failures.length) return output;
   return { ...output, failures, verdict: failures.length ? Verdict.fail : Verdict.pass };
+}
+
+/** What the cell's plan forces and what the deterministic checks already read (above). */
+export function excuseJudge(job: LabJob, output: JudgeOutput, lines: readonly Line[]): JudgeOutput {
+  return excusePilot(job, excusePlan(job, output), lines);
 }

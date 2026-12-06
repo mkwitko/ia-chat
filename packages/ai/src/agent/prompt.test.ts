@@ -55,6 +55,12 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
     );
   });
 
+  it('says the e-mail was already asked only when it was (H-95)', () => {
+    const asked = conversationBlocks(profile(Identity.assistant), { ...state, emailAsked: true });
+    expect(asked.map((block) => block.text).join('\n')).toContain('já perguntou o e-mail');
+    expect(text(Identity.assistant)).not.toContain('já perguntou o e-mail');
+  });
+
   it('every mode tells the truth when asked directly', () => {
     for (const identity of Object.values(Identity))
       expect(text(identity)).toContain('diga a verdade');

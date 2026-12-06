@@ -51,6 +51,7 @@ export { JUDGE_QUESTIONS, JUDGE_THRESHOLDS, JudgeQuestionId } from './agent/judg
 export { ActionKind, BOOKING_LINK_KEY } from './agent/facts.ts';
 export {
   centsIn,
+  refusedCents,
   timesIn,
   factsFromToolOutputs,
   validateReply,
@@ -60,6 +61,8 @@ export {
   type ToolOutput,
 } from './agent/validate.ts';
 export { patientTimesIn } from './agent/spoken-times.ts';
+export { patientCentsIn } from './agent/spoken-prices.ts';
+export { datedSlotsIn } from './agent/dated.ts';
 export { OCR_INSTRUCTIONS, kindsPrompt, ocrRequest, type ImageRequest } from './ocr.ts';
 // H-79: the weekly quality review and the failure kinds the professional's ratings use.
 export {

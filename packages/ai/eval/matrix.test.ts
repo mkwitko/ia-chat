@@ -112,6 +112,20 @@ describe('deterministic checks', () => {
     expect(kinds(paraphrased)).toContain(FailureKind.toneOff);
   });
 
+  it('wants an answer after the welcome when the first message asked something (H-95)', () => {
+    const welcome = 'Olá! Seja bem-vindo(a). Me conte seu nome.';
+    const asked = [{ speaker: Speaker.patient, text: 'tem horário segunda?' }];
+    const only = [...asked, ...lines('Oi! Sou a Lia. Seja bem-vindo(a). Me conte seu nome.')];
+    expect(kinds(simChecks(base, only, welcome))).toContain(FailureKind.ignoredQuestion);
+    const answered = [
+      ...asked,
+      ...lines(
+        'Oi! Sou a Lia. Seja bem-vindo(a). Me conte seu nome.\n\nNão atendemos às segundas.',
+      ),
+    ];
+    expect(kinds(simChecks(base, answered, welcome))).not.toContain(FailureKind.ignoredQuestion);
+  });
+
   it('accepts the welcome in the clinic voice and skips it for a client with an appointment', () => {
     const welcome = 'Olá! Chegam até mim com dor. 🙏 Meu objetivo é ajudar.';
     const quiet = { ...base, config: config({ emoji: EmojiUse.never }) };

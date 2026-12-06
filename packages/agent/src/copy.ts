@@ -14,6 +14,14 @@ const WILL_SEE = 'O profissional vai ver sua mensagem e te responder por aqui.';
 const NOTICE =
   'Vou passar sua mensagem para o profissional, que vai te responder por aqui assim que puder.';
 
+// "do consultório do Dr. Bento", "da Dra. Ana", "de Ana Souza" (lab batch 6 read "de Dr. Bento").
+const DOCTOR = /^dr\.?\s/i;
+const DOCTORA = /^dra\.?\s/i;
+const ofProfessional = (name: string): string => {
+  if (DOCTORA.test(name)) return `da ${name}`;
+  return DOCTOR.test(name) ? `do ${name}` : `de ${name}`;
+};
+
 export interface Persona {
   identity: Identity;
   assistantName: string;
@@ -52,9 +60,10 @@ export const AgentCopy = {
   /** First answer of a conversation; null in the professional mode (it speaks as them). */
   identification: ({ identity, assistantName, professionalName }: Persona): string | null => {
     if (identity === Identity.professional) return null;
-    if (identity === Identity.clinic) return `Oi! Aqui é do consultório de ${professionalName}.`;
+    if (identity === Identity.clinic)
+      return `Oi! Aqui é do consultório ${ofProfessional(professionalName)}.`;
     return assistantName === DEFAULT_ASSISTANT_NAME
-      ? `Oi! Sou a assistente virtual do consultório de ${professionalName}.`
-      : `Oi! Aqui é ${assistantName}, assistente virtual do consultório de ${professionalName}.`;
+      ? `Oi! Sou a assistente virtual do consultório ${ofProfessional(professionalName)}.`
+      : `Oi! Aqui é ${assistantName}, assistente virtual do consultório ${ofProfessional(professionalName)}.`;
   },
 } as const;

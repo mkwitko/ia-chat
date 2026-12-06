@@ -24,6 +24,8 @@ export interface StateSources {
   preferences?: AgentPreferences;
   /** H-94: the contact has an appointment on file, past ones too (no welcome for them). */
   returning?: boolean;
+  /** H-95: an earlier reply of this conversation already asked for the e-mail. */
+  emailAsked?: boolean;
   /** Future live appointments and this conversation's committed actions (`loadCommitted`). */
   committed?: {
     appointments: readonly string[];
@@ -42,6 +44,7 @@ export function buildState({
   reference = [],
   preferences,
   returning = false,
+  emailAsked = false,
   committed = { appointments: [], done: [] },
 }: StateSources): AgentState {
   return {
@@ -56,5 +59,6 @@ export function buildState({
     reference,
     ...(preferences ? { preferences } : {}),
     ...(returning ? { returning } : {}),
+    ...(emailAsked ? { emailAsked } : {}),
   };
 }

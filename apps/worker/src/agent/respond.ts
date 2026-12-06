@@ -24,7 +24,7 @@ import {
   type Db,
 } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
-import { loadAgentInput, type AgentInput } from './context.ts';
+import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { isOptedOut, recordClientConsent } from './client-consent.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
@@ -70,7 +70,7 @@ export function createConversationAgent(
         ? await judgedUrgency(deps.gateway, turn, urgent)
         : prefiltered;
     if (filtered !== undefined) return filtered && introducedReply(filtered, input);
-    if (off) return introducedReply(fixed(AgentCopy.away(input.profile), false), input);
+    if (off) return awayReply(input, (away) => introducedReply(fixed(away, false), input));
     await refreshSummary({ db: deps.db, gateway: deps.gateway, log: deps.log ?? NO_LOG }, turn);
     input = await deps.db.withTenant(turn.tenantId, (tx) =>
       loadAgentInput(tx, turn.conversationId, now),

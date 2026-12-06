@@ -1,3 +1,4 @@
+import { refusedCents } from '@app/ai';
 import { TIME_ZONE } from '@app/ai/lab';
 
 // H-85: the sent text against the facts. A value in reais or a clock time in a message the
@@ -50,6 +51,8 @@ export interface PriceFacts {
   /** The deposit is a tool fact even where prices are forbidden. */
   deposit: ReadonlySet<number>;
   forbidden: boolean;
+  /** H-95: the patient's own amounts; a reply may quote one only to refuse it (validator rule). */
+  patient?: readonly number[];
 }
 
 /** Amounts the facts do not support, with the message index. */
@@ -57,6 +60,9 @@ export function inventedPrices(texts: readonly string[], facts: PriceFacts): str
   return texts.flatMap((text, index) =>
     moneyIn(text)
       .filter((cents) => !facts.deposit.has(cents))
+      .filter(
+        (cents) => facts.forbidden || !refusedCents(text, facts.patient ?? []).includes(cents),
+      )
       .filter((cents) => facts.forbidden || !facts.catalog.has(cents))
       .map((cents) => `mensagem ${String(index + 1)}: ${String(cents)} centavos`),
   );

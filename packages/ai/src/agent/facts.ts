@@ -1,3 +1,5 @@
+import { slotOfIso } from './dated.ts';
+
 // What the tools of this turn established (spec 04, "Validação da saída"): only these
 // prices, times and actions may appear in the answer besides the tenant's catalog.
 
@@ -32,6 +34,8 @@ const ISO_TIME = /T(\d{2}:\d{2})/;
 export interface ToolFacts {
   cents: number[];
   times: string[];
+  /** H-95: "DD/MM HH:MM" of the same tool times, for a day written with a time. */
+  slots?: string[];
   actions: ActionKind[];
   links: string[];
 }
@@ -42,7 +46,7 @@ export interface ToolOutput {
 }
 
 export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts {
-  const facts: ToolFacts = { cents: [], times: [], actions: [], links: [] };
+  const facts: Required<ToolFacts> = { cents: [], times: [], slots: [], actions: [], links: [] };
   for (const { tool, output } of outputs) {
     collect(output, facts);
     const action = ACTION_BY_TOOL[tool];
@@ -51,6 +55,7 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
   return {
     cents: [...new Set(facts.cents)],
     times: [...new Set(facts.times)],
+    slots: [...new Set(facts.slots)],
     actions: [...new Set(facts.actions)],
     links: [...new Set(facts.links)],
   };
@@ -60,7 +65,7 @@ function proposed(output: unknown): boolean {
   return output instanceof Object && PROPOSAL_KEY in output;
 }
 
-function collect(value: unknown, facts: ToolFacts): void {
+function collect(value: unknown, facts: Required<ToolFacts>): void {
   if (Array.isArray(value)) {
     for (const item of value) collect(item, facts);
     return;
@@ -69,10 +74,9 @@ function collect(value: unknown, facts: ToolFacts): void {
   for (const [key, item] of Object.entries(value)) collectEntry(key, item, facts);
 }
 
-function collectEntry(key: string, item: unknown, facts: ToolFacts): void {
+function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): void {
   if (TIME_KEYS.has(key)) {
-    const time = ISO_TIME.exec(String(item))?.[1];
-    if (time) facts.times.push(time);
+    collectTime(String(item), facts);
     return;
   }
   if (key === BOOKING_LINK_KEY) {
@@ -88,6 +92,13 @@ function collectEntry(key: string, item: unknown, facts: ToolFacts): void {
     return;
   }
   collect(item, facts);
+}
+
+function collectTime(value: string, facts: Required<ToolFacts>): void {
+  const time = ISO_TIME.exec(value)?.[1];
+  if (time) facts.times.push(time);
+  const slot = slotOfIso(value);
+  if (slot) facts.slots.push(slot);
 }
 
 function hasError(output: unknown): boolean {

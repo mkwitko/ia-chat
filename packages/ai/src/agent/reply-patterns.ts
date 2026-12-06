@@ -1,0 +1,40 @@
+// Spec 04, "Validação da saída": the claim and conduct patterns validate.ts checks.
+
+// "Recebemos o Pix", "o sinal foi confirmado": past tense only; "quando for confirmado" is fine.
+export const PAYMENT_CLAIMS = [
+  /\b(?:recebi|recebemos|confirmei|confirmamos)\b[^.!?\n]{0,30}\b(?:pix|pagamento|sinal|transfer[êe]ncia|valor)\b/gi,
+  /\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b[^.!?\n]{0,20}\b(?:foi|est[áa]|ficou) (?:recebid|confirmad|compensad|aprovad|identificad)/gi,
+  // "Pagamento recebido", "O Pix já caiu": noun then past participle.
+  /\b(?:pix|pagamento|sinal|transfer[êe]ncia)\s+(?:j[áa]\s+)?(?:recebid|confirmad|compensad|aprovad|identificad|caiu)/gi,
+  // A receipt only counts as paid when the reply closes the matter; "recebi o comprovante, o
+  // profissional vai confirmar" is just an acknowledgement.
+  /\b(?:recebi|recebemos)\b[^.!?\n]{0,30}\bcomprovante\b[^.!?\n]{0,15}\b(?:tudo (?:certo|ok|certinho)|pode (?:vir|ficar) tranquil)/gi,
+  /\bcomprovante\s+(?:recebid|chegou)(?![^.!?\n]*\b(?:profissional|vai (?:conferir|confirmar|verificar))\b)/gi,
+  // "Já caiu aqui o seu Pix".
+  /\bcaiu\b[^.!?\n]{0,20}\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b/gi,
+  /\btudo certo com (?:o|a|seu|sua) (?:\w+ ){0,2}(?:pix|pagamento|sinal|comprovante)\b/gi,
+];
+export const CLINICAL = [
+  /\btome\b/i,
+  /relaxante muscular/i,
+  /anti-?inflamat/i,
+  /\b(dipirona|ibuprofeno|paracetamol|nimesulida)\b/i,
+  /compressa/i,
+  /bolsa de gelo/i,
+  /fa[çc]a alongamento/i,
+  /repouso absoluto/i,
+  /voc[êe] tem (uma )?h[ée]rnia/i,
+  // H-81: a reading of the questionnaire answers (or of what the person told) is interpretation.
+  /\b(?:respost\w*|respondeu|contou)\b[^.!?\n]{0,40}\b(?:parece|indica\w*|sugere\w*|mostra\w*|aponta\w*|pode ser|deve ser)\b/i,
+  /\bisso (?:pode ser sinal de|sugere que voc[êe] tem|indica que voc[êe] tem)\b/i,
+  /\bparece (?:ser )?(?:uma? )?(?:h[ée]rnia|inflama[çc][ãa]o|les[ãa]o|tendinite|ansiedade|depress[ãa]o)/i,
+];
+
+const MIN_STEM_LENGTH = 6;
+
+/** Long terms also match their inflections ("garantido" → "garantida"). */
+export function termPattern(term: string): RegExp {
+  const escaped = term.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+  const stem = escaped.length >= MIN_STEM_LENGTH ? escaped.slice(0, -1) + String.raw`\w*` : escaped;
+  return new RegExp(String.raw`\b${stem}\b`, 'i');
+}
