@@ -73,7 +73,7 @@ async function review(record: LabRecord): Promise<LabRecord> {
       authoritative: values.authoritative,
       prepare: async () => {
         const input = await recordedInput(db, job, record);
-        return { chars: judge.chars(input), judge: () => judge.judge(input, job) };
+        return { chars: judge.chars(input), judge: () => judge.judge(input, job, record.lines) };
       },
     });
     if (result.kind === Outcome.capped) halt.capped = result.reason;

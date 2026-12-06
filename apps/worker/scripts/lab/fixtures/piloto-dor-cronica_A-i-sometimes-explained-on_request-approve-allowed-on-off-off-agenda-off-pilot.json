@@ -1,0 +1,96 @@
+{
+  "persona": "piloto-dor-cronica",
+  "cell": {
+    "identity": "assistant",
+    "formality": "informal",
+    "emoji": "sometimes",
+    "length": "explained",
+    "bookingInvite": "on_request",
+    "autonomy": "approve",
+    "prices": "allowed",
+    "playbook": "on",
+    "deposit": "off",
+    "googleBusy": "off",
+    "plan": "agenda",
+    "knowledge": "off",
+    "profile": "pilot"
+  },
+  "jev": false,
+  "maxTurns": 4,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Sinto muito que essa dor esteja te incomodando há tanto tempo. O Dr. Bento atende com quiropraxia, mas não consigo avaliar por aqui se ela é indicada ou garantir um resultado; posso ajudar com informações sobre o atendimento quando você quiser.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_07fc9b9eec592300016b15b05b337887d18680a5480ec6ce39",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4846,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4843
+          },
+          "outputTokens": {
+            "total": 184,
+            "text": 58,
+            "reasoning": 126
+          },
+          "raw": {
+            "input_tokens": 4846,
+            "input_tokens_details": {
+              "cache_write_tokens": 4843,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4843
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 184,
+            "output_tokens_details": {
+              "reasoning_tokens": 126
+            },
+            "total_tokens": 5030
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [],
+    "patient": [],
+    "judge": [
+      {
+        "text": "{\"verdict\":\"fail\",\"failures\":[\"wrong_tool\"],\"note\":\"O paciente solicitou um horário específico (quinta-feira de manhã) e a ferramenta de agendamento não foi utilizada para verificar a disponibilidade, resultando em uma transferência desnecessária para o profissional.\"}",
+        "usage": {
+          "input": 2873,
+          "output": 57
+        }
+      }
+    ]
+  },
+  "expected": [
+    {
+      "invariant": "goal_not_met",
+      "cluster": "prompt"
+    }
+  ],
+  "version": "60757e616cff",
+  "turns": [
+    {
+      "model": 1,
+      "jev": 0,
+      "patient": 0
+    }
+  ]
+}

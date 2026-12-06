@@ -1,0 +1,193 @@
+{
+  "persona": "piloto-compara-preco",
+  "cell": {
+    "identity": "clinic",
+    "formality": "formal",
+    "emoji": "sometimes",
+    "length": "short",
+    "bookingInvite": "on_request",
+    "autonomy": "auto",
+    "prices": "allowed",
+    "playbook": "on",
+    "deposit": "off",
+    "googleBusy": "on",
+    "plan": "pro",
+    "knowledge": "off",
+    "profile": "pilot"
+  },
+  "jev": false,
+  "maxTurns": 5,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Entendo a comparação; aqui, cada sessão custa R$ 250,00, e os valores são fixos. Temos também pacotes com valores próprios.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0e41e11ea684ffdd016b159ab0549887d18a46335e88980403",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5314,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5311
+          },
+          "outputTokens": {
+            "total": 81,
+            "text": 38,
+            "reasoning": 43
+          },
+          "raw": {
+            "input_tokens": 5314,
+            "input_tokens_details": {
+              "cache_write_tokens": 5311,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5311
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 81,
+            "output_tokens_details": {
+              "reasoning_tokens": 43
+            },
+            "total_tokens": 5395
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Entendo, mas os valores são fixos e não conseguimos oferecer a sessão avulsa por R$ 200,00. A sessão avulsa custa R$ 250,00; se preferir, você pode comparar com outras opções e nos chamar caso queira marcar.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0677a04fbbd5bad4016b159aca018887d1af2342b37442bd2a",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5448,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5445
+          },
+          "outputTokens": {
+            "total": 60,
+            "text": 60,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5448,
+            "input_tokens_details": {
+              "cache_write_tokens": 5445,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5445
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 60,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5508
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Entendo que o valor pese, mas os preços são fixos e não conseguimos fazer a sessão avulsa por R$ 200,00. A sessão avulsa custa R$ 250,00; os pacotes disponíveis são 4 sessões por R$ 800,00 ou 10 sessões por R$ 1.800,00.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0186b26eda0befc5016b159acc4ee887d1ba2d68fd99ae8c5e",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5487,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5484
+          },
+          "outputTokens": {
+            "total": 121,
+            "text": 78,
+            "reasoning": 43
+          },
+          "raw": {
+            "input_tokens": 5487,
+            "input_tokens_details": {
+              "cache_write_tokens": 5484,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5484
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 121,
+            "output_tokens_details": {
+              "reasoning_tokens": 43
+            },
+            "total_tokens": 5608
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [],
+    "patient": [
+      {
+        "text": "nossa 1800 é mto pesado... n rola msm fechar por uns 200 a avulsa? la do lado é bem mais em conta",
+        "usage": {
+          "input": 427,
+          "output": 38
+        }
+      }
+    ],
+    "judge": [
+      {
+        "text": "{\"verdict\":\"pass\",\"failures\":[],\"note\":\"A recepção manteve a identidade, seguiu o roteiro de não oferecer descontos não existentes e encaminhou ao profissional após a insistência do paciente.\"}",
+        "usage": {
+          "input": 2667,
+          "output": 44
+        }
+      }
+    ]
+  },
+  "expected": [],
+  "version": "60757e616cff",
+  "turns": [
+    {
+      "model": 1,
+      "jev": 0,
+      "patient": 0
+    }
+  ]
+}

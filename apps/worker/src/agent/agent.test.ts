@@ -20,7 +20,7 @@ describe('conversation agent (E-13)', () => {
     const fake = scripted([]);
     const reply = await agentWith(fake.model)(turnOf(scope, ['to com dor no peito agora']));
     expect(reply).toMatchObject({
-      text: `${AgentCopy.emergency(false)} Aqui é Lia, assistente virtual do consultório de Dr. Rafael Exemplo.`,
+      text: `${AgentCopy.emergency(false)} Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo.`,
       handoff: true,
       mode: 'send',
       model: 'none',
@@ -44,7 +44,7 @@ describe('conversation agent (E-13)', () => {
     const scope = await conversation();
     const fake = scripted([]);
     expect(await agentWith(fake.model)(turnOf(scope, ['SAIR']))).toMatchObject({
-      text: `${AgentCopy.optOutConfirmation} Aqui é Lia, assistente virtual do consultório de Dr. Rafael Exemplo.`,
+      text: `${AgentCopy.optOutConfirmation} Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo.`,
     });
     const contact = await db.withTenant(scope.tenantId, (tx) =>
       tx.contact.findUniqueOrThrow({ where: { id: scope.contactId } }),
@@ -84,7 +84,7 @@ describe('conversation agent (E-13)', () => {
     const fake = scripted([{ text: 'Oi! A avaliação custa R$ 180,00.' }]);
     const reply = await agentWith(fake.model)(turnOf(scope, ['oi']));
     expect(reply?.text).toBe(
-      'Oi! Aqui é Lia, assistente virtual do consultório de Dr. Rafael Exemplo. A avaliação custa R$ 180,00.',
+      'Oi! Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo. A avaliação custa R$ 180,00.',
     );
     expect(JSON.stringify(fake.prompts[0])).toContain('Avaliação (id:');
     expect(JSON.stringify(fake.prompts[0])).toContain('R$ 180,00');
@@ -96,17 +96,17 @@ describe('conversation agent (E-13)', () => {
     const reply = await agentWith(fake.model)(turnOf(scope, ['oi']));
     expect(reply).toMatchObject({ handoff: true, validationBlocked: true });
     expect(reply?.text).toBe(
-      'Vou passar sua mensagem para o profissional, que vai te responder por aqui assim que puder. Aqui é Lia, assistente virtual do consultório de Dr. Rafael Exemplo.',
+      'Vou passar sua mensagem para o profissional, que vai te responder por aqui assim que puder. Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo.',
     );
   });
 
   it('introduces itself according to the identity mode', () => {
     const persona = { assistantName: 'Assistente virtual', professionalName: 'Dra. Ana Exemplo' };
     expect(AgentCopy.identification({ ...persona, identity: Identity.assistant })).toBe(
-      'Oi! Sou a assistente virtual do consultório de Dra. Ana Exemplo.',
+      'Oi! Sou a assistente virtual do consultório da Dra. Ana Exemplo.',
     );
     expect(AgentCopy.identification({ ...persona, identity: Identity.clinic })).toBe(
-      'Oi! Aqui é do consultório de Dra. Ana Exemplo.',
+      'Oi! Aqui é do consultório da Dra. Ana Exemplo.',
     );
     expect(AgentCopy.identification({ ...persona, identity: Identity.professional })).toBeNull();
     // Only a professional who really gets the push (E-16) is said to be warned.

@@ -84,6 +84,8 @@ export interface AgentState {
   preferences?: AgentPreferences;
   /** H-94: the contact has an appointment on file, past ones too: no welcome for them. */
   returning?: boolean;
+  /** H-95: an earlier reply already asked for the e-mail: never again in this conversation. */
+  emailAsked?: boolean;
 }
 
 const CENTS_PER_REAL = 100;
@@ -91,6 +93,8 @@ const OFFERS_INTRO =
   'Horários que consultar_horarios ofereceu por último nesta conversa (se a pessoa escolher um deles, chame agendar; a ferramenta confere):';
 const MONEY_DECIMALS = 2;
 const NONE = 'nenhum';
+const EMAIL_ASKED =
+  'Você já perguntou o e-mail nesta conversa: não pergunte de novo, nem ao confirmar outro agendamento.';
 const NEXT_DAY_ONLY =
   'Agora é fora do horário de atendimento e o profissional pediu: não ofereça nem marque horários; diga apenas que ele responde no próximo dia útil.';
 
@@ -163,6 +167,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     `Feito nesta conversa:\n${state.done.length ? bullets(state.done) : 'nada ainda'}`,
     state.offers?.length ? `${OFFERS_INTRO}\n${bullets(state.offers)}` : '',
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
+    state.emailAsked ? EMAIL_ASKED : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
     state.firstMessage ? firstAnswerLine(profile, state) : '',
   ]

@@ -8,9 +8,10 @@ import {
   type Budget,
   type Chat,
   type JudgeInput,
+  type Line,
 } from '@app/ai/lab';
 import type { LabJob } from './conversation.ts';
-import { excusePlan } from './judge-input.ts';
+import { excuseJudge } from './judge-input.ts';
 import type { Judged } from './strong.ts';
 
 // H-96: the naturalness judge on a paid model through the Vercel AI Gateway (the production
@@ -21,7 +22,7 @@ type Env = Record<string, string | undefined>;
 
 export interface PaidJudge {
   chars: (input: JudgeInput) => number;
-  judge: (input: JudgeInput, job: LabJob) => Promise<Judged>;
+  judge: (input: JudgeInput, job: LabJob, lines: readonly Line[]) => Promise<Judged>;
 }
 
 export function paidJudge(model: string, { env, budget }: { env: Env; budget: Budget }): PaidJudge {
@@ -33,7 +34,7 @@ export function paidJudge(model: string, { env, budget }: { env: Env; budget: Bu
       const { system, prompt } = judgePrompt(input, examples);
       return system.length + prompt.length;
     },
-    judge: async (input, job) => {
+    judge: async (input, job, lines) => {
       let microUsd = 0n;
       const metered: Chat = async (request) => {
         const reply = await chat(request);
@@ -42,7 +43,7 @@ export function paidJudge(model: string, { env, budget }: { env: Env; budget: Bu
         microUsd += cost.microUsd;
         return reply;
       };
-      const output = excusePlan(job, await judgeLines(metered, input, examples));
+      const output = excuseJudge(job, await judgeLines(metered, input, examples), lines);
       return { output, microUsd };
     },
   };

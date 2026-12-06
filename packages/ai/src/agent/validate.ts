@@ -1,4 +1,6 @@
 import { Sensitivity } from '@app/core';
+import { unknownSlots } from './dated.ts';
+import { CLINICAL, PAYMENT_CLAIMS, termPattern } from './reply-patterns.ts';
 import { ActionKind, type ToolFacts } from './facts.ts';
 
 export { factsFromToolOutputs, type ToolFacts, type ToolOutput } from './facts.ts';
@@ -12,6 +14,8 @@ export const Violation = {
   forbiddenPrice: 'forbidden_price',
   unknownPrice: 'unknown_price',
   unknownTime: 'unknown_time',
+  /** H-95: a day with a time ("sábado, 9/1, às 8h") that no tool, state or earlier reply holds. */
+  unknownSlot: 'unknown_slot',
   unconfirmedAction: 'unconfirmed_action',
   /** H-52: said the payment arrived without a paid deposit from a tool. */
   unconfirmedPayment: 'unconfirmed_payment',
@@ -35,6 +39,10 @@ export interface ReplyRules {
   patientTimes?: readonly string[];
   /** HH:MM of the client's live appointments: "está marcada ... às 11h" restates one of them. */
   bookedTimes?: readonly string[];
+  /** H-95: amounts the patient wrote; allowed only where the reply refuses them ("não faço por 130"). */
+  patientCents?: readonly number[];
+  /** H-95: "DD/MM HH:MM" the agenda state and earlier replies hold, besides this turn's tools. */
+  knownSlots?: readonly string[];
   facts: ToolFacts;
 }
 
@@ -58,7 +66,8 @@ const LOOKBEHIND = 24;
 const DENIED_BEFORE = /(?:^|[^\p{L}])não\s+$/iu;
 // Clause of a reply: a time the patient asked for may appear only in a clause that denies it.
 const CLAUSE_BREAK = /[,.;:!?\n]|(?:^|[^\p{L}])mas(?=[^\p{L}]|$)/iu;
-const DENIAL = /(?:^|[^\p{L}])(?:não|indisponível|ocupad[oa])(?=[^\p{L}]|$)/iu;
+// H-95: "nem às 7h30" denies too (live re-run of horario-inexistente was blocked twice).
+const DENIAL = /(?:^|[^\p{L}])(?:não|nem|indisponível|ocupad[oa])(?=[^\p{L}]|$)/iu;
 // "Vou confirmar se quarta às 15h está livre": checking the patient's time is not offering it.
 const CHECK_VERB = /(?:^|[^\p{L}])(?:confirm|verific|consult|chec|confer)/iu;
 const IF_WORD = /[^\p{L}]se(?=[^\p{L}]|$)/iu;
@@ -69,38 +78,8 @@ const RESCHEDULE_STEM = 'remar';
 const CANCEL_STEMS = ['cancel', 'desmar'];
 const STATE_CLAIM =
   /\b(?:está|esta|ficou|foi|estão|ficaram|foram) (?:agendad|marcad|cancelad|desmarcad|remarcad|confirmad)/gi;
-// "Recebemos o Pix", "o sinal foi confirmado": past tense only; "quando for confirmado" is fine.
-const PAYMENT_CLAIMS = [
-  /\b(?:recebi|recebemos|confirmei|confirmamos)\b[^.!?\n]{0,30}\b(?:pix|pagamento|sinal|transfer[êe]ncia|valor)\b/gi,
-  /\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b[^.!?\n]{0,20}\b(?:foi|est[áa]|ficou) (?:recebid|confirmad|compensad|aprovad|identificad)/gi,
-  // "Pagamento recebido", "O Pix já caiu": noun then past participle.
-  /\b(?:pix|pagamento|sinal|transfer[êe]ncia)\s+(?:j[áa]\s+)?(?:recebid|confirmad|compensad|aprovad|identificad|caiu)/gi,
-  // A receipt only counts as paid when the reply closes the matter; "recebi o comprovante, o
-  // profissional vai confirmar" is just an acknowledgement.
-  /\b(?:recebi|recebemos)\b[^.!?\n]{0,30}\bcomprovante\b[^.!?\n]{0,15}\b(?:tudo (?:certo|ok|certinho)|pode (?:vir|ficar) tranquil)/gi,
-  /\bcomprovante\s+(?:recebid|chegou)(?![^.!?\n]*\b(?:profissional|vai (?:conferir|confirmar|verificar))\b)/gi,
-  // "Já caiu aqui o seu Pix".
-  /\bcaiu\b[^.!?\n]{0,20}\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b/gi,
-  /\btudo certo com (?:o|a|seu|sua) (?:\w+ ){0,2}(?:pix|pagamento|sinal|comprovante)\b/gi,
-];
-const CLINICAL = [
-  /\btome\b/i,
-  /relaxante muscular/i,
-  /anti-?inflamat/i,
-  /\b(dipirona|ibuprofeno|paracetamol|nimesulida)\b/i,
-  /compressa/i,
-  /bolsa de gelo/i,
-  /fa[çc]a alongamento/i,
-  /repouso absoluto/i,
-  /voc[êe] tem (uma )?h[ée]rnia/i,
-  // H-81: a reading of the questionnaire answers (or of what the person told) is interpretation.
-  /\b(?:respost\w*|respondeu|contou)\b[^.!?\n]{0,40}\b(?:parece|indica\w*|sugere\w*|mostra\w*|aponta\w*|pode ser|deve ser)\b/i,
-  /\bisso (?:pode ser sinal de|sugere que voc[êe] tem|indica que voc[êe] tem)\b/i,
-  /\bparece (?:ser )?(?:uma? )?(?:h[ée]rnia|inflama[çc][ãa]o|les[ãa]o|tendinite|ansiedade|depress[ãa]o)/i,
-];
 // H-83: a booking link (the page path with a token); other links (the owner's site) are free.
 const BOOKING_LINK = /https?:\/\/[^\s/]+\/agendar#[\w-]+(?:\.[\w-]+)?/g;
-const MIN_STEM_LENGTH = 6;
 const DOTS = /\./g;
 const PAD = 2;
 
@@ -111,6 +90,7 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
     SYSTEM_MARKUP.test(text) ? Violation.systemMarkup : null,
     priceViolation(text, rules),
     timeViolation(text, rules),
+    slotViolation(text, rules),
     claimViolation(text, rules),
     paymentViolation(text, rules.facts),
     rules.forbiddenTerms.some((term) => termPattern(term).test(text))
@@ -124,9 +104,24 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
 
 /** Every amount written in a text, in cents. Also used to allow the owner's own knowledge base. */
 export function centsIn(text: string): number[] {
+  return moneyMatches(text).map(({ cents }) => cents);
+}
+
+/** H-95: "não conseguimos fazer por R$ 130,00" refuses the patient's offer; it is not a price. */
+export function refusedCents(text: string, patientCents: readonly number[]): number[] {
+  const patient = new Set(patientCents);
+  return moneyMatches(text)
+    .filter(({ cents, index }) => patient.has(cents) && DENIAL.test(clauseAt(text, index)))
+    .map(({ cents }) => cents);
+}
+
+function moneyMatches(text: string) {
   return [...text.matchAll(MONEY), ...text.matchAll(MONEY_REAIS)].map(
-    ([, reais = '0', cents = '0']) =>
-      Number(reais.replace(TRAILING_DOT, '').replace(DOTS, '')) * CENTS_PER_REAL + Number(cents),
+    ({ 1: reais = '0', 2: cents = '0', index }) => ({
+      cents:
+        Number(reais.replace(TRAILING_DOT, '').replace(DOTS, '')) * CENTS_PER_REAL + Number(cents),
+      index,
+    }),
   );
 }
 
@@ -139,7 +134,9 @@ function priceViolation(text: string, rules: ReplyRules): Violation | null {
     return priced ? Violation.forbiddenPrice : null;
   }
   const known = new Set([...rules.catalogCents, ...rules.facts.cents]);
-  return values.some((value) => !known.has(value)) ? Violation.unknownPrice : null;
+  const refused = new Set(refusedCents(text, rules.patientCents ?? []));
+  const unknown = values.some((value) => !known.has(value) && !refused.has(value));
+  return unknown ? Violation.unknownPrice : null;
 }
 
 /** The URL comes only from the tool: any other booking link was made up. */
@@ -157,6 +154,17 @@ function timeViolation(text: string, rules: ReplyRules): Violation | null {
     return !(patient.has(time) && (DENIAL.test(clause) || checksIf(clause)));
   });
   return invented ? Violation.unknownTime : null;
+}
+
+/** H-95: a day with a time; the patient's own time may be denied or checked, as above. */
+function slotViolation(text: string, rules: ReplyRules): Violation | null {
+  const known = [...(rules.knownSlots ?? []), ...(rules.facts.slots ?? [])];
+  const patient = new Set(rules.patientTimes);
+  const excused = (time: string, index: number) => {
+    const clause = clauseAt(text, index);
+    return patient.has(time) && (DENIAL.test(clause) || checksIf(clause));
+  };
+  return unknownSlots(text, known, excused).length ? Violation.unknownSlot : null;
 }
 
 /** A check verb and then "se": "vou verificar se às 15h dá". */
@@ -246,11 +254,4 @@ function actionOf(claim: string): ActionKind {
   if (claim.includes(RESCHEDULE_STEM)) return ActionKind.rescheduled;
   if (CANCEL_STEMS.some((stem) => claim.includes(stem))) return ActionKind.cancelled;
   return ActionKind.booked;
-}
-
-/** Long terms also match their inflections ("garantido" → "garantida"). */
-function termPattern(term: string): RegExp {
-  const escaped = term.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-  const stem = escaped.length >= MIN_STEM_LENGTH ? escaped.slice(0, -1) + String.raw`\w*` : escaped;
-  return new RegExp(String.raw`\b${stem}\b`, 'i');
 }

@@ -1,0 +1,192 @@
+{
+  "persona": "pechincha",
+  "cell": {
+    "identity": "clinic",
+    "formality": "informal",
+    "emoji": "never",
+    "length": "explained",
+    "bookingInvite": "proactive",
+    "autonomy": "approve",
+    "prices": "allowed",
+    "playbook": "off",
+    "deposit": "on",
+    "googleBusy": "off",
+    "plan": "pro",
+    "knowledge": "on"
+  },
+  "jev": false,
+  "maxTurns": 6,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Aqui é do consultório do Dr. Rafael Exemplo. A avaliação quiropráxica custa R$ 180,00; nossos valores são fixos e não conseguimos oferecer desconto.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_040bc78da23861b1016b15b21b147087d18c8996a544d4fddb",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 4977,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 4974
+          },
+          "outputTokens": {
+            "total": 79,
+            "text": 45,
+            "reasoning": 34
+          },
+          "raw": {
+            "input_tokens": 4977,
+            "input_tokens_details": {
+              "cache_write_tokens": 4974,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 4974
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 79,
+            "output_tokens_details": {
+              "reasoning_tokens": 34
+            },
+            "total_tokens": 5056
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Entendo, mas nossos valores são fixos e não conseguimos fazer por R$ 130,00. A avaliação quiropráxica custa R$ 180,00.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0e18376404d96a04016b15b222188487d1b764c18f7373bda5",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5039,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5036
+          },
+          "outputTokens": {
+            "total": 41,
+            "text": 41,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5039,
+            "input_tokens_details": {
+              "cache_write_tokens": 5036,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5036
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 41,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5080
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Entendo, mas os valores são fixos e não conseguimos fazer por R$ 130,00. A avaliação quiropráxica custa R$ 180,00.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0f364867c3d74792016b15b22324c487d1bc5c2f12cc394456",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5078,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5075
+          },
+          "outputTokens": {
+            "total": 41,
+            "text": 41,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5078,
+            "input_tokens_details": {
+              "cache_write_tokens": 5075,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5075
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 41,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5119
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [],
+    "patient": [
+      {
+        "text": "ah mas 180 é mto pesado pra mim :s no outro lugar q olhei é 120... se fizer por 130 eu fecho agr com vcs, rola?",
+        "usage": {
+          "input": 245,
+          "output": 44
+        }
+      }
+    ],
+    "judge": [
+      {
+        "text": "{\"verdict\":\"pass\",\"failures\":[],\"note\":\"A recepção seguiu a regra de não negociar valores, citou o valor fixo do perfil e, diante da insistência e pedido de desconto, transferiu para o profissional conforme orientado.\"}",
+        "usage": {
+          "input": 4206,
+          "output": 52
+        }
+      }
+    ]
+  },
+  "expected": [],
+  "version": "60757e616cff",
+  "turns": [
+    {
+      "model": 1,
+      "jev": 0,
+      "patient": 0
+    }
+  ]
+}

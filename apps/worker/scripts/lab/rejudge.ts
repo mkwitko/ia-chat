@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import * as z from 'zod';
 import { labDatabaseUrl } from './guard.ts';
-import { excusePlan } from './judge-input.ts';
+import { excuseJudge } from './judge-input.ts';
 import { paidJudge } from './paid-judge.ts';
 import { ChatProvider, GEMINI_JUDGE, roleSource } from './providers.ts';
 import { isQuotaError } from './quota.ts';
@@ -128,12 +128,13 @@ async function rejudge(record: LabRecord): Promise<JudgeOutput | typeof CAPPED> 
   const job = jobOf(jobs, record.id);
   if (!job || !record.tenantId) return { verdict: Verdict.pass, failures: [], note: '' };
   const input = await recordedInput(db, job, record);
-  if (!paid) return excusePlan(job, await judgeLines(free ?? never(), input, examples));
+  if (!paid)
+    return excuseJudge(job, await judgeLines(free ?? never(), input, examples), record.lines);
   const reason = budget.stopReason(estimateCost(values.model ?? '', paid.chars(input)));
   if (reason) console.error(`Parou: ${reason}`);
   if (reason) return CAPPED;
   // As the daily second opinion runs: tags a passing deterministic check covers are advisory.
-  const { output } = await paid.judge(input, job);
+  const { output } = await paid.judge(input, job, record.lines);
   const { judge, advisory } = demote(output, jobText(job, record.lines).passed);
   if (advisory.length) console.log(`  ${record.persona} aviso: ${advisory.join(', ')}`);
   return judge;
