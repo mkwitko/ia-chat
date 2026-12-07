@@ -183,6 +183,7 @@ export {
   type PackageEntryView,
 } from './packages/balance.ts';
 export { registerPackage, type PackagePurchase } from './packages/register.ts';
+export { currentDiscountOffers } from './discounts/offers.ts';
 export {
   adjustPackage,
   MANUAL_REASONS,

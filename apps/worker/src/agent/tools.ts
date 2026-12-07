@@ -8,6 +8,7 @@ import type { BookingLinkConfig } from './booking-link-tool.ts';
 import { looksLikeName, MAX_NAME_LENGTH, NAME_TARGET } from './contact-name.ts';
 import { preregistrationTool } from './preregistration.ts';
 import { chargeTool } from './charge-tool.ts';
+import { discountTool } from './discount-tool.ts';
 import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
@@ -65,6 +66,10 @@ function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): T
       : {}),
     // H-56: the package balance is Pro.
     ...(features.has(Feature.packageBalance) ? { [ToolName.packages]: packageTool(context) } : {}),
+    // H-112: the discounts the owner registered (Agenda); the reply may state only these.
+    ...(features.has(Feature.serviceDiscounts)
+      ? { [ToolName.discounts]: discountTool(context) }
+      : {}),
     // H-107: the Pix to pay a session or package (Agenda).
     ...(features.has(Feature.sessionPixCharge)
       ? { [ToolName.pixCharge]: chargeTool(context, features.has(Feature.packageBalance)) }

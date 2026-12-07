@@ -27,6 +27,7 @@ export const FeatureKey = {
   patientPreregistration: 'patient_preregistration',
   sessionPixCharge: 'session_pix_charge',
   dailySummary: 'daily_summary',
+  serviceDiscounts: 'service_discounts',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 

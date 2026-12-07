@@ -1,0 +1,27 @@
+// H-112 (spec 01, "Descontos"): discounts the owner lets the assistant offer. The assistant only
+// states what the discount tool returns from these rows; it never makes one up.
+
+enum DiscountKind {
+  percent
+  fixed
+}
+
+/// One discount rule. `serviceId` null = every service. `value` is whole percent (1 to 99) for
+/// `percent` and integer cents for `fixed`. `condition` is the owner's own words ("à vista").
+model ServiceDiscount {
+  id        String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId  String       @map("tenant_id") @db.Uuid
+  serviceId String?      @map("service_id") @db.Uuid
+  kind      DiscountKind
+  value     Int
+  condition String?
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  service Service? @relation("ServiceDiscount_service", fields: [tenantId, serviceId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, active])
+  @@map("service_discounts")
+}

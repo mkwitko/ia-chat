@@ -47,7 +47,7 @@ export const ServicesCopy = defineMessages({
     hidden: 'Só para você',
     minutes: (value: number) => `${String(value)} min`,
     pricesForbidden:
-      'A sua especialidade não permite divulgar valores. O assistente nunca informa preço ao paciente; os valores ficam só para você.',
+      'Nesta área o assistente não diz valores. Quando o cliente pergunta quanto custa, ele explica que quem informa é você e oferece passar a conversa para você; o resto da mensagem ele responde normalmente. Os valores abaixo ficam só para você.',
     removeConfirm: (name: string) =>
       `Remover "${name}"? Os agendamentos antigos continuam no histórico.`,
     locationHeading: 'Endereço',
