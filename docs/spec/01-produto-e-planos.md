@@ -100,6 +100,7 @@ Decisão do dono, 26/11/2026 (H-51). Cada recurso que o dono pode ligar ou desli
 | `return_alert` | Alerta de retorno: convite único para voltar N dias depois do último atendimento do serviço (H-104); nasce desligado | Pro |
 | `no_show_risk_reminder` | Lembrete extra 48 h antes para primeira consulta, quem já faltou ou marcou com mais de 7 dias (H-105); nasce desligado | Agenda |
 | `reminder_buttons` | Botões Confirmar e Remarcar no lembrete, no WhatsApp oficial (H-106); nasce desligado | Agenda |
+| `patient_preregistration` | Cadastro do paciente novo (H-110): depois do primeiro agendamento o assistente pergunta uma vez nome completo, data de nascimento e como conheceu o consultório, tudo opcional e administrativo; nasce desligado | Agenda |
 
 - Planos decididos pelo dono em 26/11/2026: o sinal manual e a leitura do comprovante entram no Agenda (à venda), porque andam juntos e o fluxo manual não nos custa nada; o Pro ganha a leitura de documento ou carteirinha, o resumo de exame e a confirmação automática do sinal (Mercado Pago, depois). Preços sem mudança.
 - Decisão do dono de 30/11/2026 (H-56): um só controle por recurso. Os interruptores próprios que existiam (mensagem depois de falta, retomar quem não marcou, pedido de avaliação) viraram recursos do catálogo; lista de espera, saldo de pacotes e dinheiro recuperado passaram a respeitar o plano Pro. O relatório semanal (Essencial, "relatório básico") continua com a sua preferência de notificação em Conta, porque não depende de plano.

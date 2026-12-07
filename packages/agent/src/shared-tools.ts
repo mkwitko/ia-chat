@@ -12,6 +12,8 @@ export const ToolName = {
   rename: 'atualizar_nome_do_contato',
   email: 'registrar_email_do_contato',
   packages: 'consultar_saldo_de_pacotes',
+  /** H-110: optional administrative pre-registration (full name, birth date, how they found us). */
+  preregistration: 'registrar_cadastro_do_contato',
 } as const;
 
 export const AgendaToolName = {

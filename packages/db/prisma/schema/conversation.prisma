@@ -18,6 +18,8 @@ model Contact {
   optOutAt        DateTime?      @map("opt_out_at") @db.Timestamptz
   /// Only evidence sets it: the default is a direct WhatsApp message; the panel sets the rest.
   origin          ContactOrigin  @default(whatsapp_direct)
+  /// H-110: what the patient answered to "como conheceu o consultório" (optional, never logged).
+  heardFrom       HeardFrom?     @map("heard_from")
   /// Referral code or ad identifier; never personal data.
   originRef       String?        @map("origin_ref")
   /// The owner's manual stage; ignored once a newer message or appointment change arrives.

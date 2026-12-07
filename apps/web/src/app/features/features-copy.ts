@@ -78,7 +78,7 @@ export const FeaturesCopy = defineMessages({
       },
       [FeatureKey.returnAlert]: {
         label: 'Lembrar o cliente de voltar',
-        hint: 'Passados os dias que você escolher em cada serviço, o cliente que não tem horário marcado recebe uma única mensagem convidando a voltar. Só vai a quem aceitou receber avisos.',
+        hint: 'Passados os dias que você escolher em cada serviço, o cliente que não tem horário marcado recebe uma única mensagem convidando a voltar. Não vai a quem pediu para parar de receber mensagens.',
       },
       [FeatureKey.noShowRiskReminder]: {
         label: 'Lembrete extra para quem costuma faltar',
@@ -87,6 +87,10 @@ export const FeaturesCopy = defineMessages({
       [FeatureKey.reminderButtons]: {
         label: 'Botões Confirmar e Remarcar no lembrete',
         hint: 'No WhatsApp oficial, o cliente toca em um botão em vez de digitar. No WhatsApp por QR code, o lembrete continua pedindo para digitar CONFIRMAR ou REMARCAR.',
+      },
+      [FeatureKey.patientPreregistration]: {
+        label: 'Cadastro do paciente novo',
+        hint: 'Depois que um paciente novo marca, o assistente pergunta uma vez nome completo, data de nascimento e como conheceu o consultório. Ele pode pular.',
       },
     },
   },

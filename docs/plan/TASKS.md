@@ -652,4 +652,12 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] Serviços: campo "Lembrar o cliente de voltar"; Recursos: três cartões
 - [ ] Cadastrar e aprovar na Meta: `alerta_retorno` (marketing) e os templates de botões e reforçado (os de lembrete saem no Embedded Signup)
 - [ ] Adiado: link .ics "adicionar à agenda" (sem rota simples para servir o arquivo)
+
+### PRE-01 Pré-cadastro do paciente pelo WhatsApp (pesquisa 09 #15, decisão do dono, 07/12/2026, H-110)
+- [x] **(teste primeiro)** Data de nascimento só real e no passado; campos que a ficha ainda não tem (`packages/core/src/preregistration.test.ts`)
+- [x] Migrations à mão: valor `patient_preregistration` em `FeatureKey`; `contacts.heard_from` (enum `HeardFrom`) e `tenants.preregistration_fields` (enum `PreregField`); `contacts.birth_date` já existia
+- [x] Ferramenta `registrar_cadastro_do_contato`: só os campos permitidos, valores inválidos descartados, nome com filtro de saúde; prompt pergunta uma vez, depois do agendamento, só para paciente novo (`apps/worker/src/agent/preregistration.test.ts`, `packages/ai/src/agent/prompt.test.ts`)
+- [x] `GET/PUT /api/assistant/preregistration` só o dono muda, auditado, fora do catálogo é 400 (`apps/api/src/assistant/preregistration-routes.test.ts`)
+- [x] Painel: Assistente › Cadastro do paciente novo; Recursos; cartão "Como os novos pacientes conheceram você" em Resultados (`byHeardFrom`, `results-reconciliation.test.ts`)
+- [x] Spec 01, 04, 10 e H-110
 - Pronto quando: os testes acima passam.

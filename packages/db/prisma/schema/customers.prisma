@@ -11,6 +11,22 @@ enum ContactOrigin {
   manual
 }
 
+/// H-110: "como conheceu o consultório", the patient's own answer (closed list); mirrors HeardFrom in packages/core.
+enum HeardFrom {
+  referral
+  instagram
+  google
+  passing_by
+  other
+}
+
+/// H-110: the administrative fields the pre-registration may ask; mirrors PreregField in packages/core.
+enum PreregField {
+  full_name
+  birth_date
+  heard_from
+}
+
 /// Four automatic stages plus the owner's manual `lost`, derived from facts
 /// (packages/db/src/customers/stage.ts). `not_booked` is the recovery list.
 enum PipelineStage {
