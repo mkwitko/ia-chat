@@ -76,6 +76,18 @@ function Detail({ data }: Readonly<{ data: TenantConversations }>) {
   return (
     <div className="grid gap-4 text-sm tabular-nums">
       <List
+        title={Copy.detail.review}
+        lines={data.review.weeks.map((w) =>
+          Copy.detail.reviewWeek(w.weekStart, w.passed, w.reviewed),
+        )}
+      />
+      <List
+        title={Copy.detail.reviewFailed}
+        lines={data.review.failed.map((f) =>
+          Copy.detail.reviewFailLine(f.conversationId, f.failures),
+        )}
+      />
+      <List
         title={Copy.detail.costs}
         lines={data.costs.map((c) => Copy.detail.costLine(c.conversationId, c.costCents))}
       />
