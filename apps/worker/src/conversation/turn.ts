@@ -1,8 +1,6 @@
 import {
   ConversationControl,
-  MessageAuthor,
   lockConversation,
-  recordOutbound,
   turnMayDeliver,
   TurnState,
   type Db,
@@ -11,6 +9,7 @@ import {
 import { AlertEvent } from '@app/observability';
 import { handOff } from './handoff.ts';
 import { NotifyReason } from '../notify/reasons.ts';
+import { sendFinalPart, sendLeadingParts } from './turn-send.ts';
 import { notifyProfessional } from './turn-notice.ts';
 
 import { realClock } from './clock.ts';
@@ -58,6 +57,7 @@ export async function runTurn(db: Db, job: TurnJob, deps: TurnDeps): Promise<Tur
     // E-15: a plausible delay, counting the time already spent generating.
     if (reply?.mode === DeliveryMode.send)
       await clock.sleep(pacedDelayMs(reply.text, clock.now() - started));
+    if (reply?.mode === DeliveryMode.send) await sendLeadingParts(db, { job, reply, deps });
     const outcome = await db.withTenant(job.tenantId, (tx) =>
       deliver(tx, { job, turnId: claimed.turnId, reply, deps }),
     );
@@ -161,7 +161,7 @@ async function deliver(tx: Tx, { job, turnId, reply, deps }: Delivery): Promise<
     await finish(tx, turnId, { state: TurnState.draft, reply, draftText: reply.text });
     return TurnOutcome.draft;
   }
-  await sendReply(tx, { job, reply, deps });
+  await sendFinalPart(tx, { job, reply, deps });
   if (reply.handoff)
     await handOff(tx, {
       tenantId: job.tenantId,
@@ -170,22 +170,6 @@ async function deliver(tx: Tx, { job, turnId, reply, deps }: Delivery): Promise<
     });
   await finish(tx, turnId, { state: TurnState.sent, reply });
   return TurnOutcome.sent;
-}
-
-async function sendReply(
-  tx: Tx,
-  { job, reply, deps }: { job: TurnJob; reply: TurnReply; deps: TurnDeps },
-): Promise<void> {
-  for (const text of reply.followUp ? [reply.text, reply.followUp] : [reply.text]) {
-    const { providerMessageId } = await deps.send(tx, { conversationId: job.conversationId, text });
-    await recordOutbound(tx, {
-      tenantId: job.tenantId,
-      conversationId: job.conversationId,
-      author: MessageAuthor.ai,
-      text,
-      providerMessageId,
-    });
-  }
 }
 
 interface Finish {

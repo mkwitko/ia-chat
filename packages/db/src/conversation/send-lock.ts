@@ -59,14 +59,20 @@ export interface OutboundRecord {
   author: MessageAuthor;
   text: string;
   providerMessageId: string;
+  /** false: more parts of the same reply follow, so the conversation stays pending (H-111). */
+  settle?: boolean;
 }
 
 /** Stores a sent message and settles the conversation (nothing pending, read, last activity). */
 export async function recordOutbound(tx: Tx, record: OutboundRecord): Promise<void> {
-  const { tenantId, conversationId, author, text, providerMessageId } = record;
+  const { tenantId, conversationId, author, text, providerMessageId, settle = true } = record;
   const conversation = await tx.conversation.update({
     where: { id: conversationId },
-    data: { pendingSince: null, unreadCount: 0, lastMessageAt: new Date() },
+    data: {
+      ...(settle ? { pendingSince: null } : {}),
+      unreadCount: 0,
+      lastMessageAt: new Date(),
+    },
   });
   await tx.message.create({
     data: {
