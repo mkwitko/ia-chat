@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { FailureKind, FeatureKey, KnowledgeDocumentKind, ReadingKind, type Tx } from './index.ts';
+import {
+  FailureKind,
+  FeatureKey,
+  KnowledgeDocumentKind,
+  ReadingKind,
+  SessionChargeKind,
+  type Tx,
+} from './index.ts';
 
 /** Fixture rows of the Recursos tables (H-51): one owner choice. */
 async function seedFeatures(tx: Tx, tenantId: string): Promise<void> {
@@ -80,6 +87,16 @@ async function seedAnamnesis(tx: Tx, ids: { tenantId: string; contactId: string 
       contactId: ids.contactId,
       secretHash: randomUUID(),
       expiresAt: new Date(),
+    },
+  });
+  // H-107: one pending Pix charge for a session.
+  await tx.sessionCharge.create({
+    data: {
+      tenantId: ids.tenantId,
+      contactId: ids.contactId,
+      kind: SessionChargeKind.session,
+      description: 'Sessão',
+      amountCents: 25_000,
     },
   });
 }

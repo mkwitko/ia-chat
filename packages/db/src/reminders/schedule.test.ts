@@ -6,6 +6,7 @@ import {
   cancelAppointment,
   createDb,
   rescheduleAppointment,
+  ScheduledMessageKind,
   ScheduledMessageState,
 } from '../index.ts';
 
@@ -119,5 +120,50 @@ describe('scheduling on booking', () => {
     expect(live).toHaveLength(3);
     expect(live.every((row) => row.appointmentId !== booked.value.id)).toBe(true);
     expect(rows.filter((row) => row.state === ScheduledMessageState.cancelled)).toHaveLength(3);
+  });
+});
+
+describe('extra reminder for a booking at risk (H-105)', () => {
+  const turnOn = async () => {
+    await db.client.tenant.update({ where: { id: tenantId }, data: { plan: 'agenda' } });
+    await db.withTenant(tenantId, (tx) =>
+      tx.featureSetting.create({
+        data: { tenantId, feature: 'no_show_risk_reminder', enabled: true },
+      }),
+    );
+  };
+
+  it('is not scheduled while the switch is off', async () => {
+    await book(MONDAY_9);
+    expect((await messages()).map((row) => row.kind)).not.toContain('risk_reminder');
+  });
+
+  it('is scheduled 48 h before for a first appointment, with the switch on', async () => {
+    await turnOn();
+    const far = new Date('2027-01-11T12:00:00Z');
+    await book(far);
+    const risk = (await messages()).find((row) => row.kind === ScheduledMessageKind.risk_reminder);
+    expect(risk?.sendAt.toISOString()).toBe('2027-01-09T12:00:00.000Z');
+    expect(risk?.templateName).toBe('lembrete_confirmacao_reforcado');
+  });
+
+  it('is not scheduled for a returning client booked within 7 days', async () => {
+    await turnOn();
+    await db.withTenant(tenantId, async (tx) => {
+      const professional = await tx.professional.findFirstOrThrow();
+      await tx.appointment.create({
+        data: {
+          tenantId,
+          professionalId: professional.id,
+          contactId,
+          serviceId,
+          startsAt: new Date('2026-12-01T12:00:00Z'),
+          endsAt: new Date('2026-12-01T13:00:00Z'),
+          status: 'completed',
+        },
+      });
+    });
+    await book(MONDAY_9);
+    expect((await messages()).map((row) => row.kind)).not.toContain('risk_reminder');
   });
 });

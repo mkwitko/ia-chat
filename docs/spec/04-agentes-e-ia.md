@@ -109,6 +109,7 @@ Todas têm schema Zod, validam `tenant_id` pelo contexto (nunca por argumento do
 | `atualizar_nome_do_contato(nome)` | Todos | Nome completo; ao agendar, o assistente o pede se não souber (H-82) |
 | `enviar_link_agendamento()` | Agenda | Link pessoal do cliente para ver os horários dos próximos 14 dias e marcar sozinho, quando pede mais horários ou nenhum oferecido serve; reaproveita o link vivo; a URL vem só do resultado e a validação barra outro link de agendamento (H-83) |
 | `registrar_email_do_contato(email)` | Todos | E-mail opcional, pedido uma vez e só depois de o agendamento dar certo (H-86), sem travar o agendamento; nunca em log (H-82). Com o nome, os únicos dados de cadastro que o modelo altera |
+| `registrar_cadastro_do_contato(nome_completo?, data_nascimento?, como_conheceu?)` | Agenda, com o recurso `patient_preregistration` ligado | Pré-cadastro administrativo opcional (H-110): o assistente pergunta uma vez, só depois de o agendamento dar certo, a quem ainda não tem agendamento; grava só o que o paciente disse e o dono permitiu (nome com filtro de saúde, nascimento como data real no passado, "como conheceu" em lista fechada); nunca queixa nem histórico; nunca em log |
 
 Regras:
 

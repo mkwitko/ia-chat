@@ -1,15 +1,18 @@
 import type { ChannelSend, ChannelSendTemplate } from '@app/channels';
 import {
+  AppointmentStatus,
+  ChannelKind,
   MessageAuthor,
   Prisma,
   ScheduledMessageKind,
   ScheduledMessageState,
+  featureEnabledIn,
   lockConversation,
   proactiveGate,
   recordOutbound,
   type Tx,
 } from '@app/db';
-import { PlannedKind, renderTemplate, templateFor, templateParams } from '@app/core';
+import { Feature, PlannedKind, renderTemplate, templateFor, templateParams } from '@app/core';
 
 // RF-46 and RF-47: sends one scheduled confirmation or reminder. Every proactive message
 // passes the gate first (M-01, A-15); the conversation row is locked like any other send
@@ -52,19 +55,20 @@ export async function deliverScheduled(tx: Tx, request: DeliverRequest): Promise
     appointmentId: message.appointmentId ?? undefined,
     now,
   });
-  if (!gate.ok || !message.appointment)
+  if (!gate.ok || !message.appointment || alreadyConfirmed(message))
     return close(ScheduledMessageState.cancelled, DeliveryOutcome.refused);
   const conversation = await findConversation(tx, message);
   if (!conversation) return close(ScheduledMessageState.failed, DeliveryOutcome.noConversation);
   await lockConversation(tx, conversation.id);
-  const content = await compose(tx, { message, appointment: message.appointment });
+  const buttons = await buttonsOn(tx, { tenantId: message.tenantId, conversation });
+  const content = await compose(tx, { message, appointment: message.appointment, buttons });
   const windowOpen = conversation.windowExpiresAt !== null && conversation.windowExpiresAt > now;
   if (!windowOpen && !content.templateAllowed)
     return close(ScheduledMessageState.cancelled, DeliveryOutcome.windowClosed);
   const { template, params, text } = content;
   const conversationId = conversation.id;
   const { providerMessageId } = windowOpen
-    ? await channel.send(tx, { conversationId, text })
+    ? await channel.send(tx, { conversationId, text, buttons: template.buttons })
     : await channel.sendTemplate(tx, { conversationId, template, vars: params });
   await recordOutbound(tx, {
     tenantId: message.tenantId,
@@ -88,8 +92,26 @@ async function hold(tx: Tx, messageId: string) {
   });
 }
 
+/** H-105: the explicit-reply reminder has nothing to ask once the patient confirmed. */
+const alreadyConfirmed = (message: Message): boolean =>
+  message.kind === ScheduledMessageKind.risk_reminder &&
+  message.appointment?.status === AppointmentStatus.confirmed;
+
+/** H-106: buttons only on the official channel and with the Recursos switch on; QR keeps text. */
+async function buttonsOn(
+  tx: Tx,
+  {
+    tenantId,
+    conversation,
+  }: { tenantId: string; conversation: { channel: { kind: ChannelKind } } },
+): Promise<boolean> {
+  if (conversation.channel.kind !== ChannelKind.cloud_api) return false;
+  return featureEnabledIn(tx, tenantId, Feature.reminderButtons);
+}
+
 function findConversation(tx: Tx, message: Message) {
   return tx.conversation.findFirst({
+    include: { channel: { select: { kind: true } } },
     where: message.conversationId
       ? { id: message.conversationId }
       : { contactId: message.contactId },
@@ -100,8 +122,11 @@ function findConversation(tx: Tx, message: Message) {
 type Appointment = NonNullable<Message['appointment']>;
 
 /** The template and the variables, read now so a changed address or time is never stale. */
-async function compose(tx: Tx, input: { message: Message; appointment: Appointment }) {
-  const { message, appointment } = input;
+async function compose(
+  tx: Tx,
+  input: { message: Message; appointment: Appointment; buttons: boolean },
+) {
+  const { message, appointment, buttons } = input;
   const { timezone } = await tx.tenant.findUniqueOrThrow({
     where: { id: message.tenantId },
     select: { timezone: true },
@@ -114,13 +139,18 @@ async function compose(tx: Tx, input: { message: Message; appointment: Appointme
     address:
       location && [location.address, location.arrivalInstructions].filter(Boolean).join('. '),
   });
-  const kind =
-    message.kind === ScheduledMessageKind.confirmation
-      ? PlannedKind.confirmation
-      : PlannedKind.reminder;
-  const choice = templateFor(kind, message.sequence);
+  const choice = templateFor(
+    PLANNED_KIND[message.kind] ?? PlannedKind.reminder,
+    message.sequence,
+    buttons,
+  );
   return { ...choice, params, text: renderTemplate(choice.template, params) };
 }
+
+const PLANNED_KIND: Partial<Record<ScheduledMessageKind, PlannedKind>> = {
+  [ScheduledMessageKind.confirmation]: PlannedKind.confirmation,
+  [ScheduledMessageKind.risk_reminder]: PlannedKind.riskReminder,
+};
 
 async function settle(
   tx: Tx,

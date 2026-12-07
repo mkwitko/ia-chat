@@ -58,7 +58,7 @@ describe('services', () => {
     await call('PUT', `/api/services/${id}`, { payload: { ...EVALUATION, priceCents: 20000 } });
     expect((await call('GET', '/api/services')).json()).toEqual({
       pricesForbidden: false,
-      services: [{ id, ...EVALUATION, ...NO_DETAILS, priceCents: 20000 }],
+      services: [{ id, ...EVALUATION, ...NO_DETAILS, returnAfterDays: null, priceCents: 20000 }],
     });
     expect((await call('DELETE', `/api/services/${id}`)).statusCode).toBe(200);
     expect((await call('GET', '/api/services')).json<{ services: [] }>().services).toEqual([]);
@@ -67,6 +67,28 @@ describe('services', () => {
       'update',
       'archive',
     ]);
+  });
+
+  it('saves the days until the return alert, keeps them when absent, clears with null (H-104)', async () => {
+    const withDays = { ...EVALUATION, returnAfterDays: 60 };
+    const { id } = (await call('POST', '/api/services', { payload: withDays })).json<{
+      id: string;
+    }>();
+    const days = async () =>
+      (await call('GET', '/api/services'))
+        .json<{ services: { id: string; returnAfterDays: number | null }[] }>()
+        .services.find((one) => one.id === id)?.returnAfterDays;
+    expect(await days()).toBe(60);
+    await call('PUT', `/api/services/${id}`, { payload: { ...EVALUATION, priceCents: 1 } });
+    expect(await days()).toBe(60);
+    for (const returnAfterDays of [3, 400]) {
+      const refused = await call('PUT', `/api/services/${id}`, {
+        payload: { ...EVALUATION, returnAfterDays },
+      });
+      expect(refused.statusCode).toBe(400);
+    }
+    await call('PUT', `/api/services/${id}`, { payload: { ...EVALUATION, returnAfterDays: null } });
+    expect(await days()).toBeNull();
   });
 
   it('refuses invalid values and other tenants', async () => {

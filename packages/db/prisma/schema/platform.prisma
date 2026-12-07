@@ -13,6 +13,8 @@ model Tenant {
   cancelNoticeMinutes    Int          @default(1440) @map("cancel_notice_minutes")
   /// RF-15: local time of day (minutes after midnight) of the nightly agenda push; default 20:00.
   nightlySummaryMinute   Int          @default(1200) @map("nightly_summary_minute")
+  /// H-108: local time of day (minutes after midnight) of the morning summary; default 07:30.
+  dailySummaryMinute     Int          @default(450) @map("daily_summary_minute")
   /// Weekly report to the owner (Monday 08:00 local, e-mail and push); counts only. Opt-out in Mais.
   weeklyReport           Boolean      @default(true) @map("weekly_report")
   /// Round 3 (26/11/2026): when someone of the account closed Início's "first booking" card; it never shows again.
@@ -43,6 +45,8 @@ model Tenant {
   identityMode           IdentityMode @default(assistant) @map("identity_mode")
   /// RF-13: a new client starts approving every answer before it goes out.
   autonomy               Autonomy     @default(approve)
+  /// H-110: which administrative fields the assistant may ask a new patient (Feature patient_preregistration).
+  preregistrationFields  PreregField[] @default([full_name, birth_date, heard_from]) @map("preregistration_fields")
   /// E-18: overage cap in cents, set by the owner; null means no cap (spec 01).
   overageCapCents        Int?         @map("overage_cap_cents")
   specialtyPolicyId      String?      @map("specialty_policy_id") @db.Uuid
@@ -140,6 +144,7 @@ model Tenant {
   anamnesisSettings    AnamnesisSettings?
   anamnesisForms       AnamnesisForm[]
   bookingLinks         BookingLink[]
+  sessionCharges       SessionCharge[]
   imageReadings        ImageReading[]
   referralCredits      ReferralCredit[]
 

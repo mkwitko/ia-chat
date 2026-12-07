@@ -7,6 +7,7 @@ import { RiseItem } from '../screens/rise';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { commitOrRestore, useLeaving } from '@/components/ui/undo';
+import { ChargeButton } from '../charges/charge-dialog';
 import { AttendanceButtons } from '../customers/attendance-buttons';
 import { appointmentStateLabel } from '../customers/customers-labels';
 import { feedback } from '../setup/feedback';
@@ -133,6 +134,10 @@ function RowActions({
       >
         {Copy.reschedule}
       </Button>
+      <ChargeButton
+        contactId={item.contactId}
+        appointment={{ id: item.id, serviceId: item.serviceId }}
+      />
       <Button
         variant="destructive"
         pending={cancel.isPending}

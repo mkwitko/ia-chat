@@ -29,6 +29,7 @@ import { useCustomer } from './customers-api';
 import { CustomerCopy as Copy } from './customers-copy';
 import type { CustomerDetail } from './customers-types';
 import { StageBadge } from './stage-badge';
+import { ChargeButton } from '../charges/charge-dialog';
 import { BookingLinkButton } from './booking-link-button';
 
 const NOT_FOUND = 404;
@@ -111,6 +112,7 @@ function CustomerHeader({ customer }: Readonly<{ customer: CustomerDetail }>) {
         )}
       </div>
       <BookingLinkButton contactId={customer.id} className="w-full sm:w-fit" />
+      <ChargeButton contactId={customer.id} className="w-full sm:w-fit" />
       {customer.conversationId && (
         <Button asChild className="w-full sm:w-fit">
           <Link to={conversationPath(customer.conversationId)}>

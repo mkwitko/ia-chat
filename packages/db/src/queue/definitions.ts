@@ -45,6 +45,9 @@ export const DRAFT_REMINDER_QUEUE: QueueDefinition = { name: 'conversation.draft
 /** E-22b (RF-15): the nightly agenda push of one tenant; one pg-boss schedule per tenant. */
 export const SUMMARY_QUEUE: QueueDefinition = { name: 'agenda.nightly_summary' };
 
+/** H-108: the professional's morning summary of one tenant; one pg-boss schedule per tenant. */
+export const DAILY_SUMMARY_QUEUE: QueueDefinition = { name: 'agenda.daily_summary' };
+
 /** E-22b: re-reads the tenants' summary times and refreshes their schedules (every 15 minutes). */
 export const SUMMARY_SYNC_QUEUE: QueueDefinition = { name: 'agenda.summary_sync' };
 
@@ -84,6 +87,7 @@ export const QUEUES: readonly QueueDefinition[] = [
   DRAFT_REMINDER_QUEUE,
   SUMMARY_QUEUE,
   SUMMARY_SYNC_QUEUE,
+  DAILY_SUMMARY_QUEUE,
   TRIAL_SWEEP_QUEUE,
   REMINDER_SWEEP_QUEUE,
   BILLING_RECONCILE_QUEUE,

@@ -5,12 +5,13 @@ import {
   ListOrdered,
   MessageSquareText,
   PenLine,
+  UserRoundPen,
   Send,
   UserRound,
 } from 'lucide-react';
 import { MoreCopy } from '@/copy';
 import { Route } from '@/routes';
-import { summaryOf } from '../clinic/clinic-model';
+import { summaryOf, TopicStatus } from '../clinic/clinic-model';
 import { useLeadFollowUp, useReviewRequest } from '../growth/growth-api';
 import { useOnboarding } from '../onboarding/onboarding-api';
 import { StatusCopy } from '../clinic/clinic-copy';
@@ -31,6 +32,9 @@ import {
 } from './assistant-model';
 import { usePlaybook } from './playbook-api';
 import { useAnamnesis } from './anamnesis-api';
+import { PreregCopy } from './prereg-copy';
+import { usePreregistration } from './prereg-api';
+import { FeatureKey, useFeatures } from '../features/features-api';
 import { useAssistantSettings } from './settings-api';
 
 /** How it answers: autonomy, introduction and the way it writes. */
@@ -77,12 +81,31 @@ function useAnamnesisItem(): SummaryItem {
   };
 }
 
+/** H-110: the administrative questions to a new patient, with the switch's state. */
+function usePreregItem(): SummaryItem {
+  const prereg = usePreregistration();
+  const features = useFeatures();
+  const on = features.data?.features.some(
+    (s) => s.feature === FeatureKey.patientPreregistration && s.enabled,
+  );
+  return {
+    label: PreregCopy.title,
+    to: Route.assistantPrereg,
+    icon: UserRoundPen,
+    summary: summaryOf({ data: prereg.data, isError: prereg.isError }, (data) => ({
+      value: on ? PreregCopy.summaryOn(data.fields.length) : PreregCopy.summaryOff,
+      status: on ? TopicStatus.done : TopicStatus.optional,
+    })),
+  };
+}
+
 /** What it knows, what it sends by itself, and the test. */
 function useWhatItems(): SummaryItem[] {
   const knowledge = useKnowledge();
   const followUp = useLeadFollowUp();
   const review = useReviewRequest();
   const anamnesisItem = useAnamnesisItem();
+  const preregItem = usePreregItem();
   const messages = {
     data: followUp.data && review.data ? { lead: followUp.data, ask: review.data } : undefined,
     isError: followUp.isError || review.isError,
@@ -104,6 +127,7 @@ function useWhatItems(): SummaryItem[] {
         messagesSummary(data.lead.feature.enabled, data.ask.feature.enabled),
       ),
     },
+    preregItem,
     anamnesisItem,
     {
       label: Copy.test,

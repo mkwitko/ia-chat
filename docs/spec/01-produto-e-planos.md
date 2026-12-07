@@ -97,6 +97,12 @@ Decisão do dono, 26/11/2026 (H-51). Cada recurso que o dono pode ligar ou desli
 | `reactivation` | Reativar clientes: lista de quem não volta há N dias para o dono revisar e enviar um convite (H-57); nasce ligado porque nada sai sem a revisão e o envio do dono | Pro |
 | `crm` | CRM administrativo: etiquetas e anotação particular em cada cliente, e filtro da lista por etiqueta (H-58) | Pro |
 | `quality_report` | Relatório de qualidade da semana em Resultados (H-59): contagens por lote, sem modelo | Pro |
+| `return_alert` | Alerta de retorno: convite único para voltar N dias depois do último atendimento do serviço (H-104); nasce desligado | Pro |
+| `no_show_risk_reminder` | Lembrete extra 48 h antes para primeira consulta, quem já faltou ou marcou com mais de 7 dias (H-105); nasce desligado | Agenda |
+| `reminder_buttons` | Botões Confirmar e Remarcar no lembrete, no WhatsApp oficial (H-106); nasce desligado | Agenda |
+| `patient_preregistration` | Cadastro do paciente novo (H-110): depois do primeiro agendamento o assistente pergunta uma vez nome completo, data de nascimento e como conheceu o consultório, tudo opcional e administrativo; nasce desligado | Agenda |
+| `session_pix_charge` | Cobrar sessão ou pacote por Pix (H-107): copia e cola com a chave do profissional, enviado do painel ou pelo assistente; só o "Recebi" do profissional dá como pago; pacote pago cria o pacote do cliente (precisa de `package_balance`) | Agenda |
+| `daily_summary` | Resumo do dia de manhã para o profissional (H-108): aviso no celular, só números, no horário que ele escolher (padrão 7h30); nasce desligado | Essencial |
 
 - Planos decididos pelo dono em 26/11/2026: o sinal manual e a leitura do comprovante entram no Agenda (à venda), porque andam juntos e o fluxo manual não nos custa nada; o Pro ganha a leitura de documento ou carteirinha, o resumo de exame e a confirmação automática do sinal (Mercado Pago, depois). Preços sem mudança.
 - Decisão do dono de 30/11/2026 (H-56): um só controle por recurso. Os interruptores próprios que existiam (mensagem depois de falta, retomar quem não marcou, pedido de avaliação) viraram recursos do catálogo; lista de espera, saldo de pacotes e dinheiro recuperado passaram a respeitar o plano Pro. O relatório semanal (Essencial, "relatório básico") continua com a sua preferência de notificação em Conta, porque não depende de plano.

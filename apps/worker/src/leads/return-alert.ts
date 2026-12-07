@@ -1,0 +1,125 @@
+import {
+  Feature,
+  RETURN_LOOKBACK_DAYS,
+  ReturnAlertTemplate,
+  renderTemplate,
+  returnAlertParams,
+} from '@app/core';
+import { Prisma, ScheduledMessageKind, ScheduledMessageState, type Tx } from '@app/db';
+import { AlertEvent } from '@app/observability';
+import type { ReminderChannel } from '../reminders/deliver.ts';
+import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
+import { ProactiveOutcome, sendProactive } from '../waitlist/proactive.ts';
+import { forEachTenantWith } from '../waitlist/tenants.ts';
+
+// H-104 (spec 03, "Alerta de retorno"): N days after the last attended appointment of a service
+// the client gets ONE invitation to book again. A service reminder, not marketing (owner decision,
+// 07/12/2026): only the opt-out gate and AI control, any channel; inside the 24 h window as text,
+// outside as the approved UTILITY template. The ledger row (kind return_alert, on the appointment) keeps it to one per
+// cycle: a client who booked meanwhile is never a candidate, and a new visit starts a new cycle.
+
+/** Appointments handled per tenant in one run: never a bulk send. */
+const MAX_PER_RUN = 5;
+const SEND_FAILED = 'return_alert_send';
+
+/** The template channel too: outside the 24 h window the alert goes as an approved template. */
+export type ReturnAlertDeps = Omit<WaitlistDeps, 'channel'> & { channel: ReminderChannel };
+
+interface Due {
+  appointmentId: string;
+  contactId: string;
+  contactName: string | null;
+  serviceName: string;
+}
+
+export async function sweepReturnAlerts(deps: ReturnAlertDeps): Promise<number> {
+  let sent = 0;
+  await forEachTenantWith(deps, Feature.returnAlert, async (tenantId) => {
+    const due = await deps.db.withTenant(tenantId, (tx) => dueAlerts(tx, deps.now));
+    const { name } = await deps.db.client.tenant.findUniqueOrThrow({
+      where: { id: tenantId },
+      select: { name: true },
+    });
+    for (const item of due) {
+      const outcome = await deps.db.withTenant(tenantId, (tx) =>
+        alert(tx, { deps, tenantId, businessName: name, item }),
+      );
+      if (outcome === ProactiveOutcome.sent) sent += 1;
+    }
+  });
+  return sent;
+}
+
+/**
+ * Attended at least N days ago (not more than the lookback beyond that), and the last attended
+ * visit of that service; no live future appointment; no opt-out; not alerted yet.
+ */
+function dueAlerts(tx: Tx, now: Date): Promise<Due[]> {
+  return tx.$queryRaw<Due[]>(Prisma.sql`
+    select a.id as "appointmentId", a.contact_id as "contactId", c.name as "contactName",
+      s.name as "serviceName"
+    from appointments a
+    join services s on s.id = a.service_id and s.return_after_days is not null
+    join contacts c on c.id = a.contact_id
+    where a.status = 'completed'
+      and a.starts_at <= ${now}::timestamptz - make_interval(days => s.return_after_days)
+      and a.starts_at >= ${now}::timestamptz - make_interval(days => s.return_after_days + ${RETURN_LOOKBACK_DAYS})
+      and not exists (select 1 from appointments l where l.contact_id = a.contact_id
+        and l.service_id = a.service_id and l.status = 'completed' and l.starts_at > a.starts_at)
+      and not exists (select 1 from appointments f where f.contact_id = a.contact_id
+        and f.status in ('scheduled', 'confirmed') and f.starts_at > ${now})
+      and not exists (select 1 from scheduled_messages m where m.appointment_id = a.id
+        and m.kind = 'return_alert')
+      and c.opt_out_at is null
+      and coalesce((select e.kind from consent_events e where e.contact_id = c.id
+        and e.category = 'all' order by e.created_at desc, e.id desc limit 1), 'opt_in') <> 'opt_out'
+    order by a.starts_at asc
+    limit ${MAX_PER_RUN}`);
+}
+
+interface Ask {
+  deps: ReturnAlertDeps;
+  tenantId: string;
+  businessName: string;
+  item: Due;
+}
+
+async function alert(tx: Tx, { deps, tenantId, businessName, item }: Ask) {
+  const { appointmentId, contactId } = item;
+  await tx.$queryRaw(
+    Prisma.sql`select id from appointments where id = ${appointmentId}::uuid for update`,
+  );
+  // Read again under the lock: a concurrent sweep may have sent it already.
+  const already = await tx.scheduledMessage.count({
+    where: { appointmentId, kind: ScheduledMessageKind.return_alert },
+  });
+  if (already > 0) return null;
+  const params = returnAlertParams({ ...item, businessName });
+  const template = { template: ReturnAlertTemplate, params };
+  const text = renderTemplate(ReturnAlertTemplate, params);
+  const result = await sendProactive(tx, {
+    message: { tenantId, contactId, text, now: deps.now, template },
+    channel: deps.channel,
+  }).catch((error: unknown) => {
+    deps.alert(AlertEvent.jobFailed, { tenantId, code: SEND_FAILED }, error);
+    return null;
+  });
+  await tx.scheduledMessage.create({
+    data: {
+      tenantId,
+      contactId,
+      appointmentId,
+      conversationId: result?.conversationId ?? null,
+      kind: ScheduledMessageKind.return_alert,
+      templateName: ReturnAlertTemplate.name,
+      sendAt: deps.now,
+      state: ledgerState(result?.outcome),
+    },
+  });
+  return result?.outcome ?? null;
+}
+
+function ledgerState(outcome: ProactiveOutcome | undefined): ScheduledMessageState {
+  if (outcome === ProactiveOutcome.sent) return ScheduledMessageState.sent;
+  return outcome ? ScheduledMessageState.cancelled : ScheduledMessageState.failed;
+}

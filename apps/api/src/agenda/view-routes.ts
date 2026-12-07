@@ -116,6 +116,7 @@ async function agendaBetween(tx: Tx, { start, end }: { start: Date; end: Date })
       serviceId: row.serviceId,
       serviceName: row.service.name,
       professionalId: row.professionalId,
+      contactId: row.contactId,
       patientName: row.contact.name,
       patientPhone: row.contact.phoneE164,
     })),

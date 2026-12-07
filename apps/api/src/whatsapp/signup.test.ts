@@ -1,4 +1,5 @@
 import { randomBytes, randomInt } from 'node:crypto';
+import { SIGNUP_TEMPLATES } from '@app/core';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Role } from '../auth/access.ts';
 import {
@@ -121,7 +122,7 @@ describe('whatsapp embedded signup', () => {
     expect(calls.some((call) => call.url.includes(`${phoneNumberId}/register`))).toBe(true);
     expect(
       calls.filter((call) => call.method === POST && call.url.endsWith('/message_templates')),
-    ).toHaveLength(2);
+    ).toHaveLength(SIGNUP_TEMPLATES.length);
     expect(calls.filter((call) => call.auth).every((call) => call.auth === BEARER)).toBe(true);
     const channel = await ctx.db.withTenant(tenantId, (tx) =>
       tx.channel.findFirstOrThrow({ where: { phoneNumberId } }),

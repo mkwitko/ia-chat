@@ -1,4 +1,4 @@
-import { SUMMARY_QUEUE, TenantStatus, type Db } from '@app/db';
+import { DAILY_SUMMARY_QUEUE, SUMMARY_QUEUE, TenantStatus, type Db } from '@app/db';
 import type { PgBoss } from 'pg-boss';
 import { scheduleWeeklyReport } from '../report/wiring.ts';
 
@@ -18,13 +18,20 @@ export function summaryCron(minuteOfDay: number): string {
 export async function syncSummarySchedules(db: Db, boss: PgBoss): Promise<number> {
   const tenants = await db.client.tenant.findMany({
     where: { status: { not: TenantStatus.cancelled } },
-    select: { id: true, timezone: true, nightlySummaryMinute: true },
+    select: { id: true, timezone: true, nightlySummaryMinute: true, dailySummaryMinute: true },
   });
   for (const tenant of tenants) {
     await scheduleWeeklyReport(boss, tenant);
     await boss.schedule(
       SUMMARY_QUEUE.name,
       summaryCron(tenant.nightlySummaryMinute),
+      { tenantId: tenant.id, data: {} },
+      { tz: tenant.timezone, key: tenant.id },
+    );
+    // H-108: the morning summary, at its own time.
+    await boss.schedule(
+      DAILY_SUMMARY_QUEUE.name,
+      summaryCron(tenant.dailySummaryMinute),
       { tenantId: tenant.id, data: {} },
       { tz: tenant.timezone, key: tenant.id },
     );

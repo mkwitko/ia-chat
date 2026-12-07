@@ -1,10 +1,13 @@
 import { handoffTool, OK, ToolName, unansweredTool, type ToolEffects } from '@app/agent';
-import { Feature, PlanId, enabledFeatures } from '@app/core';
+import { Feature, PlanId, enabledFeatures, type PreregField } from '@app/core';
 import { KnowledgeSource, Plan, type CalendarResolver, type Db } from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import { agendaTools } from './agenda-tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
+import { looksLikeName, MAX_NAME_LENGTH, NAME_TARGET } from './contact-name.ts';
+import { preregistrationTool } from './preregistration.ts';
+import { chargeTool } from './charge-tool.ts';
 import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
@@ -14,17 +17,6 @@ import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
 // lock, after the notice reaches the patient (RF-35).
 
 export { ToolName, type ToolEffects };
-
-const MAX_NAME_LENGTH = 80;
-// ponytail: up to 5 words of letters; longer real names are cut off, the judge catches the rest.
-const MAX_NAME_WORDS = 5;
-const NAME_PATTERN = /^\p{L}[\p{L}'’.-]*$/u;
-const NAME_TARGET = 'contacts.name';
-
-function looksLikeName(text: string): boolean {
-  const words = text.trim().split(/\s+/);
-  return words.length <= MAX_NAME_WORDS && words.every((word) => NAME_PATTERN.test(word));
-}
 
 export interface ToolContext {
   db: Db;
@@ -47,6 +39,8 @@ export interface ToolContext {
   features?: ReadonlySet<Feature> | undefined;
   /** H-83: where the booking link points; absent, enviar_link_agendamento is not offered. */
   bookingLink?: BookingLinkConfig | undefined;
+  /** H-110: the fields the owner lets the assistant record; absent or empty: no pre-registration. */
+  preregistration?: readonly PreregField[] | undefined;
   /** H-84, approve mode: effect tools record a proposal on the draft instead of writing. */
   proposeOnly?: boolean | undefined;
 }
@@ -65,8 +59,16 @@ function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): T
     [ToolName.unanswered]: unansweredTool(recordUnanswered(context), context.effects),
     [ToolName.rename]: renameTool(context),
     [ToolName.email]: emailTool(context),
+    // H-110: Agenda; only the fields the owner chose.
+    ...(features.has(Feature.patientPreregistration) && context.preregistration?.length
+      ? { [ToolName.preregistration]: preregistrationTool(context, context.preregistration) }
+      : {}),
     // H-56: the package balance is Pro.
     ...(features.has(Feature.packageBalance) ? { [ToolName.packages]: packageTool(context) } : {}),
+    // H-107: the Pix to pay a session or package (Agenda).
+    ...(features.has(Feature.sessionPixCharge)
+      ? { [ToolName.pixCharge]: chargeTool(context, features.has(Feature.packageBalance)) }
+      : {}),
   };
 }
 

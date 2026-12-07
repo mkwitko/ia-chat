@@ -28,17 +28,21 @@ let contactId = '';
 let conversationId = '';
 let appointmentId = '';
 let sent: { via: 'text' | 'template'; body: string }[] = [];
+let buttonsSent: (readonly string[] | undefined)[] = [];
 let channel: ReminderChannel;
 
 beforeEach(async () => {
   sent = [];
+  buttonsSent = [];
   channel = {
-    send: (_tx, { text }) => {
+    send: (_tx, { text, buttons }) => {
       sent.push({ via: 'text', body: text });
+      buttonsSent.push(buttons);
       return Promise.resolve({ providerMessageId: `fake.${randomUUID()}` });
     },
     sendTemplate: (_tx, { template, vars }) => {
       sent.push({ via: 'template', body: `${template.name}:${vars.join('|')}` });
+      buttonsSent.push(template.buttons);
       return Promise.resolve({ providerMessageId: `fake.${randomUUID()}` });
     },
   };
@@ -199,5 +203,61 @@ describe('reminder sweep', () => {
     expect(result.failed).toBe(1);
     expect(alert).toHaveBeenCalledOnce();
     expect(await stateOf(id)).toBe(ScheduledMessageState.failed);
+  });
+});
+
+describe('extra reminder and buttons (H-105, H-106)', () => {
+  const turnOn = (feature: 'reminder_buttons' | 'no_show_risk_reminder') =>
+    db.withTenant(tenantId, async (tx) => {
+      await tx.tenant.update({ where: { id: tenantId }, data: { plan: 'agenda' } });
+      await tx.featureSetting.create({ data: { tenantId, feature, enabled: true } });
+    });
+
+  it('sends the extra reminder as its own template and skips it once confirmed', async () => {
+    const { id } = await schedule(ScheduledMessageKind.risk_reminder);
+    await sweep();
+    expect(sent[0]?.body).toBe(
+      'lembrete_confirmacao_reforcado:Sessão|04/01/2027|09:00|Rua Exemplo, 100',
+    );
+    expect(await stateOf(id)).toBe(ScheduledMessageState.sent);
+    sent = [];
+    const second = await schedule(ScheduledMessageKind.risk_reminder);
+    await db.withTenant(tenantId, (tx) =>
+      tx.appointment.update({
+        where: { id: appointmentId },
+        data: { status: AppointmentStatus.confirmed },
+      }),
+    );
+    expect((await sweep()).refused).toBe(1);
+    expect(sent).toEqual([]);
+    expect(await stateOf(second.id)).toBe(ScheduledMessageState.cancelled);
+  });
+
+  it('uses the button template outside the window and buttons inside it', async () => {
+    await turnOn('reminder_buttons');
+    await schedule(ScheduledMessageKind.reminder);
+    await sweep();
+    expect(sent[0]?.body).toMatch(/^lembrete_agendamento_botoes:/);
+    expect(buttonsSent[0]).toEqual(['Confirmar', 'Remarcar']);
+    await openWindow();
+    await schedule(ScheduledMessageKind.reminder);
+    await sweep();
+    expect(sent[1]?.via).toBe('text');
+    expect(sent[1]?.body).toContain('Toque em um botão');
+    expect(buttonsSent[1]).toEqual(['Confirmar', 'Remarcar']);
+  });
+
+  it('keeps the typed instructions without the switch and on the QR code channel', async () => {
+    await schedule(ScheduledMessageKind.reminder);
+    await sweep();
+    expect(sent[0]?.body).toMatch(/^lembrete_agendamento:/);
+    await turnOn('reminder_buttons');
+    await db.withTenant(tenantId, (tx) =>
+      tx.channel.updateMany({ where: { tenantId }, data: { kind: 'qr_gateway' } }),
+    );
+    await schedule(ScheduledMessageKind.reminder);
+    await sweep();
+    expect(sent[1]?.body).toMatch(/^lembrete_agendamento:/);
+    expect(buttonsSent[1]).toBeUndefined();
   });
 });
