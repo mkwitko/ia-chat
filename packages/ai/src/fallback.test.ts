@@ -19,6 +19,11 @@ function apiError(statusCode: number): APICallError {
   });
 }
 
+/** Shape of the Vercel gateway's GatewayError: an Error with statusCode, not an APICallError. */
+function gatewayError(statusCode: number): Error {
+  return Object.assign(new Error('Service temporarily unavailable.'), { statusCode });
+}
+
 const failWith = (error: Error) => () => Promise.reject(error);
 
 describe('withFallback', () => {
@@ -30,6 +35,8 @@ describe('withFallback', () => {
   it.each([
     ['rate limit', apiError(429)],
     ['server error', apiError(503)],
+    ['gateway outage', gatewayError(503)],
+    ['gateway timeout', gatewayError(408)],
     ['timeout', new DOMException('timed out', 'TimeoutError')],
   ])('switches to the fallback on %s', async (_label, error) => {
     const result = await withFallback(route, (ref) =>

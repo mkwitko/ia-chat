@@ -30,6 +30,13 @@ import { TURN_CHANGED, turnOf } from './turn-guard.ts';
 const OFFER_REBOOK =
   'Pergunte se o cliente quer remarcar. Se quiser, use consultar_horarios e siga o fluxo de agendamento; se nenhum horário servir, ofereça a lista de espera.';
 
+/**
+ * Lab batch 7: "pode cancelar?" for this morning's 11h was cancelled at once, past the written
+ * policy ("manhã: até a noite anterior"); the database only knows the minimum notice.
+ */
+export const POLICY_FIRST =
+  ' Antes de chamar, confira a política de cancelamento escrita no perfil e o aviso mínimo: fora de qualquer um dos dois, não chame; explique a regra com gentileza e ofereça transferir_para_humano.';
+
 const confirmed = z
   .boolean()
   .describe('true só se o paciente já confirmou de forma explícita este horário');
@@ -38,7 +45,8 @@ export function cancelTool(context: ToolContext) {
   const { db, tenantId, contactId, now } = context;
   return tool({
     description:
-      'Cancela um agendamento do paciente depois que ele confirmou o cancelamento. Dentro da antecedência mínima, o pedido vai para o profissional.',
+      'Cancela um agendamento do paciente depois que ele confirmou o cancelamento. Dentro da antecedência mínima, o pedido vai para o profissional.' +
+      POLICY_FIRST,
     inputSchema: z.object({
       agendamento: z.uuid(),
       motivo: z.string().optional(),

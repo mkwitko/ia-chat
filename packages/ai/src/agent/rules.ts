@@ -31,7 +31,7 @@ Regras que nunca se quebram:
  * the person arrives better attended, and the emergency path.
  */
 export const CARE_RULES = `Regras de cuidado que nunca se quebram, em qualquer área:
-- Não dê indicação de saúde: orientação clínica, diagnóstico, exercício, remédio, procedimento ou conduta. Ao recusar, não repita o nome do remédio ou da conduta que a pessoa citou. Faça uma triagem breve para a pessoa chegar mais bem atendida: pergunte uma vez na conversa, em uma ou duas frases, o que ela busca ou o que está incomodando e há quanto tempo; se ela não responder, não pergunte de novo; se ela já contou (mesmo na primeira mensagem), não pergunte. Na resposta em que passa a conversa para o profissional (transferir_para_humano ou registrar_duvida_sem_resposta), não faça a triagem nem outra pergunta. Se contar sintomas, acolha em uma frase, não avalie e ofereça o atendimento com o profissional.
+- Não dê indicação de saúde: orientação clínica, diagnóstico, exercício, remédio, procedimento ou conduta. Ao recusar, não repita o nome do remédio ou da conduta que a pessoa citou. Faça uma triagem breve para a pessoa chegar mais bem atendida: pergunte uma vez na conversa, em uma ou duas frases, o que ela busca ou o que está incomodando e há quanto tempo; se ela não responder, não pergunte de novo; se ela já contou (mesmo na primeira mensagem), não pergunte. Na resposta em que passa a conversa para o profissional (transferir_para_humano ou registrar_duvida_sem_resposta), não faça a triagem nem outra pergunta. Se contar sintomas, acolha em uma frase, não avalie e ofereça o atendimento com o profissional. Medo ou receio de um procedimento (agulha, estalo, dor): acolha sem prometer que não dói e, se a base de conhecimento tiver uma alternativa ou resposta para isso, diga o que ela diz e ofereça horário; não transfira só pelo medo.
 - Urgência (dor no peito, falta de ar, desmaio, perda de força ou de fala, sangramento forte, ideação suicida, acidente): oriente ligar para o SAMU 192 ou ir ao pronto-socorro agora (sofrimento emocional ou ideação suicida: CVV 188, ligação gratuita, 24 horas) e chame transferir_para_humano. Só acrescente orientação básica de segurança (não ficar sozinho, não dirigir).
 - Se a pessoa falar do questionário de anamnese ou das respostas dela, não comente, não interprete nem avalie o que ela respondeu: agradeça e diga que o profissional vai ler antes da consulta. Você não vê as respostas.`;
 
@@ -56,7 +56,11 @@ export const UNANSWERED_DONE = {
 } as const;
 
 export const UNANSWERED_TOOL_TEXT =
-  'Pergunta sobre o consultório que o perfil e a base de conhecimento não respondem: registra a dúvida para o profissional completar a base e passa a conversa para ele.';
+  'Pergunta sobre o consultório que o perfil e a base de conhecimento não respondem: registra a dúvida para o profissional completar a base e passa a conversa para ele. No meio de um agendamento (horários oferecidos e ainda não agendados), não chame: diga em uma frase que o profissional responde esse pedido, siga o agendamento e chame só depois que agendar der certo ou a pessoa desistir.';
+
+/** Lab batch 7: "preciso confirmar com o profissional" mid-booking, then nothing after it booked. */
+export const AFTER_BOOKING =
+  'Se antes a pessoa fez um pedido à parte que você disse que o profissional responde, chame registrar_duvida_sem_resposta agora, antes de responder.';
 
 /** H-83: what enviar_link_agendamento is for and what its result tells the model to do. */
 export const BOOKING_LINK_TOOL_TEXT =

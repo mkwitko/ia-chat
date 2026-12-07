@@ -212,7 +212,7 @@ interface AiGateway {
 Responsabilidades:
 
 - **Roteamento:** tabela `task → [modelo principal, modelo de reserva]` em configuração, alterável sem deploy.
-- **Reserva:** timeout, erro 5xx ou limite de taxa trocam para o modelo de reserva, de outro provedor. Nova tentativa só quando nenhuma ferramenta de escrita foi executada, ou com as execuções já feitas preservadas no contexto.
+- **Reserva:** timeout, erro 5xx ou limite de taxa trocam para o modelo de reserva, de outro provedor. O status vem do erro do provedor ou do erro do próprio Vercel AI Gateway (que não é `APICallError`; até o lote 7 do laboratório, H-98, um 503 do gateway derrubava o turno sem tentar a reserva); 408 do gateway também troca. Nova tentativa só quando nenhuma ferramenta de escrita foi executada, ou com as execuções já feitas preservadas no contexto.
 - **Orçamento:** confere tetos por turno, conversa e tenant antes de chamar.
 - **Medição:** grava `ai_usage` com tokens de entrada, cache lido, cache escrito, saída, raciocínio, e custo calculado por tabela de preços versionada.
 - **Controle de raciocínio:** esforço baixo ou desligado nas tarefas de conversa. Tokens de raciocínio são cobrados como saída.

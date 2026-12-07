@@ -1,3 +1,4 @@
+import { AFTER_BOOKING } from '@app/ai';
 import { Feature } from '@app/core';
 import {
   AgendaError,
@@ -21,7 +22,7 @@ import {
   whenLabel,
 } from '@app/agent';
 import { propose } from './propose.ts';
-import { cancelTool, confirmTool, listTool, outcome } from './appointment-tools.ts';
+import { cancelTool, confirmTool, listTool, outcome, POLICY_FIRST } from './appointment-tools.ts';
 import type { ToolContext } from './tools.ts';
 import { waitlistTool } from './waitlist-tool.ts';
 import { depositHold, depositOutput } from './deposit.ts';
@@ -107,15 +108,19 @@ function bookTool(context: ToolContext) {
         });
       const deposit = await depositHold(context, service);
       const slot = { serviceId: service.id, professionalId: gate.professionalId, startsAt };
-      const result = await book(context, { ...slot, deposit });
-      const done = outcome(context, result);
-      return deposit && result.ok
-        ? { ...done, ...(await depositOutput(context, result.value.id)) }
-        : done;
+      return booked(context, await book(context, { ...slot, deposit }), deposit);
     },
   });
 }
 
+/** The booking's outcome, the side-request reminder and, with a deposit, its Pix. */
+async function booked(context: ToolContext, result: BookResult, deposit: BookSlot['deposit']) {
+  if (!result.ok) return outcome(context, result);
+  const done = { ...outcome(context, result), proximo_passo: AFTER_BOOKING };
+  return deposit ? { ...done, ...(await depositOutput(context, result.value.id)) } : done;
+}
+
+type BookResult = Awaited<ReturnType<typeof book>>;
 type BookSlot = Pick<BookRequest, 'serviceId' | 'professionalId' | 'startsAt' | 'deposit'>;
 
 /** The booking itself, under the turn guard (the write re-checks turn_version, spec 03). */
@@ -144,7 +149,8 @@ function rescheduleTool(context: ToolContext) {
   const { db, tenantId, contactId } = context;
   return tool({
     description:
-      'Remarca um agendamento para o horário que o paciente escolheu e confirmou (oferecido antes por consultar_horarios). Se o novo horário falhar, o original continua.',
+      'Remarca um agendamento para o horário que o paciente escolheu e confirmou (oferecido antes por consultar_horarios). Se o novo horário falhar, o original continua.' +
+      POLICY_FIRST,
     inputSchema: z.object({
       agendamento: z.uuid(),
       novo_inicio: instant,
