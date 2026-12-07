@@ -14,7 +14,7 @@ export const Task = {
   faqSuggest: 'faq_suggest',
   /** H-53: reads an image the patient sent (receipt, document, exam) into fields. */
   ocr: 'ocr',
-  /** H-96: the lab's second-opinion judge and gold-set labeler (never in production turns). */
+  /** H-96/H-97: the lab's judge, quality_review's rubric without its Claude fallback (never in turns). */
   labJudge: 'lab_judge',
 } as const;
 

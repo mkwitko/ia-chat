@@ -56,6 +56,5 @@ export function replayJob(job: LabJob, tape: TapeData, maxTurns: number): Promis
     tape: createTape(TapeMode.replay, tape),
     maxTurns,
     stop: () => null,
-    examples: [],
   });
 }

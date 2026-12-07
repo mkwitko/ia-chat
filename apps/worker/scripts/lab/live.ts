@@ -1,11 +1,5 @@
 import { aiEnvSchema, gatewayModelResolver, typeSafeJudge } from '@app/ai';
-import {
-  appendRecord,
-  createBudget,
-  readExamples,
-  type Budget,
-  type RouteTable,
-} from '@app/ai/lab';
+import { appendRecord, createBudget, type Budget, type RouteTable } from '@app/ai/lab';
 import type { Db } from '@app/db';
 import { FailureSource, type LabJob } from './conversation.ts';
 import { Cluster } from './findings.ts';
@@ -17,7 +11,8 @@ import { reduceFixture } from './reduce.ts';
 import { createTape, TapeMode, type TurnMark } from './tape.ts';
 import { roleSource, type RoleChoice } from './providers.ts';
 import { promptVersion } from './version.ts';
-import { withoutJsonMode, type LabWiring } from './wiring.ts';
+import { reviewJudge } from './review-judge.ts';
+import type { LabWiring } from './wiring.ts';
 
 // H-85: the paid side of the lab: live wiring under a spending ceiling, and one recorded
 // conversation (result line, fixture when it failed reproducibly, then the fixture reduced).
@@ -30,7 +25,6 @@ export interface LiveOptions {
   env: Record<string, string | undefined>;
   routes: RouteTable;
   patient: RoleChoice;
-  judge: RoleChoice;
   jev: boolean;
   maxUsd: number;
   maxNeurons: number;
@@ -45,17 +39,11 @@ export function liveWiring(options: LiveOptions): { wiring: LabWiring; budget: B
   const chats = { env, resolver: () => resolver, maxGeminiRequests: options.maxGeminiRequests };
   const jev = options.jev && aiEnv.TYPESAFE_API_KEY ? typeSafeJudge(aiEnv.TYPESAFE_API_KEY) : null;
   if (options.jev && !jev) throw new Error('--jev needs TYPESAFE_API_KEY');
-  const judge = roleSource(options.judge, chats);
   const live = {
     resolver,
     jev,
     patient: roleSource(options.patient, chats),
-    judge: {
-      get model() {
-        return judge.model;
-      },
-      chat: withoutJsonMode(judge.chat),
-    },
+    judge: reviewJudge({ env, budget, db }),
     budget,
   };
   return { wiring: { db, routes, jev: options.jev, live }, budget };
@@ -72,8 +60,7 @@ export interface RunOne {
 export async function runOne(job: LabJob, { wiring, out, maxTurns, stop }: RunOne) {
   const tape = createTape(TapeMode.record);
   const marks: TurnMark[] = [];
-  const examples = readExamples();
-  const record = await runJob(job, { wiring, tape, maxTurns, stop, examples, marks });
+  const record = await runJob(job, { wiring, tape, maxTurns, stop, marks });
   addNeurons(record.neurons);
   // A quota or the ceiling cut it short: nothing to learn, not a failure (a resume reruns it).
   const quota = quotaMessage(record);

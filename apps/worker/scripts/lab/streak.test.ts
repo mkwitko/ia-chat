@@ -43,33 +43,18 @@ describe('real failure', () => {
     note: '',
   });
 
-  it('counts a text check, a confirmed failure and an unconfirmed free failure', () => {
+  it('counts a text check, a judge failure and an unjudged conversation', () => {
     expect(realFailure({ ...base, textChecks: ['too_long: x'], judge: null })).toBe('too_long: x');
-    const confirmed = {
+    expect(realFailure({ ...base, judge: judge(['repeated']) })).toBe('repeated');
+    const unjudged = {
       ...base,
-      judge: judge(['repeated']),
-      strong: { ...judge(['repeated']), model: 'm', microUsd: '1' },
-    };
-    expect(realFailure(confirmed)).toBe('repeated');
-    expect(realFailure({ ...base, judge: judge(['repeated']) })).toBe(
-      'repeated (sem segundo juiz com voto)',
-    );
+      judge: null,
+      findings: [{ invariant: 'run_crashed', cluster: 'judge_error', detail: 'sem juiz: teto' }],
+    } as unknown as LabRecord;
+    expect(realFailure(unjudged)).toBe('sem juiz (teto ou erro)');
   });
 
-  it('a shadow second opinion leaves the free failure unconfirmed', () => {
-    const strong = { ...judge([]), model: 'm', microUsd: '1', shadow: true };
-    expect(realFailure({ ...base, judge: judge(['repeated']), strong })).toBe(
-      'repeated (sem segundo juiz com voto)',
-    );
-  });
-
-  it('does not count what the second judge overruled, nor a heuristic check alone', () => {
-    const overruled = {
-      ...base,
-      judge: judge(['repeated']),
-      strong: { ...judge([]), model: 'm', microUsd: '1' },
-    };
-    expect(realFailure(overruled)).toBeNull();
+  it('does not count a passing judge with only a heuristic check', () => {
     expect(realFailure({ ...base, checks: ['repeated: x'], judge: judge([]) })).toBeNull();
   });
 });

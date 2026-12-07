@@ -1,12 +1,13 @@
 import { Verdict } from '@app/ai/lab';
 import * as z from 'zod';
+import { Cluster } from './findings.ts';
 import type { LabRecord } from './record.ts';
 
 // H-96: "dias seguidos sem falha real do produto" in the daily issue. No repo commits from CI:
 // the state rides in each issue comment as a hidden marker, and the next run reads the last one.
-// A real failure: a fixture the tape reproduced, a deterministic text check, a failure the second
-// judge confirmed, or a free-judge failure without an authoritative second opinion (shadow, cap
-// or error: unconfirmed counts, the conservative reading). A day without a run breaks the streak too: no run, no evidence.
+// A real failure: a fixture the tape reproduced, a deterministic text check, or (H-97: one paid
+// judge, no free one) a judge failure; a conversation left unjudged (cap or judge error) counts
+// too, the conservative reading. A day without a run breaks the streak too: no run, no evidence.
 
 const MARK = 'lab-streak';
 const MARKER = /<!-- lab-streak (\{[^}]*\}) -->/gu;
@@ -50,19 +51,12 @@ export function nextStreak(previous: StreakState | null, day: string, failed: bo
 export const streakMarker = (state: StreakState): string =>
   `<!-- ${MARK} ${JSON.stringify(state)} -->`;
 
-/** The second judge's answer when it is the verdict (not in shadow). */
-const verdictJudge = (record: LabRecord) => (record.strong?.shadow ? undefined : record.strong);
-
-/** Unconfirmed: failed by the free judge, no authoritative second opinion (shadow, cap, error). */
-export const unconfirmed = (record: LabRecord): boolean =>
-  !verdictJudge(record) && record.judge?.verdict === Verdict.fail;
+const UNJUDGED = 'sem juiz (teto ou erro)';
 
 /** Why this record is a real product failure, or null. */
 export function realFailure(record: LabRecord): string | null {
   if (record.textChecks?.length) return record.textChecks.join('; ');
-  const strong = verdictJudge(record);
-  if (strong?.verdict === Verdict.fail) return strong.failures.join(', ');
-  if (unconfirmed(record))
-    return `${(record.judge?.failures ?? []).join(', ')} (sem segundo juiz com voto)`;
+  if (record.judge?.verdict === Verdict.fail) return record.judge.failures.join(', ');
+  if (record.findings.some((item) => item.cluster === Cluster.judgeError)) return UNJUDGED;
   return null;
 }

@@ -3,13 +3,13 @@ import * as z from 'zod';
 import { pacedGemini } from './gemini-pace.ts';
 import { addGeminiRequest, geminiRequestsToday, isQuotaError } from './quota.ts';
 
-// H-85: the simulated patient and the naturalness judge (never the assistant under test, which
+// H-85: the simulated patient (H-97: the judge is paid now; never the assistant under test, which
 // always runs on the production candidate through the gateway) on a free tier: the Gemini API
 // (GEMINI_API_KEY, synthetic data only: the free tier may use it for training) or Cloudflare
 // Workers AI. "auto" picks Gemini when its key is set. Gemini calls are paced under each model's
 // per-minute limit (gemini-pace.ts). Only under "auto" does the other provider take over once on a
 // daily quota error, for the rest of the batch; a quota error there stops the batch (quota.ts).
-// An explicit --patient-provider/--judge-provider is authoritative: never swapped, and its quota
+// An explicit --patient-provider is authoritative: never swapped, and its quota
 // error stops the batch naming it (H-93: a workers-ai run once died on a Gemini 429).
 
 export const ChatProvider = { auto: 'auto', gemini: 'gemini', workersAi: 'workers-ai' } as const;
@@ -17,13 +17,11 @@ export type ChatProvider = (typeof ChatProvider)[keyof typeof ChatProvider];
 type Concrete = Exclude<ChatProvider, typeof ChatProvider.auto>;
 export const chatProviderSchema = z.enum(ChatProvider);
 
-/** Defaults (Gemini models page, 04/12/2026): 3.5 Flash-Lite plays the patient. H-88: 3.1
- * Flash-Lite judges; 3.6 Flash allows 20 requests a day, and on the 40 triaged batch-2
- * conversations 3.1 Flash-Lite flagged all 9 product failures (3.5 Flash-Lite missed 8). */
+/** Default (Gemini models page, 04/12/2026): 3.5 Flash-Lite plays the patient. H-97: no free
+ * judge any more (the paid lab_judge route, review-judge.ts). */
 export const GEMINI_PATIENT = '@gemini/gemini-3.5-flash-lite';
-export const GEMINI_JUDGE = '@gemini/gemini-3.1-flash-lite';
 
-/** One role (patient or judge): the provider asked for and the model on each provider. */
+/** One role (the patient): the provider asked for and the model on each provider. */
 export interface RoleChoice {
   provider: ChatProvider;
   gemini: string;

@@ -6,7 +6,8 @@ import { Collection } from './plan.ts';
 
 // H-85: one line of a lab results file. H-96: the deterministic text checks, the judge tags they
 // demoted to advisory, the tool results (so a later second opinion reads what the judge read)
-// and the paid second-opinion judge's answer, all optional so older files still parse.
+// and the paid second-opinion judge's answer, all optional so older files still parse. H-97: the
+// paid judge is the only one and writes `judge`; `strong` is read from older files only.
 
 export const judgeSchema = z.object({
   verdict: z.enum(Verdict),

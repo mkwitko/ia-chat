@@ -1,5 +1,4 @@
 import { DEFAULT_ROUTES } from '@app/ai';
-import { readExamples } from '@app/ai/lab';
 import type { Db } from '@app/db';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import * as z from 'zod';
@@ -117,7 +116,6 @@ export function replayFixture(db: Db, fixture: Fixture, marks?: TurnMark[]): Pro
     tape: createTape(TapeMode.replay, fixture.tape),
     maxTurns: fixture.maxTurns,
     stop: () => null,
-    examples: readExamples(),
     ...(marks && { marks }),
   });
 }

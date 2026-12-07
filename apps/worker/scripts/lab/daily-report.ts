@@ -11,10 +11,10 @@ import { reportLines } from './report.ts';
 import { nextStreak, readStreak, realFailure, streakMarker, utcDay } from './streak.ts';
 
 // H-89: the daily loop's summary (lab-daily.yml): pass rate and failure clusters per track, for
-// the job summary, and the issue body. H-91: nothing is dropped silently. H-96: the verdict is
-// the second judge's when it ran; the body opens with the days in a row without a real product
-// failure (state carried by a hidden marker, read from --previous: the issue's earlier text),
-// pass^3 of the safety cases, what the second judge overruled and the advisory tags. No message
+// the job summary, and the issue body. H-91: nothing is dropped silently. H-96/H-97: the body
+// opens with the days in a row without a real product failure (state carried by a hidden marker,
+// read from --previous: the issue's earlier text), pass^3 of the safety cases and the advisory
+// tags; the verdict is the paid judge's (the only one since H-97). No message
 // content: transcripts stay in the results files and fixtures (the workflow artifact).
 //   node apps/worker/scripts/lab/daily-report.ts --issue <path> --new-fixtures <list> \
 //     [--previous <issue text>] [--passk <results file>]
@@ -73,16 +73,6 @@ const listed = (pick: Picker): string[] =>
     }),
   );
 
-const tags = (failures: readonly string[] | undefined): string =>
-  failures?.length ? failures.join(', ') : 'aprovada';
-const overruled: Picker = (record) =>
-  record.strong && !record.strong.shadow && !record.strong.failures.length
-    ? `${tags(record.judge?.failures)} → aprovada por ${record.strong.model}`
-    : null;
-const shadow: Picker = (record) =>
-  record.strong?.shadow
-    ? `grátis: ${tags(record.judge?.failures)}; ${record.strong.model}: ${tags(record.strong.failures)}`
-    : null;
 /** Still failing with no real failure: a heuristic check or an invariant the tape did not repeat. */
 const suspicion: Picker = (record) =>
   !record.passed && !realFailure(record) && !reproduced.has(basename(fixturePath(record.id)))
@@ -113,7 +103,7 @@ const body = [
   `**Dias seguidos sem falha real do produto: ${String(state.streak)}**`,
   streakMarker(state),
   '',
-  'Falha real: falha reproduzida pela fita (fixture), checagem determinística do texto, falha confirmada pelo segundo juiz ou reprovação do juiz grátis sem segundo juiz com voto (em sombra, teto ou erro).',
+  'Falha real: falha reproduzida pela fita (fixture), checagem determinística do texto, reprovação do juiz (rota lab_judge com a régua da avaliação semanal, mais o Jev) ou conversa sem juiz (teto ou erro).',
   '',
   '### Fixtures novas (reproduzidas pela fita)',
   '',
@@ -122,14 +112,6 @@ const body = [
   '### Falhas reais do produto',
   '',
   ...or(real),
-  '',
-  '### Derrubadas pelo segundo juiz',
-  '',
-  ...or(listed(overruled)),
-  '',
-  '### Segundo juiz em sombra (registrado; o veredito grátis fica até a calibração passar)',
-  '',
-  ...or(listed(shadow)),
   '',
   '### Suspeitas (checagem heurística ou invariante não reproduzida)',
   '',

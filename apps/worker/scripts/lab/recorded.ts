@@ -9,7 +9,7 @@ import { planBehavior, planChaos, planHunt, planJobs } from './plan.ts';
 import type { LabRecord } from './record.ts';
 import { textChecks } from './text-checks.ts';
 
-// H-87/H-96: a recorded conversation judged again (rejudge.ts, second-opinion.ts): its job, and
+// H-87/H-96: a recorded conversation judged again (rejudge.ts): its job, and
 // the judge's input rebuilt from the transcript, the tool results kept in the record (none in
 // files written before H-96) and the lab database at the end.
 

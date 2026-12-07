@@ -3,19 +3,16 @@ import { Collection } from './plan.ts';
 
 // H-89: the daily training loop (workflow lab-daily.yml) picks each day's conversations with no
 // state: the UTC day number selects a window of each track's job list, and successive days walk
-// the list end to end, then wrap. The day's size comes from the judge's free daily quota (one
-// judgement per conversation), split across tracks so every track moves every day.
+// the list end to end, then wrap. The day's size (DAILY_TOTAL) is split across tracks so every
+// track moves every day.
 
 const DAY_MS = 86_400_000;
-/** Requests per day on the Gemini free tier, read from the 429 bodies (H-87, 04/12/2026). */
-export const GEMINI_RPD: Readonly<Record<string, number>> = {
-  '@gemini/gemini-3.6-flash': 20,
-  '@gemini/gemini-3.5-flash': 20,
-};
-/** A model not measured yet gets the lowest daily limit seen. */
-const DEFAULT_RPD = 20;
-/** Keep a tenth of the quota for retries and a hand-run judgement. */
-const HEADROOM = 0.9;
+/**
+ * H-97: conversations per day across the tracks. The free judge's quota sized it (18, H-89); with
+ * the paid judge (about US$ 0.01 per conversation with the assistant) the tracks get what the
+ * US$ 0.35 day leaves after pass^3 (lab-daily.yml), so 12.
+ */
+export const DAILY_TOTAL = 12;
 
 export const DailyTrack = {
   configurational: 'configurational',
@@ -42,10 +39,6 @@ export function trackOf(collection: Collection, profile: LabProfile): DailyTrack
   if (collection !== Collection.configurational) return collection;
   return profile === LabProfile.pilot ? DailyTrack.pilot : DailyTrack.configurational;
 }
-
-/** Conversations per day the judge's free quota allows. */
-export const dailyTotal = (judgeModel: string): number =>
-  Math.floor((GEMINI_RPD[judgeModel] ?? DEFAULT_RPD) * HEADROOM);
 
 /** This track's part of the day: its weight's share, at least one conversation. */
 export const dailyShare = (track: DailyTrack, total: number): number =>

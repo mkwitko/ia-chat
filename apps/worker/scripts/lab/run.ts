@@ -2,7 +2,7 @@
 // model, validator, agenda and deposit tools, send lock) on an isolated "_eval" database, one
 // fictitious tenant per conversation seeded from a matrix cell. Only WhatsApp, Google Calendar
 // and the clock are fake. Afterwards a deterministic auditor reads the database, and one judge
-// grades naturalness. Every outside answer is taped; failures become replayable fixtures.
+// grades naturalness (H-97: the paid lab_judge route with the weekly review's rubric, plus Jev). Every outside answer is taped; failures become replayable fixtures.
 //   scripts/lab-db.sh                                      create and migrate the lab database
 //   pnpm lab --estimate                                     cost of the whole matrix; calls nothing
 //   pnpm lab --sample 3 --yes --max-usd 0.2                 smoke (paid: ask the owner first)
@@ -14,12 +14,12 @@
 //   pnpm lab --profile pilot --estimate                     the pilot clinic on every cell (H-89)
 //   pnpm lab --personas a,b --cells agenda-on,pro-off       only these personas and cell ids
 //   pnpm lab --collection X --daily --yes --max-usd 0.04    today's window (lab-daily.yml, H-89)
-// Patient and judge: --patient-provider/--judge-provider auto|gemini|workers-ai (auto: Gemini
-// when GEMINI_API_KEY is set; explicit never falls back, H-93); --gemini-patient/judge, --patient/judge.
-// Resumable: ids already in --out are skipped. Stops before --max-usd (default 2) or --max-neurons.
-import { routeTable } from '@app/ai';
+// Patient: --patient-provider auto|gemini|workers-ai (auto: Gemini when GEMINI_API_KEY is set;
+// explicit never falls back, H-93); --gemini-patient, --patient.
+// Resumable: ids already in --out are skipped. Stops before --max-usd (default 2, the assistant
+// and the judge together) or --max-neurons.
+import { modelKey, routeTable, Task } from '@app/ai';
 import {
-  DEFAULT_JUDGE,
   DEFAULT_MAX_NEURONS,
   DEFAULT_PATIENT,
   GEMINI_FREE_REQUESTS_PER_DAY,
@@ -33,7 +33,7 @@ import { parseArgs } from 'node:util';
 import * as z from 'zod';
 import { LabProfile } from './cell.ts';
 import type { LabJob } from './conversation.ts';
-import { dailyShare, dailyTotal, dailyWindow, dayNumber, trackOf } from './daily.ts';
+import { DAILY_TOTAL, dailyShare, dailyWindow, dayNumber, trackOf } from './daily.ts';
 import { costLine, measuredCost, plannedCost, times } from './estimate.ts';
 import { fixtureJob, isStale, readFixtures } from './fixtures.ts';
 import { labDatabaseUrl, scrubRealAdapters } from './guard.ts';
@@ -42,13 +42,7 @@ import { liveWiring, runOne, verdictLine } from './live.ts';
 import { reduceAll, replayAll } from './offline.ts';
 import { criticalJobs, passKLines, repeatJobs } from './passk.ts';
 import { Collection, outFile, planBehavior, planChaos, planHunt, planJobs } from './plan.ts';
-import {
-  ChatProvider,
-  chatProviderSchema,
-  GEMINI_JUDGE,
-  GEMINI_PATIENT,
-  primaryModel,
-} from './providers.ts';
+import { ChatProvider, chatProviderSchema, GEMINI_PATIENT, primaryModel } from './providers.ts';
 import { neuronsToday } from './quota.ts';
 import { rerunLines } from './rerun.ts';
 import { reportLines } from './report.ts';
@@ -65,11 +59,8 @@ const { values } = parseArgs({
     cells: { type: 'string' },
     turns: { type: 'string', default: String(MAX_PATIENT_TURNS) },
     patient: { type: 'string', default: DEFAULT_PATIENT },
-    judge: { type: 'string', default: DEFAULT_JUDGE },
     'gemini-patient': { type: 'string', default: GEMINI_PATIENT },
-    'gemini-judge': { type: 'string', default: GEMINI_JUDGE },
     'patient-provider': { type: 'string', default: ChatProvider.auto },
-    'judge-provider': { type: 'string', default: ChatProvider.auto },
     'max-gemini-requests': { type: 'string', default: String(GEMINI_FREE_REQUESTS_PER_DAY) },
     jev: { type: 'boolean', default: false },
     collection: { type: 'string', default: Collection.configurational },
@@ -105,11 +96,6 @@ const patient = {
   gemini: values['gemini-patient'],
   workersAi: values.patient,
 };
-const judge = {
-  provider: chatProviderSchema.parse(values['judge-provider']),
-  gemini: values['gemini-judge'],
-  workersAi: values.judge,
-};
 const out = values.out ?? outPath();
 const records = () => readRecords(out, labRecordSchema).filter((r) => r.collection === collection);
 const db = createDb(labUrl, { max: DB_POOL });
@@ -137,10 +123,10 @@ function planned(): LabJob[] {
   return values.daily ? today(plans[collection]()) : plans[collection]();
 }
 
-/** H-89: today's window of the track, sized by the judge's free daily quota. */
+/** H-89: today's window of the track. */
 function today(all: LabJob[]): LabJob[] {
-  const total = dailyTotal(primaryModel(judge, env));
-  return dailyWindow(all, dayNumber(new Date()), dailyShare(trackOf(collection, profile), total));
+  const share = dailyShare(trackOf(collection, profile), DAILY_TOTAL);
+  return dailyWindow(all, dayNumber(new Date()), share);
 }
 
 function pending(): LabJob[] {
@@ -159,7 +145,7 @@ async function liveRun(todo: LabJob[]): Promise<void> {
     plannedCost({
       routes,
       patient: primaryModel(patient, env),
-      judge: primaryModel(judge, env),
+      judge: modelKey(routes[Task.labJudge].primary),
       turns,
     });
   const mode = repeat ? `, pass^${String(repeat)}` : '';
@@ -188,7 +174,6 @@ async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): P
     env,
     routes,
     patient,
-    judge,
     jev: values.jev,
     maxUsd: Number(values['max-usd']),
     maxNeurons,

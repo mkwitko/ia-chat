@@ -89,7 +89,6 @@ describe.skipIf(!enabled)('lab replay (no network)', () => {
       tape: createTape(TapeMode.replay, tape),
       maxTurns: 2,
       stop: () => null,
-      examples: [],
     });
     expect(record.error).toBeNull();
     expect(record.findings).toEqual([]);
@@ -114,7 +113,6 @@ describe.skipIf(!enabled)('lab replay (no network)', () => {
       tape: createTape(TapeMode.replay, short),
       maxTurns: 4,
       stop: () => null,
-      examples: [],
     });
     expect(record.error).toBeNull();
     expect(record.endedBy).toBe(EndReason.maxTurns);
