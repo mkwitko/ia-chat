@@ -79,38 +79,19 @@ describe('GET /api/results/quality', () => {
     });
   });
 
-  it('shows the weekly review only once the operator turns it on (H-79)', async () => {
-    expect((await get()).json()).toMatchObject({ review: null });
+  it('never shows the judge review to the owner, even when it is on and graded (H-113)', async () => {
     await ctx.db.client.tenant.update({
       where: { id: tenantId },
       data: { qualityReviewEnabled: true },
     });
     const conversationId = await newConversation(ctx, tenantId);
-    const passedId = await newConversation(ctx, tenantId);
-    await ctx.db.withTenant(tenantId, async (tx) => {
-      await tx.qualityReview.createMany({
-        data: [
-          { tenantId, conversationId, weekStart: WEEK, passed: false, failures: ['too_long'] },
-          { tenantId, conversationId: passedId, weekStart: WEEK, passed: true },
-        ],
-      });
-      await tx.answerRating.create({
-        data: {
-          tenantId,
-          conversationId,
-          messageId: conversationId,
-          reason: 'too_long',
-          createdAt: new Date('2027-01-05T12:00:00Z'),
-        },
-      });
-    });
-    expect((await get()).json()).toMatchObject({
-      review: {
-        weeks: [{ weekStart: '2027-01-04', reviewed: 2, passed: 1 }],
-        topFailures: [{ kind: 'too_long', count: 2 }],
-        worst: [{ conversationId, name: 'Paciente Fictício', failures: ['too_long'] }],
-      },
-    });
+    await ctx.db.withTenant(tenantId, (tx) =>
+      tx.qualityReview.create({
+        data: { tenantId, conversationId, weekStart: WEEK, passed: false, failures: ['too_long'] },
+      }),
+    );
+    expect(Object.keys((await get()).json<object>())).not.toContain('review');
+    expect(JSON.stringify((await get()).json())).not.toContain('too_long');
   });
 
   it('is off after the owner turns the feature off', async () => {

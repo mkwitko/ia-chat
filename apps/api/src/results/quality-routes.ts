@@ -6,10 +6,10 @@ import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { requireFeature } from '../features/feature-guard.ts';
 import { tenantOf } from '../setup/guarded.ts';
-import { reviewSummary } from './quality-review.ts';
 
 // H-59 (spec 10, "Resultados › Qualidade da semana"): the latest weekly summary, written by the
-// worker. The owner reads it; the suggestions' text comes live from the knowledge base, so a
+// worker. The judge's weekly review (H-79) is NOT here: it is an internal record in the operator
+// area (H-113). The owner reads this; the suggestions' text comes live from the knowledge base, so a
 // question answered since then drops out.
 
 const ISO_DAY_LENGTH = 10;
@@ -43,11 +43,9 @@ function read(request: FastifyRequest) {
   const tenant = tenantOf(request);
   return tenant.withTenant(async (tx) => {
     const week = await tx.qualityWeek.findFirst({ orderBy: { weekStart: 'desc' } });
-    const review = await reviewSummary(tx, tenant.tenantId);
-    if (!week) return { week: null, minSample: MIN_SAMPLE, review };
+    if (!week) return { week: null, minSample: MIN_SAMPLE };
     return {
       minSample: MIN_SAMPLE,
-      review,
       week: {
         weekStart: week.weekStart.toISOString().slice(0, ISO_DAY_LENGTH),
         conversations: week.conversations,

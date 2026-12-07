@@ -37,6 +37,8 @@ let owner: string;
 let operator: string;
 let tenantId: string;
 
+let reviewedId = '';
+
 beforeAll(async () => {
   ctx = await startTestApp(undefined, { env: { OPERATOR_EMAILS: operatorEmail } });
   owner = await signUpVerified(ctx);
@@ -74,6 +76,18 @@ describe('operator guard', () => {
 describe('clients overview', () => {
   it('lists the tenant with plan, channel state, cost and margin', async () => {
     const conversationId = await newConversation(ctx, tenantId);
+    reviewedId = conversationId;
+    await ctx.db.withTenant(tenantId, (tx) =>
+      tx.qualityReview.create({
+        data: {
+          tenantId,
+          conversationId,
+          weekStart: new Date('2027-01-04T00:00:00Z'),
+          passed: false,
+          failures: ['too_long'],
+        },
+      }),
+    );
     await ctx.db.withTenant(tenantId, (tx) =>
       tx.aiUsage.create({
         data: {
@@ -106,6 +120,11 @@ describe('tenant access grant (RN-35)', () => {
     const read = await get(conversationsUrl());
     expect(read.statusCode).toBe(200);
     expect(read.json<{ costs: { costCents: number }[] }>().costs[0]?.costCents).toBe(COST_CENTS);
+    // H-113: the judge's weekly review is kept here, as ids and kinds, with no names.
+    expect(read.json<{ review: object }>().review).toEqual({
+      weeks: [{ weekStart: '2027-01-04', reviewed: 1, passed: 0 }],
+      failed: [{ conversationId: reviewedId, failures: ['too_long'] }],
+    });
     const rows = await ctx.db.withTenant(tenantId, (tx) =>
       tx.auditLog.findMany({ where: { actorType: 'operator' }, select: { action: true } }),
     );
