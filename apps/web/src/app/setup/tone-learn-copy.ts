@@ -21,6 +21,7 @@ export const ToneLearnCopy = defineMessages({
     tooFew: (used: number, needed: number) =>
       `Só ${String(used)} mensagens suas serviram (sem saúde e com tamanho bom). Precisamos de pelo menos ${String(needed)}. Escolha mais conversas ou cole mais mensagens.`,
     off: 'Esse recurso não está disponível agora.',
+    locked: 'Esse recurso abre depois da 1ª parcela da implantação.',
     limit: 'Muitas análises seguidas. Tente de novo mais tarde.',
     failed: 'Não conseguimos analisar agora. Tente de novo em instantes.',
     summaryTitle: 'O que entendemos do seu jeito',

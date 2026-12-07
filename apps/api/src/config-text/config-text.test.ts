@@ -5,6 +5,7 @@ import { Role } from '../auth/access.ts';
 import { fakeGateway, type Step } from '../simulator/fake-gateway.ts';
 import {
   createTenant,
+  grantAi,
   joinAs,
   signUpVerified,
   startTestApp,
@@ -49,6 +50,7 @@ beforeAll(async () => {
   ctx = await startTestApp(undefined, { simulatorGateway: fakeGateway(steps, store).gateway });
   owner = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, owner);
+  await grantAi(ctx, tenantId);
   professional = await joinAs(ctx, { ownerCookie: owner, tenantId, role: Role.professional });
   serviceId = await ctx.db.withTenant(tenantId, async (tx) => {
     await tx.professional.create({ data: { tenantId, name: 'Dr. Exemplo' } });

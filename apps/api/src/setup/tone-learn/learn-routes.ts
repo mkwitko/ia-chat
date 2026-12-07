@@ -4,7 +4,7 @@ import type { AiGateway } from '@app/ai';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../../auth/access.ts';
-import { requireTenant } from '../../auth/tenant-guard.ts';
+import { requireAi } from '../../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../../http.ts';
 import { createTurnLimiter } from '../../simulator/turn-limiter.ts';
 import { parsed, tenantOf } from '../guarded.ts';
@@ -35,7 +35,7 @@ export function registerToneLearnRoutes(
   const limiter = createTurnLimiter();
   app.post(
     LEARN_PATH,
-    { preHandler: requireTenant(Permission.assistantManage) },
+    { preHandler: requireAi(Permission.assistantManage) },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const input = parsed(request, reply, bodySchema);
       if (!input) return reply;

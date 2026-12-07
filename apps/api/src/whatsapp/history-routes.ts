@@ -6,6 +6,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
+import { requireAi } from '../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
@@ -45,12 +46,12 @@ export function registerHistoryRoutes(app: FastifyInstance, deps: WhatsappSignup
   );
   app.post(
     `${PATH}/suggestions`,
-    { preHandler: requireTenant(Permission.assistantManage) },
+    { preHandler: requireAi(Permission.assistantManage) },
     (request, reply) => suggest(request, reply, deps.gateway),
   );
   app.post(
     `${PATH}/tone-suggestion`,
-    { preHandler: requireTenant(Permission.assistantManage) },
+    { preHandler: requireAi(Permission.assistantManage) },
     (request, reply) => suggestVoice(request, reply, deps.gateway),
   );
 }

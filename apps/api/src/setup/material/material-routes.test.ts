@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fakeGateway, type Step } from '../../simulator/fake-gateway.ts';
 import {
   createTenant,
+  grantAi,
   signUpVerified,
   startTestApp,
   type TestContext,
@@ -36,6 +37,7 @@ beforeAll(async () => {
   });
   owner = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, owner);
+  await grantAi(ctx, tenantId);
   other = await signUpVerified(ctx);
   await createTenant(ctx, other);
 });

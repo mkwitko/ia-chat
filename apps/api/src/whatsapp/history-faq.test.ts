@@ -1,7 +1,13 @@
 import type { AiGateway } from '@app/ai';
 import { MessageAuthor, MessageDirection, MessageStatus } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
+import {
+  createTenant,
+  grantAi,
+  signUpVerified,
+  startTestApp,
+  type TestContext,
+} from '../test-support.ts';
 
 // E-24b: "IA sugere" over the imported history. The gateway is a stub: no paid calls.
 
@@ -35,6 +41,7 @@ beforeAll(async () => {
   ctx = await startTestApp(undefined, { simulatorGateway: gateway });
   owner = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, owner);
+  await grantAi(ctx, tenantId);
   await ctx.db.withTenant(tenantId, async (tx) => {
     const channel = await tx.channel.create({ data: { tenantId, kind: 'cloud_api' } });
     const contact = await tx.contact.create({
@@ -149,7 +156,7 @@ describe('without a model gateway', () => {
   it('is off', async () => {
     const off = await startTestApp();
     const cookie = await signUpVerified(off);
-    await createTenant(off, cookie);
+    await grantAi(off, await createTenant(off, cookie));
     const response = await off.app.inject({
       method: 'POST',
       url: SUGGESTIONS,

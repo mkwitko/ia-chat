@@ -9,6 +9,7 @@ import { ToneLearnPick } from './tone-learn-pick';
 import { ToneLearnReview } from './tone-learn-review';
 
 const UNAVAILABLE = 503;
+const PAYMENT_REQUIRED = 402;
 const TOO_MANY = 429;
 
 /**
@@ -97,5 +98,6 @@ function Problem({ learn }: Readonly<{ learn: ReturnType<typeof useLearnTone> }>
 function errorText(error: Error): string {
   if (!(error instanceof ApiError)) return Copy.failed;
   if (error.status === UNAVAILABLE) return Copy.off;
+  if (error.status === PAYMENT_REQUIRED) return Copy.locked;
   return error.status === TOO_MANY ? Copy.limit : Copy.failed;
 }

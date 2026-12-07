@@ -5,6 +5,7 @@ import { Role } from '../auth/access.ts';
 import { fakeGateway, type Step } from '../simulator/fake-gateway.ts';
 import {
   createTenant,
+  grantAi,
   joinAs,
   signUpVerified,
   startTestApp,
@@ -25,6 +26,7 @@ beforeAll(async () => {
   ctx = await startTestApp(undefined, { simulatorGateway: fakeGateway(steps, store).gateway });
   owner = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, owner);
+  await grantAi(ctx, tenantId);
 });
 afterAll(() => ctx.app.close());
 

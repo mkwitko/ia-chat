@@ -7,6 +7,7 @@ import { Route } from '@/routes';
 import { EditorScreen } from '../screens/editor-screen';
 import { AreaField } from '../setup/fields';
 import { CommonCopy } from '../setup/setup-copy';
+import { useBilling } from '../billing/billing-api';
 import { Chat } from './chat';
 import { Comparison } from './comparison';
 import {
@@ -19,14 +20,17 @@ import {
   type SimulatedMessage,
 } from './simulator-api';
 import { SimulatorCopy as Copy } from './simulator-copy';
+import { SimulatorLocked } from './simulator-locked';
 
 const CARD = 'rounded-2xl bg-card p-5 shadow-card md:p-6';
 const UNAVAILABLE = 503;
+const PAYMENT_REQUIRED = 402;
 const MAX_MESSAGE = 1_000; // same limit as the API
 const ASK_FIELD = 'simulator-message';
 
 const failureText = (error: Error) => {
   if (!(error instanceof ApiError)) return Copy.failed;
+  if (error.status === PAYMENT_REQUIRED) return Copy.locked;
   if (error.status === TOO_MANY_REQUESTS) return Copy.tooMany;
   return error.status === UNAVAILABLE ? Copy.off : Copy.failed;
 };
@@ -35,6 +39,12 @@ const plainOf = ({ role, text }: ChatLine): SimulatedMessage => ({ role, text })
 
 /** Spec 10, "Simulador": nothing is stored (the chat lives in this screen) and nothing is sent. */
 export function SimulatorScreen() {
+  const billing = useBilling();
+  if (billing.data && !billing.data.aiAllowed) return <SimulatorLocked />;
+  return <OpenSimulator />;
+}
+
+function OpenSimulator() {
   const chat = useSimulation();
   return (
     <EditorScreen
