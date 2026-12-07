@@ -99,7 +99,7 @@ function VisibleCheckbox({
 
 function ServiceNumbers({ form }: Readonly<{ form: ReturnType<typeof useServiceForm> }>) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4">
       <MaskedField
         id="service-price"
         label={Copy.price}

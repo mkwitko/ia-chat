@@ -18,7 +18,8 @@ export const BillingCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Assinatura',
     intro: 'Seu plano, as faturas e a troca de plano.',
-    off: 'A cobrança ainda não está disponível nesta conta. Fale com o suporte.',
+    off: 'A cobrança ainda não está disponível nesta conta. Fale com a gente pela Ajuda.',
+    offHelp: 'Falar com a Ajuda',
     complimentary: (plan: string) => `Plano ${plan} ativo`,
     complimentaryHint: 'Conta cortesia: não há cobrança nem fatura. Tudo do plano está liberado.',
     loadFailed: 'Não conseguimos carregar a assinatura. Confira a conexão e tente de novo.',
@@ -43,8 +44,11 @@ export const BillingCopy = defineMessages({
     conversations: (franchise: number) => `${franchise.toLocaleString(locale)} conversas por mês`,
     included: 'Incluído:',
     notIncluded: 'Não incluído:',
-    setupFee: (fee: { total: number; count: number; each: number }) =>
-      `Taxa de implantação: ${formatCents(fee.total)}, uma vez só, em ${String(fee.count)} parcelas sem juros de ${formatCents(fee.each)}: a 1ª ao escolher o plano e a 2ª um mês depois. Com ela, nossa equipe configura o assistente com você.`,
+    setupFee: (fee: { total: number; count: number }) =>
+      `Taxa de implantação: ${formatCents(fee.total)}, uma vez só, em ${String(fee.count)} parcelas sem juros. Com ela, nossa equipe configura o assistente com você.`,
+    setupToday: (each: number) => `Hoje: ${formatCents(each)} (1ª parcela)`,
+    setupNextMonth: (each: number) => `No mês que vem: ${formatCents(each)} (2ª parcela)`,
+    setupMonthly: 'A mensalidade só começa quando você ligar o assistente.',
     guarantee: (days: number) =>
       `Garantia: se o assistente não estiver atendendo em ${String(days)} dias úteis depois do pagamento, por motivo nosso, devolvemos a taxa.`,
     firstCharge: (installment: number) =>
@@ -69,7 +73,6 @@ export const BillingCopy = defineMessages({
     endsAt: (iso: string) =>
       `Assinatura cancelada. O assistente atende até ${new Date(iso).toLocaleDateString(locale, { timeZone: 'UTC' })}.`,
     cancelYes: 'Sim, cancelar',
-    cancelNo: 'Voltar',
     subscribed:
       'Assinatura criada. A fatura do primeiro mês chega por e-mail e fica aqui para pagar.',
     contracted:

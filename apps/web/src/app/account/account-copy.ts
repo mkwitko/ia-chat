@@ -1,5 +1,6 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
+import { SUPPORT_FALLBACK_EMAIL } from '@/lib/config';
 
 const CREATE_ACCOUNT = 'Criar conta';
 
@@ -30,7 +31,7 @@ export const SignUpCopy = defineMessages({
   [Locale.ptBR]: {
     title: CREATE_ACCOUNT,
     subtitle: (practice: string) =>
-      `Convite para ${practice}. Crie seu acesso para começar a configuração.`,
+      `Convite para ${practice}. Crie seu acesso e você cai em Meu consultório, onde vê o que falta para o assistente começar. Nossa equipe ajuda em cada passo.`,
     google: 'Criar com o Google',
     divider: 'ou com e-mail',
     submit: CREATE_ACCOUNT,
@@ -51,6 +52,7 @@ export const CheckEmailCopy = defineMessages({
     resend: 'Reenviar e-mail',
     resendIn: (seconds: number) => `Reenviar e-mail (${String(seconds)}s)`,
     resent: 'E-mail reenviado.',
+    changeEmail: 'Trocar e-mail',
     confirmed: 'Já confirmei, entrar',
   },
   [Locale.enUS]: {},
@@ -79,6 +81,7 @@ export const ResetCopy = defineMessages({
 });
 
 const INVITE_ONLY = 'O cadastro é só por convite';
+const ASK_NEW_INVITE = `Peça um novo convite a quem te convidou ou escreva para ${SUPPORT_FALLBACK_EMAIL}.`;
 
 /** H-37: no invite, no account. Shown on /criar-conta, after a refused sign-up and on bad links. */
 export const InviteCopy = defineMessages({
@@ -90,9 +93,11 @@ export const InviteCopy = defineMessages({
     required: `${INVITE_ONLY}. Use o link do seu convite ou entre na lista de espera.`,
     loading: 'Conferindo o convite…',
     used: 'Este convite já foi usado. Se a conta é sua, é só entrar.',
-    expired: 'Este convite venceu. Peça um link novo a quem te convidou.',
-    cancelled: 'Este convite foi cancelado. Fale com quem te convidou.',
-    invalid: 'Este link de convite não existe. Confira se copiou o endereço inteiro.',
+    expired: `Este convite venceu. ${ASK_NEW_INVITE}`,
+    cancelled: `Este convite foi cancelado. ${ASK_NEW_INVITE}`,
+    invalid: `Este link de convite não existe. Confira se copiou o endereço inteiro. ${ASK_NEW_INVITE}`,
+    /** A token the server no longer accepts (bad, used up or expired). */
+    newInvite: `Este convite não vale mais. ${ASK_NEW_INVITE}`,
     noPractice: 'Sua conta ainda não tem um consultório. O acesso é por convite.',
   },
   [Locale.enUS]: {},
