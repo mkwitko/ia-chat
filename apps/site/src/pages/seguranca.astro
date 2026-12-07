@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import { PRIVACY_EMAIL } from '../lib/contact.ts';
+import { setupTerms } from '../lib/plan-offer.ts';
+
+// Trust page for a lay health professional. Every sentence here comes from docs/legal and
+// docs/spec/06 and 02; no certification, number or testimonial is invented. When the docs mark
+// something as not verified, it is not claimed here.
+const t = setupTerms();
+---
+
+<Base
+  title="Segurança e privacidade"
+  description="Onde ficam os dados, quem tem acesso, o que o assistente nunca faz e como você controla cada resposta."
+  path="/seguranca"
+>
+  <section class="hero prose">
+    <p class="eyebrow">Segurança e privacidade</p>
+    <h1>Os dados dos seus pacientes são seus.</h1>
+    <p class="lede">
+      Aqui está, em palavras simples, onde as informações ficam, quem pode vê-las e como você
+      controla o assistente. O texto completo está na <a href="/privacidade">Política de Privacidade</a>
+      e no <a href="/contrato-de-operador">Contrato de Operador (LGPD)</a>.
+    </p>
+  </section>
+
+  <section class="block prose" aria-labelledby="dados">
+    <h2 id="dados">Onde ficam os dados</h2>
+    <ul>
+      <li>
+        <strong>Servidor e banco de dados no Brasil.</strong> Ficam na Oracle Cloud, em São Paulo.
+        Os dados de cada consultório são separados dos dos outros no próprio banco.
+      </li>
+      <li>
+        <strong>Fotos, áudios e documentos, e as cópias de segurança,</strong> ficam na Cloudflare.
+        A lista de todos os fornecedores que tocam em dados está em
+        <a href="/suboperadores">Suboperadores</a>.
+      </li>
+      <li>
+        <strong>As respostas são geradas por modelos de inteligência artificial</strong> de
+        fornecedores nos Estados Unidos. O texto da conversa vai até eles só para gerar a resposta.
+      </li>
+      <li>
+        <strong>Nada de conversa vai para registros técnicos.</strong> Os relatórios de erro e os
+        logs não trazem o conteúdo das mensagens.
+      </li>
+    </ul>
+  </section>
+
+  <section class="block prose" aria-labelledby="protecao">
+    <h2 id="protecao">Como protegemos</h2>
+    <ul>
+      <li>As conexões são cifradas.</li>
+      <li>
+        As chaves de acesso ao WhatsApp, ao Google e à cobrança, e a sessão da conexão por QR code,
+        ficam cifradas, com a chave guardada fora do banco.
+      </li>
+      <li>
+        Se você usar a anamnese (desligada por padrão), as respostas do cliente ficam cifradas, só
+        você e o profissional veem na ficha, e cada leitura fica registrada.
+      </li>
+      <li>
+        Nossa equipe só olha dados de um consultório com motivo, por tempo limitado e com registro
+        que o cliente pode ver.
+      </li>
+      <li>Os dados dos pacientes não são vendidos nem usados para outra finalidade nossa.</li>
+    </ul>
+  </section>
+
+  <section class="block prose" aria-labelledby="ia">
+    <h2 id="ia">Os modelos não treinam com os seus dados</h2>
+    <p>
+      Não usamos as conversas dos pacientes para treinar modelos de inteligência artificial, e só
+      contratamos fornecedores de IA em modalidade em que eles também não treinam com o que
+      enviamos. Está escrito nos <a href="/termos">Termos de Uso</a> e no
+      <a href="/contrato-de-operador">Contrato de Operador</a>.
+    </p>
+  </section>
+
+  <section class="block prose" aria-labelledby="apagar">
+    <h2 id="apagar">O que é apagado, e quando</h2>
+    <ul>
+      <li>
+        <strong>Texto e mídia das conversas:</strong> apagados 90 dias depois da última mensagem da
+        conversa.
+      </li>
+      <li>
+        <strong>Resumo de pedido médico ou exame</strong> que o paciente manda em foto: apagado
+        junto com a mídia, em 90 dias.
+      </li>
+      <li>
+        <strong>Respostas da anamnese:</strong> apagadas 90 dias depois de enviadas.
+      </li>
+      <li>
+        <strong>Conta encerrada:</strong> os dados do consultório são apagados 30 dias depois do
+        encerramento.
+      </li>
+    </ul>
+    <p>
+      <strong>Como pedir a exclusão de um paciente:</strong> o paciente pede ao profissional, que
+      é quem responde pelos dados dele, e o profissional apaga as mensagens e a mídia do contato no
+      painel. Se precisar de ajuda, escreva para
+      <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>.
+    </p>
+  </section>
+
+  <section class="block prose" aria-labelledby="clinica">
+    <h2 id="clinica">O assistente não dá orientação clínica</h2>
+    <p>
+      Ele não diagnostica, não indica tratamento e não comenta exame ou sintoma. Se o paciente
+      descreve urgência, ele indica o SAMU 192 e avisa você. Pode perguntar o que incomoda e há
+      quanto tempo, e essa queixa fica só no texto da conversa, fora do cadastro, dos resumos e dos
+      relatórios. Quando o paciente pergunta se fala com uma pessoa, ele diz que é o assistente
+      virtual do consultório.
+    </p>
+  </section>
+
+  <section class="block prose" aria-labelledby="controle">
+    <h2 id="controle">Como a IA é controlada</h2>
+    <ul>
+      <li>
+        <strong>Preço e horário vêm do seu cadastro.</strong> O assistente não inventa. Antes de
+        cada mensagem sair, o sistema confere preço, horário e agendamento com o que você
+        cadastrou.
+      </li>
+      <li>
+        <strong>No começo, você aprova antes de enviar.</strong> O assistente escreve, e você envia,
+        edita ou descarta com um toque. Quando se sentir seguro, você libera o modo automático, e
+        pode voltar atrás quando quiser.
+      </li>
+      <li>
+        <strong>Você assume a conversa com um toque.</strong> A partir daí o assistente para de
+        responder aquela conversa.
+      </li>
+      <li>
+        <strong>Não sabe? Chama você.</strong> Quando não tem a informação, ele avisa o paciente
+        que você responde e te notifica.
+      </li>
+      <li>
+        <strong>Garantia da implantação:</strong> se o assistente não estiver atendendo em
+        {t.guaranteeDays} dias úteis depois do pagamento, por motivo nosso, devolvemos a
+        implantação.
+      </li>
+    </ul>
+  </section>
+
+  <section class="block prose" aria-labelledby="duvida">
+    <h2 id="duvida">Ficou com dúvida?</h2>
+    <p>
+      Escreva para o encarregado de dados em
+      <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>. Veja também o
+      <a href="/aviso-ao-paciente">Aviso de Privacidade do Paciente</a>.
+    </p>
+  </section>
+</Base>
