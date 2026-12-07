@@ -84,7 +84,7 @@ describe('conversation agent (E-13)', () => {
     const fake = scripted([{ text: 'Oi! A avaliação custa R$ 180,00.' }]);
     const reply = await agentWith(fake.model)(turnOf(scope, ['oi']));
     expect(reply?.text).toBe(
-      'Oi! Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo. A avaliação custa R$ 180,00.',
+      'Bom dia! Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo. A avaliação custa R$ 180,00.',
     );
     expect(JSON.stringify(fake.prompts[0])).toContain('Avaliação (id:');
     expect(JSON.stringify(fake.prompts[0])).toContain('R$ 180,00');
