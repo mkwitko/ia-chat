@@ -16,6 +16,8 @@ export const Task = {
   ocr: 'ocr',
   /** H-96/H-97: the lab's judge, quality_review's rubric without its Claude fallback (never in turns). */
   labJudge: 'lab_judge',
+  /** H-109: the owner's sentence ("mude sexta para 18h") turned into typed change proposals. */
+  configText: 'config_text',
 } as const;
 
 export type Task = (typeof Task)[keyof typeof Task];
@@ -49,6 +51,9 @@ export const DEFAULT_ROUTES: RouteTable = {
   // H-96 (owner, 06/12/2026): the lab judges on SOL, as quality_review does; the fallback stays
   // on OpenAI because the lab must not call Claude or paid Gemini.
   lab_judge: { primary: SOL, fallback: TERRA },
+  // H-109: a short structured read of one sentence; Luna is enough because the code checks every
+  // number and id and the owner approves each change before it is applied.
+  config_text: { primary: LUNA, fallback: HAIKU },
 };
 
 // AI_DEV_PROVIDER=groq: free models to try the whole flow locally. Not for choosing models
@@ -66,6 +71,7 @@ export const GROQ_DEV_ROUTES: RouteTable = {
   faq_suggest: { primary: GROQ_LARGE },
   ocr: { primary: { provider: Provider.groq, model: 'meta-llama/llama-4-scout-17b-16e-instruct' } },
   lab_judge: { primary: GROQ_LARGE },
+  config_text: { primary: GROQ_LARGE },
 };
 
 const modelRefSchema = z.object({ provider: z.enum(Provider), model: z.string().min(1) });

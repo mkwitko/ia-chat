@@ -660,4 +660,11 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] `GET/PUT /api/assistant/preregistration` só o dono muda, auditado, fora do catálogo é 400 (`apps/api/src/assistant/preregistration-routes.test.ts`)
 - [x] Painel: Assistente › Cadastro do paciente novo; Recursos; cartão "Como os novos pacientes conheceram você" em Resultados (`byHeardFrom`, `results-reconciliation.test.ts`)
 - [x] Spec 01, 04, 10 e H-110
+
+### CFG-01 Configurar falando (pesquisa 09 #21, decisão do dono, 07/12/2026, H-109)
+- [x] **(teste primeiro)** Mudança só aceita com número na frase, id da lista, folga futura, faixas válidas; antes e depois; pedido igual ao do formulário (`packages/core/src/config-text/config-text.test.ts`)
+- [x] Rota `config_text` no `routing.ts` (Luna, reserva Haiku) e modelo falso nos testes, sem chamada paga
+- [x] `POST /api/config-by-text/propose` (não escreve) e `/apply` (mesmas rotas dos formulários, auditoria própria sem a frase); só o dono; "não entendi" com links (`apps/api/src/config-text/config-text.test.ts`)
+- [x] Painel: Conta › Configurar falando, lista antes e depois, Aplicar e Descartar
+- [x] Spec 10 e H-109
 - Pronto quando: os testes acima passam.

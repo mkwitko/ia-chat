@@ -41,6 +41,7 @@ export {
 export * from './plans.ts';
 export * from './features.ts';
 export * from './preregistration.ts';
+export * from './config-text/index.ts';
 export * from './deposit/index.ts';
 export * from './ocr/index.ts';
 export * from './onboarding/steps.ts';
