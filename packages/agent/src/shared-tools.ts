@@ -12,6 +12,8 @@ export const ToolName = {
   rename: 'atualizar_nome_do_contato',
   email: 'registrar_email_do_contato',
   packages: 'consultar_saldo_de_pacotes',
+  /** H-107: the Pix to pay a session or package; the code is sent by the system. */
+  pixCharge: 'enviar_pix_de_pagamento',
 } as const;
 
 export const AgendaToolName = {

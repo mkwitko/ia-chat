@@ -21,6 +21,7 @@ export const FeatureKey = {
   reactivation: 'reactivation',
   crm: 'crm',
   qualityReport: 'quality_report',
+  sessionPixCharge: 'session_pix_charge',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 

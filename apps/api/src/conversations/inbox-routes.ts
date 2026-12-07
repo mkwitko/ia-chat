@@ -3,6 +3,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
+import { registerChargeRoutes } from '../charges/charge-routes.ts';
+import { registerChargeSend } from '../charges/charge-send.ts';
 import { registerLearningRoutes } from './learning-routes.ts';
 import { calendarOf } from '../agenda/booking-routes.ts';
 import { decideWithAction, type DraftOutcome } from './draft-action.ts';
@@ -49,6 +51,9 @@ export function registerInboxRoutes(app: FastifyInstance, deps: InboxDeps): void
   app.post(DRAFT_PATH, guard, (request, reply) => draft(request, reply, deps));
   // H-79: the professional's reply as an answer, and "Resposta errada" (assistant managers only).
   registerLearningRoutes(app);
+  // H-107: charge a session or package with the Pix key; sending it uses this channel.
+  registerChargeRoutes(app);
+  registerChargeSend(app, deps.send);
 }
 
 const invalid = (reply: FastifyReply) =>

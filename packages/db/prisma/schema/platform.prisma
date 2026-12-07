@@ -140,6 +140,7 @@ model Tenant {
   anamnesisSettings    AnamnesisSettings?
   anamnesisForms       AnamnesisForm[]
   bookingLinks         BookingLink[]
+  sessionCharges       SessionCharge[]
   imageReadings        ImageReading[]
   referralCredits      ReferralCredit[]
 

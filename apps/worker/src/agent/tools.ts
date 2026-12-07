@@ -5,6 +5,7 @@ import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import { agendaTools } from './agenda-tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
+import { chargeTool } from './charge-tool.ts';
 import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
@@ -67,6 +68,10 @@ function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): T
     [ToolName.email]: emailTool(context),
     // H-56: the package balance is Pro.
     ...(features.has(Feature.packageBalance) ? { [ToolName.packages]: packageTool(context) } : {}),
+    // H-107: the Pix to pay a session or package (Agenda).
+    ...(features.has(Feature.sessionPixCharge)
+      ? { [ToolName.pixCharge]: chargeTool(context, features.has(Feature.packageBalance)) }
+      : {}),
   };
 }
 

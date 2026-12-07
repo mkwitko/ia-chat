@@ -75,6 +75,10 @@ export const FeaturesCopy = defineMessages({
         label: 'Relatório de qualidade',
         hint: 'Toda segunda, em Resultados: quantas conversas foram para você, quantas ficaram sem resposta e que perguntas vale a pena ensinar ao assistente.',
       },
+      [FeatureKey.sessionPixCharge]: {
+        label: 'Cobrar sessão ou pacote por Pix',
+        hint: 'Na ficha do cliente você gera o Pix da sessão ou do pacote e envia na conversa; o assistente também envia quando o cliente pergunta como pagar. O dinheiro vai direto para a sua chave e só vale quando você marca “Recebi”.',
+      },
     },
   },
   [Locale.enUS]: {},

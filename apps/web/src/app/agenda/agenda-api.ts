@@ -21,6 +21,7 @@ export interface AppointmentItem {
   serviceId: string;
   serviceName: string;
   professionalId: string;
+  contactId: string;
   patientName: string | null;
   patientPhone: string | null;
 }

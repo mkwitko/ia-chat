@@ -3,6 +3,7 @@ import {
   CalendarX,
   ClipboardCheck,
   FileText,
+  HandCoins,
   IdCard,
   KanbanSquare,
   ListOrdered,
@@ -33,4 +34,5 @@ export const FEATURE_ICON: Readonly<Record<FeatureKey, LucideIcon>> = {
   [FeatureKey.reactivation]: UserRoundPlus,
   [FeatureKey.crm]: KanbanSquare,
   [FeatureKey.qualityReport]: ClipboardCheck,
+  [FeatureKey.sessionPixCharge]: HandCoins,
 };

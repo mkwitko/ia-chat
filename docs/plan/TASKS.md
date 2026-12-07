@@ -633,3 +633,11 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] CLAUDE.md, spec 06 (art. 11, provedor, retenção), aviso ao paciente e política de privacidade na versão 1.1
 - Pronto quando: os testes acima passam.
 
+### REC-05 Cobrança de sessão e pacote pela chave Pix (decisão do dono, 07/12/2026, H-107)
+- [x] **(teste primeiro)** Cobrança, "Recebi", desfazer, pacote criado e removido, cancelada não paga (`packages/db/src/charges/charges.test.ts`)
+- [x] Migrations `session_charges` (RLS) e recurso `session_pix_charge` (Agenda); linha de fixture no teste de isolamento
+- [x] API: gerar, listar, enviar na conversa, confirmar, desfazer, cancelar (`apps/api/src/charges/charges.test.ts`)
+- [x] Ferramenta `enviar_pix_de_pagamento` com o código escrito por código (`apps/worker/src/agent/charge-tool.test.ts`)
+- [x] Painel: "Cobrar por Pix" na ficha e no atendimento; "Cobranças para confirmar" em `/sinais`; recurso em Recursos
+- [ ] Comprovante por imagem casado com a cobrança (adiado, ver H-107)
+- Pronto quando: os testes acima passam.

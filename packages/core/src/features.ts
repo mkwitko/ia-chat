@@ -20,6 +20,7 @@ export const Feature = {
   reactivation: 'reactivation',
   crm: 'crm',
   qualityReport: 'quality_report',
+  sessionPixCharge: 'session_pix_charge',
 } as const;
 export type Feature = (typeof Feature)[keyof typeof Feature];
 
@@ -39,6 +40,7 @@ export const FEATURE_PLAN = {
   [Feature.reactivation]: PlanId.pro,
   [Feature.crm]: PlanId.pro,
   [Feature.qualityReport]: PlanId.pro,
+  [Feature.sessionPixCharge]: PlanId.agenda,
 } as const satisfies Record<Feature, PlanId>;
 
 /**
