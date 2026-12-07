@@ -70,7 +70,7 @@ function DayChips({
             }}
             className={cn(
               'min-h-11 min-w-11 rounded-full border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-              on ? 'border-primary bg-primary text-primary-foreground' : 'bg-card',
+              on ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card',
             )}
           >
             {Copy.weekdaysShort[day]}

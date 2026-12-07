@@ -8,7 +8,7 @@ import { notifySaveError } from '../setup/feedback';
 import { activateErrorMessage, activateState } from './activate-model';
 import { ActivateCopy as Copy } from './clinic-copy';
 
-function onActivateError(error: Error) {
+export function onActivateError(error: Error) {
   const message = activateErrorMessage(error);
   if (message) notifyError(message);
   else notifySaveError(error);

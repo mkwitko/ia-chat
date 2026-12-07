@@ -64,7 +64,7 @@ interface OtherProps {
 }
 
 const ON = 'border-primary bg-primary text-primary-foreground';
-const OFF = 'border-line-strong bg-card hover:border-primary';
+const OFF = 'border-input bg-card hover:border-primary';
 
 function OtherAreas({ view, areas, onChange }: Readonly<OtherProps>) {
   const toggle = (label: string) => {

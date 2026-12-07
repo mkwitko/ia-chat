@@ -8,7 +8,12 @@ export const DepositsCopy = defineMessages({
     title: 'Sinais para confirmar',
     intro:
       'Confira na sua conta se o Pix chegou e confirme. Só então o cliente recebe a confirmação do horário.',
-    empty: 'Nenhum sinal esperando confirmação.',
+    emptyTitle: 'Nenhum sinal esperando confirmação',
+    empty:
+      'Quando um cliente marcar um horário que pede sinal, ele aparece aqui para você confirmar o Pix. Para pedir sinal, informe a chave Pix e o valor.',
+    confirmTitle: (amount: string, who: string) => `Confirmar ${amount} de ${who}?`,
+    confirmBody:
+      'Só confirme se o Pix já apareceu na sua conta. O cliente recebe a confirmação do horário.',
     loadFailed: 'Não conseguimos carregar os sinais. Confira a conexão e tente de novo.',
     pending: (count: number) =>
       count === 1
@@ -26,10 +31,24 @@ export const DepositsCopy = defineMessages({
       `Parece o comprovante do sinal de ${amount}. Confira na sua conta e confirme o recebimento.`,
     settingsTitle: 'Sinal por Pix',
     settingsIntro:
-      'O cliente paga direto na sua conta, pela sua chave Pix. Você confirma o recebimento com um toque.',
+      'O cliente paga direto na sua conta, pela sua chave Pix. Você confirma o recebimento depois de conferir na sua conta.',
     settingsLink: 'Chave Pix e valor do sinal',
     pixKey: 'Sua chave Pix',
-    pixKeyHint: 'CPF, CNPJ, celular com +55, e-mail ou chave aleatória.',
+    pixKind: 'Que tipo de chave Pix você usa?',
+    pixKinds: {
+      cpf: 'CPF',
+      cnpj: 'CNPJ',
+      phone: 'Celular',
+      email: 'E-mail',
+      random: 'Chave aleatória',
+    },
+    pixKeyPlaceholder: {
+      cpf: '000.000.000-00',
+      cnpj: '00.000.000/0000-00',
+      phone: '(11) 91234-5678',
+      email: 'nome@exemplo.com.br',
+      random: '00000000-0000-0000-0000-000000000000',
+    },
     receiverName: 'Nome de quem recebe',
     city: 'Cidade',
     holdMinutes: 'Quanto tempo o horário fica reservado esperando o Pix',
