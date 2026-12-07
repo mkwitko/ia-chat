@@ -75,6 +75,10 @@ export const FeaturesCopy = defineMessages({
         label: 'Relatório de qualidade',
         hint: 'Toda segunda, em Resultados: quantas conversas foram para você, quantas ficaram sem resposta e que perguntas vale a pena ensinar ao assistente.',
       },
+      [FeatureKey.patientPreregistration]: {
+        label: 'Cadastro do paciente novo',
+        hint: 'Depois que um paciente novo marca, o assistente pergunta uma vez nome completo, data de nascimento e como conheceu o consultório. Ele pode pular.',
+      },
     },
   },
   [Locale.enUS]: {},

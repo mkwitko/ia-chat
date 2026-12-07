@@ -20,6 +20,7 @@ import { microUsdToCents } from '../operator/overview.ts';
 import { periodRange, type Period, type Range } from '../period.ts';
 import {
   newConversations,
+  newConversationsByHeardFrom,
   newConversationsByOrigin,
   recoveredContacts,
   repeatBookings,
@@ -95,6 +96,14 @@ async function pilotMetrics(tx: Tx, { range, now }: { range: Range; now: Date })
 const timezoneOf = async (tx: Tx, id: string) =>
   (await tx.tenant.findUniqueOrThrow({ where: { id }, select: { timezone: true } })).timezone;
 
+/** The per-professional table (Clínica) and H-110's "como conheceu" answers. */
+async function breakdowns(tx: Tx, range: Range) {
+  return {
+    byProfessional: await resultsByProfessional(tx, range),
+    byHeardFrom: await newConversationsByHeardFrom(tx, range),
+  };
+}
+
 /** `dataSince` is the first record in the account: results only exist from there on (the baseline note). */
 export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInput) {
   const timezone = await timezoneOf(tx, tenantId);
@@ -132,6 +141,6 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     repeatBookings: repeat,
     recoveredMoney: money,
     ...pilot,
-    byProfessional: await resultsByProfessional(tx, range),
+    ...(await breakdowns(tx, range)),
   };
 }

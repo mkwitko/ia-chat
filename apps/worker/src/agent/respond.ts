@@ -27,6 +27,7 @@ import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { isOptedOut, recordClientConsent } from './client-consent.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
+import { withPixCode } from './deposit.ts';
 import { refreshSummary } from './summary.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
 import { withBookingLink, type BookingLinkConfig } from './booking-link-tool.ts';
@@ -180,21 +181,13 @@ async function turnTools(
       calendar: deps.calendar,
       bookingLink: deps.bookingLink,
       features: await tenantFeatures(deps.db, turn.tenantId),
+      preregistration: input.preregistration,
       // H-84: a draft waits for the professional; effect tools only propose, the approval acts.
       proposeOnly: input.autonomy === Autonomy.approve,
     },
     // H-70: closed now and "next business day only": no agenda tools, only the essentials.
     input.state.nextDayOnly ? Plan.essencial : input.plan,
   );
-}
-
-/** H-52: the Pix code goes alone after the answer; a draft carries it for the professional to see. */
-function withPixCode(
-  text: string,
-  { mode, code }: { mode: DeliveryMode; code: string | undefined },
-) {
-  if (!code) return { text };
-  return mode === DeliveryMode.draft ? { text: `${text}\n\n${code}` } : { text, followUp: code };
 }
 
 /** The model's text with the persona, the audio notice and the booking link (H-83) in code. */

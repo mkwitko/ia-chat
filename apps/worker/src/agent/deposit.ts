@@ -1,5 +1,6 @@
 import { toLocalIso } from '@app/core';
 import { pixCharge } from '@app/agent';
+import { DeliveryMode } from '../conversation/turn.ts';
 import type { ToolContext } from './tools.ts';
 
 // H-52 (spec 05, "Sinal via Pix"): when the service asks for a deposit, the feature is on and
@@ -29,4 +30,13 @@ export async function depositOutput(context: ToolContext, appointmentId: string)
       instrucao: INSTRUCTION,
     },
   };
+}
+
+/** H-52: the Pix code goes alone after the answer; a draft carries it for the professional to see. */
+export function withPixCode(
+  text: string,
+  { mode, code }: { mode: DeliveryMode; code: string | undefined },
+) {
+  if (!code) return { text };
+  return mode === DeliveryMode.draft ? { text: `${text}\n\n${code}` } : { text, followUp: code };
 }

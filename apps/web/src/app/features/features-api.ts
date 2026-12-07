@@ -21,6 +21,7 @@ export const FeatureKey = {
   reactivation: 'reactivation',
   crm: 'crm',
   qualityReport: 'quality_report',
+  patientPreregistration: 'patient_preregistration',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 

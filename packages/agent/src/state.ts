@@ -29,6 +29,8 @@ export interface StateSources {
   emailAsked?: boolean;
   /** H-99: an earlier reply of this conversation already asked for the full name. */
   nameAsked?: boolean;
+  /** H-110: pre-registration fields (in words) the assistant may ask after the booking. */
+  preregistration?: readonly string[];
   /** H-99: the professional's weekly rules, for today's opening hours (todayLine). */
   hours?: readonly HoursRule[];
   /** Future live appointments and this conversation's committed actions (`loadCommitted`). */
@@ -51,6 +53,7 @@ export function buildState({
   returning = false,
   emailAsked = false,
   nameAsked = false,
+  preregistration = [],
   hours = [],
   committed = { appointments: [], done: [] },
 }: StateSources): AgentState {
@@ -70,6 +73,7 @@ export function buildState({
     ...(returning ? { returning } : {}),
     ...(emailAsked ? { emailAsked } : {}),
     ...(nameAsked ? { nameAsked } : {}),
+    ...(preregistration.length ? { preregistration } : {}),
     ...(today ? { today } : {}),
   };
 }

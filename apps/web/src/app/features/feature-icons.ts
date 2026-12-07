@@ -12,6 +12,7 @@ import {
   QrCode,
   ReceiptText,
   Star,
+  UserRoundPen,
   UserRoundPlus,
   type LucideIcon,
 } from 'lucide-react';
@@ -33,4 +34,5 @@ export const FEATURE_ICON: Readonly<Record<FeatureKey, LucideIcon>> = {
   [FeatureKey.reactivation]: UserRoundPlus,
   [FeatureKey.crm]: KanbanSquare,
   [FeatureKey.qualityReport]: ClipboardCheck,
+  [FeatureKey.patientPreregistration]: UserRoundPen,
 };
