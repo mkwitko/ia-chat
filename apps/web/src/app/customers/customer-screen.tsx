@@ -58,8 +58,8 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
   const packagesOn = useFeatureOn(FeatureKey.packageBalance);
   const crmOn = useFeatureOn(FeatureKey.crm);
   return (
-    <RiseBlock className="grid gap-x-8 pb-10 lg:grid-cols-2">
-      <div className="grid content-start lg:col-span-2">
+    <RiseBlock className="grid pb-10">
+      <div className="grid content-start">
         <CustomerHeader customer={customer} />
         <CustomerFacts customer={customer} />
       </div>
@@ -68,14 +68,16 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
         <AppointmentsSection appointments={customer.appointments} />
         <PreferencesSection customer={customer} />
         {packagesOn && <PackagesSection customerId={customer.id} />}
-      </div>
-      <div className="grid content-start">
-        <ReadingsSection customerId={customer.id} />
-        <ExamsSection customerId={customer.id} />
-        <AnamnesisSection customerId={customer.id} />
         {crmOn && <CrmSections customer={customer} />}
       </div>
-      <div className="px-4 pt-8 md:px-0 lg:col-span-2">
+      <div className="px-4 pt-8 md:px-0">
+        <MoreOptions flush label={Copy.filesLabel}>
+          <ReadingsSection customerId={customer.id} />
+          <ExamsSection customerId={customer.id} />
+          <AnamnesisSection customerId={customer.id} />
+        </MoreOptions>
+      </div>
+      <div className="px-4 pt-4 md:px-0">
         <MoreOptions flush label={Copy.moreLabel}>
           <Note>{Copy.autoStatus}</Note>
           <OriginSection customer={customer} />

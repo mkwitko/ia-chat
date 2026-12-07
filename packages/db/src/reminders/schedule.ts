@@ -1,5 +1,6 @@
-import { planMessages, templateFor } from '@app/core';
-import { ScheduledMessageState } from '../../generated/prisma/enums.ts';
+import { Feature, RISK_REMINDER_MINUTES, isNoShowRisk, planMessages, templateFor } from '@app/core';
+import { AppointmentStatus, ScheduledMessageState } from '../../generated/prisma/enums.ts';
+import { featureEnabledIn } from '../features.ts';
 import type { Tx } from '../index.ts';
 
 // RF-46 and RF-47: booking leaves the confirmation and the reminders in scheduled_messages, in
@@ -26,6 +27,7 @@ export async function scheduleMessages(tx: Tx, input: ScheduleInput): Promise<vo
     startsAt: appointment.startsAt,
     now,
     offsetsMinutes: tenant.reminderOffsetsMinutes,
+    riskOffsetMinutes: (await atRisk(tx, input)) ? RISK_REMINDER_MINUTES : undefined,
   });
   await tx.scheduledMessage.createMany({
     data: planned.map(({ kind, sequence, sendAt }) => ({
@@ -46,5 +48,23 @@ export async function cancelPendingMessages(tx: Tx, appointmentId: string): Prom
   await tx.scheduledMessage.updateMany({
     where: { appointmentId, state: ScheduledMessageState.scheduled },
     data: { state: ScheduledMessageState.cancelled },
+  });
+}
+
+/** H-105: only when the owner turned the extra reminder on, and the plain rules say "risk". */
+async function atRisk(tx: Tx, { tenantId, appointment, now }: ScheduleInput): Promise<boolean> {
+  if (!(await featureEnabledIn(tx, tenantId, Feature.noShowRiskReminder))) return false;
+  const others = { contactId: appointment.contactId, id: { not: appointment.id } };
+  const booked = await tx.appointment.count({
+    where: { ...others, status: { not: AppointmentStatus.cancelled } },
+  });
+  const noShows = await tx.appointment.count({
+    where: { ...others, status: AppointmentStatus.no_show },
+  });
+  return isNoShowRisk({
+    startsAt: appointment.startsAt,
+    now,
+    firstEver: booked === 0,
+    hadNoShow: noShows > 0,
   });
 }

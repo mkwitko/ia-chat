@@ -633,6 +633,40 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] CLAUDE.md, spec 06 (art. 11, provedor, retenção), aviso ao paciente e política de privacidade na versão 1.1
 - Pronto quando: os testes acima passam.
 
+### REC-04 Retorno, lembrete reforçado e botões (decisão do dono, 07/12/2026, H-104 a H-106)
+- [x] **(teste primeiro)** Regra de risco de falta e plano com o lembrete extra (`packages/core/src/reminders/risk.test.ts`, `plan.test.ts`); escolha dos templates com botões (`templates.test.ts`)
+- [x] Chaves `return_alert`, `no_show_risk_reminder`, `reminder_buttons` no catálogo e no enum (migração `20270107100000`); `services.return_after_days` com limite de 7 a 365 (`20270107100100`)
+- [x] Agendar grava o lembrete reforçado só com o recurso ligado (`packages/db/src/reminders/schedule.test.ts`); o envio cancela o reforçado de quem já confirmou
+- [x] Botões: template com botões fora da janela e mensagem interativa dentro, só no canal oficial; QR code mantém o texto (`apps/worker/src/reminders/reminders.test.ts`, `packages/channels/src/cloud-api/client.test.ts`); o toque cai no fluxo do CONFIRMAR digitado (resposta gravada como texto)
+- [x] Alerta de retorno: varredura com opt-in de marketing, canal oficial, controle da IA, uma vez por ciclo (`apps/worker/src/leads/return-alert.test.ts`); campo por serviço na API e no painel (`apps/api/src/setup/setup-routes.test.ts`); três cartões em Recursos
+- [ ] Cadastrar e aprovar na Meta: `alerta_retorno` (MARKETING), `lembrete_agendamento_botoes`, `lembrete_confirmacao_reforcado`, `lembrete_confirmacao_reforcado_botoes` (UTILITY)
+- [ ] Adiado: link "adicionar à agenda" (.ics); não há rota simples que sirva o arquivo
+- Pronto quando: os testes acima passam.
+
+### REC-04 Alerta de retorno, lembrete reforçado e botões (decisão do dono, 07/12/2026, H-104 a H-106)
+- [x] **(teste primeiro)** Regra de risco de falta (`packages/core/src/reminders/risk.test.ts`) e plano com lembrete extra (`plan.test.ts`)
+- [x] Recursos `return_alert`, `no_show_risk_reminder`, `reminder_buttons` (migração `20270107100000`); `services.return_after_days` (migração `20270107100100`)
+- [x] `scheduleMessages` grava o lembrete reforçado com o recurso ligado (`packages/db/src/reminders/schedule.test.ts`)
+- [x] Envio com botões no canal oficial (template e mensagem interativa) e texto no QR (`apps/worker/src/reminders/reminders.test.ts`, `packages/channels/src/cloud-api/client.test.ts`)
+- [x] Varredura do alerta de retorno com as regras de consentimento da reativação (`apps/worker/src/leads/return-alert.test.ts`)
+- [x] Serviços: campo "Lembrar o cliente de voltar"; Recursos: três cartões
+- [ ] Cadastrar e aprovar na Meta: `alerta_retorno` (marketing) e os templates de botões e reforçado (os de lembrete saem no Embedded Signup)
+- [ ] Adiado: link .ics "adicionar à agenda" (sem rota simples para servir o arquivo)
+
+### PRE-01 Pré-cadastro do paciente pelo WhatsApp (pesquisa 09 #15, decisão do dono, 07/12/2026, H-110)
+- [x] **(teste primeiro)** Data de nascimento só real e no passado; campos que a ficha ainda não tem (`packages/core/src/preregistration.test.ts`)
+- [x] Migrations à mão: valor `patient_preregistration` em `FeatureKey`; `contacts.heard_from` (enum `HeardFrom`) e `tenants.preregistration_fields` (enum `PreregField`); `contacts.birth_date` já existia
+- [x] Ferramenta `registrar_cadastro_do_contato`: só os campos permitidos, valores inválidos descartados, nome com filtro de saúde; prompt pergunta uma vez, depois do agendamento, só para paciente novo (`apps/worker/src/agent/preregistration.test.ts`, `packages/ai/src/agent/prompt.test.ts`)
+- [x] `GET/PUT /api/assistant/preregistration` só o dono muda, auditado, fora do catálogo é 400 (`apps/api/src/assistant/preregistration-routes.test.ts`)
+- [x] Painel: Assistente › Cadastro do paciente novo; Recursos; cartão "Como os novos pacientes conheceram você" em Resultados (`byHeardFrom`, `results-reconciliation.test.ts`)
+- [x] Spec 01, 04, 10 e H-110
+
+### CFG-01 Configurar falando (pesquisa 09 #21, decisão do dono, 07/12/2026, H-109)
+- [x] **(teste primeiro)** Mudança só aceita com número na frase, id da lista, folga futura, faixas válidas; antes e depois; pedido igual ao do formulário (`packages/core/src/config-text/config-text.test.ts`)
+- [x] Rota `config_text` no `routing.ts` (Luna, reserva Haiku) e modelo falso nos testes, sem chamada paga
+- [x] `POST /api/config-by-text/propose` (não escreve) e `/apply` (mesmas rotas dos formulários, auditoria própria sem a frase); só o dono; "não entendi" com links (`apps/api/src/config-text/config-text.test.ts`)
+- [x] Painel: Conta › Configurar falando, lista antes e depois, Aplicar e Descartar
+- [x] Spec 10 e H-109
 ### REC-05 Cobrança de sessão e pacote pela chave Pix (decisão do dono, 07/12/2026, H-107)
 - [x] **(teste primeiro)** Cobrança, "Recebi", desfazer, pacote criado e removido, cancelada não paga (`packages/db/src/charges/charges.test.ts`)
 - [x] Migrations `session_charges` (RLS) e recurso `session_pix_charge` (Agenda); linha de fixture no teste de isolamento

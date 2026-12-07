@@ -21,6 +21,8 @@ export interface ResultsView {
   conversations: number;
   newContacts: number;
   byOrigin: { origin: Origin; count: number }[];
+  /** H-110: the new contacts' own answer to "como conheceu"; only those who answered. */
+  byHeardFrom: { heardFrom: string; count: number }[];
   referrals: number;
   firstResponse: { sample: number; medianSeconds: number | null };
   escalation: { handedOff: number; total: number };

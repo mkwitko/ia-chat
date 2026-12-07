@@ -9,6 +9,8 @@ export interface Service {
   durationMinutes: number;
   priceCents: number;
   visibleToPatient: boolean;
+  /** H-104: invite the client back this many days after the last visit; null = off. */
+  returnAfterDays?: number | null;
   /** H-80: short logistics the assistant quotes; null = not filled. */
   whatToBring?: string | null;
   preparation?: string | null;

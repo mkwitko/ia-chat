@@ -5,3 +5,4 @@ export * from './reactivation.ts';
 export * from './crm.ts';
 export * from './referral-reward.ts';
 export * from './referral-reward.ts';
+export * from './return-alert.ts';

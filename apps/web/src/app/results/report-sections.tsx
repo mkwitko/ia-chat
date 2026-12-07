@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CalendarDays, MessageCircle, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { OriginLabel } from '../customers/customers-labels';
+import { HeardFromCard } from './heard-from-card';
 import { CountMetric, DurationMetric, MetricRow, RateMetric } from './metric';
 import { CostMetric, PilotKind, PilotMetric, StageList } from './pilot-metrics';
 import { AttendanceCard, ChartCard, StackedBar, WhoAnsweredCard } from './results-charts';
@@ -111,6 +112,7 @@ export function ClientsSection({ results, previous }: Readonly<SectionProps>) {
       <div className="grid gap-4 md:grid-cols-2">
         <OriginCard results={results} />
         <StageList results={results} />
+        <HeardFromCard results={results} />
       </div>
     </ReportSection>
   );

@@ -1,5 +1,5 @@
 import { CloudApiError, type BusinessClient } from '@app/channels';
-import { MessageTemplates } from '@app/core';
+import { MessageTemplates, SIGNUP_TEMPLATES } from '@app/core';
 import { describe, expect, it } from 'vitest';
 import { SetupStep, isReady, runSetup, type StepContext } from './steps.ts';
 
@@ -39,15 +39,16 @@ const context = (client: BusinessClient, extra: Partial<StepContext> = {}): Step
   ...extra,
 });
 
+/** Every signup template but the one the WABA already has. */
+const MISSING = SIGNUP_TEMPLATES.filter((t) => t !== MessageTemplates.confirmation).map(
+  (t) => `template:${t.name}`,
+);
+
 describe('runSetup', () => {
-  it('registers with the PIN and creates only the missing template', async () => {
+  it('registers with the PIN and creates only the missing templates', async () => {
     const { client, calls } = fakeClient();
     const result = await runSetup(context(client), []);
-    expect(calls).toEqual([
-      SetupStep.subscribed,
-      'register:123456',
-      `template:${MessageTemplates.reminder.name}`,
-    ]);
+    expect(calls).toEqual([SetupStep.subscribed, 'register:123456', ...MISSING]);
     expect(result).toEqual({
       done: Object.values(SetupStep),
       error: null,
@@ -71,6 +72,6 @@ describe('runSetup', () => {
 
     const { client, calls } = fakeClient();
     await runSetup(context(client), [SetupStep.subscribed, SetupStep.registered]);
-    expect(calls).toEqual([`template:${MessageTemplates.reminder.name}`]);
+    expect(calls).toEqual(MISSING);
   });
 });

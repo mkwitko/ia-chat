@@ -8,7 +8,7 @@ import {
   type Db,
   type ExpiredDeposit,
 } from '@app/db';
-import type { Alert } from '@app/observability';
+import { AlertEvent, type Alert } from '@app/observability';
 import { NotifyReason, type Notifier } from '../notify/index.ts';
 import type { ReminderChannel } from '../reminders/deliver.ts';
 import { sendExpiredTemplate } from './expired-template.ts';
@@ -37,6 +37,8 @@ export const DepositCopy = {
   },
 } as const;
 
+const RELEASE_FAILED = 'deposit_release';
+
 export async function sweepDeposits(deps: DepositSweepDeps): Promise<number> {
   let released = 0;
   // ponytail: every tenant, every minute (payments has RLS, so no cross-tenant filter here);
@@ -44,8 +46,17 @@ export async function sweepDeposits(deps: DepositSweepDeps): Promise<number> {
   await forEachTenant(deps, {}, async (tenantId) => {
     await notifyNew(deps, tenantId);
     const expired = await deps.db.withTenant(tenantId, (tx) => claimExpiredDeposits(tx, deps.now));
-    for (const deposit of expired) await release(deps, { tenantId, deposit });
-    released += expired.length;
+    for (const deposit of expired) {
+      // One failed release must not strand the others; the next sweep claims it again.
+      const done = await release(deps, { tenantId, deposit }).then(
+        () => true,
+        (error: unknown) => {
+          deps.alert(AlertEvent.jobFailed, { tenantId, code: RELEASE_FAILED }, error);
+          return false;
+        },
+      );
+      if (done) released += 1;
+    }
   });
   return released;
 }

@@ -40,6 +40,8 @@ export {
 } from './policy.ts';
 export * from './plans.ts';
 export * from './features.ts';
+export * from './preregistration.ts';
+export * from './config-text/index.ts';
 export * from './deposit/index.ts';
 export * from './ocr/index.ts';
 export * from './onboarding/steps.ts';
@@ -63,6 +65,7 @@ export * from './trial/email-mode.ts';
 export * from './calendar/index.ts';
 export * from './reminders/offsets.ts';
 export * from './reminders/plan.ts';
+export * from './reminders/risk.ts';
 export * from './reminders/templates.ts';
 export * from './billing/index.ts';
 export * from './whatsapp/signup.ts';

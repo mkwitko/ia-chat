@@ -58,6 +58,8 @@ export interface CheckedCall {
   turn: { tenantId: string; conversationId?: string; turnId?: string };
   input: AgentInput;
   tools: ToolSet;
+  /** Runs before each attempt, so state the tools kept from a failed one can be cleared. */
+  onAttempt?: () => void;
 }
 
 type CatalogProfile = Pick<AgentProfile, 'services' | 'business' | 'knowledge'>;
@@ -75,6 +77,7 @@ export async function generateChecked(call: CheckedCall): Promise<Checked> {
 
 async function attempt(call: CheckedCall, previous: readonly Violation[]) {
   const { gateway, turn, input, tools } = call;
+  call.onAttempt?.();
   const feedback = previous.length
     ? [
         {

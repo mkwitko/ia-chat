@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api';
 import { centsToInput, maskReais, parseReais } from '@/lib/money';
 import { notifyError } from '@/lib/notify';
 import { feedback } from '../setup/feedback';
+import { PixKeyField, usePixKey } from './pix-key-field';
 import { useSaveDepositSettings, type DepositSettingsView } from './deposits-api';
 import { DepositsCopy as Copy } from './deposits-copy';
 
@@ -20,7 +21,7 @@ const UNPROCESSABLE = 422;
 const FIELD = 'grid gap-2';
 
 type Amounts = Record<string, string>;
-type TextKey = 'pixKey' | 'receiverName' | 'city' | 'refundPolicy';
+type TextKey = 'receiverName' | 'city' | 'refundPolicy';
 
 const amountsOf = (view: DepositSettingsView): Amounts =>
   Object.fromEntries(
@@ -41,7 +42,6 @@ function parseAmounts(amounts: Amounts) {
 }
 
 const initialForm = (view: DepositSettingsView) => ({
-  pixKey: view.settings?.pixKey ?? '',
   receiverName: view.settings?.receiverName ?? '',
   city: view.settings?.city ?? '',
   holdMinutes: view.settings?.holdMinutes ?? HALF_HOUR,
@@ -52,6 +52,7 @@ function useDepositForm(view: DepositSettingsView) {
   const save = useSaveDepositSettings();
   const [form, setForm] = useState(initialForm(view));
   const [amounts, setAmounts] = useState(amountsOf(view));
+  const pix = usePixKey(view.settings?.pixKey ?? '');
   const text = (key: TextKey) => ({
     value: form[key],
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -60,11 +61,16 @@ function useDepositForm(view: DepositSettingsView) {
   });
   const submit = () => {
     const services = parseAmounts(amounts);
+    const pixKey = pix.keyToSend();
+    if (!pixKey) {
+      notifyError(Copy.invalidKey);
+      return;
+    }
     if (!services) {
       notifyError(Copy.invalidAmount);
       return;
     }
-    const body = { ...form, refundPolicy: form.refundPolicy.trim() || null, services };
+    const body = { ...form, pixKey, refundPolicy: form.refundPolicy.trim() || null, services };
     save.mutate(body, {
       onSuccess: feedback.onSuccess,
       onError: (error) => {
@@ -77,11 +83,11 @@ function useDepositForm(view: DepositSettingsView) {
   const setHold = (holdMinutes: number) => {
     setForm({ ...form, holdMinutes });
   };
-  return { save, form, text, amounts, setAmounts, setHold, submit };
+  return { save, form, text, amounts, setAmounts, setHold, submit, pix };
 }
 
 export function DepositSettingsForm({ view }: Readonly<{ view: DepositSettingsView }>) {
-  const { save, form, text, amounts, setAmounts, setHold, submit } = useDepositForm(view);
+  const { save, form, text, amounts, setAmounts, setHold, submit, pix } = useDepositForm(view);
   return (
     <form
       className="grid gap-5"
@@ -90,7 +96,7 @@ export function DepositSettingsForm({ view }: Readonly<{ view: DepositSettingsVi
         submit();
       }}
     >
-      <Field id="pix-key" label={Copy.pixKey} hint={Copy.pixKeyHint} {...text('pixKey')} required />
+      <PixKeyField {...pix} />
       <Field id="pix-name" label={Copy.receiverName} {...text('receiverName')} required />
       <Field id="pix-city" label={Copy.city} {...text('city')} required />
       <HoldSelect value={form.holdMinutes} onChange={setHold} />
@@ -127,7 +133,7 @@ function HoldSelect({
       <Label htmlFor="pix-hold">{Copy.holdMinutes}</Label>
       <select
         id="pix-hold"
-        className="h-11 w-fit rounded-lg border border-line-strong bg-card px-3 text-base"
+        className="h-11 w-fit rounded-lg border border-input bg-card px-3 text-base"
         value={value}
         onChange={(event) => {
           onChange(Number(event.target.value));

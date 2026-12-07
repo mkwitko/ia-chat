@@ -61,6 +61,18 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
     expect(text(Identity.assistant)).not.toContain('já perguntou o e-mail');
   });
 
+  it('H-110: the pre-registration is asked once, optional and administrative, only when set', () => {
+    const asked = conversationBlocks(profile(Identity.assistant), {
+      ...state,
+      preregistration: ['a data de nascimento', 'como conheceu o consultório'],
+    });
+    const prompt = asked.map((block) => block.text).join('\n');
+    expect(prompt).toContain('a data de nascimento, como conheceu o consultório');
+    expect(prompt).toContain('pode pular');
+    expect(prompt).toContain('Nunca pergunte queixa');
+    expect(text(Identity.assistant)).not.toContain('Cadastro opcional');
+  });
+
   it("H-99: the full name asked once and today's hours, only when the state has them", () => {
     const today = 'Hoje (terça) há atendimento das 07:00 às 20:00.';
     const blocks = conversationBlocks(profile(Identity.assistant), {

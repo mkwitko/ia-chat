@@ -25,8 +25,9 @@ import {
 } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
-import { isOptedOut, recordClientConsent } from './client-consent.ts';
+import { recordConsentWords } from './client-consent.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
+import { withPixCode } from './deposit.ts';
 import { refreshSummary } from './summary.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
 import { withBookingLink, type BookingLinkConfig } from './booking-link-tool.ts';
@@ -106,6 +107,12 @@ async function applyPrefilter(
   turn: RespondInput,
   { input, urgent }: { input: AgentInput; urgent: TurnReply },
 ): Promise<TurnReply | null | undefined> {
+  // Consent first: "PARAR" counts even when urgency picks the reply.
+  const recorded = await recordConsentWords(db, {
+    tenantId: turn.tenantId,
+    contactId: input.contactId,
+    messages: turn.messages,
+  });
   const { kind } = prefilter(turn.messages, input.urgencyTerms);
   if (kind === PrefilterKind.urgency) return urgent;
   if (kind === PrefilterKind.ignore) return null;
@@ -113,23 +120,9 @@ async function applyPrefilter(
   if (kind === PrefilterKind.mediaUnavailable) return fixed(AgentCopy.mediaUnavailable, false);
   // Image or document alone: nothing is read (RN-22); the professional is told and takes over.
   if (kind === PrefilterKind.media) return fixed(AgentCopy.mediaReceived, true);
-  if (kind === PrefilterKind.optOut) {
-    await recordClientConsent(db, {
-      tenantId: turn.tenantId,
-      contactId: input.contactId,
-      kind: ConsentKind.opt_out,
-    });
-    return fixed(AgentCopy.optOutConfirmation, false);
-  }
+  if (recorded === ConsentKind.opt_out) return fixed(AgentCopy.optOutConfirmation, false);
   // Only the client brings consent back, and only after an opt-out; otherwise it is just a word.
-  if (kind === PrefilterKind.optIn && (await isOptedOut(db, turn.tenantId, input.contactId))) {
-    await recordClientConsent(db, {
-      tenantId: turn.tenantId,
-      contactId: input.contactId,
-      kind: ConsentKind.opt_in,
-    });
-    return fixed(AgentCopy.optInConfirmation, false);
-  }
+  if (recorded === ConsentKind.opt_in) return fixed(AgentCopy.optInConfirmation, false);
   return undefined;
 }
 
@@ -140,7 +133,14 @@ async function generate(
   const effects: ToolEffects = { handoff: false };
   try {
     const tools = await turnTools(deps, { turn, input, effects });
-    const checked = await generateChecked({ gateway: deps.gateway, turn, input, tools });
+    const checked = await generateChecked({
+      gateway: deps.gateway,
+      turn,
+      input,
+      tools,
+      // H-84: a retry starts clean; the proposal of a refused attempt is not the answer's.
+      onAttempt: () => delete effects.proposal,
+    });
     // Spec 04: failed the checks twice; the professional answers instead.
     if (!checked.ok) return introducedReply(blockedReply(input), input);
     const mode = input.autonomy === Autonomy.approve ? DeliveryMode.draft : DeliveryMode.send;
@@ -180,21 +180,13 @@ async function turnTools(
       calendar: deps.calendar,
       bookingLink: deps.bookingLink,
       features: await tenantFeatures(deps.db, turn.tenantId),
+      preregistration: input.preregistration,
       // H-84: a draft waits for the professional; effect tools only propose, the approval acts.
       proposeOnly: input.autonomy === Autonomy.approve,
     },
     // H-70: closed now and "next business day only": no agenda tools, only the essentials.
     input.state.nextDayOnly ? Plan.essencial : input.plan,
   );
-}
-
-/** H-52: the Pix code goes alone after the answer; a draft carries it for the professional to see. */
-function withPixCode(
-  text: string,
-  { mode, code }: { mode: DeliveryMode; code: string | undefined },
-) {
-  if (!code) return { text };
-  return mode === DeliveryMode.draft ? { text: `${text}\n\n${code}` } : { text, followUp: code };
 }
 
 /** The model's text with the persona, the audio notice and the booking link (H-83) in code. */

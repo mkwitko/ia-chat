@@ -44,7 +44,13 @@ export function InviteSignUp(props: Readonly<InviteSignUpProps>) {
   } = props;
   const [sentTo, setSentTo] = useState<string | null>(null);
   const after = team ? returnTo : Route.start;
-  if (sentTo) return <CheckEmail email={sentTo} after={after} loginHref={loginHref} />;
+  const changeEmail = () => {
+    setSentTo(null);
+  };
+  if (sentTo)
+    return (
+      <CheckEmail email={sentTo} after={after} loginHref={loginHref} onChangeEmail={changeEmail} />
+    );
   const google = () =>
     void authClient.signIn.social({
       provider: GOOGLE,
