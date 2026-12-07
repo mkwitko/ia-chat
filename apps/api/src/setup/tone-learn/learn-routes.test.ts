@@ -4,6 +4,7 @@ import { MessageAuthor, MessageDirection, MessageStatus, MessageType } from '@ap
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   createTenant,
+  grantAi,
   newConversation,
   signUpVerified,
   startTestApp,
@@ -42,6 +43,7 @@ beforeAll(async () => {
   ctx = await startTestApp(undefined, { simulatorGateway: gateway });
   cookie = await signUpVerified(ctx);
   const tenantId = await createTenant(ctx, cookie);
+  await grantAi(ctx, tenantId);
   conversationId = await newConversation(ctx, tenantId);
   await ctx.db.withTenant(tenantId, async (tx) => {
     const { channelId } = await tx.conversation.findUniqueOrThrow({

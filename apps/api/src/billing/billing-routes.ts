@@ -13,6 +13,7 @@ import { ReferralState, SetupFee } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
+import { aiAllowed } from './ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { tenantOf } from '../setup/guarded.ts';
 import { cancelSubscription, changePlan } from './manage.ts';
@@ -83,6 +84,8 @@ function readBilling(request: FastifyRequest, enabled: boolean) {
       setupFeeInstallmentCents: SETUP_FEE_INSTALLMENT,
       setupGuaranteeBusinessDays: SETUP_GUARANTEE_BUSINESS_DAYS,
       setupFeeDue: row.setupFee === SetupFee.due,
+      /** H-113: the simulator and the other AI helpers open with the fee's first installment. */
+      aiAllowed: aiAllowed(row),
       /** Plan chosen and fee charged; the first month waits for "Ligar o assistente". */
       awaitingActivation: awaitingActivation(row),
       /** The fee's first installment is charged and not paid yet. */

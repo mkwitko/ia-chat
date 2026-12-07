@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Role } from '../auth/access.ts';
 import {
   createTenant,
+  grantAi,
   joinAs,
   signUpVerified,
   startTestApp,
@@ -44,6 +45,7 @@ const post = (cookie: string, messages: object[]) =>
 async function newOwner(setup: { service: string; plan?: 'agenda' }) {
   const cookie = await signUpVerified(ctx);
   const tenantId = await createTenant(ctx, cookie);
+  await grantAi(ctx, tenantId);
   if (setup.plan)
     await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { plan: setup.plan } });
   await ctx.db.withTenant(tenantId, async (tx) => {

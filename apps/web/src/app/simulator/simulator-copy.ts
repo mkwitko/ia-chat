@@ -33,6 +33,13 @@ export const SimulatorCopy = defineMessages({
     chatLabel: 'Conversa de teste',
     failed: 'Não conseguimos simular agora. Tente de novo.',
     tooMany: 'Você chegou ao limite de mensagens de teste por hora. Tente mais tarde.',
+    locked: 'O simulador abre depois da 1ª parcela da implantação.',
+    lockedTitle: 'O simulador abre depois da 1ª parcela da implantação',
+    lockedBody:
+      'Cada resposta do assistente tem um custo para nós, por isso o teste só abre quando a implantação começa. Enquanto isso, veja abaixo, em conversas de exemplo, como ele responde.',
+    lockedAction: 'Ver a implantação',
+    examplesTitle: 'Conversas de exemplo',
+    examplesNote: 'Dados fictícios, só para mostrar o jeito do assistente.',
     off: 'O simulador não está disponível neste ambiente.',
     sourceKind: {
       [SourceKind.service]: 'Serviço e preço',

@@ -4,9 +4,13 @@ import type { AiGateway } from '@app/ai';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
-import { requireTenant } from '../auth/tenant-guard.ts';
+import { requireAi } from '../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
-import { createTurnLimiter } from './turn-limiter.ts';
+import {
+  createTurnLimiter,
+  SIMULATOR_TURNS_PER_DAY,
+  SIMULATOR_TURNS_PER_HOUR,
+} from './turn-limiter.ts';
 
 export const SIMULATOR_PATH = '/api/simulator';
 /** ai_usage.task prefix of every simulator call. */
@@ -39,10 +43,10 @@ export function registerSimulatorRoutes(
   app: FastifyInstance,
   { gateway }: { gateway: AiGateway | undefined },
 ): void {
-  const limiter = createTurnLimiter();
+  const limiter = createTurnLimiter(Date.now, SIMULATOR_TURNS_PER_HOUR, SIMULATOR_TURNS_PER_DAY);
   app.post(
     SIMULATOR_PATH,
-    { preHandler: requireTenant(Permission.assistantRead) },
+    { preHandler: requireAi(Permission.assistantRead) },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const body = bodySchema.safeParse(request.body);
       const tenant = request.tenant;

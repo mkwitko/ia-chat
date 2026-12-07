@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
+import { requireAi } from '../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from './audit.ts';
 import {
@@ -63,7 +64,8 @@ export function registerUnansweredRoutes(
   const manage = { preHandler: requireTenant(Permission.assistantManage) };
   app.post(`${BASE}/approve`, manage, approve);
   app.post(`${BASE}/dismiss`, manage, dismiss);
-  app.post(`${BASE}/suggest`, manage, (request, reply) => suggest(request, reply, deps.gateway));
+  const ai = { preHandler: requireAi(Permission.assistantManage) };
+  app.post(`${BASE}/suggest`, ai, (request, reply) => suggest(request, reply, deps.gateway));
 }
 
 async function approve(request: FastifyRequest, reply: FastifyReply) {

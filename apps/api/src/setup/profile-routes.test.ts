@@ -6,6 +6,7 @@ import { fakeGateway, type Step } from '../simulator/fake-gateway.ts';
 import { SIMULATOR_USAGE_PREFIX } from '../simulator/simulator-routes.ts';
 import {
   createTenant,
+  grantAi,
   joinAs,
   signUpVerified,
   startTestApp,
@@ -41,6 +42,7 @@ beforeAll(async () => {
   ctx = await startTestApp(undefined, { simulatorGateway: fakeGateway(steps, store).gateway });
   owner = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, owner);
+  await grantAi(ctx, tenantId);
 });
 afterAll(() => ctx.app.close());
 
