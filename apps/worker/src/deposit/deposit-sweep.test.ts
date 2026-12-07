@@ -171,4 +171,25 @@ describe('deposit sweep (H-52)', () => {
     expect(templates).toHaveLength(0);
     professionalTold();
   });
+
+  it('a failed release is retried by the next sweep, as the payment is already expired', async () => {
+    const down = () => Promise.reject(new Error('calendar down'));
+    const failing = {
+      db,
+      channel,
+      notify,
+      alert,
+      now: LATER,
+      onlyTenantId: tenantId,
+      calendar: down,
+    };
+    expect(await sweepDeposits(failing)).toBe(0);
+    expect(alert).toHaveBeenCalled();
+    const stuck = await state();
+    expect(stuck.payment.status).toBe(PaymentStatus.expired);
+    expect(stuck.appointment.status).not.toBe(AppointmentStatus.cancelled);
+    expect(await sweep(LATER)).toBe(1);
+    expect((await state()).appointment.status).toBe(AppointmentStatus.cancelled);
+    expect(sent).toHaveLength(1);
+  });
 });

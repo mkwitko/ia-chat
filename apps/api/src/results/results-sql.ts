@@ -32,6 +32,20 @@ export async function newConversationsByOrigin(
 }
 
 /**
+ * H-110: what the new contacts answered to "como conheceu o consultório" (their own words, a
+ * closed list); contacts that did not answer are not counted, so this is not a split of the total.
+ */
+export async function newConversationsByHeardFrom(
+  tx: Tx,
+  { start, end }: Range,
+): Promise<{ heardFrom: string; count: number }[]> {
+  return tx.$queryRaw<{ heardFrom: string; count: number }[]>`
+    select c.heard_from::text as "heardFrom", count(*)::int as count from contacts c
+    where c.created_at >= ${start} and c.created_at < ${end} and c.heard_from is not null
+    group by c.heard_from order by count desc, "heardFrom"`;
+}
+
+/**
  * Contacts that were "não agendou" and then booked in the period: a booking entry in the history
  * preceded by a "não agendou" entry with no booking in between.
  */

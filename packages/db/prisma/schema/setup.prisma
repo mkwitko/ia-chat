@@ -118,6 +118,8 @@ model Service {
   attire             String?
   /// H-80: this service's own rule; null falls back to the clinic-wide one in business_profile.
   cancellationPolicy String? @map("cancellation_policy")
+  /// H-104: invite the client back this many days after the last attended visit; null = off.
+  returnAfterDays  Int?     @map("return_after_days")
   visibleToPatient Boolean  @default(true) @map("visible_to_patient")
   active           Boolean  @default(true)
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz

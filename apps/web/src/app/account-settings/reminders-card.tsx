@@ -8,7 +8,7 @@ import { useSaveReminders, type RemindersView } from './reminders-api';
 const CHIP =
   'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
 const ON = 'border-transparent bg-primary text-primary-foreground';
-const OFF = 'border-line-strong bg-card hover:bg-muted';
+const OFF = 'border-input bg-card hover:bg-muted';
 
 function countHint(count: number): string {
   if (count === 0) return Copy.reminders.none;

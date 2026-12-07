@@ -13,9 +13,9 @@ export function LoadError({
   return (
     <div
       role="alert"
-      className="mx-4 mb-6 grid justify-items-start gap-3 rounded-xl border border-danger/40 bg-danger-soft p-5 md:mx-0"
+      className="mx-4 mb-6 grid justify-items-center gap-3 rounded-xl border border-danger/40 bg-danger-soft p-6 text-center md:mx-0"
     >
-      <p className="flex items-start gap-2.5 font-semibold">
+      <p className="flex max-w-md items-start justify-center gap-2.5 font-semibold">
         <CircleAlert className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
         {message}
       </p>

@@ -21,6 +21,10 @@ export const FeatureKey = {
   reactivation: 'reactivation',
   crm: 'crm',
   qualityReport: 'quality_report',
+  returnAlert: 'return_alert',
+  noShowRiskReminder: 'no_show_risk_reminder',
+  reminderButtons: 'reminder_buttons',
+  patientPreregistration: 'patient_preregistration',
   sessionPixCharge: 'session_pix_charge',
   dailySummary: 'daily_summary',
 } as const;

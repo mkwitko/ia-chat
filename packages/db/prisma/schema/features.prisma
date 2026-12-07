@@ -30,6 +30,10 @@ enum FeatureKey {
   reactivation
   crm
   quality_report
+  return_alert
+  no_show_risk_reminder
+  reminder_buttons
+  patient_preregistration
   session_pix_charge
   daily_summary
 }

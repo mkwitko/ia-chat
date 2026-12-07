@@ -130,6 +130,8 @@ export interface TemplateRef {
   language: string;
   /** The approved text with {{n}} placeholders: the QR code channel sends it as plain text. */
   body?: string | undefined;
+  /** Quick-reply button titles of the approved template (H-106). */
+  buttons?: readonly string[] | undefined;
 }
 
 export interface ChannelAdapter {

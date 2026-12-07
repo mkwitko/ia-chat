@@ -9,9 +9,10 @@ import {
   preferencesOf,
   type AgentInput as TenantAgentInput,
 } from '@app/agent';
-import { ReadingKind, readMediaInfo } from '@app/core';
+import { ReadingKind, readMediaInfo, type PreregField } from '@app/core';
 import { MessageAuthor, MessageType, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
+import { configuredFields, fieldsToAsk, PREREG_WORD } from './preregistration.ts';
 
 // Spec 04, "Contexto do prompt": everything the agent knows comes from here, read inside
 // the tenant transaction. Recent history: the last 20 messages; older ones are summarized.
@@ -34,6 +35,8 @@ const RECEIPT =
 const ASSISTANT_ROLE = 'assistant';
 export interface AgentInput extends TenantAgentInput {
   contactId: string;
+  /** H-110: the pre-registration fields the owner allows; empty when the feature is off. */
+  preregistration?: readonly PreregField[];
 }
 
 export async function loadAgentInput(
@@ -41,40 +44,71 @@ export async function loadAgentInput(
   conversationId: string,
   now: Date,
 ): Promise<AgentInput> {
-  const conversation = await tx.conversation.findUniqueOrThrow({
-    where: { id: conversationId },
-    include: { contact: true },
-  });
+  const conversation = await loadConversation(tx, conversationId);
   const tenant = await loadTenantContext(tx, conversation.tenantId);
   const { history, firstMessage } = await loadHistory(tx, conversationId);
   const contactName = conversation.contact.name ?? undefined;
+  const configured = await configuredFields(tx, conversation.tenantId);
+  const state = await stateOf(tx, { conversation, tenant, history, firstMessage, now, configured });
   return {
     ...tenant,
-    state: buildState({
-      now,
-      timezone: tenant.timezone,
-      contactName,
-      firstMessage,
-      summary: conversation.summary,
-      ...hoursOf(tenant, now),
-      reference: await loadReference(tx, patientQuery(history)),
-      preferences: preferencesOf(conversation.contact), // H-80: structured only, never the notes
-      returning: firstMessage && (await hasAppointment(tx, conversation.contactId)),
-      ...askedBefore(history),
-      committed: await loadCommitted(tx, {
-        conversationId,
-        contactId: conversation.contactId,
-        since: conversation.summaryUntil,
-        now,
-        timezone: tenant.timezone,
-      }),
-    }),
+    state,
     history,
     personalNames: [contactName, ...tenant.personalNames].filter((name): name is string =>
       Boolean(name),
     ),
     contactId: conversation.contactId,
+    preregistration: configured,
   };
+}
+
+interface StateParts {
+  conversation: Awaited<ReturnType<typeof loadConversation>>;
+  tenant: Awaited<ReturnType<typeof loadTenantContext>>;
+  history: ModelMessage[];
+  firstMessage: boolean;
+  now: Date;
+  /** H-110: the owner's pre-registration fields; empty when the feature is off. */
+  configured: readonly PreregField[];
+}
+
+const loadConversation = (tx: Tx, id: string) =>
+  tx.conversation.findUniqueOrThrow({ where: { id }, include: { contact: true } });
+
+async function stateOf(tx: Tx, parts: StateParts) {
+  const { conversation, tenant, history, firstMessage, now } = parts;
+  const booked = await hasAppointment(tx, conversation.contactId);
+  const asked = askedBefore(history);
+  return buildState({
+    now,
+    timezone: tenant.timezone,
+    contactName: conversation.contact.name ?? undefined,
+    firstMessage,
+    summary: conversation.summary,
+    ...hoursOf(tenant, now),
+    reference: await loadReference(tx, patientQuery(history)),
+    preferences: preferencesOf(conversation.contact), // H-80: structured only, never the notes
+    returning: firstMessage && booked,
+    emailAsked: asked.emailAsked,
+    nameAsked: asked.nameAsked,
+    // H-110: newcomers only (no appointment on file yet), once per conversation.
+    preregistration: fieldsToAsk(
+      {
+        configured: parts.configured,
+        returning: booked,
+        asked: asked.preregAsked,
+        nameAsked: asked.nameAsked,
+      },
+      conversation.contact,
+    ),
+    committed: await loadCommitted(tx, {
+      conversationId: conversation.id,
+      contactId: conversation.contactId,
+      since: conversation.summaryUntil,
+      now,
+      timezone: tenant.timezone,
+    }),
+  });
 }
 
 /** H-95: lab batch 6 asked for the e-mail again at a second booking; the rule says once. */
@@ -93,6 +127,7 @@ const hoursOf = (tenant: Parameters<typeof nextDayOnly>[0], now: Date) => ({
 const askedBefore = (history: readonly ModelMessage[]) => ({
   emailAsked: asked(history, EMAIL_WORD),
   nameAsked: asked(history, FULL_NAME),
+  preregAsked: asked(history, PREREG_WORD),
 });
 
 /**

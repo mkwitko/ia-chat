@@ -66,7 +66,7 @@ export async function applyPayment(client: Client, payment: ProviderPayment): Pr
 }
 
 const clearsOverdue = (tenant: TenantState, due: Date) =>
-  !tenant.billingOverdueSince || due >= tenant.billingOverdueSince;
+  !tenant.billingOverdueSince || due <= tenant.billingOverdueSince;
 
 /**
  * The setup fee's first installment (owner, 03/12/2026): settles the fee, which frees the

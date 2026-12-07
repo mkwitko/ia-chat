@@ -20,6 +20,8 @@ export const NOW = utc(11, 15, 15);
 interface Lead {
   createdAt: Date;
   origin?: 'referral' | 'manual' | 'imported';
+  /** H-110: the new contact's own answer to "como conheceu". */
+  heardFrom?: 'instagram' | 'google';
   inbound?: { at: Date; imported?: boolean }[];
   reply?: { author: 'ai' | 'human'; afterSeconds: number; imported?: boolean };
   handoff?: { at: Date; reason: string };
@@ -54,6 +56,7 @@ export const LEADS: Lead[] = [
   // answered in 600 s; the owner took over from the panel: with you
   {
     createdAt: utc(11, 4),
+    heardFrom: 'google',
     inbound: wrote(utc(11, 4)),
     reply: { author: 'ai', afterSeconds: 600 },
     handoff: { at: utc(11, 4, 11), reason: PANEL },
@@ -62,6 +65,7 @@ export const LEADS: Lead[] = [
   {
     createdAt: utc(11, 5),
     origin: 'referral',
+    heardFrom: 'instagram',
     inbound: wrote(utc(11, 5)),
     urgentNow: utc(11, 5, 11),
   },
@@ -124,6 +128,11 @@ async function seedMessages(tx: Tx, seeded: Seeded, lead: Lead): Promise<void> {
   });
 }
 
+const leadColumns = ({ origin, heardFrom }: Lead) => ({
+  ...(origin ? { origin } : {}),
+  ...(heardFrom ? { heardFrom } : {}),
+});
+
 /** Seeds one tenant with the leads; returns the contact ids in the order of `LEADS`. */
 export async function seedLeads(tx: Tx, tenantId: string): Promise<string[]> {
   const channel = await tx.channel.create({ data: { tenantId, kind: 'cloud_api' } });
@@ -135,7 +144,7 @@ export async function seedLeads(tx: Tx, tenantId: string): Promise<string[]> {
         bsuid: `BR.${randomUUID()}`,
         name: 'Paciente Fictício',
         createdAt: lead.createdAt,
-        ...(lead.origin ? { origin: lead.origin } : {}),
+        ...leadColumns(lead),
       },
     });
     contactIds.push(contact.id);

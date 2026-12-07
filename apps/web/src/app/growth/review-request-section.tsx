@@ -49,7 +49,7 @@ function HoursSelect({
       <Label htmlFor="growth-review-hours">{Copy.delayLabel}</Label>
       <select
         id="growth-review-hours"
-        className="h-11 w-fit rounded-lg border border-line-strong bg-card px-3 text-base"
+        className="h-11 w-fit rounded-lg border border-input bg-card px-3 text-base"
         value={value}
         onChange={(event) => {
           onChange(Number(event.target.value));

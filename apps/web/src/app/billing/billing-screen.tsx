@@ -1,21 +1,17 @@
 import { AccountCopy } from '../account-settings/account-copy';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { CreditCard } from 'lucide-react';
-import { AnimatePresence } from 'motion/react';
-import * as m from 'motion/react-m';
-import { useState } from 'react';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Route } from '@/routes';
 import { LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
-import { useBilling, useCancel, type Billing } from './billing-api';
+import { useBilling, type Billing } from './billing-api';
 import { BillingCopy as Copy, PLAN_LABEL } from './billing-copy';
 import { DocumentForm } from './document-form';
 import { Plans } from './billing-plans';
-import { onBillingError } from './billing-errors';
+import { CancelSection } from './billing-cancel';
+import { HelpButton } from '../support/help-button';
 
-const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } };
 const CARD = 'grid gap-3 rounded-2xl bg-card p-5 shadow-card md:p-6';
 
 /** Spec 05, "Assinatura do SaaS": the plan, the open invoice, subscribe, change, cancel. */
@@ -45,6 +41,7 @@ function BillingContent({ billing }: Readonly<{ billing: Billing }>) {
           <CreditCard className="size-6" aria-hidden="true" />
         </span>
         <p className="max-w-sm text-sm">{Copy.off}</p>
+        <HelpButton label={Copy.offHelp} />
       </div>
     );
   if (billing.complimentary)
@@ -82,69 +79,11 @@ function StatusCard({ billing }: Readonly<{ billing: Billing }>) {
       {billing.overdueSince && <p className="text-sm text-danger">{Copy.overdue}</p>}
       {billing.invoiceUrl && (
         <Button asChild className="justify-self-start">
-          <a href={billing.invoiceUrl} rel="noreferrer">
+          <a href={billing.invoiceUrl} target="_blank" rel="noopener noreferrer">
             {Copy.payInvoice}
           </a>
         </Button>
       )}
     </section>
-  );
-}
-
-function CancelSection() {
-  const [asking, setAsking] = useState(false);
-  return (
-    <AnimatePresence mode="wait" initial={false}>
-      {asking ? (
-        <CancelConfirm
-          key="confirm"
-          onBack={() => {
-            setAsking(false);
-          }}
-        />
-      ) : (
-        <m.div key="ask" className="px-4 md:px-0" {...FADE}>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setAsking(true);
-            }}
-          >
-            {Copy.cancel}
-          </Button>
-        </m.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-function CancelConfirm({ onBack }: Readonly<{ onBack: () => void }>) {
-  const cancel = useCancel();
-  return (
-    <m.div
-      className="grid gap-3 px-4 md:px-0"
-      role="alertdialog"
-      aria-label={Copy.cancel}
-      {...FADE}
-    >
-      <p className="text-sm">{Copy.cancelConfirm}</p>
-      <div className="flex gap-2">
-        <Button
-          variant="destructive"
-          pending={cancel.isPending}
-          onClick={() => {
-            cancel.mutate(undefined, {
-              onSuccess: () => toast.success(Copy.cancelled),
-              onError: onBillingError,
-            });
-          }}
-        >
-          {Copy.cancelYes}
-        </Button>
-        <Button variant="outline" onClick={onBack}>
-          {Copy.cancelNo}
-        </Button>
-      </div>
-    </m.div>
   );
 }

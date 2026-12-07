@@ -50,7 +50,7 @@ function DaysSelect({
       <Label htmlFor="growth-follow-up-days">{Copy.daysLabel}</Label>
       <select
         id="growth-follow-up-days"
-        className="h-11 w-fit rounded-lg border border-line-strong bg-card px-3 text-base"
+        className="h-11 w-fit rounded-lg border border-input bg-card px-3 text-base"
         value={value}
         onChange={(event) => {
           onChange(Number(event.target.value));

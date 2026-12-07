@@ -45,6 +45,9 @@ export function createCloudClient(config: CloudClientConfig) {
       };
       return sent(await call(messages, body));
     },
+    /** H-106: a text with quick-reply buttons (inside the 24 h window). */
+    sendButtons: async (to: ContactRef, text: string, buttons: readonly string[]) =>
+      sent(await call(messages, { ...recipient(to), ...interactiveBody(text, buttons) })),
     async sendTemplate(
       to: ContactRef,
       template: TemplateRef,
@@ -80,9 +83,23 @@ async function downloadMedia(
 
 export type GraphCall = (path: string, body?: object) => Promise<unknown>;
 
+/** The id that comes back with the tap; the title is what the patient reads and what we store. */
+const replyOf = (title: string) => ({ id: title.toLowerCase(), title });
+
+function interactiveBody(text: string, buttons: readonly string[]) {
+  const action = { buttons: buttons.map((title) => ({ type: 'reply', reply: replyOf(title) })) };
+  return { type: 'interactive', interactive: { type: 'button', body: { text }, action } };
+}
+
 function templateBody(template: TemplateRef, vars: readonly string[]) {
   const parameters = vars.map((value) => ({ type: 'text', text: value }));
-  const components = parameters.length ? [{ type: 'body', parameters }] : [];
+  const buttons = (template.buttons ?? []).map((title, index) => ({
+    type: 'button',
+    sub_type: 'quick_reply',
+    index: String(index),
+    parameters: [{ type: 'payload', payload: replyOf(title).id }],
+  }));
+  const components = [...(parameters.length ? [{ type: 'body', parameters }] : []), ...buttons];
   return { name: template.name, language: { code: template.language }, components };
 }
 

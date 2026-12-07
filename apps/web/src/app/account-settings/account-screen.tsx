@@ -1,4 +1,4 @@
-import { Bell, CreditCard, Gauge, Gift, ToggleRight } from 'lucide-react';
+import { Bell, CreditCard, Gauge, Gift, MessageSquareText, ToggleRight } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
 import { useBilling, type Billing } from '../billing/billing-api';
@@ -9,6 +9,7 @@ import { HelpArticle } from '../screens/screen-help';
 import { SummaryScreen } from '../screens/summary-screen';
 import { TeamRole } from '../team/team-copy';
 import { FeaturesCopy } from '../features/features-copy';
+import { ConfigTextCopy } from '../config-text/config-text-copy';
 import { useUsage } from '../usage/usage-api';
 import { AccountCopy as Copy } from './account-copy';
 
@@ -38,6 +39,14 @@ const FEATURES_ITEM: SummaryItem = {
   to: Route.accountFeatures,
   icon: ToggleRight,
   summary: { value: FeaturesCopy.hint },
+};
+
+/** H-109: change the settings by saying it; the owner's, like Recursos. */
+const CONFIG_TEXT_ITEM: SummaryItem = {
+  label: ConfigTextCopy.title,
+  to: Route.configText,
+  icon: MessageSquareText,
+  summary: { value: ConfigTextCopy.hint },
 };
 
 type BillingFacts = Pick<
@@ -85,7 +94,7 @@ export function AccountScreen() {
       summary: summaryOf(billing, billingSummary),
       verb: StatusCopy.open,
     },
-    ...(owner ? [FEATURES_ITEM] : []),
+    ...(owner ? [CONFIG_TEXT_ITEM, FEATURES_ITEM] : []),
     ...STATIC,
   ];
   return (
