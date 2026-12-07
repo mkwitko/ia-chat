@@ -10,6 +10,7 @@ import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { HttpStatus } from '../http.ts';
 import { audit, AuditAction } from './audit.ts';
+import { registerDiscountRoutes } from './discounts-routes.ts';
 import { notFound, parsed, tenantOf } from './guarded.ts';
 
 // Spec 10, "Serviços e local": services with duration and price (cents, RN money rule) and the
@@ -62,6 +63,8 @@ export function registerServiceRoutes(app: FastifyInstance): void {
   app.post(PATH, manage, createService);
   app.put(ITEM_PATH, manage, updateService);
   app.delete(ITEM_PATH, manage, archiveService);
+  // H-112: the discounts of the services.
+  registerDiscountRoutes(app);
 }
 
 function listServices(request: FastifyRequest) {

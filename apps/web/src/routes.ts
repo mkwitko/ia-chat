@@ -36,6 +36,7 @@ export const Route = {
   clinicArea: '/mais/consultorio/area',
   clinicServices: '/mais/consultorio/servicos',
   clinicPackages: '/mais/consultorio/servicos/pacotes',
+  clinicDiscounts: '/mais/consultorio/servicos/descontos',
   clinicHours: '/mais/consultorio/horarios',
   clinicTimeOff: '/mais/consultorio/horarios/folgas',
   clinicProServices: '/mais/consultorio/horarios/servicos',

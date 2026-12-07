@@ -27,6 +27,8 @@ export const Feature = {
   patientPreregistration: 'patient_preregistration',
   sessionPixCharge: 'session_pix_charge',
   dailySummary: 'daily_summary',
+  /** H-112: discounts the owner registers; the assistant offers only those. */
+  serviceDiscounts: 'service_discounts',
 } as const;
 export type Feature = (typeof Feature)[keyof typeof Feature];
 
@@ -52,6 +54,7 @@ export const FEATURE_PLAN = {
   [Feature.patientPreregistration]: PlanId.agenda,
   [Feature.sessionPixCharge]: PlanId.agenda,
   [Feature.dailySummary]: PlanId.essencial,
+  [Feature.serviceDiscounts]: PlanId.agenda,
 } as const satisfies Record<Feature, PlanId>;
 
 /**
@@ -70,6 +73,8 @@ const OFF_BY_DEFAULT: ReadonlySet<Feature> = new Set([
   Feature.reminderButtons,
   Feature.patientPreregistration,
   Feature.dailySummary,
+  // H-112: the assistant offers a price cut only after the owner registers and turns it on.
+  Feature.serviceDiscounts,
 ]);
 
 export const FEATURES: readonly Feature[] = Object.values(Feature);

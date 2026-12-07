@@ -1,4 +1,5 @@
 import {
+  BadgePercent,
   Bell,
   CreditCard,
   Gift,
@@ -30,6 +31,7 @@ export const TOPIC_ICONS: Readonly<Record<string, LucideIcon>> = {
   [Route.clinicFind]: Store,
   [Route.clinicServices]: ListChecks,
   [Route.clinicPackages]: Package,
+  [Route.clinicDiscounts]: BadgePercent,
   [Route.clinicHours]: Clock,
   [Route.clinicTimeOff]: CalendarOff,
   [Route.clinicProServices]: Clock,

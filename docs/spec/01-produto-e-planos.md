@@ -102,6 +102,7 @@ Decisão do dono, 26/11/2026 (H-51). Cada recurso que o dono pode ligar ou desli
 | `reminder_buttons` | Botões Confirmar e Remarcar no lembrete, no WhatsApp oficial (H-106); nasce desligado | Agenda |
 | `patient_preregistration` | Cadastro do paciente novo (H-110): depois do primeiro agendamento o assistente pergunta uma vez nome completo, data de nascimento e como conheceu o consultório, tudo opcional e administrativo; nasce desligado | Agenda |
 | `session_pix_charge` | Cobrar sessão ou pacote por Pix (H-107): copia e cola com a chave do profissional, enviado do painel ou pelo assistente; só o "Recebi" do profissional dá como pago; pacote pago cria o pacote do cliente (precisa de `package_balance`) | Agenda |
+| `service_discounts` | Descontos que o assistente pode oferecer (H-112): regras que o dono cadastra (por serviço ou para todos; porcentagem ou valor em centavos; condição opcional em texto; ligada ou desligada). O assistente só fala de desconto que a ferramenta `consultar_descontos` devolve, com o valor final já calculado; nasce desligado | Agenda |
 | `daily_summary` | Resumo do dia de manhã para o profissional (H-108): aviso no celular, só números, no horário que ele escolher (padrão 7h30); nasce desligado | Essencial |
 
 - Planos decididos pelo dono em 26/11/2026: o sinal manual e a leitura do comprovante entram no Agenda (à venda), porque andam juntos e o fluxo manual não nos custa nada; o Pro ganha a leitura de documento ou carteirinha, o resumo de exame e a confirmação automática do sinal (Mercado Pago, depois). Preços sem mudança.
@@ -128,7 +129,7 @@ O master prompt pede preço fundamentado, não inventado. A proposta com margens
 
 Cada especialidade tem um registro de política (`specialty_policy`) com:
 
-- se pode informar preço proativamente, só quando perguntado, ou nunca;
+- se o assistente informa os valores do perfil (padrão: informa, na resposta em que perguntam) ou nunca informa (`pricesForbidden`: quando perguntam, diz que quem informa é o profissional e oferece passar a conversa; passa só se a pessoa aceitar). Não há opção "proativo": o assistente nunca puxa o assunto do preço. Nenhuma área proíbe hoje (02/12/2026), então o dono não escolhe isso no painel; o aviso do painel só aparece se uma área futura proibir;
 - termos proibidos (ex.: promessa de resultado, "cura");
 - texto de identificação do assistente;
 - conduta em urgência;

@@ -96,6 +96,10 @@ export const FeaturesCopy = defineMessages({
         label: 'Resumo do dia de manhã',
         hint: 'Toda manhã, no horário que você escolher, um aviso no celular com os atendimentos de hoje, Pix para confirmar, conversas esperando você e atendimentos de ontem para marcar. O aviso mostra só números, nunca nomes nem mensagens. Nasce desligado.',
       },
+      [FeatureKey.serviceDiscounts]: {
+        label: 'Descontos que o assistente pode oferecer',
+        hint: 'Você cadastra os descontos em Serviços e preços, com a condição de cada um (por exemplo, pagamento à vista). O assistente só fala de desconto que estiver cadastrado, com o valor já calculado. Pedido de outro desconto continua indo para você. Nasce desligado.',
+      },
       [FeatureKey.sessionPixCharge]: {
         label: 'Cobrar sessão ou pacote por Pix',
         hint: 'Na ficha do cliente você gera o Pix da sessão ou do pacote e envia na conversa; o assistente também envia quando o cliente pergunta como pagar. O dinheiro vai direto para a sua chave e só vale quando você marca “Recebi”.',

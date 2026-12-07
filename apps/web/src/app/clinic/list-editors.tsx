@@ -4,6 +4,10 @@ import { CalendarConnect } from '../calendar/calendar-section';
 import { TeamSwitch, useChosenProfessional } from '../agenda/hours-editor';
 import { ProfessionalCopy } from '../agenda/professional-copy';
 import { LoadError } from '../inbox/query-states';
+import { DiscountsSection } from '../discounts/discounts-section';
+import { DiscountsCopy } from '../discounts/discounts-copy';
+import { useDiscounts } from '../discounts/discounts-api';
+import { FeatureKey, useFeatureOn } from '../features/features-api';
 import { PackagesSection } from '../profile/packages-section';
 import { PlacesSection } from '../profile/places-section';
 import { TeamSection } from '../profile/team-section';
@@ -23,6 +27,8 @@ const BACK = { to: Route.clinic, label: ClinicCopy.back };
 export function ServicesEditor() {
   const services = useServices();
   const packages = useProfile().data?.profile.packages.length ?? 0;
+  const discounts = useDiscounts().data?.discounts.length ?? 0;
+  const discountsOn = useFeatureOn(FeatureKey.serviceDiscounts);
   return (
     <EditorScreen title={ClinicCopy.services} intro={EditorCopy.servicesIntro} back={BACK} bare>
       {services.isPending && <CardSkeleton />}
@@ -42,8 +48,32 @@ export function ServicesEditor() {
             hint: packages ? ClinicCopy.packageCount(packages) : EditorCopy.noPackages,
             to: Route.clinicPackages,
           },
+          {
+            label: DiscountsCopy.heading,
+            hint: discountsHint(discounts, discountsOn),
+            to: Route.clinicDiscounts,
+          },
         ]}
       />
+    </EditorScreen>
+  );
+}
+
+function discountsHint(count: number, on: boolean): string {
+  if (!count) return DiscountsCopy.rowEmpty;
+  return on ? DiscountsCopy.count(count) : DiscountsCopy.off;
+}
+
+/** Serviços e preços › Descontos: its own page, so each editor holds one task. */
+export function DiscountsEditor() {
+  return (
+    <EditorScreen
+      title={DiscountsCopy.heading}
+      intro={DiscountsCopy.intro}
+      back={{ to: Route.clinicServices, label: ClinicCopy.services }}
+      bare
+    >
+      <DiscountsSection />
     </EditorScreen>
   );
 }

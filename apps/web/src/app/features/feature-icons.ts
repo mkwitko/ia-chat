@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  BadgePercent,
   BellRing,
   CalendarClock,
   CalendarX,
@@ -45,4 +46,5 @@ export const FEATURE_ICON: Readonly<Record<FeatureKey, LucideIcon>> = {
   [FeatureKey.patientPreregistration]: UserRoundPen,
   [FeatureKey.sessionPixCharge]: HandCoins,
   [FeatureKey.dailySummary]: Sunrise,
+  [FeatureKey.serviceDiscounts]: BadgePercent,
 };

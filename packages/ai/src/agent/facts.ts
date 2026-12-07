@@ -23,7 +23,16 @@ const ACTION_BY_TOOL: Readonly<Record<string, ActionKind>> = {
 const TIME_KEYS = new Set(['inicio', 'fim', 'novo_inicio', 'start', 'expira_em']);
 const DEPOSIT_KEY = 'situacao_sinal';
 const DEPOSIT_PAID = 'pago';
-const CENTS_KEYS = new Set(['valor_centavos', 'price_cents', 'priceCents']);
+// H-112: consultar_descontos returns the ready amounts; they are facts like a catalogue price.
+const CENTS_KEYS = new Set([
+  'valor_centavos',
+  'price_cents',
+  'priceCents',
+  'desconto_centavos',
+  'valor_com_desconto_centavos',
+]);
+/** H-112: a whole percent the discount tool returned; the only one a reply may call a discount. */
+const PERCENT_KEY = 'desconto_percentual';
 const ERROR_KEY = 'erro';
 /** H-84, approve mode: the tool only proposed; nothing is done until the professional approves. */
 const PROPOSAL_KEY = 'proposta';
@@ -36,6 +45,8 @@ export interface ToolFacts {
   times: string[];
   /** H-95: "DD/MM HH:MM" of the same tool times, for a day written with a time. */
   slots?: string[];
+  /** H-112: discount percentages of the discount tool. */
+  percents?: number[];
   actions: ActionKind[];
   links: string[];
 }
@@ -46,7 +57,14 @@ export interface ToolOutput {
 }
 
 export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts {
-  const facts: Required<ToolFacts> = { cents: [], times: [], slots: [], actions: [], links: [] };
+  const facts: Required<ToolFacts> = {
+    cents: [],
+    times: [],
+    slots: [],
+    percents: [],
+    actions: [],
+    links: [],
+  };
   for (const { tool, output } of outputs) {
     collect(output, facts);
     const action = ACTION_BY_TOOL[tool];
@@ -56,6 +74,7 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     cents: [...new Set(facts.cents)],
     times: [...new Set(facts.times)],
     slots: [...new Set(facts.slots)],
+    percents: [...new Set(facts.percents)],
     actions: [...new Set(facts.actions)],
     links: [...new Set(facts.links)],
   };
@@ -85,6 +104,10 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
   }
   if (key === DEPOSIT_KEY) {
     if (item === DEPOSIT_PAID) facts.actions.push(ActionKind.paid);
+    return;
+  }
+  if (key === PERCENT_KEY && Number.isInteger(item)) {
+    facts.percents.push(Number(item));
     return;
   }
   if (CENTS_KEYS.has(key) && Number.isInteger(item)) {
