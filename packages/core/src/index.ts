@@ -40,6 +40,7 @@ export {
 } from './policy.ts';
 export * from './plans.ts';
 export * from './features.ts';
+export * from './config-text/index.ts';
 export * from './deposit/index.ts';
 export * from './ocr/index.ts';
 export * from './onboarding/steps.ts';

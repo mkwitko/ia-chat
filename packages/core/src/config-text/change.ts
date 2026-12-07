@@ -1,0 +1,78 @@
+import * as z from 'zod';
+
+// Research 09 #21 (H-109), "Configurar falando": the typed changes a sentence of the owner can
+// become. This is the contract between the proposal, the panel and "Aplicar"; applying runs the
+// same routes as the normal forms (apps/api/src/config-text), so nothing here writes.
+
+export const ChangeKind = {
+  availability: 'availability',
+  service: 'service',
+  timeOff: 'time_off',
+  faqAdd: 'faq_add',
+  faqEdit: 'faq_edit',
+  profile: 'profile',
+} as const;
+export type ChangeKind = (typeof ChangeKind)[keyof typeof ChangeKind];
+
+/** The business-profile fields a sentence may change; the rest of the profile stays on its screen. */
+export const ProfileField = { name: 'name', cancelNoticeMinutes: 'cancel_notice_minutes' } as const;
+export type ProfileField = (typeof ProfileField)[keyof typeof ProfileField];
+
+export const MAX_CHANGES = 5;
+export const MAX_SENTENCE = 500;
+const LAST_WEEKDAY = 6;
+const MAX_WINDOWS = 4;
+const MAX_MINUTES = 600;
+const MAX_QUESTION = 300;
+const MAX_ANSWER = 2000;
+const MAX_REASON = 120;
+const MAX_NAME = 120;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const timeText = z.string().regex(TIME);
+export const dayText = z.iso.date();
+const window = z.object({ start: timeText, end: timeText }).strict();
+
+export const changeSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal(ChangeKind.availability),
+    weekday: z.int().min(0).max(LAST_WEEKDAY),
+    /** The NEW windows of that weekday; empty closes the day. */
+    windows: z.array(window).max(MAX_WINDOWS),
+  }),
+  z.object({
+    kind: z.literal(ChangeKind.service),
+    serviceId: z.uuid(),
+    priceCents: z.int().nonnegative().optional(),
+    durationMinutes: z.int().positive().max(MAX_MINUTES).optional(),
+  }),
+  z.object({
+    kind: z.literal(ChangeKind.timeOff),
+    fromDay: dayText,
+    /** Last day, included. */
+    toDay: dayText,
+    fromTime: timeText.optional(),
+    toTime: timeText.optional(),
+    reason: z.string().trim().max(MAX_REASON).optional(),
+  }),
+  z.object({
+    kind: z.literal(ChangeKind.faqAdd),
+    question: z.string().trim().min(1).max(MAX_QUESTION),
+    answer: z.string().trim().min(1).max(MAX_ANSWER),
+  }),
+  z.object({
+    kind: z.literal(ChangeKind.faqEdit),
+    knowledgeId: z.uuid(),
+    answer: z.string().trim().min(1).max(MAX_ANSWER),
+  }),
+  z.object({
+    kind: z.literal(ChangeKind.profile),
+    field: z.enum(Object.values(ProfileField)),
+    value: z.string().trim().min(1).max(MAX_NAME),
+  }),
+]);
+export type Change = z.infer<typeof changeSchema>;
+
+export const applyBodySchema = z
+  .object({ changes: z.array(changeSchema).min(1).max(MAX_CHANGES) })
+  .strict();

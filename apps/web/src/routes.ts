@@ -47,6 +47,7 @@ export const Route = {
   account: '/mais/conta',
   accountNotifications: '/mais/conta/avisos',
   accountFeatures: '/mais/conta/recursos',
+  configText: '/mais/conta/falar',
   depositSettings: '/mais/conta/recursos/sinal',
   deposits: '/sinais',
   referral: '/mais/conta/indique-e-ganhe',

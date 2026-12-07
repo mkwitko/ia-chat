@@ -9,6 +9,7 @@ import {
   CalendarDays,
   CalendarOff,
   ClipboardList,
+  MessageSquareText,
   Clock,
   ListChecks,
   MapPin,
@@ -44,4 +45,5 @@ export const TOPIC_ICONS: Readonly<Record<string, LucideIcon>> = {
   [Route.accountFeatures]: ToggleRight,
   [Route.accountNotifications]: Bell,
   [Route.assistantAnamnesis]: ClipboardList,
+  [Route.configText]: MessageSquareText,
 };

@@ -633,3 +633,11 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] CLAUDE.md, spec 06 (art. 11, provedor, retenção), aviso ao paciente e política de privacidade na versão 1.1
 - Pronto quando: os testes acima passam.
 
+
+### CFG-01 Configurar falando (pesquisa 09 #21, decisão do dono, 07/12/2026, H-109)
+- [x] **(teste primeiro)** Mudança só aceita com número na frase, id da lista, folga futura, faixas válidas; antes e depois; pedido igual ao do formulário (`packages/core/src/config-text/config-text.test.ts`)
+- [x] Rota `config_text` no `routing.ts` (Luna, reserva Haiku) e modelo falso nos testes, sem chamada paga
+- [x] `POST /api/config-by-text/propose` (não escreve) e `/apply` (mesmas rotas dos formulários, auditoria própria sem a frase); só o dono; "não entendi" com links (`apps/api/src/config-text/config-text.test.ts`)
+- [x] Painel: Conta › Configurar falando, lista antes e depois, Aplicar e Descartar
+- [x] Spec 10 e H-109
+- Pronto quando: os testes acima passam.

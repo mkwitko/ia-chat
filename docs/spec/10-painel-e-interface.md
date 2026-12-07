@@ -215,6 +215,10 @@ Visual (decisão do dono, 03/12/2026, "melhorar todas telas do assistente"): o r
 
 `/mais/conta`, resumo com Plano e uso, Assinatura e Avisos.
 
+### Configurar falando
+
+`/mais/conta/falar` (H-109, pesquisa 09 #21; só o dono vê a linha em Conta e a tela). Uma caixa de texto "Diga o que quer mudar" (até 500 caracteres) e o botão "Ver o que vai mudar". A resposta é uma lista, uma linha por mudança, com o título, "Antes" e "Depois" em palavras simples ("Horário de sexta: 08:00 às 17:00 → 08:00 às 18:00") e dois botões, "Aplicar" e "Descartar". Nada muda até "Aplicar"; aplicar usa as mesmas rotas das telas de Meu consultório e Assistente, então as alterações aparecem nelas e na auditoria como se tivessem sido feitas à mão. Pedido que não cabe ou é ambíguo: "Não entendi", sem mudar nada, com os links das telas (Horários, Folgas, Serviços e preços, Perguntas e respostas, Dados do consultório). Contrato: `POST /api/config-by-text/propose` `{ text }` → `{ changes: [{ change, title, before, after }] }` ou `{ unsupported: { message, links } }` (503 sem gateway, 502 se o modelo falhar, 403 fora do dono); `POST /api/config-by-text/apply` `{ changes }` (as mesmas `change` devolvidas) → `{ applied }` ou 422 `{ applied, error }`.
+
 ### Avisos
 
 `/mais/conta/avisos` (decisão do dono, 03/12/2026; o endereço antigo `/mais/conta/avisos-e-aparencia` redireciona; o tema saiu desta tela e é o botão do rodapé da lateral e de Mais). O único lugar para ver e ajustar todos os avisos, em dois grupos de cartões ilustrados (ícone num quadrado jade), na largura toda, que sobem um após o outro:
