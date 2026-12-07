@@ -21,7 +21,7 @@ type Json = Record<string, unknown>;
 interface Check {
   ok: boolean;
   label: string;
-  detail?: string;
+  detail?: string | undefined;
 }
 
 const env = process.env;
@@ -45,8 +45,8 @@ async function graph(path: string, token: string): Promise<Json> {
   if (error) throw new Error(error.message ?? 'Graph error');
   return body;
 }
-const text = (value: unknown, fallback = ''): string =>
-  typeof value === STRING ? value : fallback;
+const isText = (value: unknown): value is string => typeof value === STRING;
+const text = (value: unknown, fallback = ''): string => (isText(value) ? value : fallback);
 const list = (body: Json): Json[] => (Array.isArray(body.data) ? (body.data as Json[]) : []);
 
 async function checkToken(): Promise<string[]> {
