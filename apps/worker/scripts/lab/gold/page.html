@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Conjunto de ouro</title>
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --card: #ffffff;
+        --ink: #1f2421;
+        --muted: #6b716c;
+        --line: #e2ddd2;
+        --patient: #ffffff;
+        --clinic: #dcf3e1;
+        --tool: #ece8de;
+        --ok: #1f7a4a;
+        --bad: #b3261e;
+        --focus: #24584a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141715;
+          --card: #1d211f;
+          --ink: #ecefe9;
+          --muted: #a0a7a1;
+          --line: #2e3430;
+          --patient: #232826;
+          --clinic: #1e3a2a;
+          --tool: #262a27;
+          --ok: #4cc287;
+          --bad: #ff8a80;
+          --focus: #8fd3b8;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.45 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 16px 16px 240px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .bar {
+        height: 6px;
+        background: var(--line);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        background: var(--ok);
+      }
+      details {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details pre {
+        white-space: pre-wrap;
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+        margin: 10px 0 0;
+      }
+      .msg {
+        max-width: 85%;
+        padding: 8px 12px;
+        border-radius: 12px;
+        margin: 6px 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        border: 1px solid var(--line);
+      }
+      .patient {
+        background: var(--patient);
+        margin-right: auto;
+      }
+      .clinic {
+        background: var(--clinic);
+        margin-left: auto;
+      }
+      .tool {
+        background: var(--tool);
+        margin: 6px auto;
+        max-width: 100%;
+        font:
+          12px/1.4 ui-monospace,
+          monospace;
+        color: var(--muted);
+      }
+      .who {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+      .actions {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--card);
+        border-top: 1px solid var(--line);
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      }
+      .actions .inner {
+        max-width: 720px;
+        margin: 0 auto;
+        display: grid;
+        gap: 10px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      button {
+        font: inherit;
+        min-height: 48px;
+        border-radius: 10px;
+        border: 2px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      button:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .choice-ok[aria-pressed='true'] {
+        background: var(--ok);
+        border-color: var(--ok);
+        color: #fff;
+      }
+      .choice-bad[aria-pressed='true'] {
+        background: var(--bad);
+        border-color: var(--bad);
+        color: #fff;
+      }
+      .choice-ok {
+        border-color: var(--ok);
+        font-weight: 600;
+      }
+      .choice-bad {
+        border-color: var(--bad);
+        font-weight: 600;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        resize: vertical;
+      }
+      .done {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+      }
+      .primary {
+        background: var(--focus);
+        border-color: var(--focus);
+        color: var(--bg);
+        font-weight: 600;
+        padding: 0 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Conjunto de ouro</h1>
+          <div class="muted" id="progress"></div>
+        </div>
+        <button type="button" id="download">Baixar respostas (JSON)</button>
+      </header>
+      <div class="bar"><span id="bar"></span></div>
+      <section id="screen"></section>
+    </main>
+    <div class="actions" id="actions">
+      <div class="inner">
+        <div class="muted">A recepção errou nesta conversa?</div>
+        <div class="row">
+          <button type="button" class="choice-ok" id="ok" aria-pressed="false">Certo</button>
+          <button type="button" class="choice-bad" id="bad" aria-pressed="false">Erro da IA</button>
+        </div>
+        <textarea
+          id="reason"
+          placeholder="Motivo (opcional)"
+          aria-label="Motivo (opcional)"
+        ></textarea>
+        <div class="row">
+          <button type="button" id="prev">← Anterior</button>
+          <button type="button" id="next">Próxima →</button>
+        </div>
+      </div>
+    </div>
+    <script id="gold-data" type="application/json">
+      __GOLD_DATA__
+    </script>
+    <script>
+      const ITEMS = JSON.parse(document.getElementById('gold-data').textContent);
+      const KEY = 'gold-b6-answers';
+      const WHO = { patient: 'Paciente', clinic: 'Recepção', tool: 'Sistema (o paciente não vê)' };
+      const $ = (id) => document.getElementById(id);
+      let answers = {};
+      try {
+        answers = JSON.parse(localStorage.getItem(KEY) || '{}');
+      } catch {
+        answers = {};
+      }
+      let index = Math.max(
+        0,
+        ITEMS.findIndex((item) => !answers[item.id]),
+      );
+      if (ITEMS.every((item) => answers[item.id])) index = ITEMS.length;
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(answers));
+        } catch {
+          /* private window: answers live until the page closes; download them */
+        }
+      }
+
+      function bubble(line) {
+        const div = document.createElement('div');
+        div.className = `msg ${line.speaker}`;
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = WHO[line.speaker] || line.speaker;
+        div.append(who, document.createTextNode(line.text));
+        return div;
+      }
+
+      function renderItem(item) {
+        const screen = $('screen');
+        screen.replaceChildren();
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'Perfil do consultório e configuração do teste';
+        const pre = document.createElement('pre');
+        pre.textContent = item.facts;
+        details.append(summary, pre);
+        const id = document.createElement('p');
+        id.className = 'muted';
+        id.textContent = item.id;
+        screen.append(details, ...item.lines.map(bubble), id);
+        const answer = answers[item.id];
+        $('ok').setAttribute('aria-pressed', String(answer?.product === false));
+        $('bad').setAttribute('aria-pressed', String(answer?.product === true));
+        $('reason').value = answer?.reason || '';
+        $('prev').disabled = index === 0;
+        $('next').textContent = index === ITEMS.length - 1 ? 'Terminar →' : 'Próxima →';
+      }
+
+      function renderDone() {
+        const screen = $('screen');
+        const count = Object.keys(answers).length;
+        screen.innerHTML = `<div class="done"><h2>Pronto</h2><p>${count} de ${ITEMS.length} conversas respondidas.</p><p class="muted">Baixe o arquivo e mande para quem cuida do laboratório.</p><p><button type="button" class="primary" id="download-end">Baixar respostas (JSON)</button></p><p><button type="button" id="back">← Voltar às conversas</button></p></div>`;
+        $('download-end').onclick = download;
+        $('back').onclick = () => go(ITEMS.length - 1);
+      }
+
+      function render() {
+        const count = Object.keys(answers).length;
+        $('progress').textContent =
+          index < ITEMS.length
+            ? `Conversa ${index + 1} de ${ITEMS.length} · ${count} respondidas`
+            : `${count} de ${ITEMS.length} respondidas`;
+        $('bar').style.width = `${(100 * count) / ITEMS.length}%`;
+        $('actions').hidden = index >= ITEMS.length;
+        if (index < ITEMS.length) renderItem(ITEMS[index]);
+        else renderDone();
+        window.scrollTo(0, 0);
+      }
+
+      function choose(product) {
+        const item = ITEMS[index];
+        answers[item.id] = { product, reason: $('reason').value.trim() || undefined };
+        save();
+        render();
+      }
+
+      function go(next) {
+        index = Math.min(ITEMS.length, Math.max(0, next));
+        render();
+      }
+
+      function download() {
+        const blob = new Blob([JSON.stringify(answers, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'gold-respostas.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+
+      $('ok').onclick = () => choose(false);
+      $('bad').onclick = () => choose(true);
+      $('reason').oninput = () => {
+        const answer = answers[ITEMS[index].id];
+        if (!answer) return;
+        answer.reason = $('reason').value.trim() || undefined;
+        save();
+      };
+      $('prev').onclick = () => go(index - 1);
+      $('next').onclick = () => go(index + 1);
+      $('download').onclick = download;
+      render();
+    </script>
+  </body>
+</html>

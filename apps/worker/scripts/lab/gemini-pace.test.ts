@@ -1,7 +1,9 @@
 import type { Chat } from '@app/ai/lab';
 import { describe, expect, it } from 'vitest';
 import { GAVE_UP, intervalMs, MAX_TRIES, pacedGemini, retryDelayMs } from './gemini-pace.ts';
-import { GEMINI_JUDGE, GEMINI_PATIENT, withFallback } from './providers.ts';
+import { GEMINI_PATIENT, withFallback } from './providers.ts';
+
+const GEMINI_JUDGE = '@gemini/gemini-3.1-flash-lite';
 import { isQuotaError, isTransient } from './quota.ts';
 
 // H-87: Gemini paced under each model's per-minute limit; a per-minute 429 retried, only the

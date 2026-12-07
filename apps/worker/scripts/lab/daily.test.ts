@@ -1,16 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LabProfile } from './cell.ts';
-import {
-  DailyTrack,
-  dailyShare,
-  dailyTotal,
-  dailyWindow,
-  dayNumber,
-  GEMINI_RPD,
-  trackOf,
-} from './daily.ts';
+import { DailyTrack, DAILY_TOTAL, dailyShare, dailyWindow, dayNumber, trackOf } from './daily.ts';
 import { Collection, planBehavior, planChaos, planHunt, planJobs } from './plan.ts';
-import { GEMINI_JUDGE } from './providers.ts';
 
 // H-89: the daily loop's rotation is stateless and walks every track end to end.
 
@@ -42,7 +33,7 @@ describe('daily rotation', () => {
   });
 
   it('covers every track, the matrix and the pilot cell x persona pairs included', () => {
-    const total = dailyTotal(GEMINI_JUDGE);
+    const total = DAILY_TOTAL;
     const tracks = [
       { track: DailyTrack.configurational, jobs: planJobs() },
       { track: DailyTrack.pilot, jobs: planJobs(undefined, LabProfile.pilot) },
@@ -62,10 +53,10 @@ describe('daily rotation', () => {
     }
   });
 
-  it('fits the day in the judge free daily quota', () => {
-    const total = dailyTotal(GEMINI_JUDGE);
+  it('splits the day without going over its size', () => {
+    const total = DAILY_TOTAL;
     const day = Object.values(DailyTrack).reduce((sum, track) => sum + dailyShare(track, total), 0);
-    expect(day).toBeLessThanOrEqual(GEMINI_RPD[GEMINI_JUDGE] ?? total);
+    expect(day).toBeLessThanOrEqual(total);
     expect(dailyShare(DailyTrack.bugHunt, 1)).toBe(1);
   });
 

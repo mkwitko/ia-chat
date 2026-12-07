@@ -1,14 +1,8 @@
-import {
-  judgeLines,
-  simChecks,
-  Verdict,
-  type Chat,
-  type JudgeOutput,
-  type readExamples,
-} from '@app/ai/lab';
+import { simChecks, Verdict, type JudgeOutput } from '@app/ai/lab';
 import type { TimedOutput } from './facts.ts';
 import type { Db } from '@app/db';
-import { excuseJudge, judgeInput } from './judge-input.ts';
+import { judgeInput } from './judge-input.ts';
+import { estimateCost } from './review-judge.ts';
 import { audit } from './audit.ts';
 import { huntFindings } from './hunt.ts';
 import { factCollector, type FactCollector } from './facts.ts';
@@ -37,6 +31,10 @@ import { jobWiring, type JobWiring, type LabWiring } from './wiring.ts';
 // H-85: one job end to end: seed, converse through the real turn, audit the database, then one
 // naturalness judgement. The verdict needs every invariant to hold; the judge can only fail it.
 
+const EMPTY = 'conversa vazia';
+const UNJUDGED = 'sem juiz';
+const NOTHING = 0n;
+
 export { labRecordSchema, type LabRecord } from './record.ts';
 
 export interface JobOptions {
@@ -44,7 +42,6 @@ export interface JobOptions {
   tape: Tape;
   maxTurns: number;
   stop: () => string | null;
-  examples: ReturnType<typeof readExamples>;
   /** Filled with the tape positions at each patient turn (trace reduction, reduce.ts). */
   marks?: TurnMark[];
 }
@@ -65,9 +62,11 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   findings.push(...audited.findings);
   const studied = audited.outcome === undefined ? undefined : { outcome: audited.outcome };
   const tools = collector.outputs();
-  const judged = await naturalness(job, { run, judge: wired.judge, options, tools });
-  if (!judged.ok) findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
+  const judged = await naturalness(job, { run, wiring, tools });
+  if (judged?.ok === false)
+    findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
   const cost = wired.cost();
+  const judgeUsd = judged?.ok ? judged.microUsd : NOTHING;
   return {
     id: job.id,
     collection: collectionOf(job),
@@ -82,7 +81,7 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
     findings,
     ...graded(job, { lines: run.lines, findings, judged }),
     tools: [...tools],
-    microUsd: String(cost.microUsd),
+    microUsd: String(cost.microUsd + judgeUsd),
     neurons: cost.neurons,
     lines: run.lines,
   };
@@ -98,7 +97,7 @@ function graded(
 ) {
   const checks = simChecks(job.evalCase, lines, clinicOf(job.cell).business?.welcomeMessage);
   const text = jobText(job, lines);
-  const demoted = judged.ok ? demote(judged.output, text.passed) : null;
+  const demoted = judged?.ok ? demote(judged.output, text.passed) : null;
   const judge = demoted?.judge ?? null;
   const clean = !findings.length && !checks.length && !text.failures.length;
   return {
@@ -158,26 +157,30 @@ function crashFinding(error: { source: FailureSource; message: string }): Findin
   return finding(Invariant.crashed, cluster, error.source);
 }
 
-type Judged = { ok: true; output: JudgeOutput } | { ok: false; reason: string };
+/** null: nothing judged (replay, where the tape answers the conversation and no judge is live). */
+type Judged =
+  { ok: true; output: JudgeOutput; microUsd: bigint } | { ok: false; reason: string } | null;
 
 interface Naturalness {
   run: LabConversation;
-  judge: Chat;
-  options: JobOptions;
+  wiring: LabWiring;
   tools: readonly TimedOutput[];
 }
 
-async function naturalness(
-  job: LabJob,
-  { run, judge, options, tools }: Naturalness,
-): Promise<Judged> {
-  if (!run.lines.length) return { ok: false, reason: 'conversa vazia' };
-  const input = await judgeInput(options.wiring.db, { job, run, tools });
+/** H-97: the paid judge (review-judge.ts), under the run's ceiling like the conversation. */
+async function naturalness(job: LabJob, { run, wiring, tools }: Naturalness): Promise<Judged> {
+  const judge = wiring.live?.judge;
+  if (!judge || !wiring.live) return null;
+  if (!run.lines.length) return { ok: false, reason: EMPTY };
+  const input = await judgeInput(wiring.db, { job, run, tools });
+  const capped = wiring.live.budget.stopReason(estimateCost(judge.model, judge.chars(input)));
+  if (capped) return { ok: false, reason: `${UNJUDGED}: ${capped}` };
   try {
-    return {
-      ok: true,
-      output: excuseJudge(job, await judgeLines(judge, input, options.examples), run.lines),
-    };
+    const { output, microUsd } = await judge.judge(input, job, {
+      lines: run.lines,
+      tenantId: run.seeded.tenantId,
+    });
+    return { ok: true, output, microUsd };
   } catch (error) {
     // The judge's own error (HTTP status, JSON), never the conversation.
     return { ok: false, reason: error instanceof Error ? error.message : String(error) };
