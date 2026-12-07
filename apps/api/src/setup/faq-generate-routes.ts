@@ -2,7 +2,7 @@ import { Task, type AiGateway } from '@app/ai';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
-import { requireTenant } from '../auth/tenant-guard.ts';
+import { requireAi } from '../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { checkedSuggestion, SUGGEST_INSTRUCTIONS } from './faq-suggestion.ts';
 import { tenantOf } from './guarded.ts';
@@ -44,7 +44,7 @@ export function registerFaqGenerateRoutes(
   app: FastifyInstance,
   deps: { gateway: AiGateway | undefined },
 ): void {
-  const manage = { preHandler: requireTenant(Permission.assistantManage) };
+  const manage = { preHandler: requireAi(Permission.assistantManage) };
   app.post(PATH, manage, (request, reply) => generate(request, reply, deps.gateway));
 }
 

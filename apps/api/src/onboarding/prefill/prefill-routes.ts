@@ -2,7 +2,7 @@ import { pageInput, PREFILL_INSTRUCTIONS, prefillSchema, Task, type AiGateway } 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../../auth/access.ts';
-import { requireTenant } from '../../auth/tenant-guard.ts';
+import { requireAi } from '../../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../../http.ts';
 import { parsed } from '../../setup/guarded.ts';
 import { createTurnLimiter } from '../../simulator/turn-limiter.ts';
@@ -34,7 +34,7 @@ export function registerPrefillRoutes(app: FastifyInstance, deps: PrefillDeps): 
   const limiter = createTurnLimiter();
   app.post(
     PREFILL_PATH,
-    { preHandler: requireTenant(Permission.assistantManage) },
+    { preHandler: requireAi(Permission.assistantManage) },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const input = parsed(request, reply, bodySchema);
       if (!input) return reply;

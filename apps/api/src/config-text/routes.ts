@@ -12,6 +12,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
+import { requireAi } from '../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
@@ -36,7 +37,8 @@ export function registerConfigTextRoutes(
   deps: { gateway: AiGateway | undefined },
 ): void {
   const owner = { preHandler: requireTenant(Permission.featuresManage) };
-  app.post(PROPOSE_PATH, owner, (request, reply) => propose({ app, ...deps }, request, reply));
+  const ai = { preHandler: requireAi(Permission.featuresManage) };
+  app.post(PROPOSE_PATH, ai, (request, reply) => propose({ app, ...deps }, request, reply));
   app.post(APPLY_PATH, owner, (request, reply) => apply(app, request, reply));
 }
 
