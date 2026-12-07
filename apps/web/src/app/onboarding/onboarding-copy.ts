@@ -6,22 +6,6 @@ import { Step } from './onboarding-api';
 
 export const OnboardingCopy = defineMessages({
   [Locale.ptBR]: {
-    title: 'Configuração guiada',
-    intro: 'Seis passos, uns 10 minutos. Fica tudo salvo: dá para parar e continuar depois.',
-    progress: (index: number, total: number) => `Passo ${String(index)} de ${String(total)}`,
-    back: 'Voltar',
-    allDone: 'Configuração concluída. Toque num passo para revisar.',
-    documentSaved: 'CPF ou CNPJ já informado.',
-    activationNeedsWhatsapp:
-      'Para ativar, conecte o WhatsApp (passo 4, “Vamos ligar o seu WhatsApp”). O assistente começa a atender depois do pagamento do primeiro mês.',
-    documentRequired: 'Informe o CPF ou CNPJ antes de seguir.',
-    whatsappRequired: 'O WhatsApp ainda não está conectado. Conecte ou toque em “Conectar depois”.',
-    hoursRequired: 'Confirme pelo menos uma faixa de horário antes de seguir.',
-    loadFailed: 'Não conseguimos carregar. Confira a conexão e tente de novo.',
-    statusDone: 'Feito',
-    statusSkipped: 'Pulado',
-    next: 'Continuar',
-    specialtyLabel: 'Qual é a sua área?',
     mainArea: 'Sua área principal',
     mainAreaHint: 'Não achou a sua? Toque em “Outra área” e escreva o nome.',
     mainAreaName: 'Nome da sua área',
@@ -35,21 +19,6 @@ export const OnboardingCopy = defineMessages({
     aboutPlaceholder:
       'Ex.: Atendo adultos com dor nas costas e postura. Trabalho com quiropraxia e alongamento, sessões de 40 minutos.',
     aboutHint: 'O assistente usa isso para explicar aos clientes o que você faz.',
-    useTemplate: 'Usar exemplos da sua área',
-    templateDone: (services: number, answers: number) =>
-      `Criamos ${String(services)} serviços e ${String(answers)} respostas de exemplo. Edite os valores antes de ativar.`,
-    templateNothingNew: 'Os exemplos já estavam aplicados. Nada foi duplicado.',
-    pricesForbidden: 'Na sua área o assistente não informa valores. Os exemplos vêm sem preço.',
-    examplesNote: 'Os valores dos exemplos são fictícios. Troque pelos seus.',
-    activate: 'Ativar o assistente',
-    skipWhatsapp: 'Conectar depois',
-    phoneHint:
-      'A conexão pede o celular com o app WhatsApp Business por perto. Começou no computador? Dá para terminar este passo no celular.',
-    saveHours: 'Confirmar horários e continuar',
-    defaultHoursNote:
-      'Sugestão inicial: segunda a sexta, das 9h às 18h. Ajuste para o seu horário real antes de confirmar.',
-    seeExample: 'Ver uma conversa de exemplo',
-    hideExample: 'Fechar a conversa de exemplo',
   },
   [Locale.enUS]: {},
 });

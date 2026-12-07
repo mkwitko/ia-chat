@@ -39,4 +39,26 @@ describe('planMessages', () => {
       '2027-01-04T11:00:00.000Z',
     ]);
   });
+
+  it('adds the extra reminder 48 h before when asked, and drops it when already past (H-105)', () => {
+    const base = { now: NOW, offsetsMinutes: DEFAULT_REMINDER_OFFSETS_MINUTES };
+    const far = planMessages({
+      ...base,
+      startsAt: new Date('2027-01-08T12:00:00Z'),
+      riskOffsetMinutes: 2_880,
+    });
+    expect(far.map((message) => message.kind)).toEqual([
+      PlannedKind.confirmation,
+      PlannedKind.riskReminder,
+      PlannedKind.reminder,
+      PlannedKind.reminder,
+    ]);
+    expect(far[1]?.sendAt).toEqual(new Date('2027-01-06T12:00:00Z'));
+    const near = planMessages({
+      ...base,
+      startsAt: new Date('2027-01-02T12:00:00Z'),
+      riskOffsetMinutes: 2_880,
+    });
+    expect(near.some((message) => message.kind === PlannedKind.riskReminder)).toBe(false);
+  });
 });

@@ -14,7 +14,7 @@ const SAVE = { onError: notifySaveError };
 const CHIP =
   'inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors';
 const ON = 'border-primary bg-primary text-primary-foreground';
-const OFF = 'border-line-strong bg-card hover:border-primary';
+const OFF = 'border-input bg-card hover:border-primary';
 
 type TextKey = 'homeArea' | 'insurances' | 'audience' | 'preparation';
 

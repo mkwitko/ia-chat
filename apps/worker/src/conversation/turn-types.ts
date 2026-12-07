@@ -103,4 +103,5 @@ export interface Claimed {
   lastProviderMessageId: string | null;
   /** E-18: the owner's overage cap was reached; the model must not be called. */
   restricted: boolean;
+  contactId: string;
 }

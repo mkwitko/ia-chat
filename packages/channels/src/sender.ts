@@ -28,7 +28,7 @@ export interface SenderConfig {
 /** Sends one text to the patient of a conversation. Used by the worker and by the panel. */
 export type ChannelSend = (
   tx: Tx,
-  input: { conversationId: string; text: string },
+  input: { conversationId: string; text: string; buttons?: readonly string[] | undefined },
 ) => Promise<{ providerMessageId: string }>;
 
 /** Sends one approved template (outside the 24 h window), same target rules as `ChannelSend`. */
@@ -40,6 +40,8 @@ export type ChannelSendTemplate = (
 interface Client {
   sendText(to: ContactRef, text: string): Promise<SendResult>;
   sendTemplate(to: ContactRef, template: TemplateRef, vars: readonly string[]): Promise<SendResult>;
+  /** Official channel only; the QR code connection keeps the text instructions (H-106). */
+  sendButtons?(to: ContactRef, text: string, buttons: readonly string[]): Promise<SendResult>;
 }
 type Target = { client: Client; to: ContactRef } | { dev: true };
 
@@ -86,9 +88,11 @@ function devResult(config: SenderConfig, conversationId: string, characters: num
 }
 
 export function createChannelSender(config: SenderConfig): ChannelSend {
-  return async (tx, { conversationId, text }) => {
+  return async (tx, { conversationId, text, buttons }) => {
     const target = await targetOf(tx, config, { conversationId, kind: QrSendKind.text });
     if ('dev' in target) return devResult(config, conversationId, text.length);
+    if (buttons?.length && target.client.sendButtons)
+      return target.client.sendButtons(target.to, text, buttons);
     return target.client.sendText(target.to, text);
   };
 }

@@ -9,6 +9,7 @@ import { StatusKind, topStatus, type StatusAction, type TopStatus } from './stat
 import { TipCopy, useNextTip } from './use-next-tip';
 
 const Copy = HomeCopy.status;
+const SIDE_BY_SIDE = '@lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-center @lg:gap-x-8';
 
 export function useTopStatus(): TopStatus {
   const alerts = useServiceAlerts();
@@ -71,19 +72,18 @@ function ActionButton({ action, strong }: Readonly<{ action: StatusAction; stron
 export function StatusCard({ status }: Readonly<{ status: TopStatus }>) {
   const Icon = ICON[status.kind];
   const problem = status.kind === StatusKind.problem;
-  const strong = problem;
   return (
     <section
       aria-label={Copy.label}
       role={problem ? 'alert' : undefined}
       className={cn(
         '@container mx-4 mb-6 grid gap-4 rounded-3xl bg-card p-5 shadow-card sm:p-6 md:mx-0',
-        problem && 'bg-danger-soft ring-2 ring-danger',
+        problem && 'bg-danger-soft text-center ring-2 ring-danger',
       )}
     >
-      <div className="grid gap-4 @lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-center @lg:gap-x-8">
+      <div className={cn('grid gap-4', problem ? 'justify-items-center' : SIDE_BY_SIDE)}>
         <div className="grid min-w-0 gap-2">
-          <h2 className="flex items-start gap-2.5 text-lg">
+          <h2 className={cn('flex items-start gap-2.5 text-lg', problem && 'justify-center')}>
             <Icon
               className={cn(
                 'mt-1 size-5 shrink-0',
@@ -93,11 +93,11 @@ export function StatusCard({ status }: Readonly<{ status: TopStatus }>) {
             />
             <span className="min-w-0 text-pretty">{titleOf(status)}</span>
           </h2>
-          <div className="min-w-0 pl-7.5">
+          <div className={cn('min-w-0', !problem && 'pl-7.5')}>
             <Detail status={status} />
           </div>
         </div>
-        {status.kind !== StatusKind.ok && <ActionButton action={status.action} strong={strong} />}
+        {status.kind !== StatusKind.ok && <ActionButton action={status.action} strong={problem} />}
       </div>
     </section>
   );

@@ -111,6 +111,9 @@ describe('deposit hold (H-52)', () => {
     expect(await db.withTenant(tenantId, (tx) => claimExpiredDeposits(tx, NOW))).toEqual([]);
     const claimed = await db.withTenant(tenantId, (tx) => claimExpiredDeposits(tx, LATER));
     expect(claimed).toEqual([{ paymentId, appointmentId, contactId, startsAt: MONDAY_9 }]);
+    // Reentrant: still claimed while the appointment is live (the release may have failed).
+    expect(await db.withTenant(tenantId, (tx) => claimExpiredDeposits(tx, LATER))).toEqual(claimed);
+    await cancelAppointment(db, { tenantId, contactId, appointmentId, now: LATER });
     expect(await db.withTenant(tenantId, (tx) => claimExpiredDeposits(tx, LATER))).toEqual([]);
     expect(await confirmDeposit(db, { tenantId, paymentId, now: LATER })).toBe(
       DepositOutcome.expired,

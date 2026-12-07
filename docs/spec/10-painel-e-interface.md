@@ -237,6 +237,8 @@ Contrato da API (estável; o assistente de configuração também usa):
 - `PUT /api/features` com `{ features: { <chave>: true | false } }` (uma ou mais chaves; só as enviadas mudam) → a mesma resposta do GET. Ligar recurso fora do plano: 422 `feature_not_in_plan`, nada salvo. Chave desconhecida ou corpo vazio: 400. Grava auditoria (`entity = features`).
 - Ler é de todos da conta (as telas escondem o que está desligado); mudar é só do dono (permissão `features`): profissional e recepção recebem 403 no PUT.
 - Rota de recurso desligado (por exemplo `/api/customers/:id/packages` sem "Saldo de pacotes") responde 403 `feature_off`.
+- Recursos novos (H-104 a H-106, todos nascem desligados): "Lembrar o cliente de voltar" (Pro; link "Escolher os dias em Serviços"), "Lembrete extra para quem costuma faltar" e "Botões Confirmar e Remarcar no lembrete" (Agenda). Em Serviços, o formulário ganha "Lembrar o cliente de voltar" (`returnAfterDays`): lista "Não lembrar" ou "Depois de 30, 60, 90 ou 180 dias do último atendimento", com a frase de que só vai a quem não tem horário e aceitou receber avisos.
+- Novos recursos de lembrete (H-104 a H-106), todos desligados por padrão: "Lembrar o cliente de voltar" (Pro; o link leva a Serviços, onde cada serviço tem o campo "Lembrar o cliente de voltar": Não lembrar, ou depois de 30, 60, 90 ou 180 dias do último atendimento; o valor salvo por outro caminho também aparece), "Lembrete extra para quem costuma faltar" (Agenda) e "Botões Confirmar e Remarcar no lembrete" (Agenda). O texto de cada um fala em palavras simples do que o cliente recebe e de quem.
 
 ### Sinal por Pix
 
@@ -321,3 +323,16 @@ Rodada 6 (30/11/2026, crítica do `impeccable` depois do redesenho "sala de espe
 - Conversa: "Assumir" / "Devolver ao assistente" sobe para o topo, ao lado do nome; a frase de quem responde fica sob o nome no computador (no celular, só para leitor de tela).
 - Ficha do cliente: resumo com próximo atendimento, quantas vezes veio e faltou, mensagens da conversa e a última, e como chegou ("Veio pelo site", "Veio por indicação", "Cadastrado por você").
 - Mais: as descrições quebram em até duas linhas. Entrar: o botão diz "Entrando…" com o indicador. O contador de Conversas guarda o último valor enquanto a lista carrega. Situação na lateral recolhida: forma além da cor (ponto cheio, anel vazio, losango para problema) e o texto no `title`. Aspas tipográficas nos textos. No escuro, o botão do cartão de urgência é vermelho cheio. Resposta 429 (muitas chamadas) espera e tenta de novo, com pausas crescentes, nas chamadas da API e nas de login e consultório.
+
+### Rodada de 07/12/2026 (revisão de UX do painel, sem beco sem saída)
+
+- **Ajuda sempre à mão**: o aviso "Conexão com o WhatsApp ainda não liberada" e o "A cobrança ainda não está disponível" trazem o botão "Falar com a Ajuda" (`/mais/ajuda`); o texto de "número já conectado a outra conta" aponta para esse mesmo botão (antes citava um "preciso de ajuda" que não existe).
+- **WhatsApp oficial**: antes do botão "Conectar WhatsApp", a lista "Tenha em mãos antes de começar" (login do Facebook, o número com o celular por perto, cartão para a Meta) e o botão "Quero ajuda para conectar" (abre a Ajuda).
+- **Sinais**: "Recebi o Pix" pergunta antes ("Confirmar R$ X de Fulano?", com a frase de só confirmar se o Pix já está na conta); a lista é de uma coluna; sem sinais, cartão centrado com desenho e o botão "Chave Pix e valor do sinal". Na configuração, primeiro o tipo da chave (CPF, CNPJ, celular, e-mail, aleatória) e então o campo com a máscara do tipo; o celular vai com +55 e a API continua validando a chave (H-103).
+- **Assinatura**: a taxa de implantação em linhas curtas (valor total, "Hoje", "No mês que vem", quando começa a mensalidade); "Pagar a fatura" abre em outra aba; "Cancelar assinatura" usa a confirmação do painel (botão vermelho), como o resto.
+- **Início**: o último passo, "Ligar o assistente", é feito ali mesmo, com a confirmação que mostra o valor do primeiro mês (H-103); se o plano ou a taxa ainda impedem, o cartão diz o que falta e leva a Meu consultório.
+- **Cadastro**: o subtítulo diz o que vem a seguir (Meu consultório, com o que falta); "Confirme seu e-mail" ganha "Trocar e-mail"; convite inválido, vencido ou cancelado diz "Peça um novo convite" com o e-mail de contato.
+- **Colunas**: preço e duração do serviço em uma coluna; a ficha do cliente em uma coluna, com "Documentos, exames e anamnese" dobrado (H-103).
+- **Erros de carregamento** e o quadro de problema do Início ficam centrados, como os estados vazios.
+- **Contraste**: a borda de campos e seletores passou a 3,3:1 (claro) e 3,7:1 (escuro) contra o fundo (WCAG 1.4.11, token `--input`); o texto secundário sobre o cartão de vidro (55%) fica acima de 5,4:1 mesmo sobre as manchas de cor do fundo.
+- **Toque**: os botões soltos (lembretes, dias da semana, "Ver mensagens", serviço no link de agendamento, revisão da importação) já tinham 44 px; os que ligam e desligam ganharam a borda de campo.

@@ -58,7 +58,7 @@ export function NoticeSelect({
       <select
         id="profile-notice"
         aria-describedby="profile-notice-hint"
-        className="h-11 rounded-lg border border-line-strong bg-card px-3 text-base"
+        className="h-11 rounded-lg border border-input bg-card px-3 text-base"
         value={value}
         onChange={(event) => {
           onChange(Number(event.target.value));

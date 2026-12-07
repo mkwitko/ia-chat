@@ -14,7 +14,7 @@ export const WhatsappCopy = defineMessages({
     offWhy:
       'A conexão de números pela Meta ainda não foi ligada pela nossa equipe nesta conta. Não depende de nada da sua parte.',
     offWhat:
-      'Siga com os outros passos e teste o assistente no simulador. Se precisar conectar antes, responda o e-mail que enviamos para você.',
+      'Siga com os outros passos e teste o assistente no simulador. Se precisar conectar antes, fale com a gente pela Ajuda.',
     offAction: 'Abrir o simulador',
     ownerOnly: 'Só o dono da conta pode conectar o número.',
     loadFailed: 'Não conseguimos ver o estado do WhatsApp. Tente de novo.',
@@ -27,7 +27,15 @@ export const WhatsappCopy = defineMessages({
       'Não conseguimos abrir a janela da Meta. Confira se o navegador bloqueou a janela e tente de novo.',
     failed: 'A Meta recusou a conexão. Tente de novo e aceite todas as permissões pedidas.',
     taken:
-      'Esse número já está conectado a outra conta. Fale com a gente pelo botão “preciso de ajuda”.',
+      'Esse número já está conectado a outra conta. Toque em “Falar com a Ajuda” e a gente resolve com você.',
+    helpAction: 'Falar com a Ajuda',
+    needHelp: 'Quero ajuda para conectar',
+    bringTitle: 'Tenha em mãos antes de começar',
+    bring: [
+      'Seu login do Facebook (a Meta pede para entrar).',
+      'O número de WhatsApp que o consultório vai usar, com o celular por perto para receber um código.',
+      'Um cartão de crédito, para a Meta cobrar lembretes e confirmações.',
+    ],
     coexistence: 'O app WhatsApp Business continua funcionando no seu celular.',
     pending: 'A conexão começou, mas falta concluir a configuração na Meta.',
     retry: 'Tentar concluir',

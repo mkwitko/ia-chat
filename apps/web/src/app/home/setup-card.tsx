@@ -1,11 +1,11 @@
 import { Check, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
 import { EmptyArt, EmptyArtDrawing } from '../screens/empty-art';
 import { ProgressBar } from '../screens/progress-bar';
 import { RiseItem } from '../screens/rise';
+import { NextButton } from './next-button';
 import { HomeCopy } from './home-copy';
 import { SetupStep, type SetupPath } from './home-mode';
 
@@ -16,7 +16,7 @@ const STEP_PATH: Record<SetupStep, string> = {
   [SetupStep.services]: Route.clinicServices,
   [SetupStep.hours]: Route.clinicHours,
   [SetupStep.plan]: Route.billing,
-  // Meu consultório holds the "Ligar o assistente" card, with the price and what still stops it.
+  // Last step: turned on right here (NextButton); this is only the row's link and the fallback.
   [SetupStep.activate]: Route.clinic,
 };
 
@@ -40,9 +40,7 @@ export function SetupCard({ path }: Readonly<{ path: SetupPath }>) {
         <ProgressBar value={path.done} total={total} label={Copy.progressLabel} />
         <p className="text-sm text-muted-foreground">{Copy.progress(path.done, total)}</p>
       </div>
-      <Button asChild size="lg" className="w-full max-w-md sm:w-auto">
-        <Link to={STEP_PATH[path.next]}>{Copy.steps[path.next]}</Link>
-      </Button>
+      <NextButton next={path.next} to={STEP_PATH[path.next]} />
       <ol aria-label={Copy.listLabel} className="grid w-full max-w-md gap-2 text-left">
         {path.steps.map((item, index) => (
           <RiseItem key={item.step} index={index}>

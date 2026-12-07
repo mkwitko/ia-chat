@@ -127,6 +127,7 @@ const CONFIG_LINKS: Partial<Record<FeatureKey, readonly { to: string; label: str
   [FeatureKey.qualityReport]: [{ to: Route.quality, label: Copy.open }],
   [FeatureKey.leadFollowUp]: [{ to: Route.growth, label: Copy.configure }],
   [FeatureKey.reviewRequest]: [{ to: Route.growth, label: Copy.configure }],
+  [FeatureKey.returnAlert]: [{ to: Route.clinicServices, label: Copy.configureServices }],
   [FeatureKey.reactivation]: [{ to: Route.reactivation, label: ReactivationCopy.title }],
 };
 

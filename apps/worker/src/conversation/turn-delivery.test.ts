@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ContentType, InboundKind } from '@app/channels';
-import { createDb, MessageAuthor } from '@app/db';
+import { createDb, MessageAuthor, TenantStatus, turnStillCurrent } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { applyInboundEvents } from '../inbound/apply.ts';
 import { createFakeClock } from './clock.ts';
@@ -18,9 +18,13 @@ import {
 const db = createDb(process.env.DATABASE_URL ?? '');
 afterAll(() => db.client.$disconnect());
 
-async function pendingTurn() {
+async function pendingTurn({ status, text = 'oi' }: { status?: TenantStatus; text?: string } = {}) {
   const tenant = await db.client.tenant.create({
-    data: { name: 'Entrega (fictício)', slug: `del-${randomUUID()}` },
+    data: {
+      name: 'Entrega (fictício)',
+      slug: `del-${randomUUID()}`,
+      ...(status ? { status } : {}),
+    },
   });
   const tenantId = tenant.id;
   const channel = await db.withTenant(tenantId, (tx) =>
@@ -37,7 +41,7 @@ async function pendingTurn() {
           providerMessageId,
           contact: { bsuid: `BR.${randomUUID()}` },
           at: new Date(),
-          content: { type: ContentType.text, text: 'oi' },
+          content: { type: ContentType.text, text },
         },
       ],
     }),
@@ -132,5 +136,35 @@ describe('natural delivery (E-15)', () => {
       tx.message.findMany({ where: { author: MessageAuthor.ai }, select: { text: true } }),
     );
     expect(authors).toEqual([{ text: BUSY_MESSAGE }]);
+  });
+
+  it('invalidates the turn on abort, so a late effect tool cannot commit', async () => {
+    const { tenantId, request } = await pendingTurn();
+    const h = harness(() => new Promise(() => undefined));
+    const running = runTurn(db, { tenantId, ...request }, h.deps);
+    await until(() => h.typing.length > 0);
+    const turn = { conversationId: request.conversationId, version: request.version };
+    expect(await db.withTenant(tenantId, (tx) => turnStillCurrent(tx, turn))).toBe(true);
+    await h.clock.advance(45_000);
+    await running;
+    expect(await db.withTenant(tenantId, (tx) => turnStillCurrent(tx, turn))).toBe(false);
+  });
+
+  it('records the opt-out even when the tenant is restricted (no model call)', async () => {
+    const { tenantId, request } = await pendingTurn({
+      status: TenantStatus.restricted,
+      text: 'PARAR',
+    });
+    const h = harness(() => Promise.reject(new Error('the model must not be called')));
+    const running = runTurn(db, { tenantId, ...request }, h.deps);
+    const progress = { finished: false };
+    void running.finally(() => (progress.finished = true));
+    for (let attempt = 0; attempt < 200 && !progress.finished; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      await h.clock.advance(60_000); // the paced delay before the restricted notice goes out
+    }
+    await running;
+    const contact = await db.withTenant(tenantId, (tx) => tx.contact.findFirstOrThrow());
+    expect(contact.optOutAt).not.toBeNull();
   });
 });

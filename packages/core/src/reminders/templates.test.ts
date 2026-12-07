@@ -26,4 +26,16 @@ describe('templates', () => {
     expect(templateFor(PlannedKind.reminder, 0).template).toBe(MessageTemplates.reminder);
     expect(templateFor(PlannedKind.reminder, 1).templateAllowed).toBe(false);
   });
+
+  it('picks the button and extra-reminder templates (H-105, H-106)', () => {
+    expect(templateFor(PlannedKind.reminder, 0, true).template).toBe(
+      MessageTemplates.reminderButtons,
+    );
+    expect(templateFor(PlannedKind.riskReminder, 0).template).toBe(MessageTemplates.riskReminder);
+    expect(templateFor(PlannedKind.riskReminder, 0, true).template.buttons).toEqual([
+      'Confirmar',
+      'Remarcar',
+    ]);
+    expect(templateFor(PlannedKind.confirmation, 0, true).template.buttons).toBeUndefined();
+  });
 });

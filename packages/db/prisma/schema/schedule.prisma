@@ -91,6 +91,10 @@ enum ScheduledMessageKind {
   lead_follow_up
   /// M-12: the single review request after an attended appointment.
   review_request
+  /// H-104: the single return invitation after an attended appointment (ledger: one per appointment).
+  return_alert
+  /// H-105: the extra reminder for a booking at risk of a no-show.
+  risk_reminder
 }
 
 enum ScheduledMessageState {

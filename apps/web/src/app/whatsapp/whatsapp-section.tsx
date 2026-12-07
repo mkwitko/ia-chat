@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Route } from '@/routes';
 import { ApiError } from '@/lib/api';
 import { runEmbeddedSignup } from './embedded-signup';
+import { ConnectChecklist } from './connect-checklist';
+import { HelpButton } from '../support/help-button';
 import { HistoryImport } from './history-import';
 import {
   WhatsappError,
@@ -45,9 +47,11 @@ export function WhatsappConnect({ withHistory = true }: Readonly<{ withHistory?:
       )}
       {status.data && (!available || !appId || !configId) && <Unavailable />}
       {channel && <ChannelState channel={channel} withHistory={withHistory} />}
+      {appId && configId && !channel && <ConnectChecklist />}
       {appId && configId && (
         <ConnectButton ids={{ appId, configId }} label={channel ? Copy.reconnect : Copy.connect} />
       )}
+      {appId && configId && !channel && <HelpButton label={Copy.needHelp} />}
       <PaymentNote />
     </div>
   );
@@ -63,6 +67,7 @@ function Unavailable() {
       <Button asChild variant="outline" className="mt-1">
         <Link to={Route.simulator}>{Copy.offAction}</Link>
       </Button>
+      <HelpButton label={Copy.helpAction} />
     </div>
   );
 }

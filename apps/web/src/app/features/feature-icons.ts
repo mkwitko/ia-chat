@@ -1,5 +1,7 @@
 import {
   AudioLines,
+  BellRing,
+  CalendarClock,
   CalendarX,
   ClipboardCheck,
   FileText,
@@ -7,6 +9,7 @@ import {
   KanbanSquare,
   ListOrdered,
   MessageCircleReply,
+  MousePointerClick,
   Package,
   PiggyBank,
   QrCode,
@@ -34,5 +37,8 @@ export const FEATURE_ICON: Readonly<Record<FeatureKey, LucideIcon>> = {
   [FeatureKey.reactivation]: UserRoundPlus,
   [FeatureKey.crm]: KanbanSquare,
   [FeatureKey.qualityReport]: ClipboardCheck,
+  [FeatureKey.returnAlert]: CalendarClock,
+  [FeatureKey.noShowRiskReminder]: BellRing,
+  [FeatureKey.reminderButtons]: MousePointerClick,
   [FeatureKey.patientPreregistration]: UserRoundPen,
 };
