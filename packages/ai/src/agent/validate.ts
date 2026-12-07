@@ -1,6 +1,7 @@
 import { Sensitivity } from '@app/core';
 import { timeMatches, timesIn } from './clock-times.ts';
 import { datedSlotsIn, unknownSlots } from './dated.ts';
+import { discountPercentsIn } from './discount-claims.ts';
 import { CLINICAL, INTERNAL_TERMS, PAYMENT_CLAIMS, termPattern } from './reply-patterns.ts';
 import { ActionKind, type ToolFacts } from './facts.ts';
 
@@ -130,6 +131,11 @@ function moneyMatches(text: string) {
 
 function priceViolation(text: string, rules: ReplyRules): Violation | null {
   const values = centsIn(text);
+  // H-112: "10% de desconto" is a discount claim; only the discount tool makes one true.
+  const percents = discountPercentsIn(text);
+  if (percents.length && rules.pricesForbidden) return Violation.forbiddenPrice;
+  if (percents.some((percent) => !(rules.facts.percents ?? []).includes(percent)))
+    return Violation.unknownPrice;
   // H-88: only the deposit tool returns an amount; the sum to pay is not a price list.
   if (rules.pricesForbidden) {
     const deposit = new Set(rules.facts.cents);

@@ -20,6 +20,7 @@ import { legacyRoutes } from './app/clinic/legacy-redirect';
 import {
   AddressEditor,
   CalendarEditor,
+  DiscountsEditor,
   PackagesEditor,
   ServicesEditor,
   TeamEditor,
@@ -111,6 +112,7 @@ export const router = createBrowserRouter([
           { path: Route.clinicTimeOff, element: <TimeOffEditor /> },
           { path: Route.clinicProServices, element: <ProServicesEditor /> },
           { path: Route.clinicPackages, element: <PackagesEditor /> },
+          { path: Route.clinicDiscounts, element: <DiscountsEditor /> },
           { path: Route.clinicAddress, element: <AddressEditor /> },
           { path: Route.clinicTeam, element: <TeamEditor /> },
           { path: Route.clinicPayments, element: <PaymentsEditor /> },

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   FailureKind,
+  DiscountKind,
   FeatureKey,
   KnowledgeDocumentKind,
   ReadingKind,
@@ -98,6 +99,10 @@ async function seedAnamnesis(tx: Tx, ids: { tenantId: string; contactId: string 
       description: 'Sessão',
       amountCents: 25_000,
     },
+  });
+  // H-112: one discount for every service.
+  await tx.serviceDiscount.create({
+    data: { tenantId: ids.tenantId, kind: DiscountKind.percent, value: 10, condition: 'à vista' },
   });
 }
 

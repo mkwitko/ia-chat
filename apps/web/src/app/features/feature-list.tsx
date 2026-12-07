@@ -130,6 +130,7 @@ const CONFIG_LINKS: Partial<Record<FeatureKey, readonly { to: string; label: str
   [FeatureKey.reviewRequest]: [{ to: Route.growth, label: Copy.configure }],
   [FeatureKey.returnAlert]: [{ to: Route.clinicServices, label: Copy.configureServices }],
   [FeatureKey.reactivation]: [{ to: Route.reactivation, label: ReactivationCopy.title }],
+  [FeatureKey.serviceDiscounts]: [{ to: Route.clinicDiscounts, label: Copy.configure }],
 };
 
 function ConfigLinks({ feature }: Readonly<{ feature: FeatureKey }>) {

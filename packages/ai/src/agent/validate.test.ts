@@ -160,6 +160,7 @@ describe('facts from tool results', () => {
       cents: [18_000],
       times: ['15:00'],
       slots: ['07/01 15:00'],
+      percents: [],
       actions: ['booked'],
       links: [],
     });
