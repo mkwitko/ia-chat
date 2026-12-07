@@ -160,8 +160,12 @@ describe('return alert (H-104)', () => {
     expect(await sweep()).toBe(0);
   });
 
-  it('never goes to a client without opt-in, who opted out, or who booked again', async () => {
-    await client({ marketing: false });
+  it('is a service reminder: goes without a marketing opt-in (owner decision, 07/12/2026)', async () => {
+    await client({ marketing: false, windowOpen: true });
+    expect(await sweep()).toBe(1);
+  });
+
+  it('never goes to a client who opted out or who booked again', async () => {
     const out = await client();
     await inTenant((tx) =>
       recordConsent(tx, {
@@ -213,8 +217,17 @@ describe('return alert (H-104)', () => {
     expect(await sweep()).toBe(0);
   });
 
-  it('records a refusal on the QR code connection and does not try again', async () => {
+  it('goes on the QR code connection too', async () => {
     await client({ kind: 'qr_gateway', windowOpen: true });
+    expect(await sweep()).toBe(1);
+    expect(sent[0]?.via).toBe('text');
+  });
+
+  it('records a refusal when a person holds the conversation and does not try again', async () => {
+    const { contactId } = await client({ windowOpen: true });
+    await inTenant((tx) =>
+      tx.conversation.updateMany({ where: { contactId }, data: { control: 'human' } }),
+    );
     expect(await sweep()).toBe(0);
     expect(sent).toEqual([]);
     expect((await ledger()).map((row) => row.state)).toEqual([ScheduledMessageState.cancelled]);

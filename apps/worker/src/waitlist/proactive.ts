@@ -1,9 +1,7 @@
 import { renderTemplate, type MessageTemplate } from '@app/core';
 import {
-  ChannelKind,
   ConversationControl,
   MessageAuthor,
-  MessageCategory,
   lockConversation,
   proactiveGate,
   recordOutbound,
@@ -22,8 +20,6 @@ export const ProactiveOutcome = {
   noConversation: 'no_conversation',
   humanControl: 'human_control',
   windowClosed: 'window_closed',
-  /** Marketing never goes through the QR code connection (spec 03). */
-  channelBlocked: 'channel_blocked',
 } as const;
 export type ProactiveOutcome = (typeof ProactiveOutcome)[keyof typeof ProactiveOutcome];
 
@@ -38,10 +34,10 @@ export interface ProactiveMessage {
   text: string;
   now: Date;
   /**
-   * H-104: a marketing message (return alert). Needs the recorded marketing opt-in (H-57), the
-   * official channel, and outside the 24 h window goes as this approved template.
+   * H-104: a service reminder (return alert) that outside the 24 h window goes as this approved
+   * UTILITY template, like an appointment reminder (owner decision, 07/12/2026).
    */
-  marketing?: { template: MessageTemplate; params: string[] } | undefined;
+  template?: { template: MessageTemplate; params: string[] } | undefined;
 }
 
 type Channel = Pick<ReminderChannel, 'send'> & Partial<Pick<ReminderChannel, 'sendTemplate'>>;
@@ -53,8 +49,8 @@ export async function sendProactive(
   const route = await routeOf(tx, { message, canTemplate: Boolean(channel.sendTemplate) });
   if ('refusal' in route) return route.refusal;
   const { conversationId, windowOpen } = route;
-  const { tenantId, marketing } = message;
-  const template = !windowOpen ? marketing : undefined;
+  const { tenantId } = message;
+  const template = !windowOpen ? message.template : undefined;
   const text = template ? renderTemplate(template.template, template.params) : message.text;
   const { providerMessageId } =
     template && channel.sendTemplate
@@ -81,9 +77,8 @@ async function routeOf(
   tx: Tx,
   { message, canTemplate }: { message: ProactiveMessage; canTemplate: boolean },
 ): Promise<Route> {
-  const { contactId, now, marketing } = message;
-  const category = marketing ? MessageCategory.marketing : undefined;
-  const gate = await proactiveGate(tx, { contactId, now, category });
+  const { contactId, now } = message;
+  const gate = await proactiveGate(tx, { contactId, now });
   const stop = (outcome: ProactiveOutcome, conversationId: string | null): Route => ({
     refusal: { outcome, conversationId },
   });
@@ -91,12 +86,10 @@ async function routeOf(
   const conversation = await tx.conversation.findFirst({
     where: { contactId },
     orderBy: { lastMessageAt: { sort: 'desc', nulls: 'last' } },
-    select: { id: true, channel: { select: { kind: true } } },
+    select: { id: true },
   });
   if (!conversation) return stop(ProactiveOutcome.noConversation, null);
   const { id } = conversation;
-  if (marketing && conversation.channel.kind !== ChannelKind.cloud_api)
-    return stop(ProactiveOutcome.channelBlocked, id);
   const locked = await lockConversation(tx, id);
   if (locked?.control !== ConversationControl.ai) return stop(ProactiveOutcome.humanControl, id);
   const { windowExpiresAt } = await tx.conversation.findUniqueOrThrow({
@@ -104,7 +97,8 @@ async function routeOf(
     select: { windowExpiresAt: true },
   });
   const windowOpen = windowExpiresAt !== null && windowExpiresAt > now;
-  if (!windowOpen && !(marketing && canTemplate)) return stop(ProactiveOutcome.windowClosed, id);
+  if (!windowOpen && !(message.template && canTemplate))
+    return stop(ProactiveOutcome.windowClosed, id);
   return { conversationId: id, windowOpen };
 }
 

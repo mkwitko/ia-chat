@@ -3,7 +3,8 @@ import { TEMPLATE_LANGUAGE, type MessageTemplate } from '../reminders/templates.
 import { REACTIVATION_GREETING_FALLBACK } from './reactivation.ts';
 
 // H-104 (spec 03, "Alerta de retorno"): N days after the last attended appointment of a service,
-// one friendly invitation to book again. Marketing: same consent rules as reactivation (H-57).
+// one friendly reminder to book again. A UTILITY service reminder (owner decision, 07/12/2026):
+// it needs no marketing opt-in, only the absence of an opt-out.
 
 export const RETURN_MIN_DAYS = 7;
 export const RETURN_MAX_DAYS = 365;
@@ -13,11 +14,12 @@ export const RETURN_LOOKBACK_DAYS = 30;
 /** Empty (null) = off for that service. */
 export const returnAfterDaysSchema = z.int().min(RETURN_MIN_DAYS).max(RETURN_MAX_DAYS).nullable();
 
-/** The MARKETING template to register at Meta. {{1}} first name, {{2}} service, {{3}} business. */
+/** The UTILITY template, created at signup. {{1}} first name, {{2}} service, {{3}} business. */
 export const ReturnAlertTemplate = {
   name: 'alerta_retorno',
   language: TEMPLATE_LANGUAGE,
   body: 'Olá, {{1}}! Já faz um tempo desde o seu último atendimento de {{2}} no {{3}}. Que tal deixar o próximo combinado? É só responder esta mensagem. Para não receber mais avisos como este, responda PARAR.',
+  example: ['Joana', 'Sessão de quiropraxia', 'Consultório Exemplo'],
 } as const satisfies MessageTemplate;
 
 export function returnAlertParams(input: {

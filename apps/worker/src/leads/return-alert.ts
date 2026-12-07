@@ -13,9 +13,9 @@ import { ProactiveOutcome, sendProactive } from '../waitlist/proactive.ts';
 import { forEachTenantWith } from '../waitlist/tenants.ts';
 
 // H-104 (spec 03, "Alerta de retorno"): N days after the last attended appointment of a service
-// the client gets ONE invitation to book again. Same path and consent as reactivation (H-57):
-// marketing opt-in, official channel, AI control; inside the 24 h window as text, outside as the
-// approved template. The ledger row (kind return_alert, on the appointment) keeps it to one per
+// the client gets ONE invitation to book again. A service reminder, not marketing (owner decision,
+// 07/12/2026): only the opt-out gate and AI control, any channel; inside the 24 h window as text,
+// outside as the approved UTILITY template. The ledger row (kind return_alert, on the appointment) keeps it to one per
 // cycle: a client who booked meanwhile is never a candidate, and a new visit starts a new cycle.
 
 /** Appointments handled per tenant in one run: never a bulk send. */
@@ -52,8 +52,7 @@ export async function sweepReturnAlerts(deps: ReturnAlertDeps): Promise<number> 
 
 /**
  * Attended at least N days ago (not more than the lookback beyond that), and the last attended
- * visit of that service; no live future appointment; marketing opt-in and no opt-out (as in
- * reactivationCandidates); not alerted yet.
+ * visit of that service; no live future appointment; no opt-out; not alerted yet.
  */
 function dueAlerts(tx: Tx, now: Date): Promise<Due[]> {
   return tx.$queryRaw<Due[]>(Prisma.sql`
@@ -74,8 +73,6 @@ function dueAlerts(tx: Tx, now: Date): Promise<Due[]> {
       and c.opt_out_at is null
       and coalesce((select e.kind from consent_events e where e.contact_id = c.id
         and e.category = 'all' order by e.created_at desc, e.id desc limit 1), 'opt_in') <> 'opt_out'
-      and (select e.kind from consent_events e where e.contact_id = c.id
-        and e.category = 'marketing' order by e.created_at desc, e.id desc limit 1) = 'opt_in'
     order by a.starts_at asc
     limit ${MAX_PER_RUN}`);
 }
@@ -98,10 +95,10 @@ async function alert(tx: Tx, { deps, tenantId, businessName, item }: Ask) {
   });
   if (already > 0) return null;
   const params = returnAlertParams({ ...item, businessName });
-  const marketing = { template: ReturnAlertTemplate, params };
+  const template = { template: ReturnAlertTemplate, params };
   const text = renderTemplate(ReturnAlertTemplate, params);
   const result = await sendProactive(tx, {
-    message: { tenantId, contactId, text, now: deps.now, marketing },
+    message: { tenantId, contactId, text, now: deps.now, template },
     channel: deps.channel,
   }).catch((error: unknown) => {
     deps.alert(AlertEvent.jobFailed, { tenantId, code: SEND_FAILED }, error);

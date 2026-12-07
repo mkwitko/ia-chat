@@ -18,6 +18,8 @@ export interface MessageTemplate {
   body: string;
   /** H-106: quick-reply buttons (Meta allows up to three); their titles come back as the reply. */
   buttons?: readonly string[];
+  /** Fictional values Meta shows the reviewer when the body is not the reminder's four. */
+  example?: readonly string[];
 }
 
 /** H-106: the titles of the two buttons; the patient's tap arrives as this text. */

@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import { optionalText } from '../calendar/env.ts';
 import { decryptToken } from '../calendar/token-crypto.ts';
+import { ReturnAlertTemplate } from '../growth/return-alert.ts';
 import { MessageTemplates, type MessageTemplate } from '../reminders/templates.ts';
 
 /** Embedded Signup (E-24, spec 03). Without all of these the "Conectar WhatsApp" button is off. */
@@ -47,4 +48,5 @@ export const SIGNUP_TEMPLATES: readonly MessageTemplate[] = [
   MessageTemplates.reminderButtons,
   MessageTemplates.riskReminder,
   MessageTemplates.riskReminderButtons,
+  ReturnAlertTemplate,
 ];
