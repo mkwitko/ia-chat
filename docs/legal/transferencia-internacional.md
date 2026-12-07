@@ -6,6 +6,8 @@
 
 ## Checklist do dono, por prioridade
 
+**Situação em 07/12/2026:** o dono aceitou os DPAs de Cloudflare, Sentry, Vercel, Resend, Axiom e Langfuse. A conta do Langfuse está na região da UE (`cloud.langfuse.com`). O servidor Oracle fica em São Paulo. Falta pedir o aditivo com as cláusulas da ANPD a cada provedor (modelo abaixo).
+
 Contexto: a LGPD (art. 33) só permite enviar dado pessoal para fora do Brasil com um mecanismo válido. Nós usamos as **cláusulas-padrão contratuais da ANPD** (Resolução CD/ANPD nº 19/2024, Anexo II). O prazo para incorporá-las aos contratos existentes foi de **12 meses a partir da publicação (23/08/2024), ou seja, até 23/08/2025** (art. 2º, parágrafo único, da Resolução; lido em 30/11/2026). Já venceu e não encontrei prorrogação (não verificado em fonte posterior a 2025).
 
 Achado principal: nos DPAs públicos de OpenAI, Anthropic, Vercel, Cloudflare, Sentry, Resend, Langfuse (ClickHouse) e TypeSafe **não aparece** LGPD nem as cláusulas da ANPD; todos usam as cláusulas europeias (e, quando há, o Data Privacy Framework). Só o Google Cloud cita expressamente a LGPD e as "BR SCCs". Isso é o que estava escrito nas páginas lidas; um contrato negociado ou um aditivo pode dizer outra coisa. Correção de 01/12/2026: só temos contrato direto com quem tem conta nossa. Na IA, é só o Vercel; OpenAI, Anthropic e os demais modelos são suboperadores dele, cobertos pelo ZDR. Então, para cada provedor com conta nossa, o passo é: aceitar o DPA dele **e** pedir por escrito o aditivo com as cláusulas da ANPD (modelo: seção "Pedido ao provedor" abaixo). Se o provedor recusar, as saídas são: trocar de provedor, processar no Brasil, ou reduzir o dado enviado.
@@ -22,7 +24,7 @@ Achado principal: nos DPAs públicos de OpenAI, Anthropic, Vercel, Cloudflare, S
 | 8 | Axiom | A DPA vale pelos termos, sem assinatura; pedir cópia assinada e o aditivo ANPD em privacy@axiom.co | [DPA](https://axiom.co/docs/legal/data-processing) |
 | 9 | Resend | A DPA vale ao aceitar os termos; a versão assinada fica no painel. Pedir o aditivo ANPD | [DPA](https://resend.com/legal/dpa) |
 | 10 | Google (Cloud/OAuth do nosso projeto) | O DPA do Google Cloud tem as "BR SCCs" aplicadas automaticamente quando a LGPD incide e não há outro mecanismo. Conferir se o projeto do OAuth/Calendar está coberto por ele (não verificado) | [DPA Cloud](https://cloud.google.com/terms/data-processing-addendum) |
-| 11 | Oracle Cloud (servidor) | Conferir a região do servidor. Se for no Brasil, não há transferência. Região **não verificada** | não verificado |
+| 11 | Oracle Cloud (servidor) | Nada a fazer: o servidor está em São Paulo (`sa-saopaulo-1`, metadados da instância, 07/12/2026), então não há transferência internacional | — |
 
 Pontos que não dependem de assinatura e que o dono faz no mesmo dia: ligar ZDR e "Disallow Prompt Training" no Vercel (item 1) e confirmar a região de cada conta (Cloudflare, Langfuse, Sentry, Axiom). Depois de cada item, trocar o status na tabela abaixo e em [suboperadores.md](suboperadores.md).
 
@@ -45,7 +47,7 @@ Leitura: "LGPD/ANPD no DPA" é o que a página pública diz. Data de leitura de 
 | Axiom | Conforme região da conta (não verificado) | Identificadores e códigos técnicos, sem texto de mensagem | Não verificado | Não verificado | A fazer pelo dono | Vale pelos termos; assinada sob pedido a privacy@axiom.co |
 | Cloudflare (R2, Tunnel) | Conforme região do bucket (sem dica para a América do Sul) | Mídia (áudio, imagem, documento) e backup do banco | Cláusulas da UE, adendo UK, Data Privacy Framework, Global CBPR/PRP | Não cita | A fazer pelo dono | Vale "a partir da data em que o cliente assinou"; assinar no painel |
 | Resend | EUA (operação principal) | Nome e e-mail dos nossos clientes; nunca conteúdo de conversa | Cláusulas da UE, adendos UK e Suíça, Data Privacy Framework | Não cita | A fazer pelo dono | Ao aceitar os termos; versão assinada no painel |
-| Oracle Cloud (servidor) | Região não verificada | Todos os dados do serviço | Não se aplica se a região for no Brasil | Não verificado | A fazer pelo dono (conferir região) | Não verificado |
+| Oracle Cloud (servidor) | Brasil (São Paulo, `sa-saopaulo-1`, conferido em 07/12/2026) | Todos os dados do serviço | Não há transferência | Não se aplica | Sem pendência | Termos da Oracle |
 | Meta (WhatsApp Cloud API) | Exterior | Telefone, nome, mensagens e mídia | Contratado pelo cliente, na conta dele | A página de termos de tratamento lida cita só GDPR e não menciona o WhatsApp | Do cliente | Cliente, no cadastro Meta |
 | Google (Agenda, login) | Exterior | Eventos de agenda; nome e e-mail do login | Google Cloud: cláusulas BR SCCs aplicadas quando a LGPD incide | Sim, no DPA do Google Cloud (Anexo 3, Brasil) | A conferir | Ver item 10; para o cliente, conta dele |
 | Asaas | Brasil | Dados de cobrança dos nossos clientes | Não há transferência | Não se aplica | Sem pendência | Termos do Asaas |
