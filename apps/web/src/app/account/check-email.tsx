@@ -39,10 +39,12 @@ interface CheckEmailProps {
   after: string;
   /** Sign-in page, back to the invitation afterwards. */
   loginHref: string;
+  /** Wrong address: back to the form to type another. */
+  onChangeEmail: () => void;
 }
 
 /** After sign-up: the link is in the inbox; resend (with a cooldown) if it did not arrive. */
-export function CheckEmail({ email, after, loginHref }: Readonly<CheckEmailProps>) {
+export function CheckEmail({ email, after, loginHref, onChangeEmail }: Readonly<CheckEmailProps>) {
   const [resent, setResent] = useState(false);
   const cooldown = useResendCooldown();
   const action = useAuthAction();
@@ -62,6 +64,9 @@ export function CheckEmail({ email, after, loginHref }: Readonly<CheckEmailProps
       <FormAlert message={action.error} />
       <Button variant="outline" disabled={action.pending || waiting} onClick={() => void resend()}>
         {waiting ? Copy.resendIn(cooldown.left) : Copy.resend}
+      </Button>
+      <Button variant="ghost" onClick={onChangeEmail}>
+        {Copy.changeEmail}
       </Button>
       <Link
         to={loginHref}
