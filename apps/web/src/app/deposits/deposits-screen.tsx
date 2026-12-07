@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/api';
 import { formatCents } from '@/lib/money';
 import { notifyError } from '@/lib/notify';
 import { Route } from '@/routes';
+import { PendingCharges } from '../charges/pending-charges';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { EmptyArt } from '../screens/empty-art';
@@ -63,6 +64,7 @@ export function DepositsScreen() {
           </AnimatePresence>
         </ul>
       )}
+      <PendingCharges />
     </EditorScreen>
   );
 }

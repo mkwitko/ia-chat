@@ -667,4 +667,11 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] `POST /api/config-by-text/propose` (não escreve) e `/apply` (mesmas rotas dos formulários, auditoria própria sem a frase); só o dono; "não entendi" com links (`apps/api/src/config-text/config-text.test.ts`)
 - [x] Painel: Conta › Configurar falando, lista antes e depois, Aplicar e Descartar
 - [x] Spec 10 e H-109
+### REC-05 Cobrança de sessão e pacote pela chave Pix (decisão do dono, 07/12/2026, H-107)
+- [x] **(teste primeiro)** Cobrança, "Recebi", desfazer, pacote criado e removido, cancelada não paga (`packages/db/src/charges/charges.test.ts`)
+- [x] Migrations `session_charges` (RLS) e recurso `session_pix_charge` (Agenda); linha de fixture no teste de isolamento
+- [x] API: gerar, listar, enviar na conversa, confirmar, desfazer, cancelar (`apps/api/src/charges/charges.test.ts`)
+- [x] Ferramenta `enviar_pix_de_pagamento` com o código escrito por código (`apps/worker/src/agent/charge-tool.test.ts`)
+- [x] Painel: "Cobrar por Pix" na ficha e no atendimento; "Cobranças para confirmar" em `/sinais`; recurso em Recursos
+- [ ] Comprovante por imagem casado com a cobrança (adiado, ver H-107)
 - Pronto quando: os testes acima passam.

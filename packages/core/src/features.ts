@@ -25,6 +25,7 @@ export const Feature = {
   reminderButtons: 'reminder_buttons',
   /** Research 09 #15 (H-110): ask the new patient for name, birth date and how they found us. */
   patientPreregistration: 'patient_preregistration',
+  sessionPixCharge: 'session_pix_charge',
 } as const;
 export type Feature = (typeof Feature)[keyof typeof Feature];
 
@@ -48,6 +49,7 @@ export const FEATURE_PLAN = {
   [Feature.noShowRiskReminder]: PlanId.agenda,
   [Feature.reminderButtons]: PlanId.agenda,
   [Feature.patientPreregistration]: PlanId.agenda,
+  [Feature.sessionPixCharge]: PlanId.agenda,
 } as const satisfies Record<Feature, PlanId>;
 
 /**

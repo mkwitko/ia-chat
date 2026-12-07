@@ -120,6 +120,7 @@ function LockedFeature({ state }: Readonly<{ state: FeatureState }>) {
 
 /** Where each feature is configured (H-52 deposits; H-56 the automatic messages). */
 const CONFIG_LINKS: Partial<Record<FeatureKey, readonly { to: string; label: string }[]>> = {
+  [FeatureKey.sessionPixCharge]: [{ to: Route.deposits, label: DepositsCopy.title }],
   [FeatureKey.pixDeposit]: [
     { to: Route.depositSettings, label: DepositsCopy.settingsLink },
     { to: Route.deposits, label: DepositsCopy.title },

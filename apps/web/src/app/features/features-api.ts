@@ -25,6 +25,7 @@ export const FeatureKey = {
   noShowRiskReminder: 'no_show_risk_reminder',
   reminderButtons: 'reminder_buttons',
   patientPreregistration: 'patient_preregistration',
+  sessionPixCharge: 'session_pix_charge',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 

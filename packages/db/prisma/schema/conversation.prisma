@@ -51,6 +51,7 @@ model Contact {
   clientPackages      ClientPackage[]     @relation("ClientPackage_contact")
   anamnesisForms      AnamnesisForm[]     @relation("AnamnesisForm_contact")
   bookingLinks        BookingLink[]       @relation("BookingLink_contact")
+  sessionCharges      SessionCharge[]     @relation("SessionCharge_contact")
 
   @@unique([tenantId, id])
   @@unique([tenantId, bsuid])

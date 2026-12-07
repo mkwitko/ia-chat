@@ -34,6 +34,7 @@ enum FeatureKey {
   no_show_risk_reminder
   reminder_buttons
   patient_preregistration
+  session_pix_charge
 }
 
 /// H-52 (spec 05, "Alternativa sem integração"): the professional's own Pix key for the patient's

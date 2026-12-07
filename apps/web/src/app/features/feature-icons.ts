@@ -5,6 +5,7 @@ import {
   CalendarX,
   ClipboardCheck,
   FileText,
+  HandCoins,
   IdCard,
   KanbanSquare,
   ListOrdered,
@@ -41,4 +42,5 @@ export const FEATURE_ICON: Readonly<Record<FeatureKey, LucideIcon>> = {
   [FeatureKey.noShowRiskReminder]: BellRing,
   [FeatureKey.reminderButtons]: MousePointerClick,
   [FeatureKey.patientPreregistration]: UserRoundPen,
+  [FeatureKey.sessionPixCharge]: HandCoins,
 };
