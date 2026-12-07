@@ -5,8 +5,10 @@ import * as z from 'zod';
 
 // H-96/H-97: the gold set's file. Each item keeps the agent's label (`product`, `reason`) and,
 // once the owner labelled it on the gold page (gold-page.ts), the owner's (`owner`), which wins.
+// H-98: the default set is batch 8 (gold/b8.json), judged in the run by the paid judge, so each
+// input is exactly what that judge read (tool results and database line); b6 stays for --file.
 
-export const GOLD_FILE = new URL('./gold/b6.json', import.meta.url).pathname;
+export const GOLD_FILE = new URL('./gold/b8.json', import.meta.url).pathname;
 export const Split = { dev: 'dev', holdout: 'holdout' } as const;
 
 const lineSchema = z.object({ speaker: z.enum(Speaker), text: z.string() });

@@ -1,4 +1,5 @@
-// H-96: the judge measured against the gold set (gold/b6.json): 27 batch-6 conversations,
+// H-96: the judge measured against the gold set (H-98: gold/b8.json by default, b6 by --file),
+// first 27 batch-6 conversations,
 // synthetic, labelled product failure yes/no against the rules of 06/12/2026, each stored with the
 // judge input built then (facts, transcript, database line), so a calibration needs no lab
 // database. Agent labels: decided by reading the transcript (reason per item; the judges' tags

@@ -1,4 +1,4 @@
-import { EndReason, Speaker, Verdict } from '@app/ai/lab';
+import { EndReason, JudgeScope, Speaker, Verdict } from '@app/ai/lab';
 import * as z from 'zod';
 import { FailureSource } from './conversation.ts';
 import { findingSchema } from './findings.ts';
@@ -22,6 +22,15 @@ export const strongSchema = judgeSchema.extend({
   shadow: z.boolean().optional(),
 });
 export type StrongJudgement = z.infer<typeof strongSchema>;
+
+const lineSchema = z.object({ speaker: z.enum(Speaker), text: z.string() });
+
+/** H-98: exactly what the paid judge read (facts, conversation with tool lines, database line). */
+export const judgeInputSchema = z.object({
+  facts: z.string(),
+  lines: z.array(lineSchema),
+  scope: z.enum(JudgeScope),
+});
 
 const toolSchema = z.object({ tool: z.string(), output: z.unknown(), reply: z.number() });
 
@@ -48,9 +57,10 @@ export const labRecordSchema = z.object({
   /** H-96: the paid second opinion, when the free judge failed the conversation. */
   strong: strongSchema.optional(),
   tools: z.array(toolSchema).optional(),
+  judgeInput: judgeInputSchema.optional(),
   passed: z.boolean(),
   microUsd: z.string(),
   neurons: z.number(),
-  lines: z.array(z.object({ speaker: z.enum(Speaker), text: z.string() })),
+  lines: z.array(lineSchema),
 });
 export type LabRecord = z.infer<typeof labRecordSchema>;

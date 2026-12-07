@@ -42,7 +42,7 @@ describe('gold set', () => {
 
   it('reads the committed set', () => {
     const items = readGold();
-    expect(items).toHaveLength(27);
+    expect(items).toHaveLength(23);
     expect(items.every((entry) => goldLabel(entry) !== undefined)).toBe(true);
   });
 });
