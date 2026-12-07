@@ -9,7 +9,6 @@ import { CardList, Note, Section } from '../screens/section';
 import { CountMetric, DurationMetric, MetricGrid, RateMetric } from './metric';
 import { useQuality, type QualityWeek } from './quality-api';
 import { QualityCopy as Copy } from './quality-copy';
-import { ReviewSection } from './review-section';
 import { ResultsCopy } from './results-copy';
 import { durationOf, rateOf } from './results-model';
 
@@ -37,7 +36,6 @@ export function QualityScreen() {
       )}
       {quality.data && !quality.data.week && <Note>{Copy.empty}</Note>}
       {quality.data?.week && <Week week={quality.data.week} minSample={quality.data.minSample} />}
-      {quality.data?.review && <ReviewSection review={quality.data.review} />}
     </Screen>
   );
 }

@@ -1,6 +1,6 @@
 import { SimRole, type SimulatedMessage } from './simulator-api';
 
-// Fictional conversations (H-113): shown while the simulator is locked. No real patient data.
+// Fictional conversations (H-114): shown while the simulator is locked. No real patient data.
 
 export interface ExampleChat {
   title: string;

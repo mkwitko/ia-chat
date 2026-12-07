@@ -41,7 +41,14 @@ export interface MetaOverview {
   top: { id: string; name: string; serviceUsed: number; estimatedCostCents: number }[];
 }
 
+/** H-113: the judge's weekly grades, an internal record (never shown to the professional). */
+export interface ReviewRecord {
+  weeks: { weekStart: string; reviewed: number; passed: number }[];
+  failed: { conversationId: string; failures: string[] }[];
+}
+
 export interface TenantConversations {
+  review: ReviewRecord;
   costs: { conversationId: string; costCents: number }[];
   issues: { conversationId: string; state: string; turns: number }[];
   handoffs: { conversationId: string; reason: string | null }[];

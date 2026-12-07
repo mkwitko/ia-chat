@@ -5,7 +5,7 @@ import type { PermissionRequest } from '../auth/access.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 
 /**
- * H-113 (owner, 07/12/2026): no AI before the setup fee. Open once the fee's first installment is
+ * H-114 (owner, 07/12/2026): no AI before the setup fee. Open once the fee's first installment is
  * paid (`paid`), the fee is waived, or the tenant is active (paying, or a courtesy account the
  * operator opened).
  */

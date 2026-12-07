@@ -3,7 +3,7 @@
 // the API ever runs on several instances.
 
 export const SIMULATOR_TURNS_PER_HOUR = 30;
-/** H-113: on top of the hourly cap, so a tenant cannot spend the whole AI bill in a day. */
+/** H-114: on top of the hourly cap, so a tenant cannot spend the whole AI bill in a day. */
 export const SIMULATOR_TURNS_PER_DAY = 100;
 const HOUR_MS = 3_600_000;
 const HOURS_PER_DAY = 24;

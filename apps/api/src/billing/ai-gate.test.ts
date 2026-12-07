@@ -6,7 +6,7 @@ import { fakeGateway, type Step } from '../simulator/fake-gateway.ts';
 import { SIMULATOR_USAGE_PREFIX } from '../simulator/simulator-routes.ts';
 import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
 
-// H-113 (owner, 07/12/2026): no AI before the setup fee. The simulator stands for every gated route.
+// H-114 (owner, 07/12/2026): no AI before the setup fee. The simulator stands for every gated route.
 
 const PATH = '/api/simulator';
 const steps: Step[] = [{ text: 'Olá!' }, { text: 'Olá!' }, { text: 'Olá!' }];

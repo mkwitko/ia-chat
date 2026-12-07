@@ -8,7 +8,7 @@ import { Bubble } from './chat';
 import { EXAMPLE_CHATS } from './simulator-examples';
 import { SimulatorCopy as Copy } from './simulator-copy';
 
-/** H-113: before the setup fee's first installment the simulator is closed; examples stay. */
+/** H-114: before the setup fee's first installment the simulator is closed; examples stay. */
 export function SimulatorLocked() {
   return (
     <EditorScreen

@@ -3,7 +3,7 @@ export const HttpStatus = {
   created: 201,
   badRequest: 400,
   unauthorized: 401,
-  /** No AI before the setup fee (owner, 07/12/2026, H-113). */
+  /** No AI before the setup fee (owner, 07/12/2026, H-114). */
   paymentRequired: 402,
   forbidden: 403,
   notFound: 404,

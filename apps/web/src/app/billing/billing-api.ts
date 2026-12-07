@@ -36,7 +36,7 @@ export interface Billing {
   /** Fee refunded if the assistant is not answering within these business days of paying it. */
   setupGuaranteeBusinessDays: number;
   setupFeeDue: boolean;
-  /** H-113: false until the fee's first installment is paid; the AI helpers stay locked. */
+  /** H-114: false until the fee's first installment is paid; the AI helpers stay locked. */
   aiAllowed: boolean;
   /** Plan chosen and fee charged; the first month waits for "Ligar o assistente". */
   awaitingActivation: boolean;

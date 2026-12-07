@@ -218,7 +218,7 @@ export function freshCpf(): string {
   return [...digits, first, check([...digits, first])].join('');
 }
 
-/** The setup fee is waived, so routes that call a model open (H-113). */
+/** The setup fee is waived, so routes that call a model open (H-114). */
 export async function grantAi(ctx: TestContext, tenantId: string): Promise<void> {
   await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { setupFee: 'waived' } });
 }
