@@ -641,3 +641,10 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] Painel: "Cobrar por Pix" na ficha e no atendimento; "Cobranças para confirmar" em `/sinais`; recurso em Recursos
 - [ ] Comprovante por imagem casado com a cobrança (adiado, ver H-107)
 - Pronto quando: os testes acima passam.
+
+### REC-06 Resumo do dia para o profissional (decisão do dono, 07/12/2026, H-108)
+- [x] **(teste primeiro)** Contagens, texto sem nome, recurso desligado, dia vazio e horário padrão 07:30 (`apps/worker/src/agenda/daily-summary.test.ts`)
+- [x] Migrations `daily_summary_minute` e recurso `daily_summary` (Essencial, desligado por padrão); fila `agenda.daily_summary` na mesma varredura do resumo noturno
+- [x] Conta > Avisos: horário do resumo; Recursos: cartão "Resumo do dia de manhã"
+- [ ] Versão por WhatsApp para o número do profissional (adiada: falta modelo UTILITY e endereço sem conversa, ver H-108)
+- Pronto quando: os testes acima passam.

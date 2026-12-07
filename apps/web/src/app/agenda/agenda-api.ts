@@ -86,6 +86,7 @@ export interface RuleWindow {
 export interface AvailabilityView {
   timezone: string;
   nightlySummaryMinute: number;
+  dailySummaryMinute: number;
   professionalId: string | null;
   rules: RuleWindow[];
 }
@@ -112,6 +113,7 @@ export const Path = {
   slots: '/api/agenda/slots',
   appointments: '/api/agenda/appointments',
   summary: '/api/agenda/summary-time',
+  dailySummary: '/api/agenda/daily-summary-time',
   patients: '/api/patients',
   availability: '/api/availability',
   timeOffs: '/api/time-offs',
@@ -200,6 +202,10 @@ export const useSaveRules = (professionalId?: string) =>
 export const useSaveSummaryTime = () =>
   useWrite([Path.availability], (minute: number) =>
     api(Path.summary, { method: Method.put, body: { minute } }),
+  );
+export const useSaveDailySummaryTime = () =>
+  useWrite([Path.availability], (minute: number) =>
+    api(Path.dailySummary, { method: Method.put, body: { minute } }),
   );
 export const useCreateTimeOff = (professionalId?: string) =>
   useWrite([Path.timeOffs, Path.agenda], (body: TimeOffInput) =>

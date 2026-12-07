@@ -31,6 +31,7 @@ enum FeatureKey {
   crm
   quality_report
   session_pix_charge
+  daily_summary
 }
 
 /// H-52 (spec 05, "Alternativa sem integração"): the professional's own Pix key for the patient's

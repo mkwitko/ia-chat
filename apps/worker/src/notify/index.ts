@@ -12,6 +12,7 @@ import {
   type Notifier,
 } from './push.ts';
 import { buildSummaryNotice, type SummaryNotifier } from './summary-notice.ts';
+import type { Notice } from './reasons.ts';
 
 export { NotifyReason } from './reasons.ts';
 export type { Notifier } from './push.ts';
@@ -21,6 +22,7 @@ const PRODUCTION_WITHOUT_KEYS =
   'PUSH_VAPID_PUBLIC_KEY, PUSH_VAPID_PRIVATE_KEY and PUSH_SUBJECT are required in production: ' +
   'the professional must be notified of urgencies (RN-38, E-16)';
 const SUMMARY_REASON = 'nightly_summary';
+const DAILY_REASON = 'daily_summary';
 
 export interface NotifierSetup {
   db: Db;
@@ -57,4 +59,12 @@ export function startSummaryNotifier(setup: NotifierSetup): SummaryNotifier {
 /** The same delivery for any owner notice built elsewhere (the weekly report). */
 export function startDelivery(setup: NotifierSetup): Deliver {
   return createDelivery(deps(setup));
+}
+
+/** H-108: the same delivery for the morning summary (counts and times only). */
+export function startDailyNotifier(
+  setup: NotifierSetup,
+): (tenantId: string, notice: Notice) => Promise<void> {
+  const deliver = createDelivery(deps(setup));
+  return (tenantId, notice) => deliver(tenantId, notice, { reason: DAILY_REASON });
 }

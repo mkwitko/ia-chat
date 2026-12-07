@@ -75,6 +75,10 @@ export const FeaturesCopy = defineMessages({
         label: 'Relatório de qualidade',
         hint: 'Toda segunda, em Resultados: quantas conversas foram para você, quantas ficaram sem resposta e que perguntas vale a pena ensinar ao assistente.',
       },
+      [FeatureKey.dailySummary]: {
+        label: 'Resumo do dia de manhã',
+        hint: 'Toda manhã, no horário que você escolher, um aviso no celular com os atendimentos de hoje, Pix para confirmar, conversas esperando você e atendimentos de ontem para marcar. O aviso mostra só números, nunca nomes nem mensagens. Nasce desligado.',
+      },
       [FeatureKey.sessionPixCharge]: {
         label: 'Cobrar sessão ou pacote por Pix',
         hint: 'Na ficha do cliente você gera o Pix da sessão ou do pacote e envia na conversa; o assistente também envia quando o cliente pergunta como pagar. O dinheiro vai direto para a sua chave e só vale quando você marca “Recebi”.',

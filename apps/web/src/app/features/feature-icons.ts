@@ -13,6 +13,7 @@ import {
   QrCode,
   ReceiptText,
   Star,
+  Sunrise,
   UserRoundPlus,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,4 +36,5 @@ export const FEATURE_ICON: Readonly<Record<FeatureKey, LucideIcon>> = {
   [FeatureKey.crm]: KanbanSquare,
   [FeatureKey.qualityReport]: ClipboardCheck,
   [FeatureKey.sessionPixCharge]: HandCoins,
+  [FeatureKey.dailySummary]: Sunrise,
 };

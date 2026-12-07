@@ -21,6 +21,7 @@ export const Feature = {
   crm: 'crm',
   qualityReport: 'quality_report',
   sessionPixCharge: 'session_pix_charge',
+  dailySummary: 'daily_summary',
 } as const;
 export type Feature = (typeof Feature)[keyof typeof Feature];
 
@@ -41,6 +42,7 @@ export const FEATURE_PLAN = {
   [Feature.crm]: PlanId.pro,
   [Feature.qualityReport]: PlanId.pro,
   [Feature.sessionPixCharge]: PlanId.agenda,
+  [Feature.dailySummary]: PlanId.essencial,
 } as const satisfies Record<Feature, PlanId>;
 
 /**
@@ -53,6 +55,7 @@ const OFF_BY_DEFAULT: ReadonlySet<Feature> = new Set([
   Feature.noShowFollowUp,
   Feature.leadFollowUp,
   Feature.reviewRequest,
+  Feature.dailySummary,
 ]);
 
 export const FEATURES: readonly Feature[] = Object.values(Feature);

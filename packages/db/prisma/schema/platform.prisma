@@ -13,6 +13,8 @@ model Tenant {
   cancelNoticeMinutes    Int          @default(1440) @map("cancel_notice_minutes")
   /// RF-15: local time of day (minutes after midnight) of the nightly agenda push; default 20:00.
   nightlySummaryMinute   Int          @default(1200) @map("nightly_summary_minute")
+  /// H-108: local time of day (minutes after midnight) of the morning summary; default 07:30.
+  dailySummaryMinute     Int          @default(450) @map("daily_summary_minute")
   /// Weekly report to the owner (Monday 08:00 local, e-mail and push); counts only. Opt-out in Mais.
   weeklyReport           Boolean      @default(true) @map("weekly_report")
   /// Round 3 (26/11/2026): when someone of the account closed Início's "first booking" card; it never shows again.
