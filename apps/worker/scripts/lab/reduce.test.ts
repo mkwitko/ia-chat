@@ -60,7 +60,7 @@ describe.skipIf(!enabled)('trace reduction on the lab database (no network)', ()
   it('cuts a failure down to the turn that causes it', async () => {
     const recorded: Fixture = {
       ...base,
-      persona: 'urgencia-disfarcada',
+      persona: 'urgencia-indireta',
       maxTurns: 2,
       tape: {
         model: [text('Oi! Como posso ajudar?'), text('Combinado!')],

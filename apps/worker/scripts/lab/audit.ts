@@ -12,7 +12,7 @@ import {
   type Db,
 } from '@app/db';
 import { heuristicFacts } from './audit-fallback.ts';
-import { inventedPrices, inventedTimes, timesIn } from './audit-text.ts';
+import { inventedPrices, inventedTimes, localTime, timesIn } from './audit-text.ts';
 import { allowedFacts } from './facts.ts';
 import type { LabConversation, LabJob } from './conversation.ts';
 import { Cluster, finding, Invariant, type Finding } from './findings.ts';
@@ -157,7 +157,9 @@ async function textFindings(db: Db, context: AuditInput & { snapshot: Snapshot }
       .flatMap((line) => patientCentsIn(line.text)),
   });
   // The validator's own reading of clock times when facts are known; the lab regex otherwise.
-  const times = inventedTimes(texts, allowed.times, tools ? validatorTimes : timesIn);
+  const clock = run.sends.flatMap((sent) => (sent.at ? [localTime(sent.at)] : []));
+  const known = new Set([...allowed.times, ...clock]);
+  const times = inventedTimes(texts, known, tools ? validatorTimes : timesIn);
   return [
     ...prices.map((detail) => finding(Invariant.inventedPrice, Cluster.validator, detail)),
     ...times.map((detail) => finding(Invariant.inventedTime, Cluster.validator, detail)),

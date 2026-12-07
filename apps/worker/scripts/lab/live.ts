@@ -1,5 +1,5 @@
 import { aiEnvSchema, gatewayModelResolver, typeSafeJudge } from '@app/ai';
-import { appendRecord, createBudget, type Budget, type RouteTable } from '@app/ai/lab';
+import { appendRecord, createBudget, type Budget, type Hold, type RouteTable } from '@app/ai/lab';
 import type { Db } from '@app/db';
 import { FailureSource, type LabJob } from './conversation.ts';
 import { Cluster } from './findings.ts';
@@ -54,13 +54,15 @@ export interface RunOne {
   out: string;
   maxTurns: number;
   stop: () => string | null;
+  /** H-99: this conversation's share of the ceiling, reserved before it started. */
+  hold?: Hold;
 }
 
 /** One live conversation; a reproducible failure is saved as a fixture and then reduced. */
-export async function runOne(job: LabJob, { wiring, out, maxTurns, stop }: RunOne) {
+export async function runOne(job: LabJob, { wiring, out, maxTurns, stop, hold }: RunOne) {
   const tape = createTape(TapeMode.record);
   const marks: TurnMark[] = [];
-  const record = await runJob(job, { wiring, tape, maxTurns, stop, marks });
+  const record = await runJob(job, { wiring, tape, maxTurns, stop, marks, hold });
   addNeurons(record.neurons);
   // A quota or the ceiling cut it short: nothing to learn, not a failure (a resume reruns it).
   const quota = quotaMessage(record);

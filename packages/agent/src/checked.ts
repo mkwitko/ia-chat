@@ -41,6 +41,8 @@ const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'disse que o pagamento ou o sinal foi recebido sem a ferramenta mostrar o sinal pago; diga que o profissional confirma o recebimento',
   [Violation.forbiddenTerm]: 'usou um termo proibido pela especialidade',
   [Violation.clinicalConduct]: 'deu orientação clínica',
+  [Violation.internalTerm]:
+    'usou uma palavra interna (perfil, ferramenta, sistema, prompt, base de conhecimento); fale como a recepção ("aceitamos Pix"), sem dizer de onde vem a informação',
   [Violation.unknownLink]:
     'escreveu um link de agendamento que não veio de enviar_link_agendamento; use só o link que a ferramenta devolveu',
 };
@@ -108,6 +110,8 @@ async function check(
     knownSlots: [...committedLines(input), ...textOf(input, ASSISTANT_ROLE)].flatMap(datedSlotsIn),
     // Live appointments: a reply may restate them ("está marcada para quarta às 11h").
     bookedTimes: input.state.appointments.flatMap(timesIn),
+    // H-99: "que horas são?" answered with the state's clock is no invented time.
+    now: input.state.now,
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
   });
   if (violations.length || input.profile.sensitivity !== Sensitivity.health) return violations;

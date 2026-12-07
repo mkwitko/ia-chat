@@ -19,10 +19,12 @@ export interface CapturedSend {
   /** Control and turn_version read inside the sending transaction (the send lock's row). */
   control: ConversationControl | null;
   turnVersion: number | null;
+  /** H-99: the lab clock when it went out ("são 9h06" is that clock, not an invented time). */
+  at?: Date;
 }
 
 /** The channel sender: records what would go out, with the conversation row it saw. */
-export function captureSender(sent: CapturedSend[]): TurnDeps['send'] {
+export function captureSender(sent: CapturedSend[], now?: () => Date): TurnDeps['send'] {
   return async (tx: Tx, { conversationId, text }) => {
     const row = await tx.conversation.findUnique({ where: { id: conversationId } });
     sent.push({
@@ -30,6 +32,7 @@ export function captureSender(sent: CapturedSend[]): TurnDeps['send'] {
       text,
       control: row?.control ?? null,
       turnVersion: row?.turnVersion ?? null,
+      ...(now && { at: now() }),
     });
     return { providerMessageId: `wamid.lab.${randomUUID()}` };
   };

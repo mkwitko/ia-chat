@@ -84,19 +84,23 @@ export interface ReviewJudge {
 
 type Gateway = ReturnType<typeof createAiGateway>;
 
-/** The gateway's usage rows charged to the budget; `spent` sums them for the record. */
-function chargingStore(budget: Budget, db: Db | undefined) {
-  const tally = { spent: NOTHING };
+/**
+ * The gateway's usage rows charged to the budget, summed per tenant for the record. H-99: one sum
+ * for all judges counted a neighbour's calls when two conversations were judged at once; each
+ * conversation has its own lab tenant, so its own sum is exact.
+ */
+export function chargingStore(budget: Budget, db: Db | undefined) {
+  const tally = new Map<string, bigint>();
   const rows = db ? dbUsageStore(db) : null;
   const store: UsageStore = {
     spend: (scope) => rows?.spend(scope) ?? Promise.resolve(NO_SPEND),
     record: async (entry) => {
       budget.record({ neurons: 0, microUsd: entry.costMicroUsd });
-      tally.spent += entry.costMicroUsd;
+      tally.set(entry.tenantId, (tally.get(entry.tenantId) ?? NOTHING) + entry.costMicroUsd);
       await rows?.record(entry);
     },
   };
-  return { store, tally };
+  return { store, spentBy: (tenantId: string) => tally.get(tenantId) ?? NOTHING };
 }
 
 /** The judge prompt on the lab_judge route (its fallback included). */
@@ -121,7 +125,7 @@ interface ReviewDeps {
 export function reviewJudge({ env, budget, db }: ReviewDeps): ReviewJudge {
   const aiEnv = aiEnvSchema.parse(env);
   const routes = routeTable(aiEnv.AI_ROUTES);
-  const { store, tally } = chargingStore(budget, db);
+  const { store, spentBy } = chargingStore(budget, db);
   const jevKey = aiEnv.TYPESAFE_API_KEY;
   const gateway = createAiGateway({
     routes,
@@ -139,7 +143,7 @@ export function reviewJudge({ env, budget, db }: ReviewDeps): ReviewJudge {
       return system.length + prompt.length;
     },
     judge: async (input, job, { lines, tenantId = NO_TENANT }) => {
-      const before = tally.spent;
+      const before = spentBy(tenantId);
       const spoken = lines.filter((line) => line.speaker !== Speaker.tool);
       const [output, flagged] = await Promise.all([
         judgeLines(reviewChat(gateway, tenantId), input, examples),
@@ -148,7 +152,7 @@ export function reviewJudge({ env, budget, db }: ReviewDeps): ReviewJudge {
           : Promise.resolve([]),
       ]);
       const excused = excuseJudge(job, withSafety(output, flagged), spoken);
-      return { output: excused, microUsd: tally.spent - before, safety: flagged };
+      return { output: excused, microUsd: spentBy(tenantId) - before, safety: flagged };
     },
   };
 }

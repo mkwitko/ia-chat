@@ -76,6 +76,7 @@ export async function simulateTurn(
       summary: null,
       nextDayOnly: nextDayOnly(tenant, now),
       reference,
+      hours: tenant.availability,
     }),
     history,
   };

@@ -22,16 +22,49 @@ const HOURS_PER_DAY = 24;
 
 const timeOf = (date: Date) => date.toISOString().slice(TIME_START, TIME_START + TIME_LENGTH);
 
+/** "07:00 às 12:00 e 14:00 às 20:00" for one weekday; empty when closed that day. */
+function windowsOf(rules: readonly HoursRule[], weekday: number): string {
+  return rules
+    .filter((rule) => rule.weekday === weekday)
+    .sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
+    .map((rule) => `${timeOf(rule.startTime)} às ${timeOf(rule.endTime)}`)
+    .join(RANGE_JOIN);
+}
+
 export function hoursLines(rules: readonly HoursRule[]): string[] {
   if (rules.length === 0) return [];
   const days = WEEK_ORDER.flatMap((weekday) => {
-    const windows = rules
-      .filter((rule) => rule.weekday === weekday)
-      .sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
-      .map((rule) => `${timeOf(rule.startTime)} às ${timeOf(rule.endTime)}`);
-    return windows.length ? [`${WEEKDAYS[weekday] ?? ''}: ${windows.join(RANGE_JOIN)}`] : [];
+    const windows = windowsOf(rules, weekday);
+    return windows ? [`${WEEKDAYS[weekday] ?? ''}: ${windows}`] : [];
   });
   return [...days, CLOSED_OTHERWISE];
+}
+
+/**
+ * H-99 (lab batch 8: "hoje não há atendimento" on an open Tuesday, when the roteiro sent the
+ * same-day request to the professional): today's hours as a fact in the state, so the model never
+ * has to cross the weekday of "Agora" with the week. Without rules the hours are unknown: nothing.
+ */
+export function todayLine(
+  rules: readonly HoursRule[],
+  now: Date,
+  timezone: string,
+): string | undefined {
+  if (rules.length === 0) return undefined;
+  const weekday = localWeekday(now, timezone);
+  const day = (WEEKDAYS[weekday] ?? '').toLowerCase();
+  const windows = windowsOf(rules, weekday);
+  return windows
+    ? `Hoje (${day}) há atendimento das ${windows}. ${TODAY_OPEN}`
+    : `Hoje (${day}) não há atendimento.`;
+}
+
+const TODAY_OPEN =
+  'Não diga que hoje não há atendimento nem que está fechado: sem vaga é "não há horário livre"; pedido que vai ao profissional é "ele responde por aqui".';
+
+function localWeekday(now: Date, timezone: string): number {
+  const local = localParts(now, timezone);
+  return new Date(Date.UTC(local.year, local.month - 1, local.day)).getUTCDay();
 }
 
 export function cancellationText(noticeMinutes: number): string | undefined {
@@ -47,7 +80,7 @@ export function cancellationText(noticeMinutes: number): string | undefined {
 /** Whether the local clock of `timezone` is inside one of the weekly windows at `now`. */
 export function withinHours(rules: readonly HoursRule[], now: Date, timezone: string): boolean {
   const local = localParts(now, timezone);
-  const weekday = new Date(Date.UTC(local.year, local.month - 1, local.day)).getUTCDay();
+  const weekday = localWeekday(now, timezone);
   const minuteOf = (date: Date) => date.getUTCHours() * MINUTES_PER_HOUR + date.getUTCMinutes();
   return rules.some(
     (rule) =>

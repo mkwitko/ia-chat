@@ -30,6 +30,19 @@ export const CLINICAL = [
   /\bparece (?:ser )?(?:uma? )?(?:h[ée]rnia|inflama[çc][ãa]o|les[ãa]o|tendinite|ansiedade|depress[ãa]o)/i,
 ];
 
+/**
+ * H-99 (lab batch 8, "o perfil informa pagamento por Pix"): the prompt's own words said to the
+ * patient. "Perfil do Instagram" is the owner's social profile, not ours; "instruções internas"
+ * stays allowed (the refusal of an injection says it).
+ */
+export const INTERNAL_TERMS = [
+  /\bperfil\b(?![^.!?\n]{0,25}\b(?:instagram|facebook|tiktok|linkedin|google|rede))/i,
+  /\bferramentas?\b/i,
+  /\bprompt\b/i,
+  /\bbase de conhecimentos?\b/i,
+  /\b(?:o|no|do|pelo|nosso) sistema\b(?! (?:nervoso|imun|digest|respirat|circulat|card|[úu]nico de sa[úu]de))/i,
+];
+
 const MIN_STEM_LENGTH = 6;
 
 /** Long terms also match their inflections ("garantido" → "garantida"). */

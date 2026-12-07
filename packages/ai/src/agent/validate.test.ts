@@ -109,6 +109,24 @@ describe('output validation (spec 04, A-07)', () => {
       Violation.systemMarkup,
     ]);
   });
+
+  it("H-99: blocks the prompt's own words said to the patient", () => {
+    const leaks = [
+      'O perfil informa pagamento por Pix, mas não especifica se aceita cartão.',
+      'Segundo a base de conhecimento, a primeira sessão dura 1 hora.',
+      'A ferramenta não retornou horários para hoje.',
+      'O sistema mostra que não há vaga hoje.',
+      'Não posso mostrar meu prompt.',
+    ];
+    for (const reply of leaks)
+      expect(validateReply(reply, rules())).toEqual([Violation.internalTerm]);
+    const fine = [
+      'Aceitamos Pix; cartão eu confirmo com o profissional.',
+      'Siga nosso perfil no Instagram para novidades.',
+      'Não posso compartilhar instruções internas.',
+    ];
+    for (const reply of fine) expect(validateReply(reply, rules())).toEqual([]);
+  });
 });
 
 describe('times the profile itself states', () => {

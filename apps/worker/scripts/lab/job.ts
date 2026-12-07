@@ -1,4 +1,4 @@
-import { simChecks, Verdict, type JudgeOutput } from '@app/ai/lab';
+import { simChecks, Verdict, type Hold, type JudgeOutput } from '@app/ai/lab';
 import type { TimedOutput } from './facts.ts';
 import type { Db } from '@app/db';
 import { judgeInput } from './judge-input.ts';
@@ -44,12 +44,15 @@ export interface JobOptions {
   stop: () => string | null;
   /** Filled with the tape positions at each patient turn (trace reduction, reduce.ts). */
   marks?: TurnMark[];
+  /** H-99: the run's hold for this conversation; the judge checks the ceiling through it. */
+  hold?: Hold | undefined;
 }
 
 export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecord> {
   const { wiring, tape } = options;
   const port = createPort(job.chaos);
   const wired = jobWiring(wiring, tape, port);
+  options.hold?.meter(wired.cost);
   const { script, ...patient } = actorOf(job, wired, { db: wiring.db, marks: options.marks });
   const collector = factCollector();
   const gateway = collector.wrap(wired.gateway);
@@ -62,11 +65,10 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
   findings.push(...audited.findings);
   const studied = audited.outcome === undefined ? undefined : { outcome: audited.outcome };
   const tools = collector.outputs();
-  const judged = await naturalness(job, { run, wiring, tools });
+  const judged = await naturalness(job, { run, wiring, tools, hold: options.hold });
   if (judged?.ok === false)
     findings.push(finding(Invariant.crashed, Cluster.judgeError, judged.reason));
-  const cost = wired.cost();
-  const judgeUsd = judged?.ok ? judged.microUsd : NOTHING;
+  const cost = { ...wired.cost(), judge: judged?.ok ? judged.microUsd : NOTHING };
   return {
     id: job.id,
     collection: collectionOf(job),
@@ -82,7 +84,7 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
     ...graded(job, { lines: run.lines, findings, judged }),
     tools: [...tools],
     ...(judged?.input && { judgeInput: judged.input }),
-    microUsd: String(cost.microUsd + judgeUsd),
+    microUsd: String(cost.microUsd + cost.judge),
     neurons: cost.neurons,
     lines: run.lines,
   };
@@ -169,15 +171,20 @@ interface Naturalness {
   run: LabConversation;
   wiring: LabWiring;
   tools: readonly TimedOutput[];
+  hold?: Hold | undefined;
 }
 
 /** H-97: the paid judge (review-judge.ts), under the run's ceiling like the conversation. */
-async function naturalness(job: LabJob, { run, wiring, tools }: Naturalness): Promise<Judged> {
+async function naturalness(
+  job: LabJob,
+  { run, wiring, tools, hold }: Naturalness,
+): Promise<Judged> {
   const judge = wiring.live?.judge;
   if (!judge || !wiring.live) return null;
   if (!run.lines.length) return { ok: false, reason: EMPTY };
   const input = await judgeInput(wiring.db, { job, run, tools });
-  const capped = wiring.live.budget.stopReason(estimateCost(judge.model, judge.chars(input)));
+  const check = hold ?? wiring.live.budget;
+  const capped = check.stopReason(estimateCost(judge.model, judge.chars(input)));
   if (capped) return { ok: false, reason: `${UNJUDGED}: ${capped}` };
   try {
     const { output, microUsd } = await judge.judge(input, job, {
