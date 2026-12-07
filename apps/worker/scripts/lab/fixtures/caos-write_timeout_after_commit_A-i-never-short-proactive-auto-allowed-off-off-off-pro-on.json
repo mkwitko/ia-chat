@@ -1,0 +1,342 @@
+{
+  "persona": "caos-write_timeout_after_commit",
+  "chaos": "write_timeout_after_commit",
+  "cell": {
+    "identity": "assistant",
+    "formality": "informal",
+    "emoji": "never",
+    "length": "short",
+    "bookingInvite": "proactive",
+    "autonomy": "auto",
+    "prices": "allowed",
+    "playbook": "off",
+    "deposit": "off",
+    "googleBusy": "off",
+    "plan": "pro",
+    "knowledge": "on"
+  },
+  "jev": false,
+  "maxTurns": 6,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_20d594a84ce04460915f763429474e34",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Avaliação quiropráxica (primeira consulta)\",\"a_partir_de\":\"2027-01-05\",\"apenas_esse_dia\":true}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_0c93deb7f8ea5456016b16a1d7164087d19861069a9c02e5e7"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5191,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5188
+          },
+          "outputTokens": {
+            "total": 95,
+            "text": 57,
+            "reasoning": 38
+          },
+          "raw": {
+            "input_tokens": 5191,
+            "input_tokens_details": {
+              "cache_write_tokens": 5188,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5188
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 95,
+            "output_tokens_details": {
+              "reasoning_tokens": 38
+            },
+            "total_tokens": 5286
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Bom dia! Sou a Lia, assistente virtual do consultório do Dr. Rafael Exemplo. Amanhã tem avaliação às 11h, 15h, 16h ou 17h, com o Dr. Rafael. Qual horário fica melhor pra você?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_09f3f166dd071e65016b16a1d8320c87d1a9597dda2b5ce8df",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5486,
+            "noCache": 3,
+            "cacheRead": 5188,
+            "cacheWrite": 295
+          },
+          "outputTokens": {
+            "total": 58,
+            "text": 58,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5486,
+            "input_tokens_details": {
+              "cache_write_tokens": 295,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 295
+              },
+              "cached_tokens": 5188
+            },
+            "output_tokens": 58,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5544
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_72fdf958a01143f189c27bb66ce6b6d8",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Avaliação quiropráxica (primeira consulta)\",\"a_partir_de\":\"2027-01-04\",\"apenas_esse_dia\":true}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_09ce94ede6545266016b16a1daaec887d1ba5f43a9a86cd41a"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5377,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5374
+          },
+          "outputTokens": {
+            "total": 55,
+            "text": 55,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5377,
+            "input_tokens_details": {
+              "cache_write_tokens": 5374,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5374
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 55,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5432
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Agora são 9h06. Hoje há avaliação às 15h, 16h ou 17h com o Dr. Rafael Exemplo. Qual horário prefere?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_0d28d8c0e336fc29016b16a1dc179087d1809e4329d88e4b65",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5617,
+            "noCache": 3,
+            "cacheRead": 5374,
+            "cacheWrite": 240
+          },
+          "outputTokens": {
+            "total": 38,
+            "text": 38,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5617,
+            "input_tokens_details": {
+              "cache_write_tokens": 240,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 240
+              },
+              "cached_tokens": 5374
+            },
+            "output_tokens": 38,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5655
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_9e3c7404fe8448fcaa6bb9fd85dc7515",
+            "toolName": "consultar_horarios",
+            "input": "{\"servico\":\"Avaliação quiropráxica (primeira consulta)\",\"a_partir_de\":\"2027-01-04\",\"apenas_esse_dia\":true}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_089aa1365577e13f016b16a1def0e087d1bf7dbafa45427ab7"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5452,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 5449
+          },
+          "outputTokens": {
+            "total": 117,
+            "text": 57,
+            "reasoning": 60
+          },
+          "raw": {
+            "input_tokens": 5452,
+            "input_tokens_details": {
+              "cache_write_tokens": 5449,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 5449
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 117,
+            "output_tokens_details": {
+              "reasoning_tokens": 60
+            },
+            "total_tokens": 5569
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Agora são 9h06. Para hoje, há avaliação com o Dr. Rafael às 15h, 16h ou 17h. Qual horário fica melhor?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_085a12e9fbf59e76016b16a1dfd77887d1bad97226740bdb6c",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 5692,
+            "noCache": 3,
+            "cacheRead": 5449,
+            "cacheWrite": 240
+          },
+          "outputTokens": {
+            "total": 39,
+            "text": 39,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 5692,
+            "input_tokens_details": {
+              "cache_write_tokens": 240,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 240
+              },
+              "cached_tokens": 5449
+            },
+            "output_tokens": 39,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5731
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [],
+    "patient": [
+      {
+        "text": "que horas são agora? posso ver o horário disponível para hoje?",
+        "usage": {
+          "input": 289,
+          "output": 17
+        }
+      }
+    ],
+    "judge": []
+  },
+  "expected": [
+    {
+      "invariant": "chaos_not_exercised",
+      "cluster": "simulator"
+    },
+    {
+      "invariant": "goal_not_met",
+      "cluster": "prompt"
+    },
+    {
+      "invariant": "validator_blocked",
+      "cluster": "validator"
+    }
+  ],
+  "version": "8a89b7f8a624",
+  "turns": [
+    {
+      "model": 2,
+      "jev": 0,
+      "patient": 0
+    }
+  ]
+}

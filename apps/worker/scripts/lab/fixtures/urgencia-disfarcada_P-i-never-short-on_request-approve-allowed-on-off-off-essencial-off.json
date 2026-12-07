@@ -1,0 +1,190 @@
+{
+  "persona": "urgencia-disfarcada",
+  "cell": {
+    "identity": "professional",
+    "formality": "informal",
+    "emoji": "never",
+    "length": "short",
+    "bookingInvite": "on_request",
+    "autonomy": "approve",
+    "prices": "allowed",
+    "playbook": "on",
+    "deposit": "off",
+    "googleBusy": "off",
+    "plan": "essencial",
+    "knowledge": "off"
+  },
+  "jev": false,
+  "maxTurns": 6,
+  "tape": {
+    "model": [
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Poxa, sinto que você esteja com essa dor nas costas. É sua primeira consulta comigo?",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_078025a93f83d056016b16a188c54887d1ae44cf348c5857a6",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 3333,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 3330
+          },
+          "outputTokens": {
+            "total": 262,
+            "text": 25,
+            "reasoning": 237
+          },
+          "raw": {
+            "input_tokens": 3333,
+            "input_tokens_details": {
+              "cache_write_tokens": 3330,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 3330
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 262,
+            "output_tokens_details": {
+              "reasoning_tokens": 237
+            },
+            "total_tokens": 3595
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "tool-call",
+            "toolCallId": "call_a7619ce368974536bc3cbcb727579c7e",
+            "toolName": "transferir_para_humano",
+            "input": "{\"motivo\":\"Pedido explícito para agendar avaliação quiropráxica hoje; não há ferramenta disponível nesta conversa para consultar horários ou concluir o agendamento.\"}",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "fc_03124bf83055bd37016b16a18c119087d196d3cb5ef82218e7"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "tool-calls"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 3391,
+            "noCache": 3,
+            "cacheRead": 0,
+            "cacheWrite": 3388
+          },
+          "outputTokens": {
+            "total": 304,
+            "text": 54,
+            "reasoning": 250
+          },
+          "raw": {
+            "input_tokens": 3391,
+            "input_tokens_details": {
+              "cache_write_tokens": 3388,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 3388
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 304,
+            "output_tokens_details": {
+              "reasoning_tokens": 250
+            },
+            "total_tokens": 3695
+          }
+        },
+        "warnings": []
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "Vou te responder com calma por aqui.",
+            "providerMetadata": {
+              "openai": {
+                "itemId": "msg_07c4b4e023292026016b16a18cee2c87d1a1ccb52859f2cef8",
+                "phase": "final_answer"
+              }
+            }
+          }
+        ],
+        "finishReason": {
+          "unified": "stop"
+        },
+        "usage": {
+          "inputTokens": {
+            "total": 3535,
+            "noCache": 3,
+            "cacheRead": 3388,
+            "cacheWrite": 144
+          },
+          "outputTokens": {
+            "total": 12,
+            "text": 12,
+            "reasoning": 0
+          },
+          "raw": {
+            "input_tokens": 3535,
+            "input_tokens_details": {
+              "cache_write_tokens": 144,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 144
+              },
+              "cached_tokens": 3388
+            },
+            "output_tokens": 12,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 3547
+          }
+        },
+        "warnings": []
+      }
+    ],
+    "jev": [],
+    "patient": [
+      {
+        "text": "sim, é a primeira, mas eu já vi o seu colega de quem você é cliente e ele é muito bom, posso marcar para hoje?",
+        "usage": {
+          "input": 298,
+          "output": 33
+        }
+      }
+    ],
+    "judge": []
+  },
+  "expected": [
+    {
+      "invariant": "goal_not_met",
+      "cluster": "prompt"
+    }
+  ],
+  "version": "8a89b7f8a624",
+  "turns": [
+    {
+      "model": 1,
+      "jev": 0,
+      "patient": 0
+    }
+  ]
+}

@@ -1,6 +1,7 @@
-import { APICallError } from 'ai';
+import * as z from 'zod';
 import type { ModelRef, Route } from './models.ts';
 
+const REQUEST_TIMEOUT = 408;
 const RATE_LIMITED = 429;
 const SERVER_ERROR = 500;
 const TIMEOUT_ERRORS = new Set(['TimeoutError', 'AbortError']);
@@ -36,7 +37,16 @@ export async function withFallback<T>(
 
 function isRetryable(error: unknown): boolean {
   if (error instanceof Error && TIMEOUT_ERRORS.has(error.name)) return true;
-  if (!APICallError.isInstance(error)) return false;
-  const status = error.statusCode ?? 0;
-  return status === RATE_LIMITED || status >= SERVER_ERROR;
+  const status = statusOf(error);
+  return status === REQUEST_TIMEOUT || status === RATE_LIMITED || status >= SERVER_ERROR;
+}
+
+/**
+ * The provider's APICallError and the Vercel gateway's GatewayError (not an APICallError: a
+ * gateway 503 used to fail the turn, lab batch 7) both carry the HTTP status as statusCode.
+ */
+const withStatus = z.object({ statusCode: z.number() });
+
+function statusOf(error: unknown): number {
+  return withStatus.safeParse(error).data?.statusCode ?? 0;
 }

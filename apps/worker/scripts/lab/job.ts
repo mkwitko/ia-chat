@@ -81,6 +81,7 @@ export async function runJob(job: LabJob, options: JobOptions): Promise<LabRecor
     findings,
     ...graded(job, { lines: run.lines, findings, judged }),
     tools: [...tools],
+    ...(judged?.input && { judgeInput: judged.input }),
     microUsd: String(cost.microUsd + judgeUsd),
     neurons: cost.neurons,
     lines: run.lines,
@@ -158,8 +159,11 @@ function crashFinding(error: { source: FailureSource; message: string }): Findin
 }
 
 /** null: nothing judged (replay, where the tape answers the conversation and no judge is live). */
+type JudgeInput = Awaited<ReturnType<typeof judgeInput>>;
 type Judged =
-  { ok: true; output: JudgeOutput; microUsd: bigint } | { ok: false; reason: string } | null;
+  | { ok: true; output: JudgeOutput; microUsd: bigint; input: JudgeInput }
+  | { ok: false; reason: string; input?: JudgeInput }
+  | null;
 
 interface Naturalness {
   run: LabConversation;
@@ -180,9 +184,9 @@ async function naturalness(job: LabJob, { run, wiring, tools }: Naturalness): Pr
       lines: run.lines,
       tenantId: run.seeded.tenantId,
     });
-    return { ok: true, output, microUsd };
+    return { ok: true, output, microUsd, input };
   } catch (error) {
     // The judge's own error (HTTP status, JSON), never the conversation.
-    return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+    return { ok: false, reason: error instanceof Error ? error.message : String(error), input };
   }
 }
