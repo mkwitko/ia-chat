@@ -17,6 +17,7 @@ import {
   ReceiptText,
   Star,
   UserRoundPen,
+  Sunrise,
   UserRoundPlus,
   type LucideIcon,
 } from 'lucide-react';
@@ -43,4 +44,5 @@ export const FEATURE_ICON: Readonly<Record<FeatureKey, LucideIcon>> = {
   [FeatureKey.reminderButtons]: MousePointerClick,
   [FeatureKey.patientPreregistration]: UserRoundPen,
   [FeatureKey.sessionPixCharge]: HandCoins,
+  [FeatureKey.dailySummary]: Sunrise,
 };

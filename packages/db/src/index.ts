@@ -47,6 +47,7 @@ export {
   HANDOFF_REMINDER_QUEUE,
   DRAFT_REMINDER_QUEUE,
   SUMMARY_QUEUE,
+  DAILY_SUMMARY_QUEUE,
   SUMMARY_SYNC_QUEUE,
   TRIAL_SWEEP_QUEUE,
   REMINDER_SWEEP_QUEUE,
@@ -104,6 +105,7 @@ export {
 } from './agenda/professionals.ts';
 export { latestOffers, offeredBefore, recordOffers, wasOfferedBefore } from './agenda/offers.ts';
 export { dayBounds, isoDay, localDayRange, tomorrowCount } from './agenda/day.ts';
+export { dailySummaryData, type DailySummaryData } from './agenda/daily-summary.ts';
 export { vacationReturn } from './agenda/vacation.ts';
 export {
   joinWaitlist,

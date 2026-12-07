@@ -1,6 +1,7 @@
-import { CalendarClock, ChartColumn } from 'lucide-react';
+import { CalendarClock, ChartColumn, Sunrise } from 'lucide-react';
 import { Route } from '@/routes';
 import { CardSkeleton } from '@/components/ui/skeleton';
+import { DailySummary } from '../agenda/daily-summary-time';
 import { NightlySummary } from '../agenda/summary-time';
 import { LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
@@ -30,6 +31,9 @@ export function NotificationsScreen() {
           </NoticeCard>
           <NoticeCard icon={CalendarClock} index={2}>
             <NightlySummary />
+          </NoticeCard>
+          <NoticeCard icon={Sunrise} index={3}>
+            <DailySummary />
           </NoticeCard>
         </NoticeGroup>
         <NoticeGroup title={Copy.forClients} hint={Copy.forClientsHint}>

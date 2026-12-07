@@ -26,6 +26,7 @@ export const Feature = {
   /** Research 09 #15 (H-110): ask the new patient for name, birth date and how they found us. */
   patientPreregistration: 'patient_preregistration',
   sessionPixCharge: 'session_pix_charge',
+  dailySummary: 'daily_summary',
 } as const;
 export type Feature = (typeof Feature)[keyof typeof Feature];
 
@@ -50,6 +51,7 @@ export const FEATURE_PLAN = {
   [Feature.reminderButtons]: PlanId.agenda,
   [Feature.patientPreregistration]: PlanId.agenda,
   [Feature.sessionPixCharge]: PlanId.agenda,
+  [Feature.dailySummary]: PlanId.essencial,
 } as const satisfies Record<Feature, PlanId>;
 
 /**
@@ -67,6 +69,7 @@ const OFF_BY_DEFAULT: ReadonlySet<Feature> = new Set([
   Feature.noShowRiskReminder,
   Feature.reminderButtons,
   Feature.patientPreregistration,
+  Feature.dailySummary,
 ]);
 
 export const FEATURES: readonly Feature[] = Object.values(Feature);

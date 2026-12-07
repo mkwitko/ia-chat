@@ -20,6 +20,7 @@ import {
 
 const PATH = '/api/availability';
 const SUMMARY_PATH = '/api/agenda/summary-time';
+const DAILY_PATH = '/api/agenda/daily-summary-time';
 const ENTITY = 'availability';
 const TENANT_ENTITY = 'tenant_agenda';
 const LAST_WEEKDAY = 6;
@@ -62,6 +63,7 @@ export function registerAvailabilityRoutes(app: FastifyInstance): void {
   const manage = { preHandler: requireTenant(Permission.agendaManage) };
   app.put(PATH, manage, replaceRules);
   app.put(SUMMARY_PATH, manage, saveSummaryTime);
+  app.put(DAILY_PATH, manage, saveDailyTime);
 }
 
 const at = (minute: number) => new Date(minute * MS_PER_MINUTE);
@@ -76,7 +78,7 @@ function readAvailability(request: FastifyRequest, reply: FastifyReply) {
     const [tenant, rules] = await Promise.all([
       tx.tenant.findUniqueOrThrow({
         where: { id: tenantId },
-        select: { timezone: true, nightlySummaryMinute: true },
+        select: { timezone: true, nightlySummaryMinute: true, dailySummaryMinute: true },
       }),
       professional
         ? tx.availabilityRule.findMany({
@@ -88,6 +90,7 @@ function readAvailability(request: FastifyRequest, reply: FastifyReply) {
     return {
       timezone: tenant.timezone,
       nightlySummaryMinute: tenant.nightlySummaryMinute,
+      dailySummaryMinute: tenant.dailySummaryMinute,
       professionalId: professional?.id ?? null,
       rules: rules.map((rule) => ({
         weekday: rule.weekday,
@@ -149,5 +152,25 @@ async function saveSummaryTime(request: FastifyRequest, reply: FastifyReply) {
       after: { nightlySummaryMinute: body.minute },
     });
     return { nightlySummaryMinute: body.minute };
+  });
+}
+
+/** H-108: the time of the morning summary (the feature itself is switched in Recursos). */
+async function saveDailyTime(request: FastifyRequest, reply: FastifyReply) {
+  const input = parsed(request, reply, summarySchema);
+  if (!input) return reply;
+  const { tenant, body } = input;
+  return tenant.withTenant(async (tx) => {
+    await tx.tenant.update({
+      where: { id: tenant.tenantId },
+      data: { dailySummaryMinute: body.minute },
+    });
+    await audit(tx, tenant, {
+      entity: TENANT_ENTITY,
+      entityId: tenant.tenantId,
+      action: AuditAction.update,
+      after: { dailySummaryMinute: body.minute },
+    });
+    return { dailySummaryMinute: body.minute };
   });
 }
