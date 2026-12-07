@@ -55,7 +55,7 @@ Não é código. Quem faz é você; começa já.
 
 ### E-00e Jurídico
 - [x] Minutas: termos de uso, aviso de privacidade, contrato de operador, lista de suboperadores (versão 1.0 aprovada pelo dono em 25/11/2026, sem advogado)
-- [ ] Cláusulas-padrão da ANPD com cada provedor de IA (pesquisa e checklist prontos em `docs/legal/transferencia-internacional.md`; falta o dono aceitar os DPAs e pedir os aditivos; contratos de provedor, não são nossos para aprovar)
+- [x] Cláusulas-padrão da ANPD com cada provedor de IA: DPAs aceitos em 07/12/2026; o aditivo ANPD fica para depois (decisão do dono, 07/12/2026: por enquanto só pequenos profissionais). Pesquisa em `docs/legal/transferencia-internacional.md`
 - [x] Termo de ciência da conexão por QR code
 - [x] Termo de consentimento do piloto para depoimento e uso de números
 

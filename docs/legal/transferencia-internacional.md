@@ -6,7 +6,7 @@
 
 ## Checklist do dono, por prioridade
 
-**Situação em 07/12/2026:** o dono aceitou os DPAs de Cloudflare, Sentry, Vercel, Resend, Axiom e Langfuse. A conta do Langfuse está na região da UE (`cloud.langfuse.com`). O servidor Oracle fica em São Paulo. Falta pedir o aditivo com as cláusulas da ANPD a cada provedor (modelo abaixo).
+**Situação em 07/12/2026:** o dono aceitou os DPAs de Cloudflare, Sentry, Vercel, Resend, Axiom e Langfuse. A conta do Langfuse está na região da UE (`cloud.langfuse.com`). O servidor Oracle fica em São Paulo. Decisão do dono (07/12/2026): não pedir o aditivo com as cláusulas da ANPD por enquanto, enquanto o serviço atende só pequenos profissionais. O modelo do pedido fica abaixo para quando for preciso.
 
 Contexto: a LGPD (art. 33) só permite enviar dado pessoal para fora do Brasil com um mecanismo válido. Nós usamos as **cláusulas-padrão contratuais da ANPD** (Resolução CD/ANPD nº 19/2024, Anexo II). O prazo para incorporá-las aos contratos existentes foi de **12 meses a partir da publicação (23/08/2024), ou seja, até 23/08/2025** (art. 2º, parágrafo único, da Resolução; lido em 30/11/2026). Já venceu e não encontrei prorrogação (não verificado em fonte posterior a 2025).
 
