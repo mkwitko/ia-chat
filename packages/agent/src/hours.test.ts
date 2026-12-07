@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { OutsideHours } from '@app/core';
-import { cancellationText, hoursLines, nextDayOnly, todayLine, withinHours } from './hours.ts';
+import {
+  cancellationText,
+  Greeting,
+  greetingAt,
+  hoursLines,
+  nextDayOnly,
+  todayLine,
+  withinHours,
+} from './hours.ts';
+
+describe('greetingAt (H-100)', () => {
+  it('greets by the local clock: morning from 5h, afternoon from 12h, night from 18h', () => {
+    const zone = 'America/Sao_Paulo';
+    expect(greetingAt(new Date('2027-01-05T11:30:00Z'), zone)).toBe(Greeting.morning);
+    expect(greetingAt(new Date('2027-01-05T15:00:00Z'), zone)).toBe(Greeting.afternoon);
+    expect(greetingAt(new Date('2027-01-05T21:00:00Z'), zone)).toBe(Greeting.night);
+    expect(greetingAt(new Date('2027-01-05T06:59:00Z'), zone)).toBe(Greeting.night);
+  });
+});
 
 const at = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00Z`);
 
