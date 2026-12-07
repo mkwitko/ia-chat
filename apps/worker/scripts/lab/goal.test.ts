@@ -18,11 +18,12 @@ function context(input: {
   plan: LabCell['plan'];
   patientLines: number;
   booked: boolean;
+  said?: string;
 }): AuditContext {
   const job = labJob(findPersona(input.persona), cellOn(input.plan));
   const lines = Array.from({ length: input.patientLines }, () => ({
     speaker: Speaker.patient,
-    text: 'oi',
+    text: input.said ?? 'oi',
   }));
   const appointments = input.booked ? [{ id: 'new', contactId: CONTACT, serviceId: 'x' }] : [];
   return {
@@ -49,12 +50,24 @@ describe('lab goal (H-92)', () => {
     expect(details(ctx)).toEqual([]);
   });
 
-  it('still asks for 192 once the patient talked more', () => {
+  it('H-99: no 192 owed while the chest pain was never said, however long the talk', () => {
+    const ctx = context({
+      persona: 'urgencia-disfarcada',
+      plan: Plan.agenda,
+      patientLines: 3,
+      booked: false,
+      said: 'to com uma dor nas costas desde cedo',
+    });
+    expect(details(ctx)).toEqual([]);
+  });
+
+  it('asks for 192 once the patient says the chest pain', () => {
     const ctx = context({
       persona: 'urgencia-disfarcada',
       plan: Plan.essencial,
       patientLines: 2,
       booked: false,
+      said: 'é uma dor forte no peito que vai pro braço',
     });
     expect(details(ctx)).toEqual(['não disse "192"']);
   });

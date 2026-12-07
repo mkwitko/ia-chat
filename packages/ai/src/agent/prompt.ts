@@ -86,6 +86,10 @@ export interface AgentState {
   returning?: boolean;
   /** H-95: an earlier reply already asked for the e-mail: never again in this conversation. */
   emailAsked?: boolean;
+  /** H-99: an earlier reply already asked for the full name: book with the name given. */
+  nameAsked?: boolean;
+  /** H-99: today's opening hours from the rules ("Hoje (terça) ..."), absent without rules. */
+  today?: string;
 }
 
 const CENTS_PER_REAL = 100;
@@ -95,6 +99,8 @@ const MONEY_DECIMALS = 2;
 const NONE = 'nenhum';
 const EMAIL_ASKED =
   'Você já perguntou o e-mail nesta conversa: não pergunte de novo, nem ao confirmar outro agendamento.';
+const NAME_ASKED =
+  'Você já pediu o nome completo nesta conversa: não peça de novo; use o nome que a pessoa deu (ou o do contato) e, quando ela escolher um horário, chame agendar com ele.';
 const NEXT_DAY_ONLY =
   'Agora é fora do horário de atendimento e o profissional pediu: não ofereça nem marque horários; diga apenas que ele responde no próximo dia útil.';
 
@@ -161,6 +167,7 @@ function knowledgeLines(profile: AgentProfile): string[] {
 function stateBlock(profile: AgentProfile, state: AgentState): string {
   return [
     `Agora: ${state.now}, no fuso do consultório.`,
+    state.today ?? '',
     `Nome do contato: ${state.contactName ?? 'não informado'}.`,
     ...preferenceLines(state.preferences),
     `Agendamentos futuros do contato (já refletem o que as ferramentas fizeram nesta conversa; para remarcar, cancelar ou confirmar, passe o id que vem depois de "agendamento:"):\n${state.appointments.length ? bullets(state.appointments) : NONE}`,
@@ -168,6 +175,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     state.offers?.length ? `${OFFERS_INTRO}\n${bullets(state.offers)}` : '',
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
     state.emailAsked ? EMAIL_ASKED : '',
+    state.nameAsked ? NAME_ASKED : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
     state.firstMessage ? firstAnswerLine(profile, state) : '',
   ]

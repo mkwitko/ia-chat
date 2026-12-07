@@ -68,6 +68,34 @@ describe('eval budget', () => {
   });
 });
 
+describe('budget holds (H-99)', () => {
+  const cost = (microUsd: bigint) => ({ neurons: 0, microUsd });
+
+  it('a started item keeps room for its judge; no new item starts into that room', () => {
+    const budget = createBudget({ maxNeurons: 0, maxUsd: 0.001 }); // 1000 micro-USD
+    const first = budget.reserve(cost(600n));
+    expect(budget.stopReason(cost(600n))).toMatch(/US\$ 0.00/);
+    let used = cost(0n);
+    first.meter(() => used);
+    budget.record(cost(400n));
+    used = cost(400n);
+    // 200 still held for the judge: a 300 judge fits, nothing else of 600 starts.
+    expect(first.stopReason(cost(300n))).toBeNull();
+    expect(budget.stopReason(cost(600n))).toMatch(/US\$ 0.00/);
+    first.release();
+    expect(budget.stopReason(cost(600n))).toBeNull();
+  });
+
+  it("one item's turn check sees the other item's unspent hold", () => {
+    const budget = createBudget({ maxNeurons: 0, maxUsd: 0.001 });
+    const a = budget.reserve(cost(500n));
+    const b = budget.reserve(cost(500n));
+    expect(a.stopReason(cost(0n))).toBeNull();
+    budget.record(cost(100n)); // an outside call, on no item's meter
+    expect(b.stopReason(cost(0n))).toMatch(/US\$ 0.00/);
+  });
+});
+
 describe('result file', () => {
   it('appends and reads back one record per line', () => {
     const file = join(mkdtempSync(join(tmpdir(), 'eval-')), 'out.jsonl');

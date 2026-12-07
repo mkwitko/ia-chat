@@ -56,11 +56,11 @@ export async function loadAgentInput(
       contactName,
       firstMessage,
       summary: conversation.summary,
-      nextDayOnly: nextDayOnly(tenant, now),
+      ...hoursOf(tenant, now),
       reference: await loadReference(tx, patientQuery(history)),
       preferences: preferencesOf(conversation.contact), // H-80: structured only, never the notes
       returning: firstMessage && (await hasAppointment(tx, conversation.contactId)),
-      emailAsked: history.some(askedEmail),
+      ...askedBefore(history),
       committed: await loadCommitted(tx, {
         conversationId,
         contactId: conversation.contactId,
@@ -79,8 +79,21 @@ export async function loadAgentInput(
 
 /** H-95: lab batch 6 asked for the e-mail again at a second booking; the rule says once. */
 const EMAIL_WORD = /e-?mail/i;
-const askedEmail = (message: ModelMessage): boolean =>
-  message.role === ASSISTANT_ROLE && EMAIL_WORD.test(JSON.stringify(message.content));
+/** H-99: lab batch 8 asked for the full name four times after "João é só". */
+const FULL_NAME = /nome completo/i;
+const asked = (history: readonly ModelMessage[], word: RegExp): boolean =>
+  history.some(
+    (message) => message.role === ASSISTANT_ROLE && word.test(JSON.stringify(message.content)),
+  );
+/** H-70 and H-99: closed-now promise and today's opening hours, from the weekly rules. */
+const hoursOf = (tenant: Parameters<typeof nextDayOnly>[0], now: Date) => ({
+  nextDayOnly: nextDayOnly(tenant, now),
+  hours: tenant.availability,
+});
+const askedBefore = (history: readonly ModelMessage[]) => ({
+  emailAsked: asked(history, EMAIL_WORD),
+  nameAsked: asked(history, FULL_NAME),
+});
 
 /**
  * H-95: with autonomy off every message got the away notice again (lab caos-autonomy_off, five in

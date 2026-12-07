@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OutsideHours } from '@app/core';
-import { cancellationText, hoursLines, nextDayOnly, withinHours } from './hours.ts';
+import { cancellationText, hoursLines, nextDayOnly, todayLine, withinHours } from './hours.ts';
 
 const at = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00Z`);
 
@@ -63,5 +63,20 @@ describe('outside the business hours (H-70)', () => {
       false,
     );
     expect(nextDayOnly({ ...next, availability: [] }, monday('22:00'))).toBe(false);
+  });
+});
+
+describe('todayLine (H-99)', () => {
+  const tuesday = [{ weekday: 2, startTime: at('07:00'), endTime: at('20:00') }];
+  const zone = 'America/Sao_Paulo';
+
+  it("states today's hours in the clinic's time zone, open or closed", () => {
+    // 05/01/2027 08:30 in São Paulo is a Tuesday; 02:30 UTC that day is still Monday there.
+    const open = todayLine(tuesday, new Date('2027-01-05T11:30:00Z'), zone);
+    expect(open).toMatch(/^Hoje \(terça\) há atendimento das 07:00 às 20:00\./);
+    expect(todayLine(tuesday, new Date('2027-01-05T02:30:00Z'), zone)).toBe(
+      'Hoje (segunda) não há atendimento.',
+    );
+    expect(todayLine([], new Date('2027-01-05T11:30:00Z'), zone)).toBeUndefined();
   });
 });

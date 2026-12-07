@@ -61,6 +61,19 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
     expect(text(Identity.assistant)).not.toContain('já perguntou o e-mail');
   });
 
+  it("H-99: the full name asked once and today's hours, only when the state has them", () => {
+    const today = 'Hoje (terça) há atendimento das 07:00 às 20:00.';
+    const blocks = conversationBlocks(profile(Identity.assistant), {
+      ...state,
+      nameAsked: true,
+      today,
+    });
+    const all = blocks.map((block) => block.text).join('\n');
+    expect(all).toContain('já pediu o nome completo');
+    expect(all).toContain(today);
+    expect(text(Identity.assistant)).not.toContain('já pediu o nome completo');
+  });
+
   it('every mode tells the truth when asked directly', () => {
     for (const identity of Object.values(Identity))
       expect(text(identity)).toContain('diga a verdade');
@@ -91,7 +104,7 @@ describe('care rules in every area (H-69)', () => {
 
   it('asks for the full name when booking and for an optional e-mail, never blocking (H-82)', () => {
     const prompt = text(Identity.assistant);
-    expect(prompt).toContain('peça antes de confirmar');
+    expect(prompt).toContain('peça uma vez antes de confirmar');
     expect(prompt).toContain('registrar_email_do_contato');
     expect(prompt).toContain('O e-mail é opcional e nunca vem antes do agendamento');
   });

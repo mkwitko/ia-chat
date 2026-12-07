@@ -101,7 +101,7 @@ export async function runLabConversation(
   await seedChaos(deps.db, { seeded, chaos: job.chaos, cell: job.cell });
   const sends: CapturedSend[] = [];
   const clock = labClock(clinicOf(job.cell).now);
-  const turnDeps = labTurnDeps({ deps, job, clock, send: captureSender(sends) });
+  const turnDeps = labTurnDeps({ deps, job, clock, send: captureSender(sends, clock.now) });
   const run: LabConversation = {
     seeded,
     conversationId: null,

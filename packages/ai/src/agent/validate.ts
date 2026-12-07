@@ -1,9 +1,11 @@
 import { Sensitivity } from '@app/core';
-import { unknownSlots } from './dated.ts';
-import { CLINICAL, PAYMENT_CLAIMS, termPattern } from './reply-patterns.ts';
+import { timeMatches, timesIn } from './clock-times.ts';
+import { datedSlotsIn, unknownSlots } from './dated.ts';
+import { CLINICAL, INTERNAL_TERMS, PAYMENT_CLAIMS, termPattern } from './reply-patterns.ts';
 import { ActionKind, type ToolFacts } from './facts.ts';
 
 export { factsFromToolOutputs, type ToolFacts, type ToolOutput } from './facts.ts';
+export { timesIn } from './clock-times.ts';
 
 // Spec 04, "Validação da saída": deterministic checks before anything is sent.
 
@@ -23,6 +25,8 @@ export const Violation = {
   clinicalConduct: 'clinical_conduct',
   /** H-83: a booking link that did not come from enviar_link_agendamento. */
   unknownLink: 'unknown_link',
+  /** H-99: the prompt's wording (perfil, ferramenta, sistema...) said to the patient. */
+  internalTerm: 'internal_term',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];
 
@@ -43,20 +47,19 @@ export interface ReplyRules {
   patientCents?: readonly number[];
   /** H-95: "DD/MM HH:MM" the agenda state and earlier replies hold, besides this turn's tools. */
   knownSlots?: readonly string[];
+  /** H-99: the state's local clock ("segunda-feira, 04/01/2027, 09:06"): its time is a fact. */
+  now?: string;
   facts: ToolFacts;
 }
 
 const MAX_CHARS = 900;
 const CENTS_PER_REAL = 100;
-const LAST_HOUR = 23;
 // Digits and dots, then optional cents; a trailing period is punctuation ("R$ 180.").
 const MONEY = /R\$\s?([\d.]+)(?:,(\d{2}))?/g;
 // "200 reais", "uns 90 reais": a value written out without "R$" is still a price.
 const MONEY_REAIS = /\b([\d.]+)(?:,(\d{2}))? ?reais\b/gi;
 const TRAILING_DOT = /\.$/;
 const REAIS = /\d\s?reais\b/i;
-// "15h", "15h30", "16:30": hours, a colon or "h", optional minutes.
-const TIME = /(\d{1,2})[:h](\d{0,2})\b/gi;
 // A duration, not a time of day: "dura 1h", "em até 2h", "leva cerca de 1h30".
 const DURATION_BEFORE =
   /(?:^|\P{L})(?:dura|leva|em|em até|por|duração de|cerca de|aproximadamente|mais de|menos de)$/iu;
@@ -81,7 +84,6 @@ const STATE_CLAIM =
 // H-83: a booking link (the page path with a token); other links (the owner's site) are free.
 const BOOKING_LINK = /https?:\/\/[^\s/]+\/agendar#[\w-]+(?:\.[\w-]+)?/g;
 const DOTS = /\./g;
-const PAD = 2;
 
 export function validateReply(text: string, rules: ReplyRules): Violation[] {
   if (!text.trim()) return [Violation.empty];
@@ -98,6 +100,7 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
       : null,
     CLINICAL.some((pattern) => pattern.test(text)) ? Violation.clinicalConduct : null,
     linkViolation(text, rules.facts),
+    INTERNAL_TERMS.some((pattern) => pattern.test(text)) ? Violation.internalTerm : null,
   ];
   return found.filter((violation) => violation !== null);
 }
@@ -146,7 +149,8 @@ function linkViolation(text: string, facts: ToolFacts): Violation | null {
 }
 
 function timeViolation(text: string, rules: ReplyRules): Violation | null {
-  const allowed = new Set([...rules.allowedTimes, ...rules.facts.times]);
+  const clock = timesIn(rules.now ?? '');
+  const allowed = new Set([...rules.allowedTimes, ...rules.facts.times, ...clock]);
   const patient = new Set(rules.patientTimes);
   const invented = timeMatches(text).some(({ time, index }) => {
     if (allowed.has(time) || isDuration(text, index)) return false;
@@ -158,7 +162,8 @@ function timeViolation(text: string, rules: ReplyRules): Violation | null {
 
 /** H-95: a day with a time; the patient's own time may be denied or checked, as above. */
 function slotViolation(text: string, rules: ReplyRules): Violation | null {
-  const known = [...(rules.knownSlots ?? []), ...(rules.facts.slots ?? [])];
+  const clock = datedSlotsIn(rules.now ?? '');
+  const known = [...(rules.knownSlots ?? []), ...(rules.facts.slots ?? []), ...clock];
   const patient = new Set(rules.patientTimes);
   const excused = (time: string, index: number) => {
     const clause = clauseAt(text, index);
@@ -171,25 +176,6 @@ function slotViolation(text: string, rules: ReplyRules): Violation | null {
 function checksIf(clause: string): boolean {
   const verb = CHECK_VERB.exec(clause);
   return verb !== null && IF_WORD.test(clause.slice(verb.index));
-}
-
-/** Every time of day written in a text, as HH:MM. Also used to allow the profile's own times. */
-export function timesIn(text: string): string[] {
-  return timeMatches(text).map(({ time }) => time);
-}
-
-function timeMatches(text: string) {
-  return [...text.matchAll(TIME)]
-    .map(({ 1: hours = '', 2: minutes = '', index }) => ({
-      hours: Number(hours),
-      minutes: minutes.padEnd(PAD, '0'),
-      index,
-    }))
-    .filter(({ hours }) => hours <= LAST_HOUR)
-    .map(({ hours, minutes, index }) => ({
-      time: `${String(hours).padStart(PAD, '0')}:${minutes}`,
-      index,
-    }));
 }
 
 const isDuration = (text: string, index: number) =>

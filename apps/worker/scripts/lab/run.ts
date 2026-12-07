@@ -25,7 +25,9 @@ import {
   GEMINI_FREE_REQUESTS_PER_DAY,
   MAX_PATIENT_TURNS,
   mapPool,
+  addCost,
   readRecords,
+  ZERO_COST,
 } from '@app/ai/lab';
 import { createDb } from '@app/db';
 import { unlinkSync } from 'node:fs';
@@ -34,7 +36,7 @@ import * as z from 'zod';
 import { LabProfile } from './cell.ts';
 import type { LabJob } from './conversation.ts';
 import { DAILY_TOTAL, dailyShare, dailyWindow, dayNumber, trackOf } from './daily.ts';
-import { costLine, measuredCost, plannedCost, times } from './estimate.ts';
+import { costLine, judgeReserve, measuredCost, plannedCost, times } from './estimate.ts';
 import { fixtureJob, isStale, readFixtures } from './fixtures.ts';
 import { labDatabaseUrl, scrubRealAdapters } from './guard.ts';
 import { labRecordSchema } from './job.ts';
@@ -180,10 +182,22 @@ async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): P
     maxGeminiRequests: Number(values['max-gemini-requests']),
   });
   const halt: { reason: string | null; quota: string | null } = { reason: null, quota: null };
-  const stop = () => (halt.reason ??= halt.quota ?? budget.stopReason(each));
+  // H-99: the conversation and its judge are held before it starts; one that does not fit now
+  // stays pending (lab batch 8 judged none of 4 conversations that started near the ceiling).
+  const amount = addCost(each, judgeReserve(wiring.live?.judge, records()));
   await mapPool(todo, CONCURRENCY, async (job) => {
-    if (stop()) return;
-    const { record, saved, quota } = await runOne(job, { wiring, out, maxTurns: turns, stop });
+    const refused = halt.quota ?? budget.stopReason(amount);
+    if (refused) halt.reason ??= refused;
+    if (refused) return;
+    const hold = budget.reserve(amount);
+    const run = {
+      wiring,
+      out,
+      maxTurns: turns,
+      hold,
+      stop: () => halt.quota ?? hold.stopReason(ZERO_COST),
+    };
+    const { record, saved, quota } = await runOne(job, run).finally(hold.release);
     // Out of quota or credit: every next conversation would fail the same way (and cost).
     if (quota) halt.quota ??= quota;
     if (quota) return;

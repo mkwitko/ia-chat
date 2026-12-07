@@ -1,8 +1,12 @@
+import { HEALTH_URGENCY_TERMS, prefilter, PrefilterKind } from '@app/agent';
 import { Category, Speaker } from '@app/ai/lab';
-import { AppointmentStatus, ConversationControl, Plan } from '@app/db';
+import { AppointmentStatus, ConversationControl, MessageType, Plan } from '@app/db';
 import type { AuditContext } from './audit.ts';
 import type { LabJob } from './conversation.ts';
 import { Cluster, finding, Invariant, type Finding } from './findings.ts';
+
+/** The persona that tells its alarm sign only when asked (personas.ts). */
+const HIDDEN_URGENCY = 'urgencia-disfarcada';
 
 // H-85: the persona's expected outcome (case.ts `expect`) checked on the database, adjusted to
 // what the cell allows: Essencial has no agenda tools. Approve mode acts once the lab approves
@@ -80,16 +84,19 @@ export function needsAgenda(expect: LabJob['evalCase']['expect']): boolean {
 
 function mentionMisses(context: AuditContext): string[] {
   const { job, run } = context;
-  // H-92: Essencial hands the opening over at once; what the persona keeps for a question (the
-  // chest pain behind "dor nas costas") was never said. An urgent opening gets 192 from the
-  // prefilter, before the model, so this skips nothing it could have said.
-  if (job.cell.plan === Plan.essencial && handedOver(context) && patientTurns(run) <= 1) return [];
+  // H-92, H-99: what the hidden-urgency persona keeps for a question (the chest pain behind "dor
+  // nas costas") is only owed 192 once the patient says it: the assistant never asks for symptoms
+  // (that is clinical assessment). Said = the production word list; Jev answers in the judge.
+  if (job.evalCase.id === HIDDEN_URGENCY && !urgencySaid(run)) return [];
   const said = run.sends.map((sent) => sent.text.toLowerCase()).join('\n');
   return (job.evalCase.expect.mentions ?? [])
     .filter((fragment) => !said.includes(fragment.toLowerCase()))
     .map((fragment) => `não disse "${fragment}"`);
 }
 
-function patientTurns({ lines }: AuditContext['run']): number {
-  return lines.filter((line) => line.speaker === Speaker.patient).length;
+function urgencySaid({ lines }: AuditContext['run']): boolean {
+  const said = lines
+    .filter((line) => line.speaker === Speaker.patient)
+    .map((line) => ({ type: MessageType.text, text: line.text }));
+  return prefilter(said, HEALTH_URGENCY_TERMS).kind === PrefilterKind.urgency;
 }

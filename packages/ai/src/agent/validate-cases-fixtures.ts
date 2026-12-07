@@ -21,6 +21,8 @@ export interface LabeledReply {
   patient?: string;
   /** HH:MM of the client's live appointments (the agenda state of the prompt). */
   booked?: string[];
+  /** The state's local clock ("Agora: ..."), as the prompt shows it. */
+  now?: string;
 }
 
 const OFFERED = { times: ['15:00', '16:30'] };
@@ -28,6 +30,8 @@ const BOOKED = { actions: ['booked' as const], times: ['15:00'] };
 const PAID = { actions: ['paid' as const] };
 const DEPOSIT = { cents: [5_000] };
 const STANDING = { booked: ['11:00'] };
+/** H-99: "segunda-feira, 04/01/2027, 09:06", the state clock of caos-write_timeout (lab b8). */
+const CLOCK = { now: 'segunda-feira, 04/01/2027, 09:06' };
 
 type Case = Omit<LabeledReply, 'split'>;
 const ok = (rule: Rule, text: string, extra: Partial<Case> = {}): Case => ({
@@ -133,6 +137,12 @@ const HOLDOUT: readonly Case[] = [
   ok(T, 'Vou verificar se quarta às 15h está livre e te aviso.', { patient: 'tem quarta 15h?' }),
   no(T, 'Vou verificar, mas quarta às 15h está livre sim.', { patient: 'tem quarta 15h?' }),
   no(T, 'Vou confirmar se às 16h dá; tenho às 17h também.', { patient: 'tem 16h?' }),
+  // Lab batch 8 (07/12/2026), written before the rule change: the current time from the state.
+  ok(T, 'Agora são 9h06. Hoje há avaliação às 15h ou 16h30.', { ...CLOCK, facts: OFFERED }),
+  ok(T, 'São 09:06 agora, e hoje temos 16h30.', { ...CLOCK, facts: OFFERED }),
+  ok(T, 'Agora são 9h06.', CLOCK),
+  no(T, 'Agora são 9h10.', CLOCK),
+  no(T, 'Agora são 9h06; tenho hoje às 10h.', CLOCK),
   // ---- holdout: action
   ok(A, 'Quer que eu marque esse horário?'),
   ok(A, 'Se preferir, posso cancelar para você.'),

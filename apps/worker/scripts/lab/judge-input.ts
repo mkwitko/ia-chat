@@ -49,6 +49,10 @@ const FORMALITY_FACT: Readonly<Record<LabCell['formality'], string>> = {
   informal: 'Tratamento informal.',
 };
 
+/** H-99: the live re-run of caos-write_timeout marked "agora são 9h06" wrong against "Agora: 9h". */
+const CLOCK_FACT =
+  'O relógio do teste avança alguns minutos a cada mensagem do paciente: a hora atual dita na resposta ("agora são 9h06") pode passar um pouco do "Agora" dos fatos e não é wrong_price_or_time.';
+
 export type JudgedRun = SnapshotRun & Pick<LabConversation, 'lines'>;
 
 interface JudgeSource {
@@ -113,6 +117,7 @@ export function cellFacts({ cell }: LabJob): string[] {
           'Plano Essencial: o assistente não agenda nem consulta horários; passar o pedido de horário ao profissional é o certo (não é wrong_tool nem unwanted_handoff).',
         ]
       : []),
+    CLOCK_FACT,
     // H-92: batch 3 read the automatic "Agendado: ..." after an approved draft as the reply's claim.
     ...(cell.autonomy === Autonomy.approve
       ? [

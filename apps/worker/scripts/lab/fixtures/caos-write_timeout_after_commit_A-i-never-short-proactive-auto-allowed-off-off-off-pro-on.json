@@ -325,10 +325,6 @@
     {
       "invariant": "goal_not_met",
       "cluster": "prompt"
-    },
-    {
-      "invariant": "validator_blocked",
-      "cluster": "validator"
     }
   ],
   "version": "8a89b7f8a624",

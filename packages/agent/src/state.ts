@@ -1,4 +1,5 @@
 import type { AgentPreferences, AgentState } from '@app/ai';
+import { todayLine, type HoursRule } from './hours.ts';
 
 const DATE_TIME: Intl.DateTimeFormatOptions = {
   weekday: 'long',
@@ -26,6 +27,10 @@ export interface StateSources {
   returning?: boolean;
   /** H-95: an earlier reply of this conversation already asked for the e-mail. */
   emailAsked?: boolean;
+  /** H-99: an earlier reply of this conversation already asked for the full name. */
+  nameAsked?: boolean;
+  /** H-99: the professional's weekly rules, for today's opening hours (todayLine). */
+  hours?: readonly HoursRule[];
   /** Future live appointments and this conversation's committed actions (`loadCommitted`). */
   committed?: {
     appointments: readonly string[];
@@ -45,8 +50,11 @@ export function buildState({
   preferences,
   returning = false,
   emailAsked = false,
+  nameAsked = false,
+  hours = [],
   committed = { appointments: [], done: [] },
 }: StateSources): AgentState {
+  const today = todayLine(hours, now, timezone);
   return {
     now: now.toLocaleString(LOCALE, { ...DATE_TIME, timeZone: timezone }),
     contactName,
@@ -60,5 +68,7 @@ export function buildState({
     ...(preferences ? { preferences } : {}),
     ...(returning ? { returning } : {}),
     ...(emailAsked ? { emailAsked } : {}),
+    ...(nameAsked ? { nameAsked } : {}),
+    ...(today ? { today } : {}),
   };
 }

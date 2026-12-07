@@ -22,6 +22,7 @@ function rulesFor(reply: LabeledReply): ReplyRules {
     allowedTimes: ['08:00', '12:00', '18:00'],
     patientTimes: timesIn(reply.patient ?? ''),
     bookedTimes: reply.booked ?? [],
+    ...(reply.now === undefined ? {} : { now: reply.now }),
     facts: { cents: [], times: [], actions: [], links: [], ...reply.facts },
   };
 }
