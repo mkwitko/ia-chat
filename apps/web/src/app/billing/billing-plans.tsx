@@ -51,14 +51,16 @@ function planNote(billing: Billing): string {
 
 /** The fee, its installments and the guarantee (owner decisions, 30/11/2026 and 03/12/2026). */
 function SetupFeeNote({ billing }: Readonly<{ billing: Billing }>) {
-  const fee = {
-    total: billing.setupFeeCents,
-    count: billing.setupFeeInstallments,
-    each: billing.setupFeeInstallmentCents,
-  };
+  const fee = { total: billing.setupFeeCents, count: billing.setupFeeInstallments };
+  const each = billing.setupFeeInstallmentCents;
   return (
     <div className="grid gap-1 rounded-xl bg-jade-soft/50 px-4 py-3 text-sm">
       <p>{Copy.setupFee(fee)}</p>
+      <ul className="grid gap-0.5 font-medium tabular-nums">
+        <li>{Copy.setupToday(each)}</li>
+        <li>{Copy.setupNextMonth(each)}</li>
+        <li>{Copy.setupMonthly}</li>
+      </ul>
       <p className="text-muted-foreground">{Copy.guarantee(billing.setupGuaranteeBusinessDays)}</p>
     </div>
   );

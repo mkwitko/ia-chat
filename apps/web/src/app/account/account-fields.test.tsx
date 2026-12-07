@@ -39,12 +39,14 @@ describe('CheckEmail', () => {
           email="a@b.com"
           after="/convite-equipe/1"
           loginHref="/entrar?next=%2Fconvite-equipe%2F1"
+          onChangeEmail={() => undefined}
         />
       </MemoryRouter>,
     );
     expect(html).toContain(CheckEmailCopy.body('a@b.com'));
     expect(html).toContain(CheckEmailCopy.resendIn(RESEND_COOLDOWN_SECONDS));
     expect(html).toContain('href="/entrar?next=%2Fconvite-equipe%2F1"');
+    expect(html).toContain(CheckEmailCopy.changeEmail);
   });
   it('counts the cooldown down to zero', () => {
     const secondsToMs = (seconds: number) => seconds * MS_PER_SECOND;

@@ -36,6 +36,7 @@ export const CustomerCopy = defineMessages({
     loadFailed: 'Não conseguimos carregar este cliente.',
     notFound: 'Cliente não encontrado.',
     openConversation: 'Abrir a conversa',
+    filesLabel: 'Documentos, exames e anamnese',
     moreLabel: 'Como chegou e que mensagens aceita',
     nextAppointment: NEXT_APPOINTMENT,
     autoStatus:

@@ -61,7 +61,9 @@
   --accent-foreground: var(--ink);
   --destructive: var(--danger);
   --border: var(--line);
-  --input: var(--line-strong);
+  /* Form-control border: >= 3:1 against the ground and the glass card (WCAG 1.4.11); --line-strong
+     stays for dividers. The card's 55% opacity keeps muted text >= 5.4:1 even over the tints. */
+  --input: #85817a;
   --ring: var(--ink);
 }
 
@@ -74,6 +76,7 @@
   --ink-2: #a5a9a3;
   --line: #2b2f2c;
   --line-strong: #434844;
+  --input: #737771;
   --action: #f0f1ee;
   --action-ink: #191c1a;
   --jade: #34cfa8;
