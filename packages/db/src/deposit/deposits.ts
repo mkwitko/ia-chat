@@ -1,4 +1,4 @@
-import { PaymentStatus, ReadingState } from '../../generated/prisma/enums.ts';
+import { AppointmentStatus, PaymentStatus, ReadingState } from '../../generated/prisma/enums.ts';
 import type { Db, Tx } from '../index.ts';
 import { scheduleMessages } from '../reminders/schedule.ts';
 
@@ -98,18 +98,32 @@ export interface ExpiredDeposit {
   startsAt: Date;
 }
 
-/** Claims the deposits past their deadline (pending -> expired); the caller frees each slot. */
+const LIVE_APPOINTMENT = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
+
+/**
+ * Claims the deposits past their deadline (pending -> expired); the caller frees each slot.
+ * Reentrant: an expired deposit whose appointment is still live (the release failed) comes back.
+ */
 export async function claimExpiredDeposits(tx: Tx, now: Date): Promise<ExpiredDeposit[]> {
   const due = await tx.payment.findMany({
-    where: { status: PaymentStatus.pending, expiresAt: { lte: now } },
+    where: {
+      expiresAt: { lte: now },
+      OR: [
+        { status: PaymentStatus.pending },
+        { status: PaymentStatus.expired, appointment: { status: { in: LIVE_APPOINTMENT } } },
+      ],
+    },
     include: { appointment: true },
   });
   const claimed: ExpiredDeposit[] = [];
   for (const payment of due) {
-    const { count } = await tx.payment.updateMany({
-      where: { id: payment.id, status: PaymentStatus.pending },
-      data: { status: PaymentStatus.expired },
-    });
+    const { count } =
+      payment.status === PaymentStatus.pending
+        ? await tx.payment.updateMany({
+            where: { id: payment.id, status: PaymentStatus.pending },
+            data: { status: PaymentStatus.expired },
+          })
+        : { count: 1 };
     if (count === 0 || !payment.appointment) continue;
     const { id, contactId, startsAt } = payment.appointment;
     claimed.push({ paymentId: payment.id, appointmentId: id, contactId, startsAt });

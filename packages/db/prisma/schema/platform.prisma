@@ -43,6 +43,8 @@ model Tenant {
   identityMode           IdentityMode @default(assistant) @map("identity_mode")
   /// RF-13: a new client starts approving every answer before it goes out.
   autonomy               Autonomy     @default(approve)
+  /// H-110: which administrative fields the assistant may ask a new patient (Feature patient_preregistration).
+  preregistrationFields  PreregField[] @default([full_name, birth_date, heard_from]) @map("preregistration_fields")
   /// E-18: overage cap in cents, set by the owner; null means no cap (spec 01).
   overageCapCents        Int?         @map("overage_cap_cents")
   specialtyPolicyId      String?      @map("specialty_policy_id") @db.Uuid

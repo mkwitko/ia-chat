@@ -5,6 +5,7 @@ import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { registerPlaybookRoutes } from './playbook-routes.ts';
+import { registerPreregistrationRoutes } from './preregistration-routes.ts';
 
 export const SETTINGS_PATH = '/api/assistant/settings';
 
@@ -24,6 +25,7 @@ const bodySchema = z
 /** Spec 10, "Assistente": autonomy (RF-13), identity (spec 01), the name and the roteiro (H-77). */
 export function registerAssistantSettingsRoutes(app: FastifyInstance): void {
   registerPlaybookRoutes(app);
+  registerPreregistrationRoutes(app);
   app.get(SETTINGS_PATH, { preHandler: requireTenant(Permission.assistantRead) }, readSettings);
   app.put(SETTINGS_PATH, { preHandler: requireTenant(Permission.assistantManage) }, saveSettings);
 }

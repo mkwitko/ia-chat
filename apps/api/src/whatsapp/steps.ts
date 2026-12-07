@@ -36,7 +36,10 @@ const RUN: Record<SetupStep, (ctx: StepContext) => Promise<boolean>> = {
     const existing = await client.templateKeys(wabaId);
     for (const template of SIGNUP_TEMPLATES) {
       if (existing.has(templateKey(template.name, template.language))) continue;
-      await client.createTemplate(wabaId, { ...template, example: TEMPLATE_EXAMPLE });
+      await client.createTemplate(wabaId, {
+        ...template,
+        example: template.example ?? TEMPLATE_EXAMPLE,
+      });
     }
     return true;
   },

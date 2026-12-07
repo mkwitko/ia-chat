@@ -1,3 +1,4 @@
+import { renderTemplate, type MessageTemplate } from '@app/core';
 import {
   ConversationControl,
   MessageAuthor,
@@ -32,32 +33,33 @@ export interface ProactiveMessage {
   contactId: string;
   text: string;
   now: Date;
+  /**
+   * H-104: a service reminder (return alert) that outside the 24 h window goes as this approved
+   * UTILITY template, like an appointment reminder (owner decision, 07/12/2026).
+   */
+  template?: { template: MessageTemplate; params: string[] } | undefined;
 }
+
+type Channel = Pick<ReminderChannel, 'send'> & Partial<Pick<ReminderChannel, 'sendTemplate'>>;
 
 export async function sendProactive(
   tx: Tx,
-  { message, channel }: { message: ProactiveMessage; channel: Pick<ReminderChannel, 'send'> },
+  { message, channel }: { message: ProactiveMessage; channel: Channel },
 ): Promise<ProactiveResult> {
-  const { tenantId, contactId, text, now } = message;
-  const gate = await proactiveGate(tx, { contactId, now });
-  if (!gate.ok) return { outcome: ProactiveOutcome.optOut, conversationId: null };
-  const conversation = await tx.conversation.findFirst({
-    where: { contactId },
-    orderBy: { lastMessageAt: { sort: 'desc', nulls: 'last' } },
-    select: { id: true },
-  });
-  if (!conversation) return { outcome: ProactiveOutcome.noConversation, conversationId: null };
-  const conversationId = conversation.id;
-  const locked = await lockConversation(tx, conversationId);
-  if (locked?.control !== ConversationControl.ai)
-    return { outcome: ProactiveOutcome.humanControl, conversationId };
-  const { windowExpiresAt } = await tx.conversation.findUniqueOrThrow({
-    where: { id: conversationId },
-    select: { windowExpiresAt: true },
-  });
-  if (!windowExpiresAt || windowExpiresAt <= now)
-    return { outcome: ProactiveOutcome.windowClosed, conversationId };
-  const { providerMessageId } = await channel.send(tx, { conversationId, text });
+  const route = await routeOf(tx, { message, canTemplate: Boolean(channel.sendTemplate) });
+  if ('refusal' in route) return route.refusal;
+  const { conversationId, windowOpen } = route;
+  const { tenantId } = message;
+  const template = !windowOpen ? message.template : undefined;
+  const text = template ? renderTemplate(template.template, template.params) : message.text;
+  const { providerMessageId } =
+    template && channel.sendTemplate
+      ? await channel.sendTemplate(tx, {
+          conversationId,
+          template: template.template,
+          vars: template.params,
+        })
+      : await channel.send(tx, { conversationId, text });
   await recordOutbound(tx, {
     tenantId,
     conversationId,
@@ -66,6 +68,38 @@ export async function sendProactive(
     providerMessageId,
   });
   return { outcome: ProactiveOutcome.sent, conversationId };
+}
+
+type Route = { refusal: ProactiveResult } | { conversationId: string; windowOpen: boolean };
+
+/** The gate, the conversation, the send lock and the window: everything before the send. */
+async function routeOf(
+  tx: Tx,
+  { message, canTemplate }: { message: ProactiveMessage; canTemplate: boolean },
+): Promise<Route> {
+  const { contactId, now } = message;
+  const gate = await proactiveGate(tx, { contactId, now });
+  const stop = (outcome: ProactiveOutcome, conversationId: string | null): Route => ({
+    refusal: { outcome, conversationId },
+  });
+  if (!gate.ok) return stop(ProactiveOutcome.optOut, null);
+  const conversation = await tx.conversation.findFirst({
+    where: { contactId },
+    orderBy: { lastMessageAt: { sort: 'desc', nulls: 'last' } },
+    select: { id: true },
+  });
+  if (!conversation) return stop(ProactiveOutcome.noConversation, null);
+  const { id } = conversation;
+  const locked = await lockConversation(tx, id);
+  if (locked?.control !== ConversationControl.ai) return stop(ProactiveOutcome.humanControl, id);
+  const { windowExpiresAt } = await tx.conversation.findUniqueOrThrow({
+    where: { id },
+    select: { windowExpiresAt: true },
+  });
+  const windowOpen = windowExpiresAt !== null && windowExpiresAt > now;
+  if (!windowOpen && !(message.template && canTemplate))
+    return stop(ProactiveOutcome.windowClosed, id);
+  return { conversationId: id, windowOpen };
 }
 
 /** The professional hears about it when the message could not go out but a person can act. */

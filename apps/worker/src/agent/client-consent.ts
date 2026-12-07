@@ -1,9 +1,10 @@
+import { prefilter, PrefilterKind, type PrefilterMessage } from '@app/agent';
 import {
   ConsentActor,
   ConsentCategory,
   ConsentSource,
   recordConsent,
-  type ConsentKind,
+  ConsentKind,
   type Db,
 } from '@app/db';
 
@@ -37,4 +38,27 @@ export function isOptedOut(db: Db, tenantId: string, contactId: string): Promise
     });
     return contact?.optOutAt != null;
   });
+}
+
+/**
+ * Records the consent the client's own words ask for: an opt-out whatever else the message says
+ * (urgency, restricted tenant), an opt-in only after an opt-out. Returns what it recorded.
+ */
+export async function recordConsentWords(
+  db: Db,
+  {
+    tenantId,
+    contactId,
+    messages,
+  }: { tenantId: string; contactId: string; messages: readonly PrefilterMessage[] },
+): Promise<ConsentKind | null> {
+  // No urgency terms: the word lists for consent run on their own, urgency does not mask them.
+  const { kind } = prefilter(messages, []);
+  if (kind === PrefilterKind.optOut) {
+    await recordClientConsent(db, { tenantId, contactId, kind: ConsentKind.opt_out });
+    return ConsentKind.opt_out;
+  }
+  if (kind !== PrefilterKind.optIn || !(await isOptedOut(db, tenantId, contactId))) return null;
+  await recordClientConsent(db, { tenantId, contactId, kind: ConsentKind.opt_in });
+  return ConsentKind.opt_in;
 }

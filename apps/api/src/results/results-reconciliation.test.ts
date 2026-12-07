@@ -159,6 +159,11 @@ describe('Resultados against the spec 11 reference queries (month of Nov 2026, A
     // The origin list is the same population as "Contatos novos" (the manual contact never wrote).
     expect(results.byOrigin.reduce((sum, row) => sum + row.count, 0)).toBe(results.newContacts);
     expect(results.referrals).toBe(1); // metric 10
+    // H-110: only the contacts that answered "como conheceu" are counted.
+    expect(results.byHeardFrom).toEqual([
+      { heardFrom: 'google', count: 1 },
+      { heardFrom: 'instagram', count: 1 },
+    ]);
     expect(results.attendance).toEqual({ attended: 2, noShow: 1, unmarked: 1 });
     // H-62: metric 4 (both AI-answered conversations had the professional), metric 7 (only the
     // first lead booked), metric 2 (nothing pending), metric 15 (no AI usage rows).
