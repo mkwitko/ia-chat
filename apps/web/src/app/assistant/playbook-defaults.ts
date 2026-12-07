@@ -3,8 +3,11 @@ import { SpecialtyGroup } from './specialty-group';
 // H-77: the ready "Roteiro de atendimento" of each area, for the professional to edit. Short
 // instructions in pt-BR; never a price or a time (those come from the profile and the agenda).
 
-const GREET = 'Cumprimente a pessoa pelo nome, se souber, e diga de onde fala.';
-const TWO_TIMES = 'Ofereça os 2 horários livres mais próximos e pergunte qual fica melhor.';
+// H-100 (owner's gold labels): greet by the time of day; slots in the same reply as the request.
+const GREET =
+  'Cumprimente com bom dia, boa tarde ou boa noite, pelo nome se souber, e diga de onde fala.';
+const TWO_TIMES =
+  'Quando a pessoa quiser marcar, ofereça já os 2 horários livres mais próximos e pergunte qual fica melhor.';
 const DEPOSIT = 'Se o serviço pede sinal, explique como pagar antes de confirmar o horário.';
 const ADDRESS = 'Depois de marcar, mande o endereço e como chegar.';
 const COMPLAINT = 'Pergunte o que está incomodando e há quanto tempo, sem avaliar.';

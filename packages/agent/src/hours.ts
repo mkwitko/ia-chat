@@ -104,3 +104,18 @@ export function nextDayOnly(
     !withinHours(tenant.availability, now, tenant.timezone)
   );
 }
+
+/** Owner, 07/12/2026 (gold labels, H-100): the first reply greets by the local time of day. */
+export const Greeting = { morning: 'Bom dia', afternoon: 'Boa tarde', night: 'Boa noite' } as const;
+export type Greeting = (typeof Greeting)[keyof typeof Greeting];
+/** Hour of day each greeting starts at. */
+const GreetingFrom = { morning: 5, afternoon: 12, night: 18 } as const;
+const MORNING_FROM = GreetingFrom.morning * MINUTES_PER_HOUR;
+const AFTERNOON_FROM = GreetingFrom.afternoon * MINUTES_PER_HOUR;
+const NIGHT_FROM = GreetingFrom.night * MINUTES_PER_HOUR;
+
+export function greetingAt(now: Date, timezone: string): Greeting {
+  const { minuteOfDay } = localParts(now, timezone);
+  if (minuteOfDay >= NIGHT_FROM || minuteOfDay < MORNING_FROM) return Greeting.night;
+  return minuteOfDay < AFTERNOON_FROM ? Greeting.morning : Greeting.afternoon;
+}

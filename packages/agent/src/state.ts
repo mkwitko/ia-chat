@@ -1,5 +1,5 @@
 import type { AgentPreferences, AgentState } from '@app/ai';
-import { todayLine, type HoursRule } from './hours.ts';
+import { greetingAt, todayLine, type HoursRule } from './hours.ts';
 
 const DATE_TIME: Intl.DateTimeFormatOptions = {
   weekday: 'long',
@@ -62,6 +62,7 @@ export function buildState({
     done: committed.done,
     ...(committed.offers?.length ? { offers: committed.offers } : {}),
     firstMessage,
+    ...(firstMessage ? { greeting: greetingAt(now, timezone) } : {}),
     summary: summary ?? undefined,
     nextDayOnly,
     reference,

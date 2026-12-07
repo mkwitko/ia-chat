@@ -6,7 +6,7 @@
 // kept beside it). H-97: the owner's labels (`owner`, written by `pnpm lab:gold-import` from the
 // labelling page) take precedence; once any exist the agreement is also printed against the owner
 // alone. Calibrate on the holdout half; dev is for prompt work. Prints agreement and the cost.
-//   pnpm lab:gold --yes [--split holdout|dev|all] [--max-usd 0.10] [--verdicts out.json]
+//   pnpm lab:gold --yes [--split holdout|dev|all] [--owner] [--max-usd 0.10] [--verdicts out.json]
 import { createBudget, formatUsd, Speaker, Verdict } from '@app/ai/lab';
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -27,6 +27,8 @@ const { values } = parseArgs({
     yes: { type: 'boolean', default: false },
     'max-usd': { type: 'string', default: String(DEFAULT_MAX_USD) },
     verdicts: { type: 'string' },
+    // H-100: only the items the owner labelled (fewer paid calls when tuning on his criteria).
+    owner: { type: 'boolean', default: false },
   },
 });
 if (!values.yes) throw new Error('paid: run again with --yes');
@@ -36,7 +38,7 @@ const judge = reviewJudge({ env: { ...process.env }, budget });
 const model = judge.model;
 const jobs = allJobs();
 const items = readGold(values.file).filter(
-  (item) => values.split === ALL || item.split === values.split,
+  (item) => (values.split === ALL || item.split === values.split) && (!values.owner || item.owner),
 );
 const verdicts: Record<string, { failures: string[]; jev: readonly string[]; note: string }> = {};
 const score = { judged: 0, agreed: 0, owner: 0, ownerAgreed: 0 };

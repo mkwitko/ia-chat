@@ -9,7 +9,7 @@ Lista pública e versionada. Para cada fornecedor no exterior, o mecanismo de tr
 
 | Suboperador | Finalidade | Dados | Local | Mecanismo de transferência |
 | --- | --- | --- | --- | --- |
-| Oracle Cloud (servidor) | Servidores da API, do processamento em segundo plano, do banco Postgres e do gateway da conexão por QR code | Todos os dados do serviço | [CONFERIR A REGIÃO DA CONTA; Brasil, se confirmado] | Não se aplica, se for no Brasil |
+| Oracle Cloud (servidor) | Servidores da API, do processamento em segundo plano, do banco Postgres e do gateway da conexão por QR code | Todos os dados do serviço | Brasil (São Paulo, `sa-saopaulo-1`, conferido em 07/12/2026) | Não se aplica: sem transferência internacional |
 | Cloudflare, Inc. (R2 e Tunnel) | Armazenamento de mídia (áudios, imagens, documentos) e backup contínuo do banco | Mídia e cópia de segurança de todos os dados | Exterior, conforme a região do bucket | Cláusulas-padrão ANPD, se fora do Brasil |
 | Vercel, Inc. (AI Gateway) | Intermediário que encaminha as chamadas aos modelos de IA | Texto das conversas, transcrições, dados de agenda enviados ao modelo | Estados Unidos | Cláusulas-padrão ANPD |
 | OpenAI (via Vercel AI Gateway) | Modelos de linguagem que geram as respostas; transcrição de áudio | Texto das conversas, áudios, contexto de agenda | Estados Unidos | Cláusulas-padrão ANPD |

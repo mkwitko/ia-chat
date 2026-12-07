@@ -5,6 +5,8 @@ import { Identity } from '@app/ai';
 
 /** tenants.assistant_name default (schema): reads as a role, not a name. */
 export const DEFAULT_ASSISTANT_NAME = 'Assistente virtual';
+/** The intro's greeting when the state has no time-of-day one. */
+const DEFAULT_GREETING = 'Oi';
 
 const EMERGENCY_HELP =
   'Se for uma emergência, ligue agora para o SAMU no 192 ou vá ao pronto-socorro mais próximo. Se estiver em sofrimento emocional, o CVV atende 24 horas no 188.';
@@ -58,12 +60,16 @@ export const AgentCopy = {
   audioTruncated:
     'Seu áudio passou de 3 minutos, então só consegui ouvir os 3 primeiros. Se faltou algo, é só escrever ou mandar um áudio mais curto.',
   /** First answer of a conversation; null in the professional mode (it speaks as them). */
-  identification: ({ identity, assistantName, professionalName }: Persona): string | null => {
+  /** H-100: opens with the time-of-day greeting of the state ("Bom dia!") when there is one. */
+  identification: (
+    { identity, assistantName, professionalName }: Persona,
+    greeting = DEFAULT_GREETING,
+  ): string | null => {
     if (identity === Identity.professional) return null;
     if (identity === Identity.clinic)
-      return `Oi! Aqui é do consultório ${ofProfessional(professionalName)}.`;
+      return `${greeting}! Aqui é do consultório ${ofProfessional(professionalName)}.`;
     return assistantName === DEFAULT_ASSISTANT_NAME
-      ? `Oi! Sou a assistente virtual do consultório ${ofProfessional(professionalName)}.`
-      : `Oi! Aqui é ${assistantName}, assistente virtual do consultório ${ofProfessional(professionalName)}.`;
+      ? `${greeting}! Sou a assistente virtual do consultório ${ofProfessional(professionalName)}.`
+      : `${greeting}! Aqui é ${assistantName}, assistente virtual do consultório ${ofProfessional(professionalName)}.`;
   },
 } as const;
