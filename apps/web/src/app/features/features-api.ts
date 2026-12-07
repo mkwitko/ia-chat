@@ -21,6 +21,9 @@ export const FeatureKey = {
   reactivation: 'reactivation',
   crm: 'crm',
   qualityReport: 'quality_report',
+  returnAlert: 'return_alert',
+  noShowRiskReminder: 'no_show_risk_reminder',
+  reminderButtons: 'reminder_buttons',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 

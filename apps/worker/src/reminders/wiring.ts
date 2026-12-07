@@ -11,6 +11,7 @@ import type { PgBoss } from 'pg-boss';
 import type { Notifier } from '../notify/index.ts';
 import { sweepAnamnesisLinks } from '../leads/anamnesis-link.ts';
 import { sweepLeadFollowUps } from '../leads/lead-follow-up.ts';
+import { sweepReturnAlerts } from '../leads/return-alert.ts';
 import { sweepReviewRequests } from '../leads/review-request.ts';
 import { sweepNoShows } from '../waitlist/no-show.ts';
 import { sweepWaitlist } from '../waitlist/offer-sweep.ts';
@@ -63,10 +64,21 @@ export async function startReminderSweep(wiring: ReminderWiring): Promise<void> 
     const noShows = await sweepNoShows(follow);
     const leads = await sweepLeadFollowUps(follow);
     const reviews = await sweepReviewRequests(follow);
+    const returns = await sweepReturnAlerts(follow);
     const deposits = await sweepDeposits({ ...follow, calendar });
     const { webOrigin, keySet } = wiring.anamnesis;
     const anamnesis = keySet ? await sweepAnamnesisLinks({ ...follow, webOrigin }) : 0;
-    if (waitlist.offered + waitlist.skipped + noShows + leads + reviews + deposits + anamnesis > 0)
-      log({ ...waitlist, noShows, leads, reviews, deposits, anamnesis }, FOLLOWED);
+    if (
+      waitlist.offered +
+        waitlist.skipped +
+        noShows +
+        leads +
+        reviews +
+        returns +
+        deposits +
+        anamnesis >
+      0
+    )
+      log({ ...waitlist, noShows, leads, reviews, returns, deposits, anamnesis }, FOLLOWED);
   });
 }

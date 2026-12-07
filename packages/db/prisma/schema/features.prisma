@@ -30,6 +30,9 @@ enum FeatureKey {
   reactivation
   crm
   quality_report
+  return_alert
+  no_show_risk_reminder
+  reminder_buttons
 }
 
 /// H-52 (spec 05, "Alternativa sem integração"): the professional's own Pix key for the patient's

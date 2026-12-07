@@ -27,6 +27,8 @@ export interface SignupTemplate {
   body: string;
   /** One example per variable, for Meta's review. */
   example: readonly string[];
+  /** Quick-reply button titles (H-106). */
+  buttons?: readonly string[] | undefined;
 }
 
 export interface CodeExchange {
@@ -102,6 +104,12 @@ async function createTemplate(
     parameter_format: PARAMETER_FORMAT,
     components: [
       { type: BODY, text: template.body, example: { body_text: [[...template.example]] } },
+      ...buttonsComponent(template.buttons),
     ],
   });
+}
+
+function buttonsComponent(buttons: readonly string[] | undefined) {
+  if (!buttons?.length) return [];
+  return [{ type: 'BUTTONS', buttons: buttons.map((text) => ({ type: 'QUICK_REPLY', text })) }];
 }

@@ -17,6 +17,7 @@ export const FeaturesCopy = defineMessages({
     seePlans: 'Ver planos',
     status: { on: 'Ligado.', off: 'Desligado.', change: 'Ligar ou desligar em Recursos' },
     configure: 'Configurar',
+    configureServices: 'Escolher os dias em Serviços',
     open: 'Abrir relatório',
     items: {
       [FeatureKey.audioTranscription]: {
@@ -74,6 +75,18 @@ export const FeaturesCopy = defineMessages({
       [FeatureKey.qualityReport]: {
         label: 'Relatório de qualidade',
         hint: 'Toda segunda, em Resultados: quantas conversas foram para você, quantas ficaram sem resposta e que perguntas vale a pena ensinar ao assistente.',
+      },
+      [FeatureKey.returnAlert]: {
+        label: 'Lembrar o cliente de voltar',
+        hint: 'Passados os dias que você escolher em cada serviço, o cliente que não tem horário marcado recebe uma única mensagem convidando a voltar. Só vai a quem aceitou receber avisos.',
+      },
+      [FeatureKey.noShowRiskReminder]: {
+        label: 'Lembrete extra para quem costuma faltar',
+        hint: 'Primeira consulta, quem já faltou ou horário marcado com mais de 7 dias de antecedência recebe um lembrete a mais, 2 dias antes, pedindo para responder confirmando.',
+      },
+      [FeatureKey.reminderButtons]: {
+        label: 'Botões Confirmar e Remarcar no lembrete',
+        hint: 'No WhatsApp oficial, o cliente toca em um botão em vez de digitar. No WhatsApp por QR code, o lembrete continua pedindo para digitar CONFIRMAR ou REMARCAR.',
       },
     },
   },

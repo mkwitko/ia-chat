@@ -242,11 +242,15 @@ Implementação (E-11 e E-12, 24/11/2026):
 | Lembrete de consulta | Utility | 24 horas antes, configurável |
 | Pedido de avaliação | Utility ou marketing | Módulo Pro |
 | Reativação | Marketing | Módulo Pro, com opt-in registrado |
+| Alerta de retorno (H-104) | Marketing | Pro, N dias depois do último atendimento do serviço, com opt-in registrado; dentro da janela, texto comum |
+| Lembrete reforçado (H-105) | Utility | 48 h antes, só para agendamento em risco de falta |
+| Lembretes com botões (H-106) | Utility | Mesmos momentos do lembrete, com botões de resposta rápida Confirmar e Remarcar |
 
 - Templates são cadastrados por nós em cada WABA no onboarding, com texto padrão por especialidade.
 - Opt-out: palavras como "parar" ou "sair" marcam `contacts.opt_out` e bloqueiam mensagens ativas. Regra determinística, antes do modelo. Cada mudança de consentimento (opt-in na primeira mensagem, opt-out por palavra ou pelo painel) também grava uma linha em `consent_events` (tipo, categoria, origem, quem, quando); ver H-32.
 - Mensagem ativa dentro da janela de 24 horas vai como texto livre, sem template.
 - **Template de reativação** (H-57, categoria MARKETING, idioma `pt_BR`; nome e texto em `ReactivationTemplate`, `packages/core/src/growth/reactivation.ts`): `reativacao_cliente`, corpo "Olá, {{1}}! Aqui é do {{2}}. Faz um tempo que não nos vemos. Se quiser voltar a agendar, é só responder esta mensagem. Para não receber mais avisos como este, responda PARAR." `{{1}}` é o primeiro nome (ou "tudo bem" sem nome) e `{{2}}` o nome do consultório. **Precisa ser cadastrado e aprovado na Meta em cada WABA antes do primeiro envio**; sem aprovação o envio falha e o painel diz que nada foi cobrado. Sempre vai como template, mesmo dentro da janela de 24 horas (é marketing e tem o seu preço). Só no canal oficial: na conexão por QR code o envio é bloqueado.
+- **Templates novos** (H-104 a H-106; nomes e textos em `packages/core/src/reminders/templates.ts` e `growth/return-alert.ts`; a cadastrar e aprovar na Meta, como os demais): `alerta_retorno` (MARKETING; `{{1}}` primeiro nome, `{{2}}` serviço, `{{3}}` consultório; só para quem tem opt-in de marketing, só no canal oficial), `lembrete_agendamento_botoes`, `lembrete_confirmacao_reforcado` e `lembrete_confirmacao_reforcado_botoes` (UTILITY, mesmas quatro variáveis do lembrete; os de botões têm dois botões de resposta rápida, "Confirmar" e "Remarcar", cuja carga volta como `confirmar` e `remarcar`). O Embedded Signup cria os três de lembrete em cada WABA (`SIGNUP_TEMPLATES`); `alerta_retorno` é cadastrado à mão, como `reativacao_cliente`.
 
 ## Onboarding do canal
 

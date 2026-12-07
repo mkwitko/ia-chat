@@ -20,6 +20,9 @@ export const Feature = {
   reactivation: 'reactivation',
   crm: 'crm',
   qualityReport: 'quality_report',
+  returnAlert: 'return_alert',
+  noShowRiskReminder: 'no_show_risk_reminder',
+  reminderButtons: 'reminder_buttons',
 } as const;
 export type Feature = (typeof Feature)[keyof typeof Feature];
 
@@ -39,6 +42,9 @@ export const FEATURE_PLAN = {
   [Feature.reactivation]: PlanId.pro,
   [Feature.crm]: PlanId.pro,
   [Feature.qualityReport]: PlanId.pro,
+  [Feature.returnAlert]: PlanId.pro,
+  [Feature.noShowRiskReminder]: PlanId.agenda,
+  [Feature.reminderButtons]: PlanId.agenda,
 } as const satisfies Record<Feature, PlanId>;
 
 /**
@@ -51,6 +57,10 @@ const OFF_BY_DEFAULT: ReadonlySet<Feature> = new Set([
   Feature.noShowFollowUp,
   Feature.leadFollowUp,
   Feature.reviewRequest,
+  // H-104 to H-106: new messages to the client, off until the owner chooses them.
+  Feature.returnAlert,
+  Feature.noShowRiskReminder,
+  Feature.reminderButtons,
 ]);
 
 export const FEATURES: readonly Feature[] = Object.values(Feature);

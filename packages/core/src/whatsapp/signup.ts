@@ -44,4 +44,7 @@ export const TEMPLATE_EXAMPLE = ['Consulta', '10/12/2026', '14:30', 'Rua das Flo
 export const SIGNUP_TEMPLATES: readonly MessageTemplate[] = [
   MessageTemplates.confirmation,
   MessageTemplates.reminder,
+  MessageTemplates.reminderButtons,
+  MessageTemplates.riskReminder,
+  MessageTemplates.riskReminderButtons,
 ];

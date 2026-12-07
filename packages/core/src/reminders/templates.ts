@@ -16,7 +16,13 @@ export interface MessageTemplate {
   language: string;
   /** Meta body format: {{1}} service, {{2}} date, {{3}} time, {{4}} place. */
   body: string;
+  /** H-106: quick-reply buttons (Meta allows up to three); their titles come back as the reply. */
+  buttons?: readonly string[];
 }
+
+/** H-106: the titles of the two buttons; the patient's tap arrives as this text. */
+export const ReminderButton = { confirm: 'Confirmar', reschedule: 'Remarcar' } as const;
+const REMINDER_BUTTONS = [ReminderButton.confirm, ReminderButton.reschedule] as const;
 
 export const MessageTemplates = {
   confirmation: {
@@ -28,6 +34,25 @@ export const MessageTemplates = {
     name: 'lembrete_agendamento',
     language: TEMPLATE_LANGUAGE,
     body: 'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar ou REMARCAR para escolher outro horário.',
+  },
+  /** H-106: same reminder, with buttons instead of typed words. */
+  reminderButtons: {
+    name: 'lembrete_agendamento_botoes',
+    language: TEMPLATE_LANGUAGE,
+    body: 'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Toque em um botão para confirmar ou remarcar.',
+    buttons: REMINDER_BUTTONS,
+  },
+  /** H-105: the extra reminder for a booking at risk of a no-show; asks for an explicit reply. */
+  riskReminder: {
+    name: 'lembrete_confirmacao_reforcado',
+    language: TEMPLATE_LANGUAGE,
+    body: 'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar ou REMARCAR para escolher outro horário.',
+  },
+  riskReminderButtons: {
+    name: 'lembrete_confirmacao_reforcado_botoes',
+    language: TEMPLATE_LANGUAGE,
+    body: 'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Toque em um botão para confirmar ou remarcar.',
+    buttons: REMINDER_BUTTONS,
   },
   reminderNear: {
     name: 'lembrete_agendamento_proximo',
@@ -42,10 +67,18 @@ export interface TemplateChoice {
   templateAllowed: boolean;
 }
 
-export function templateFor(kind: PlannedKind, sequence: number): TemplateChoice {
+/** `buttons`: the official channel with Recursos "Lembrete com botões" on (H-106). */
+export function templateFor(kind: PlannedKind, sequence: number, buttons = false): TemplateChoice {
   if (kind === PlannedKind.confirmation)
     return { template: MessageTemplates.confirmation, templateAllowed: true };
-  if (sequence === 0) return { template: MessageTemplates.reminder, templateAllowed: true };
+  if (kind === PlannedKind.riskReminder) {
+    const risk = buttons ? MessageTemplates.riskReminderButtons : MessageTemplates.riskReminder;
+    return { template: risk, templateAllowed: true };
+  }
+  if (sequence === 0) {
+    const first = buttons ? MessageTemplates.reminderButtons : MessageTemplates.reminder;
+    return { template: first, templateAllowed: true };
+  }
   return { template: MessageTemplates.reminderNear, templateAllowed: false };
 }
 

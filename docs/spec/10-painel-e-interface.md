@@ -234,6 +234,8 @@ Contrato da API (estável; o assistente de configuração também usa):
 - `PUT /api/features` com `{ features: { <chave>: true | false } }` (uma ou mais chaves; só as enviadas mudam) → a mesma resposta do GET. Ligar recurso fora do plano: 422 `feature_not_in_plan`, nada salvo. Chave desconhecida ou corpo vazio: 400. Grava auditoria (`entity = features`).
 - Ler é de todos da conta (as telas escondem o que está desligado); mudar é só do dono (permissão `features`): profissional e recepção recebem 403 no PUT.
 - Rota de recurso desligado (por exemplo `/api/customers/:id/packages` sem "Saldo de pacotes") responde 403 `feature_off`.
+- Recursos novos (H-104 a H-106, todos nascem desligados): "Lembrar o cliente de voltar" (Pro; link "Escolher os dias em Serviços"), "Lembrete extra para quem costuma faltar" e "Botões Confirmar e Remarcar no lembrete" (Agenda). Em Serviços, o formulário ganha "Lembrar o cliente de voltar" (`returnAfterDays`): lista "Não lembrar" ou "Depois de 30, 60, 90 ou 180 dias do último atendimento", com a frase de que só vai a quem não tem horário e aceitou receber avisos.
+- Novos recursos de lembrete (H-104 a H-106), todos desligados por padrão: "Lembrar o cliente de voltar" (Pro; o link leva a Serviços, onde cada serviço tem o campo "Lembrar o cliente de voltar": Não lembrar, ou depois de 30, 60, 90 ou 180 dias do último atendimento; o valor salvo por outro caminho também aparece), "Lembrete extra para quem costuma faltar" (Agenda) e "Botões Confirmar e Remarcar no lembrete" (Agenda). O texto de cada um fala em palavras simples do que o cliente recebe e de quem.
 
 ### Sinal por Pix
 

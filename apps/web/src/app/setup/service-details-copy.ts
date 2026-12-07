@@ -18,6 +18,11 @@ export const ServiceDetailsCopy = defineMessages({
     cancellation: 'Política de cancelamento',
     cancellationPlaceholder: 'Avise com 24 horas de antecedência',
     cancellationHint: 'Se ficar vazio, vale a política geral do consultório.',
+    returnLabel: 'Lembrar o cliente de voltar',
+    returnOff: 'Não lembrar',
+    returnAfter: (days: number) => `Depois de ${String(days)} dias do último atendimento`,
+    returnHint:
+      'Uma única mensagem convidando a marcar de novo, só para quem não tem horário marcado e aceitou receber avisos. Precisa estar ligado em Recursos.',
     detailsCount: (filled: number, total: number) =>
       `${String(filled)} de ${String(total)} detalhes`,
   },

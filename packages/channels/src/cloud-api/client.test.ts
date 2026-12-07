@@ -48,6 +48,52 @@ describe('Cloud API client', () => {
     expect(bodyOf(graph.calls[0])).toMatchObject({ to: 'BR.ONLY' });
   });
 
+  it('sends a template with quick-reply buttons and a text with buttons (H-106)', async () => {
+    const graph = fakeGraph([
+      { status: 200, body: { messages: [{ id: 'wamid.B1' }] } },
+      { status: 200, body: { messages: [{ id: 'wamid.B2' }] } },
+    ]);
+    const cloud = client(graph.fetch);
+    const to = { phoneE164: '+5541999990001' };
+    const buttons = ['Confirmar', 'Remarcar'];
+    await cloud.sendTemplate(to, { name: 'lembrete_botoes', language: 'pt_BR', buttons }, [
+      'Sessão',
+    ]);
+    expect(bodyOf(graph.calls[0])).toMatchObject({
+      template: {
+        components: [
+          { type: 'body' },
+          {
+            type: 'button',
+            sub_type: 'quick_reply',
+            index: '0',
+            parameters: [{ payload: 'confirmar' }],
+          },
+          {
+            type: 'button',
+            sub_type: 'quick_reply',
+            index: '1',
+            parameters: [{ payload: 'remarcar' }],
+          },
+        ],
+      },
+    });
+    await cloud.sendButtons(to, 'Lembrete', buttons);
+    expect(bodyOf(graph.calls[1])).toMatchObject({
+      type: 'interactive',
+      interactive: {
+        type: 'button',
+        body: { text: 'Lembrete' },
+        action: {
+          buttons: [
+            { reply: { id: 'confirmar', title: 'Confirmar' } },
+            { reply: { id: 'remarcar' } },
+          ],
+        },
+      },
+    });
+  });
+
   it('sends a template with body variables', async () => {
     const graph = fakeGraph([{ status: 200, body: { messages: [{ id: 'wamid.TPL' }] } }]);
     await client(graph.fetch).sendTemplate(
