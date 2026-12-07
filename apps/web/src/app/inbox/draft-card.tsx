@@ -14,6 +14,8 @@ const CONFLICT = 409;
 /** The API's codes for a 409 on a draft: stale, or the proposed action failed (H-84). */
 const STALE_DRAFT = 'stale_draft';
 const SLOT_TAKEN = 'slot_taken';
+/** H-111: the action was done, the draft went stale, nothing was sent. */
+const ACTION_NOT_SENT = 'action_not_sent';
 const EDIT_FIELD = 'draft-edit';
 const TITLE_ID = 'draft-title';
 const Mode = { view: 'view', edit: 'edit' } as const;
@@ -155,6 +157,7 @@ function failureText(error: Error): string {
   if (!(error instanceof ApiError) || error.status !== CONFLICT)
     return sendFailureText(error, Copy.failed);
   if (error.code === STALE_DRAFT) return Copy.stale;
+  if (error.code === ACTION_NOT_SENT) return Copy.actionNotSent;
   return error.code === SLOT_TAKEN ? Copy.slotTaken : Copy.actionFailed;
 }
 

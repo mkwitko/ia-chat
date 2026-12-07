@@ -176,6 +176,8 @@ export const DraftCopy = defineMessages({
     onApprove: 'Ao aprovar:',
     slotTaken:
       'Esse horário acabou de ser ocupado. Nada foi enviado: edite a resposta ou descarte.',
+    actionNotSent:
+      'A ação foi feita, mas a mensagem não saiu: chegou mensagem nova ou a conversa mudou. Confira a agenda e responda ao paciente.',
     actionFailed:
       'Não deu para fazer a ação da resposta. Nada foi enviado: edite a resposta ou descarte.',
   },

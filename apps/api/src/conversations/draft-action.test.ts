@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { AgendaToolName, whenLabel } from '@app/agent';
 import type { ChannelSend } from '@app/channels';
-import { AppointmentCreator, bookAppointment, TurnState } from '@app/db';
+import { AppointmentCreator, bookAppointment, TurnState, type Db } from '@app/db';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { decideWithAction, ACTION_NOT_SENT } from './draft-action.ts';
+import { DraftAction } from './outbound.ts';
 import {
   createTenant,
   newConversation,
@@ -62,7 +64,7 @@ beforeEach(() => {
   sentTexts.length = 0;
 });
 
-async function proposingDraft(conversationId: string) {
+async function proposingDraft(conversationId: string, startsAt = STARTS_AT) {
   return ctx.db.withTenant(tenantId, async (tx) => {
     const turn = await tx.turn.create({
       data: {
@@ -74,7 +76,7 @@ async function proposingDraft(conversationId: string) {
         proposal: {
           action: AgendaToolName.book,
           serviceId,
-          startsAt: STARTS_AT,
+          startsAt,
           service: 'Sessão',
           when: WHEN,
         },
@@ -137,5 +139,38 @@ describe('approving a draft with a proposal (H-84)', () => {
     expect(response.json()).toEqual({ error: 'slot_taken' });
     expect(sentTexts).toEqual([]);
     expect(await booked(id)).toBe(0);
+  });
+  it('says so when the action committed but a patient message made the draft stale', async () => {
+    const id = await newConversation(ctx, tenantId);
+    const turnId = await proposingDraft(id, new Date(ahead.getTime() + 3_600_000).toISOString());
+    // A patient message arrives right after the booking commits, before the draft goes out.
+    let bumped = false;
+    const racing: Db = {
+      client: ctx.db.client,
+      async withTenant(tenant, fn) {
+        const result = await ctx.db.withTenant(tenant, fn);
+        if (!bumped && (await booked(id)) === 1) {
+          bumped = true;
+          await ctx.db.withTenant(tenantId, (tx) =>
+            tx.conversation.update({ where: { id }, data: { turnVersion: { increment: 1 } } }),
+          );
+        }
+        return result;
+      },
+    };
+    const outcome = await decideWithAction({
+      db: racing,
+      tenantId,
+      calendar: () => Promise.resolve(undefined),
+      decision: {
+        who: { tenantId, userId: randomUUID(), conversationId: id },
+        action: DraftAction.approve,
+        turnId,
+        send,
+      },
+    });
+    expect(outcome).toEqual({ failed: ACTION_NOT_SENT });
+    expect(await booked(id)).toBe(1);
+    expect(sentTexts).toEqual([]);
   });
 });

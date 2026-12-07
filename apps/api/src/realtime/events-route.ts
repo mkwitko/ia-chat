@@ -23,18 +23,22 @@ export function registerEventsRoute(app: FastifyInstance, hub: InboxHub): void {
   app.get(EVENTS_PATH, { preHandler: requireTenant() }, async (request, reply) => {
     const tenant = request.tenant;
     if (!tenant) return reply;
+    // LISTEN must be active before the client learns the stream is open (H-111): otherwise a
+    // change made right after connecting is notified to nobody and lost.
+    const unsubscribe = await hub.subscribe(tenant.tenantId, (change) => {
+      reply.raw.write(`event: ${EVENT_NAME}\ndata: ${JSON.stringify(change)}\n\n`);
+    });
     reply.hijack();
     const { raw } = reply;
     raw.writeHead(HTTP_OK, SSE_HEADERS);
     raw.write(': connected\n\n');
-    const unsubscribe = await hub.subscribe(tenant.tenantId, (change) => {
-      raw.write(`event: ${EVENT_NAME}\ndata: ${JSON.stringify(change)}\n\n`);
-    });
     const heartbeat = setInterval(() => raw.write(': ping\n\n'), HEARTBEAT_MS);
-    request.raw.on('close', () => {
+    const stop = () => {
       clearInterval(heartbeat);
       unsubscribe();
-    });
+    };
+    if (request.raw.destroyed) stop();
+    else request.raw.on('close', stop);
     return reply;
   });
 }

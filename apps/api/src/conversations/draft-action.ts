@@ -8,6 +8,8 @@ import { decideDraft, DraftAction, OutboundResult, type DraftDecision } from './
 // a turn that moved on sends nothing and tells the professional why. Discarding drops both.
 
 export const INVALID_PROPOSAL = 'invalid_proposal';
+/** H-111: the action committed but the draft went stale, so nothing reached the patient. */
+export const ACTION_NOT_SENT = 'action_not_sent';
 
 export type DraftOutcome = OutboundResult | { failed: string };
 
@@ -41,8 +43,13 @@ export async function decideWithAction(run: DraftRun): Promise<DraftOutcome> {
     },
     proposal.data,
   );
-  if (done.ok) return plain(done.messages);
+  if (done.ok) return notSentIfStale(await plain(done.messages));
   return done.error === AgendaError.turnChanged ? OutboundResult.stale : { failed: done.error };
+}
+
+/** The effect stays committed (idempotent), so a stale draft after it is reported, not hidden. */
+function notSentIfStale(outcome: OutboundResult): DraftOutcome {
+  return outcome === OutboundResult.stale ? { failed: ACTION_NOT_SENT } : outcome;
 }
 
 async function pendingOf(tx: Tx, conversationId: string) {

@@ -78,13 +78,18 @@ async function book(
   );
   if (!service) return { ok: false, error: AgendaError.serviceNotFound };
   const deposit = await depositHold(scope, service);
+  const key = keyOf(scope, proposal.action, proposal.startsAt);
+  // H-111: a replay finds the booking by its key; the Pix code went out with the first approval.
+  const replay = await db.withTenant(tenantId, (tx) =>
+    tx.appointment.findFirst({ where: { idempotencyKey: key }, select: { id: true } }),
+  );
   const result = await bookAppointment(db, {
     tenantId,
     contactId,
     serviceId: service.id,
     professionalId: proposal.professionalId,
     startsAt: new Date(proposal.startsAt),
-    key: keyOf(scope, proposal.action, proposal.startsAt),
+    key,
     createdBy: AppointmentCreator.ai,
     now,
     calendar,
@@ -92,7 +97,8 @@ async function book(
     turn: turnOf(scope),
   });
   if (!result.ok) return result;
-  const charge = deposit && (await pixCharge(db, { tenantId, appointmentId: result.value.id }));
+  const charge =
+    deposit && !replay && (await pixCharge(db, { tenantId, appointmentId: result.value.id }));
   return charge
     ? { ok: true, messages: [proposalHeld(proposal), charge.code] }
     : { ok: true, messages: [proposalDone(proposal)] };
