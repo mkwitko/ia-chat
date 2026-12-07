@@ -75,6 +75,8 @@ export interface AgentState {
   /** The slots consultar_horarios offered last (still ahead); absent when none. */
   offers?: readonly string[];
   firstMessage: boolean;
+  /** H-100: "Bom dia", "Boa tarde" or "Boa noite" by the local clock, on the first reply only. */
+  greeting?: string;
   summary: string | undefined;
   /** H-70: closed now; the owner wants only the next-business-day promise (no times, no booking). */
   nextDayOnly?: boolean;
@@ -188,7 +190,8 @@ function firstAnswerLine(profile: AgentProfile, state: AgentState): string {
   const ownVoice = profile.identity === Identity.professional;
   const booked = state.appointments.length > 0 || state.returning === true;
   if (openingWelcome(profile.business, { ownVoice, booked })) return WELCOME_FIRST_LINE;
-  const intro = FIRST_ANSWER[profile.identity](profile);
+  const greet = state.greeting ? `Cumprimente com "${state.greeting}".` : '';
+  const intro = [FIRST_ANSWER[profile.identity](profile), greet].filter(Boolean).join(' ');
   // Live re-run of b5 `piloto-faltou`: the roteiro's "welcome first" made the model paraphrase it.
   return booked && profile.business?.welcomeMessage ? `${intro} ${RETURNING_NO_WELCOME}` : intro;
 }

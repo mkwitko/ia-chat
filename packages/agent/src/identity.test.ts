@@ -12,6 +12,13 @@ const clinic = {
 };
 
 describe('identified (spec 04, "Identificação")', () => {
+  it('H-100: opens the intro with the time-of-day greeting, dropping the model own one', () => {
+    const morning = { ...clinic, state: { firstMessage: true, greeting: 'Bom dia' } };
+    expect(identified('Oi! Tenho quinta às 8h.', morning)).toBe(
+      'Bom dia! Aqui é do consultório do Dr. Rafael Exemplo. Tenho quinta às 8h.',
+    );
+  });
+
   it('keeps a clinic reply that already says "do consultório do Dr." (lab batch 1)', () => {
     const text = 'Oi! Aqui é do consultório do Dr. Rafael Exemplo. A avaliação custa R$ 180,00.';
     expect(identified(text, clinic)).toBe(text);
