@@ -13,8 +13,15 @@ import type { ToolContext } from './tools.ts';
 // H-84, approve mode: the effect tools check everything they would check, then record the
 // action on the draft instead of writing. The approval in the panel runs it (executeProposal).
 
+/** One effect action per turn: a draft carries a single proposal, the second is refused. */
+const ONE_ACTION_ERROR = 'uma_acao_por_turno';
+const ONE_ACTION_INSTRUCTION =
+  'Já há uma ação proposta neste turno. Faça uma ação por vez: não repita nem proponha outra; diga ao paciente que a outra ação fica para depois.';
+
 /** Records the proposal for the draft and tells the model nothing happened yet. */
 export function propose(context: ToolContext, proposal: Proposal) {
+  if (context.effects.proposal)
+    return { ...failure(ONE_ACTION_ERROR), instrucao: ONE_ACTION_INSTRUCTION };
   context.effects.proposal = proposal;
   return { [PROPOSAL_KEY]: proposalLabel(proposal), instrucao: PROPOSAL_INSTRUCTION };
 }

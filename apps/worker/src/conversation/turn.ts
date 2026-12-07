@@ -11,10 +11,12 @@ import {
 import { AlertEvent } from '@app/observability';
 import { handOff } from './handoff.ts';
 import { NotifyReason } from '../notify/reasons.ts';
+import { notifyProfessional } from './turn-notice.ts';
 
 import { realClock } from './clock.ts';
 import { pacedDelayMs } from './pacing.ts';
 import { mediaPending, turnMessage, unansweredMessages } from './turn-media.ts';
+import { recordConsentWords } from '../agent/client-consent.ts';
 import { isRestricted, restrictedReply } from './restricted.ts';
 import { generateInTime } from './timing.ts';
 import {
@@ -23,7 +25,6 @@ import {
   TurnOutcome,
   type TurnDeps,
   type TurnJob,
-  ReminderKind,
   type TurnReply,
   type Claimed,
 } from './turn-types.ts';
@@ -42,6 +43,13 @@ export async function runTurn(db: Db, job: TurnJob, deps: TurnDeps): Promise<Tur
   const clock = deps.clock ?? realClock;
   const started = clock.now();
   try {
+    // Consent words count even when no model runs (restricted tenant): "PARAR" is always honoured.
+    if (claimed.restricted)
+      await recordConsentWords(db, {
+        tenantId: job.tenantId,
+        contactId: claimed.contactId,
+        messages: claimed.messages,
+      });
     const generated = claimed.restricted
       ? { aborted: false as const, reply: restrictedReply() }
       : await generateInTime(deps, { ...job, ...claimed });
@@ -78,6 +86,12 @@ async function abortTurn(
   await db.withTenant(job.tenantId, async (tx) => {
     await deliver(tx, { job, turnId, reply: busy, deps });
     await finish(tx, turnId, { state: TurnState.failed });
+    // The abandoned generation keeps running: a new version makes its effect tools fail the
+    // turn check (turnStillCurrent) instead of committing after the patient was told to wait.
+    await tx.conversation.update({
+      where: { id: job.conversationId },
+      data: { turnVersion: { increment: 1 } },
+    });
   });
   deps.alert?.(AlertEvent.turnAborted, {
     tenantId: job.tenantId,
@@ -90,30 +104,6 @@ async function abortTurn(
     reason: NotifyReason.turnTimeout,
   });
   return TurnOutcome.aborted;
-}
-
-/** After the commit, so a notice never announces an answer that was discarded. */
-async function notifyProfessional(input: {
-  job: TurnJob;
-  turnId: string;
-  outcome: TurnOutcome;
-  reply: TurnReply | null;
-  deps: TurnDeps;
-}): Promise<void> {
-  const { job, turnId, outcome, reply, deps } = input;
-  const reason = noticeReason(outcome, reply);
-  if (!reason) return;
-  const { tenantId, conversationId } = job;
-  deps.notify?.({ tenantId, conversationId, reason });
-  // Nobody answers a handoff or approves a draft: the reminder jobs ask again later.
-  const kind = reason === NotifyReason.draftPending ? ReminderKind.draft : ReminderKind.handoff;
-  await deps.scheduleReminder?.({ tenantId, conversationId, turnId, kind });
-}
-
-function noticeReason(outcome: TurnOutcome, reply: TurnReply | null): NotifyReason | null {
-  if (outcome === TurnOutcome.draft) return NotifyReason.draftPending;
-  if (outcome !== TurnOutcome.sent || !reply?.handoff) return null;
-  return reply.urgent ? NotifyReason.urgency : NotifyReason.handoff;
 }
 
 async function claim(tx: Tx, job: TurnJob): Promise<Claimed | null> {
@@ -141,6 +131,7 @@ async function claim(tx: Tx, job: TurnJob): Promise<Claimed | null> {
     messages: messages.map(turnMessage),
     lastProviderMessageId: messages.at(-1)?.providerMessageId ?? null,
     restricted: await isRestricted(tx, job.tenantId),
+    contactId: conversation.contactId,
   };
 }
 
