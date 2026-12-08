@@ -122,6 +122,14 @@ it('apenas_esse_dia: only that day, its afternoon times all there', async () => 
   ]);
 });
 
+// H-119 (lab horario-inexistente): "domingo 7h?" ended with no option; the next days come back.
+it('apenas_esse_dia on a day with nothing free: the next free days instead', async () => {
+  const options = await offer('manha', { a_partir_de: '2027-01-03', apenas_esse_dia: true });
+  expect(options.length).toBeGreaterThan(0);
+  expect(options.every((option) => option.inicio.startsWith('2027-01-'))).toBe(true);
+  expect(options[0]?.inicio.slice(0, 13)).toBe('2027-01-04T09');
+});
+
 it('the agent state carries how to call the client, never the private note', async () => {
   await prefer({ callName: 'Zé', preferredPeriod: DayPeriod.evening });
   const input = await db.withTenant(scope.tenantId, (tx) =>

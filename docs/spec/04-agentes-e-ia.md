@@ -97,8 +97,8 @@ Todas têm schema Zod, validam `tenant_id` pelo contexto (nunca por argumento do
 
 | Ferramenta | Plano | Efeito |
 |---|---|---|
-| `consultar_horarios(servico, a_partir_de, periodo?, apenas_esse_dia?)` | Todos (menos no "só no próximo dia útil", H-70) | Lê disponibilidade calculada; devolve até 6 opções espalhadas por 14 dias, primeiro as que batem com as preferências do cliente (`preferido`, H-80); com `apenas_esse_dia`, só os horários daquele dia (H-91: o dia pode ter mais vagas que as espalhadas, e só depois dessa consulta o assistente diz que o dia não tem outro horário) |
-| `agendar(servico, inicio, nome_paciente, confirmado)` | Todos | Cria agendamento; falha com `slot_taken` se houver conflito |
+| `consultar_horarios(servico, a_partir_de, periodo?, apenas_esse_dia?)` | Todos (menos no "só no próximo dia útil", H-70) | Lê disponibilidade calculada; devolve até 6 opções espalhadas por 14 dias, primeiro as que batem com as preferências do cliente (`preferido`, H-80); com `apenas_esse_dia`, só os horários daquele dia (H-91: o dia pode ter mais vagas que as espalhadas, e só depois dessa consulta o assistente diz que o dia não tem outro horário; dia sem nenhum horário livre devolve as opções dos próximos dias com o aviso, H-119) |
+| `agendar(servico, inicio, nome_paciente, confirmado)` | Todos | Cria agendamento; falha com `slot_taken` se houver conflito; um por turno: a segunda chamada devolve o resultado da primeira (H-119) |
 | `remarcar(agendamento, novo_inicio, confirmado)` | Todos | Transação: cria o novo e cancela o antigo |
 | `cancelar(agendamento, motivo?, confirmado)` | Todos | Cancela; respeita antecedência mínima configurada |
 | `listar_agendamentos_do_paciente()` | Todos | Só os do contato atual |

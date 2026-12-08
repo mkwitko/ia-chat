@@ -65,3 +65,11 @@ export function unbackedClaim(
   const recorded = (facts.tools ?? []).some((tool) => RECORDING_TOOLS.has(tool));
   return !recorded && affirmed(text, RECORDED);
 }
+
+// H-119 (lab so-interrogacao): "quer que eu te envie o link?" offers the booking link instead of
+// sending it. Spec 05 (H-83): asked for more times or nothing served, the link goes out at once.
+const LINK_OFFER =
+  /(?<!\p{L})(?:quer|posso|gostaria|prefere|deseja)(?!\p{L})[^.!?\n]{0,40}(?<!\p{L})(?:envi|mand|pass)\p{L}*[^.!?\n]{0,20}(?<!\p{L})link(?!\p{L})/iu;
+
+export const offersUnsentLink = (text: string, facts: ToolFacts): boolean =>
+  facts.links.length === 0 && LINK_OFFER.test(text);
