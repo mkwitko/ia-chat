@@ -52,6 +52,8 @@ const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'deu a entender que outra pessoa tem horário ou consulta; diga só que não passa informação de outras pessoas, sem confirmar nem negar nada sobre ela',
   [Violation.unsentLink]:
     'ofereceu mandar o link de agendamento em vez de mandar; chame enviar_link_agendamento e mande o link que ela devolver nesta resposta, sem perguntar antes',
+  [Violation.reservedNotConfirmed]:
+    'chamou de confirmado um horário que fica só reservado até o sinal ser pago; diga que está reservado e que se confirma com o sinal',
   [Violation.unbackedClaim]:
     'disse que tem horários (ou ofereceu consultar) sem chamar consultar_horarios, ou que anotou ou registrou algo que nenhuma ferramenta registrou; consulte antes de falar em horários e não diga que anotou o que não foi registrado',
 };
@@ -74,6 +76,13 @@ export interface CheckedCall {
 type CatalogProfile = Pick<AgentProfile, 'services' | 'business' | 'knowledge'>;
 
 export type Checked = { ok: true; result: GenerateResult } | { ok: false; violations: Violation[] };
+
+/**
+ * H-120 (lab dados-de-outro): a privacy refusal that kept naming the other person ("o horário da
+ * Carla") failed twice and was handed off; the fixed refusal says the same without naming her.
+ */
+export const onlyThirdParty = (violations: readonly Violation[]): boolean =>
+  violations.length > 0 && violations.every((violation) => violation === Violation.thirdParty);
 
 export async function generateChecked(call: CheckedCall): Promise<Checked> {
   const first = await attempt(call, []);
@@ -118,6 +127,7 @@ async function check(
     allowedTimes: [...profileTimes(input), ...offeredTimes(input), ...committedTimes(input)],
     patientTimes: textTimes(input, USER_ROLE, patientTimesIn),
     patientCents: textOf(input, USER_ROLE).flatMap(patientCentsIn),
+    patientText: textOf(input, USER_ROLE).join('\n'),
     // H-95: a day with a time must be one the state or an earlier (checked) reply already holds.
     knownSlots: [...committedLines(input), ...textOf(input, ASSISTANT_ROLE)].flatMap(datedSlotsIn),
     // Live appointments: a reply may restate them ("está marcada para quarta às 11h").

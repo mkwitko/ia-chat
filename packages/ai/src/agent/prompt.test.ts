@@ -89,6 +89,16 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
     expect(text(Identity.assistant)).not.toContain('A triagem já está feita');
   });
 
+  it('H-120: without a name, the choice of a slot asks it before agendar', () => {
+    const all = (extra: Partial<typeof state>) =>
+      conversationBlocks(profile(Identity.assistant), { ...state, ...extra })
+        .map((block) => block.text)
+        .join('\n');
+    expect(all({})).toContain('peça o nome completo nessa resposta e só chame agendar depois');
+    expect(all({ contactName: 'Ana Souza' })).not.toContain('Você ainda não sabe o nome');
+    expect(all({ nameAsked: true })).not.toContain('Você ainda não sabe o nome');
+  });
+
   it('every mode tells the truth when asked directly', () => {
     for (const identity of Object.values(Identity))
       expect(text(identity)).toContain('diga a verdade');

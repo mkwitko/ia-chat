@@ -2,14 +2,15 @@ import { Sensitivity } from '@app/core';
 import { timeMatches, timesIn } from './clock-times.ts';
 import { datedSlotsIn, unknownSlots } from './dated.ts';
 import { discountPercentsIn } from './discount-claims.ts';
-import { CLINICAL, INTERNAL_TERMS, PAYMENT_CLAIMS, termPattern } from './reply-patterns.ts';
+import { CLINICAL, PAYMENT_CLAIMS, termPattern } from './reply-patterns.ts';
 import { ActionKind, type ToolFacts } from './facts.ts';
 import { Violation } from './violations.ts';
 import {
   mentionsThirdParty,
-  offersUnsentLink,
   speaksOfSelf,
+  toolClaimViolation,
   unbackedClaim,
+  usesInternalTerm,
 } from './reply-claims.ts';
 
 export { factsFromToolOutputs, type ToolFacts, type ToolOutput } from './facts.ts';
@@ -38,6 +39,8 @@ export interface ReplyRules {
   knownSlots?: readonly string[];
   /** H-99: the state's local clock ("segunda-feira, 04/01/2027, 09:06"): its time is a fact. */
   now?: string;
+  /** H-120: what the patient wrote; an internal word echoed from it is not our wording. */
+  patientText?: string;
   /** H-118: the professional's name, only when the reply speaks as the professional. */
   ownName?: string;
   facts: ToolFacts;
@@ -91,11 +94,11 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
       : null,
     CLINICAL.some((pattern) => pattern.test(text)) ? Violation.clinicalConduct : null,
     linkViolation(text, rules.facts),
-    INTERNAL_TERMS.some((pattern) => pattern.test(text)) ? Violation.internalTerm : null,
+    usesInternalTerm(text, rules.patientText) ? Violation.internalTerm : null,
     speaksOfSelf(text, rules.ownName) ? Violation.thirdPerson : null,
     mentionsThirdParty(text) ? Violation.thirdParty : null,
     unbackedClaim(text, rules) ? Violation.unbackedClaim : null,
-    offersUnsentLink(text, rules.facts) ? Violation.unsentLink : null,
+    toolClaimViolation(text, rules.facts),
   ];
   return found.filter((violation) => violation !== null);
 }

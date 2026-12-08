@@ -6,12 +6,14 @@ import {
   JudgeQuestionId,
   modelKey,
   type AiGateway,
+  type Violation,
 } from '@app/ai';
 import {
   AgentCopy,
   generateChecked,
   identified,
   introducedAfter,
+  onlyThirdParty,
   bodilyUrgency,
   prefilter,
   PrefilterKind,
@@ -29,6 +31,8 @@ import { withBookingLink, type BookingLinkConfig } from './booking-link-tool.ts'
 // Spec 04, "Fluxo de um turno": pre-filters, context, one model call with tools, limits.
 
 const NO_MODEL = 'none';
+/** Violation names only, never the text (CLAUDE.md: logs carry no message content). */
+const VALIDATION_BLOCKED = 'agent.validation_blocked';
 const NO_COST = 0n;
 
 export interface AgentDeps {
@@ -140,7 +144,10 @@ async function generate(
       onAttempt: () => delete effects.proposal,
     });
     // Spec 04: failed the checks twice; the professional answers instead.
-    if (!checked.ok) return introducedReply(blockedReply(input), input);
+    if (!checked.ok) {
+      (deps.log ?? NO_LOG)({ violations: checked.violations }, VALIDATION_BLOCKED);
+      return introducedReply(blockedReply(input, checked.violations), input);
+    }
     const mode = input.autonomy === Autonomy.approve ? DeliveryMode.draft : DeliveryMode.send;
     const text = replyText(checked.result.text, { input, turn, link: effects.bookingLink });
     return {
@@ -219,7 +226,10 @@ async function canWarn(deps: AgentDeps, tenantId: string): Promise<boolean> {
 }
 
 /** H-59: failed the checks twice; the professional answers, and the quality report counts it. */
-function blockedReply(input: AgentInput): TurnReply {
+function blockedReply(input: AgentInput, violations: readonly Violation[]): TurnReply {
+  // H-120: only the privacy check failed: the fixed refusal, no handoff.
+  if (onlyThirdParty(violations))
+    return { ...fixed(AgentCopy.otherPeople, false), validationBlocked: true };
   return { ...fixed(AgentCopy.handoffNotice(input.profile), true), validationBlocked: true };
 }
 

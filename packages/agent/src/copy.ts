@@ -50,6 +50,8 @@ export const AgentCopy = {
     identity === Identity.professional
       ? 'Vou te responder com calma por aqui assim que puder.'
       : NOTICE,
+  /** H-120: the privacy refusal, when the model's own kept naming the other person. */
+  otherPeople: 'Não passo informação de outras pessoas. Se quiser, vejo um horário para você.',
   away: ({ identity }: Persona) =>
     identity === Identity.professional
       ? 'Recebi sua mensagem e respondo assim que puder.'

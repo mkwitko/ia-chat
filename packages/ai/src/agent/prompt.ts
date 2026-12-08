@@ -100,13 +100,17 @@ export interface AgentState {
 
 const CENTS_PER_REAL = 100;
 const OFFERS_INTRO =
-  'Horários que consultar_horarios ofereceu por último nesta conversa (se a pessoa escolher um deles, chame agendar; a ferramenta confere):';
+  'Horários que consultar_horarios ofereceu por último nesta conversa (se a pessoa escolher um deles e você souber o nome completo, chame agendar; a ferramenta confere o horário):';
 const MONEY_DECIMALS = 2;
 const NONE = 'nenhum';
 const EMAIL_ASKED =
   'Você já perguntou o e-mail nesta conversa: não pergunte de novo, nem ao confirmar outro agendamento.';
 const NAME_ASKED =
   'Você já pediu o nome completo nesta conversa: não peça de novo; use o nome que a pessoa deu (ou o do contato) e, quando ela escolher um horário, chame agendar com ele.';
+// H-120 (lab data-vaga, preco-e-horario): the slot was picked, agendar ran without a name and
+// came back "nome_pendente". The name is asked in the reply to the choice, before agendar.
+const NAME_NEEDED =
+  'Você ainda não sabe o nome completo da pessoa e não o pediu: quando ela escolher um horário sem ter dito o nome nesta conversa, peça o nome completo nessa resposta e só chame agendar depois que ela disser.';
 const TRIAGE_DONE =
   'A triagem já está feita nesta conversa (a pessoa já disse há quanto tempo, ou você já perguntou): não pergunte o que incomoda nem há quanto tempo, nem comente que não vai perguntar.';
 /** H-110: optional, administrative, once; never a complaint or history (CLAUDE.md, M-03). */
@@ -186,7 +190,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     state.offers?.length ? `${OFFERS_INTRO}\n${bullets(state.offers)}` : '',
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
     state.emailAsked ? EMAIL_ASKED : '',
-    state.nameAsked ? NAME_ASKED : '',
+    nameLine(state),
     state.triageDone ? TRIAGE_DONE : '',
     state.preregistration?.length ? preregistrationLine(state.preregistration) : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
@@ -194,6 +198,11 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
   ]
     .filter(Boolean)
     .join('\n');
+}
+
+function nameLine(state: AgentState): string {
+  if (state.nameAsked) return NAME_ASKED;
+  return state.contactName ? '' : NAME_NEEDED;
 }
 
 /** H-94: with the welcome the code introduces; the model writes only the continuation. */

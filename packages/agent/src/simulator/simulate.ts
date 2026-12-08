@@ -4,7 +4,7 @@ import { Autonomy, MessageType, type Db } from '@app/db';
 import type { ModelMessage, ToolSet } from 'ai';
 import { randomUUID } from 'node:crypto';
 import { availabilityTool } from '../agenda-availability.ts';
-import { generateChecked } from '../checked.ts';
+import { generateChecked, onlyThirdParty } from '../checked.ts';
 import { AgentCopy } from '../copy.ts';
 import { nextDayOnly } from '../hours.ts';
 import { identified, introducedAfter } from '../identity.ts';
@@ -128,7 +128,7 @@ async function generate(
       input,
       tools,
     });
-    if (!checked.ok) return handoffNotice(input);
+    if (!checked.ok) return onlyThirdParty(checked.violations) ? privacy() : handoffNotice(input);
     const { text, messages } = checked.result;
     return {
       text: identified(text, input),
@@ -140,6 +140,10 @@ async function generate(
     if (error instanceof BudgetExceededError) return handoffNotice(input);
     throw error;
   }
+}
+
+function privacy(): SimulationReply {
+  return { text: AgentCopy.otherPeople, fixed: true, handoff: false, sources: NO_SOURCES };
 }
 
 function handoffNotice(input: AgentInput): SimulationReply {

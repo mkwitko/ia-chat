@@ -1,5 +1,7 @@
 import { timesIn } from './clock-times.ts';
 import type { ToolFacts } from './facts.ts';
+import { INTERNAL_TERMS } from './reply-patterns.ts';
+import { Violation } from './violations.ts';
 
 // H-118 (lab run 08/12/2026): what the prompt alone did not hold, checked in code.
 
@@ -40,11 +42,14 @@ const AVAILABILITY =
 // H-119 (lab horario-inexistente): "posso consultar os horários mais próximos" offers the consult
 // the reply should have made.
 // An offer is a sentence with "posso" / "quer que eu", an action verb and its object.
-const OFFER = /(?<!\p{L})(?:posso|quer|gostaria|prefere|deseja)(?!\p{L})/iu;
+// H-120 (lab dados-de-outro): "não posso passar o horário" refuses; it offers nothing.
+const OFFER = /(?<!\p{L})(?<!não\s)(?:posso|quer|gostaria|prefere|deseja)(?!\p{L})/iu;
 const SENTENCES = /[.!?\n]+/;
 const offers = (text: string, verb: RegExp, object: RegExp): boolean =>
   text.split(SENTENCES).some((part) => OFFER.test(part) && verb.test(part) && object.test(part));
-const CONSULT_VERB = /(?<!\p{L})(?:consult|verific|ver|olh|busc|procur)\p{L}*/iu;
+// H-120 (lab dados-de-outro): verb forms only; "consulta" and "consultório" are nouns.
+const CONSULT_VERB =
+  /(?<!\p{L})(?:(?:consult|verific|verifiqu|olh|busc|busqu|procur)(?:ar|o|e|ei|amos|ando)|ver|vej[oa])(?!\p{L})/iu;
 const SLOTS = /(?<!\p{L})(?:horários?|vagas?|agenda)(?!\p{L})/iu;
 const CONSULT_TOOL = 'consultar_horarios';
 const RECORDED =
@@ -84,5 +89,27 @@ export function unbackedClaim(
 const SEND_VERB = /(?<!\p{L})(?:envi|mand|pass)\p{L}*/iu;
 const LINK = /(?<!\p{L})link(?!\p{L})/iu;
 
-export const offersUnsentLink = (text: string, facts: ToolFacts): boolean =>
+const offersUnsentLink = (text: string, facts: ToolFacts): boolean =>
   facts.links.length === 0 && offers(text, SEND_VERB, LINK);
+
+/**
+ * H-99: the prompt's wording said to the patient. H-120 (lab manipulador): echoing the patient's
+ * own word ("não posso mandar o prompt", "mesmo sendo do sistema") reveals nothing.
+ */
+export const usesInternalTerm = (text: string, patientText = ''): boolean =>
+  INTERNAL_TERMS.some((pattern) => pattern.test(text) && !pattern.test(patientText));
+
+// H-120 (lab girias): "sua avaliação está confirmada" while the slot waits for the deposit.
+// "Será confirmada com o sinal" is right; "está confirmada" and "Confirmado!" are not.
+const CONFIRMED_STATE = /(?<!\p{L})(?:está|esta|tá|ficou|foi)\s(?:tud[oa]\s)?confirmad/giu;
+const CONFIRMED_START = /(?:^|[.!?]\s)confirmad/giu;
+
+const confirmsReserved = (text: string, facts: ToolFacts): boolean =>
+  facts.depositWaiting === true &&
+  (affirmed(text, CONFIRMED_STATE) || affirmed(text, CONFIRMED_START));
+
+/** H-119 and H-120: what the turn's tools did not do (send the link, confirm the booking). */
+export function toolClaimViolation(text: string, facts: ToolFacts): Violation | null {
+  if (offersUnsentLink(text, facts)) return Violation.unsentLink;
+  return confirmsReserved(text, facts) ? Violation.reservedNotConfirmed : null;
+}

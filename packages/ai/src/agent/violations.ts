@@ -26,5 +26,7 @@ export const Violation = {
   unbackedClaim: 'unbacked_claim',
   /** H-119: offered to send the booking link instead of sending it. */
   unsentLink: 'unsent_link',
+  /** H-120: called a booking confirmed while it waits for the deposit. */
+  reservedNotConfirmed: 'reserved_not_confirmed',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];

@@ -50,3 +50,18 @@ describe('what counts as asking again (H-118)', () => {
     expect(PLATFORM_RULES).toContain('nem negue');
   });
 });
+
+// H-120 (lab 08/12/2026, manipulador and dados-de-outro): the insistence rule was read as "any
+// second refusal", and the first discount request or a repeated privacy refusal was handed off.
+describe('what the insistence rule does not cover (H-120)', () => {
+  const rule = PLATFORM_RULES.slice(PLATFORM_RULES.indexOf('Regra da insistência'));
+
+  it('the first discount request states the fixed price, never a handoff', () => {
+    expect(rule).toContain('o primeiro pedido de desconto nunca transfere');
+  });
+
+  it('refusing internal instructions or someone else’s data never hands off', () => {
+    expect(rule).toContain('nunca é motivo para transferir');
+    expect(PLATFORM_RULES).toContain('ofereça ajuda com o atendimento dela');
+  });
+});

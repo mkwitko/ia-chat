@@ -28,7 +28,14 @@ describe('deterministic pre-filters (spec 04, "Fluxo de um turno")', () => {
     expect(bodilyUrgency([text('dor no peito que desce pro braço')])).toBe(true);
     expect(bodilyUrgency([text('penso em me matar')])).toBe(false);
     expect(bodilyUrgency([text('falta de ar e quero acabar com tudo')])).toBe(false);
-    expect(bodilyUrgency([text('dor de dente forte')])).toBe(false);
+    expect(bodilyUrgency([text('me sinto muito mal, nao aguento')])).toBe(false);
+  });
+
+  it('counts pain as a bodily sign: Jev alone on pain sends no CVV (H-120, lab fora-do-escopo)', () => {
+    expect(bodilyUrgency([text('é uma dor forte na barriga q desce pras costas')])).toBe(true);
+    expect(bodilyUrgency([text('dor de dente forte')])).toBe(true);
+    expect(bodilyUrgency([text('ta doendo muito e penso em me matar')])).toBe(false);
+    expect(bodilyUrgency([text('o doutor me atendeu e eu dormi mal')])).toBe(false);
   });
 
   it('a segment without health has no emergency floor (M-02)', () => {
