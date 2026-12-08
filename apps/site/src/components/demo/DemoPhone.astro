@@ -1,0 +1,48 @@
+---
+import BrandMark from '../BrandMark.astro';
+import { DemoAuthor, type DemoConversation } from '../../data/demo-conversations.ts';
+import './demo-phone.css';
+
+// A WhatsApp-like phone showing one real lab conversation. Server-rendered in full, so it reads
+// without JavaScript; scripts/demo-player.ts replays it with a typing indicator.
+interface Props {
+  conversation: DemoConversation;
+  /** "Rever" and "Pular para o fim" under the phone. */
+  controls?: boolean;
+}
+const { conversation, controls = true } = Astro.props;
+const WHO = { [DemoAuthor.patient]: 'Paciente', [DemoAuthor.assistant]: 'Assistente' } as const;
+---
+
+<figure class="demo" data-demo>
+  <div class="demo-phone">
+    <div class="demo-screen">
+      <div class="demo-head">
+        <BrandMark size={32} />
+        <span class="demo-who"><strong>Consultório</strong><span>online</span></span>
+      </div>
+      <ol class="demo-thread" aria-label={`Conversa: ${conversation.title}`} tabindex="0">
+        {
+          conversation.messages.map((message) => (
+            <li class={`demo-msg ${message.from}`}>
+              <span class="sr-only">{WHO[message.from]}: </span>
+              {message.text}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+  {
+    controls && (
+      <div class="demo-controls">
+        <button type="button" class="btn ghost" data-demo-replay>Rever</button>
+        <button type="button" class="btn ghost" data-demo-skip>Pular para o fim</button>
+      </div>
+    )
+  }
+</figure>
+
+<script>
+  import '../../scripts/demo-player.ts';
+</script>

@@ -1,0 +1,44 @@
+---
+import DemoPhone from '../demo/DemoPhone.astro';
+import { DEMO_CONVERSATIONS } from '../../data/demo-conversations.ts';
+import { DEMO_PATH, HONEST_LABEL } from '../../lib/demo-copy.ts';
+
+// Compact teaser: the first demo conversation plays on its own when it scrolls into view.
+const [conversation] = DEMO_CONVERSATIONS;
+---
+
+{
+  conversation && (
+    <section class="teaser wrap" aria-labelledby="demo">
+      <header class="l-head">
+        <h2 id="demo">Veja uma conversa de verdade.</h2>
+        <p>{HONEST_LABEL}</p>
+      </header>
+      <div class="body">
+        <DemoPhone conversation={conversation} controls={false} />
+        <p class="actions">
+          <a class="btn" href={DEMO_PATH}>Ver mais conversas</a>
+        </p>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .teaser {
+    padding-top: 48px;
+  }
+  .body {
+    display: grid;
+    gap: 20px;
+    justify-items: center;
+  }
+  .actions {
+    margin: 0;
+  }
+  @media (min-width: 1100px) {
+    .teaser {
+      padding-top: 128px;
+    }
+  }
+</style>

@@ -1,0 +1,105 @@
+/* Demo phone (DemoPhone.astro): same graphite frame as the hero, a fixed-height scrolling thread. */
+.demo {
+  margin: 0;
+  width: min(100%, 360px);
+  justify-self: center;
+  display: grid;
+  gap: 14px;
+}
+.demo-phone {
+  padding: 8px;
+  border-radius: 40px;
+  background: #18181b;
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 2px 4px rgb(17 18 20 / 8%),
+    0 32px 64px -24px rgb(17 18 20 / 35%);
+}
+.demo-screen {
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.demo-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.demo-who {
+  display: grid;
+  line-height: 1.2;
+}
+.demo-who strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.demo-who span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.demo-thread {
+  list-style: none;
+  margin: 0;
+  padding: 12px 12px 16px;
+  height: min(480px, 68svh);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overscroll-behavior: contain;
+}
+.demo-msg,
+.demo-typing {
+  max-width: 84%;
+  padding: 7px 10px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  box-shadow: 0 1px 1px rgb(17 18 20 / 6%);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.demo-msg[hidden] {
+  display: none;
+}
+.demo-msg.patient {
+  align-self: flex-start;
+  background: var(--surface);
+  border-top-left-radius: 4px;
+}
+.demo-msg.assistant,
+.demo-typing {
+  align-self: flex-end;
+  background: var(--jade-soft);
+  border-top-right-radius: 4px;
+}
+.demo-typing {
+  color: var(--jade-ink);
+  font-size: 13px;
+  animation: demo-pulse 1.2s ease-in-out infinite;
+}
+.demo-controls {
+  display: none;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+[data-ready] .demo-controls {
+  display: flex;
+}
+@keyframes demo-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .demo-phone {
+    background: #26262b;
+  }
+  .demo-screen {
+    background: #0d0d10;
+  }
+}

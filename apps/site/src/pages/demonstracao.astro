@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import DemoPhone from '../components/demo/DemoPhone.astro';
+import { DEMO_CONVERSATIONS } from '../data/demo-conversations.ts';
+import { HONEST_LABEL } from '../lib/demo-copy.ts';
+
+// Public demo: real lab conversations replayed as if live. Every conversation is in the HTML, so
+// the page reads without JavaScript; the script only animates and turns the links into tabs.
+---
+
+<Base
+  title="Demonstração"
+  description="Conversas reais de teste do assistente no WhatsApp: agenda, preço, urgência, desconto e cancelamento. Pacientes fictícios, respostas sem edição."
+  path="/demonstracao"
+>
+  <section class="hero prose">
+    <p class="eyebrow">Demonstração</p>
+    <h1>Veja o assistente atendendo.</h1>
+    <p class="lede">{HONEST_LABEL}</p>
+  </section>
+
+  <nav class="demo-tabs" aria-label="Conversas" data-demo-tabs>
+    {
+      DEMO_CONVERSATIONS.map((conversation) => (
+        <a href={`#${conversation.slug}`} data-demo-tab>
+          {conversation.title}
+        </a>
+      ))
+    }
+  </nav>
+
+  {
+    DEMO_CONVERSATIONS.map((conversation) => (
+      <section class="panel" id={conversation.slug} data-demo-panel aria-labelledby={`${conversation.slug}-t`}>
+        <div class="copy">
+          <p class="plan">Plano {conversation.plan}</p>
+          <h2 id={`${conversation.slug}-t`}>{conversation.title}</h2>
+          <p class="scenario">{conversation.scenario}</p>
+        </div>
+        <DemoPhone conversation={conversation} />
+      </section>
+    ))
+  }
+
+  <section class="block prose end">
+    <h2>Quer isso no seu WhatsApp?</h2>
+    <p>
+      Você aprova o que sai no começo e libera o modo automático quando se sentir seguro.{' '}
+      <a href="/seguranca">Veja como a IA é controlada</a>.
+    </p>
+    <p class="actions"><a class="btn" href="/#convite">Pedir convite</a></p>
+  </section>
+</Base>
+
+<style>
+  .demo-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  .demo-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .demo-tabs a[aria-current='true'] {
+    background: var(--action);
+    border-color: var(--action);
+    color: var(--action-ink);
+  }
+  .panel {
+    display: grid;
+    gap: 24px;
+    padding-top: 32px;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .plan {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--jade-ink);
+    font-weight: 500;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(26px, 4vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .scenario {
+    margin: 12px 0 0;
+    max-width: 44ch;
+    color: var(--ink-2);
+    font-size: 18px;
+    line-height: 28px;
+  }
+  .end {
+    padding-bottom: 24px;
+  }
+  @media (min-width: 900px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 64px;
+      align-items: start;
+    }
+  }
+</style>
