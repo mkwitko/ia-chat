@@ -22,3 +22,4 @@ packages/ai/eval/data/*.local.jsonl
 
 # Lab run results (H-85): transcripts of fictitious conversations, kept local
 apps/worker/scripts/lab/data/
+founder/*
