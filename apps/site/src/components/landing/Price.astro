@@ -15,10 +15,9 @@ const terms = setupTerms();
   <ul class="rows">
     {
       plans.map((plan) => (
-        <li>
+        <li class:list={{ featured: plan.featured }}>
           <h3>
             {plan.name}
-            {plan.featured && <span class="badge">Recomendado</span>}
           </h3>
           <p class="amount">
             <span class="n">{plan.price}</span><span class="per">/mês</span>
@@ -36,7 +35,8 @@ const terms = setupTerms();
   </p>
   <p class="fine">
     <strong>Conversa:</strong> troca com um paciente sem pausa de 24 h.<br />
-    <strong>Atendendo em {terms.guaranteeDays} dias úteis, ou devolvemos.</strong>
+    <strong>Atendendo em {terms.guaranteeDays} dias úteis, ou devolvemos a implantação.</strong><br />
+    <strong>Sem fidelidade:</strong> cancela no painel, sem multa.
   </p>
   <a class="btn ghost" href="/precos">Comparar os planos</a>
 </section>
@@ -58,21 +58,16 @@ const terms = setupTerms();
     padding: 16px 0;
     border-bottom: 1px solid var(--line);
   }
+  .rows li.featured {
+    border-left: 3px solid var(--ink);
+    padding-left: 12px;
+  }
   h3 {
     display: flex;
     align-items: center;
     gap: 8px;
     margin: 0;
     font-size: 18px;
-  }
-  .badge {
-    padding: 0 8px;
-    border-radius: 999px;
-    background: var(--action);
-    color: var(--action-ink);
-    font-size: 12px;
-    line-height: 20px;
-    font-weight: 500;
   }
   .amount {
     display: flex;

@@ -23,6 +23,11 @@ const t = setupTerms();
         Se, por motivo nosso, ele não estiver atendendo nesse prazo depois do pagamento, devolvemos
         a implantação.
       </p>
+      <p>
+        <strong class="inline">Sem fidelidade.</strong> Cancela no painel, sem multa; o assistente segue
+        atendendo até o fim do mês já pago. Antes de pagar, você testa no simulador com os seus
+        serviços e preços.
+      </p>
     </div>
   )
 }
@@ -47,6 +52,11 @@ const t = setupTerms();
     font-size: clamp(20px, 2.2vw, 24px);
     line-height: 1.25;
     letter-spacing: -0.02em;
+  }
+  .guarantee .inline {
+    display: inline;
+    font-size: inherit;
+    letter-spacing: 0;
   }
   .guarantee p {
     margin: 8px 0 0;

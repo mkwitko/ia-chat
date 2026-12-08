@@ -15,7 +15,6 @@ const plans = planOffers();
       <article class:list={['plan', { featured: plan.featured }]} aria-labelledby={`plano-${plan.id}`}>
         <h3 id={`plano-${plan.id}`}>
           {plan.name}
-          {plan.featured && <span class="badge">Recomendado</span>}
         </h3>
         <p class="aud">{plan.audience}</p>
         <p class="amount">
