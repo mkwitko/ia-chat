@@ -8,7 +8,15 @@ import { passKByCase } from './passk.ts';
 import { Collection, outFile } from './plan.ts';
 import { labRecordSchema, type LabRecord } from './record.ts';
 import { reportLines } from './report.ts';
-import { nextStreak, readStreak, realFailure, streakMarker, utcDay } from './streak.ts';
+import {
+  MIN_EVALUATED,
+  nextStreak,
+  readStreak,
+  realFailure,
+  streakMarker,
+  unchangedStreak,
+  utcDay,
+} from './streak.ts';
 
 // H-89: the daily loop's summary (lab-daily.yml): pass rate and failure clusters per track, for
 // the job summary, and the issue body. H-91: nothing is dropped silently. H-96/H-97: the body
@@ -82,11 +90,12 @@ const advisory: Picker = (record) => (record.advisory?.length ? record.advisory.
 
 const real = listed(realFailure);
 const day = utcDay(new Date());
-const state = nextStreak(
-  readStreak(readText(values.previous)),
-  day,
-  fixtures.length + real.length > 0,
-);
+const evaluated = sections.reduce((sum, { records }) => sum + records.length, 0);
+const didNotRun = evaluated < MIN_EVALUATED;
+const previousState = readStreak(readText(values.previous));
+const state = didNotRun
+  ? unchangedStreak(previousState, day)
+  : nextStreak(previousState, day, fixtures.length + real.length > 0);
 const rates = sections.map(({ title, records }) => {
   const passed = records.filter((record) => record.passed).length;
   return `- ${title}: ${String(passed)}/${String(records.length)}`;
@@ -97,9 +106,13 @@ const cases = passKByCase(passk).map(
 );
 const or = (lines: readonly string[]) => (lines.length ? lines : [NONE_LINE]);
 
+const NOT_RUN_LINE =
+  '**Lab diário: não rodou.** Nenhuma conversa foi avaliada (provável cota ou teto esgotado, ou erro; veja o log do job). Este dia não conta como dia sem falha.';
+
 const body = [
-  `## Lab diário ${day}`,
+  `## Lab diário ${day}${didNotRun ? ': não rodou' : ''}`,
   '',
+  ...(didNotRun ? [NOT_RUN_LINE, ''] : []),
   `**Dias seguidos sem falha real do produto: ${String(state.streak)}**`,
   streakMarker(state),
   '',
