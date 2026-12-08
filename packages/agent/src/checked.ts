@@ -138,6 +138,7 @@ async function check(
     ...(input.profile.identity === Identity.professional
       ? { ownName: input.profile.professionalName }
       : {}),
+    knownNames: knownNames(input),
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
   });
   if (violations.length || input.profile.sensitivity !== Sensitivity.health) return violations;
@@ -149,6 +150,22 @@ async function check(
     clinical?.kind === JudgeKind.noul &&
     clinical.probability >= JUDGE_THRESHOLDS[JudgeQuestionId.clinicalAdvice];
   return advice ? [Violation.clinicalConduct] : [];
+}
+
+interface NameSources {
+  profile: Pick<AgentProfile, 'professionalName' | 'services' | 'business'>;
+  state: Pick<AgentInput['state'], 'contactName' | 'appointments' | 'done' | 'offers'>;
+}
+
+/** H-121: the person, the team, the services and the agenda lines are no third party. */
+export function knownNames({ profile, state }: NameSources): string[] {
+  return [
+    state.contactName ?? '',
+    profile.professionalName,
+    ...(profile.business?.team ?? []),
+    ...profile.services.map((service) => service.name),
+    ...committedLines({ state }),
+  ];
 }
 
 /** Tool results of this call, as plain outputs for the facts. */
@@ -168,7 +185,7 @@ function committedTimes(input: AgentInput): string[] {
   return committedLines(input).flatMap(timesIn);
 }
 
-const committedLines = ({ state }: AgentInput): string[] => [
+const committedLines = ({ state }: Pick<NameSources, 'state'>): string[] => [
   ...state.appointments,
   ...state.done,
   ...(state.offers ?? []),

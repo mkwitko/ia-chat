@@ -53,6 +53,21 @@ const BODILY_URGENCY_TERMS = [
 // CVV. Pain is a sign of the body too; the CVV goes only where there is no such sign.
 const PAIN = /(?<!\p{L})(?:dor|dores|doendo|doi)(?!\p{L})/u;
 const EMOTIONAL_URGENCY_TERMS = ['suicid', 'me matar', 'acabar com tudo', 'nao aguento mais viver'];
+// H-121: words of distress Jev may flag alone; they keep the CVV in the answer but do not start
+// the emergency answer by themselves ("tenho ansiedade, posso fazer?").
+const EMOTIONAL_SIGNS = [
+  ...EMOTIONAL_URGENCY_TERMS,
+  'quero morrer',
+  'quero sumir',
+  'tirar minha vida',
+  'tirar a minha vida',
+  'dor na alma',
+  'dor emocional',
+  'sofrimento emocional',
+  'ansiedade',
+  'depress',
+  'panico',
+];
 /** Emergency floor for segments with `sensitivity = health` (spec 11); others bring their own terms. */
 export const HEALTH_URGENCY_TERMS = [...BODILY_URGENCY_TERMS, ...EMOTIONAL_URGENCY_TERMS];
 const STOP_WORDS = new Set(['parar', 'pare', 'sair', 'stop', 'descadastrar', 'cancelar inscricao']);
@@ -104,7 +119,7 @@ export function prefilter(
 export function bodilyUrgency(messages: readonly PrefilterMessage[]): boolean {
   const texts = messages.map((message) => normalize(message.text ?? ''));
   const bodily = mentions(texts, BODILY_URGENCY_TERMS) || texts.some((value) => PAIN.test(value));
-  return bodily && !mentions(texts, EMOTIONAL_URGENCY_TERMS);
+  return bodily && !mentions(texts, EMOTIONAL_SIGNS);
 }
 
 function mentions(texts: readonly string[], terms: readonly string[]): boolean {

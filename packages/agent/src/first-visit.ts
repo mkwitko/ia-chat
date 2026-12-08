@@ -4,24 +4,34 @@
 // first-visit service is refused. Only words of the conversation, nothing stored.
 
 /** ponytail: the first-visit service is the one named so; a template flag if owners name it otherwise. */
-const FIRST_VISIT_SERVICE = /primeir|avalia/i;
+// H-121: "Reavaliação" is a return service.
+const FIRST_VISIT_SERVICE = /primeir|(?<!re)avalia/i;
 // "retorno", "já vim", "não é a primeira": was here before. Spaces only, so "nao\né\nretorno"
 // (a burst: "não [é primeira]", "é retorno") is not "não é retorno".
 const NOT_FIRST = /n[ãa]o +(?:é +)?(?:a +)?(?:minha +)?primeira/i;
 const NOT_RETURNING = /n[ãa]o +(?:é +)?(?:um +)?retorno/i;
+// H-121: whole words ("as dores voltaram", "retornou" are no return); "já fiz quiropraxia" and
+// anything said of another place ("em outra clínica") tell of treatment elsewhere.
 const RETURNING = [
-  /retorno/i,
-  /j[áa]\s+(?:vim|fui|fiz|sou|consultei|estive|passei|fa[çc]o)/i,
-  /volt(?:ar|ando|ei)/i,
+  /\bretorno\b/i,
+  /j[áa]\s+(?:vim|fui|sou|consultei|estive|passei)\b/i,
+  /\bvolt(?:ar|ando|ei)\b/i,
   NOT_FIRST,
 ];
-const FIRST_TIME = [/primeir[ao]/i, /nunca\s+(?:vim|fui|fiz|consultei|estive|passei)/i];
+const ELSEWHERE = /\boutr[oa]s?\b/i;
+// "o primeiro horário" asks for the earliest slot; it says nothing of a first visit.
+const FIRST_TIME = [
+  /primeir[ao](?!\s+(?:hor|dia|data|vaga))/i,
+  /nunca\s+(?:vim|fui|fiz|consultei|estive|passei)/i,
+];
 const any = (patterns: readonly RegExp[], text: string) =>
   patterns.some((pattern) => pattern.test(text));
 const saysFirst = (text: string) =>
   (any(FIRST_TIME, text) && !NOT_FIRST.test(text)) || NOT_RETURNING.test(text);
-const saysReturn = (text: string) => any(RETURNING, text) && !NOT_RETURNING.test(text);
-const ASKED = /primeira (?:vez|consulta|sess)|j[áa] (?:veio|esteve|consultou|fez)/i;
+const saysReturn = (text: string) =>
+  any(RETURNING, text) && !NOT_RETURNING.test(text) && !ELSEWHERE.test(text);
+const ASKED =
+  /(?:primeira|1[ªa]) (?:vez|consulta|sess)|j[áa] (?:se )?(?:veio|esteve|consultou|fez|foi atendid|é paciente)/i;
 
 export interface VisitSignals {
   /** What the person wrote in this conversation. */

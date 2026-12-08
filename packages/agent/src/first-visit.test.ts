@@ -51,4 +51,33 @@ describe('first visit before slots (H-118)', () => {
     const plain = [{ id: 'ajuste', name: 'Sessão de ajuste' }];
     expect(firstVisitRefusal(plain, 'ajuste', signals({ patient: ['ajuste'] }))).toBeNull();
   });
+
+  // H-121: review of H-118.
+  it('a return service ("Reavaliação") is no first-visit service', () => {
+    const three = [...SERVICES, { id: 'reav', name: 'Reavaliação' }];
+    const said = signals({ patient: ['já sou paciente, quero uma reavaliação'] });
+    expect(firstVisitRefusal(three, 'reav', said)).toBeNull();
+  });
+
+  it('treatment elsewhere or pain coming back is no return', () => {
+    for (const text of [
+      'já fiz quiropraxia em outro lugar, quero uma avaliação',
+      'minhas dores voltaram, queria uma avaliação',
+      'já fui em outra clínica, quero avaliar',
+    ])
+      expect(
+        firstVisitRefusal(SERVICES, 'avaliacao', signals({ patient: [text] })),
+        text,
+      ).toBeNull();
+  });
+
+  it('"o primeiro horário" is no answer; other ways of asking count as asked', () => {
+    const early = signals({ patient: ['quero o primeiro horário livre de ajuste'] });
+    expect(firstVisitRefusal(SERVICES, 'ajuste', early)).toContain('primeira consulta');
+    for (const asked of ['É sua 1ª consulta aqui?', 'Você já se consultou comigo antes?'])
+      expect(
+        firstVisitRefusal(SERVICES, 'ajuste', signals({ patient: ['ajuste'], assistant: [asked] })),
+        asked,
+      ).toBeNull();
+  });
 });

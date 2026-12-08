@@ -3,14 +3,21 @@
 // the person told it; the code reads that from the history and the state tells the model. Nothing
 // is stored: a boolean for this turn's prompt only (the complaint stays in the message, CLAUDE.md).
 
-/** "faz 1 semana", "há três dias", "desde ontem", "semana passada": the person said since when. */
+// H-121: a quantity before the unit; "tem horário essa semana?" asks for a slot, not since when.
+const QUANTITY = String.raw`(?:\d+|um|uma|uns|umas|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|alguns|algumas|v[áa]ri[oa]s|muit[oa]s|pouc[oa]s)`;
+const UNIT = String.raw`(?:dia|semana|m[êe]s|mese|ano|hora)s?`;
+/** "faz 1 semana", "há três dias", "há meses", "desde ontem", "semana passada": since when. */
 const SINCE_WHEN = [
-  /\b(?:faz|h[áa]|tem) (?:\S+ ){0,2}(?:dia|semana|m[êe]s|mese|ano|hora)s?\b/iu,
+  new RegExp(
+    String.raw`(?<!\p{L})(?:faz|h[áa]|tem)\s+(?:(?:mais de|quase)\s+)?${QUANTITY}\s+${UNIT}(?!\p{L})`,
+    'iu',
+  ),
+  /(?<!\p{L})(?:faz|h[áa])\s+(?:dias|semanas|meses|anos)(?!\p{L})/iu,
   /\bdesde (?:ontem|anteontem|cedo|hoje|domingo|segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado)/iu,
   /\b(?:semana|m[êe]s|ano) passad[oa]\b/iu,
 ];
 /** A reply that already asked the triage question. */
-const TRIAGE_QUESTION = /h[áa] quanto tempo/iu;
+const TRIAGE_QUESTION = /(?:h[áa]|faz) quanto tempo/iu;
 const USER = 'user';
 const ASSISTANT = 'assistant';
 

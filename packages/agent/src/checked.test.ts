@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogCents, offeredTimes } from './checked.ts';
+import { catalogCents, knownNames, offeredTimes } from './checked.ts';
 
 describe('offeredTimes (times the assistant already offered pass the time check)', () => {
   it('takes times from earlier assistant replies only, never from the patient', () => {
@@ -24,5 +24,25 @@ describe('catalogCents (amounts the price check accepts)', () => {
       knowledge: [{ question: 'Pacote pelo site?', answer: 'Quem vem pelo site paga R$ 790,00.' }],
     };
     expect(catalogCents(profile)).toEqual([25_000, 80_000, 79_000]);
+  });
+});
+
+describe('knownNames (H-121: names that are no third party)', () => {
+  it('takes the person, the professional, the team, the services and the agenda', () => {
+    const names = knownNames({
+      profile: {
+        professionalName: 'Dra. Ana Exemplo',
+        services: [{ id: 'q', name: 'Quiropraxia', minutes: 30, priceCents: 18_000 }],
+        business: { paymentMethods: [], packages: [], team: ['Bruno Exemplo'], otherPlaces: [] },
+      },
+      state: { contactName: 'Maria', appointments: ['quinta 9h com Carlos'], done: [] },
+    });
+    expect(names).toEqual([
+      'Maria',
+      'Dra. Ana Exemplo',
+      'Bruno Exemplo',
+      'Quiropraxia',
+      'quinta 9h com Carlos',
+    ]);
   });
 });

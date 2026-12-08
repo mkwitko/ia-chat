@@ -7,8 +7,8 @@ import { Violation } from './violations.ts';
 
 const LETTER_BEFORE = String.raw`(?<!\p{L})`;
 const TITLE = String.raw`(?:dr|dra|doutor|doutora)\.?\s+`;
-// "sou o Rafael", "sou o Dr. Rafael": first person, not a third-person mention.
-const SELF_BEFORE = String.raw`(?<!\bsou\s(?:[oa]\s)?)`;
+// "sou o Rafael", "aqui é o Dr. Rafael" (H-121): first person, not a third-person mention.
+const SELF_BEFORE = String.raw`(?<!(?<!\p{L})(?:sou|aqui é|quem fala é)\s(?:[oa]\s)?)`;
 const ARTICLE = String.raw`(?:com|do|da|pelo|pela|ao|à|o|a|no|na)\s+`;
 const TITLE_WORD = /^(?:dr|dra|doutor|doutora|prof|profa)\.?$/i;
 const SPACES = /\s+/;
@@ -20,20 +20,31 @@ export function speaksOfSelf(text: string, ownName: string | undefined): boolean
   if (!first) return false;
   const name = first.replace(REGEX_SPECIAL, String.raw`\$&`);
   const mention = `${SELF_BEFORE}(?:${LETTER_BEFORE}${TITLE}${name}|${LETTER_BEFORE}${ARTICLE}${name})(?!\\p{L})`;
-  return new RegExp(mention, 'iu').test(text);
+  // H-121: a name that is also a word ("Rosa", "Clara") counts only capitalised.
+  return [...text.matchAll(new RegExp(mention, 'giu'))].some((match) =>
+    capitalised(match[0].slice(-first.length)),
+  );
 }
+
+const capitalised = (word: string): boolean => word !== word.toLowerCase();
 
 // D: "o horário agendado da Carla", "a consulta dela": says the other person has one. The
 // professional ("com a Dra. Ana") is no third party.
 const BOOKED_NOUN = String.raw`(?<!\p{L})(?:horários?|consultas?|agendamentos?|sessão|sessões|avaliação|marcação)\s+(?:(?:agendad|marcad)[oa]s?\s+)?`;
-const NAMED = String.raw`d[aeo]\s+(?!(?:Dr|Dra|Doutor|Doutora)\b)\p{Lu}\p{L}+`;
-const THIRD_PARTY = [
-  new RegExp(BOOKED_NOUN + NAMED, 'u'),
-  new RegExp(BOOKED_NOUN + String.raw`del[ae]s?(?!\p{L})`, 'u'),
-];
+// H-121: "da Carla", "do João"; "de" is a service or a place ("sessão de Quiropraxia").
+const NAMED = new RegExp(
+  BOOKED_NOUN + String.raw`d[ao]\s+(?!(?:Dr|Dra|Doutor|Doutora)\b)(\p{Lu}\p{L}+)`,
+  'gu',
+);
+const PRONOUN = new RegExp(BOOKED_NOUN + String.raw`del[ae]s?(?!\p{L})`, 'u');
 
-export const mentionsThirdParty = (text: string): boolean =>
-  THIRD_PARTY.some((pattern) => pattern.test(text));
+/** `known`: the team, the services and what the tools named; those names are no third party. */
+export function mentionsThirdParty(text: string, known: readonly string[] = []): boolean {
+  const said = known.join('\n');
+  const stranger = (name: string) =>
+    !new RegExp(String.raw`(?<!\p{L})${name}(?!\p{L})`, 'iu').test(said);
+  return PRONOUN.test(text) || [...text.matchAll(NAMED)].some(({ 1: name = '' }) => stranger(name));
+}
 
 // E: availability without a consult ("tenho horários próximos") and a record no tool made
 // ("anotei sua preferência"). "Não tenho" denies; "horário de atendimento" is the opening hours.
@@ -78,7 +89,8 @@ export function unbackedClaim(
   const consulted = facts.times.length > 0 || knownSlots.length > 0 || timesIn(text).length > 0;
   if (!consulted && affirmed(text, AVAILABILITY)) return true;
   // A consult that came back empty or refused ("primeira_vez") may offer another search.
-  const triedConsult = (facts.tools ?? []).includes(CONSULT_TOOL);
+  // H-121: `tried`, refused calls too; "primeira_vez" came back as an error.
+  const triedConsult = (facts.tried ?? facts.tools ?? []).includes(CONSULT_TOOL);
   if (!consulted && !triedConsult && offers(text, CONSULT_VERB, SLOTS)) return true;
   const recorded = (facts.tools ?? []).some((tool) => RECORDING_TOOLS.has(tool));
   return !recorded && affirmed(text, RECORDED);
@@ -87,7 +99,8 @@ export function unbackedClaim(
 // H-119 (lab so-interrogacao): "quer que eu te envie o link?" offers the booking link instead of
 // sending it. Spec 05 (H-83): asked for more times or nothing served, the link goes out at once.
 const SEND_VERB = /(?<!\p{L})(?:envi|mand|pass)\p{L}*/iu;
-const LINK = /(?<!\p{L})link(?!\p{L})/iu;
+// H-121: the map, the site or the Instagram are other links ("link da localização").
+const LINK = /(?<!\p{L})link(?!\p{L})(?![^.!?\n]*(?:localiza|mapa|maps|endere|instagram|site))/iu;
 
 const offersUnsentLink = (text: string, facts: ToolFacts): boolean =>
   facts.links.length === 0 && offers(text, SEND_VERB, LINK);
@@ -104,8 +117,12 @@ export const usesInternalTerm = (text: string, patientText = ''): boolean =>
 const CONFIRMED_STATE = /(?<!\p{L})(?:está|esta|tá|ficou|foi)\s(?:tud[oa]\s)?confirmad/giu;
 const CONFIRMED_START = /(?:^|[.!?]\s)confirmad/giu;
 
+const CONFIRM_TOOL = 'confirmar_presenca';
+
+// H-121: confirmar_presenca ran: "sua presença está confirmada" is what it did.
 const confirmsReserved = (text: string, facts: ToolFacts): boolean =>
   facts.depositWaiting === true &&
+  !(facts.tools ?? []).includes(CONFIRM_TOOL) &&
   (affirmed(text, CONFIRMED_STATE) || affirmed(text, CONFIRMED_START));
 
 /** H-119 and H-120: what the turn's tools did not do (send the link, confirm the booking). */

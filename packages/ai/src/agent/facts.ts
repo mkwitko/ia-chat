@@ -36,6 +36,7 @@ const CENTS_KEYS = new Set([
 /** H-112: a whole percent the discount tool returned; the only one a reply may call a discount. */
 const PERCENT_KEY = 'desconto_percentual';
 const ERROR_KEY = 'erro';
+const PROFESSIONAL_KEY = 'profissional';
 /** H-84, approve mode: the tool only proposed; nothing is done until the professional approves. */
 const PROPOSAL_KEY = 'proposta';
 /** H-83: the booking link enviar_link_agendamento made; the only one the reply may carry. */
@@ -53,6 +54,10 @@ export interface ToolFacts {
   links: string[];
   /** H-118: tools that ran without error in the turn ("anotei" needs a recording one). */
   tools?: string[];
+  /** H-121: every tool called in the turn, refused ones too ("primeira_vez" was a consult). */
+  tried?: string[];
+  /** H-121: professionals the tools named (`profissional`); no third party in the reply. */
+  names?: string[];
   /** H-120: a tool showed a deposit still waiting: the slot is only reserved. */
   depositWaiting?: boolean;
 }
@@ -72,12 +77,15 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     actions: [],
     links: [],
     tools: [],
+    tried: [],
+    names: [],
   };
   for (const { tool, output } of outputs) {
     collect(output, facts);
     const action = ACTION_BY_TOOL[tool];
     if (action && !hasError(output) && !proposed(output)) facts.actions.push(action);
     if (!hasError(output)) facts.tools.push(tool);
+    facts.tried.push(tool);
   }
   return {
     cents: [...new Set(facts.cents)],
@@ -87,6 +95,8 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     actions: [...new Set(facts.actions)],
     links: [...new Set(facts.links)],
     tools: [...new Set(facts.tools)],
+    tried: [...new Set(facts.tried)],
+    names: [...new Set(facts.names)],
     ...(facts.depositWaiting ? { depositWaiting: true } : {}),
   };
 }
@@ -115,6 +125,10 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
   }
   if (key === DEPOSIT_KEY) {
     collectDeposit(item, facts);
+    return;
+  }
+  if (key === PROFESSIONAL_KEY && typeof item === typeof key) {
+    facts.names.push(String(item));
     return;
   }
   if (key === PERCENT_KEY && Number.isInteger(item)) {

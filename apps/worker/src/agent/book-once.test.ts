@@ -24,4 +24,24 @@ describe('oncePerTurn (H-119, lab mensagens-picadas)', () => {
     expect(await oncePerTurn(context, () => Promise.resolve(REFUSED))).toEqual(REFUSED);
     expect(await oncePerTurn(context, () => Promise.resolve(BOOKED))).toEqual(BOOKED);
   });
+
+  // H-121: approve mode; a refused reply's retry drops its proposal (respond.ts onAttempt).
+  it('a proposal dropped by the retry is proposed again, so the draft carries it', async () => {
+    const proposal = {
+      action: 'agendar',
+      serviceId: 's1',
+      startsAt: '2027-01-07T12:00:00.000Z',
+      service: 'Avaliação',
+      when: 'quinta 9h',
+    } as const;
+    const context: Parameters<typeof oncePerTurn>[0] = { effects: { handoff: false } };
+    const propose = () => {
+      context.effects.proposal = proposal;
+      return Promise.resolve({ proposta: 'agendar quinta 9h' });
+    };
+    await oncePerTurn(context, propose);
+    delete context.effects.proposal;
+    await oncePerTurn(context, propose);
+    expect(context.effects.proposal).toEqual(proposal);
+  });
 });

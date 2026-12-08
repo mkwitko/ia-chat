@@ -26,4 +26,19 @@ describe('triage done (lab daily 08/12/2026, sintoma)', () => {
     expect(triageDone([patient('tem horário hoje? to com dor nas costas')])).toBe(false);
     expect(triageDone([patient('tem um horário amanhã?'), reply('Tenho 9h ou 14h.')])).toBe(false);
   });
+
+  // H-121: asking for a slot this week or month is no "since when".
+  it('a slot asked for a week or a month is no answer', () => {
+    for (const said of [
+      'tem horário essa semana?',
+      'vocês tem vaga esse mês?',
+      'há vaga na próxima semana?',
+      'tem dia de sábado?',
+    ])
+      expect(triageDone([patient(said)]), said).toBe(false);
+  });
+
+  it('"faz quanto tempo?" asked counts too', () => {
+    expect(triageDone([reply('Faz quanto tempo que está assim?')])).toBe(true);
+  });
 });

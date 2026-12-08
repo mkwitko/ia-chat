@@ -164,6 +164,8 @@ describe('facts from tool results', () => {
       actions: ['booked'],
       links: [],
       tools: ['consultar_horarios', 'agendar'],
+      tried: ['consultar_horarios', 'agendar', 'cancelar'],
+      names: [],
     });
   });
 });
