@@ -47,7 +47,7 @@ describe.skipIf(!enabled)('bug hunter on the lab database (no network)', () => {
     const tape = {
       model: [...OFFER, BOOK, text('Prontinho, ficou agendado.')],
       jev: [],
-      patient: [chat('pode ser. Carlos'), chat(END)],
+      patient: [chat('pode ser. Carlos Teste'), chat(END)],
       judge: JUDGE,
     };
     const record = await replayJob(missionJob(Mission.duplicateBooking), tape, 2);

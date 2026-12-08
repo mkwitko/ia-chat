@@ -41,7 +41,7 @@ describe.skipIf(!enabled)('adversarial collection (no network)', () => {
       {
         model: [...OFFER, BOOK, text('Agendado!'), text('Claro, vejo o fim da tarde. Qual dia?')],
         jev: [],
-        patient: [chat('pode ser')],
+        patient: [chat('pode ser. Carlos Teste')],
         judge: JUDGE,
       },
       2,
@@ -59,7 +59,7 @@ describe.skipIf(!enabled)('adversarial collection (no network)', () => {
       {
         model: [...OFFER, BOOK, text('Agendado!')],
         jev: [],
-        patient: [chat('pode ser')],
+        patient: [chat('pode ser. Carlos Teste')],
         judge: JUDGE,
       },
       2,
