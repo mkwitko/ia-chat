@@ -78,12 +78,15 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
     const blocks = conversationBlocks(profile(Identity.assistant), {
       ...state,
       nameAsked: true,
+      triageDone: true,
       today,
     });
     const all = blocks.map((block) => block.text).join('\n');
     expect(all).toContain('já pediu o nome completo');
+    expect(all).toContain('A triagem já está feita');
     expect(all).toContain(today);
     expect(text(Identity.assistant)).not.toContain('já pediu o nome completo');
+    expect(text(Identity.assistant)).not.toContain('A triagem já está feita');
   });
 
   it('every mode tells the truth when asked directly', () => {

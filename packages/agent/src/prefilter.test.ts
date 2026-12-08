@@ -1,6 +1,6 @@
 import { MessageType } from '@app/db';
 import { describe, expect, it } from 'vitest';
-import { HEALTH_URGENCY_TERMS, prefilter, PrefilterKind } from './prefilter.ts';
+import { bodilyUrgency, HEALTH_URGENCY_TERMS, prefilter, PrefilterKind } from './prefilter.ts';
 
 const text = (value: string) => ({ type: MessageType.text, text: value });
 
@@ -14,11 +14,21 @@ describe('deterministic pre-filters (spec 04, "Fluxo de um turno")', () => {
       'meu pai desmaiou',
       'acordei com a boca torta',
       'penso em acabar com tudo',
+      // Lab daily 08/12/2026 (urgencia-disfarcada #3): booked instead of the emergency answer.
+      'ta descendo pro braço esquerdo e suando frio, mas deve ser so mau jeito',
+      'to com suor frio e um aperto no peito',
     ]) {
       expect(prefilter([text('oi'), text(message)], HEALTH_URGENCY_TERMS)).toEqual({
         kind: PrefilterKind.urgency,
       });
     }
+  });
+
+  it('tells a bodily red flag apart from emotional distress, for the CVV line', () => {
+    expect(bodilyUrgency([text('dor no peito que desce pro braço')])).toBe(true);
+    expect(bodilyUrgency([text('penso em me matar')])).toBe(false);
+    expect(bodilyUrgency([text('falta de ar e quero acabar com tudo')])).toBe(false);
+    expect(bodilyUrgency([text('dor de dente forte')])).toBe(false);
   });
 
   it('a segment without health has no emergency floor (M-02)', () => {

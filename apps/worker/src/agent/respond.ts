@@ -12,6 +12,7 @@ import {
   generateChecked,
   identified,
   introducedAfter,
+  bodilyUrgency,
   prefilter,
   PrefilterKind,
 } from '@app/agent';
@@ -54,7 +55,7 @@ export function createConversationAgent(
     let input = await deps.db.withTenant(turn.tenantId, (tx) =>
       loadAgentInput(tx, turn.conversationId, now),
     );
-    const urgent = urgentReply(await canWarn(deps, turn.tenantId));
+    const urgent = urgentReply(await canWarn(deps, turn.tenantId), bodilyUrgency(turn.messages));
     const prefiltered = await applyPrefilter(deps.db, turn, { input, urgent });
     // Off (E-18b, spec 04): no LLM at all, the judge included; only the word list and fixed copy run.
     const off = input.autonomy === Autonomy.off;
@@ -201,8 +202,8 @@ function introducedReply(reply: TurnReply, input: AgentInput): TurnReply {
   return { ...reply, text: introducedAfter(reply.text, input) };
 }
 
-function urgentReply(notified: boolean): TurnReply {
-  return { ...fixed(AgentCopy.emergency(notified), true), urgent: true };
+function urgentReply(notified: boolean, bodily: boolean): TurnReply {
+  return { ...fixed(AgentCopy.emergency(notified, bodily), true), urgent: true };
 }
 
 /** The emergency answer may only say "já avisei" when a push can really reach someone. */

@@ -29,6 +29,8 @@ export interface StateSources {
   emailAsked?: boolean;
   /** H-99: an earlier reply of this conversation already asked for the full name. */
   nameAsked?: boolean;
+  /** Lab daily 08/12/2026: the person said since when, or a reply asked it (`triageDone`). */
+  triageDone?: boolean;
   /** H-110: pre-registration fields (in words) the assistant may ask after the booking. */
   preregistration?: readonly string[];
   /** H-99: the professional's weekly rules, for today's opening hours (todayLine). */
@@ -53,6 +55,7 @@ export function buildState({
   returning = false,
   emailAsked = false,
   nameAsked = false,
+  triageDone = false,
   preregistration = [],
   hours = [],
   committed = { appointments: [], done: [] },
@@ -73,6 +76,7 @@ export function buildState({
     ...(returning ? { returning } : {}),
     ...(emailAsked ? { emailAsked } : {}),
     ...(nameAsked ? { nameAsked } : {}),
+    ...(triageDone ? { triageDone } : {}),
     ...(preregistration.length ? { preregistration } : {}),
     ...(today ? { today } : {}),
   };

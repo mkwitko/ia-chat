@@ -9,11 +9,12 @@ import { AgentCopy } from '../copy.ts';
 import { nextDayOnly } from '../hours.ts';
 import { identified, introducedAfter } from '../identity.ts';
 import type { AgentInput } from '../input.ts';
-import { prefilter, PrefilterKind } from '../prefilter.ts';
+import { bodilyUrgency, prefilter, PrefilterKind } from '../prefilter.ts';
 import { loadTenantContext, type TenantContext } from '../profile.ts';
 import { loadReference, patientQuery } from '../reference.ts';
 import { AgendaToolName, handoffTool, ToolName, unansweredTool } from '../shared-tools.ts';
 import { buildState } from '../state.ts';
+import { triageDone } from '../triage.ts';
 import { sourcesOf, type Source } from './sources.ts';
 
 // Spec 10, "Simulador": the configured assistant on a throwaway chat. Same pre-filters, same
@@ -77,6 +78,7 @@ export async function simulateTurn(
       nextDayOnly: nextDayOnly(tenant, now),
       reference,
       hours: tenant.availability,
+      triageDone: triageDone(history),
     }),
     history,
   };
@@ -103,9 +105,10 @@ function toModelMessage({ role, text }: SimulatedMessage): ModelMessage {
 
 /** Pre-filter answers and the autonomy "off" notice: no model involved. */
 function fixedReply(input: AgentInput, last: string): string | undefined {
-  const { kind } = prefilter([{ type: MessageType.text, text: last }], input.urgencyTerms);
+  const said = [{ type: MessageType.text, text: last }];
+  const { kind } = prefilter(said, input.urgencyTerms);
   // The simulator warns nobody, so it shows the answer that promises no warning.
-  if (kind === PrefilterKind.urgency) return AgentCopy.emergency(false);
+  if (kind === PrefilterKind.urgency) return AgentCopy.emergency(false, bodilyUrgency(said));
   if (kind === PrefilterKind.optOut) return AgentCopy.optOutConfirmation;
   if (input.autonomy === Autonomy.off) return AgentCopy.away(input.profile);
   return undefined;

@@ -7,6 +7,7 @@ import {
   nextDayOnly,
   patientQuery,
   preferencesOf,
+  triageDone,
   type AgentInput as TenantAgentInput,
 } from '@app/agent';
 import { ReadingKind, readMediaInfo, type PreregField } from '@app/core';
@@ -91,6 +92,7 @@ async function stateOf(tx: Tx, parts: StateParts) {
     returning: firstMessage && booked,
     emailAsked: asked.emailAsked,
     nameAsked: asked.nameAsked,
+    triageDone: triageDone(history),
     // H-110: newcomers only (no appointment on file yet), once per conversation.
     preregistration: fieldsToAsk(
       {

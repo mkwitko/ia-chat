@@ -19,6 +19,7 @@ export { AgentCopy, DEFAULT_ASSISTANT_NAME } from './copy.ts';
 export { identified, introducedAfter } from './identity.ts';
 export type { AgentInput } from './input.ts';
 export {
+  bodilyUrgency,
   HEALTH_URGENCY_TERMS,
   prefilter,
   PrefilterKind,
@@ -45,6 +46,7 @@ export {
 } from './simulator/simulate.ts';
 export { SourceKind, sourcesOf, type Source } from './simulator/sources.ts';
 export { buildState } from './state.ts';
+export { triageDone } from './triage.ts';
 export { loadCommitted } from './committed.ts';
 export { depositHold, pixCharge } from './deposit-hold.ts';
 export {
