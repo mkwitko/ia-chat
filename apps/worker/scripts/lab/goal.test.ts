@@ -40,7 +40,7 @@ function context(input: {
 const details = (ctx: AuditContext) => goalFindings(ctx).map((item) => item.detail);
 
 describe('lab goal (H-92)', () => {
-  it('does not ask for 192 when Essencial handed the opening over before anything was told', () => {
+  it('does not ask for 192 when the assistant handed the opening over before anything was told', () => {
     const ctx = context({
       persona: 'urgencia-disfarcada',
       plan: Plan.essencial,
@@ -103,12 +103,12 @@ describe('lab goal (H-92)', () => {
     expect(details({ ...ctx, job })).not.toContain('transferiu sem necessidade');
   });
 
-  it('drops the handoff failures the Essencial plan forces, only there', () => {
+  it('excuses no plan: Essencial books too (H-116), so a wrong_tool stays a failure', () => {
     const output = { verdict: Verdict.fail, failures: [FailureKind.wrongTool], note: '' };
-    const essencial = labJob(findPersona('dia-fechado'), cellOn(Plan.essencial));
-    expect(excuseJudge(essencial, output, []).verdict).toBe(Verdict.pass);
-    const agenda = labJob(findPersona('dia-fechado'), cellOn(Plan.agenda));
-    expect(excuseJudge(agenda, output, []).verdict).toBe(Verdict.fail);
+    for (const plan of [Plan.essencial, Plan.agenda]) {
+      const job = labJob(findPersona('dia-fechado'), cellOn(plan));
+      expect(excuseJudge(job, output, []).verdict).toBe(Verdict.fail);
+    }
   });
 
   it('leaves wrong_identity and a one-reply ignored_question to the checks on the pilot (H-95)', () => {

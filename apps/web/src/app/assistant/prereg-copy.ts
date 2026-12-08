@@ -28,7 +28,7 @@ export const PreregCopy = defineMessages({
     },
     privacyNote:
       'São só dados de cadastro. O assistente nunca pergunta queixa, dor ou histórico de saúde, e nada disso vai para relatório ou registro técnico.',
-    notInPlan: 'Disponível no plano Agenda ou acima.',
+    notInPlan: 'Disponível no plano Consultório ou acima.',
     seePlans: 'Ver planos',
     summaryOff: 'Desligado · nome, nascimento e como conheceu o consultório',
     summaryOn: (count: number) =>

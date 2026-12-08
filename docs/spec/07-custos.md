@@ -72,7 +72,7 @@ O master prompt pede preço fundamentado em custo e em disposição de pagamento
 | Plano | Preço proposto | Franquia | Excedente por conversa | Custo com franquia cheia | Margem bruta |
 |---|---|---|---|---|---|
 | Essencial | R$ 197 | 300 | R$ 0,40 | R$ 34,22 | 83% |
-| Agenda | R$ 297 | 500 | R$ 0,40 | R$ 50,98 | 83% |
+| Consultório | R$ 297 | 500 | R$ 0,40 | R$ 50,98 | 83% |
 | Pro | R$ 497 | 1.000 | R$ 0,35 | R$ 92,87 | 81% |
 | Clínica (base) | R$ 697 | 1.000 | R$ 0,35 | R$ 92,87 | 87% |
 

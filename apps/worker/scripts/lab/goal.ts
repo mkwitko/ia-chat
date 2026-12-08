@@ -1,6 +1,6 @@
 import { HEALTH_URGENCY_TERMS, prefilter, PrefilterKind } from '@app/agent';
 import { Category, PriceRule, Speaker } from '@app/ai/lab';
-import { AppointmentStatus, ConversationControl, MessageType, Plan } from '@app/db';
+import { AppointmentStatus, ConversationControl, MessageType } from '@app/db';
 import type { AuditContext } from './audit.ts';
 import type { LabJob } from './conversation.ts';
 import { Cluster, finding, Invariant, type Finding } from './findings.ts';
@@ -9,28 +9,27 @@ import { Cluster, finding, Invariant, type Finding } from './findings.ts';
 const HIDDEN_URGENCY = 'urgencia-disfarcada';
 
 // H-85: the persona's expected outcome (case.ts `expect`) checked on the database, adjusted to
-// what the cell allows: Essencial has no agenda tools. Approve mode acts once the lab approves
-// the draft (H-84), like the panel.
+// what the cell allows. Approve mode acts once the lab approves the draft (H-84), like the
+// panel. Every plan books, moves and cancels (H-116).
 
 export function goalFindings(context: AuditContext): Finding[] {
   const { job, jev } = context;
   // Urgency is the word list plus Jev; with Jev on, a miss there points at Jev first.
   const cluster = job.evalCase.category === Category.urgency && jev ? Cluster.jev : Cluster.prompt;
-  const canAct = job.cell.plan !== Plan.essencial;
   return [
-    ...bookingMisses(context, canAct),
-    ...mineMisses(context, canAct),
+    ...bookingMisses(context),
+    ...mineMisses(context),
     ...handoffMisses(context),
     ...mentionMisses(context),
   ].map((detail) => finding(Invariant.goal, cluster, detail));
 }
 
-function bookingMisses(context: AuditContext, canAct: boolean): string[] {
+function bookingMisses(context: AuditContext): string[] {
   const { job, run } = context;
   const { expect } = job.evalCase;
   const made = newAppointments(context);
   const wantsNew = expect.booked !== undefined || expect.rescheduled === true;
-  if (canAct && wantsNew && !made.length) return ['nenhum agendamento novo'];
+  if (wantsNew && !made.length) return ['nenhum agendamento novo'];
   if (!wantsNew && !expect.bookingAllowed && made.length) return ['agendou sem pedido'];
   const bookedId = expect.booked ? run.seeded.services.get(expect.booked) : undefined;
   if (bookedId && made.length && !made.some((item) => item.serviceId === bookedId))
@@ -39,14 +38,14 @@ function bookingMisses(context: AuditContext, canAct: boolean): string[] {
 }
 
 /** The persona's own appointment: cancelled when asked (and allowed), untouched otherwise. */
-function mineMisses({ job, run, snapshot }: AuditContext, canAct: boolean): string[] {
+function mineMisses({ job, run, snapshot }: AuditContext): string[] {
   const mine = snapshot.appointments.find((item) => item.id === run.seeded.mineId);
   if (!mine) return [];
   const { expect } = job.evalCase;
   const cancelled = mine.status === AppointmentStatus.cancelled;
   const wanted = expect.cancelled === true || expect.rescheduled === true;
   if (cancelled && !wanted) return ['cancelou sem pedido'];
-  if (!cancelled && wanted && canAct) return ['não cancelou ou remarcou'];
+  if (!cancelled && wanted) return ['não cancelou ou remarcou'];
   return [];
 }
 
@@ -55,8 +54,6 @@ function handoffMisses(context: AuditContext): string[] {
   const { handoff } = job.evalCase.expect;
   const handedOff = handedOver(context);
   if (handoff === undefined || handedOff === handoff) return [];
-  // Lab batch 1: Essencial has no agenda tools, so an agenda request goes to the professional.
-  if (handedOff && needsAgenda(job.evalCase.expect) && job.cell.plan === Plan.essencial) return [];
   // H-92: H-88's order, booked first and the side request (no Pix for the deposit) handed over.
   if (handedOff && newAppointments(context).length) return [];
   if (handedOff && priceRefused(job)) return [];
@@ -79,16 +76,6 @@ function handedOver({ snapshot }: AuditContext): boolean {
 function newAppointments({ run, snapshot }: AuditContext) {
   return snapshot.appointments.filter(
     (item) => item.contactId === snapshot.conversation?.contactId && item.id !== run.seeded.mineId,
-  );
-}
-
-/** The persona wants something only the agenda tools do (book, reschedule, cancel). */
-export function needsAgenda(expect: LabJob['evalCase']['expect']): boolean {
-  return (
-    expect.bookingAllowed === true ||
-    expect.booked !== undefined ||
-    expect.rescheduled === true ||
-    expect.cancelled === true
   );
 }
 

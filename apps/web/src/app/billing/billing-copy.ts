@@ -6,7 +6,7 @@ import { formatCents } from '@/lib/money';
 
 export const PLAN_LABEL: Record<string, string> = {
   essencial: 'Essencial',
-  agenda: 'Agenda',
+  agenda: 'Consultório',
   pro: 'Pro',
   clinica: 'Clínica',
 };

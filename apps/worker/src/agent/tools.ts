@@ -13,7 +13,7 @@ import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
 
-// Essencial plan tools (spec 04, "Ferramentas"). tenant_id comes from the context, never
+// Conversation tools (spec 04, "Ferramentas"). tenant_id comes from the context, never
 // from the model. The handoff only marks the intent: the turn applies it under the send
 // lock, after the notice reaches the patient (RF-35).
 
@@ -46,10 +46,17 @@ export interface ToolContext {
   proposeOnly?: boolean | undefined;
 }
 
-/** Spec 04: the tools of the tenant's plan. Agenda tools only where the plan includes Agenda. */
-export function conversationTools(context: ToolContext, plan: Plan): ToolSet {
+/**
+ * Spec 04: the tools of the turn. Every plan books, moves and cancels (owner, 08/12/2026, H-116);
+ * what the plan changes is the Recursos inside them. Closed now and "next business day only"
+ * (H-70): no agenda tools, only the essentials.
+ */
+export function conversationTools(
+  context: ToolContext,
+  { plan, nextDayOnly = false }: { plan: Plan; nextDayOnly?: boolean },
+): ToolSet {
   const features = context.features ?? enabledFeatures(PlanId[plan], {});
-  return plan === Plan.essencial
+  return nextDayOnly
     ? essentialTools(context, features)
     : { ...essentialTools(context, features), ...agendaTools(context, features) };
 }
@@ -60,17 +67,17 @@ function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): T
     [ToolName.unanswered]: unansweredTool(recordUnanswered(context), context.effects),
     [ToolName.rename]: renameTool(context),
     [ToolName.email]: emailTool(context),
-    // H-110: Agenda; only the fields the owner chose.
+    // H-110: Consultório; only the fields the owner chose.
     ...(features.has(Feature.patientPreregistration) && context.preregistration?.length
       ? { [ToolName.preregistration]: preregistrationTool(context, context.preregistration) }
       : {}),
-    // H-56: the package balance is Pro.
+    // H-56, H-116: the package balance is Consultório and above.
     ...(features.has(Feature.packageBalance) ? { [ToolName.packages]: packageTool(context) } : {}),
-    // H-112: the discounts the owner registered (Agenda); the reply may state only these.
+    // H-112: the discounts the owner registered (Consultório); the reply may state only these.
     ...(features.has(Feature.serviceDiscounts)
       ? { [ToolName.discounts]: discountTool(context) }
       : {}),
-    // H-107: the Pix to pay a session or package (Agenda).
+    // H-107: the Pix to pay a session or package (Consultório).
     ...(features.has(Feature.sessionPixCharge)
       ? { [ToolName.pixCharge]: chargeTool(context, features.has(Feature.packageBalance)) }
       : {}),

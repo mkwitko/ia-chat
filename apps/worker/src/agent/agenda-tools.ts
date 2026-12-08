@@ -72,7 +72,7 @@ export function agendaTools(context: ToolContext, features: ReadonlySet<Feature>
     [AgendaToolName.confirm]: confirmTool(context),
     [AgendaToolName.list]: listTool(context),
     ...bookingLinkTools(context, context.bookingLink),
-    // H-56: the waitlist is Pro.
+    // H-56, H-116: the waitlist is Consultório and above.
     ...(features.has(Feature.waitlist) ? { [AgendaToolName.waitlist]: waitlistTool(context) } : {}),
   };
 }

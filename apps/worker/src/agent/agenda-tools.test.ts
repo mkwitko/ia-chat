@@ -62,7 +62,10 @@ type Execute = (input: object, options: object) => Promise<unknown>;
 
 function turn(now: Date, turnId: string = randomUUID(), contactId = base.contactId) {
   const effects = { handoff: false };
-  const tools = conversationTools({ ...base, contactId, now, turnId, effects }, Plan.agenda);
+  const tools = conversationTools(
+    { ...base, contactId, now, turnId, effects },
+    { plan: Plan.agenda },
+  );
   const run = async (name: string, input: object): Promise<Record<string, unknown>> => {
     const execute = tools[name]?.execute as Execute | undefined;
     if (!execute) throw new Error(`no tool ${name}`);
@@ -88,7 +91,7 @@ const bookInput = (inicio: string, confirmado = true) => ({
 const appointmentCount = () => db.withTenant(tenantId, (tx) => tx.appointment.count());
 
 describe('plan gating', () => {
-  it('Essencial gets no agenda tool; Pro gets every agenda tool; Agenda all but the waitlist', () => {
+  it('Essencial books, moves and cancels; the waitlist and the packages start at Consultório (H-116)', () => {
     const bookingLink = { webOrigin: 'https://app.example', key: undefined };
     const context = {
       ...base,
@@ -97,20 +100,27 @@ describe('plan gating', () => {
       effects: { handoff: false },
       bookingLink,
     };
-    const essential = Object.keys(conversationTools(context, Plan.essencial));
-    const agenda = Object.keys(conversationTools(context, Plan.agenda));
-    const pro = Object.keys(conversationTools(context, Plan.pro));
-    for (const name of Object.values(AgendaToolName)) {
-      expect(essential).not.toContain(name);
-      expect(pro).toContain(name);
-    }
-    expect(agenda).not.toContain(AgendaToolName.waitlist);
-    expect(agenda).toContain(AgendaToolName.book);
+    const essential = Object.keys(conversationTools(context, { plan: Plan.essencial }));
+    const agenda = Object.keys(conversationTools(context, { plan: Plan.agenda }));
+    for (const name of Object.values(AgendaToolName)) expect(agenda).toContain(name);
+    for (const name of [AgendaToolName.availability, AgendaToolName.book, AgendaToolName.cancel])
+      expect(essential).toContain(name);
+    expect(essential).not.toContain(AgendaToolName.waitlist);
+    expect(essential).not.toContain(ToolName.packages);
+    expect(agenda).toContain(ToolName.packages);
+  });
+
+  it('next business day only (H-70) leaves no agenda tool, on any plan', () => {
+    const context = { ...base, now: OFFER_TIME, turnId: 't', effects: { handoff: false } };
+    const tools = Object.keys(conversationTools(context, { plan: Plan.pro, nextDayOnly: true }));
+    for (const name of Object.values(AgendaToolName)) expect(tools).not.toContain(name);
   });
 
   it('the package balance and the waitlist follow the Recursos of the turn (H-56)', () => {
     const context = { ...base, now: OFFER_TIME, turnId: 't', effects: { handoff: false } };
-    const off = Object.keys(conversationTools({ ...context, features: new Set() }, Plan.pro));
+    const off = Object.keys(
+      conversationTools({ ...context, features: new Set() }, { plan: Plan.pro }),
+    );
     expect(off).not.toContain(AgendaToolName.waitlist);
     expect(off).not.toContain(ToolName.packages);
   });
@@ -281,7 +291,7 @@ describe('Google Calendar as the source of availability (E-21)', () => {
     const calendar = () => Promise.resolve(() => link);
     const tools = conversationTools(
       { ...base, now: OFFER_TIME, turnId: 't', effects, calendar },
-      Plan.agenda,
+      { plan: Plan.agenda },
     );
     const execute = tools[AgendaToolName.availability]?.execute as Execute;
     const input = { servico: 'sessao', a_partir_de: '2027-01-01' };

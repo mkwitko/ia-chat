@@ -6,7 +6,7 @@ export const PLAN_ORDER = [PlanId.essencial, PlanId.agenda, PlanId.pro, PlanId.c
 
 export const PLAN_NAMES = {
   [PlanId.essencial]: 'Essencial',
-  [PlanId.agenda]: 'Agenda',
+  [PlanId.agenda]: 'Consultório',
   [PlanId.pro]: 'Pro',
   [PlanId.clinica]: 'Clínica',
 } as const satisfies Record<PlanId, string>;

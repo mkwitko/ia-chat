@@ -63,7 +63,7 @@ type Execute = (input: object, options: object) => Promise<Record<string, unknow
 
 async function ask(input: object, features?: ReadonlySet<Feature>) {
   const effects: ToolEffects = { handoff: false };
-  const tools = conversationTools({ ...base, effects, features }, Plan.pro);
+  const tools = conversationTools({ ...base, effects, features }, { plan: Plan.pro });
   const execute = tools[ToolName.pixCharge]?.execute as Execute | undefined;
   if (!execute) throw new Error('no charge tool');
   const output = await execute(input, { toolCallId: 'call', messages: [], context: {} });

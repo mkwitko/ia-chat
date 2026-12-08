@@ -45,7 +45,7 @@ c) **Mercado Pago ou chave Pix**, quando o Cliente usar o sinal por Pix. O dinhe
 | Plano | Franquia mensal de conversas | Mensalidade |
 | --- | --- | --- |
 | Essencial | 300 | R$ 197,00 |
-| Agenda | 500 | R$ 297,00 |
+| Consultório | 500 | R$ 297,00 |
 | Pro | 1.000 | R$ 497,00 |
 | Clínica | 1.000, com 2 profissionais incluídos | R$ 697,00 (do 3º profissional em diante: R$ 147,00 por mês e 250 conversas a mais por profissional) |
 
@@ -57,7 +57,7 @@ Além da mensalidade, há uma **taxa de implantação de R$ 497,00**, paga uma �
 
 5.3. O uso é contado por mês civil.
 
-5.4. **Excedente.** Ao passar da franquia, o atendimento continua. Cada conversa acima da franquia é cobrada pelo preço de excedente do plano (R$ 0,40 nos planos Essencial e Agenda; R$ 0,35 nos planos Pro e Clínica), em cobrança separada com o mesmo vencimento da fatura seguinte.
+5.4. **Excedente.** Ao passar da franquia, o atendimento continua. Cada conversa acima da franquia é cobrada pelo preço de excedente do plano (R$ 0,40 nos planos Essencial e Consultório; R$ 0,35 nos planos Pro e Clínica), em cobrança separada com o mesmo vencimento da fatura seguinte.
 
 5.5. **Teto de excedente.** O Cliente pode definir um teto mensal para o excedente. Atingido o teto, o assistente passa a responder só que o profissional vai responder em breve e avisa o Cliente. O paciente nunca fica sem resposta.
 

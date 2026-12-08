@@ -77,7 +77,7 @@ type Execute = (input: object, options: object) => Promise<unknown>;
 async function offer(from: string): Promise<{ opcoes: { inicio: string }[]; ferias?: unknown }> {
   const tools = conversationTools(
     { ...base, now: NOW, turnId: randomUUID(), effects: { handoff: false } },
-    Plan.agenda,
+    { plan: Plan.agenda },
   );
   const execute = tools[AgendaToolName.availability]?.execute as Execute;
   return (await execute(

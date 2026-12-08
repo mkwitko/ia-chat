@@ -45,7 +45,7 @@ beforeEach(async () => {
 type Execute = (input: object, options: object) => Promise<unknown>;
 
 function join(input: object) {
-  const tools = conversationTools(context, Plan.pro);
+  const tools = conversationTools(context, { plan: Plan.pro });
   const execute = tools[AgendaToolName.waitlist]?.execute as Execute;
   return execute(input, { toolCallId: 'call', messages: [], context: {} });
 }

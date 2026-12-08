@@ -1,6 +1,6 @@
 import { BudgetExceededError, type AgentProfile, type AiGateway } from '@app/ai';
 import { toneText, type Formality } from '@app/core';
-import { Autonomy, MessageType, Plan, type Db } from '@app/db';
+import { Autonomy, MessageType, type Db } from '@app/db';
 import type { ModelMessage, ToolSet } from 'ai';
 import { randomUUID } from 'node:crypto';
 import { availabilityTool } from '../agenda-availability.ts';
@@ -156,7 +156,7 @@ function simulatorTools(
     [ToolName.handoff]: handoffTool(effects),
     [ToolName.unanswered]: unansweredTool(() => Promise.resolve(), effects),
   };
-  if (input.plan === Plan.essencial || input.state.nextDayOnly) return essential;
+  if (input.state.nextDayOnly) return essential;
   // record: false leaves no offered slots behind; the conversation id is never stored.
   const context = { db, tenantId: input.tenantId, conversationId: randomUUID(), now };
   return { ...essential, [AgendaToolName.availability]: availabilityTool(context, false) };

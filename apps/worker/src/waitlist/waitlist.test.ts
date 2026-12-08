@@ -155,8 +155,8 @@ describe('waitlist sweep', () => {
     expect(sent).toHaveLength(1);
   });
 
-  it('offers nothing below Pro (H-56)', async () => {
-    await db.client.tenant.update({ where: { id: tenantId }, data: { plan: Plan.agenda } });
+  it('offers nothing below Consultório (H-56, H-116)', async () => {
+    await db.client.tenant.update({ where: { id: tenantId }, data: { plan: Plan.essencial } });
     await sweep();
     expect(sent).toHaveLength(0);
   });

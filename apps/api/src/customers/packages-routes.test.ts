@@ -113,8 +113,8 @@ describe('client packages', () => {
     expect(sent.statusCode).toBe(404);
   });
 
-  it('is Pro: below it the routes answer feature_off (H-56)', async () => {
-    await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { plan: Plan.agenda } });
+  it('is Consultório: below it the routes answer feature_off (H-56, H-116)', async () => {
+    await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { plan: Plan.essencial } });
     const reply = await call('GET', `/api/customers/${contactId}/packages`);
     expect(reply.statusCode).toBe(403);
     expect(reply.json<{ error: string }>().error).toBe('feature_off');

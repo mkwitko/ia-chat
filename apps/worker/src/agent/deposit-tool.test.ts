@@ -74,7 +74,10 @@ type Execute = (input: object, options: object) => Promise<unknown>;
 
 function turn(now: Date) {
   const effects: ToolEffects = { handoff: false };
-  const tools = conversationTools({ ...base, now, turnId: randomUUID(), effects }, Plan.agenda);
+  const tools = conversationTools(
+    { ...base, now, turnId: randomUUID(), effects },
+    { plan: Plan.agenda },
+  );
   const run = async (name: string, input: object) => {
     const execute = tools[name]?.execute as Execute | undefined;
     if (!execute) throw new Error(`no tool ${name}`);
