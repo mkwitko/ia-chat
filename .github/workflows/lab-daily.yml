@@ -39,10 +39,11 @@ jobs:
       TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
-      # The ceiling is hard: 5 tracks x 0.028 + pass^3 0.21 = US$ 0.35 per day, the judge
-      # included (US$ 0.0077 per conversation on the gold set). Raising any needs this file.
-      MAX_USD_PER_TRACK: '0.028'
-      MAX_USD_PASSK: '0.21'
+      # The ceiling is hard: 5 tracks x 0.04 + pass^3 0.15 = US$ 0.35 per day, the judge
+      # included. A track needs about US$ 0.03 for two conversations plus the judge reserve;
+      # at 0.028 every track stopped before its first conversation (08/12/2026).
+      MAX_USD_PER_TRACK: '0.04'
+      MAX_USD_PASSK: '0.15'
       ISSUE_TITLE: 'Lab diário: falhas'
     steps:
       - name: Check the secrets
