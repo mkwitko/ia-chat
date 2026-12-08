@@ -196,6 +196,8 @@ export {
   tenantFeatures,
 } from './features.ts';
 export * from './deposit/deposits.ts';
+export * from './deposit/confirm.ts';
+export * from './deposit/prepayment.ts';
 export {
   activeConversations,
   firstResponse,

@@ -27,6 +27,9 @@ beforeAll(async () => {
   tenantId = await createTenant(ctx, owner);
   const ids = await ctx.db.withTenant(tenantId, async (tx) => {
     await tx.professional.create({ data: { tenantId, name: 'Dra. Exemplo' } });
+    await tx.depositSettings.create({
+      data: { tenantId, pixKey: 'pix@exemplo.com', receiverName: 'Clinica', city: 'Sao Paulo' },
+    });
     const service = (name: string, depositCents: number | null) =>
       tx.service.create({
         data: { tenantId, name, durationMinutes: 60, priceCents: 15_000, depositCents },

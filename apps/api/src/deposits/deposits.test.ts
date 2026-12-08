@@ -60,12 +60,18 @@ const put = (payload: object, cookie = owner) =>
   ctx.app.inject({ method: 'PUT', url: DEPOSIT_SETTINGS_PATH, headers: { cookie }, payload });
 
 const settings = (pixKey: string) => ({
+  mode: 'deposit',
+  amountKind: 'fixed',
+  fixedCents: null,
+  percent: null,
+  required: true,
+  methods: ['pix'],
   pixKey,
   receiverName: 'Clínica Exemplo',
   city: 'São Paulo',
   holdMinutes: 30,
   refundPolicy: 'Devolvemos o sinal com 24 h de aviso.',
-  services: [{ id: serviceId, depositCents: 5_000 }],
+  services: [{ id: serviceId, depositCents: 5_000, depositPercent: null }],
 });
 
 describe('deposit settings', () => {
@@ -85,6 +91,18 @@ describe('deposit settings', () => {
     expect(bad.statusCode).toBe(422);
     const denied = await put(settings('a@b.com'), receptionist);
     expect(denied.statusCode).toBe(403);
+  });
+
+  it('H-85: saves the rule, refuses card until a provider has it, allows off without a key', async () => {
+    const percent = { ...settings('a@b.com'), amountKind: 'percent', percent: 30, required: false };
+    const saved = (await put(percent)).json<{ settings: { percent: number; required: boolean } }>();
+    expect(saved.settings).toMatchObject({ percent: 30, required: false });
+    const card = await put({ ...settings('a@b.com'), methods: ['pix', 'card'] });
+    expect(card.json()).toEqual({ error: 'method_unavailable' });
+    const off = await put({ ...settings(''), mode: 'none', receiverName: '', city: '' });
+    expect(off.statusCode).toBe(200);
+    const missing = await put({ ...settings(''), receiverName: '' });
+    expect(missing.statusCode).toBe(400);
   });
 });
 

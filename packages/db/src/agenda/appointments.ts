@@ -19,6 +19,7 @@ import {
   followPaidDeposit,
   holdDeposit,
   pendingDepositOf,
+  holdsSlot,
   type DepositHold,
 } from '../deposit/deposits.ts';
 import {
@@ -158,7 +159,8 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
   });
   if (req.deposit)
     await holdDeposit(tx, { tenantId: req.tenantId, appointmentId: created.id, hold: req.deposit });
-  else await scheduleMessages(tx, { tenantId: req.tenantId, appointment: created, now: req.now });
+  if (!holdsSlot(req.deposit))
+    await scheduleMessages(tx, { tenantId: req.tenantId, appointment: created, now: req.now });
   return toView(created);
 }
 
@@ -180,7 +182,9 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
   const waiting = await pendingDepositOf(tx, old.id);
   const moved = await bookIn(tx, {
     ...req,
-    deposit: waiting ? { paymentId: waiting.id } : undefined,
+    deposit: waiting
+      ? { paymentId: waiting.id, holdsSlot: waiting.expiresAt !== null }
+      : undefined,
     serviceId: old.serviceId,
     professionalId: req.professionalId ?? old.professionalId,
   });

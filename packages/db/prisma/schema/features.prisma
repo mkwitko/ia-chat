@@ -3,10 +3,10 @@
 
 /// One owner choice. Never turns on a feature outside the plan (the API refuses, the readers ignore).
 model FeatureSetting {
-  tenantId  String   @map("tenant_id") @db.Uuid
+  tenantId  String     @map("tenant_id") @db.Uuid
   feature   FeatureKey
   enabled   Boolean
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  updatedAt DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
@@ -35,19 +35,47 @@ enum FeatureKey {
 /// H-52 (spec 05, "Alternativa sem integração"): the professional's own Pix key for the patient's
 /// deposit. Money goes straight to their account; we never hold it.
 model DepositSettings {
-  tenantId     String   @id @map("tenant_id") @db.Uuid
+  tenantId     String            @id @map("tenant_id") @db.Uuid
   /// Normalized key (packages/core normalizePixKey).
-  pixKey       String   @map("pix_key")
-  receiverName String   @map("receiver_name")
+  pixKey       String            @map("pix_key")
+  receiverName String            @map("receiver_name")
   city         String
-  holdMinutes  Int      @default(30) @map("hold_minutes")
+  holdMinutes  Int               @default(30) @map("hold_minutes")
   /// The professional's refund rule in words, said by the assistant when asked.
-  refundPolicy String?  @map("refund_policy")
-  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  refundPolicy String?           @map("refund_policy")
+  /// H-85: what the patient pays ahead. Rows from before H-85 keep deposit + per-service amounts.
+  mode         PrepaymentMode    @default(deposit)
+  amountKind   DepositAmountKind @default(fixed) @map("amount_kind")
+  /// Default deposit in cents (kind fixed); null = only services with their own amount.
+  fixedCents   Int?              @map("fixed_cents")
+  /// Default deposit as percent of the service price (kind percent), 1 to 100.
+  percent      Int?
+  /// True: the slot is held until paid (released at the deadline). False: booked, payment optional.
+  required     Boolean           @default(true)
+  /// Accepted methods; only what the active provider supports (card: "em breve").
+  methods      DepositMethod[]   @default([pix])
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
   @@map("deposit_settings")
+}
+
+/// H-85: none, a deposit (sinal) or the full price ahead.
+enum PrepaymentMode {
+  none
+  deposit
+  full
+}
+
+enum DepositAmountKind {
+  fixed
+  percent
+}
+
+enum DepositMethod {
+  pix
+  card
 }
 
 /// H-53: what the vision model read in an image the patient sent. A suggestion for the

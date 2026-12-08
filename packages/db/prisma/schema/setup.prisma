@@ -1,15 +1,15 @@
 // What the professional configures: services, hours, places, knowledge.
 
 model Professional {
-  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId         String   @map("tenant_id") @db.Uuid
-  name             String
-  toneOfVoice      String?  @map("tone_of_voice")
-  messageExamples  String[] @default([]) @map("message_examples")
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  name            String
+  toneOfVoice     String?  @map("tone_of_voice")
+  messageExamples String[] @default([]) @map("message_examples")
   /// The four tone questions as answered in the panel; tone_of_voice is derived from them.
-  toneAnswers      Json     @default("{}") @map("tone_answers")
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  toneAnswers     Json     @default("{}") @map("tone_answers")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
@@ -105,23 +105,25 @@ enum ChannelStatus {
 }
 
 model Service {
-  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId         String   @map("tenant_id") @db.Uuid
-  name             String
-  durationMinutes  Int      @map("duration_minutes")
-  priceCents       Int      @map("price_cents")
+  id                 String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId           String   @map("tenant_id") @db.Uuid
+  name               String
+  durationMinutes    Int      @map("duration_minutes")
+  priceCents         Int      @map("price_cents")
   /// H-52: Pix deposit asked when the assistant books this service; null = no deposit.
-  depositCents     Int?     @map("deposit_cents")
+  depositCents       Int?     @map("deposit_cents")
+  /// H-85: this service's own deposit as percent of its price; overrides the default rule.
+  depositPercent     Int?     @map("deposit_percent")
   /// H-80: short logistics the assistant may quote; never clinical guidance. Null = not filled.
-  whatToBring        String? @map("what_to_bring")
+  whatToBring        String?  @map("what_to_bring")
   preparation        String?
   attire             String?
   /// H-80: this service's own rule; null falls back to the clinic-wide one in business_profile.
-  cancellationPolicy String? @map("cancellation_policy")
-  visibleToPatient Boolean  @default(true) @map("visible_to_patient")
-  active           Boolean  @default(true)
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  cancellationPolicy String?  @map("cancellation_policy")
+  visibleToPatient   Boolean  @default(true) @map("visible_to_patient")
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
@@ -212,11 +214,11 @@ model Location {
 }
 
 model KnowledgeItem {
-  id        String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId  String          @map("tenant_id") @db.Uuid
-  question  String
-  answer    String?
-  source    KnowledgeSource @default(manual)
+  id         String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId   String          @map("tenant_id") @db.Uuid
+  question   String
+  answer     String?
+  source     KnowledgeSource @default(manual)
   active     Boolean         @default(true)
   /// H-78: the material an approved draft came from; cleared when that material is removed.
   /// The API checks the id under RLS before linking.

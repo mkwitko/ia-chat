@@ -1,96 +1,96 @@
 // Platform tables: no tenant_id, no RLS.
 
 model Tenant {
-  id                     String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  name                   String
-  slug                   String       @unique
-  logo                   String?
-  metadata               String?
-  plan                   Plan         @default(essencial)
-  status                 TenantStatus @default(trial)
-  timezone               String       @default("America/Sao_Paulo")
+  id                      String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name                    String
+  slug                    String         @unique
+  logo                    String?
+  metadata                String?
+  plan                    Plan           @default(essencial)
+  status                  TenantStatus   @default(trial)
+  timezone                String         @default("America/Sao_Paulo")
   /// RF-44: a patient cancels at least this long before the appointment (hypothesis: 24 h).
-  cancelNoticeMinutes    Int          @default(1440) @map("cancel_notice_minutes")
+  cancelNoticeMinutes     Int            @default(1440) @map("cancel_notice_minutes")
   /// RF-15: local time of day (minutes after midnight) of the nightly agenda push; default 20:00.
-  nightlySummaryMinute   Int          @default(1200) @map("nightly_summary_minute")
+  nightlySummaryMinute    Int            @default(1200) @map("nightly_summary_minute")
   /// Weekly report to the owner (Monday 08:00 local, e-mail and push); counts only. Opt-out in Mais.
-  weeklyReport           Boolean      @default(true) @map("weekly_report")
+  weeklyReport            Boolean        @default(true) @map("weekly_report")
   /// Round 3 (26/11/2026): when someone of the account closed Início's "first booking" card; it never shows again.
-  firstBookingSeenAt     DateTime?    @map("first_booking_seen_at") @db.Timestamptz
+  firstBookingSeenAt      DateTime?      @map("first_booking_seen_at") @db.Timestamptz
   /// RF-47: minutes before the appointment of each reminder; default 24 h and 2 h.
-  reminderOffsetsMinutes Int[]        @default([1440, 120]) @map("reminder_offsets_minutes")
+  reminderOffsetsMinutes  Int[]          @default([1440, 120]) @map("reminder_offsets_minutes")
   /// M-11: the short code this business gives to others; created on first use.
-  referralCode           String?      @unique @map("referral_code")
+  referralCode            String?        @unique @map("referral_code")
   /// H-76: the business whose code brought this one (null = none, or the code was not valid).
-  referredByTenantId     String?      @map("referred_by_tenant_id") @db.Uuid
+  referredByTenantId      String?        @map("referred_by_tenant_id") @db.Uuid
   /// H-76: cadastrou -> ativou -> assinou, or ineligible (H-75); null when not referred.
-  referralState          ReferralState? @map("referral_state")
+  referralState           ReferralState? @map("referral_state")
   /// H-74: the discount of the plan this business subscribed to (its first month and the referrer's credit).
-  referralPercent        Int?         @map("referral_percent")
+  referralPercent         Int?           @map("referral_percent")
   /// M-10: wait before the one message to a lead that went quiet; on/off is Feature lead_follow_up (H-56).
-  leadFollowUpDays       Int          @default(2) @map("lead_follow_up_days")
+  leadFollowUpDays        Int            @default(2) @map("lead_follow_up_days")
   /// The text the owner approved; null until they confirm one, and nothing is sent while null.
-  leadFollowUpText       String?      @map("lead_follow_up_text")
+  leadFollowUpText        String?        @map("lead_follow_up_text")
   /// M-12: delay of the review request after "Compareceu"; on/off is Feature review_request (H-56).
-  reviewRequestDelayHours Int         @default(3) @map("review_request_delay_hours")
+  reviewRequestDelayHours Int            @default(3) @map("review_request_delay_hours")
   /// H-57: days without an attended visit before a client is offered for reactivation; on/off is Feature reactivation.
-  reactivationDays        Int         @default(90) @map("reactivation_days")
+  reactivationDays        Int            @default(90) @map("reactivation_days")
   /// H-79: the weekly review of answers by the judge model; only the operator turns it on.
-  qualityReviewEnabled   Boolean      @default(false) @map("quality_review_enabled")
+  qualityReviewEnabled    Boolean        @default(false) @map("quality_review_enabled")
   /// How the assistant introduces itself (spec 04, "Identificação").
-  assistantName          String       @default("Assistente virtual") @map("assistant_name")
+  assistantName           String         @default("Assistente virtual") @map("assistant_name")
   /// How the assistant presents itself (owner decision, 24/11/2026; spec 01 "Limites").
-  identityMode           IdentityMode @default(assistant) @map("identity_mode")
+  identityMode            IdentityMode   @default(assistant) @map("identity_mode")
   /// RF-13: a new client starts approving every answer before it goes out.
-  autonomy               Autonomy     @default(approve)
+  autonomy                Autonomy       @default(approve)
   /// E-18: overage cap in cents, set by the owner; null means no cap (spec 01).
-  overageCapCents        Int?         @map("overage_cap_cents")
-  specialtyPolicyId      String?      @map("specialty_policy_id") @db.Uuid
+  overageCapCents         Int?           @map("overage_cap_cents")
+  specialtyPolicyId       String?        @map("specialty_policy_id") @db.Uuid
   /// E-24: onboarding step -> done|skipped plus the chosen specialty; shape in packages/core.
-  onboardingProgress     Json         @default("{}") @map("onboarding_progress")
+  onboardingProgress      Json           @default("{}") @map("onboarding_progress")
   /// M-04: business profile (packages, payment methods, contacts...); shape in packages/core.
-  businessProfile        Json         @default("{}") @map("business_profile")
-  limits                 Json         @default("{}")
+  businessProfile         Json           @default("{}") @map("business_profile")
+  limits                  Json           @default("{}")
   /// S-05 (RF-80): legacy trial end; null = no trial. No new trial starts (owner decision, 30/11/2026).
-  trialEndsAt            DateTime?    @map("trial_ends_at") @db.Timestamptz
+  trialEndsAt             DateTime?      @map("trial_ends_at") @db.Timestamptz
   /// S-05 (RF-88): when the sweep turned the assistant off; the data is kept 30 days from here.
-  trialEndedAt           DateTime?    @map("trial_ended_at") @db.Timestamptz
+  trialEndedAt            DateTime?      @map("trial_ended_at") @db.Timestamptz
   /// S-05 (RF-84): each abandonment reminder is sent once; the moment it was claimed.
-  reminder1dSentAt       DateTime?    @map("reminder_1d_sent_at") @db.Timestamptz
-  reminder3dSentAt       DateTime?    @map("reminder_3d_sent_at") @db.Timestamptz
+  reminder1dSentAt        DateTime?      @map("reminder_1d_sent_at") @db.Timestamptz
+  reminder3dSentAt        DateTime?      @map("reminder_3d_sent_at") @db.Timestamptz
   /// S-05 (RF-81): CPF or CNPJ, digits only; unique, so one account per document.
-  document               String?
+  document                String?
   /// E-25: Asaas ids. The subscription id is null while there is no subscription.
-  billingCustomerId      String?      @unique @map("billing_customer_id")
-  billingSubscriptionId  String?      @unique @map("billing_subscription_id")
+  billingCustomerId       String?        @unique @map("billing_customer_id")
+  billingSubscriptionId   String?        @unique @map("billing_subscription_id")
   /// Due date of the oldest unpaid subscription invoice; null = in good standing.
-  billingOverdueSince    DateTime?    @map("billing_overdue_since") @db.Timestamptz
+  billingOverdueSince     DateTime?      @map("billing_overdue_since") @db.Timestamptz
   /// Overdue notices already sent (0 to 2); the ladder sends each once.
-  billingNoticeStep      Int          @default(0) @map("billing_notice_step")
+  billingNoticeStep       Int            @default(0) @map("billing_notice_step")
   /// Link to pay the open invoice, as the provider gave it.
-  billingInvoiceUrl      String?      @map("billing_invoice_url")
+  billingInvoiceUrl       String?        @map("billing_invoice_url")
   /// Due date of the latest paid subscription invoice; a late "overdue" event for older ones is ignored.
-  billingPaidDueDate     DateTime?    @map("billing_paid_due_date") @db.Date
+  billingPaidDueDate      DateTime?      @map("billing_paid_due_date") @db.Date
   /// First day of the last month whose overage was charged.
-  billingOverageThrough  DateTime?    @map("billing_overage_through") @db.Date
+  billingOverageThrough   DateTime?      @map("billing_overage_through") @db.Date
   /// Cancelled subscription: the assistant works until here (end of the paid period), then stops.
-  billingEndsAt          DateTime?    @map("billing_ends_at") @db.Timestamptz
+  billingEndsAt           DateTime?      @map("billing_ends_at") @db.Timestamptz
   /// Setup fee (owner decision, 30/11/2026): due once, charged when the client chooses a plan,
   /// before the first month (owner, 03/12/2026); waived for tenants that existed before the decision.
-  setupFee               SetupFee     @default(due) @map("setup_fee")
+  setupFee                SetupFee       @default(due) @map("setup_fee")
   /// The one-off Asaas charge of the fee's first installment; null until the client chooses a plan.
-  setupFeePaymentId      String?      @unique @map("setup_fee_payment_id")
+  setupFeePaymentId       String?        @unique @map("setup_fee_payment_id")
   /// The second installment of the fee, its own one-off charge due a month after the first.
-  setupFeeSecondPaymentId String?     @unique @map("setup_fee_second_payment_id")
+  setupFeeSecondPaymentId String?        @unique @map("setup_fee_second_payment_id")
   /// The open one-off charge of the first month, created on activation (owner, 03/12/2026); null
   /// once it is paid, and when there is none. The subscription's invoices start a month after it.
-  firstMonthPaymentId    String?      @unique @map("first_month_payment_id")
+  firstMonthPaymentId     String?        @unique @map("first_month_payment_id")
   /// E-26 (RF-63): when the status became cancelled (set by a trigger); the 30-day deletion clock starts here.
-  cancelledAt            DateTime?    @map("cancelled_at") @db.Timestamptz
+  cancelledAt             DateTime?      @map("cancelled_at") @db.Timestamptz
   /// E-26: when the deletion job erased this tenant's business data; null = not yet.
-  dataDeletedAt          DateTime?    @map("data_deleted_at") @db.Timestamptz
-  createdAt              DateTime     @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt              DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  dataDeletedAt           DateTime?      @map("data_deleted_at") @db.Timestamptz
+  createdAt               DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt               DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   specialtyPolicy SpecialtyPolicy? @relation(fields: [specialtyPolicyId], references: [id], onDelete: Restrict)
   referredBy      Tenant?          @relation("Referral", fields: [referredByTenantId], references: [id], onDelete: SetNull)
@@ -198,15 +198,15 @@ enum TenantStatus {
 /// Platform table (no tenant, no RLS): a visitor of the public site who asked for early access
 /// (S-01). Email is stored lowercase; one row per address.
 model WaitlistEntry {
-  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  email     String   @unique
-  name      String?
-  specialty String?
+  id           String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  email        String   @unique
+  name         String?
+  specialty    String?
   /// M-11: the code of the business that shared the link (valid codes only); attribution, never a contact.
-  referralCode String? @map("referral_code")
+  referralCode String?  @map("referral_code")
   /// The plan card the visitor clicked before asking (optional, interest only).
-  plan      Plan?
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  plan         Plan?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@index([referralCode])
   @@map("waitlist_entries")

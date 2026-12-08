@@ -4,15 +4,15 @@
 /// One link of one contact. Only the secret's hash is stored; with META_TOKEN_KEY the secret is
 /// an HMAC of the id, so the same live link can be sent again without being stored.
 model BookingLink {
-  id            String    @id @db.Uuid
-  tenantId      String    @map("tenant_id") @db.Uuid
-  contactId     String    @map("contact_id") @db.Uuid
+  id            String   @id @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  contactId     String   @map("contact_id") @db.Uuid
   /// sha256 of the link's secret.
-  secretHash    String    @unique @map("secret_hash")
-  expiresAt     DateTime  @map("expires_at") @db.Timestamptz
+  secretHash    String   @unique @map("secret_hash")
+  expiresAt     DateTime @map("expires_at") @db.Timestamptz
   /// The booking made through the link: one live booking per link.
-  appointmentId String?   @map("appointment_id") @db.Uuid
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  appointmentId String?  @map("appointment_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   contact     Contact      @relation("BookingLink_contact", fields: [tenantId, contactId], references: [tenantId, id], onDelete: Restrict)

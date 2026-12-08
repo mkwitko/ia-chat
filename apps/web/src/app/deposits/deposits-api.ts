@@ -15,7 +15,8 @@ const PUT = 'PUT';
 export interface PendingDeposit {
   id: string;
   amountCents: number;
-  expiresAt: string;
+  /** Null: optional prepayment, the slot is not held (H-85). */
+  expiresAt: string | null;
   startsAt: string;
   serviceName: string;
   contactId: string;
@@ -24,7 +25,21 @@ export interface PendingDeposit {
   receipt: boolean;
 }
 
+// Mirrors the Prisma enums of H-85 (packages/db/prisma/schema/features.prisma).
+export const PrepaymentMode = { none: 'none', deposit: 'deposit', full: 'full' } as const;
+export type PrepaymentMode = (typeof PrepaymentMode)[keyof typeof PrepaymentMode];
+export const AmountKind = { fixed: 'fixed', percent: 'percent' } as const;
+export type AmountKind = (typeof AmountKind)[keyof typeof AmountKind];
+export const DepositMethod = { pix: 'pix', card: 'card' } as const;
+export type DepositMethod = (typeof DepositMethod)[keyof typeof DepositMethod];
+
 export interface DepositSettings {
+  mode: PrepaymentMode;
+  amountKind: AmountKind;
+  fixedCents: number | null;
+  percent: number | null;
+  required: boolean;
+  methods: DepositMethod[];
   pixKey: string;
   receiverName: string;
   city: string;
@@ -37,16 +52,19 @@ export interface DepositService {
   name: string;
   priceCents: number;
   depositCents: number | null;
+  depositPercent: number | null;
 }
 
 export interface DepositSettingsView {
   settings: DepositSettings | null;
   services: DepositService[];
   feature: { included: boolean; enabled: boolean } | undefined;
+  /** What the connected provider accepts; card shows "em breve" until it is here. */
+  availableMethods: DepositMethod[];
 }
 
 export type DepositSettingsInput = DepositSettings & {
-  services: { id: string; depositCents: number | null }[];
+  services: { id: string; depositCents: number | null; depositPercent: number | null }[];
 };
 
 export const usePendingDeposits = (enabled = true) =>

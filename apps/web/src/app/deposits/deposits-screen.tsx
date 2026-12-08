@@ -68,9 +68,11 @@ function DepositCard({ deposit }: Readonly<{ deposit: PendingDeposit }>) {
           {Copy.receipt(formatCents(deposit.amountCents))}
         </p>
       )}
-      <p className="text-sm text-muted-foreground">
-        {Copy.until(TIME.format(new Date(deposit.expiresAt)))}
-      </p>
+      {deposit.expiresAt && (
+        <p className="text-sm text-muted-foreground">
+          {Copy.until(TIME.format(new Date(deposit.expiresAt)))}
+        </p>
+      )}
       <Button
         className="justify-self-start"
         pending={confirm.isPending}

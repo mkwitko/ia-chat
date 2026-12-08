@@ -4,6 +4,7 @@ import {
   AppointmentCreator,
   bookAppointment,
   cancelAppointment,
+  requiresPrepayment,
   type Calendars,
 } from '@app/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -48,7 +49,8 @@ async function pickSlot(
   return request.server.db.withTenant(opened.tenantId, async (tx) => {
     const service = await patientService(tx, body.serviceId);
     if (!service) return null;
-    if (service.depositCents) return { refusal: DEPOSIT_REQUIRED };
+    if (await requiresPrepayment(tx, { tenantId: opened.tenantId, service }))
+      return { refusal: DEPOSIT_REQUIRED };
     const slots = await linkSlots(tx, {
       serviceId: service.id,
       durationMinutes: service.durationMinutes,

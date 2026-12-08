@@ -1,5 +1,13 @@
 import { parsePolicy } from '@app/core';
-import { AgendaFailure, ChannelStatus, liveBooking, type Tx } from '@app/db';
+import {
+  AgendaFailure,
+  ChannelStatus,
+  liveBooking,
+  loadPrepaymentSettings,
+  prepaymentOf,
+  requiresPrepayment,
+  type Tx,
+} from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { ErrorCode, HttpStatus } from '../http.ts';
@@ -51,7 +59,7 @@ async function businessOf(tx: Tx, tenantId: string) {
     select: { name: true, timezone: true, specialtyPolicy: { select: { rules: true } } },
   });
   const pricesForbidden = parsePolicy(tenant.specialtyPolicy?.rules).pricesForbidden;
-  const [services, channel] = await Promise.all([
+  const [services, channel, prepayment] = await Promise.all([
     tx.service.findMany({
       where: { active: true, visibleToPatient: true },
       orderBy: { name: 'asc' },
@@ -60,6 +68,7 @@ async function businessOf(tx: Tx, tenantId: string) {
       where: { status: ChannelStatus.connected, displayPhone: { not: null } },
       select: { displayPhone: true },
     }),
+    loadPrepaymentSettings(tx, tenantId),
   ]);
   return {
     business: tenant.name,
@@ -71,8 +80,8 @@ async function businessOf(tx: Tx, tenantId: string) {
       minutes: service.durationMinutes,
       // The specialty policy may forbid prices (spec 11): then none goes to the page.
       priceCents: pricesForbidden ? null : service.priceCents,
-      // H-52: a deposit service is booked on WhatsApp, where the Pix code goes.
-      deposit: Boolean(service.depositCents),
+      // H-52, H-85: a service whose slot waits for a payment is booked on WhatsApp.
+      deposit: prepaymentOf(prepayment, service)?.required ?? false,
     })),
   };
 }
@@ -101,7 +110,7 @@ async function freeSlots(request: FastifyRequest, reply: FastifyReply) {
   const slots = await request.server.db
     .withTenant(tenantId, async (tx) => {
       const service = await patientService(tx, body.data.serviceId);
-      if (!service || service.depositCents) return null;
+      if (!service || (await requiresPrepayment(tx, { tenantId, service }))) return null;
       const { durationMinutes } = service;
       return linkSlots(tx, { serviceId: service.id, durationMinutes, calendar, now });
     })

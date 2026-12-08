@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { ActionKind, factsFromToolOutputs } from '@app/ai';
 import { crc16 } from '@app/core';
-import { createDb, FeatureKey, Plan } from '@app/db';
+import { createDb, FeatureKey, Plan, PrepaymentMode } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgendaToolName } from './agenda-tools.ts';
 import { conversationTools, type ToolContext, type ToolEffects } from './tools.ts';
@@ -131,6 +131,35 @@ describe('booking with a Pix deposit (H-52)', () => {
         data: { tenantId, feature: FeatureKey.pix_deposit, enabled: false },
       }),
     );
+    const { output, effects } = await book();
+    expect(output.sinal).toBeUndefined();
+    expect(effects.pixCode).toBeUndefined();
+  });
+});
+
+describe('booking with the prepayment rule (H-85)', () => {
+  const setRule = (data: object) =>
+    db.withTenant(tenantId, (tx) => tx.depositSettings.update({ where: { tenantId }, data }));
+
+  it('charges the full catalog price when the professional asks for it', async () => {
+    await setRule({ mode: PrepaymentMode.full });
+    const { output, effects } = await book();
+    expect(output.sinal).toMatchObject({ tipo: 'valor_total', valor_centavos: 18_000 });
+    expect(effects.pixCode).toContain('5406180.00');
+  });
+
+  it('optional payment: the booking is confirmed now, with no deadline', async () => {
+    await setRule({ required: false });
+    const { output, effects } = await book();
+    expect(output.sinal).toMatchObject({ obrigatorio: false, valor_centavos: 5_000 });
+    expect(output.sinal).not.toHaveProperty('expira_em');
+    expect(effects.pixCode).toBeDefined();
+    const messages = await db.withTenant(tenantId, (tx) => tx.scheduledMessage.count());
+    expect(messages).toBeGreaterThan(0);
+  });
+
+  it('charges nothing when prepayment is off', async () => {
+    await setRule({ mode: PrepaymentMode.none });
     const { output, effects } = await book();
     expect(output.sinal).toBeUndefined();
     expect(effects.pixCode).toBeUndefined();

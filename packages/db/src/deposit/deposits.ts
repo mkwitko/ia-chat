@@ -1,15 +1,23 @@
-import { PaymentStatus, ReadingState } from '../../generated/prisma/enums.ts';
-import type { Db, Tx } from '../index.ts';
-import { scheduleMessages } from '../reminders/schedule.ts';
+import { PIX_MANUAL } from '@app/core';
+import { PaymentStatus } from '../../generated/prisma/enums.ts';
+import type { Tx } from '../index.ts';
 
 // H-52 (spec 05, "Sinal via Pix"): a booking with a deposit holds the slot as a live appointment
 // plus a pending payment with a deadline. "Held" is that pair: no confirmation or reminder goes
 // out until the professional confirms the money arrived; past the deadline the sweep releases it.
 
-export const PIX_MANUAL = 'pix_manual';
+/**
+ * A new deposit, or one carried from the appointment a reschedule replaces. H-85: a null
+ * `expiresAt` (or `holdsSlot: false`) is an optional prepayment: the booking is confirmed and
+ * reminded as usual, and nothing is released if it is never paid.
+ */
+export type DepositHold =
+  | { amountCents: number; expiresAt: Date | null; provider?: string }
+  | { paymentId: string; holdsSlot: boolean };
 
-/** A new deposit, or one carried from the appointment a reschedule replaces. */
-export type DepositHold = { amountCents: number; expiresAt: Date } | { paymentId: string };
+/** Whether this booking waits for the money before its confirmation and reminders go out. */
+export const holdsSlot = (hold: DepositHold | undefined): boolean =>
+  hold !== undefined && ('paymentId' in hold ? hold.holdsSlot : hold.expiresAt !== null);
 
 export async function holdDeposit(
   tx: Tx,
@@ -25,7 +33,7 @@ export async function holdDeposit(
       tenantId,
       appointmentId,
       amountCents: hold.amountCents,
-      provider: PIX_MANUAL,
+      provider: hold.provider ?? PIX_MANUAL,
       expiresAt: hold.expiresAt,
     },
   });
@@ -48,46 +56,6 @@ export async function dropDeposit(tx: Tx, appointmentId: string): Promise<void> 
   await tx.payment.updateMany({
     where: { appointmentId, status: PaymentStatus.pending },
     data: { status: PaymentStatus.expired },
-  });
-}
-
-export const DepositOutcome = {
-  confirmed: 'confirmed',
-  notFound: 'not_found',
-  expired: 'deposit_expired',
-} as const;
-export type DepositOutcome = (typeof DepositOutcome)[keyof typeof DepositOutcome];
-
-/**
- * The professional's one tap: the money is in their account. Only this marks a deposit paid
- * (A-17: a receipt image proves nothing). The confirmation and reminders start from here.
- */
-export function confirmDeposit(
-  db: Db,
-  req: { tenantId: string; paymentId: string; now: Date },
-): Promise<DepositOutcome> {
-  return db.withTenant(req.tenantId, async (tx) => {
-    const payment = await tx.payment.findUnique({
-      where: { id: req.paymentId },
-      include: { appointment: true },
-    });
-    if (!payment?.appointment) return DepositOutcome.notFound;
-    if (payment.status === PaymentStatus.paid) return DepositOutcome.confirmed;
-    const claimed = await tx.payment.updateMany({
-      where: { id: payment.id, status: PaymentStatus.pending },
-      data: { status: PaymentStatus.paid, paidAt: req.now },
-    });
-    if (claimed.count === 0) return DepositOutcome.expired;
-    await tx.imageReading.updateMany({
-      where: { paymentId: payment.id, state: ReadingState.suggested },
-      data: { state: ReadingState.accepted },
-    });
-    await scheduleMessages(tx, {
-      tenantId: req.tenantId,
-      appointment: payment.appointment,
-      now: req.now,
-    });
-    return DepositOutcome.confirmed;
   });
 }
 
@@ -120,7 +88,12 @@ export async function claimExpiredDeposits(tx: Tx, now: Date): Promise<ExpiredDe
 /** Pending deposits the professional has not heard about yet; marks them told. */
 export async function claimUnnotifiedDeposits(tx: Tx, now: Date): Promise<string[]> {
   const rows = await tx.payment.findMany({
-    where: { status: PaymentStatus.pending, notifiedAt: null, expiresAt: { gt: now } },
+    where: {
+      status: PaymentStatus.pending,
+      notifiedAt: null,
+      // H-85: an optional prepayment has no deadline and still waits for the professional.
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
     select: { id: true },
   });
   await tx.payment.updateMany({
