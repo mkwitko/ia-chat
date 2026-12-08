@@ -1,4 +1,4 @@
-import { spokenTexts } from '@app/agent';
+import { MessageAuthor } from '@app/db';
 import type { ToolContext } from './tools.ts';
 
 // What may be saved as a contact's name: a few words of letters. The judge catches the rest.
@@ -19,35 +19,82 @@ const NON_LETTERS = /[^\p{L}]+/u;
 const plainWords = (text: string): string[] =>
   text.normalize('NFD').replace(DIACRITICS, '').toLowerCase().split(NON_LETTERS).filter(Boolean);
 
+/** One message of the conversation, in order: the person's or a reply. */
+export interface Spoken {
+  patient: boolean;
+  text: string;
+}
+
+const NAME_QUESTION = /(?<!\p{L})nome(?!\p{L})/iu;
+/** "meu nome é", "me chamo", "pode me chamar de", "sou o/a", "aqui é (o/a)": the person names themself. */
+const SELF_MARKER =
+  /(?<!\p{L})(?:meu nome [ée]|me chamo|pode me chamar de|sou(?: o| a)?|aqui [ée](?: o| a)?)\s+([^,.;!?\n]+)/giu;
+/** "sou a mãe da Ana": a relation, not the person's own name. */
+const RELATION = new Set([
+  'mae',
+  'pai',
+  'filho',
+  'filha',
+  'esposa',
+  'esposo',
+  'marido',
+  'irma',
+  'irmao',
+  'avo',
+  'tia',
+  'tio',
+  'namorada',
+  'namorado',
+  'amiga',
+  'amigo',
+  'responsavel',
+  'acompanhante',
+  'paciente',
+  'cliente',
+]);
+const PUNCTUATION = /[!?.,;]/gu;
+
+/** The words the person used for their own name in one message. */
+function ownNameWords(text: string, nameAsked: boolean): string[] {
+  const marked = [...text.matchAll(SELF_MARKER)]
+    .map((match) => plainWords(match[1] ?? '').slice(0, MAX_NAME_WORDS))
+    .filter((words) => !RELATION.has(words[0] ?? ''));
+  const answer = text.replace(PUNCTUATION, ' ').trim();
+  const replied = nameAsked && looksLikeName(answer) ? [plainWords(answer)] : [];
+  return [...marked, ...replied].flat();
+}
+
 /**
- * H-118: every word of the name is in what the person wrote ("Márcia" from "Marcia"). Nothing
- * written to compare with (no stored message): nothing to refuse.
+ * H-118, H-122 (review item 8): the name is the person's own only when they named themself
+ * ("meu nome é", "sou a", "pode me chamar de") or answered the name question with a name. A name
+ * mentioned for someone else ("minha mãe Ana") or no conversation text at all is no proof.
  */
-export function nameSaid(name: string, patient: readonly string[]): boolean {
-  if (patient.length === 0) return true;
-  const said = new Set(patient.flatMap(plainWords));
+export function selfIdentified(name: string, messages: readonly Spoken[]): boolean {
+  const said = new Set<string>();
+  let nameAsked = false;
+  for (const { patient, text } of messages) {
+    if (!patient) nameAsked = NAME_QUESTION.test(text);
+    else for (const word of ownNameWords(text, nameAsked)) said.add(word);
+  }
   const words = plainWords(name);
   return words.length > 0 && words.every((word) => said.has(word));
 }
 
-const NAME_WORD = /\bnome\b/i;
-
 interface NameScene {
   /** The contact already has a name on file. */
   known: boolean;
-  patient: readonly string[];
-  assistant: readonly string[];
+  messages: readonly Spoken[];
 }
 
-/** H-118: booking with a name nobody gave nor was asked for: ask it first. */
+/** Booking with a name the person did not give as their own: ask it first, save nothing. */
 export function shouldAskName(name: string, scene: NameScene): boolean {
-  if (scene.known || scene.assistant.some((text) => NAME_WORD.test(text))) return false;
-  return !nameSaid(name, scene.patient);
+  return !scene.known && !selfIdentified(name, scene.messages);
 }
 
 type NameContext = Pick<ToolContext, 'db' | 'tenantId' | 'contactId' | 'conversationId'>;
+const SPOKEN = [MessageAuthor.patient, MessageAuthor.ai, MessageAuthor.human];
 
-/** The contact's name on file and what was said in the conversation. */
+/** The contact's name on file and the conversation, in order. */
 export function nameScene(context: NameContext): Promise<NameScene> {
   const { db, tenantId, contactId, conversationId } = context;
   return db.withTenant(tenantId, async (tx) => {
@@ -55,13 +102,25 @@ export function nameScene(context: NameContext): Promise<NameScene> {
       where: { id: contactId },
       select: { name: true },
     });
-    return { known: Boolean(contact?.name), ...(await spokenTexts(tx, conversationId)) };
+    const messages = await tx.message.findMany({
+      where: { conversationId, imported: false, author: { in: SPOKEN } },
+      orderBy: { createdAt: 'asc' },
+      select: { author: true, text: true },
+    });
+    return {
+      known: Boolean(contact?.name),
+      messages: messages.map((one) => ({
+        patient: one.author === MessageAuthor.patient,
+        text: one.text ?? '',
+      })),
+    };
   });
 }
 
 export const NAME_NOT_SAID = {
   erro: 'nome_nao_informado',
-  instrucao: 'A pessoa não escreveu esse nome: só salve o nome que ela disser.',
+  instrucao:
+    'A pessoa não disse que esse é o nome dela: só salve o nome que ela der como dela ("meu nome é...", "sou a..."). Na dúvida, pergunte como ela se chama.',
 } as const;
 export const ASK_NAME_FIRST = {
   erro: 'nome_pendente',

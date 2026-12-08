@@ -54,7 +54,9 @@ beforeEach(async () => {
       },
     });
     const channel = await tx.channel.create({ data: { tenantId, kind: 'cloud_api' } });
-    const contact = await tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}` } });
+    const contact = await tx.contact.create({
+      data: { tenantId, bsuid: `BR.${randomUUID()}`, name: 'Maria' },
+    });
     const conversation = await tx.conversation.create({
       data: { tenantId, channelId: channel.id, contactId: contact.id },
     });

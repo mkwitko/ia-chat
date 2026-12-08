@@ -1,32 +1,54 @@
 import { describe, expect, it } from 'vitest';
-import { nameSaid, shouldAskName } from './contact-name.ts';
+import { selfIdentified, shouldAskName, type Spoken } from './contact-name.ts';
 
 // H-118 (lab run 08/12/2026, C): a name the person never wrote was saved, and agendar ran
-// before anyone asked the name.
+// before anyone asked the name. H-122 (review item 8): a name said for someone else, an
+// unanswered name question or no text at all is no proof either.
 
-describe('the name comes from the person (H-118)', () => {
-  it('accepts a name the person wrote, accents and case aside', () => {
-    expect(nameSaid('Márcia', ['meu nome é Marcia, não, Márcia com acento'])).toBe(true);
-    expect(nameSaid('Matheus Silva', ['matheus', 'silva'])).toBe(true);
-    expect(nameSaid('Lourdes Maria da Silva', ['Me chamo Lourdes Maria da Silva'])).toBe(true);
+const patient = (...texts: string[]): Spoken[] => texts.map((text) => ({ patient: true, text }));
+const reply = (text: string): Spoken => ({ patient: false, text });
+
+describe('the name is the person’s own (H-118, H-122)', () => {
+  it('accepts a name the person gave as their own, accents and case aside', () => {
+    expect(selfIdentified('Márcia', patient('meu nome é Marcia, não, Márcia com acento'))).toBe(
+      true,
+    );
+    expect(
+      selfIdentified('Lourdes Maria da Silva', patient('Me chamo Lourdes Maria da Silva')),
+    ).toBe(true);
+    expect(selfIdentified('Gabriela', patient('oi, aqui é a Gabriela'))).toBe(true);
+    expect(selfIdentified('Rafa', patient('pode me chamar de Rafa'))).toBe(true);
   });
 
-  it('refuses a name the person did not write', () => {
-    expect(nameSaid('Paulo', ['prefiro de tarde'])).toBe(false);
-    expect(nameSaid('Gabriela Oliveira', ['as 16h fica otimo pra mim'])).toBe(false);
+  it('accepts the answer to the name question', () => {
+    const asked = [reply('Qual é seu nome completo?')];
+    expect(selfIdentified('Matheus Silva', [...asked, ...patient('matheus', 'silva')])).toBe(true);
+    expect(selfIdentified('João', [...asked, ...patient('João é só')])).toBe(true);
   });
 
-  it('has nothing to refuse without the conversation text', () => {
-    expect(nameSaid('Paulo', [])).toBe(true);
+  it('refuses a name said for someone else (review: "minha mãe Ana")', () => {
+    expect(selfIdentified('Ana', patient('quero marcar para mim, minha mãe Ana já foi aí'))).toBe(
+      false,
+    );
+    expect(selfIdentified('Ana', patient('sou a mãe da Ana'))).toBe(false);
+    expect(selfIdentified('Ana Clara', patient('meu nome é Ana, minha filha é Clara'))).toBe(false);
   });
 
-  it('asks the name before booking only while nobody knows nor asked it', () => {
-    const texts = { patient: ['pode fechar as 16h'], assistant: ['Tenho às 15h ou 16h.'] };
-    expect(shouldAskName('Gabriela', { known: false, ...texts })).toBe(true);
-    expect(shouldAskName('Gabriela', { known: true, ...texts })).toBe(false);
-    const asked = { ...texts, assistant: ['Qual é seu nome completo?'] };
-    expect(shouldAskName('Gabriela', { known: false, ...asked })).toBe(false);
-    const told = { ...texts, patient: ['sou a Gabriela'] };
-    expect(shouldAskName('Gabriela', { known: false, ...told })).toBe(false);
+  it('refuses a name the person did not write, and an empty conversation', () => {
+    expect(selfIdentified('Paulo', patient('prefiro de tarde'))).toBe(false);
+    expect(selfIdentified('Paulo', [])).toBe(false);
+  });
+
+  it('an unanswered name question is no proof (review: model invents "João Silva")', () => {
+    const messages = [reply('Qual seu nome?'), ...patient('pode ser às 16h')];
+    expect(shouldAskName('João Silva', { known: false, messages })).toBe(true);
+  });
+
+  it('asks the name before booking unless it is on file or the person gave it', () => {
+    const messages = [...patient('pode fechar as 16h'), reply('Tenho às 15h ou 16h.')];
+    expect(shouldAskName('Gabriela', { known: false, messages })).toBe(true);
+    expect(shouldAskName('Gabriela', { known: true, messages })).toBe(false);
+    const told = [...messages, ...patient('sou a Gabriela')];
+    expect(shouldAskName('Gabriela', { known: false, messages: told })).toBe(false);
   });
 });

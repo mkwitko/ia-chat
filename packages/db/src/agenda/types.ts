@@ -20,6 +20,8 @@ export const AgendaError = {
   notSynced: 'agendamento_nao_sincronizado',
   /** The conversation moved on (new message or human control) while the tool ran: nothing done. */
   turnChanged: 'conversa_mudou',
+  /** H-122: the deposit of this appointment is still waiting; only the professional confirms it. */
+  depositPending: 'sinal_pendente',
 } as const;
 export type AgendaError = (typeof AgendaError)[keyof typeof AgendaError];
 

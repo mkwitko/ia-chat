@@ -12,6 +12,7 @@ import {
   serviceDetailLines,
   type AgentPreferences,
 } from './details.ts';
+import { insistenceLine, type InsistenceCounts } from './insistence.ts';
 import { playbookBlock } from './playbook.ts';
 import { referenceBlock } from './reference.ts';
 import {
@@ -92,6 +93,8 @@ export interface AgentState {
   nameAsked?: boolean;
   /** Lab daily 08/12/2026: the triage question is answered or was asked; never again. */
   triageDone?: boolean;
+  /** H-122: requests only the professional decides, counted per conversation (no text). */
+  insistence?: InsistenceCounts;
   /** H-99: today's opening hours from the rules ("Hoje (terça) ..."), absent without rules. */
   today?: string;
   /** H-110: administrative fields (in words) the assistant may ask once after the booking. */
@@ -192,6 +195,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     state.emailAsked ? EMAIL_ASKED : '',
     nameLine(state),
     state.triageDone ? TRIAGE_DONE : '',
+    insistenceLine(state.insistence),
     state.preregistration?.length ? preregistrationLine(state.preregistration) : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
     state.firstMessage ? firstAnswerLine(profile, state) : '',

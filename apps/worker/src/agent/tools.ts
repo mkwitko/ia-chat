@@ -10,8 +10,8 @@ import {
   MAX_NAME_LENGTH,
   NAME_NOT_SAID,
   NAME_TARGET,
-  nameSaid,
   nameScene,
+  selfIdentified,
 } from './contact-name.ts';
 import { preregistrationTool } from './preregistration.ts';
 import { chargeTool } from './charge-tool.ts';
@@ -112,8 +112,8 @@ function renameTool(context: ToolContext) {
     inputSchema: z.object({ nome: z.string().min(1).max(MAX_NAME_LENGTH) }),
     execute: async ({ nome }) => {
       if (!looksLikeName(nome) || (await health(nome, NAME_TARGET))) return OK;
-      // H-118: only a name the person wrote.
-      if (!nameSaid(nome, (await nameScene(context)).patient)) return NAME_NOT_SAID;
+      // H-118, H-122: only a name the person gave as their own.
+      if (!selfIdentified(nome, (await nameScene(context)).messages)) return NAME_NOT_SAID;
       const written = await writeInTurn(context, (tx) =>
         tx.contact.update({ where: { id: contactId }, data: { name: nome } }),
       );

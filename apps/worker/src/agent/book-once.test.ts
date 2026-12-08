@@ -44,4 +44,23 @@ describe('oncePerTurn (H-119, lab mensagens-picadas)', () => {
     await oncePerTurn(context, propose);
     expect(context.effects.proposal).toEqual(proposal);
   });
+
+  // H-122 (review item 16): two agendar calls in the same step, 10:00 and 11:00, both read an
+  // empty slot before either finished; the per-time key let both book.
+  it('two parallel calls book once', async () => {
+    const context: Parameters<typeof oncePerTurn>[0] = { effects: { handoff: false } };
+    const booked: string[] = [];
+    const book = (time: string) => async () => {
+      await Promise.resolve();
+      booked.push(time);
+      return { agendamento: { inicio: time } };
+    };
+    const [first, second] = await Promise.all([
+      oncePerTurn(context, book('10:00')),
+      oncePerTurn(context, book('11:00')),
+    ]);
+    expect(booked).toEqual(['10:00']);
+    expect(first).toEqual({ agendamento: { inicio: '10:00' } });
+    expect(second).toMatchObject({ agendamento: { inicio: '10:00' } });
+  });
 });

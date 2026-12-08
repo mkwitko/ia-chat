@@ -47,6 +47,7 @@ export {
 export { SourceKind, sourcesOf, type Source } from './simulator/sources.ts';
 export { buildState } from './state.ts';
 export { triageDone } from './triage.ts';
+export { updateSignals, type ConversationSignals } from './conversation-signals.ts';
 export { loadCommitted } from './committed.ts';
 export { depositHold, pixCharge } from './deposit-hold.ts';
 export {

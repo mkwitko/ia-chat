@@ -6,11 +6,18 @@ import {
   bookAppointment,
   ConversationControl,
   createDb,
+  MessageAuthor,
+  MessageDirection,
+  MessageStatus,
+  MessageType,
   Plan,
 } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgendaToolName } from './agenda-tools.ts';
 import { ToolName, conversationTools, type ToolContext } from './tools.ts';
+
+/** H-122: a contact with a name on file; booking never asks it again. */
+const PATIENT_NAME = 'Paciente Fictício';
 
 // Spec 03, "Trava de envio" for side effects: a tool's write re-checks control and
 // turn_version inside its transaction. Database, no model.
@@ -46,7 +53,9 @@ beforeEach(async () => {
       data: { tenantId, name: 'Sessão', durationMinutes: 60, priceCents: 18_000 },
     });
     const channel = await tx.channel.create({ data: { tenantId, kind: 'cloud_api' } });
-    const contact = await tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}` } });
+    const contact = await tx.contact.create({
+      data: { tenantId, bsuid: `BR.${randomUUID()}`, name: PATIENT_NAME },
+    });
     const conversation = await tx.conversation.create({
       data: { tenantId, channelId: channel.id, contactId: contact.id },
     });
@@ -86,7 +95,7 @@ const offer = () =>
 const book = (turnId: string = randomUUID()) =>
   run(
     AgendaToolName.book,
-    { servico: 'Sessão', inicio: MONDAY_9, nome_paciente: 'Paciente Fictício', confirmado: true },
+    { servico: 'Sessão', inicio: MONDAY_9, nome_paciente: PATIENT_NAME, confirmado: true },
     { turnId },
   );
 const appointmentCount = () => db.withTenant(tenantId, (tx) => tx.appointment.count());
@@ -113,8 +122,29 @@ describe('stale turn guard for effect tools', () => {
     expect(await appointmentCount()).toBe(0);
   });
 
+  /** H-122: atualizar_nome only takes a name the person gave as their own. */
+  const saidOwnName = (text: string) =>
+    db.withTenant(tenantId, async (tx) => {
+      const conversation = await tx.conversation.findUniqueOrThrow({
+        where: { id: base.conversationId },
+      });
+      await tx.message.create({
+        data: {
+          tenantId,
+          channelId: conversation.channelId,
+          conversationId: conversation.id,
+          type: MessageType.text,
+          direction: MessageDirection.inbound,
+          author: MessageAuthor.patient,
+          text,
+          status: MessageStatus.received,
+        },
+      });
+    });
+
   it('a human took over: no booking and no contact write', async () => {
     await offer();
+    await saidOwnName('meu nome é Outro Nome');
     await changeConversation({ control: ConversationControl.human });
     expect((await book()).erro).toBe(AgendaError.turnChanged);
     const renamed = await run(ToolName.rename, { nome: 'Outro Nome' });
@@ -122,7 +152,7 @@ describe('stale turn guard for effect tools', () => {
     const contact = await db.withTenant(tenantId, (tx) =>
       tx.contact.findUniqueOrThrow({ where: { id: base.contactId } }),
     );
-    expect(contact.name).toBeNull();
+    expect(contact.name).toBe(PATIENT_NAME);
     expect(await appointmentCount()).toBe(0);
   });
 

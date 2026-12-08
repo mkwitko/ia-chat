@@ -128,10 +128,21 @@ async function depositStates(db: Db, tenantId: string, upcoming: readonly Appoin
   );
 }
 
+/** H-122 (review item 4): confirmar_presenca on a booking whose Pix is still waiting. */
+export const DEPOSIT_NOT_CONFIRMED = {
+  erro: AgendaError.depositPending,
+  instrucao:
+    'Nada foi confirmado: o horário continua reservado esperando o sinal. Diga que a presença fica confirmada depois que o profissional conferir o Pix; não diga que está confirmado nem que o pagamento foi recebido.',
+} as const;
+
 /** A late cancellation or move, or a calendar that failed, goes to the professional (RF-44, A-13). */
-export function outcome(context: ToolContext, result: AgendaResult<AppointmentView>) {
+export function outcome(
+  context: Pick<ToolContext, 'effects' | 'timezone'>,
+  result: AgendaResult<AppointmentView>,
+) {
   if (result.ok) return { agendamento: appointmentOutput(result.value, context.timezone) };
   if (result.error === AgendaError.turnChanged) return TURN_CHANGED;
+  if (result.error === AgendaError.depositPending) return DEPOSIT_NOT_CONFIRMED;
   if (needsProfessional(result.error)) {
     context.effects.handoff = true;
     return handedOver(result.error);

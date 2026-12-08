@@ -11,15 +11,22 @@ const ERROR_KEY = 'erro';
 const BOOKED_ALREADY =
   'agendar já foi chamado nesta resposta e este é o resultado; não chame de novo e responda conforme ele.';
 
-export async function oncePerTurn(
+/**
+ * H-122 (review item 16): the turn's booking is a promise installed before any await, so two
+ * parallel calls in one step chain on it instead of both reading "nothing booked yet".
+ */
+export function oncePerTurn(
   context: Pick<ToolContext, 'effects'>,
   run: () => Promise<object>,
-) {
-  const first = context.effects.booking;
-  if (first && !dropped(first, context)) return { ...first, aviso: BOOKED_ALREADY };
-  const result = await run();
-  if (!(ERROR_KEY in result)) context.effects.booking = result;
-  return result;
+): Promise<object> {
+  const previous = (context.effects.booking ?? Promise.resolve(undefined)).catch(() => undefined);
+  const next = previous.then((first) =>
+    first && !(ERROR_KEY in first) && !dropped(first, context)
+      ? { ...first, aviso: BOOKED_ALREADY }
+      : run(),
+  );
+  context.effects.booking = next;
+  return next;
 }
 
 /**

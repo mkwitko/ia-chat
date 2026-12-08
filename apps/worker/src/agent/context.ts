@@ -7,7 +7,7 @@ import {
   nextDayOnly,
   patientQuery,
   preferencesOf,
-  triageDone,
+  updateSignals,
   type AgentInput as TenantAgentInput,
 } from '@app/agent';
 import { ReadingKind, readMediaInfo, type PreregField } from '@app/core';
@@ -80,6 +80,8 @@ async function stateOf(tx: Tx, parts: StateParts) {
   const { conversation, tenant, history, firstMessage, now } = parts;
   const booked = await hasAppointment(tx, conversation.contactId);
   const asked = askedBefore(history);
+  // H-122: from the whole conversation, not the 20-message window.
+  const signals = await updateSignals(tx, conversation.id);
   return buildState({
     now,
     timezone: tenant.timezone,
@@ -92,7 +94,7 @@ async function stateOf(tx: Tx, parts: StateParts) {
     returning: firstMessage && booked,
     emailAsked: asked.emailAsked,
     nameAsked: asked.nameAsked,
-    triageDone: triageDone(history),
+    ...signals,
     // H-110: newcomers only (no appointment on file yet), once per conversation.
     preregistration: fieldsToAsk(
       {

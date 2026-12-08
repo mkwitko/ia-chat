@@ -1,4 +1,4 @@
-import type { AgentPreferences, AgentState } from '@app/ai';
+import type { AgentPreferences, AgentState, InsistenceCounts } from '@app/ai';
 import { greetingAt, todayLine, type HoursRule } from './hours.ts';
 
 const DATE_TIME: Intl.DateTimeFormatOptions = {
@@ -31,6 +31,8 @@ export interface StateSources {
   nameAsked?: boolean;
   /** Lab daily 08/12/2026: the person said since when, or a reply asked it (`triageDone`). */
   triageDone?: boolean;
+  /** H-122: requests only the professional decides, counted per conversation. */
+  insistence?: InsistenceCounts;
   /** H-110: pre-registration fields (in words) the assistant may ask after the booking. */
   preregistration?: readonly string[];
   /** H-99: the professional's weekly rules, for today's opening hours (todayLine). */
@@ -56,6 +58,7 @@ export function buildState({
   emailAsked = false,
   nameAsked = false,
   triageDone = false,
+  insistence = {},
   preregistration = [],
   hours = [],
   committed = { appointments: [], done: [] },
@@ -77,6 +80,7 @@ export function buildState({
     ...(emailAsked ? { emailAsked } : {}),
     ...(nameAsked ? { nameAsked } : {}),
     ...(triageDone ? { triageDone } : {}),
+    ...(Object.keys(insistence).length ? { insistence } : {}),
     ...(preregistration.length ? { preregistration } : {}),
     ...(today ? { today } : {}),
   };

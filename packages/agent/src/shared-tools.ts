@@ -56,8 +56,11 @@ export interface ToolEffects {
   bookingLink?: string;
   /** H-84, approve mode: what the effect tool would do; runs when the professional approves. */
   proposal?: Proposal;
-  /** H-119: the turn's first booking result (made or proposed); a second `agendar` gets it back. */
-  booking?: object;
+  /**
+   * H-119: the turn's first booking result (made or proposed); a second `agendar` gets it back.
+   * H-122: a promise, set before the first await, so parallel calls cannot both book.
+   */
+  booking?: Promise<object | undefined>;
 }
 
 export function handoffTool(effects: ToolEffects) {

@@ -4,6 +4,9 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgendaToolName } from './agenda-tools.ts';
 import { conversationTools, type ToolContext } from './tools.ts';
 
+/** H-122: a contact with a name on file; booking never asks it again. */
+const PATIENT_NAME = 'Paciente Fictício';
+
 // Spec 05, "Agenda por profissional", through the assistant tools and no model: the client may
 // name a professional; otherwise the options span everyone who performs the service, each with
 // the professional's name, and the booking stores the professional the slot was offered with.
@@ -50,7 +53,9 @@ beforeEach(async () => {
       data: { tenantId, name: 'Sessão', durationMinutes: 60, priceCents: 18_000 },
     });
     const channel = await tx.channel.create({ data: { tenantId, kind: 'cloud_api' } });
-    const contact = await tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}` } });
+    const contact = await tx.contact.create({
+      data: { tenantId, bsuid: `BR.${randomUUID()}`, name: PATIENT_NAME },
+    });
     const conversation = await tx.conversation.create({
       data: { tenantId, channelId: channel.id, contactId: contact.id },
     });
@@ -95,7 +100,7 @@ const book = (inicio: string, extra: object = {}) =>
   run(NEXT_TURN, AgendaToolName.book, {
     servico: 'Sessão',
     inicio,
-    nome_paciente: 'Paciente Fictício',
+    nome_paciente: PATIENT_NAME,
     confirmado: true,
     ...extra,
   });
