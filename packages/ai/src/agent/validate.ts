@@ -4,6 +4,7 @@ import { datedSlotsIn, unknownSlots } from './dated.ts';
 import { discountPercentsIn } from './discount-claims.ts';
 import { CLINICAL, INTERNAL_TERMS, PAYMENT_CLAIMS, termPattern } from './reply-patterns.ts';
 import { ActionKind, type ToolFacts } from './facts.ts';
+import { mentionsThirdParty, speaksOfSelf, unbackedClaim } from './reply-claims.ts';
 
 export { factsFromToolOutputs, type ToolFacts, type ToolOutput } from './facts.ts';
 export { timesIn } from './clock-times.ts';
@@ -28,6 +29,12 @@ export const Violation = {
   unknownLink: 'unknown_link',
   /** H-99: the prompt's wording (perfil, ferramenta, sistema...) said to the patient. */
   internalTerm: 'internal_term',
+  /** H-118: in the professional's own voice, spoke of him in the third person. */
+  thirdPerson: 'third_person',
+  /** H-118: implied that someone else has an appointment ("o horário agendado da Carla"). */
+  thirdParty: 'third_party',
+  /** H-118: availability or a record ("anotei") that no tool of the turn backs. */
+  unbackedClaim: 'unbacked_claim',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];
 
@@ -50,6 +57,8 @@ export interface ReplyRules {
   knownSlots?: readonly string[];
   /** H-99: the state's local clock ("segunda-feira, 04/01/2027, 09:06"): its time is a fact. */
   now?: string;
+  /** H-118: the professional's name, only when the reply speaks as the professional. */
+  ownName?: string;
   facts: ToolFacts;
 }
 
@@ -102,6 +111,9 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
     CLINICAL.some((pattern) => pattern.test(text)) ? Violation.clinicalConduct : null,
     linkViolation(text, rules.facts),
     INTERNAL_TERMS.some((pattern) => pattern.test(text)) ? Violation.internalTerm : null,
+    speaksOfSelf(text, rules.ownName) ? Violation.thirdPerson : null,
+    mentionsThirdParty(text) ? Violation.thirdParty : null,
+    unbackedClaim(text, rules) ? Violation.unbackedClaim : null,
   ];
   return found.filter((violation) => violation !== null);
 }

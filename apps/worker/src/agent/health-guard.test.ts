@@ -129,13 +129,26 @@ describe('atualizar_nome_do_contato (M-03)', () => {
     const scope = await conversation({ answered: true });
     const rename = { tool: ToolName.rename, input: { nome } };
     const fake = scripted([rename, { text: HANDOFF_TEXT }]);
-    await agentWith(fake.model, { judge })(turnOf(scope, ['oi']));
+    // H-118: only a name the person wrote is saved.
+    const said = `sou ${nome}`;
+    await db.withTenant(scope.tenantId, (tx) =>
+      tx.message.update({ where: { id: scope.message.id }, data: { text: said } }),
+    );
+    await agentWith(fake.model, { judge })(turnOf(scope, [said]));
     const contact = await db.withTenant(scope.tenantId, (tx) => tx.contact.findFirstOrThrow());
     return contact.name;
   }
 
   it('stores a name', async () => {
     expect(await nameAfter("Maria D'Ávila", { health: 0.1 })).toBe("Maria D'Ávila");
+  });
+
+  it('stores nothing the person did not write (H-118)', async () => {
+    const scope = await conversation({ answered: true });
+    const fake = scripted([{ tool: ToolName.rename, input: { nome: 'Paulo' } }, { text: 'ok' }]);
+    await agentWith(fake.model, { judge: { health: 0 } })(turnOf(scope, ['oi']));
+    const contact = await db.withTenant(scope.tenantId, (tx) => tx.contact.findFirstOrThrow());
+    expect(contact.name).toBeNull();
   });
 
   it.each([

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ActionKind, factsFromToolOutputs } from '@app/ai';
+import { ActionKind, AFTER_BOOKING, factsFromToolOutputs } from '@app/ai';
 import { executeProposal, loadCommitted, type Proposal } from '@app/agent';
 import {
   AgendaError,
@@ -99,6 +99,8 @@ async function proposedBooking(): Promise<Proposal> {
     proposeOnly: true,
   });
   expect((output as { proposta: string }).proposta).toContain('agendar Sessão');
+  // H-118: the side request is passed on after a proposal too, not only after a real booking.
+  expect(output).toHaveProperty('proximo_passo', AFTER_BOOKING);
   // The reply may not claim the booking: a proposal is not a fact.
   const facts = factsFromToolOutputs([{ tool: AgendaToolName.book, output }]);
   expect(facts.actions).not.toContain(ActionKind.booked);

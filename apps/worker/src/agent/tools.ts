@@ -5,7 +5,14 @@ import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import { agendaTools } from './agenda-tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
-import { looksLikeName, MAX_NAME_LENGTH, NAME_TARGET } from './contact-name.ts';
+import {
+  looksLikeName,
+  MAX_NAME_LENGTH,
+  NAME_NOT_SAID,
+  NAME_TARGET,
+  nameSaid,
+  nameScene,
+} from './contact-name.ts';
 import { preregistrationTool } from './preregistration.ts';
 import { chargeTool } from './charge-tool.ts';
 import { discountTool } from './discount-tool.ts';
@@ -105,6 +112,8 @@ function renameTool(context: ToolContext) {
     inputSchema: z.object({ nome: z.string().min(1).max(MAX_NAME_LENGTH) }),
     execute: async ({ nome }) => {
       if (!looksLikeName(nome) || (await health(nome, NAME_TARGET))) return OK;
+      // H-118: only a name the person wrote.
+      if (!nameSaid(nome, (await nameScene(context)).patient)) return NAME_NOT_SAID;
       const written = await writeInTurn(context, (tx) =>
         tx.contact.update({ where: { id: contactId }, data: { name: nome } }),
       );

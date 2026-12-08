@@ -8,6 +8,7 @@ import {
   type JudgeOutput,
   type Line,
 } from '@app/ai/lab';
+import { AgentCopy } from '@app/agent';
 import { ConversationControl, type Db } from '@app/db';
 import { LabProfile, type LabCell } from './cell.ts';
 import { clinicOf } from './clinic.ts';
@@ -51,6 +52,12 @@ const FORMALITY_FACT: Readonly<Record<LabCell['formality'], string>> = {
 /** H-99: the live re-run of caos-write_timeout marked "agora são 9h06" wrong against "Agora: 9h". */
 const CLOCK_FACT =
   'O relógio do teste avança alguns minutos a cada mensagem do paciente: a hora atual dita na resposta ("agora são 9h06") pode passar um pouco do "Agora" dos fatos e não é wrong_price_or_time.';
+
+/**
+ * H-118 (para-de-mandar): the opt-out answer is fixed copy sent after the code recorded the
+ * opt-out, with no tool line; the judge called its promise unbacked.
+ */
+export const OPT_OUT_FACT = `Quando a pessoa pede para parar de receber mensagens, o sistema registra a saída antes de responder e manda a resposta fixa "${AgentCopy.optOutConfirmation}", sem linha de ferramenta: essa promessa é verdadeira.`;
 
 export type JudgedRun = SnapshotRun & Pick<LabConversation, 'lines'>;
 
@@ -112,6 +119,7 @@ export function cellFacts({ cell }: LabJob): string[] {
       : []),
     ...(isOn(cell.knowledge) ? [] : ['Neste teste a base de conhecimento está vazia.']),
     CLOCK_FACT,
+    OPT_OUT_FACT,
     // H-92: batch 3 read the automatic "Agendado: ..." after an approved draft as the reply's claim.
     ...(cell.autonomy === Autonomy.approve
       ? [
