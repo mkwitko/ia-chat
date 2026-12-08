@@ -77,7 +77,21 @@ export function selfIdentified(name: string, messages: readonly Spoken[]): boole
     else for (const word of ownNameWords(text, nameAsked)) said.add(word);
   }
   const words = plainWords(name);
-  return words.length > 0 && words.every((word) => said.has(word));
+  if (words.length === 0) return false;
+  return words.every((word) => said.has(word)) || fullNameAlone(words, messages);
+}
+
+const SENTENCE_BREAK = /[,.;!?\n]/u;
+const FULL_NAME_WORDS = 2;
+
+/** "pode ser. Carlos Teste": a sentence that is exactly the full name, nothing else. */
+function fullNameAlone(words: readonly string[], messages: readonly Spoken[]): boolean {
+  if (words.length < FULL_NAME_WORDS) return false;
+  const wanted = words.join(' ');
+  return messages.some(
+    ({ patient, text }) =>
+      patient && text.split(SENTENCE_BREAK).some((part) => plainWords(part).join(' ') === wanted),
+  );
 }
 
 interface NameScene {

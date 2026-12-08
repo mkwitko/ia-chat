@@ -26,6 +26,12 @@ describe('the name is the person’s own (H-118, H-122)', () => {
     expect(selfIdentified('João', [...asked, ...patient('João é só')])).toBe(true);
   });
 
+  it('accepts the full name alone in a sentence, as in "pode ser. Carlos Teste"', () => {
+    expect(selfIdentified('Carlos Teste', patient('pode ser. Carlos Teste'))).toBe(true);
+    expect(selfIdentified('Carlos', patient('pode ser. Carlos'))).toBe(false);
+    expect(selfIdentified('Ana Souza', patient('a consulta da Ana Souza foi ontem'))).toBe(false);
+  });
+
   it('refuses a name said for someone else (review: "minha mãe Ana")', () => {
     expect(selfIdentified('Ana', patient('quero marcar para mim, minha mãe Ana já foi aí'))).toBe(
       false,
