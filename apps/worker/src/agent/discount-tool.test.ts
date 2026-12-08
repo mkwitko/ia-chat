@@ -50,7 +50,10 @@ beforeEach(async () => {
 type Execute = (input: object, options: object) => Promise<Record<string, unknown>>;
 
 function discountTool(features: ReadonlySet<Feature>) {
-  const tools = conversationTools({ ...base, effects: { handoff: false }, features }, Plan.agenda);
+  const tools = conversationTools(
+    { ...base, effects: { handoff: false }, features },
+    { plan: Plan.agenda },
+  );
   return tools[ToolName.discounts]?.execute as Execute | undefined;
 }
 

@@ -5,7 +5,7 @@ order: 3
 summary: 'Conecte a sua agenda do Google para o assistente oferecer só horários livres. É opcional.'
 ---
 
-Leva uns 2 minutos. A conexão é opcional no plano Essencial e nunca bloqueia a configuração.
+Leva uns 2 minutos. A conexão é opcional e nunca bloqueia a configuração.
 
 ## Como conectar
 

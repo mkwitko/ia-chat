@@ -71,7 +71,7 @@ function run(
 ) {
   const tools = conversationTools(
     { ...base, now, turnId, effects: { handoff: false } },
-    Plan.agenda,
+    { plan: Plan.agenda },
   );
   const execute = tools[name]?.execute as Execute;
   return execute(input, { toolCallId: 'call', messages: [], context: {} });

@@ -73,7 +73,10 @@ interface Options extends Record<string, unknown> {
 
 function run(now: Date, name: string, input: object) {
   const effects = { handoff: false };
-  const tools = conversationTools({ ...base, now, turnId: randomUUID(), effects }, Plan.clinica);
+  const tools = conversationTools(
+    { ...base, now, turnId: randomUUID(), effects },
+    { plan: Plan.clinica },
+  );
   const execute = tools[name]?.execute as Execute | undefined;
   if (!execute) throw new Error(`no tool ${name}`);
   return execute(input, { toolCallId: 'call', messages: [], context: {} }) as Promise<

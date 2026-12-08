@@ -2,8 +2,8 @@ import { MATRIX, pairwise, simConfigSchema, Toggle } from '@app/ai/lab';
 import { Plan } from '@app/db';
 import * as z from 'zod';
 
-// H-85: PR #212's pairwise matrix plus what only the real pipeline can show: the plan (no agenda
-// tools on Essencial, deposit only from Agenda up) and the knowledge base on or off. Every value
+// H-85: PR #212's pairwise matrix plus what only the real pipeline can show: the plan (deposit
+// only from Consultório up) and the knowledge base on or off. Every value
 // is seeded into the tenant's real settings rows; nothing reaches the prompt any other way.
 
 export const LAB_PLANS = [Plan.essencial, Plan.agenda, Plan.pro] as const;

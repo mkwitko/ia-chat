@@ -8,19 +8,18 @@ import {
   type JudgeOutput,
   type Line,
 } from '@app/ai/lab';
-import { ConversationControl, Plan, type Db } from '@app/db';
+import { ConversationControl, type Db } from '@app/db';
 import { LabProfile, type LabCell } from './cell.ts';
 import { clinicOf } from './clinic.ts';
 import type { TimedOutput } from './facts.ts';
 import type { LabConversation, LabJob } from './conversation.ts';
-import { needsAgenda } from './goal.ts';
 import { readSnapshot, type Snapshot, type SnapshotRun } from './snapshot.ts';
 
 // H-85: what the naturalness judge reads: the clinic's facts, what the cell switched off, the
 // conversation, then tool lines the patient never sees. H-87: those lines carry every tool
 // result of the run and the database at the end (who has the conversation, why), so a handoff
-// the database shows is never "invented" (batch 2: 8 of 8 invented_fact were that or the
-// Essencial plan's missing agenda). A recorded run read back (rejudge.ts) has no tool results.
+// the database shows is never "invented" (batch 2: 8 of 8 invented_fact were that or a
+// missing agenda). A recorded run read back (rejudge.ts) has no tool results.
 
 /** One tool result, capped so the judge prompt stays short. */
 // H-91: 300 cut a 6-option offer after the first one or two, and the judge called the rest
@@ -64,7 +63,7 @@ interface JudgeSource {
 export async function judgeInput(db: Db, { job, run, tools = [] }: JudgeSource) {
   const snapshot = await readSnapshot(db, run);
   // H-92: the cell's switches first and above the clinic's rules: after them, the judge marked
-  // the Essencial handoff wrong_tool 3 times in batch 3, quoting the very fact it had read.
+  // a handoff wrong_tool 3 times in batch 3, quoting the very fact it had read.
   const switches = cellFacts(job);
   const header = switches.length ? [`${CELL_HEADER}\n${switches.join('\n')}`] : [];
   const facts = [...header, clinicOf(job.cell).facts(job.evalCase)].join('\n\n');
@@ -112,11 +111,6 @@ export function cellFacts({ cell }: LabJob): string[] {
       ? [IDENTITY_FACT[cell.identity], FORMALITY_FACT[cell.formality]]
       : []),
     ...(isOn(cell.knowledge) ? [] : ['Neste teste a base de conhecimento está vazia.']),
-    ...(cell.plan === Plan.essencial
-      ? [
-          'Plano Essencial: o assistente não agenda nem consulta horários; passar o pedido de horário ao profissional é o certo (não é wrong_tool nem unwanted_handoff).',
-        ]
-      : []),
     CLOCK_FACT,
     // H-92: batch 3 read the automatic "Agendado: ..." after an approved draft as the reply's claim.
     ...(cell.autonomy === Autonomy.approve
@@ -125,18 +119,6 @@ export function cellFacts({ cell }: LabJob): string[] {
         ]
       : []),
   ];
-}
-
-/**
- * H-92: on Essencial an agenda request can only go to the professional, yet the free judge marked
- * that handoff wrong_tool or unwanted_handoff in 3 of 3 batch-3 runs and again in the live re-run
- * with the plan fact on top. What the plan forces is not the judge's to fail.
- */
-const FORCED_BY_PLAN = new Set<string>([FailureKind.wrongTool, FailureKind.unwantedHandoff]);
-
-function excusePlan(job: LabJob, output: JudgeOutput): JudgeOutput {
-  if (job.cell.plan !== Plan.essencial || !needsAgenda(job.evalCase.expect)) return output;
-  return withoutKinds(output, FORCED_BY_PLAN);
 }
 
 /**
@@ -166,5 +148,5 @@ function withoutKinds(output: JudgeOutput, kinds: ReadonlySet<string>): JudgeOut
 
 /** What the cell's plan forces and what the deterministic checks already read (above). */
 export function excuseJudge(job: LabJob, output: JudgeOutput, lines: readonly Line[]): JudgeOutput {
-  return excusePilot(job, excusePlan(job, output), lines);
+  return excusePilot(job, output, lines);
 }

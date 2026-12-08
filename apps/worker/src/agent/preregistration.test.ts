@@ -51,7 +51,7 @@ function toolsFor(
     features: new Set([Feature.patientPreregistration]),
     preregistration: fields,
   };
-  return conversationTools(context, Plan.agenda);
+  return conversationTools(context, { plan: Plan.agenda });
 }
 
 async function register(tools: ReturnType<typeof toolsFor>, input: object) {

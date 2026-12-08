@@ -58,12 +58,17 @@ describe('features (H-51)', () => {
     }
   });
 
-  it('gives the waitlist, package balance and recovered-money report to Pro, on by default', () => {
-    const pro = enabledFeatures(PlanId.pro, {});
+  it('gives the waitlist and package balance to Consultório (H-116), on by default', () => {
+    const essencial = enabledFeatures(PlanId.essencial, {});
     const agenda = enabledFeatures(PlanId.agenda, {});
-    for (const feature of [Feature.waitlist, Feature.packageBalance, Feature.recoveredReport]) {
-      expect(pro.has(feature)).toBe(true);
-      expect(agenda.has(feature)).toBe(false);
+    for (const feature of [Feature.waitlist, Feature.packageBalance]) {
+      expect(agenda.has(feature)).toBe(true);
+      expect(essencial.has(feature)).toBe(false);
     }
+  });
+
+  it('keeps the recovered-money report in Pro, on by default', () => {
+    expect(enabledFeatures(PlanId.pro, {}).has(Feature.recoveredReport)).toBe(true);
+    expect(enabledFeatures(PlanId.agenda, {}).has(Feature.recoveredReport)).toBe(false);
   });
 });

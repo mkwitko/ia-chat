@@ -15,14 +15,7 @@ import {
   prefilter,
   PrefilterKind,
 } from '@app/agent';
-import {
-  Autonomy,
-  ConsentKind,
-  Plan,
-  tenantFeatures,
-  type CalendarResolver,
-  type Db,
-} from '@app/db';
+import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { recordConsentWords } from './client-consent.ts';
@@ -184,8 +177,7 @@ async function turnTools(
       // H-84: a draft waits for the professional; effect tools only propose, the approval acts.
       proposeOnly: input.autonomy === Autonomy.approve,
     },
-    // H-70: closed now and "next business day only": no agenda tools, only the essentials.
-    input.state.nextDayOnly ? Plan.essencial : input.plan,
+    { plan: input.plan, nextDayOnly: input.state.nextDayOnly === true },
   );
 }
 

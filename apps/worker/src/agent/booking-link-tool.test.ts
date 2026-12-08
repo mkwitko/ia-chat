@@ -39,7 +39,7 @@ async function sendLink(scope: Awaited<ReturnType<typeof conversation>>, now = N
       health: () => Promise.resolve(false),
       bookingLink: CONFIG,
     },
-    Plan.agenda,
+    { plan: Plan.agenda },
   );
   const execute = tools[AgendaToolName.bookingLink]?.execute as Execute | undefined;
   if (!execute) throw new Error('no booking link tool');
@@ -75,7 +75,7 @@ describe('enviar_link_agendamento (H-83)', () => {
         effects: { handoff: false },
         health: () => Promise.resolve(false),
       },
-      Plan.agenda,
+      { plan: Plan.agenda },
     );
     expect(tools[AgendaToolName.bookingLink]).toBeUndefined();
   });

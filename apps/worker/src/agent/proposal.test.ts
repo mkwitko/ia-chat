@@ -73,7 +73,8 @@ async function call(
 ) {
   const effects: ToolContext['effects'] = { handoff: false };
   const context = { ...base, now, turnId: randomUUID(), effects, proposeOnly };
-  const execute = conversationTools(context, Plan.agenda)[name]?.execute as Execute | undefined;
+  const execute = conversationTools(context, { plan: Plan.agenda })[name]?.execute as
+    Execute | undefined;
   if (!execute) throw new Error(`no tool ${name}`);
   const output = await execute(input, { toolCallId: 'call', messages: [], context: {} });
   return { output, effects };

@@ -76,7 +76,7 @@ async function offer(periodo?: string, extra: object = {}): Promise<Option[]> {
     turnId: randomUUID(),
     effects: { handoff: false },
   };
-  const tools = conversationTools(context, Plan.agenda);
+  const tools = conversationTools(context, { plan: Plan.agenda });
   const execute = tools[AgendaToolName.availability]?.execute as Execute;
   const input = {
     servico: 'Sessão',

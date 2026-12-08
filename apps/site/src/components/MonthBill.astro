@@ -2,20 +2,20 @@
 import { exampleBill } from '../lib/example-bill.ts';
 import './month-bill.css';
 
-// "Seu mês" on /precos: ONE example bill (Agenda, the "Médio" profile), with the Meta line on by
+// "Seu mês" on /precos: ONE example bill (Consultório, the "Médio" profile), with the Meta line on by
 // default and a switch to take it out (CSS only, works without JS). A month past the franchise is
 // shown with the overage rules beside it, so the two scenarios never mix.
 const bill = exampleBill();
 ---
 
 <div class="bill">
-  <h3>Um mês de {bill.conversations} conversas no plano Agenda</h3>
+  <h3>Um mês de {bill.conversations} conversas no plano Consultório</h3>
   <div class="ruler" aria-hidden="true" style={`--plan: ${String(bill.planPercent)}%`}>
     <span class="seg s-plan"></span><span class="seg s-meta"></span>
   </div>
   <dl>
     <div>
-      <dt><i class="key k-plan"></i>Plano Agenda</dt>
+      <dt><i class="key k-plan"></i>Plano Consultório</dt>
       <dd>{bill.planPrice}</dd>
     </div>
     <div>

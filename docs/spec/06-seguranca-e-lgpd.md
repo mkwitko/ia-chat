@@ -22,7 +22,7 @@ Mensagem de paciente a profissional de saúde pode conter dado sensível mesmo q
 
 ## Leitura de imagens (H-53)
 
-Decisão do dono, 26/11/2026. Recursos `ocr_pix_receipt` (Agenda), `ocr_id_card` e `ocr_medical_request` (Pro; o de exame nasce desligado), ver [01](01-produto-e-planos.md), "Recursos".
+Decisão do dono, 26/11/2026. Recursos `ocr_pix_receipt` (Consultório), `ocr_id_card` e `ocr_medical_request` (Pro; o de exame nasce desligado), ver [01](01-produto-e-planos.md), "Recursos".
 
 - Só imagens enviadas pelo paciente, só com o recurso ligado, e o modelo só pode responder os tipos ligados. Chamada pelo nosso `packages/ai` (Vercel AI Gateway, sem retenção, sem treino); o traço da chamada não grava a imagem nem a resposta (`recordInputs` e `recordOutputs` desligados).
 - O resultado é uma sugestão em `image_readings` (RLS), vista só no painel. Nada é feito sozinho: o comprovante nunca confirma pagamento (A-17), só o toque do profissional.

@@ -30,11 +30,14 @@ interface PlanCopy {
 
 const COPY = {
   [PlanId.essencial]: {
-    audience: 'Quem quer só responder',
-    tagline: 'Responde a qualquer hora e chama você. Não marca na agenda.',
+    audience: 'Quem quer responder e marcar',
+    tagline: 'Responde a qualquer hora, marca no Google Agenda e lembra.',
     includes: [
       { label: 'Responde a qualquer hora' },
       { label: 'Entende áudio' },
+      { label: 'Google Agenda: marca, remarca e cancela' },
+      { label: 'Lembretes da consulta' },
+      { label: 'Resumo do dia' },
       { label: 'Chama você quando precisa' },
       { label: 'Aprovar antes de enviar' },
       { label: 'Simulador' },
@@ -43,20 +46,28 @@ const COPY = {
   },
   [PlanId.agenda]: {
     audience: 'Quem trabalha com hora marcada',
-    tagline: 'Marca no Google Agenda, lembra e pede o sinal.',
+    tagline: 'Pede o sinal, cobra a sessão e cuida da lista de espera e dos pacotes.',
     includes: [
-      { label: 'Google Agenda' },
-      { label: 'Lembretes' },
       { label: 'Sinal por Pix' },
       { label: 'Leitura do comprovante' },
+      { label: 'Cobrança de sessão por Pix' },
+      { label: 'Lista de espera' },
+      { label: 'Saldo de pacotes' },
+      { label: 'Descontos' },
+      { label: 'Cadastro do paciente novo' },
+      { label: 'Botões de confirmar e remarcar no lembrete' },
+      { label: 'Lembrete extra para quem pode faltar' },
     ],
   },
   [PlanId.pro]: {
     audience: 'Quem quer automatizar mais',
-    tagline: 'Lista de espera, pacotes e leitura de documentos.',
+    tagline: 'Mensagens automáticas, CRM e leitura de documentos.',
     includes: [
-      { label: 'Lista de espera' },
-      { label: 'Saldo de pacotes' },
+      { label: 'Aviso de retorno e reativação de quem sumiu' },
+      { label: 'Pedido de avaliação e retorno de quem faltou' },
+      { label: 'Retorno aos contatos que não fecharam' },
+      { label: 'CRM' },
+      { label: 'Relatório de qualidade' },
       { label: 'Quantas consultas ele marcou fora do seu horário' },
       { label: 'Leitura de documentos' },
       { label: 'Resumo de pedido de exame' },
@@ -83,7 +94,7 @@ export interface PlanOffer extends PlanCopy {
   overage: string;
   professionals: string;
   featured: boolean;
-  /** "Tudo do Essencial e do Agenda, mais:": names every cheaper plan, so no card sends the reader
+  /** "Tudo do Essencial e do Consultório, mais:": names every cheaper plan, so no card sends the reader
    * to another one to find out what it includes. */
   recap: string | undefined;
 }
@@ -127,7 +138,7 @@ export interface SetupTerms {
   installment: string;
   installments: string;
   guaranteeDays: string;
-  /** "R$ 0,40" (Essencial and Agenda) and "R$ 0,35" (Pro and Clínica). */
+  /** "R$ 0,40" (Essencial and Consultório) and "R$ 0,35" (Pro and Clínica). */
   overageLow: string;
   overageHigh: string;
 }

@@ -9,7 +9,7 @@ A ordem das fases, as etapas e as tarefas ficam em um só lugar, para não diver
 | 0 | Desbloqueios externos: piloto, Meta, Google, Asaas, Mercado Pago, contrato, nome |
 | 1 | Fundação: repositório, banco com isolamento, autenticação, fila, AI Gateway, avaliação, direção visual |
 | 2 | Conversa (plano Essencial), nas duas conexões de WhatsApp |
-| 3 | Agenda, onboarding sozinho, cobrança, produção e piloto (plano Agenda) |
+| 3 | Agenda, onboarding sozinho, cobrança, produção e piloto (plano Consultório, antes Agenda) |
 | 4 | Pro: sinal Pix, follow-up, reativação, relatórios |
 | 5 | Clínica, documentos, voz, segunda especialidade |
 
