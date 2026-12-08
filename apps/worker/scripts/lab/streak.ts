@@ -48,6 +48,13 @@ export function nextStreak(previous: StreakState | null, day: string, failed: bo
   return { day, before, streak: failed ? 0 : before + 1 } satisfies StreakState;
 }
 
+/** A run that evaluated nothing (quota, cap, error) is no evidence: the streak neither grows nor resets. */
+export const MIN_EVALUATED = 1;
+export function unchangedStreak(previous: StreakState | null, day: string) {
+  const before = baseOf(previous, day);
+  return { day, before, streak: before } satisfies StreakState;
+}
+
 export const streakMarker = (state: StreakState): string =>
   `<!-- ${MARK} ${JSON.stringify(state)} -->`;
 

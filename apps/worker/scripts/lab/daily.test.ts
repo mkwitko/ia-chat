@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LabProfile } from './cell.ts';
 import { DailyTrack, DAILY_TOTAL, dailyShare, dailyWindow, dayNumber, trackOf } from './daily.ts';
+import { MIN_EVALUATED, nextStreak, unchangedStreak } from './streak.ts';
 import { Collection, planBehavior, planChaos, planHunt, planJobs } from './plan.ts';
 
 // H-89: the daily loop's rotation is stateless and walks every track end to end.
@@ -66,5 +67,15 @@ describe('daily rotation', () => {
       DailyTrack.configurational,
     );
     expect(trackOf(Collection.bugHunt, LabProfile.pilot)).toBe(DailyTrack.bugHunt);
+  });
+});
+
+describe('empty daily run', () => {
+  it('does not count a run that evaluated nothing: the streak stays, no reset', () => {
+    const yesterday = { day: '2026-12-06', streak: 4, before: 3 };
+    expect(unchangedStreak(yesterday, '2026-12-07').streak).toBe(4);
+    expect(unchangedStreak(null, '2026-12-07').streak).toBe(0);
+    expect(nextStreak(yesterday, '2026-12-07', false).streak).toBe(5);
+    expect(MIN_EVALUATED).toBeGreaterThan(0);
   });
 });
