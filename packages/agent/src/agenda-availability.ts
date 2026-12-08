@@ -91,7 +91,21 @@ interface AvailabilityQuery {
   profissional?: string | undefined;
 }
 
+/**
+ * H-119 (lab horario-inexistente, so-interrogacao): a day with nothing free ("domingo 7h",
+ * "sábado") ended the turn with no option; the next days come back instead, with the note.
+ */
+const DAY_FULL =
+  'O dia pedido não tem horário livre. Diga isso e ofereça estas opções dos próximos dias, sem perguntar o serviço de novo.';
+
 async function offerSlots(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
+  const found = await offerSlotsOnce(tx, run, query);
+  if (!query.apenas_esse_dia || !('opcoes' in found) || found.opcoes.length > 0) return found;
+  const next = await offerSlotsOnce(tx, run, { ...query, apenas_esse_dia: false });
+  return 'opcoes' in next && next.opcoes.length > 0 ? { ...next, instrucao: DAY_FULL } : found;
+}
+
+async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
   const { conversationId, now } = run.context;
   const service = await findService(tx, query.servico);
   if (!service) return serviceMissing;
