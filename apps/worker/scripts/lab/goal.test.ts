@@ -1,4 +1,4 @@
-import { FailureKind, Speaker, Verdict } from '@app/ai/lab';
+import { FailureKind, PriceRule, Speaker, Verdict } from '@app/ai/lab';
 import { ConversationControl, Plan } from '@app/db';
 import { describe, expect, it } from 'vitest';
 import type { AuditContext } from './audit.ts';
@@ -87,6 +87,20 @@ describe('lab goal (H-92)', () => {
       booked: false,
     });
     expect(details(lost)).toContain('transferiu sem necessidade');
+  });
+
+  it('accepts the handoff on a price question when prices are forbidden (H-100)', () => {
+    const job = labJob(findPersona('audio-corrido'), {
+      ...cellOn(Plan.agenda),
+      prices: PriceRule.forbidden,
+    });
+    const ctx = context({
+      persona: 'audio-corrido',
+      plan: Plan.agenda,
+      patientLines: 3,
+      booked: false,
+    });
+    expect(details({ ...ctx, job })).not.toContain('transferiu sem necessidade');
   });
 
   it('drops the handoff failures the Essencial plan forces, only there', () => {
