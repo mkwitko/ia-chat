@@ -27,15 +27,6 @@
   margin: 0;
   font-size: 18px;
 }
-.plan-grid .badge {
-  font-size: 12px;
-  line-height: 20px;
-  font-weight: 500;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--action);
-  color: var(--action-ink);
-}
 .plan-grid .aud {
   margin: 4px 0 0;
   color: var(--ink-2);
@@ -157,12 +148,6 @@
   }
   .plan-grid .inc {
     gap: 2px;
-  }
-  /* The badge sits on the card's top edge, so the name and the price share one row. */
-  .plan-grid .badge {
-    position: absolute;
-    top: -10px;
-    left: 20px;
   }
 }
 @media (min-width: 720px) {

@@ -30,7 +30,7 @@ interface PlanCopy {
 
 const COPY = {
   [PlanId.essencial]: {
-    audience: 'Quem quer responder e marcar',
+    audience: 'Para quem perde paciente por demorar a responder',
     tagline: 'Responde a qualquer hora, marca no Google Agenda e lembra.',
     includes: [
       { label: 'Responde a qualquer hora' },
@@ -45,7 +45,7 @@ const COPY = {
     ],
   },
   [PlanId.agenda]: {
-    audience: 'Quem trabalha com hora marcada',
+    audience: 'Para quem vive de hora marcada e sofre com faltas',
     tagline: 'Pede o sinal, cobra a sessão e cuida da lista de espera e dos pacotes.',
     includes: [
       { label: 'Sinal por Pix' },
@@ -60,7 +60,7 @@ const COPY = {
     ],
   },
   [PlanId.pro]: {
-    audience: 'Quem quer automatizar mais',
+    audience: 'Para quem quer trazer de volta quem sumiu',
     tagline: 'Mensagens automáticas, CRM e leitura de documentos.',
     includes: [
       { label: 'Aviso de retorno e reativação de quem sumiu' },
@@ -75,7 +75,7 @@ const COPY = {
     ],
   },
   [PlanId.clinica]: {
-    audience: 'Equipe com 2 ou mais profissionais',
+    audience: 'Para equipe com 2 ou mais profissionais',
     tagline: 'Para equipe: uma agenda por profissional.',
     includes: [
       { label: 'Uma agenda por profissional' },
