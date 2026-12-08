@@ -1,0 +1,171 @@
+---
+import Base from '../layouts/Base.astro';
+import DemoPhone from '../components/demo/DemoPhone.astro';
+import { DEMO_CONVERSATIONS } from '../data/demo-conversations.ts';
+import { HONEST_LABEL } from '../lib/demo-copy.ts';
+
+// Public demo: real lab conversations replayed as if live. Every conversation is in the HTML, so
+// the page reads without JavaScript (one phone after another); with JS the list on the left picks
+// which single phone shows, and the player animates it.
+---
+
+<Base
+  title="Demonstração"
+  description="Conversas reais de teste do assistente no WhatsApp: agenda, preço, urgência, desconto e cancelamento. Pacientes fictícios, respostas sem edição."
+  path="/demonstracao"
+>
+  <section class="hero prose">
+    <p class="eyebrow">Demonstração</p>
+    <h1>Veja o assistente atendendo.</h1>
+    <p class="lede">Escolha uma situação do dia a dia do consultório e acompanhe a conversa.</p>
+  </section>
+
+  <div class="stage">
+    <nav class="picker" aria-label="Conversas" data-demo-tabs>
+      <ol>
+        {
+          DEMO_CONVERSATIONS.map((conversation) => (
+            <li>
+              <a href={`#${conversation.slug}`} data-demo-tab>
+                <strong>{conversation.title}</strong>
+                <span>{conversation.scenario}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="note">{HONEST_LABEL}</p>
+    </nav>
+
+    <div class="panels">
+      {
+        DEMO_CONVERSATIONS.map((conversation) => (
+          <section
+            class="panel"
+            id={conversation.slug}
+            data-demo-panel
+            aria-labelledby={`${conversation.slug}-t`}
+          >
+            <h2 id={`${conversation.slug}-t`}>{conversation.title}</h2>
+            <DemoPhone conversation={conversation} />
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <section class="block prose end">
+    <h2>Quer isso no seu WhatsApp?</h2>
+    <p>
+      Você aprova o que sai no começo e libera o modo automático quando se sentir seguro.{' '}
+      <a href="/seguranca">Veja como a IA é controlada</a>.
+    </p>
+    <p class="actions"><a class="btn" href="/#convite">Pedir convite</a></p>
+  </section>
+</Base>
+
+<style>
+  .stage {
+    display: grid;
+    gap: 32px;
+    margin-top: 32px;
+  }
+  .picker ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .picker li {
+    border-bottom: 1px solid var(--line);
+  }
+  .picker a {
+    display: grid;
+    gap: 2px;
+    padding: 14px 0 14px 16px;
+    min-height: 44px;
+    color: var(--ink);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    margin-left: -2px;
+  }
+  .picker strong {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .picker a span {
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--ink-2);
+  }
+  .picker a:hover strong {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+  .picker a[aria-current='true'] {
+    border-left-color: var(--jade);
+  }
+  .note {
+    margin: 16px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink-2);
+    max-width: 44ch;
+  }
+  .panels {
+    display: grid;
+    gap: 56px;
+    justify-items: center;
+  }
+  .panel {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .panel h2 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  /* With JS the list already names the scenario; the heading stays for screen readers. */
+  :global(.js) .panel h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .end {
+    padding-top: 56px;
+    padding-bottom: 24px;
+  }
+  @media (min-width: 900px) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 80px;
+      align-items: start;
+      margin-top: 48px;
+    }
+    .picker {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+    }
+    .picker a {
+      padding-block: 18px;
+    }
+    .picker strong {
+      font-size: 20px;
+    }
+    .picker a span {
+      font-size: 16px;
+    }
+  }
+</style>

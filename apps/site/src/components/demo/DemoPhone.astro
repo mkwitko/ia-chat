@@ -1,0 +1,70 @@
+---
+import BrandMark from '../BrandMark.astro';
+import { DemoAuthor, type DemoConversation } from '../../data/demo-conversations.ts';
+import './demo-phone.css';
+
+// A WhatsApp-like phone showing one real lab conversation. Server-rendered in full, so it reads
+// without JavaScript; scripts/demo-player.ts replays it with a typing indicator.
+interface Props {
+  conversation: DemoConversation;
+  /** "Rever" and "Pular para o fim" under the phone. */
+  controls?: boolean;
+}
+const { conversation, controls = true } = Astro.props;
+const WHO = { [DemoAuthor.patient]: 'Paciente', [DemoAuthor.assistant]: 'Assistente' } as const;
+// The lab keeps no clock: the times are only a plausible morning, one minute apart.
+const FIRST_MINUTE = 9 * 60 + 12;
+const MINUTES_PER_HOUR = 60;
+const PAD = 2;
+const clock = (index: number) => {
+  const minute = FIRST_MINUTE + index;
+  const hour = Math.floor(minute / MINUTES_PER_HOUR);
+  return `${String(hour).padStart(PAD, '0')}:${String(minute % MINUTES_PER_HOUR).padStart(PAD, '0')}`;
+};
+---
+
+<figure class="demo" data-demo>
+  <div class="demo-phone">
+    <div class="demo-screen">
+      <div class="demo-head">
+        <svg class="demo-back" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M12.5 4 6.5 10l6 6" />
+        </svg>
+        <BrandMark size={34} />
+        <span class="demo-who"
+          ><strong>Consultório</strong><span class="demo-status" data-demo-status>online</span></span
+        >
+      </div>
+      <ol class="demo-thread" aria-label={`Conversa: ${conversation.title}`} tabindex="0">
+        {
+          conversation.messages.map((message, index) => (
+            <li class={`demo-msg ${message.from}`}>
+              <span class="sr-only">{WHO[message.from]}: </span>
+              {message.text}
+              <span class="demo-meta">
+                <time>{clock(index)}</time>
+                {message.from === DemoAuthor.assistant && (
+                  <svg class="demo-ticks" width="16" height="11" viewBox="0 0 16 11" aria-label="lida">
+                    <path d="M1 6l3 3 6-7M6 8.5l.5.5 6-7" />
+                  </svg>
+                )}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+  {
+    controls && (
+      <div class="demo-controls">
+        <button type="button" data-demo-replay>Rever</button>
+        <button type="button" data-demo-skip>Pular para o fim</button>
+      </div>
+    )
+  }
+</figure>
+
+<script>
+  import '../../scripts/demo-player.ts';
+</script>

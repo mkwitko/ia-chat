@@ -1,0 +1,168 @@
+/* Demo phone (DemoPhone.astro): the hero's graphite frame, a WhatsApp-like header, bubbles with
+   time and read ticks, typing dots. Fixed-height scrolling thread. */
+.demo {
+  margin: 0;
+  width: min(100%, 360px);
+  justify-self: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.demo-phone {
+  width: 100%;
+  padding: 8px;
+  border-radius: 40px;
+  background: #18181b;
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 2px 4px rgb(17 18 20 / 8%),
+    0 32px 64px -24px rgb(17 18 20 / 35%);
+}
+.demo-screen {
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.demo-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 10px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.demo-back {
+  flex: none;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.demo-who {
+  display: grid;
+  line-height: 1.2;
+}
+.demo-who strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.demo-status {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.demo-thread {
+  list-style: none;
+  margin: 0;
+  padding: 12px 12px 16px;
+  height: min(480px, 68svh);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overscroll-behavior: contain;
+}
+.demo-msg,
+.demo-typing {
+  max-width: 84%;
+  padding: 7px 10px 6px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  box-shadow: 0 1px 1px rgb(17 18 20 / 6%);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.demo-msg[hidden] {
+  display: none;
+}
+.demo-msg.patient {
+  align-self: flex-start;
+  background: var(--surface);
+  border-top-left-radius: 4px;
+}
+.demo-msg.assistant,
+.demo-typing {
+  align-self: flex-end;
+  background: var(--jade-soft);
+  border-top-right-radius: 4px;
+}
+.demo-msg.patient + .demo-msg.assistant,
+.demo-msg.assistant + .demo-msg.patient {
+  margin-top: 8px;
+}
+.demo-meta {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 6px 0 -2px 10px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink-2);
+  white-space: normal;
+}
+.demo-ticks {
+  fill: none;
+  stroke: var(--jade-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.demo-typing {
+  display: flex;
+  gap: 4px;
+  padding: 12px 14px;
+}
+.demo-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--jade-ink);
+  opacity: 0.4;
+  animation: demo-dot 1s ease-in-out infinite;
+}
+.demo-typing i:nth-child(3) {
+  animation-delay: 0.15s;
+}
+.demo-typing i:nth-child(4) {
+  animation-delay: 0.3s;
+}
+.demo-controls {
+  display: none;
+  gap: 20px;
+}
+[data-ready] .demo-controls {
+  display: flex;
+}
+.demo-controls button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.demo-controls button:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+@keyframes demo-dot {
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .demo-phone {
+    background: #26262b;
+  }
+  .demo-screen {
+    background: #0d0d10;
+  }
+}
