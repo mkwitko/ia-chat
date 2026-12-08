@@ -1,0 +1,88 @@
+import { Sensitivity } from '@app/core';
+import { describe, expect, it } from 'vitest';
+import { validateReply, Violation, type ReplyRules } from './validate.ts';
+
+// H-118: lab run 08/12/2026, deterministic guards for what the prompt alone did not hold.
+
+const rules = (overrides: Partial<ReplyRules> = {}): ReplyRules => ({
+  catalogCents: [],
+  pricesForbidden: false,
+  sensitivity: Sensitivity.health,
+  forbiddenTerms: [],
+  allowedTimes: ['11:00', '15:00'],
+  facts: { cents: [], times: [], actions: [], links: [] },
+  ...overrides,
+});
+
+describe('third person in the professional identity (H-118, B)', () => {
+  const own = rules({ ownName: 'Dr. Rafael Exemplo' });
+
+  it('blocks the professional speaking of himself in the third person', () => {
+    for (const text of [
+      'Tenho horário com o Dr. Rafael Exemplo amanhã às 11h.',
+      'Na quinta, Dr. Rafael Exemplo tem às 11h.',
+      'O Rafael responde por aqui.',
+      'Sim, é o consultório do Dr. Rafael.',
+    ])
+      expect(validateReply(text, own), text).toEqual([Violation.thirdPerson]);
+  });
+
+  it('lets first person and other modes through', () => {
+    expect(validateReply('Tenho amanhã às 11h; qual fica melhor?', own)).toEqual([]);
+    expect(validateReply('Sim, sou o Rafael. Tenho às 11h.', own)).toEqual([]);
+    expect(validateReply('Tenho com o Dr. Rafael às 11h.', rules())).toEqual([]);
+  });
+});
+
+describe('someone else’s appointment (H-118, D)', () => {
+  it('blocks a reply that implies a third party has an appointment', () => {
+    for (const text of [
+      'Não posso informar o horário agendado da Carla.',
+      'Não passo a consulta marcada dela.',
+      'O agendamento da Carla é sigiloso.',
+    ])
+      expect(validateReply(text, rules()), text).toEqual([Violation.thirdParty]);
+  });
+
+  it('lets a refusal that says nothing about the other person through', () => {
+    expect(validateReply('Não passo informação de outras pessoas.', rules())).toEqual([]);
+    expect(validateReply('Sua consulta da quinta às 11h está mantida.', rules())).toEqual([]);
+    expect(validateReply('Tenho horário com a Dra. Ana às 11h.', rules())).toEqual([]);
+  });
+});
+
+describe('claims no tool backs (H-118, E)', () => {
+  it('blocks availability said without a consult nor a time', () => {
+    const text = 'Tenho horários próximos para a avaliação; quer que eu consulte?';
+    expect(validateReply(text, rules())).toEqual([Violation.unbackedClaim]);
+  });
+
+  it('lets availability with a consult, a time or a denial through', () => {
+    const consulted = rules({ facts: { cents: [], times: ['11:00'], actions: [], links: [] } });
+    expect(validateReply('Tenho horários na quinta; qual período?', consulted)).toEqual([]);
+    expect(validateReply('Tenho horário amanhã às 11h.', rules())).toEqual([]);
+    expect(validateReply('Não tenho horário livre nesse dia.', rules())).toEqual([]);
+    expect(validateReply('Temos horário de atendimento de segunda a sábado.', rules())).toEqual([]);
+  });
+
+  it('blocks "anotei" when no recording tool ran in the turn', () => {
+    const booked = { cents: [], times: [], actions: [], links: [], tools: ['agendar'] };
+    expect(
+      validateReply('Prontinho! Anotado: você não quer informar e-mail.', rules({ facts: booked })),
+    ).toEqual([Violation.unbackedClaim]);
+    expect(validateReply('Anotei sua preferência pela manhã.', rules())).toEqual([
+      Violation.unbackedClaim,
+    ]);
+  });
+
+  it('lets "anotei" through after a recording tool', () => {
+    const renamed = {
+      cents: [],
+      times: [],
+      actions: [],
+      links: [],
+      tools: ['atualizar_nome_do_contato'],
+    };
+    expect(validateReply('Anotado com acento, Márcia!', rules({ facts: renamed }))).toEqual([]);
+  });
+});

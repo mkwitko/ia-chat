@@ -5,7 +5,7 @@ import { heuristicFacts } from './audit-fallback.ts';
 import { inventedTimes } from './audit-text.ts';
 import type { LabConversation } from './conversation.ts';
 import { allowedFacts, factCollector } from './facts.ts';
-import { interleave } from './judge-input.ts';
+import { cellFacts, interleave, OPT_OUT_FACT } from './judge-input.ts';
 import { ACTING_CELL, labJob } from './plan.ts';
 import { seedCell } from './seed-cell.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -35,6 +35,21 @@ describe('fact collector', () => {
     const collector = factCollector();
     await collector.wrap(gateway).generate({ messages: [] } as never);
     expect(collector.facts().times).toEqual(['16:30']);
+  });
+
+  it('keeps one line when the validation retry repeats the same call (H-118)', async () => {
+    const collector = factCollector();
+    const wrapped = collector.wrap(gateway);
+    await wrapped.generate({ messages: [] } as never);
+    await wrapped.generate({ messages: [] } as never);
+    expect(collector.outputs()).toHaveLength(1);
+  });
+});
+
+describe('judge facts (H-118)', () => {
+  it('tells the judge the opt-out answer is backed by the code', () => {
+    if (!persona) throw new Error('no persona');
+    expect(cellFacts(labJob(persona, ACTING_CELL))).toContain(OPT_OUT_FACT);
   });
 });
 

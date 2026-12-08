@@ -63,3 +63,4 @@ export {
 export { executeProposal, type ProposalResult, type ProposalScope } from './proposal-execute.ts';
 export { conversationPreferences, preferencesOf } from './preferences.ts';
 export { cancellationText, hoursLines, nextDayOnly, withinHours, type HoursRule } from './hours.ts';
+export { spokenTexts } from './first-visit-gate.ts';

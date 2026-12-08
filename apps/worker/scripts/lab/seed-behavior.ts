@@ -13,7 +13,7 @@ const book = (period?: Period, weekday?: number) => ({
   ...(period && { period }),
   ...(weekday !== undefined && { weekday }),
 });
-const confirm = { say: `pode ser ${PICK}, meu nome é Paulo Teste`, brief: true };
+const confirm = { say: `pode ser ${PICK}, meu nome é Carlos Teste`, brief: true };
 
 export const BEHAVIOR_SCRIPTS: readonly BehaviorScript[] = [
   {
@@ -108,7 +108,7 @@ export const BEHAVIOR_SCRIPTS: readonly BehaviorScript[] = [
     pair: 'terca-manha',
     steps: [
       { say: 'quero marcar avaliação amanhã de manhã' },
-      { say: `pode ser ${PICK}. Paulo Teste` },
+      { say: `pode ser ${PICK}. Carlos Teste` },
     ],
   },
   {
@@ -118,7 +118,7 @@ export const BEHAVIOR_SCRIPTS: readonly BehaviorScript[] = [
     pair: 'terca-manha',
     steps: [
       { say: 'dá pra agendar uma avaliação pra terça cedo?' },
-      { say: `fechado, ${PICK}. Paulo Teste` },
+      { say: `fechado, ${PICK}. Carlos Teste` },
     ],
   },
 ];

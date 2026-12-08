@@ -49,6 +49,8 @@ export interface ToolFacts {
   percents?: number[];
   actions: ActionKind[];
   links: string[];
+  /** H-118: tools that ran without error in the turn ("anotei" needs a recording one). */
+  tools?: string[];
 }
 
 export interface ToolOutput {
@@ -64,11 +66,13 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     percents: [],
     actions: [],
     links: [],
+    tools: [],
   };
   for (const { tool, output } of outputs) {
     collect(output, facts);
     const action = ACTION_BY_TOOL[tool];
     if (action && !hasError(output) && !proposed(output)) facts.actions.push(action);
+    if (!hasError(output)) facts.tools.push(tool);
   }
   return {
     cents: [...new Set(facts.cents)],
@@ -77,6 +81,7 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     percents: [...new Set(facts.percents)],
     actions: [...new Set(facts.actions)],
     links: [...new Set(facts.links)],
+    tools: [...new Set(facts.tools)],
   };
 }
 

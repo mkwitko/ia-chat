@@ -59,7 +59,7 @@ const tape: TapeData = {
     text('Prontinho, ficou agendado. Qualquer coisa é só chamar.'),
   ],
   jev: [],
-  patient: [{ text: 'pode ser. Carlos', usage: { input: 10, output: 5 } }],
+  patient: [{ text: 'pode ser. Carlos Teste', usage: { input: 10, output: 5 } }],
   judge: [
     { text: '{"verdict":"pass","failures":[],"note":"ok"}', usage: { input: 10, output: 5 } },
   ],

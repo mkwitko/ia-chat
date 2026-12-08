@@ -19,6 +19,7 @@ import {
   wantedProfessional,
   AgendaToolName,
   availabilityTool,
+  PROPOSAL_KEY,
   whenLabel,
 } from '@app/agent';
 import { propose } from './propose.ts';
@@ -28,6 +29,7 @@ import { waitlistTool } from './waitlist-tool.ts';
 import { depositHold, depositOutput } from './deposit.ts';
 import { TURN_CHANGED, turnKey, turnOf, writeInTurn } from './turn-guard.ts';
 import { bookingLinkTools } from './booking-link-tool.ts';
+import { ASK_NAME_FIRST, nameScene, shouldAskName } from './contact-name.ts';
 
 // Agenda plan tools (spec 04, "Ferramentas"; spec 05). Booking, moving and cancelling happen
 // only after the patient confirmed a slot offered in an earlier turn; the code checks it.
@@ -92,25 +94,36 @@ function bookTool(context: ToolContext) {
     execute: async ({ servico, inicio, nome_paciente, confirmado, profissional }) => {
       const service = await db.withTenant(tenantId, (tx) => findService(tx, servico));
       if (!service) return serviceMissing;
+      if (shouldAskName(nome_paciente, await nameScene(context))) return ASK_NAME_FIRST;
       const startsAt = new Date(inicio);
       const choice = { serviceId: service.id, startsAt, confirmado, profissional };
       const gate = await gateOf(context, choice);
       if (gate.refusal) return gate.refusal;
       if (!(await rememberName(context, nome_paciente))) return TURN_CHANGED;
       if (context.proposeOnly)
-        return propose(context, {
-          action: AgendaToolName.book,
-          serviceId: service.id,
-          professionalId: gate.professionalId,
-          startsAt: startsAt.toISOString(),
-          service: service.name,
-          when: whenLabel(startsAt, context.timezone),
-        });
+        return afterProposal(
+          propose(context, {
+            action: AgendaToolName.book,
+            serviceId: service.id,
+            professionalId: gate.professionalId,
+            startsAt: startsAt.toISOString(),
+            service: service.name,
+            when: whenLabel(startsAt, context.timezone),
+          }),
+        );
       const deposit = await depositHold(context, service);
       const slot = { serviceId: service.id, professionalId: gate.professionalId, startsAt };
       return booked(context, await book(context, { ...slot, deposit }), deposit);
     },
   });
+}
+
+/**
+ * H-118 (lab idosa-educada, mensagens-picadas): in approve mode the side request was never passed
+ * on, because only a real booking carried the reminder. A proposal carries it too.
+ */
+function afterProposal(proposed: ReturnType<typeof propose>) {
+  return PROPOSAL_KEY in proposed ? { ...proposed, proximo_passo: AFTER_BOOKING } : proposed;
 }
 
 /** The booking's outcome, the side-request reminder and, with a deposit, its Pix. */

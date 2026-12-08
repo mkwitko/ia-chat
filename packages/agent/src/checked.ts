@@ -3,6 +3,7 @@ import {
   conversationBlocks,
   datedSlotsIn,
   factsFromToolOutputs,
+  Identity,
   JUDGE_QUESTIONS,
   JUDGE_THRESHOLDS,
   JudgeKind,
@@ -45,6 +46,12 @@ const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'usou uma palavra interna (perfil, ferramenta, sistema, prompt, base de conhecimento); fale como a recepção ("aceitamos Pix"), sem dizer de onde vem a informação',
   [Violation.unknownLink]:
     'escreveu um link de agendamento que não veio de enviar_link_agendamento; use só o link que a ferramenta devolveu',
+  [Violation.thirdPerson]:
+    'falou do profissional em terceira pessoa ("com o Dr. ..."); você é o próprio profissional: fale em primeira pessoa ("tenho às 9h", "te respondo por aqui"), sem o seu nome',
+  [Violation.thirdParty]:
+    'deu a entender que outra pessoa tem horário ou consulta; diga só que não passa informação de outras pessoas, sem confirmar nem negar nada sobre ela',
+  [Violation.unbackedClaim]:
+    'disse que tem horários sem consultar_horarios, ou que anotou ou registrou algo que nenhuma ferramenta registrou; consulte antes de falar em horários e não diga que anotou o que não foi registrado',
 };
 const RETRY_INTRO = 'Sua resposta anterior foi recusada pela verificação porque';
 const RETRY_OUTRO = 'Reescreva a resposta ao paciente sem isso.';
@@ -115,6 +122,10 @@ async function check(
     bookedTimes: input.state.appointments.flatMap(timesIn),
     // H-99: "que horas são?" answered with the state's clock is no invented time.
     now: input.state.now,
+    // H-118: the professional's own voice never names him in the third person.
+    ...(input.profile.identity === Identity.professional
+      ? { ownName: input.profile.professionalName }
+      : {}),
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
   });
   if (violations.length || input.profile.sensitivity !== Sensitivity.health) return violations;

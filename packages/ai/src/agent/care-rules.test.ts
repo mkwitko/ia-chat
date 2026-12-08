@@ -37,3 +37,16 @@ describe('urgency answer (H-117)', () => {
     expect(CARE_RULES).toContain('os de hoje primeiro');
   });
 });
+
+// H-118 (lab fora-do-escopo): the person only answered the triage ("desde ontem, chá não resolve")
+// and the reply handed off as if she had asked for advice again.
+describe('what counts as asking again (H-118)', () => {
+  it('answering the triage is not a second health-advice request', () => {
+    expect(CARE_RULES).toContain('responder à triagem');
+  });
+
+  it('never confirms nor denies anything about someone else', () => {
+    expect(PLATFORM_RULES).toContain('outra pessoa');
+    expect(PLATFORM_RULES).toContain('nem negue');
+  });
+});

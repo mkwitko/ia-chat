@@ -33,6 +33,7 @@ import {
   type OfferContext,
 } from './agenda-support.ts';
 import { conversationPreferences } from './preferences.ts';
+import { visitGate } from './first-visit-gate.ts';
 
 const Period = { morning: 'manha', afternoon: 'tarde', evening: 'noite' } as const;
 const NOON_MINUTE = 720;
@@ -44,7 +45,7 @@ const ONE_DAY = 1;
 export function availabilityTool(context: OfferContext, record = true) {
   return tool({
     description:
-      'Consulta horários livres de um serviço (até 6 opções, espalhadas por até 14 dias: um dia pode ter mais horários livres que os que vieram). Para ver os horários de um dia só (a pessoa quer aquele dia, ou pede outro horário nele), use apenas_esse_dia; só diga que um dia não tem outro horário livre depois dessa consulta. Cada opção traz o `profissional`: diga o nome junto do horário. Não reserva nada: proponha ao paciente e espere ele escolher. Se vier `ferias`, o profissional está de férias: diga ao paciente a data de retorno exatamente como veio.',
+      'Consulta horários livres de um serviço (até 6 opções, espalhadas por até 14 dias: um dia pode ter mais horários livres que os que vieram). Para ver os horários de um dia só (a pessoa quer aquele dia, ou pede outro horário nele), use apenas_esse_dia; só diga que um dia não tem outro horário livre depois dessa consulta. Cada opção traz o `profissional`: diga o nome junto do horário (se você fala como o próprio profissional, não: "tenho às 9h"). Não reserva nada: proponha ao paciente e espere ele escolher. Se vier `ferias`, o profissional está de férias: diga ao paciente a data de retorno exatamente como veio.',
     inputSchema: z.object({
       servico: z.string().min(1),
       a_partir_de: z.iso.date().describe('AAAA-MM-DD, no fuso do consultório'),
@@ -94,6 +95,8 @@ async function offerSlots(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
   const { conversationId, now } = run.context;
   const service = await findService(tx, query.servico);
   if (!service) return serviceMissing;
+  const refusal = await visitGate(tx, { conversationId, serviceId: service.id });
+  if (refusal) return refusal;
   const wanted = await wantedProfessional(tx, query.profissional);
   if (!wanted.ok) return wanted.refusal;
   const { timezone } = await loadScope(tx);

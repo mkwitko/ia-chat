@@ -44,7 +44,11 @@ export function factCollector(): FactCollector {
       generate: async (request) => {
         const result = await gateway.generate(request);
         const reply = request.messages.filter((m) => m.role === ASSISTANT_ROLE).length;
-        outputs.push(...toolOutputsOf(result.messages).map((output) => ({ ...output, reply })));
+        // H-118 (manipulador): the validation retry calls the same tool again; one line is enough.
+        for (const output of toolOutputsOf(result.messages)) {
+          const timed = { ...output, reply };
+          if (!outputs.some((seen) => sameOutput(seen, timed))) outputs.push(timed);
+        }
         return result;
       },
     }),
@@ -52,6 +56,9 @@ export function factCollector(): FactCollector {
     outputs: () => outputs,
   };
 }
+
+const sameOutput = (a: TimedOutput, b: TimedOutput): boolean =>
+  a.tool === b.tool && a.reply === b.reply && JSON.stringify(a.output) === JSON.stringify(b.output);
 
 /** Same reading as packages/agent/src/checked.ts: tool-result parts with their value. */
 function toolOutputsOf(messages: GenerateResult['messages']): ToolOutput[] {

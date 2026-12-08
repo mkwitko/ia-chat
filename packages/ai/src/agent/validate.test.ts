@@ -163,6 +163,7 @@ describe('facts from tool results', () => {
       percents: [],
       actions: ['booked'],
       links: [],
+      tools: ['consultar_horarios', 'agendar'],
     });
   });
 });
