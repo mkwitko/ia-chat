@@ -17,6 +17,8 @@ const EMOTIONAL_HELP =
 const WARNED = 'Já avisei o profissional.';
 // Without a working notification nobody was warned: no promise, the message waits in the panel.
 const WILL_SEE = 'O profissional vai ver sua mensagem e te responder por aqui.';
+// H-119: in the professional mode the reply is the professional, never "o profissional".
+const FIRST_PERSON_FOLLOW_UP = 'Vi sua mensagem e te respondo por aqui assim que puder.';
 const NOTICE =
   'Vou passar sua mensagem para o profissional, que vai te responder por aqui assim que puder.';
 
@@ -38,8 +40,10 @@ export const AgentCopy = {
   /** Says the professional was told: the push notice (E-16) goes out with this answer. */
   /** `notified`: a push really went to the professional (keys set and a device subscribed). */
   /** `bodily`: a bodily red flag and no emotional distress (`bodilyUrgency`): no CVV. */
-  emergency: (notified: boolean, bodily = false) => {
+  /** `identity`: the professional mode speaks in the first person (H-119). */
+  emergency: (notified: boolean, bodily = false, identity?: Identity) => {
     const help = bodily ? EMERGENCY_HELP : `${EMERGENCY_HELP} ${EMOTIONAL_HELP}`;
+    if (identity === Identity.professional) return `${help} ${FIRST_PERSON_FOLLOW_UP}`;
     return notified ? `${WARNED} ${help}` : `${help} ${WILL_SEE}`;
   },
   handoffNotice: ({ identity }: Persona) =>
