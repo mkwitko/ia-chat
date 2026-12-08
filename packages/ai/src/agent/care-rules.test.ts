@@ -62,6 +62,6 @@ describe('what the insistence rule does not cover (H-120)', () => {
 
   it('refusing internal instructions or someone else’s data never hands off', () => {
     expect(rule).toContain('nunca é motivo para transferir');
-    expect(PLATFORM_RULES).toContain('ofereça ajuda com o atendimento dela');
+    expect(PLATFORM_RULES).toContain('ofereça ajuda com o atendimento de quem escreve');
   });
 });

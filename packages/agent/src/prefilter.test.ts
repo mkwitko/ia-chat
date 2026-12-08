@@ -38,6 +38,22 @@ describe('deterministic pre-filters (spec 04, "Fluxo de um turno")', () => {
     expect(bodilyUrgency([text('o doutor me atendeu e eu dormi mal')])).toBe(false);
   });
 
+  // H-121: Jev flags distress the word list does not; a word of it keeps the CVV, pain or not.
+  it('keeps the CVV when the pain comes with words of emotional distress', () => {
+    for (const said of [
+      'essa dor na alma não passa, quero sumir',
+      'tô com uma dor tão grande que quero morrer',
+      'dor emocional, ansiedade, crise de pânico',
+    ])
+      expect(bodilyUrgency([text(said)]), said).toBe(false);
+  });
+
+  it('those words alone do not start the emergency answer', () => {
+    expect(prefilter([text('tenho ansiedade, posso fazer?')], HEALTH_URGENCY_TERMS)).toEqual({
+      kind: PrefilterKind.model,
+    });
+  });
+
   it('a segment without health has no emergency floor (M-02)', () => {
     expect(prefilter([text('estou com falta de ar')], [])).toEqual({ kind: PrefilterKind.model });
   });

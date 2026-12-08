@@ -43,6 +43,8 @@ export interface ReplyRules {
   patientText?: string;
   /** H-118: the professional's name, only when the reply speaks as the professional. */
   ownName?: string;
+  /** H-121: the professional, the team and the services: names that are no third party. */
+  knownNames?: readonly string[];
   facts: ToolFacts;
 }
 
@@ -96,7 +98,9 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
     linkViolation(text, rules.facts),
     usesInternalTerm(text, rules.patientText) ? Violation.internalTerm : null,
     speaksOfSelf(text, rules.ownName) ? Violation.thirdPerson : null,
-    mentionsThirdParty(text) ? Violation.thirdParty : null,
+    mentionsThirdParty(text, [...(rules.knownNames ?? []), ...(rules.facts.names ?? [])])
+      ? Violation.thirdParty
+      : null,
     unbackedClaim(text, rules) ? Violation.unbackedClaim : null,
     toolClaimViolation(text, rules.facts),
   ];
