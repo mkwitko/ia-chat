@@ -57,6 +57,7 @@ export {
   timesIn,
   factsFromToolOutputs,
   validateReply,
+  ADVISORY,
   Violation,
   type ReplyRules,
   type ToolFacts,

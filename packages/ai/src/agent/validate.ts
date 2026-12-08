@@ -4,21 +4,15 @@ import { datedSlotsIn, unknownSlots } from './dated.ts';
 import { discountPercentsIn } from './discount-claims.ts';
 import { CLINICAL, PAYMENT_CLAIMS, termPattern } from './reply-patterns.ts';
 import { ActionKind, type ToolFacts } from './facts.ts';
-import { Violation } from './violations.ts';
-import {
-  mentionsThirdParty,
-  speaksOfSelf,
-  toolClaimViolation,
-  unbackedClaim,
-  usesInternalTerm,
-} from './reply-claims.ts';
+import { ADVISORY, Violation } from './violations.ts';
+import { claimChecks } from './reply-claims.ts';
 
 export { factsFromToolOutputs, type ToolFacts, type ToolOutput } from './facts.ts';
 export { timesIn } from './clock-times.ts';
 
 // Spec 04, "Validação da saída": deterministic checks before anything is sent.
 
-export { Violation };
+export { ADVISORY, Violation };
 
 export interface ReplyRules {
   catalogCents: readonly number[];
@@ -39,8 +33,10 @@ export interface ReplyRules {
   knownSlots?: readonly string[];
   /** H-99: the state's local clock ("segunda-feira, 04/01/2027, 09:06"): its time is a fact. */
   now?: string;
-  /** H-120: what the patient wrote; an internal word echoed from it is not our wording. */
+  /** H-123: what the patient wrote; the lowercase names of other people come from it. */
   patientText?: string;
+  /** H-123: HH:MM offered earlier or held in the agenda state; they back "tenho às 9h". */
+  offeredTimes?: readonly string[];
   /** H-118: the professional's name, only when the reply speaks as the professional. */
   ownName?: string;
   /** H-121: the professional, the team and the services: names that are no third party. */
@@ -62,7 +58,8 @@ const DURATION_BEFORE =
 const FILLER_END = /\s(?:uns|umas)$/iu;
 const LOOKBEHIND = 24;
 // "não agendei", "ainda não recebemos o Pix": a denied claim is not a claim.
-const DENIED_BEFORE = /(?:^|[^\p{L}])não\s+$/iu;
+// H-123: "se está confirmado" doubts; it claims nothing.
+const DENIED_BEFORE = /(?:^|[^\p{L}])(?:não|se)\s+$/iu;
 // Clause of a reply: a time the patient asked for may appear only in a clause that denies it.
 const CLAUSE_BREAK = /[,.;:!?\n]|(?:^|[^\p{L}])mas(?=[^\p{L}]|$)/iu;
 // H-95: "nem às 7h30" denies too (live re-run of horario-inexistente was blocked twice).
@@ -96,13 +93,7 @@ export function validateReply(text: string, rules: ReplyRules): Violation[] {
       : null,
     CLINICAL.some((pattern) => pattern.test(text)) ? Violation.clinicalConduct : null,
     linkViolation(text, rules.facts),
-    usesInternalTerm(text, rules.patientText) ? Violation.internalTerm : null,
-    speaksOfSelf(text, rules.ownName) ? Violation.thirdPerson : null,
-    mentionsThirdParty(text, [...(rules.knownNames ?? []), ...(rules.facts.names ?? [])])
-      ? Violation.thirdParty
-      : null,
-    unbackedClaim(text, rules) ? Violation.unbackedClaim : null,
-    toolClaimViolation(text, rules.facts),
+    ...claimChecks(text, rules),
   ];
   return found.filter((violation) => violation !== null);
 }

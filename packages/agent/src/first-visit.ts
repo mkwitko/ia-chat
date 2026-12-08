@@ -4,8 +4,11 @@
 // first-visit service is refused. Only words of the conversation, nothing stored.
 
 /** ponytail: the first-visit service is the one named so; a template flag if owners name it otherwise. */
-// H-121: "Reavaliação" is a return service.
-const FIRST_VISIT_SERVICE = /primeir|(?<!re)avalia/i;
+// H-121, H-123: "Reavaliação", "Avaliação de retorno", "Avaliação periódica" are no first visit;
+// a name that says "primeira" or "inicial" wins over a plain "Avaliação".
+const FIRST_VISIT_SERVICE = /primeir|avalia/i;
+const NOT_FIRST_SERVICE = /reavalia|retorno|peri[óo]dic|manuten|acompanha/i;
+const TIGHT_FIRST_SERVICE = /primeir|inicial/i;
 // "retorno", "já vim", "não é a primeira": was here before. Spaces only, so "nao\né\nretorno"
 // (a burst: "não [é primeira]", "é retorno") is not "não é retorno".
 const NOT_FIRST = /n[ãa]o +(?:é +)?(?:a +)?(?:minha +)?primeira/i;
@@ -49,6 +52,8 @@ interface NamedService {
 
 const askFirst = (first: string) =>
   `Nada consultado. Antes de oferecer horários, pergunte em poucas palavras se é a primeira consulta (a primeira vez é ${first}); não cite horários nesta resposta. Se for a primeira vez, consulte ${first}.`;
+const firstVisit = (first: string) =>
+  `Nada consultado. A pessoa vem pela primeira vez (ou não respondeu se já veio): consulte ${first} e ofereça esses horários, sem perguntar de novo.`;
 const returning = (first: string) =>
   `Nada consultado. A pessoa disse que já veio: ${first} é só para a primeira vez. Consulte o serviço que ela pediu.`;
 export const FIRST_VISIT_ERROR = 'primeira_vez';
@@ -59,13 +64,25 @@ export function firstVisitRefusal(
   requestedId: string,
   signals: VisitSignals,
 ): string | null {
-  const firsts = services.filter((service) => FIRST_VISIT_SERVICE.test(service.name));
+  const firsts = firstVisitServices(services);
   const [first] = firsts;
   if (!first || firsts.length === services.length || signals.booked) return null;
   const isFirst = firsts.some((service) => service.id === requestedId);
   const saidFirst = signals.patient.some(saysFirst);
-  const saidReturn = signals.patient.some(saysReturn);
-  if (isFirst) return saidReturn && !saidFirst ? returning(first.name) : null;
-  if (saidFirst || saidReturn || signals.assistant.some((text) => ASKED.test(text))) return null;
+  const saidReturn = signals.patient.some(saysReturn) && !saidFirst;
+  if (isFirst) return saidReturn ? returning(first.name) : null;
+  // H-123: only a return releases another service; a first visit, or no answer after the
+  // question, goes to the first-visit service.
+  if (saidReturn) return null;
+  if (saidFirst || signals.assistant.some((text) => ASKED.test(text)))
+    return firstVisit(first.name);
   return askFirst(first.name);
+}
+
+function firstVisitServices(services: readonly NamedService[]): NamedService[] {
+  const firsts = services.filter(
+    ({ name }) => FIRST_VISIT_SERVICE.test(name) && !NOT_FIRST_SERVICE.test(name),
+  );
+  const tight = (service: NamedService) => (TIGHT_FIRST_SERVICE.test(service.name) ? 0 : 1);
+  return firsts.sort((a, b) => tight(a) - tight(b));
 }

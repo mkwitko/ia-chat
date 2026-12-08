@@ -14,16 +14,18 @@ export {
   wantedProfessional,
   type OfferContext,
 } from './agenda-support.ts';
-export { generateChecked, onlyThirdParty } from './checked.ts';
+export { blockedText } from './blocked.ts';
+export { generateChecked } from './checked.ts';
 export { AgentCopy, DEFAULT_ASSISTANT_NAME } from './copy.ts';
 export { identified, introducedAfter } from './identity.ts';
 export type { AgentInput } from './input.ts';
 export {
-  bodilyUrgency,
   HEALTH_URGENCY_TERMS,
   prefilter,
   PrefilterKind,
   type PrefilterMessage,
+  urgencyClass,
+  UrgencyClass,
 } from './prefilter.ts';
 export { loadTenantContext, type TenantContext } from './profile.ts';
 export { loadReference, patientQuery } from './reference.ts';

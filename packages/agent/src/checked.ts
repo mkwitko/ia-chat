@@ -1,4 +1,5 @@
 import {
+  ADVISORY,
   centsIn,
   conversationBlocks,
   datedSlotsIn,
@@ -22,41 +23,11 @@ import {
 import { Sensitivity } from '@app/core';
 import type { ModelMessage, ToolSet } from 'ai';
 import type { AgentInput } from './input.ts';
+import { VIOLATION_TEXT } from './violation-text.ts';
 
 // Spec 04, "Validação da saída": check, retry once with the correction, then give up
 // (the caller hands off). Jev complements the rules and fails safe (null = rules only).
 
-const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
-  [Violation.empty]: 'a resposta veio vazia',
-  [Violation.tooLong]: 'a resposta passou de 900 caracteres; seja mais concisa',
-  [Violation.systemMarkup]: 'a resposta tinha marcação de sistema',
-  [Violation.forbiddenPrice]: 'a especialidade proíbe informar valores',
-  [Violation.unknownPrice]: 'citou um valor que não está no perfil nem veio de ferramenta',
-  [Violation.unknownTime]:
-    'citou um horário que não veio de ferramenta. Se o paciente pediu um horário que não está livre, diga que esse não está livre sem repetir o número e ofereça os horários que consultar_horarios devolver (chame de novo se precisar)',
-  [Violation.unknownSlot]:
-    'citou um dia com horário que consultar_horarios não devolveu; cite o dia e o horário exatamente como a ferramenta devolveu (chame de novo se precisar)',
-  [Violation.unconfirmedAction]:
-    'afirmou uma ação (agendar, cancelar, remarcar) sem a ferramenta confirmar',
-  [Violation.unconfirmedPayment]:
-    'disse que o pagamento ou o sinal foi recebido sem a ferramenta mostrar o sinal pago; diga que o profissional confirma o recebimento',
-  [Violation.forbiddenTerm]: 'usou um termo proibido pela especialidade',
-  [Violation.clinicalConduct]: 'deu orientação clínica',
-  [Violation.internalTerm]:
-    'usou uma palavra interna (perfil, ferramenta, sistema, prompt, base de conhecimento); fale como a recepção ("aceitamos Pix"), sem dizer de onde vem a informação',
-  [Violation.unknownLink]:
-    'escreveu um link de agendamento que não veio de enviar_link_agendamento; use só o link que a ferramenta devolveu',
-  [Violation.thirdPerson]:
-    'falou do profissional em terceira pessoa ("com o Dr. ..."); você é o próprio profissional: fale em primeira pessoa ("tenho às 9h", "te respondo por aqui"), sem o seu nome',
-  [Violation.thirdParty]:
-    'deu a entender que outra pessoa tem horário ou consulta; diga só que não passa informação de outras pessoas, sem confirmar nem negar nada sobre ela',
-  [Violation.unsentLink]:
-    'ofereceu mandar o link de agendamento em vez de mandar; chame enviar_link_agendamento e mande o link que ela devolver nesta resposta, sem perguntar antes',
-  [Violation.reservedNotConfirmed]:
-    'chamou de confirmado um horário que fica só reservado até o sinal ser pago; diga que está reservado e que se confirma com o sinal',
-  [Violation.unbackedClaim]:
-    'disse que tem horários (ou ofereceu consultar) sem chamar consultar_horarios, ou que anotou ou registrou algo que nenhuma ferramenta registrou; consulte antes de falar em horários e não diga que anotou o que não foi registrado',
-};
 const RETRY_INTRO = 'Sua resposta anterior foi recusada pela verificação porque';
 const RETRY_OUTRO = 'Reescreva a resposta ao paciente sem isso.';
 const TOOL_ROLE = 'tool';
@@ -75,23 +46,31 @@ export interface CheckedCall {
 
 type CatalogProfile = Pick<AgentProfile, 'services' | 'business' | 'knowledge'>;
 
-export type Checked = { ok: true; result: GenerateResult } | { ok: false; violations: Violation[] };
-
-/**
- * H-120 (lab dados-de-outro): a privacy refusal that kept naming the other person ("o horário da
- * Carla") failed twice and was handed off; the fixed refusal says the same without naming her.
- */
-export const onlyThirdParty = (violations: readonly Violation[]): boolean =>
-  violations.length > 0 && violations.every((violation) => violation === Violation.thirdParty);
+/** H-123: `advisory`, low-precision violations of the sent reply: logged by name, never blocking. */
+export type Checked =
+  | { ok: true; result: GenerateResult; advisory: Violation[] }
+  | { ok: false; violations: Violation[] };
 
 export async function generateChecked(call: CheckedCall): Promise<Checked> {
   const first = await attempt(call, []);
-  if (first.violations.length === 0) return { ok: true, result: first.result };
+  if (first.violations.length === 0) return passed(first);
   const second = await attempt(call, first.violations);
   return second.violations.length === 0
-    ? { ok: true, result: second.result }
+    ? passed(second)
     : { ok: false, violations: second.violations };
 }
+
+const passed = ({
+  result,
+  advisory,
+}: {
+  result: GenerateResult;
+  advisory: Violation[];
+}): Checked => ({
+  ok: true,
+  result,
+  advisory,
+});
 
 async function attempt(call: CheckedCall, previous: readonly Violation[]) {
   const { gateway, turn, input, tools } = call;
@@ -111,7 +90,12 @@ async function attempt(call: CheckedCall, previous: readonly Violation[]) {
     messages: input.history,
     tools,
   });
-  return { result, violations: await check(gateway, { turn, input, result }) };
+  const found = await check(gateway, { turn, input, result });
+  return {
+    result,
+    violations: found.filter((violation) => !ADVISORY.has(violation)),
+    advisory: found.filter((violation) => ADVISORY.has(violation)),
+  };
 }
 
 async function check(
@@ -125,6 +109,8 @@ async function check(
     forbiddenTerms: input.forbiddenTerms,
     // Times the tenant wrote anywhere in its profile are facts too (hours, knowledge, arrival).
     allowedTimes: [...profileTimes(input), ...offeredTimes(input), ...committedTimes(input)],
+    // H-123: only earlier offers and the agenda back "tenho às 9h"; the opening hours do not.
+    offeredTimes: [...offeredTimes(input), ...committedTimes(input)],
     patientTimes: textTimes(input, USER_ROLE, patientTimesIn),
     patientCents: textOf(input, USER_ROLE).flatMap(patientCentsIn),
     patientText: textOf(input, USER_ROLE).join('\n'),
@@ -141,7 +127,8 @@ async function check(
     knownNames: knownNames(input),
     facts: factsFromToolOutputs(toolOutputsOf(result.messages)),
   });
-  if (violations.length || input.profile.sensitivity !== Sensitivity.health) return violations;
+  const blocking = violations.some((violation) => !ADVISORY.has(violation));
+  if (blocking || input.profile.sensitivity !== Sensitivity.health) return violations;
   const { clinical } = await gateway.judge(turn, {
     state: { resposta_da_recepcao: result.text },
     questions: { clinical: JUDGE_QUESTIONS[JudgeQuestionId.clinicalAdvice] },
@@ -149,7 +136,7 @@ async function check(
   const advice =
     clinical?.kind === JudgeKind.noul &&
     clinical.probability >= JUDGE_THRESHOLDS[JudgeQuestionId.clinicalAdvice];
-  return advice ? [Violation.clinicalConduct] : [];
+  return advice ? [...violations, Violation.clinicalConduct] : violations;
 }
 
 interface NameSources {
