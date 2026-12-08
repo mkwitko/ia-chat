@@ -90,6 +90,8 @@ export interface AgentState {
   emailAsked?: boolean;
   /** H-99: an earlier reply already asked for the full name: book with the name given. */
   nameAsked?: boolean;
+  /** Lab daily 08/12/2026: the triage question is answered or was asked; never again. */
+  triageDone?: boolean;
   /** H-99: today's opening hours from the rules ("Hoje (terça) ..."), absent without rules. */
   today?: string;
   /** H-110: administrative fields (in words) the assistant may ask once after the booking. */
@@ -105,6 +107,8 @@ const EMAIL_ASKED =
   'Você já perguntou o e-mail nesta conversa: não pergunte de novo, nem ao confirmar outro agendamento.';
 const NAME_ASKED =
   'Você já pediu o nome completo nesta conversa: não peça de novo; use o nome que a pessoa deu (ou o do contato) e, quando ela escolher um horário, chame agendar com ele.';
+const TRIAGE_DONE =
+  'A triagem já está feita nesta conversa (a pessoa já disse há quanto tempo, ou você já perguntou): não pergunte o que incomoda nem há quanto tempo, nem comente que não vai perguntar.';
 /** H-110: optional, administrative, once; never a complaint or history (CLAUDE.md, M-03). */
 const preregistrationLine = (fields: readonly string[]): string =>
   `Cadastro opcional do paciente novo: só depois que agendar devolver sucesso, na mesma mensagem que confirma, peça uma vez, numa frase curta, ${fields.join(', ')}, e diga que pode pular. Se a pessoa responder, chame registrar_cadastro_do_contato só com o que ela disse; se não quiser ou não responder, não pergunte de novo. Nunca pergunte queixa, dor, histórico ou saúde. Não peça na resposta em que passa a conversa para o profissional.`;
@@ -183,6 +187,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
     state.emailAsked ? EMAIL_ASKED : '',
     state.nameAsked ? NAME_ASKED : '',
+    state.triageDone ? TRIAGE_DONE : '',
     state.preregistration?.length ? preregistrationLine(state.preregistration) : '',
     state.summary ? `Resumo da conversa anterior:\n${state.summary}` : '',
     state.firstMessage ? firstAnswerLine(profile, state) : '',

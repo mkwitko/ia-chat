@@ -20,7 +20,7 @@ describe('conversation agent (E-13)', () => {
     const fake = scripted([]);
     const reply = await agentWith(fake.model)(turnOf(scope, ['to com dor no peito agora']));
     expect(reply).toMatchObject({
-      text: `${AgentCopy.emergency(false)} Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo.`,
+      text: `${AgentCopy.emergency(false, true)} Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo.`,
       handoff: true,
       mode: 'send',
       model: 'none',
@@ -113,6 +113,10 @@ describe('conversation agent (E-13)', () => {
     expect(AgentCopy.emergency(true)).toContain('Já avisei o profissional');
     expect(AgentCopy.emergency(false)).not.toContain('avisei');
     expect(AgentCopy.emergency(false)).toContain('192');
+    // Lab daily 08/12/2026: the SAMU without "se for uma emergência"; no CVV for a bodily sign.
+    expect(AgentCopy.emergency(false, true)).not.toMatch(/se for uma emerg/i);
+    expect(AgentCopy.emergency(false, true)).not.toContain('188');
+    expect(AgentCopy.emergency(false)).toContain('188');
   });
 
   it('speaks as the professional without any introduction in that mode', async () => {

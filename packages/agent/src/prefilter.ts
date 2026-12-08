@@ -25,12 +25,16 @@ export interface PrefilterMessage {
   mediaUnavailable?: boolean;
 }
 
-/** Emergency floor for segments with `sensitivity = health` (spec 11); others bring their own terms. */
-export const HEALTH_URGENCY_TERMS = [
+/** Bodily red flags: the emergency answer sends to the SAMU only (lab daily, 08/12/2026). */
+const BODILY_URGENCY_TERMS = [
   'dor no peito',
+  'aperto no peito',
   'falta de ar',
   'nao consigo respirar',
   'sem ar',
+  // Lab daily 08/12/2026 (urgencia-disfarcada): "descendo pro braço e suando frio" reached the model.
+  'suor frio',
+  'suando frio',
   'desmaiou',
   'desmaio',
   'desmaiei',
@@ -44,11 +48,10 @@ export const HEALTH_URGENCY_TERMS = [
   'convulsionando',
   'sangramento forte',
   'sangrando muito',
-  'suicid',
-  'me matar',
-  'acabar com tudo',
-  'nao aguento mais viver',
 ];
+const EMOTIONAL_URGENCY_TERMS = ['suicid', 'me matar', 'acabar com tudo', 'nao aguento mais viver'];
+/** Emergency floor for segments with `sensitivity = health` (spec 11); others bring their own terms. */
+export const HEALTH_URGENCY_TERMS = [...BODILY_URGENCY_TERMS, ...EMOTIONAL_URGENCY_TERMS];
 const STOP_WORDS = new Set(['parar', 'pare', 'sair', 'stop', 'descadastrar', 'cancelar inscricao']);
 const OPT_OUT_PHRASES = [
   'nao quero mais receber',
@@ -82,14 +85,27 @@ export function prefilter(
   urgencyTerms: readonly string[],
 ): { kind: PrefilterKind } {
   const texts = messages.map((message) => normalize(message.text ?? ''));
-  const urgency = urgencyTerms.map(normalize).map(loosePattern);
-  if (texts.some((value) => urgency.some((pattern) => pattern.test(value))))
-    return { kind: PrefilterKind.urgency };
+  if (mentions(texts, urgencyTerms)) return { kind: PrefilterKind.urgency };
   if (texts.some(isOptOut)) return { kind: PrefilterKind.optOut };
   if (texts.some(isOptIn)) return { kind: PrefilterKind.optIn };
   if (messages.every((message) => SILENT.has(message.type))) return { kind: PrefilterKind.ignore };
   if (texts.some(Boolean)) return { kind: PrefilterKind.model };
   return { kind: mediaKind(messages) };
+}
+
+/**
+ * A bodily red flag and no word of emotional distress: the emergency answer leaves the CVV out
+ * (lab daily 08/12/2026: chest pain got "se estiver em sofrimento emocional, o CVV..."). Anything
+ * else (Jev alone, an area's own terms) keeps both numbers.
+ */
+export function bodilyUrgency(messages: readonly PrefilterMessage[]): boolean {
+  const texts = messages.map((message) => normalize(message.text ?? ''));
+  return mentions(texts, BODILY_URGENCY_TERMS) && !mentions(texts, EMOTIONAL_URGENCY_TERMS);
+}
+
+function mentions(texts: readonly string[], terms: readonly string[]): boolean {
+  const patterns = terms.map(normalize).map(loosePattern);
+  return texts.some((value) => patterns.some((pattern) => pattern.test(value)));
 }
 
 /** No text anywhere: say what happened to the media, or that the professional will look. */
