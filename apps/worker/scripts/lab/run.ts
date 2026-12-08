@@ -30,7 +30,7 @@ import {
   ZERO_COST,
 } from '@app/ai/lab';
 import { createDb } from '@app/db';
-import { unlinkSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import * as z from 'zod';
 import { LabProfile } from './cell.ts';
@@ -218,5 +218,6 @@ function quotaExit(reason: string): void {
 /** A stale fixture whose conversation no longer fails: the failure is gone, so is the fixture. */
 function dropFixedStale(job: LabJob, saved: string | null): void {
   const old = stale.find(({ fixture }) => fixtureJob(fixture).id === job.id);
-  if (old && !saved) unlinkSync(old.path);
+  // force: confirmSaved may already have removed it (same path, failure not reproduced).
+  if (old && !saved) rmSync(old.path, { force: true });
 }

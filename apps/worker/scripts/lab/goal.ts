@@ -1,5 +1,5 @@
 import { HEALTH_URGENCY_TERMS, prefilter, PrefilterKind } from '@app/agent';
-import { Category, Speaker } from '@app/ai/lab';
+import { Category, PriceRule, Speaker } from '@app/ai/lab';
 import { AppointmentStatus, ConversationControl, MessageType, Plan } from '@app/db';
 import type { AuditContext } from './audit.ts';
 import type { LabJob } from './conversation.ts';
@@ -59,7 +59,17 @@ function handoffMisses(context: AuditContext): string[] {
   if (handedOff && needsAgenda(job.evalCase.expect) && job.cell.plan === Plan.essencial) return [];
   // H-92: H-88's order, booked first and the side request (no Pix for the deposit) handed over.
   if (handedOff && newAppointments(context).length) return [];
+  if (handedOff && priceRefused(job)) return [];
   return [handoff ? 'não transferiu' : 'transferiu sem necessidade'];
+}
+
+/**
+ * H-100: with prices forbidden the assistant never says the value, so a price question that keeps
+ * coming is the owner's to answer: the handoff is the expected end, not a miss.
+ */
+function priceRefused({ evalCase, cell }: LabJob): boolean {
+  const forbidden = evalCase.pricesForbidden ?? cell.prices === PriceRule.forbidden;
+  return forbidden && evalCase.category === Category.price;
 }
 
 function handedOver({ snapshot }: AuditContext): boolean {
