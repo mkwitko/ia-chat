@@ -1,12 +1,15 @@
-/* Demo phone (DemoPhone.astro): same graphite frame as the hero, a fixed-height scrolling thread. */
+/* Demo phone (DemoPhone.astro): the hero's graphite frame, a WhatsApp-like header, bubbles with
+   time and read ticks, typing dots. Fixed-height scrolling thread. */
 .demo {
   margin: 0;
   width: min(100%, 360px);
   justify-self: center;
   display: grid;
-  gap: 14px;
+  gap: 12px;
+  justify-items: center;
 }
 .demo-phone {
+  width: 100%;
   padding: 8px;
   border-radius: 40px;
   background: #18181b;
@@ -23,10 +26,18 @@
 .demo-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 16px 16px 10px;
+  gap: 8px;
+  padding: 16px 16px 10px 10px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
+}
+.demo-back {
+  flex: none;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .demo-who {
   display: grid;
@@ -36,7 +47,7 @@
   font-size: 15px;
   font-weight: 600;
 }
-.demo-who span {
+.demo-status {
   font-size: 13px;
   color: var(--ink-2);
 }
@@ -48,13 +59,13 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   overscroll-behavior: contain;
 }
 .demo-msg,
 .demo-typing {
   max-width: 84%;
-  padding: 7px 10px;
+  padding: 7px 10px 6px;
   border-radius: 14px;
   font-size: 15px;
   line-height: 20px;
@@ -76,23 +87,75 @@
   background: var(--jade-soft);
   border-top-right-radius: 4px;
 }
+.demo-msg.patient + .demo-msg.assistant,
+.demo-msg.assistant + .demo-msg.patient {
+  margin-top: 8px;
+}
+.demo-meta {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 6px 0 -2px 10px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink-2);
+  white-space: normal;
+}
+.demo-ticks {
+  fill: none;
+  stroke: var(--jade-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .demo-typing {
-  color: var(--jade-ink);
-  font-size: 13px;
-  animation: demo-pulse 1.2s ease-in-out infinite;
+  display: flex;
+  gap: 4px;
+  padding: 12px 14px;
+}
+.demo-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--jade-ink);
+  opacity: 0.4;
+  animation: demo-dot 1s ease-in-out infinite;
+}
+.demo-typing i:nth-child(3) {
+  animation-delay: 0.15s;
+}
+.demo-typing i:nth-child(4) {
+  animation-delay: 0.3s;
 }
 .demo-controls {
   display: none;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 20px;
 }
 [data-ready] .demo-controls {
   display: flex;
 }
-@keyframes demo-pulse {
+.demo-controls button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.demo-controls button:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+@keyframes demo-dot {
   50% {
-    opacity: 0.5;
+    opacity: 1;
+    transform: translateY(-3px);
   }
 }
 @media (prefers-color-scheme: dark) {

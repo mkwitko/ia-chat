@@ -14,6 +14,9 @@ const PANEL = '[data-demo-panel]';
 const TAB_LINK = 'a[data-demo-tab]';
 const CURRENT = 'aria-current';
 const TYPING_LABEL = 'digitando…';
+const STATUS = '[data-demo-status]';
+const ONLINE_LABEL = 'online';
+const DOT_COUNT = 3;
 const IN_VIEW = 0.4;
 const OPENING_PAUSE_MS = 500;
 const GAP_MS = 700;
@@ -31,7 +34,7 @@ function scrollToEnd(thread: HTMLElement) {
 function makeTyping(): HTMLLIElement {
   const item = document.createElement('li');
   item.className = TYPING_CLASS;
-  item.textContent = TYPING_LABEL;
+  item.innerHTML = `<span class="sr-only">${TYPING_LABEL}</span>${'<i aria-hidden="true"></i>'.repeat(DOT_COUNT)}`;
   return item;
 }
 
@@ -45,8 +48,14 @@ class Player {
     this.thread = root.querySelector<HTMLElement>(THREAD) ?? root;
   }
 
+  private setStatus(label: string) {
+    const status = this.root.querySelector(STATUS);
+    if (status) status.textContent = label;
+  }
+
   private clearTyping() {
     this.root.querySelector(`.${TYPING_CLASS}`)?.remove();
+    this.setStatus(ONLINE_LABEL);
   }
 
   skip() {
@@ -73,10 +82,12 @@ class Player {
     const typing = makeTyping();
     if (message.classList.contains(ASSISTANT_CLASS)) {
       message.before(typing);
+      this.setStatus(TYPING_LABEL);
       scrollToEnd(this.thread);
     }
     await sleep(delayFor(message.textContent));
     typing.remove();
+    this.setStatus(ONLINE_LABEL);
     if (mine !== this.run) return;
     message.hidden = false;
     scrollToEnd(this.thread);
@@ -118,7 +129,10 @@ function initTabs(nav: HTMLElement) {
   for (const link of links) {
     link.addEventListener('click', (event) => {
       event.preventDefault();
-      showPanel(panels, links, link.hash.slice(1));
+      const slug = link.hash.slice(1);
+      showPanel(panels, links, slug);
+      // On a phone the list sits above the thread: bring the thread into view.
+      document.getElementById(slug)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   }
 }

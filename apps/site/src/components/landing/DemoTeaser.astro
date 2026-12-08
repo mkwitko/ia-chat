@@ -12,12 +12,15 @@ const [conversation] = DEMO_CONVERSATIONS;
     <section class="teaser wrap" aria-labelledby="demo">
       <header class="l-head">
         <h2 id="demo">Veja uma conversa de verdade.</h2>
-        <p>{HONEST_LABEL}</p>
+        <p>Do primeiro “oi” ao horário marcado.</p>
       </header>
       <div class="body">
         <DemoPhone conversation={conversation} controls={false} />
+        <p class="note">{HONEST_LABEL}</p>
         <p class="actions">
-          <a class="btn" href={DEMO_PATH}>Ver mais conversas</a>
+          <a class="btn" href={DEMO_PATH}>
+            Ver mais conversas
+          </a>
         </p>
       </div>
     </section>
@@ -30,8 +33,16 @@ const [conversation] = DEMO_CONVERSATIONS;
   }
   .body {
     display: grid;
-    gap: 20px;
+    gap: 16px;
     justify-items: center;
+  }
+  .note {
+    margin: 0;
+    max-width: 44ch;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink-2);
+    text-align: center;
   }
   .actions {
     margin: 0;
