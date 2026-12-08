@@ -4,12 +4,13 @@ import { Autonomy, MessageType, type Db } from '@app/db';
 import type { ModelMessage, ToolSet } from 'ai';
 import { randomUUID } from 'node:crypto';
 import { availabilityTool } from '../agenda-availability.ts';
-import { generateChecked, onlyThirdParty } from '../checked.ts';
+import { blockedText } from '../blocked.ts';
+import { generateChecked } from '../checked.ts';
 import { AgentCopy } from '../copy.ts';
 import { nextDayOnly } from '../hours.ts';
 import { identified, introducedAfter } from '../identity.ts';
 import type { AgentInput } from '../input.ts';
-import { bodilyUrgency, prefilter, PrefilterKind } from '../prefilter.ts';
+import { prefilter, PrefilterKind, urgencyClass } from '../prefilter.ts';
 import { loadTenantContext, type TenantContext } from '../profile.ts';
 import { loadReference, patientQuery } from '../reference.ts';
 import { AgendaToolName, handoffTool, ToolName, unansweredTool } from '../shared-tools.ts';
@@ -109,7 +110,7 @@ function fixedReply(input: AgentInput, last: string): string | undefined {
   const { kind } = prefilter(said, input.urgencyTerms);
   // The simulator warns nobody, so it shows the answer that promises no warning.
   if (kind === PrefilterKind.urgency)
-    return AgentCopy.emergency(false, bodilyUrgency(said), input.profile.identity);
+    return AgentCopy.emergency(false, urgencyClass(said), input.profile.identity);
   if (kind === PrefilterKind.optOut) return AgentCopy.optOutConfirmation;
   if (input.autonomy === Autonomy.off) return AgentCopy.away(input.profile);
   return undefined;
@@ -128,7 +129,12 @@ async function generate(
       input,
       tools,
     });
-    if (!checked.ok) return onlyThirdParty(checked.violations) ? privacy() : handoffNotice(input);
+    if (!checked.ok) {
+      // The last history message is the patient's; JSON.stringify, as in checked.ts.
+      const said = JSON.stringify(input.history.at(-1)?.content ?? '');
+      const text = blockedText(checked.violations, said);
+      return text ? fixedText(text) : handoffNotice(input);
+    }
     const { text, messages } = checked.result;
     return {
       text: identified(text, input),
@@ -142,8 +148,8 @@ async function generate(
   }
 }
 
-function privacy(): SimulationReply {
-  return { text: AgentCopy.otherPeople, fixed: true, handoff: false, sources: NO_SOURCES };
+function fixedText(text: string): SimulationReply {
+  return { text, fixed: true, handoff: false, sources: NO_SOURCES };
 }
 
 function handoffNotice(input: AgentInput): SimulationReply {

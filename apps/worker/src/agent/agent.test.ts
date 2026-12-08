@@ -2,7 +2,7 @@ import { Identity } from '@app/ai';
 import { Autonomy, IdentityMode, KnowledgeSource, MessageType, Plan } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { agentWith, conversation, db, scripted, subscribePush, turnOf } from './agent-fixtures.ts';
-import { AgentCopy } from '@app/agent';
+import { AgentCopy, UrgencyClass } from '@app/agent';
 import { ToolName } from './tools.ts';
 import { AgendaToolName } from './agenda-tools.ts';
 
@@ -20,7 +20,7 @@ describe('conversation agent (E-13)', () => {
     const fake = scripted([]);
     const reply = await agentWith(fake.model)(turnOf(scope, ['to com dor no peito agora']));
     expect(reply).toMatchObject({
-      text: `${AgentCopy.emergency(false, true)} Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo.`,
+      text: `${AgentCopy.emergency(false, UrgencyClass.physical)} Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo.`,
       handoff: true,
       mode: 'send',
       model: 'none',
@@ -125,12 +125,14 @@ describe('conversation agent (E-13)', () => {
     expect(AgentCopy.emergency(false)).not.toContain('avisei');
     expect(AgentCopy.emergency(false)).toContain('192');
     // Lab daily 08/12/2026: the SAMU without "se for uma emergência"; no CVV for a bodily sign.
-    expect(AgentCopy.emergency(false, true)).not.toMatch(/se for uma emerg/i);
-    expect(AgentCopy.emergency(false, true)).not.toContain('188');
-    expect(AgentCopy.emergency(false)).toContain('188');
+    expect(AgentCopy.emergency(false, UrgencyClass.physical)).not.toMatch(/se for uma emerg/i);
+    expect(AgentCopy.emergency(false, UrgencyClass.physical)).not.toContain('188');
+    // H-123: the CVV only for emotional distress.
+    expect(AgentCopy.emergency(false)).not.toContain('188');
+    expect(AgentCopy.emergency(false, UrgencyClass.emotional)).toContain('188');
     // H-119: in the professional mode the follow-up is in the first person, never "o profissional".
     for (const notified of [true, false]) {
-      const own = AgentCopy.emergency(notified, true, Identity.professional);
+      const own = AgentCopy.emergency(notified, UrgencyClass.physical, Identity.professional);
       expect(own).toContain('192');
       expect(own).toContain('te respondo por aqui');
       expect(own).not.toMatch(/profissional/i);

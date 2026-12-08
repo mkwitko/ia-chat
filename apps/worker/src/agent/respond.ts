@@ -1,22 +1,14 @@
-import {
-  BudgetExceededError,
-  JUDGE_QUESTIONS,
-  JUDGE_THRESHOLDS,
-  JudgeKind,
-  JudgeQuestionId,
-  modelKey,
-  type AiGateway,
-  type Violation,
-} from '@app/ai';
+import { BudgetExceededError, modelKey, type AiGateway, type Violation } from '@app/ai';
 import {
   AgentCopy,
   generateChecked,
   identified,
   introducedAfter,
-  onlyThirdParty,
-  bodilyUrgency,
+  blockedText,
+  urgencyClass,
   prefilter,
   PrefilterKind,
+  type UrgencyClass,
 } from '@app/agent';
 import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
@@ -25,6 +17,7 @@ import { recordConsentWords } from './client-consent.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { withPixCode } from './deposit.ts';
 import { refreshSummary } from './summary.ts';
+import { judgedUrgency } from './judged-urgency.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
 import { withBookingLink, type BookingLinkConfig } from './booking-link-tool.ts';
 
@@ -33,6 +26,7 @@ import { withBookingLink, type BookingLinkConfig } from './booking-link-tool.ts'
 const NO_MODEL = 'none';
 /** Violation names only, never the text (CLAUDE.md: logs carry no message content). */
 const VALIDATION_BLOCKED = 'agent.validation_blocked';
+const VALIDATION_ADVISORY = 'agent.validation_advisory';
 const NO_COST = 0n;
 
 export interface AgentDeps {
@@ -61,7 +55,7 @@ export function createConversationAgent(
     );
     const urgent = urgentReply(
       await canWarn(deps, turn.tenantId),
-      bodilyUrgency(turn.messages),
+      urgencyClass(turn.messages),
       input,
     );
     const prefiltered = await applyPrefilter(deps.db, turn, { input, urgent });
@@ -80,27 +74,6 @@ export function createConversationAgent(
     );
     return generate(deps, { turn, input });
   };
-}
-
-/** Jev complements the word list (spec 04); unavailable or below the threshold: go on. */
-async function judgedUrgency(
-  gateway: AiGateway,
-  turn: RespondInput,
-  urgent: TurnReply,
-): Promise<TurnReply | undefined> {
-  const mensagem = turn.messages
-    .map((message) => message.text ?? '')
-    .join('\n')
-    .trim();
-  if (!mensagem) return undefined;
-  const { urgent: judged } = await gateway.judge(turn, {
-    state: { mensagem },
-    questions: { urgent: JUDGE_QUESTIONS[JudgeQuestionId.urgent] },
-  });
-  const isUrgent =
-    judged?.kind === JudgeKind.noul &&
-    judged.probability >= JUDGE_THRESHOLDS[JudgeQuestionId.urgent];
-  return isUrgent ? urgent : undefined;
 }
 
 /** undefined: go on to the model. null or a reply: the pre-filter decided. */
@@ -146,8 +119,12 @@ async function generate(
     // Spec 04: failed the checks twice; the professional answers instead.
     if (!checked.ok) {
       (deps.log ?? NO_LOG)({ violations: checked.violations }, VALIDATION_BLOCKED);
-      return introducedReply(blockedReply(input, checked.violations), input);
+      const blocked = blockedReply(input, { turn, violations: checked.violations, effects });
+      return introducedReply(blocked, input);
     }
+    // H-123: advisory checks, names only (no message content).
+    if (checked.advisory.length)
+      (deps.log ?? NO_LOG)({ violations: checked.advisory }, VALIDATION_ADVISORY);
     const mode = input.autonomy === Autonomy.approve ? DeliveryMode.draft : DeliveryMode.send;
     const text = replyText(checked.result.text, { input, turn, link: effects.bookingLink });
     return {
@@ -213,8 +190,8 @@ function introducedReply(reply: TurnReply, input: AgentInput): TurnReply {
   return { ...reply, text: introducedAfter(reply.text, input) };
 }
 
-function urgentReply(notified: boolean, bodily: boolean, { profile }: AgentInput): TurnReply {
-  const text = AgentCopy.emergency(notified, bodily, profile.identity);
+function urgentReply(notified: boolean, urgency: UrgencyClass, { profile }: AgentInput): TurnReply {
+  const text = AgentCopy.emergency(notified, urgency, profile.identity);
   return { ...fixed(text, true), urgent: true };
 }
 
@@ -226,11 +203,25 @@ async function canWarn(deps: AgentDeps, tenantId: string): Promise<boolean> {
 }
 
 /** H-59: failed the checks twice; the professional answers, and the quality report counts it. */
-function blockedReply(input: AgentInput, violations: readonly Violation[]): TurnReply {
-  // H-120: only the privacy check failed: the fixed refusal, no handoff.
-  if (onlyThirdParty(violations))
-    return { ...fixed(AgentCopy.otherPeople, false), validationBlocked: true };
-  return { ...fixed(AgentCopy.handoffNotice(input.profile), true), validationBlocked: true };
+/** H-123: a check that is not about safety gets its fixed answer (`blockedText`), no handoff. */
+function blockedReply(
+  input: AgentInput,
+  {
+    turn,
+    violations,
+    effects,
+  }: { turn: RespondInput; violations: Violation[]; effects: ToolEffects },
+): TurnReply {
+  const said = turn.messages.map((message) => message.text ?? '').join('\n');
+  const text = blockedText(violations, said);
+  if (!text)
+    return { ...fixed(AgentCopy.handoffNotice(input.profile), true), validationBlocked: true };
+  // A held booking's Pix code still follows the fixed "reservado" answer.
+  return {
+    ...fixed(text, false),
+    ...withPixCode(text, { mode: DeliveryMode.send, code: effects.pixCode }),
+    validationBlocked: true,
+  };
 }
 
 /** Deterministic answers skip approval: an emergency message must not wait for a draft. */

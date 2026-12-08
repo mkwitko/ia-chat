@@ -25,11 +25,11 @@ describe('first visit before slots (H-118)', () => {
     expect(refusal).toContain('primeira consulta');
   });
 
-  it('lets the slots through once it is known or was asked', () => {
+  // H-123: asked and not answered counts as a first visit, not as a release.
+  it('lets the slots through once it is known to be a return', () => {
     for (const said of [
       signals({ patient: ['já vim antes, quero ajuste'] }),
       signals({ patient: ['quero marcar meu retorno'] }),
-      signals({ patient: ['ajuste'], assistant: ['É sua primeira consulta comigo?'] }),
       signals({ patient: ['ajuste'], booked: true }),
     ])
       expect(firstVisitRefusal(SERVICES, 'ajuste', said)).toBeNull();
@@ -71,13 +71,13 @@ describe('first visit before slots (H-118)', () => {
       ).toBeNull();
   });
 
-  it('"o primeiro horário" is no answer; other ways of asking count as asked', () => {
+  it('"o primeiro horário" is no answer; other ways of asking count as asked (H-123: first visit)', () => {
     const early = signals({ patient: ['quero o primeiro horário livre de ajuste'] });
     expect(firstVisitRefusal(SERVICES, 'ajuste', early)).toContain('primeira consulta');
     for (const asked of ['É sua 1ª consulta aqui?', 'Você já se consultou comigo antes?'])
       expect(
         firstVisitRefusal(SERVICES, 'ajuste', signals({ patient: ['ajuste'], assistant: [asked] })),
         asked,
-      ).toBeNull();
+      ).toContain('pela primeira vez');
   });
 });

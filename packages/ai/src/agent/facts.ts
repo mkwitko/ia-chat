@@ -25,6 +25,8 @@ const DEPOSIT_KEY = 'situacao_sinal';
 const DEPOSIT_PAID = 'pago';
 /** H-120: a booking held until the deposit is paid; it is reserved, not confirmed. */
 const DEPOSIT_WAITING = 'aguardando';
+const START_KEY = 'inicio';
+const ANY_TIME = '*';
 // H-112: consultar_descontos returns the ready amounts; they are facts like a catalogue price.
 const CENTS_KEYS = new Set([
   'valor_centavos',
@@ -60,6 +62,8 @@ export interface ToolFacts {
   names?: string[];
   /** H-120: a tool showed a deposit still waiting: the slot is only reserved. */
   depositWaiting?: boolean;
+  /** H-123: HH:MM of the appointments whose deposit waits; "*" when the tool gave no time. */
+  waitingTimes?: string[];
 }
 
 export interface ToolOutput {
@@ -79,6 +83,7 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     tools: [],
     tried: [],
     names: [],
+    waitingTimes: [],
   };
   for (const { tool, output } of outputs) {
     collect(output, facts);
@@ -97,7 +102,9 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     tools: [...new Set(facts.tools)],
     tried: [...new Set(facts.tried)],
     names: [...new Set(facts.names)],
-    ...(facts.depositWaiting ? { depositWaiting: true } : {}),
+    ...(facts.depositWaiting
+      ? { depositWaiting: true, waitingTimes: [...new Set(facts.waitingTimes)] }
+      : {}),
   };
 }
 
@@ -111,6 +118,7 @@ function collect(value: unknown, facts: Required<ToolFacts>): void {
     return;
   }
   if (!(value instanceof Object)) return;
+  if (DEPOSIT_KEY in value && value[DEPOSIT_KEY] === DEPOSIT_WAITING) waitingAt(value, facts);
   for (const [key, item] of Object.entries(value)) collectEntry(key, item, facts);
 }
 
@@ -145,6 +153,12 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
 function collectDeposit(status: unknown, facts: Required<ToolFacts>): void {
   if (status === DEPOSIT_PAID) facts.actions.push(ActionKind.paid);
   if (status === DEPOSIT_WAITING) facts.depositWaiting = true;
+}
+
+/** H-123: the appointment start next to a waiting deposit; without one, every booking waits. */
+function waitingAt(value: object, facts: Required<ToolFacts>): void {
+  const start = START_KEY in value ? ISO_TIME.exec(String(value[START_KEY]))?.[1] : undefined;
+  facts.waitingTimes.push(start ?? ANY_TIME);
 }
 
 function collectTime(value: string, facts: Required<ToolFacts>): void {
