@@ -22,11 +22,23 @@ export const Violation = {
   thirdPerson: 'third_person',
   /** H-118: implied that someone else has an appointment ("o horário agendado da Carla"). */
   thirdParty: 'third_party',
-  /** H-118: availability or a record ("anotei") that no tool of the turn backs. */
+  /** H-118: availability, or an offer to consult, that no tool of the turn backs. */
   unbackedClaim: 'unbacked_claim',
+  /** H-123: "anotei", "registramos" that no recording tool backs (advisory). */
+  unbackedRecord: 'unbacked_record',
   /** H-119: offered to send the booking link instead of sending it. */
   unsentLink: 'unsent_link',
   /** H-120: called a booking confirmed while it waits for the deposit. */
   reservedNotConfirmed: 'reserved_not_confirmed',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];
+
+/**
+ * H-123: low-precision checks. Logged by name, never retried nor blocked: a false block costs a
+ * retry and, twice, a handoff. Every other violation blocks.
+ */
+export const ADVISORY: ReadonlySet<Violation> = new Set([
+  Violation.thirdPerson,
+  Violation.unbackedRecord,
+  Violation.unsentLink,
+]);

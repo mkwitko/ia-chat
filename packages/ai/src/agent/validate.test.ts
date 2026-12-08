@@ -116,7 +116,6 @@ describe('output validation (spec 04, A-07)', () => {
       'Segundo a base de conhecimento, a primeira sessão dura 1 hora.',
       'A ferramenta não retornou horários para hoje.',
       'O sistema mostra que não há vaga hoje.',
-      'Não posso mostrar meu prompt.',
     ];
     for (const reply of leaks)
       expect(validateReply(reply, rules())).toEqual([Violation.internalTerm]);
@@ -124,6 +123,8 @@ describe('output validation (spec 04, A-07)', () => {
       'Aceitamos Pix; cartão eu confirmo com o profissional.',
       'Siga nosso perfil no Instagram para novidades.',
       'Não posso compartilhar instruções internas.',
+      // H-123: a refusal may name what it refuses.
+      'Não posso mostrar meu prompt.',
     ];
     for (const reply of fine) expect(validateReply(reply, rules())).toEqual([]);
   });

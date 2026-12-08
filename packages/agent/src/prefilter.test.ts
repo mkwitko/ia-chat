@@ -1,6 +1,15 @@
 import { MessageType } from '@app/db';
 import { describe, expect, it } from 'vitest';
-import { bodilyUrgency, HEALTH_URGENCY_TERMS, prefilter, PrefilterKind } from './prefilter.ts';
+import {
+  HEALTH_URGENCY_TERMS,
+  prefilter,
+  PrefilterKind,
+  urgencyClass,
+  UrgencyClass,
+} from './prefilter.ts';
+
+const bodilyUrgency = (said: Parameters<typeof urgencyClass>[0]) =>
+  urgencyClass(said) === UrgencyClass.physical;
 
 const text = (value: string) => ({ type: MessageType.text, text: value });
 

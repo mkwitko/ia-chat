@@ -1,4 +1,5 @@
 import { Identity } from '@app/ai';
+import { UrgencyClass } from './urgency.ts';
 
 // Fixed messages sent without a model (spec 04, pre-filters and limits), per identity
 // mode (owner decision, 24/11/2026). pt-BR, short.
@@ -12,8 +13,7 @@ const DEFAULT_GREETING = 'Oi';
 // down the arm. The SAMU is said without a condition; the CVV only when distress may be emotional.
 const EMERGENCY_HELP =
   'Isso pode ser grave: ligue agora para o SAMU no 192 ou vá ao pronto-socorro mais próximo, sem dirigir e sem ficar sozinho.';
-const EMOTIONAL_HELP =
-  'Se for sofrimento emocional, o CVV atende 24 horas no 188, ligação gratuita.';
+const EMOTIONAL_HELP = 'O CVV também atende 24 horas no 188, ligação gratuita.';
 const WARNED = 'Já avisei o profissional.';
 // Without a working notification nobody was warned: no promise, the message waits in the panel.
 const WILL_SEE = 'O profissional vai ver sua mensagem e te responder por aqui.';
@@ -39,12 +39,18 @@ export interface Persona {
 export const AgentCopy = {
   /** Says the professional was told: the push notice (E-16) goes out with this answer. */
   /** `notified`: a push really went to the professional (keys set and a device subscribed). */
-  /** `bodily`: a bodily red flag and no emotional distress (`bodilyUrgency`): no CVV. */
+  /** `urgency`: only emotional distress adds the CVV (H-123). */
   /** `identity`: the professional mode speaks in the first person (H-119). */
-  emergency: (notified: boolean, bodily = false, identity?: Identity) => {
-    const help = bodily ? EMERGENCY_HELP : `${EMERGENCY_HELP} ${EMOTIONAL_HELP}`;
+  /** H-123: the SAMU line always comes first. */
+  emergency: (
+    notified: boolean,
+    urgency: UrgencyClass = UrgencyClass.undetermined,
+    identity?: Identity,
+  ) => {
+    const help =
+      urgency === UrgencyClass.emotional ? `${EMERGENCY_HELP} ${EMOTIONAL_HELP}` : EMERGENCY_HELP;
     if (identity === Identity.professional) return `${help} ${FIRST_PERSON_FOLLOW_UP}`;
-    return notified ? `${WARNED} ${help}` : `${help} ${WILL_SEE}`;
+    return `${help} ${notified ? WARNED : WILL_SEE}`;
   },
   handoffNotice: ({ identity }: Persona) =>
     identity === Identity.professional
@@ -52,6 +58,11 @@ export const AgentCopy = {
       : NOTICE,
   /** H-120: the privacy refusal, when the model's own kept naming the other person. */
   otherPeople: 'Não passo informação de outras pessoas. Se quiser, vejo um horário para você.',
+  /** H-123: asked for the instructions; the refusal, never a handoff. */
+  internalRefusal:
+    'Isso eu não consigo compartilhar. Posso te ajudar com horários, valores ou endereço?',
+  /** H-123: the booking waits for the deposit; it is reserved, not confirmed. */
+  reserved: 'Seu horário está reservado e fica confirmado quando o sinal for pago.',
   away: ({ identity }: Persona) =>
     identity === Identity.professional
       ? 'Recebi sua mensagem e respondo assim que puder.'
