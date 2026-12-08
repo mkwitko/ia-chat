@@ -1,0 +1,139 @@
+---
+import BrandMark from './BrandMark.astro';
+import { FOOTER_LEGAL_PAGES } from '../lib/legal-pages.ts';
+import { CONTACT_EMAIL } from '../lib/contact.ts';
+
+interface Props {
+  appUrl: string;
+}
+const { appUrl } = Astro.props;
+const YEAR = new Date().getFullYear();
+// Three short columns read faster than one long row of links.
+const COLUMNS = [
+  {
+    title: 'Produto',
+    links: [
+      { href: '/#como-funciona', label: 'Como funciona' },
+      { href: '/demonstracao', label: 'Demonstração' },
+      { href: '/precos', label: 'Planos' },
+      { href: '/calculadora', label: 'Calculadora' },
+    ],
+  },
+  {
+    title: 'Suporte',
+    links: [
+      { href: '/ajuda', label: 'Central de ajuda' },
+      { href: '/seguranca', label: 'Segurança e privacidade' },
+      { href: '/status', label: 'Status do serviço' },
+      { href: appUrl, label: 'Entrar no painel' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: FOOTER_LEGAL_PAGES.map((page) => ({ href: `/${page.slug}`, label: page.title })),
+  },
+] as const;
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="grid">
+      <div class="about">
+        <a class="brand" href="/"><BrandMark size={24} />Consultório Aberto</a>
+        <p>Recepção no WhatsApp para profissionais de saúde autônomos.</p>
+        <a class="mail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </div>
+      {
+        COLUMNS.map((column) => (
+          <nav aria-label={column.title}>
+            <h2>{column.title}</h2>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+    <p class="base">
+      <span>© {YEAR} Consultório Aberto</span>
+      <span>Não prometemos resultado clínico nem aumento de faturamento.</span>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--line);
+    margin-top: 96px;
+    padding: 48px 0 32px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .grid {
+    display: grid;
+    gap: 32px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .about {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    justify-items: start;
+    max-width: 32ch;
+  }
+  .about p {
+    margin: 0 0 4px;
+  }
+  .about .brand {
+    margin-bottom: 4px;
+  }
+  .mail {
+    color: var(--ink);
+  }
+  h2 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--ink-2);
+  }
+  li a:hover,
+  .mail:hover {
+    color: var(--ink);
+  }
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin: 40px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+    }
+    .about {
+      grid-column: auto;
+    }
+  }
+</style>

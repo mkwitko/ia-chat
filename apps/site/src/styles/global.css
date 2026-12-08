@@ -281,38 +281,10 @@ a:hover {
     background: linear-gradient(var(--line), var(--line)) left center / 1px 24px no-repeat;
   }
 }
-footer.foot {
-  border-top: 1px solid var(--line);
-  margin-top: 96px;
-  padding: 32px 0 40px;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 20px;
-}
-.foot-grid {
-  display: grid;
-  gap: 8px;
-}
-.foot-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-}
-.foot-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink-2);
-}
 
 @media (min-width: 720px) {
   :root {
     --gutter: 32px;
-  }
-  .foot-grid {
-    gap: 24px;
-    grid-template-columns: 1fr auto;
-    align-items: start;
   }
 }
 @media (min-width: 1280px) {

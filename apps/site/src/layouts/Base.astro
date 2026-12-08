@@ -3,7 +3,7 @@ import '@fontsource-variable/geist/wght.css';
 import fontUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
-import { FOOTER_LEGAL_PAGES } from '../lib/legal-pages.ts';
+import Footer from '../components/Footer.astro';
 import { CONTACT_EMAIL } from '../lib/contact.ts';
 
 interface Props {
@@ -110,29 +110,7 @@ const isCurrent = (href: string) =>
     <main id="conteudo" class:list={[{ wrap: !bleed }]}>
       <slot />
     </main>
-    <footer class="foot">
-      <div class="wrap foot-grid">
-        <div>
-          <a class="brand" href="/"><BrandMark size={24} />Consultório Aberto</a>
-          <p>
-            Recepção no WhatsApp para profissionais de saúde. Não prometemos resultado clínico nem
-            aumento de faturamento.
-          </p>
-          <nav class="foot-links" aria-label="Site">
-            <a href="/precos">Planos</a>
-            <a href="/demonstracao">Demonstração</a>
-            <a href="/calculadora">Calculadora</a>
-            <a href="/ajuda">Ajuda</a>
-            <a href="/seguranca">Segurança e privacidade</a>
-            <a href="/status">Status</a>
-            <a href={APP_URL}>Entrar</a>
-          </nav>
-        </div>
-        <nav class="foot-links" aria-label="Documentos legais">
-          {FOOTER_LEGAL_PAGES.map((page) => <a href={`/${page.slug}`}>{page.title}</a>)}
-        </nav>
-      </div>
-    </footer>
+    <Footer appUrl={APP_URL} />
     {beaconToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beaconToken })}></script>}
     <script>
       // A tapped link in the phone menu closes it (same-page anchors keep <details> open).
