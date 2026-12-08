@@ -117,6 +117,13 @@ describe('conversation agent (E-13)', () => {
     expect(AgentCopy.emergency(false, true)).not.toMatch(/se for uma emerg/i);
     expect(AgentCopy.emergency(false, true)).not.toContain('188');
     expect(AgentCopy.emergency(false)).toContain('188');
+    // H-119: in the professional mode the follow-up is in the first person, never "o profissional".
+    for (const notified of [true, false]) {
+      const own = AgentCopy.emergency(notified, true, Identity.professional);
+      expect(own).toContain('192');
+      expect(own).toContain('te respondo por aqui');
+      expect(own).not.toMatch(/profissional/i);
+    }
   });
 
   it('speaks as the professional without any introduction in that mode', async () => {

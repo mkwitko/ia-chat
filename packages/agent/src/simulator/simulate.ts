@@ -108,7 +108,8 @@ function fixedReply(input: AgentInput, last: string): string | undefined {
   const said = [{ type: MessageType.text, text: last }];
   const { kind } = prefilter(said, input.urgencyTerms);
   // The simulator warns nobody, so it shows the answer that promises no warning.
-  if (kind === PrefilterKind.urgency) return AgentCopy.emergency(false, bodilyUrgency(said));
+  if (kind === PrefilterKind.urgency)
+    return AgentCopy.emergency(false, bodilyUrgency(said), input.profile.identity);
   if (kind === PrefilterKind.optOut) return AgentCopy.optOutConfirmation;
   if (input.autonomy === Autonomy.off) return AgentCopy.away(input.profile);
   return undefined;

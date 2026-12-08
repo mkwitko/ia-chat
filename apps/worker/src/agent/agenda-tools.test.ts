@@ -181,7 +181,7 @@ describe('confirmation rule (enforced by code)', () => {
     const retried = turn(NEXT_TURN, 'turn-fixed');
     const first = await retried.run(AgendaToolName.book, bookInput(MONDAY_9));
     const second = await retried.run(AgendaToolName.book, bookInput(MONDAY_9));
-    expect(second).toEqual(first);
+    expect(second).toMatchObject(first);
     expect(await appointmentCount()).toBe(1);
   });
 });

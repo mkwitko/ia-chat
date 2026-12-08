@@ -86,3 +86,34 @@ describe('claims no tool backs (H-118, E)', () => {
     expect(validateReply('Anotado com acento, Márcia!', rules({ facts: renamed }))).toEqual([]);
   });
 });
+
+describe('consult offered, not made (H-119, lab horario-inexistente)', () => {
+  const text =
+    'Aos domingos não há atendimento. Se quiser, posso consultar os horários mais próximos para o serviço que você procura.';
+
+  it('blocks offering to consult when no consult ran', () => {
+    expect(validateReply(text, rules())).toEqual([Violation.unbackedClaim]);
+  });
+
+  it('lets the offer through after a consult, even an empty one', () => {
+    const tried = { cents: [], times: [], actions: [], links: [], tools: ['consultar_horarios'] };
+    expect(validateReply(text, rules({ facts: tried }))).toEqual([]);
+  });
+});
+
+describe('booking link offered, not sent (H-119, lab so-interrogacao)', () => {
+  it('blocks offering the link without enviar_link_agendamento', () => {
+    for (const text of [
+      'Consultei o sábado e não há horário livre. Quer que eu te envie o link para conferir mais horários?',
+      'Se quiser, posso buscar outros dias ou enviar um link para você conferir mais opções.',
+    ])
+      expect(validateReply(text, rules())).toEqual([Violation.unsentLink]);
+  });
+
+  it('lets the link through once the tool made it, and other mentions of a link', () => {
+    const link = 'https://app.exemplo/agendar#t.s';
+    const sent = rules({ facts: { cents: [], times: [], actions: [], links: [link] } });
+    expect(validateReply(`Posso te mandar o link: ${link}`, sent)).toEqual([]);
+    expect(validateReply('Pode usar o link que te mandei ontem.', rules())).toEqual([]);
+  });
+});

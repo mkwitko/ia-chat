@@ -37,6 +37,16 @@ export const mentionsThirdParty = (text: string): boolean =>
 // ("anotei sua preferência"). "Não tenho" denies; "horário de atendimento" is the opening hours.
 const AVAILABILITY =
   /(?<!\p{L})(?:tenho|temos|há)\s+(?:\p{L}+\s+)?(?:horários?|vagas?)(?!\s+de\s+atendimento)/giu;
+// H-119 (lab horario-inexistente): "posso consultar os horários mais próximos" offers the consult
+// the reply should have made.
+// An offer is a sentence with "posso" / "quer que eu", an action verb and its object.
+const OFFER = /(?<!\p{L})(?:posso|quer|gostaria|prefere|deseja)(?!\p{L})/iu;
+const SENTENCES = /[.!?\n]+/;
+const offers = (text: string, verb: RegExp, object: RegExp): boolean =>
+  text.split(SENTENCES).some((part) => OFFER.test(part) && verb.test(part) && object.test(part));
+const CONSULT_VERB = /(?<!\p{L})(?:consult|verific|ver|olh|busc|procur)\p{L}*/iu;
+const SLOTS = /(?<!\p{L})(?:horários?|vagas?|agenda)(?!\p{L})/iu;
+const CONSULT_TOOL = 'consultar_horarios';
 const RECORDED =
   /(?<!\p{L})(?:anotei|anotad[oa]|registrei|registrad[oa]|avisei|encaminhei|repassei)(?!\p{L})/giu;
 const DENIED = /(?:^|\P{L})(?:não|nem)\s+(?:\p{L}+\s+)?$/iu;
@@ -62,6 +72,17 @@ export function unbackedClaim(
 ): boolean {
   const consulted = facts.times.length > 0 || knownSlots.length > 0 || timesIn(text).length > 0;
   if (!consulted && affirmed(text, AVAILABILITY)) return true;
+  // A consult that came back empty or refused ("primeira_vez") may offer another search.
+  const triedConsult = (facts.tools ?? []).includes(CONSULT_TOOL);
+  if (!consulted && !triedConsult && offers(text, CONSULT_VERB, SLOTS)) return true;
   const recorded = (facts.tools ?? []).some((tool) => RECORDING_TOOLS.has(tool));
   return !recorded && affirmed(text, RECORDED);
 }
+
+// H-119 (lab so-interrogacao): "quer que eu te envie o link?" offers the booking link instead of
+// sending it. Spec 05 (H-83): asked for more times or nothing served, the link goes out at once.
+const SEND_VERB = /(?<!\p{L})(?:envi|mand|pass)\p{L}*/iu;
+const LINK = /(?<!\p{L})link(?!\p{L})/iu;
+
+export const offersUnsentLink = (text: string, facts: ToolFacts): boolean =>
+  facts.links.length === 0 && offers(text, SEND_VERB, LINK);

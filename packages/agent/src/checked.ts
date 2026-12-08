@@ -50,8 +50,10 @@ const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'falou do profissional em terceira pessoa ("com o Dr. ..."); você é o próprio profissional: fale em primeira pessoa ("tenho às 9h", "te respondo por aqui"), sem o seu nome',
   [Violation.thirdParty]:
     'deu a entender que outra pessoa tem horário ou consulta; diga só que não passa informação de outras pessoas, sem confirmar nem negar nada sobre ela',
+  [Violation.unsentLink]:
+    'ofereceu mandar o link de agendamento em vez de mandar; chame enviar_link_agendamento e mande o link que ela devolver nesta resposta, sem perguntar antes',
   [Violation.unbackedClaim]:
-    'disse que tem horários sem consultar_horarios, ou que anotou ou registrou algo que nenhuma ferramenta registrou; consulte antes de falar em horários e não diga que anotou o que não foi registrado',
+    'disse que tem horários (ou ofereceu consultar) sem chamar consultar_horarios, ou que anotou ou registrou algo que nenhuma ferramenta registrou; consulte antes de falar em horários e não diga que anotou o que não foi registrado',
 };
 const RETRY_INTRO = 'Sua resposta anterior foi recusada pela verificação porque';
 const RETRY_OUTRO = 'Reescreva a resposta ao paciente sem isso.';

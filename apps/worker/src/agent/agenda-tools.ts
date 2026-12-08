@@ -22,6 +22,7 @@ import {
   PROPOSAL_KEY,
   whenLabel,
 } from '@app/agent';
+import { oncePerTurn } from './book-once.ts';
 import { propose } from './propose.ts';
 import { cancelTool, confirmTool, listTool, outcome, POLICY_FIRST } from './appointment-tools.ts';
 import type { ToolContext } from './tools.ts';
@@ -79,43 +80,48 @@ export function agendaTools(context: ToolContext, features: ReadonlySet<Feature>
   };
 }
 
+const bookInput = z.object({
+  servico: z.string().min(1),
+  inicio: instant,
+  nome_paciente: z.string().min(1).max(MAX_NAME_LENGTH),
+  confirmado: confirmed,
+  profissional: professionalArg,
+});
+
 function bookTool(context: ToolContext) {
-  const { db, tenantId } = context;
   return tool({
     description:
       'Agenda o horário que o paciente escolheu e confirmou. O horário precisa ter sido oferecido em uma mensagem anterior (por consultar_horarios ou pelo aviso da lista de espera).',
-    inputSchema: z.object({
-      servico: z.string().min(1),
-      inicio: instant,
-      nome_paciente: z.string().min(1).max(MAX_NAME_LENGTH),
-      confirmado: confirmed,
-      profissional: professionalArg,
-    }),
-    execute: async ({ servico, inicio, nome_paciente, confirmado, profissional }) => {
-      const service = await db.withTenant(tenantId, (tx) => findService(tx, servico));
-      if (!service) return serviceMissing;
-      if (shouldAskName(nome_paciente, await nameScene(context))) return ASK_NAME_FIRST;
-      const startsAt = new Date(inicio);
-      const choice = { serviceId: service.id, startsAt, confirmado, profissional };
-      const gate = await gateOf(context, choice);
-      if (gate.refusal) return gate.refusal;
-      if (!(await rememberName(context, nome_paciente))) return TURN_CHANGED;
-      if (context.proposeOnly)
-        return afterProposal(
-          propose(context, {
-            action: AgendaToolName.book,
-            serviceId: service.id,
-            professionalId: gate.professionalId,
-            startsAt: startsAt.toISOString(),
-            service: service.name,
-            when: whenLabel(startsAt, context.timezone),
-          }),
-        );
-      const deposit = await depositHold(context, service);
-      const slot = { serviceId: service.id, professionalId: gate.professionalId, startsAt };
-      return booked(context, await book(context, { ...slot, deposit }), deposit);
-    },
+    inputSchema: bookInput,
+    execute: (args) => oncePerTurn(context, () => bookOnce(context, args)),
   });
+}
+
+async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
+  const { db, tenantId } = context;
+  const { servico, inicio, nome_paciente, confirmado, profissional } = args;
+  const service = await db.withTenant(tenantId, (tx) => findService(tx, servico));
+  if (!service) return serviceMissing;
+  if (shouldAskName(nome_paciente, await nameScene(context))) return ASK_NAME_FIRST;
+  const startsAt = new Date(inicio);
+  const choice = { serviceId: service.id, startsAt, confirmado, profissional };
+  const gate = await gateOf(context, choice);
+  if (gate.refusal) return gate.refusal;
+  if (!(await rememberName(context, nome_paciente))) return TURN_CHANGED;
+  if (context.proposeOnly)
+    return afterProposal(
+      propose(context, {
+        action: AgendaToolName.book,
+        serviceId: service.id,
+        professionalId: gate.professionalId,
+        startsAt: startsAt.toISOString(),
+        service: service.name,
+        when: whenLabel(startsAt, context.timezone),
+      }),
+    );
+  const deposit = await depositHold(context, service);
+  const slot = { serviceId: service.id, professionalId: gate.professionalId, startsAt };
+  return booked(context, await book(context, { ...slot, deposit }), deposit);
 }
 
 /**

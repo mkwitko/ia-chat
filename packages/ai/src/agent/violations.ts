@@ -1,0 +1,30 @@
+// Spec 04, "Validação da saída": what the deterministic checks can refuse.
+
+export const Violation = {
+  empty: 'empty',
+  tooLong: 'too_long',
+  systemMarkup: 'system_markup',
+  forbiddenPrice: 'forbidden_price',
+  unknownPrice: 'unknown_price',
+  unknownTime: 'unknown_time',
+  /** H-95: a day with a time ("sábado, 9/1, às 8h") that no tool, state or earlier reply holds. */
+  unknownSlot: 'unknown_slot',
+  unconfirmedAction: 'unconfirmed_action',
+  /** H-52: said the payment arrived without a paid deposit from a tool. */
+  unconfirmedPayment: 'unconfirmed_payment',
+  forbiddenTerm: 'forbidden_term',
+  clinicalConduct: 'clinical_conduct',
+  /** H-83: a booking link that did not come from enviar_link_agendamento. */
+  unknownLink: 'unknown_link',
+  /** H-99: the prompt's wording (perfil, ferramenta, sistema...) said to the patient. */
+  internalTerm: 'internal_term',
+  /** H-118: in the professional's own voice, spoke of him in the third person. */
+  thirdPerson: 'third_person',
+  /** H-118: implied that someone else has an appointment ("o horário agendado da Carla"). */
+  thirdParty: 'third_party',
+  /** H-118: availability or a record ("anotei") that no tool of the turn backs. */
+  unbackedClaim: 'unbacked_claim',
+  /** H-119: offered to send the booking link instead of sending it. */
+  unsentLink: 'unsent_link',
+} as const;
+export type Violation = (typeof Violation)[keyof typeof Violation];
