@@ -13,6 +13,9 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgendaToolName } from './agenda-tools.ts';
 import { conversationTools, type ToolContext } from './tools.ts';
 
+/** H-122: a contact with a name on file; booking never asks it again. */
+const PATIENT_NAME = 'Paciente Fictício';
+
 // H-84 with the database and no model: in approve mode the effect tools only propose; the
 // approval runs the proposal through the guarded writes. And the state reads what committed.
 
@@ -48,7 +51,9 @@ beforeEach(async () => {
       data: { tenantId, name: 'Sessão', durationMinutes: 60, priceCents: 18_000 },
     });
     const channel = await tx.channel.create({ data: { tenantId, kind: 'cloud_api' } });
-    const contact = await tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}` } });
+    const contact = await tx.contact.create({
+      data: { tenantId, bsuid: `BR.${randomUUID()}`, name: PATIENT_NAME },
+    });
     const conversation = await tx.conversation.create({
       data: { tenantId, channelId: channel.id, contactId: contact.id },
     });
@@ -83,7 +88,7 @@ async function call(
 const bookInput = {
   servico: 'Sessão',
   inicio: MONDAY_9,
-  nome_paciente: 'Paciente Fictício',
+  nome_paciente: PATIENT_NAME,
   confirmado: true,
 };
 const appointments = () => db.withTenant(tenantId, (tx) => tx.appointment.findMany());
@@ -152,7 +157,7 @@ describe('approve mode (H-84)', () => {
   it('a slot taken in the meantime is refused, so the draft is not sent', async () => {
     const proposal = await proposedBooking();
     const other = await db.withTenant(tenantId, (tx) =>
-      tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}` } }),
+      tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}`, name: PATIENT_NAME } }),
     );
     const services = await db.withTenant(tenantId, (tx) => tx.service.findMany());
     await bookAppointment(db, {

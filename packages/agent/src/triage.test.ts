@@ -10,8 +10,8 @@ describe('triage done (lab daily 08/12/2026, sintoma)', () => {
       'to com dor no ciatico faz 1 semana, que alongamento eu faço?',
       'dói há três dias',
       'to com uma dor nas costas desde cedo',
-      'começou semana passada',
-      'já faz uns meses',
+      'a dor começou semana passada',
+      'travou faz uns meses',
     ])
       expect(triageDone([patient(said)])).toBe(true);
   });
@@ -40,5 +40,15 @@ describe('triage done (lab daily 08/12/2026, sintoma)', () => {
 
   it('"faz quanto tempo?" asked counts too', () => {
     expect(triageDone([reply('Faz quanto tempo que está assim?')])).toBe(true);
+  });
+
+  // H-122 (review item 11): a time span without a health word is no answer.
+  it('"since when" about something else does not count', () => {
+    for (const said of [
+      'Faz três dias que tento contato',
+      'Tem duas semanas que mandei o formulário',
+      'A reunião foi semana passada',
+    ])
+      expect(triageDone([patient(said)]), said).toBe(false);
   });
 });

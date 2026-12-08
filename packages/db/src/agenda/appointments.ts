@@ -171,7 +171,7 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
   if (done) return toView(done);
   const old = await ownedLive(tx, req);
   if (req.createdBy !== AppointmentCreator.human)
-    await assertNotice(tx, { startsAt: old.startsAt, now: req.now });
+    await assertNotice(tx, { startsAt: old.startsAt, now: req.now, serviceId: old.serviceId });
   await tx.appointment.update({
     where: { id: old.id },
     data: { status: AppointmentStatus.cancelled },
@@ -196,7 +196,11 @@ async function cancelIn(tx: Tx, req: CancelRequest): Promise<AppointmentView> {
   if (!found) throw new AgendaFailure(AgendaError.appointmentNotFound);
   if (found.status === AppointmentStatus.cancelled) return toView(found);
   if (req.createdBy !== AppointmentCreator.human)
-    await assertNotice(tx, { startsAt: found.startsAt, now: req.now });
+    await assertNotice(tx, {
+      startsAt: found.startsAt,
+      now: req.now,
+      serviceId: found.serviceId,
+    });
   const updated = await tx.appointment.update({
     where: { id: found.id },
     data: { status: AppointmentStatus.cancelled },

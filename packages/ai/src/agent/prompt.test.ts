@@ -89,6 +89,18 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
     expect(text(Identity.assistant)).not.toContain('A triagem já está feita');
   });
 
+  it('H-122: the insistence counters reach the state, only the kinds seen', () => {
+    const all = conversationBlocks(profile(Identity.assistant), {
+      ...state,
+      insistence: { discount: 2, out_of_hours: 0 },
+    })
+      .map((block) => block.text)
+      .join('\n');
+    expect(all).toContain('pedidos de desconto ou de preço diferente: 2');
+    expect(all).not.toContain('não atende no horário pedido');
+    expect(text(Identity.assistant)).not.toContain('Contagem do sistema');
+  });
+
   it('H-120: without a name, the choice of a slot asks it before agendar', () => {
     const all = (extra: Partial<typeof state>) =>
       conversationBlocks(profile(Identity.assistant), { ...state, ...extra })

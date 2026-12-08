@@ -7,6 +7,9 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgendaToolName } from './agenda-tools.ts';
 import { ToolName, conversationTools, type ToolContext } from './tools.ts';
 
+/** H-122: a contact with a name on file; booking never asks it again. */
+const PATIENT_NAME = 'Paciente Fictício';
+
 // E-20 with the database and no model: the confirmation rule is the code's, not the prompt's.
 
 const db = createDb(process.env.DATABASE_URL ?? '', { max: 4 });
@@ -42,7 +45,9 @@ beforeEach(async () => {
       data: { tenantId, name: 'Sessão', durationMinutes: 60, priceCents: 18_000 },
     });
     const channel = await tx.channel.create({ data: { tenantId, kind: 'cloud_api' } });
-    const contact = await tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}` } });
+    const contact = await tx.contact.create({
+      data: { tenantId, bsuid: `BR.${randomUUID()}`, name: PATIENT_NAME },
+    });
     const conversation = await tx.conversation.create({
       data: { tenantId, channelId: channel.id, contactId: contact.id },
     });
@@ -85,7 +90,7 @@ const offer = () =>
 const bookInput = (inicio: string, confirmado = true) => ({
   servico: 'Sessão',
   inicio,
-  nome_paciente: 'Paciente Fictício',
+  nome_paciente: PATIENT_NAME,
   confirmado,
 });
 const appointmentCount = () => db.withTenant(tenantId, (tx) => tx.appointment.count());
@@ -191,7 +196,7 @@ describe('failures never become claims (A-11)', () => {
     await offer();
     await turn(NEXT_TURN).run(AgendaToolName.book, bookInput(MONDAY_9));
     const other = await db.withTenant(tenantId, (tx) =>
-      tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}` } }),
+      tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}`, name: PATIENT_NAME } }),
     );
     const out = await turn(NEXT_TURN, randomUUID(), other.id).run(
       AgendaToolName.book,
@@ -273,7 +278,7 @@ describe('confirmar_presenca (reply "confirmar" to a reminder, RF-47)', () => {
   it('refuses an appointment that is not the contact own', async () => {
     const id = await booked();
     const other = await db.withTenant(tenantId, (tx) =>
-      tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}` } }),
+      tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}`, name: PATIENT_NAME } }),
     );
     expect(
       await turn(NEXT_TURN, randomUUID(), other.id).run(AgendaToolName.confirm, {

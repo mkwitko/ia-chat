@@ -1,4 +1,4 @@
-import { MS_PER_MINUTE } from '@app/core';
+import { MINUTES_PER_DAY, MS_PER_MINUTE, parseBusinessProfile } from '@app/core';
 import { AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import { loadScope, slotsIn, type AgendaScope } from './availability.ts';
@@ -11,11 +11,42 @@ import { AgendaError, AgendaFailure, MAX_FUTURE_APPOINTMENTS } from './types.ts'
 export const LIVE = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
 const ONE_MS = 1;
 
+/**
+ * H-122 (review item 9): a written policy ("manhã: até a noite anterior") is free text the code
+ * does not read; within a day of the visit the professional applies it, never the assistant.
+ */
+// ponytail: a written policy longer than a day (48 h) still relies on the prompt; a structured
+// notice per service is the upgrade.
+const WRITTEN_POLICY_NOTICE_MINUTES = MINUTES_PER_DAY;
+
+interface NoticeCheck {
+  startsAt: Date;
+  now: Date;
+  serviceId: string;
+}
+
 /** RF-44: inside the notice window the patient is handed to the professional instead. */
-export async function assertNotice(tx: Tx, { startsAt, now }: { startsAt: Date; now: Date }) {
+export async function assertNotice(tx: Tx, { startsAt, now, serviceId }: NoticeCheck) {
   const { cancelNoticeMinutes } = await loadScope(tx);
-  if (startsAt.getTime() - now.getTime() < cancelNoticeMinutes * MS_PER_MINUTE)
+  const notice = (await hasWrittenPolicy(tx, serviceId))
+    ? Math.max(cancelNoticeMinutes, WRITTEN_POLICY_NOTICE_MINUTES)
+    : cancelNoticeMinutes;
+  if (startsAt.getTime() - now.getTime() < notice * MS_PER_MINUTE)
     throw new AgendaFailure(AgendaError.tooLateToCancel);
+}
+
+/** The service's own cancellation policy or, without it, the clinic-wide one (H-80). */
+async function hasWrittenPolicy(tx: Tx, serviceId: string): Promise<boolean> {
+  const service = await tx.service.findUniqueOrThrow({
+    where: { id: serviceId },
+    select: { cancellationPolicy: true, tenantId: true },
+  });
+  if (service.cancellationPolicy?.trim()) return true;
+  const tenant = await tx.tenant.findUniqueOrThrow({
+    where: { id: service.tenantId },
+    select: { businessProfile: true },
+  });
+  return Boolean(parseBusinessProfile(tenant.businessProfile).cancellationPolicy?.trim());
 }
 
 export async function assertBelowLimit(tx: Tx, { contactId, now }: BookRequest) {

@@ -3,41 +3,41 @@
 /// RF-23b: resolved by bsuid first, then by phone_key (E.164 with the Brazilian
 /// mobile ninth digit removed, so both forms are the same contact).
 model Contact {
-  id              String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId        String         @map("tenant_id") @db.Uuid
-  bsuid           String?
-  phoneE164       String?        @map("phone_e164")
-  phoneKey        String?        @map("phone_key")
-  name            String?
+  id                String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId          String         @map("tenant_id") @db.Uuid
+  bsuid             String?
+  phoneE164         String?        @map("phone_e164")
+  phoneKey          String?        @map("phone_key")
+  name              String?
   /// H-53: CPF (digits) the professional accepted from a document image, field by field.
-  document        String?
-  birthDate       DateTime?      @map("birth_date") @db.Date
+  document          String?
+  birthDate         DateTime?      @map("birth_date") @db.Date
   /// H-82: optional e-mail the client gave the assistant or the owner typed. Never logged.
-  email           String?
-  consents        Json           @default("{}")
-  optOutAt        DateTime?      @map("opt_out_at") @db.Timestamptz
+  email             String?
+  consents          Json           @default("{}")
+  optOutAt          DateTime?      @map("opt_out_at") @db.Timestamptz
   /// Only evidence sets it: the default is a direct WhatsApp message; the panel sets the rest.
-  origin          ContactOrigin  @default(whatsapp_direct)
+  origin            ContactOrigin  @default(whatsapp_direct)
   /// H-110: what the patient answered to "como conheceu o consultório" (optional, never logged).
-  heardFrom       HeardFrom?     @map("heard_from")
+  heardFrom         HeardFrom?     @map("heard_from")
   /// Referral code or ad identifier; never personal data.
-  originRef       String?        @map("origin_ref")
+  originRef         String?        @map("origin_ref")
   /// The owner's manual stage; ignored once a newer message or appointment change arrives.
-  stageOverride   PipelineStage? @map("stage_override")
-  stageOverrideAt DateTime?      @map("stage_override_at") @db.Timestamptz
-  lostReason      LostReason?    @map("lost_reason")
+  stageOverride     PipelineStage? @map("stage_override")
+  stageOverrideAt   DateTime?      @map("stage_override_at") @db.Timestamptz
+  lostReason        LostReason?    @map("lost_reason")
   /// H-58 (Feature crm): the owner's own short labels. Free text, never health data; never read by the model.
-  tags            String[]       @default([])
+  tags              String[]       @default([])
   /// H-58 (Feature crm): private note of the owner. Never sent to the model, a report or a log.
-  notes           String?
+  notes             String?
   /// H-80: structured preferences the owner sets; the assistant uses them to address the client
   /// and to rank free slots. Never health data.
-  callName          String?    @map("call_name")
-  preferredPeriod   DayPeriod? @map("preferred_period")
+  callName          String?        @map("call_name")
+  preferredPeriod   DayPeriod?     @map("preferred_period")
   /// 0 = Sunday, like availability_rules.weekday.
-  preferredWeekdays Int[]      @default([]) @map("preferred_weekdays") @db.SmallInt
-  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  preferredWeekdays Int[]          @default([]) @map("preferred_weekdays") @db.SmallInt
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
@@ -67,26 +67,35 @@ enum DayPeriod {
 }
 
 model Conversation {
-  id               String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId         String              @map("tenant_id") @db.Uuid
-  channelId        String              @map("channel_id") @db.Uuid
-  contactId        String              @map("contact_id") @db.Uuid
-  control          ConversationControl @default(ai)
-  controlReason    String?             @map("control_reason")
-  controlChangedAt DateTime            @default(now()) @map("control_changed_at") @db.Timestamptz
-  pauseExpiresAt   DateTime?           @map("pause_expires_at") @db.Timestamptz
-  windowExpiresAt  DateTime?           @map("window_expires_at") @db.Timestamptz
-  turnVersion      Int                 @default(0) @map("turn_version")
+  id                 String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId           String              @map("tenant_id") @db.Uuid
+  channelId          String              @map("channel_id") @db.Uuid
+  contactId          String              @map("contact_id") @db.Uuid
+  control            ConversationControl @default(ai)
+  controlReason      String?             @map("control_reason")
+  controlChangedAt   DateTime            @default(now()) @map("control_changed_at") @db.Timestamptz
+  pauseExpiresAt     DateTime?           @map("pause_expires_at") @db.Timestamptz
+  windowExpiresAt    DateTime?           @map("window_expires_at") @db.Timestamptz
+  turnVersion        Int                 @default(0) @map("turn_version")
   /// First patient message not yet answered (E-11): the 20 s grouping cap counts from it.
-  pendingSince     DateTime?           @map("pending_since") @db.Timestamptz
+  pendingSince       DateTime?           @map("pending_since") @db.Timestamptz
   /// Summary of the history older than the last 20 messages (spec 04, "Contexto do prompt").
-  summary          String?
-  summaryUntil     DateTime?           @map("summary_until") @db.Timestamptz
+  summary            String?
+  summaryUntil       DateTime?           @map("summary_until") @db.Timestamptz
   /// Slots the assistant offered, checked before a booking (E-20). Array of {professionalId, serviceId, startsAt, offeredAt}.
-  offeredSlots     Json                @default("[]") @map("offered_slots")
-  unreadCount      Int                 @default(0) @map("unread_count")
-  lastMessageAt    DateTime?           @map("last_message_at") @db.Timestamptz
-  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  offeredSlots       Json                @default("[]") @map("offered_slots")
+  unreadCount        Int                 @default(0) @map("unread_count")
+  /// H-122: reply-state signals, booleans and counters only (never text); reset after a quiet day.
+  triageAsked        Boolean             @default(false) @map("triage_asked")
+  triageAnswered     Boolean             @default(false) @map("triage_answered")
+  insistDiscount     Int                 @default(0) @map("insist_discount")
+  insistException    Int                 @default(0) @map("insist_exception")
+  insistOutOfHours   Int                 @default(0) @map("insist_out_of_hours")
+  insistHealthAdvice Int                 @default(0) @map("insist_health_advice")
+  /// Last message the signals above have read.
+  signalsUntil       DateTime?           @map("signals_until") @db.Timestamptz
+  lastMessageAt      DateTime?           @map("last_message_at") @db.Timestamptz
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz
 
   tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   channel Channel @relation("Conversation_channel", fields: [tenantId, channelId], references: [tenantId, id], onDelete: Restrict)
@@ -193,24 +202,24 @@ model InboundEvent {
 }
 
 model Turn {
-  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId       String    @map("tenant_id") @db.Uuid
-  conversationId String    @map("conversation_id") @db.Uuid
-  version        Int
-  messageIds     String[]  @default([]) @map("message_ids") @db.Uuid
-  state          TurnState @default(pending)
+  id                String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid
+  conversationId    String    @map("conversation_id") @db.Uuid
+  version           Int
+  messageIds        String[]  @default([]) @map("message_ids") @db.Uuid
+  state             TurnState @default(pending)
   /// RF-13 "aprovar antes de enviar": the answer waiting for the professional.
-  draftText      String?   @map("draft_text")
+  draftText         String?   @map("draft_text")
   /// H-84: the action the draft proposes (agendar, remarcar...); runs only on approval.
-  proposal       Json?
+  proposal          Json?
   /// The draft's turn called transferir_para_humano; approving it hands the conversation off.
-  handoff        Boolean   @default(false)
-  model          String?
-  costMicroUsd   BigInt    @default(0) @map("cost_micro_usd")
+  handoff           Boolean   @default(false)
+  model             String?
+  costMicroUsd      BigInt    @default(0) @map("cost_micro_usd")
   /// H-59: failed the output checks twice and went to the professional (a flag, no text).
-  validationBlocked Boolean @default(false) @map("validation_blocked")
-  startedAt      DateTime  @default(now()) @map("started_at") @db.Timestamptz
-  finishedAt     DateTime? @map("finished_at") @db.Timestamptz
+  validationBlocked Boolean   @default(false) @map("validation_blocked")
+  startedAt         DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt        DateTime? @map("finished_at") @db.Timestamptz
 
   tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   conversation Conversation @relation("Turn_conversation", fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Restrict)

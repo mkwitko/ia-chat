@@ -39,6 +39,7 @@ export {
   type AgentState,
 } from './agent/prompt.ts';
 export type { AgentBusiness, AgentPackage, AgentPlace } from './agent/business.ts';
+export { InsistenceKind, type InsistenceCounts } from './agent/insistence.ts';
 export { openingWelcome } from './agent/business.ts';
 export {
   BOOKING_LINK_INSTRUCTION,
