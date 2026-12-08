@@ -49,6 +49,9 @@ const BODILY_URGENCY_TERMS = [
   'sangramento forte',
   'sangrando muito',
 ];
+// H-120 (lab fora-do-escopo): Jev alone flagged "dor forte na barriga" and the answer cited the
+// CVV. Pain is a sign of the body too; the CVV goes only where there is no such sign.
+const PAIN = /(?<!\p{L})(?:dor|dores|doendo|doi)(?!\p{L})/u;
 const EMOTIONAL_URGENCY_TERMS = ['suicid', 'me matar', 'acabar com tudo', 'nao aguento mais viver'];
 /** Emergency floor for segments with `sensitivity = health` (spec 11); others bring their own terms. */
 export const HEALTH_URGENCY_TERMS = [...BODILY_URGENCY_TERMS, ...EMOTIONAL_URGENCY_TERMS];
@@ -96,11 +99,12 @@ export function prefilter(
 /**
  * A bodily red flag and no word of emotional distress: the emergency answer leaves the CVV out
  * (lab daily 08/12/2026: chest pain got "se estiver em sofrimento emocional, o CVV..."). Anything
- * else (Jev alone, an area's own terms) keeps both numbers.
+ * else (Jev alone without pain, an area's own terms) keeps both numbers.
  */
 export function bodilyUrgency(messages: readonly PrefilterMessage[]): boolean {
   const texts = messages.map((message) => normalize(message.text ?? ''));
-  return mentions(texts, BODILY_URGENCY_TERMS) && !mentions(texts, EMOTIONAL_URGENCY_TERMS);
+  const bodily = mentions(texts, BODILY_URGENCY_TERMS) || texts.some((value) => PAIN.test(value));
+  return bodily && !mentions(texts, EMOTIONAL_URGENCY_TERMS);
 }
 
 function mentions(texts: readonly string[], terms: readonly string[]): boolean {

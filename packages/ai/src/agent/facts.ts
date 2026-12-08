@@ -23,6 +23,8 @@ const ACTION_BY_TOOL: Readonly<Record<string, ActionKind>> = {
 const TIME_KEYS = new Set(['inicio', 'fim', 'novo_inicio', 'start', 'expira_em']);
 const DEPOSIT_KEY = 'situacao_sinal';
 const DEPOSIT_PAID = 'pago';
+/** H-120: a booking held until the deposit is paid; it is reserved, not confirmed. */
+const DEPOSIT_WAITING = 'aguardando';
 // H-112: consultar_descontos returns the ready amounts; they are facts like a catalogue price.
 const CENTS_KEYS = new Set([
   'valor_centavos',
@@ -51,6 +53,8 @@ export interface ToolFacts {
   links: string[];
   /** H-118: tools that ran without error in the turn ("anotei" needs a recording one). */
   tools?: string[];
+  /** H-120: a tool showed a deposit still waiting: the slot is only reserved. */
+  depositWaiting?: boolean;
 }
 
 export interface ToolOutput {
@@ -60,6 +64,7 @@ export interface ToolOutput {
 
 export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts {
   const facts: Required<ToolFacts> = {
+    depositWaiting: false,
     cents: [],
     times: [],
     slots: [],
@@ -82,6 +87,7 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     actions: [...new Set(facts.actions)],
     links: [...new Set(facts.links)],
     tools: [...new Set(facts.tools)],
+    ...(facts.depositWaiting ? { depositWaiting: true } : {}),
   };
 }
 
@@ -108,7 +114,7 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
     return;
   }
   if (key === DEPOSIT_KEY) {
-    if (item === DEPOSIT_PAID) facts.actions.push(ActionKind.paid);
+    collectDeposit(item, facts);
     return;
   }
   if (key === PERCENT_KEY && Number.isInteger(item)) {
@@ -120,6 +126,11 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
     return;
   }
   collect(item, facts);
+}
+
+function collectDeposit(status: unknown, facts: Required<ToolFacts>): void {
+  if (status === DEPOSIT_PAID) facts.actions.push(ActionKind.paid);
+  if (status === DEPOSIT_WAITING) facts.depositWaiting = true;
 }
 
 function collectTime(value: string, facts: Required<ToolFacts>): void {

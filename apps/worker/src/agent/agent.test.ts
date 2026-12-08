@@ -100,6 +100,17 @@ describe('conversation agent (E-13)', () => {
     );
   });
 
+  it('H-120: a privacy refusal blocked twice gets the fixed refusal, not a handoff', async () => {
+    const scope = await conversation();
+    const fake = scripted([
+      { text: 'Não posso passar o horário da Carla.' },
+      { text: 'Não informo a consulta da Carla.' },
+    ]);
+    const reply = await agentWith(fake.model)(turnOf(scope, ['que horas a Carla marcou?']));
+    expect(reply).toMatchObject({ handoff: false, validationBlocked: true });
+    expect(reply?.text).toContain(AgentCopy.otherPeople);
+  });
+
   it('introduces itself according to the identity mode', () => {
     const persona = { assistantName: 'Assistente virtual', professionalName: 'Dra. Ana Exemplo' };
     expect(AgentCopy.identification({ ...persona, identity: Identity.assistant })).toBe(
