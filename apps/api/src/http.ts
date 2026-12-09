@@ -40,6 +40,10 @@ export const ErrorCode = {
   billingOff: 'billing_off',
   documentRequired: 'document_required',
   hoursRequired: 'hours_required',
+  /** Activation (H-128): no active service the patient can see. */
+  servicesRequired: 'services_required',
+  /** Activation (H-128): a visible service nobody performs. */
+  serviceWithoutProfessional: 'service_without_professional',
   noSubscription: 'no_subscription',
   alreadySubscribed: 'already_subscribed',
   /** The first month's charge is still open: the plan is fixed until it is paid. */

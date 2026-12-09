@@ -28,9 +28,13 @@ beforeAll(async () => {
   cookie = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, cookie);
   // No trial: a connected WhatsApp leaves the consultório in setup until the first payment.
-  await ctx.db.withTenant(tenantId, (tx) =>
-    tx.channel.create({ data: { tenantId, kind: 'cloud_api', status: 'connected' } }),
-  );
+  await ctx.db.withTenant(tenantId, async (tx) => {
+    await tx.channel.create({ data: { tenantId, kind: 'cloud_api', status: 'connected' } });
+    // H-128: activation also needs a service the patient can see.
+    await tx.service.create({
+      data: { tenantId, name: 'Avaliação', durationMinutes: 60, priceCents: 18_000 },
+    });
+  });
   await call('PUT', '/api/availability', { rules: [{ weekday: 2, start: '07:00', end: '20:00' }] });
 });
 afterAll(async () => {

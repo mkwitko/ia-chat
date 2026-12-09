@@ -107,7 +107,8 @@ export const ActivateCopy = defineMessages({
   [Locale.ptBR]: {
     title: TURN_ON,
     ready: 'Tudo configurado. Ao ligar, ele começa a sugerir respostas para você aprovar.',
-    notReady: 'Termine os itens marcados “Falta configurar” para poder ligar.',
+    notReady:
+      'Termine os itens marcados “Falta configurar” e o que aparece em “Confira sua configuração” para poder ligar.',
     firstMonth: (cents: number, percent: number) => {
       const discount = percent > 0 ? ` (com ${String(percent)}% de desconto da indicação)` : '';
       return `Ao ligar, cobramos o primeiro mês: ${formatCents(cents)}${discount}. O assistente começa a atender assim que o pagamento for confirmado.`;
@@ -119,6 +120,9 @@ export const ActivateCopy = defineMessages({
     done: 'Pronto. A fatura do primeiro mês chega por e-mail e fica em Assinatura; paga, o assistente começa a atender.',
     needsWhatsapp: 'Conecte o WhatsApp antes de ligar o assistente.',
     needsHours: 'Cadastre os horários de atendimento antes de ligar o assistente.',
+    needsService: 'Cadastre pelo menos um serviço que o paciente possa marcar antes de ligar.',
+    needsPerformer:
+      'Há um serviço sem ninguém para atender. Escolha quem faz cada serviço antes de ligar.',
     needsDocument: 'Informe o CPF ou CNPJ em Conta › Assinatura antes de ligar.',
     billingOff: 'A cobrança ainda não está disponível nesta conta. Fale com o suporte.',
     billingFailed:

@@ -119,11 +119,15 @@ describe('referral from sign-up to first payment', () => {
 
   it('activation takes the plan percentage off the first month only', async () => {
     const { call } = as(referred.cookie);
-    await ctx.db.withTenant(referred.id, (tx) =>
-      tx.channel.create({
+    await ctx.db.withTenant(referred.id, async (tx) => {
+      await tx.channel.create({
         data: { tenantId: referred.id, kind: 'cloud_api', status: 'connected' },
-      }),
-    );
+      });
+      // H-128: activation also needs a service the patient can see.
+      await tx.service.create({
+        data: { tenantId: referred.id, name: 'Avaliação', durationMinutes: 60, priceCents: 18_000 },
+      });
+    });
     await call('PUT', '/api/availability', {
       rules: [{ weekday: 2, start: '07:00', end: '20:00' }],
     });
