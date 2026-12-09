@@ -146,6 +146,7 @@ model Tenant {
   anamnesisForms       AnamnesisForm[]
   bookingLinks         BookingLink[]
   sessionCharges       SessionCharge[]
+  journeyEvents        JourneyEvent[]
   serviceDiscounts     ServiceDiscount[]
   imageReadings        ImageReading[]
   referralCredits      ReferralCredit[]

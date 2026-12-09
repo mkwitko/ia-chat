@@ -110,6 +110,7 @@ interface Detail {
   control: string;
   state: string;
   unreadCount: number;
+  journeyStage: string | null;
   draft: object | null;
   messages: { author: string; text: string | null; redacted: boolean }[];
 }
@@ -157,6 +158,15 @@ describe('list and detail', () => {
     expect(body.messages.map((m) => m.author)).toEqual(['patient', 'professional']);
     await post(`/api/conversations/${id}/read`, {});
     expect((await detail(id)).unreadCount).toBe(0);
+  });
+
+  it('shows the journey stage (JOR-02), null before the first event', async () => {
+    const id = await newConversation(ctx, tenantId);
+    expect((await detail(id)).journeyStage).toBeNull();
+    await ctx.db.withTenant(tenantId, (tx) =>
+      tx.conversation.update({ where: { id }, data: { journeyStage: 'slots_offered' } }),
+    );
+    expect((await detail(id)).journeyStage).toBe('slots_offered');
   });
 
   it('flags a message erased by the retention policy (H-34) without its text', async () => {

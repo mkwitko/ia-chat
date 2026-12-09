@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { AgendaToolName, HANDED_OVER, NOT_PERSISTED, ReceiptKind } from '@app/agent';
-import { AppointmentStatus, CalendarSyncState, type AppointmentView } from '@app/db';
+import {
+  AppointmentStatus,
+  CalendarSyncState,
+  JourneyEventKind,
+  type AppointmentView,
+} from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   createToolDb,
@@ -55,6 +60,7 @@ beforeEach(async () => {
 const scope = () => ({
   ...base,
   turnId: randomUUID(),
+  now: new Date(),
   effects: { handoff: false },
 });
 
@@ -92,6 +98,9 @@ describe('settle (post-commit read-back)', () => {
     expect(run.effects.handoff).toBe(true);
     const [event] = await opsEvents();
     expect(event).toMatchObject({ code: AgendaToolName.book, turnId: run.turnId });
+    // JOR-02: a booking that did not stick still started one.
+    const journey = await db.withTenant(base.tenantId, (tx) => tx.journeyEvent.findMany());
+    expect(journey.map((e) => e.kind)).toContain(JourneyEventKind.booking_started);
   });
 
   it('a row that is gone is not_persisted', async () => {

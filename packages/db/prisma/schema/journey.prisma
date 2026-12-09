@@ -1,0 +1,57 @@
+// JOR-02 (H-126): the patient's journey. Mirrors JourneyStage / JourneyEvent / JourneySource in
+// packages/core/src/journey. Ids and enums only: no message text, no complaint, no free field.
+
+enum JourneyStage {
+  new_contact
+  interest
+  service_clarified
+  slots_offered
+  booking_started
+  booked
+  confirmed
+  attended
+  follow_up
+}
+
+enum JourneyEventKind {
+  patient_message
+  price_asked
+  slots_offered
+  booking_started
+  booked
+  confirmed
+  attended
+  no_show
+  cancelled
+  follow_up_due
+}
+
+enum JourneySource {
+  patient
+  assistant
+  professional
+  system
+}
+
+/// One row per system event; `conversations.journey_stage` is the snapshot, written in the same
+/// transaction. Deleted with the contact (tenant erase).
+model JourneyEvent {
+  id             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  contactId      String           @map("contact_id") @db.Uuid
+  /// Null when the contact has no conversation yet (booked from the panel).
+  conversationId String?          @map("conversation_id") @db.Uuid
+  kind           JourneyEventKind
+  serviceId      String?          @map("service_id") @db.Uuid
+  /// The appointment the event is about, when there is one.
+  refId          String?          @map("ref_id") @db.Uuid
+  source         JourneySource
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  contact      Contact       @relation("JourneyEvent_contact", fields: [tenantId, contactId], references: [tenantId, id], onDelete: Restrict)
+  conversation Conversation? @relation("JourneyEvent_conversation", fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, contactId, createdAt])
+  @@map("journey_events")
+}

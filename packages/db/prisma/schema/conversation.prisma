@@ -52,6 +52,7 @@ model Contact {
   anamnesisForms      AnamnesisForm[]     @relation("AnamnesisForm_contact")
   bookingLinks        BookingLink[]       @relation("BookingLink_contact")
   sessionCharges      SessionCharge[]     @relation("SessionCharge_contact")
+  journeyEvents       JourneyEvent[]      @relation("JourneyEvent_contact")
   facts               ContactFact[]       @relation("ContactFact_contact")
 
   @@unique([tenantId, id])
@@ -95,6 +96,9 @@ model Conversation {
   insistHealthAdvice Int                 @default(0) @map("insist_health_advice")
   /// Last message the signals above have read.
   signalsUntil       DateTime?           @map("signals_until") @db.Timestamptz
+  /// JOR-02 (H-126): snapshot of the journey, written with each journey_events row; never in the prompt.
+  journeyStage       JourneyStage?       @map("journey_stage")
+  journeyStageAt     DateTime?           @map("journey_stage_at") @db.Timestamptz
   lastMessageAt      DateTime?           @map("last_message_at") @db.Timestamptz
   createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz
 
@@ -108,6 +112,7 @@ model Conversation {
   aiUsages          AiUsage[]          @relation("AiUsage_conversation")
   answerRatings     AnswerRating[]     @relation("AnswerRating_conversation")
   qualityReviews    QualityReview[]    @relation("QualityReview_conversation")
+  journeyEvents     JourneyEvent[]     @relation("JourneyEvent_conversation")
 
   @@unique([tenantId, id])
   @@unique([tenantId, channelId, contactId])

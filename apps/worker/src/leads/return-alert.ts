@@ -5,7 +5,15 @@ import {
   renderTemplate,
   returnAlertParams,
 } from '@app/core';
-import { Prisma, ScheduledMessageKind, ScheduledMessageState, type Tx } from '@app/db';
+import {
+  emitJourneyEvent,
+  JourneyEventKind,
+  JourneySource,
+  Prisma,
+  ScheduledMessageKind,
+  ScheduledMessageState,
+  type Tx,
+} from '@app/db';
 import { AlertEvent } from '@app/observability';
 import type { ReminderChannel } from '../reminders/deliver.ts';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
@@ -116,6 +124,8 @@ async function alert(tx: Tx, { deps, tenantId, businessName, item }: Ask) {
       state: ledgerState(result?.outcome),
     },
   });
+  const due = { kind: JourneyEventKind.follow_up_due, source: JourneySource.system };
+  await emitJourneyEvent(tx, { tenantId, contactId, ...due, refId: appointmentId, now: deps.now });
   return result?.outcome ?? null;
 }
 

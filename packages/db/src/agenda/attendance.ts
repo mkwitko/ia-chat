@@ -1,4 +1,9 @@
-import { AppointmentStatus } from '../../generated/prisma/enums.ts';
+import {
+  AppointmentCreator,
+  AppointmentStatus,
+  JourneyEventKind,
+} from '../../generated/prisma/enums.ts';
+import { agendaEvent, emitJourneyEvent } from '../journey/emit.ts';
 import type { Db } from '../index.ts';
 import { withStageSync } from '../customers/sync.ts';
 import { syncPackageDebit } from '../packages/debit.ts';
@@ -14,6 +19,10 @@ export type Attendance = (typeof Attendance)[keyof typeof Attendance];
 const STATUS_OF: Readonly<Record<Attendance, AppointmentStatus>> = {
   [Attendance.attended]: AppointmentStatus.completed,
   [Attendance.noShow]: AppointmentStatus.no_show,
+};
+const JOURNEY_OF: Readonly<Record<Attendance, JourneyEventKind>> = {
+  [Attendance.attended]: JourneyEventKind.attended,
+  [Attendance.noShow]: JourneyEventKind.no_show,
 };
 const MARKABLE: readonly AppointmentStatus[] = [
   AppointmentStatus.scheduled,
@@ -54,6 +63,8 @@ export async function markAttendance(
         appointmentId: found.id,
         attended: req.outcome === Attendance.attended,
       });
+      const byProfessional = { ...scope, createdBy: AppointmentCreator.human };
+      await emitJourneyEvent(tx, agendaEvent(byProfessional, JOURNEY_OF[req.outcome], found));
       return marked;
     });
     return { ok: true, value };

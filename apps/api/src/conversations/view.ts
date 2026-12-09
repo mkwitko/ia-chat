@@ -173,6 +173,8 @@ export async function readConversation(tx: Tx, conversationId: string) {
     state,
     handoffReason: handoffReasonOf({ ...row, needsYou: state === InboxState.needsYou }),
     unreadCount: row.unreadCount,
+    /** JOR-02 (H-126): where the patient is; shown to the professional, never to the model. */
+    journeyStage: row.journeyStage,
     draft: draft && draftView(draft),
     messages: messages.toReversed().map((m) => messageView(m, conversationId)),
     events: audit.map((entry) => controlEvent(entry.createdAt, entry.after)),

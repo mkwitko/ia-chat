@@ -10,6 +10,8 @@ type Eraser = (tx: Tx, tenantId: string) => Promise<{ count: number }>;
  * (numbers only). The unique tenant row stays, anonymized, because those rows point to it.
  */
 const ERASERS: readonly Eraser[] = [
+  // JOR-02: the journey goes with the contact.
+  (tx, tenantId) => tx.journeyEvent.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.aiUsage.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.answerRating.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.qualityReview.deleteMany({ where: { tenantId } }),

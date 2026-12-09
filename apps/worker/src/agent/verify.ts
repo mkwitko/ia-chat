@@ -1,11 +1,16 @@
 import {
+  AgendaToolName,
   NOT_PERSISTED,
   ReceiptKind,
   receiptOf,
+  startedBooking,
   toToolOutput,
   type ActionReceipt,
 } from '@app/agent';
 import {
+  emitJourneyEvent,
+  JourneyEventKind,
+  JourneySource,
   readOnly,
   recordOpsEvent,
   type AgendaResult,
@@ -13,6 +18,7 @@ import {
   type Db,
 } from '@app/db';
 import type { ToolContext } from './tools.ts';
+import { writeInTurn } from './turn-guard.ts';
 
 // JOR-01 (H-124): after an effect commits, the row is read back in a new (read-only) transaction
 // and the receipt is checked against it. A write the row does not show is never said as done: it
@@ -23,7 +29,15 @@ export const ACTION_NOT_PERSISTED = 'action_not_persisted';
 
 type Scope = Pick<
   ToolContext,
-  'db' | 'tenantId' | 'conversationId' | 'turnId' | 'timezone' | 'effects'
+  | 'db'
+  | 'tenantId'
+  | 'conversationId'
+  | 'contactId'
+  | 'turnId'
+  | 'turnVersion'
+  | 'now'
+  | 'timezone'
+  | 'effects'
 >;
 
 export interface Check {
@@ -57,7 +71,17 @@ export async function settle(
   const receipt = receiptOf(result, { reread, replay: check.replay ?? false });
   if (receipt.kind === ReceiptKind.rejected && receipt.reason === NOT_PERSISTED)
     await reportNotPersisted(scope, check.tool);
+  if (check.tool === AgendaToolName.book && startedBooking(receipt)) await bookingStarted(scope);
   return { receipt, output: toToolOutput(receipt, scope) };
+}
+
+/** JOR-02 (H-126): a refused or proposed booking moves the journey, under the turn guard. */
+export function bookingStarted(scope: Omit<Scope, 'turnId' | 'timezone' | 'effects'>) {
+  const { tenantId, contactId, conversationId, now } = scope;
+  const event = { kind: JourneyEventKind.booking_started, source: JourneySource.assistant };
+  return writeInTurn(scope, (tx) =>
+    emitJourneyEvent(tx, { tenantId, contactId, conversationId, ...event, now }),
+  );
 }
 
 /** A write the row read back does not show: the operator event and the handoff output. */
