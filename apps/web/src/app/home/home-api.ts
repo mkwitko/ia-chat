@@ -16,6 +16,26 @@ export interface HomeAppointment {
   serviceName: string;
 }
 
+/** H-132: why a booking is worth a phone call (rules, no score). */
+export const RiskReason = {
+  firstVisit: 'first_visit',
+  earlierNoShow: 'earlier_no_show',
+  bookedFarAhead: 'booked_far_ahead',
+  rescheduledOften: 'rescheduled_often',
+  reminderUnanswered: 'reminder_unanswered',
+} as const;
+export type RiskReason = (typeof RiskReason)[keyof typeof RiskReason];
+
+export interface CallItem {
+  id: string;
+  startsAt: string;
+  contactId: string;
+  patientName: string | null;
+  phone: string | null;
+  serviceName: string;
+  reasons: RiskReason[];
+}
+
 export interface EndingPackage {
   id: string;
   contactId: string;
@@ -55,6 +75,8 @@ export interface HomeView {
   };
   today: HomeAppointment[];
   toConfirm: HomeAppointment[];
+  /** H-132: "Vale confirmar por telefone", with the reasons. */
+  confirmByPhone: CallItem[];
   notBooked: { count: number; recoverable: number; items: CustomerSummary[] };
   /** Someone of the account already closed the "first booking" card. */
   firstBookingSeen: boolean;
