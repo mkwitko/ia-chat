@@ -1,0 +1,87 @@
+/* Shared by the differentiation sections of the home (HardCases, Journey, Versus, Guarantee, Risk).
+   Hairlines like Week; jade only on what the assistant says; phone first. Prefixed "lb-" because
+   this file is global. */
+.lb-block {
+  padding-top: 64px;
+}
+.lb-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.lb-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.lb-card h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.015em;
+}
+.lb-card p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.lb-bubbles {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.lb-bubbles p {
+  max-width: 90%;
+  padding: 7px 10px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink);
+}
+.lb-bubbles .patient {
+  justify-self: start;
+  background: var(--surface);
+  border-top-left-radius: 4px;
+}
+.lb-bubbles .assistant {
+  justify-self: end;
+  background: var(--jade-soft);
+  border-top-right-radius: 4px;
+}
+.lb-card .lb-proves {
+  font-size: 15px;
+  line-height: 22px;
+}
+.lb-proves strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.lb-note {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+@media (min-width: 720px) {
+  .lb-block {
+    padding-top: 96px;
+  }
+  .lb-cards.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .lb-cards.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lb-cards {
+    gap: 16px;
+  }
+}

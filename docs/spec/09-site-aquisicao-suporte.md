@@ -26,10 +26,15 @@ Enquanto não saem, o site funciona com lista de espera e convites em lotes. **D
 
 | Bloco | Conteúdo |
 |---|---|
-| Abertura | O problema em uma frase e a ação principal: "Converse com a demonstração no WhatsApp" |
+| Abertura | Posicionamento: "Sua recepção no WhatsApp" (responde, marca, lembra, preenche vaga, traz o paciente de volta; a conta mensal "em breve"). O problema em uma frase e a ação principal: "Converse com a demonstração no WhatsApp" |
 | Demonstração | Conversa real de exemplo e o botão para o número de demonstração |
 | Como funciona | Três passos: conectar o WhatsApp, cadastrar serviços e horários, ativar |
+| Casos difíceis | "Tente fazer ela errar": sete trocas fictícias (desconto, remédio, "pode ser quinta" com dois horários, marcar para a mãe, dor no peito, horário ocupado no Google Agenda, medo de agulha), cada uma com uma linha do que prova. Toda resposta é algo que o produto faz pelas regras do agente (H-162) |
+| Jornada do paciente | Antes de marcar, marcação, lembrete com botão, vaga preenchida pela lista de espera, avaliação e retorno, aprovar ou assumir, e a conta mensal ("em breve"). O plano de cada etapa vem de `FEATURE_PLAN` |
+| Agenda x recepção | App de agenda espera o paciente marcar sozinho; a recepção conversa até marcar e mostra a conta ("em breve"). Sem nome nem preço de concorrente |
+| Como garantimos | Preço, horário e marcação vêm do cadastro e da agenda por ferramentas; toda resposta é conferida antes de sair; nenhuma versão sai sem passar na bateria de casos críticos (H-140, H-141, `FIDELITY.md`). Sem percentuais nem nomes de modelo |
 | Controle | "Você responde pelo celular e o assistente se cala"; aprovar antes de enviar |
+| Começar sem medo | Configuração pelo seu áudio, mesmo número, aprovar antes de enviar, assumir com um toque, garantia de implantação (dias úteis de `SETUP_GUARANTEE_BUSINESS_DAYS`), sem fidelidade |
 | Segurança | Não inventa preço nem horário; não dá orientação clínica; LGPD |
 | Calculadora | Receita perdida por mensagens sem resposta e por faltas |
 | Preços | Tabela pública, franquia, custo estimado da Meta |

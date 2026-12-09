@@ -1,0 +1,34 @@
+---
+import { HARD_CASES } from '../../lib/hard-cases.ts';
+import './landing-blocks.css';
+---
+
+<section class="lb-block wrap" id="casos-dificeis" aria-labelledby="casos">
+  <header class="l-head">
+    <h2 id="casos">Tente fazer ela errar.</h2>
+    <p>Os pedidos que mais complicam um atendimento, e o que ela faz em cada um.</p>
+  </header>
+  <ul class="lb-cards two three">
+    {
+      HARD_CASES.map((item) => (
+        <li class="lb-card">
+          <h3>{item.title}</h3>
+          <div class="lb-bubbles" role="group" aria-label="No WhatsApp">
+            <p class="patient">
+              <span class="sr-only">Paciente: </span>
+              {item.patient}
+            </p>
+            <p class="assistant">
+              <span class="sr-only">Assistente: </span>
+              {item.assistant}
+            </p>
+          </div>
+          <p class="lb-proves">
+            <strong>O que prova:</strong> {item.proves}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="lb-note">Pacientes fictícios. O valor é o da primeira consulta do consultório piloto.</p>
+</section>
