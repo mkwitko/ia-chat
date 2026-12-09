@@ -9,6 +9,7 @@ export const OperatorAction = {
   tenantRead: 'operator.tenant_read',
   qualityReview: 'operator.quality_review',
   courtesy: 'operator.courtesy',
+  accessEnded: 'operator.access_ended',
 } as const;
 export const OPERATOR_ENTITY = 'operator_access';
 
@@ -33,6 +34,8 @@ export interface Grant {
   reason: string;
   grantedAt: Date;
   expiresAt: Date;
+  /** When the operator ended it early (an append-only `access_ended` row); null = ran its course. */
+  endedAt: Date | null;
 }
 
 export interface GrantRequest {
@@ -51,7 +54,7 @@ export async function createGrant(tx: Tx, request: GrantRequest): Promise<Grant>
     action: OperatorAction.accessGranted,
     details: { reason: input.reason, expiresAt: expiresAt.toISOString() },
   });
-  return { operatorId, reason: input.reason, grantedAt: now, expiresAt };
+  return { operatorId, reason: input.reason, grantedAt: now, expiresAt, endedAt: null };
 }
 
 /** Recent grants of the tenant, newest first (the owner's view and the operator's check). */
@@ -61,19 +64,45 @@ export async function recentGrants(tx: Tx): Promise<Grant[]> {
     orderBy: { createdAt: 'desc' },
     take: RECENT_GRANTS,
   });
+  const ends = await tx.auditLog.findMany({
+    where: { action: OperatorAction.accessEnded },
+    orderBy: { createdAt: 'desc' },
+    take: RECENT_GRANTS,
+  });
   return rows.flatMap((row) => {
     const details = grantDetails.safeParse(row.after);
     if (!details.success || !row.actorId) return [];
     const { reason, expiresAt } = details.data;
     const grantedAt = row.createdAt;
-    return [{ operatorId: row.actorId, reason, grantedAt, expiresAt: new Date(expiresAt) }];
+    // An end closes every grant the same operator opened before it.
+    const end = ends.find((e) => e.actorId === row.actorId && e.createdAt >= grantedAt);
+    const endedAt = end?.createdAt ?? null;
+    return [
+      { operatorId: row.actorId, reason, grantedAt, expiresAt: new Date(expiresAt), endedAt },
+    ];
   });
 }
 
-/** The grant that lets this operator read now, or null (none, or expired). */
+/** The grant that lets this operator read now, or null (none, expired or ended). */
 export async function activeGrant(tx: Tx, operatorId: string, now: Date): Promise<Grant | null> {
   const grants = await recentGrants(tx);
-  return grants.find((g) => g.operatorId === operatorId && g.expiresAt > now) ?? null;
+  return grants.find((g) => isOpen(g) && g.operatorId === operatorId && g.expiresAt > now) ?? null;
+}
+
+const isOpen = (grant: Grant) => grant.endedAt === null;
+
+/** Ends the operator's active grant now. False when there is none (nothing is written). */
+export async function endGrant(tx: Tx, request: Omit<GrantRequest, 'input'>): Promise<boolean> {
+  const { tenantId, operatorId, now } = request;
+  const grant = await activeGrant(tx, operatorId, now);
+  if (!grant) return false;
+  await auditOperator(tx, {
+    tenantId,
+    operatorId,
+    action: OperatorAction.accessEnded,
+    details: { grantedAt: grant.grantedAt.toISOString() },
+  });
+  return true;
 }
 
 export interface OperatorAudit {
