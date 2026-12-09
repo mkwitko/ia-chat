@@ -119,6 +119,23 @@ Cabem 52 conversa(s) por dia na cota grátis (192 Neurons cada).
 
 Nos seis candidatos (`--estimate 80` sem `--models`): 91.459 Neurons (10 dias de cota) e US$ 13,57 no gateway (Haiku e Luna US$ 0,23 cada, Gemini 3.8 Flash US$ 1,71, Terra US$ 2,28, Sonnet e Sol US$ 4,56 cada). A estimativa costuma ficar acima do real: as conversas acabam antes do sexto turno e o cache barateia a entrada.
 
+## Rótulo do dono no laboratório (H-136 a H-138)
+
+A régua é a [rubrica](rubrica.md): veredito Certo, Limítrofe ou Erro da IA, e, se quiser, um por dimensão (fatos, contexto, pedido, ação, regras e segurança, conversa). Os tipos de falha pertencem a uma dimensão cada (`KIND_DIMENSION` em `taxonomy.ts`).
+
+O conjunto de ouro do laboratório fica em três arquivos (`apps/worker/scripts/lab/gold/`): `dev.json` (41 conversas, ajuste), `regression.json` (4 falhas confirmadas pelo dono) e `holdout.json` (5, protegido). Saíram de `b6.json` e `b8.json` (que foram apagados; ids do lote 6 terminam em `#b6`): o holdout ficou só com conversas que nunca tiveram rótulo do dono nem calibração por item e cujo roteiro não aparece no `dev`. O holdout é congelado por `holdout.sha256` (ids e entrada do juiz; o rótulo do dono pode entrar) e o CI (`holdout.test.ts`) confere a soma e que nenhum trecho de 8 palavras dele aparece nas fontes do prompt, em `judge-examples.json` ou em `owner-criteria.ts`. Mudar o holdout exige decisão do dono registrada no README. Ele só vale como portão com ≥ 30 conversas rotuladas pelo dono: cresce com as conversas novas das rodadas autorizadas.
+
+Tudo abaixo é local e sem custo:
+
+```bash
+pnpm lab:gold-sheet                     # folha: discordâncias e limítrofes de dev e regression
+pnpm lab:gold-sheet --verdicts v.json   # idem, com os vereditos de `pnpm lab:gold --verdicts v.json`
+pnpm lab:gold-page                      # página com todo o holdout (a folha nunca o mostra)
+pnpm lab:gold-import respostas.json     # grava os rótulos do dono em cada arquivo
+```
+
+A folha (`data/gold-sheet.local.html`) mostra só as conversas de `dev` e `regression` em que o veredito já gravado do juiz discorda do rótulo, ou o rótulo é limítrofe, e que o dono ainda não decidiu. Sem `--verdicts`, usa as marcas do juiz guardadas em cada item na rodada do lote. Nem a folha nem a página mostram o rótulo do agente ou a saída do juiz. `pnpm lab:gold` não imprime linha por item do holdout nem o grava em `--verdicts`; limítrofes ficam fora da concordância e aparecem contados à parte.
+
 ## O que falta
 
 - A bateria de 80 casos (`pnpm eval`) ainda usa o avaliador antigo (`grader.ts`, GPT-6.2 Sol). Quando o juiz novo passar na calibração, trocar o avaliador da bateria por ele.

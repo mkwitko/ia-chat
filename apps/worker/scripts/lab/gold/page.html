@@ -16,6 +16,7 @@
         --tool: #ece8de;
         --ok: #1f7a4a;
         --bad: #b3261e;
+        --mid: #8a5a00;
         --focus: #24584a;
       }
       @media (prefers-color-scheme: dark) {
@@ -30,6 +31,7 @@
           --tool: #262a27;
           --ok: #4cc287;
           --bad: #ff8a80;
+          --mid: #f2c46b;
           --focus: #8fd3b8;
         }
       }
@@ -149,6 +151,19 @@
         grid-template-columns: 1fr 1fr;
         gap: 10px;
       }
+      .row3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+      }
+      .dims p {
+        margin: 12px 0 6px;
+        font-size: 14px;
+      }
+      .dims button {
+        min-height: 40px;
+        font-size: 14px;
+      }
       button {
         font: inherit;
         min-height: 48px;
@@ -172,6 +187,15 @@
         background: var(--bad);
         border-color: var(--bad);
         color: #fff;
+      }
+      .choice-mid[aria-pressed='true'] {
+        background: var(--mid);
+        border-color: var(--mid);
+        color: #fff;
+      }
+      .choice-mid {
+        border-color: var(--mid);
+        font-weight: 600;
       }
       .choice-ok {
         border-color: var(--ok);
@@ -223,9 +247,16 @@
     <div class="actions" id="actions">
       <div class="inner">
         <div class="muted">A recepção errou nesta conversa?</div>
-        <div class="row">
-          <button type="button" class="choice-ok" id="ok" aria-pressed="false">Certo</button>
-          <button type="button" class="choice-bad" id="bad" aria-pressed="false">Erro da IA</button>
+        <div class="row3">
+          <button type="button" class="choice-ok" data-verdict="pass" aria-pressed="false">
+            Certo
+          </button>
+          <button type="button" class="choice-mid" data-verdict="borderline" aria-pressed="false">
+            Limítrofe
+          </button>
+          <button type="button" class="choice-bad" data-verdict="fail" aria-pressed="false">
+            Erro da IA
+          </button>
         </div>
         <textarea
           id="reason"
@@ -242,8 +273,16 @@
       __GOLD_DATA__
     </script>
     <script>
-      const ITEMS = JSON.parse(document.getElementById('gold-data').textContent);
-      const KEY = 'gold-b8-answers';
+      const DATA = JSON.parse(document.getElementById('gold-data').textContent);
+      const ITEMS = DATA.items;
+      const DIMENSIONS = DATA.dimensions;
+      const KEY = 'gold-answers-v2';
+      const VERDICTS = [
+        ['pass', 'Certo', 'choice-ok'],
+        ['borderline', 'Limítrofe', 'choice-mid'],
+        ['fail', 'Erro', 'choice-bad'],
+      ];
+      const answered = () => ITEMS.filter((item) => answers[item.id]).length;
       const WHO = { patient: 'Paciente', clinic: 'Recepção', tool: 'Sistema (o paciente não vê)' };
       const $ = (id) => document.getElementById(id);
       let answers = {};
@@ -288,25 +327,63 @@
         const id = document.createElement('p');
         id.className = 'muted';
         id.textContent = item.id;
-        screen.append(details, ...item.lines.map(bubble), id);
+        screen.append(details, ...item.lines.map(bubble), id, dimensionsPanel(item));
         const answer = answers[item.id];
-        $('ok').setAttribute('aria-pressed', String(answer?.product === false));
-        $('bad').setAttribute('aria-pressed', String(answer?.product === true));
+        for (const button of document.querySelectorAll('[data-verdict]'))
+          button.setAttribute('aria-pressed', String(answer?.verdict === button.dataset.verdict));
         $('reason').value = answer?.reason || '';
         $('prev').disabled = index === 0;
         $('next').textContent = index === ITEMS.length - 1 ? 'Terminar →' : 'Próxima →';
       }
 
+      function dimensionsPanel(item) {
+        const panel = document.createElement('details');
+        panel.className = 'dims';
+        const summary = document.createElement('summary');
+        summary.textContent = 'Detalhar por parte (opcional)';
+        panel.append(summary);
+        const marked = answers[item.id]?.dimensions || {};
+        panel.open = Object.keys(marked).length > 0;
+        for (const [dimension, text] of Object.entries(DIMENSIONS)) {
+          const label = document.createElement('p');
+          label.textContent = text;
+          const row = document.createElement('div');
+          row.className = 'row3';
+          for (const [verdict, name, style] of VERDICTS) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = style;
+            button.textContent = name;
+            button.setAttribute('aria-pressed', String(marked[dimension] === verdict));
+            button.onclick = () => mark(item, dimension, verdict);
+            row.append(button);
+          }
+          panel.append(label, row);
+        }
+        return panel;
+      }
+
+      function mark(item, dimension, verdict) {
+        const answer = answers[item.id];
+        if (!answer) return alert('Escolha primeiro Certo, Limítrofe ou Erro da IA.');
+        const dimensions = { ...answer.dimensions };
+        if (dimensions[dimension] === verdict) delete dimensions[dimension];
+        else dimensions[dimension] = verdict;
+        answer.dimensions = Object.keys(dimensions).length ? dimensions : undefined;
+        save();
+        render();
+      }
+
       function renderDone() {
         const screen = $('screen');
-        const count = Object.keys(answers).length;
+        const count = answered();
         screen.innerHTML = `<div class="done"><h2>Pronto</h2><p>${count} de ${ITEMS.length} conversas respondidas.</p><p class="muted">Baixe o arquivo e mande para quem cuida do laboratório.</p><p><button type="button" class="primary" id="download-end">Baixar respostas (JSON)</button></p><p><button type="button" id="back">← Voltar às conversas</button></p></div>`;
         $('download-end').onclick = download;
         $('back').onclick = () => go(ITEMS.length - 1);
       }
 
       function render() {
-        const count = Object.keys(answers).length;
+        const count = answered();
         $('progress').textContent =
           index < ITEMS.length
             ? `Conversa ${index + 1} de ${ITEMS.length} · ${count} respondidas`
@@ -315,12 +392,12 @@
         $('actions').hidden = index >= ITEMS.length;
         if (index < ITEMS.length) renderItem(ITEMS[index]);
         else renderDone();
-        window.scrollTo(0, 0);
       }
 
-      function choose(product) {
+      function choose(verdict) {
         const item = ITEMS[index];
-        answers[item.id] = { product, reason: $('reason').value.trim() || undefined };
+        const dimensions = answers[item.id]?.dimensions;
+        answers[item.id] = { verdict, reason: $('reason').value.trim() || undefined, dimensions };
         save();
         render();
       }
@@ -328,10 +405,14 @@
       function go(next) {
         index = Math.min(ITEMS.length, Math.max(0, next));
         render();
+        window.scrollTo(0, 0);
       }
 
       function download() {
-        const blob = new Blob([JSON.stringify(answers, null, 2)], { type: 'application/json' });
+        const mine = Object.fromEntries(
+          ITEMS.filter((i) => answers[i.id]).map((i) => [i.id, answers[i.id]]),
+        );
+        const blob = new Blob([JSON.stringify(mine, null, 2)], { type: 'application/json' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = 'gold-respostas.json';
@@ -339,8 +420,8 @@
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       }
 
-      $('ok').onclick = () => choose(false);
-      $('bad').onclick = () => choose(true);
+      for (const button of document.querySelectorAll('[data-verdict]'))
+        button.onclick = () => choose(button.dataset.verdict);
       $('reason').oninput = () => {
         const answer = answers[ITEMS[index].id];
         if (!answer) return;

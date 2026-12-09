@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 // it again live. Code outside the prompt (validator, tools, state) is what replay measures, so
 // it is left out on purpose.
 
-const PROMPT_DIR = new URL('../../../../packages/ai/src/agent/', import.meta.url);
+export const PROMPT_DIR = new URL('../../../../packages/ai/src/agent/', import.meta.url);
 export const PROMPT_SOURCES = [
   'prompt.ts',
   'rules.ts',
