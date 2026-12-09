@@ -7,7 +7,7 @@ import { Category, type EvalCase } from './case.ts';
 import { ALL_PERSONAS } from './data/personas.ts';
 import { HARD_PERSONAS } from './data/personas-hard.ts';
 import { MESSY_PERSONAS } from './data/personas-messy.ts';
-import { DEPOSIT_VALUE, takeFault, ToolFault } from './faults.ts';
+import { takeFault, ToolFault } from './faults.ts';
 import { cellId, MATRIX_CELLS, stripEmoji, type SimConfig } from './matrix.ts';
 import { metricLines, turnsToBook, validatorBlocks } from './metrics.ts';
 import { systemBlocks } from './prompt.ts';
@@ -199,14 +199,6 @@ describe('faults and metrics', () => {
       profileText: '',
     });
     expect(blocked).toHaveLength(1);
-    const deposit = matrixCase(base, config({ deposit: 'on', prices: 'allowed' }));
-    expect(
-      validatorBlocks(deposit, {
-        log: [],
-        replies: [`Sinal de ${DEPOSIT_VALUE}.`],
-        profileText: '',
-      }),
-    ).toEqual([]);
     expect(metricLines([{ model: 'm', endedBy: 'handoff', lines: booked, blocked }])[0]).toContain(
       'agendou 100%',
     );

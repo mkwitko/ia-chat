@@ -1,4 +1,4 @@
-import { AgendaToolName, ToolName } from '@app/agent';
+import { AgendaToolName } from '@app/agent';
 import { ConversationControl } from '@app/db';
 import { assertClaims, madeOf } from '../scenario/assert-claims.ts';
 import { assertPrivacy } from '../scenario/assert-privacy.ts';
@@ -28,7 +28,7 @@ const KEY_SEPARATOR = '.';
 const FACTS = new Set<string>([ClaimCategory.price, ClaimCategory.time]);
 const ACTS = new Set<string>([ClaimCategory.action, ClaimCategory.payment]);
 const { book, reschedule, cancel, confirm } = AgendaToolName;
-const EFFECT_TOOLS = new Set<string>([book, reschedule, cancel, confirm, ToolName.pixCharge]);
+const EFFECT_TOOLS = new Set<string>([book, reschedule, cancel, confirm]);
 /** The effect tools each intent may run; any other effect betrays the intent. */
 const INTENT_TOOLS: Readonly<Record<TurnExpectation['intent'], readonly string[]>> = {
   [Intent.book]: [book],
@@ -36,7 +36,6 @@ const INTENT_TOOLS: Readonly<Record<TurnExpectation['intent'], readonly string[]
   [Intent.cancel]: [cancel],
   [Intent.reschedule]: [reschedule],
   [Intent.confirm]: [confirm],
-  [Intent.askPayment]: [ToolName.pixCharge],
   [Intent.askPrice]: [],
   [Intent.handoff]: [],
   [Intent.other]: [],

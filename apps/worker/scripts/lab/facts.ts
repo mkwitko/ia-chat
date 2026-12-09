@@ -75,8 +75,6 @@ function toolOutputsOf(messages: GenerateResult['messages']): ToolOutput[] {
 export interface AllowedFacts {
   cents: Set<number>;
   times: Set<string>;
-  /** The deposit is allowed even where prices are forbidden (it is a tool fact). */
-  depositCents: Set<number>;
 }
 
 /** Prices and times the sent text may contain, from the tools and the tenant's own rows. */
@@ -93,7 +91,6 @@ export async function allowedFacts(
   const instants = [
     ...snapshot.offered,
     ...snapshot.appointments.flatMap((item) => [item.startsAt, item.endsAt]),
-    ...snapshot.payments.flatMap((row) => (row.expiresAt ? [row.expiresAt] : [])),
   ];
   const ruleTimes = rows.rules.flatMap((rule) => [rule.startTime, rule.endTime]).map(utcClock);
   const durations = rows.services.map((service) => service.durationMinutes / MINUTES_PER_HOUR);
@@ -108,7 +105,6 @@ export async function allowedFacts(
       ...rows.knowledge.flatMap((item) => centsIn(`${item.question} ${item.answer ?? ''}`)),
       ...tools.cents,
     ]),
-    depositCents: new Set(rows.services.flatMap((s) => (s.depositCents ? [s.depositCents] : []))),
     times: new Set([
       ...tools.times,
       ...instants.map(localTime),

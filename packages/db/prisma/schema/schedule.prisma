@@ -1,4 +1,4 @@
-// Appointments, reminders and patient deposits.
+// Appointments and reminders.
 
 /// No two live appointments of a professional overlap: the exclusion constraint
 /// `appointments_no_overlap` (migration agenda) is the arbiter (A-10). It is not in this schema
@@ -34,7 +34,6 @@ model Appointment {
   rescheduledTo   Appointment? @relation("Appointment_rescheduled")
 
   scheduledMessages ScheduledMessage[] @relation("ScheduledMessage_appointment")
-  payments          Payment[]          @relation("Payment_appointment")
   packageEntries    PackageEntry[]     @relation("PackageEntry_appointment")
   anamnesisForms    AnamnesisForm[]    @relation("AnamnesisForm_appointment")
   bookingLinks      BookingLink[]      @relation("BookingLink_appointment")
@@ -122,35 +121,4 @@ enum ScheduledMessageState {
   sent
   cancelled
   failed
-}
-
-/// Patient deposit (Fase 4). The money goes to the professional's own account.
-model Payment {
-  id               String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId         String        @map("tenant_id") @db.Uuid
-  appointmentId    String?       @map("appointment_id") @db.Uuid
-  amountCents      Int           @map("amount_cents")
-  provider         String
-  providerChargeId String?       @map("provider_charge_id")
-  status           PaymentStatus @default(pending)
-  paidAt           DateTime?     @map("paid_at") @db.Timestamptz
-  /// H-52: a pending deposit past this instant releases the slot (sweep, every minute).
-  expiresAt        DateTime?     @map("expires_at") @db.Timestamptz
-  /// When the professional was told that a deposit waits for their confirmation.
-  notifiedAt       DateTime?     @map("notified_at") @db.Timestamptz
-  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
-
-  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  appointment Appointment? @relation("Payment_appointment", fields: [tenantId, appointmentId], references: [tenantId, id], onDelete: Restrict)
-
-  @@index([tenantId, appointmentId])
-  @@map("payments")
-}
-
-enum PaymentStatus {
-  pending
-  held
-  paid
-  expired
-  refunded
 }

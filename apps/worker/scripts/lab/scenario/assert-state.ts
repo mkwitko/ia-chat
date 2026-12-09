@@ -8,7 +8,6 @@ import type { ExpectedState } from './schema.ts';
 
 export interface ScenarioState {
   appointments: { start: string; status: string }[];
-  payments: string[];
   contactName: string | null;
   control: ConversationControl | null;
   journey: JourneyEventKind[];
@@ -27,7 +26,6 @@ export async function readState(db: Db, scope: StateScope): Promise<ScenarioStat
     const appointments = await tx.appointment.findMany({
       where: { contactId },
       orderBy: { startsAt: 'asc' },
-      include: { payments: { orderBy: { createdAt: 'asc' } } },
     });
     const conversation = scope.conversationId
       ? await tx.conversation.findUnique({ where: { id: scope.conversationId } })
@@ -38,7 +36,6 @@ export async function readState(db: Db, scope: StateScope): Promise<ScenarioStat
         start: row.startsAt.toISOString(),
         status: row.status,
       })),
-      payments: appointments.flatMap((row) => row.payments.map((payment) => payment.status)),
       contactName: contact.name,
       control: conversation?.control ?? null,
       journey: journey.map((event) => event.kind),
@@ -59,7 +56,6 @@ export function assertState(state: ScenarioState, expected: ExpectedState): stri
     const want = expected.appointments.map((item) => ({ ...item, start: iso(item.start) }));
     differs('appointments', want, state.appointments);
   }
-  if (expected.payments) differs('payments', expected.payments, state.payments);
   if (expected.contactName !== undefined)
     differs('contactName', expected.contactName, state.contactName);
   if (expected.control) differs('control', expected.control, state.control);

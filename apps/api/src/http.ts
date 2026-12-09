@@ -78,12 +78,6 @@ export const ErrorCode = {
   healthContent: 'health_content',
   /** H-79: the tone already has the maximum number of examples. */
   toneFull: 'tone_full',
-  /** H-107: no Pix key saved yet, so no charge code can be made. */
-  pixKeyMissing: 'pix_key_missing',
-  /** H-107: the item to charge (service or package) does not exist or has no price. */
-  chargeItemMissing: 'charge_item_missing',
-  /** H-107: the client has no conversation to send the charge to. */
-  noConversation: 'no_conversation',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

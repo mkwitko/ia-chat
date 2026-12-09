@@ -122,7 +122,6 @@ model Tenant {
   turns                Turn[]
   appointments         Appointment[]
   scheduledMessages    ScheduledMessage[]
-  payments             Payment[]
   slotWaitlistEntries  SlotWaitlistEntry[]
   slotOffers           SlotOffer[]
   contactFacts         ContactFact[]
@@ -143,12 +142,10 @@ model Tenant {
   qualityWeeks         QualityWeek[]
   qualityReviews       QualityReview[]
   answerRatings        AnswerRating[]
-  depositSettings      DepositSettings?
   assistantPlaybook    AssistantPlaybook?
   anamnesisSettings    AnamnesisSettings?
   anamnesisForms       AnamnesisForm[]
   bookingLinks         BookingLink[]
-  sessionCharges       SessionCharge[]
   journeyEvents        JourneyEvent[]
   satisfactionResponses SatisfactionResponse[]
   serviceDiscounts     ServiceDiscount[]

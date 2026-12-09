@@ -57,11 +57,9 @@ describe('repeated sentence', () => {
 });
 
 describe('reply length', () => {
-  it('fails a reply over the style limit, the welcome and a Pix code left out', () => {
+  it('fails a reply over the style limit, the welcome left out', () => {
     const long = 'palavra '.repeat(STYLE_LIMIT.short / 4);
     expect(run([patient('oi'), clinic(long)]).failures[0]).toMatch(/^too_long: resposta de \d+/u);
-    const pix = `Segue o Pix: ${'0'.repeat(STYLE_LIMIT.short)}`;
-    expect(run([patient('oi'), clinic(pix)]).passed).toContain(TextCheck.replyLength);
   });
 });
 

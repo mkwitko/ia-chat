@@ -36,7 +36,6 @@ export interface MediaDeps {
   log: (fields: object, message: string) => void;
   /** H-53: reads the patient's images (enabled kinds only); absent without the gateway. */
   readImage?: ReadDeps['readImage'];
-  onReceipt?: ReadDeps['onReceipt'];
 }
 
 interface Target {

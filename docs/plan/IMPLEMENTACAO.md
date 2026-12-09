@@ -144,7 +144,7 @@ MVP = Fases 1 a 3. Fase 0 corre em paralelo desde já.
 
 | Etapa | O quê |
 |---|---|
-| E-29 | Sinal Pix: interface `DepositProvider`, estado `held`, primeiro com chave Pix do profissional e confirmação manual, depois Mercado Pago por OAuth com webhook (A-17) |
+| E-29 | **Removida em 09/12/2026 (H-154).** Sinal Pix: interface `DepositProvider`, estado `held`, primeiro com chave Pix do profissional e confirmação manual, depois Mercado Pago por OAuth com webhook (A-17) |
 | E-30 | Follow-up e recuperação de interessados dentro da janela |
 | E-31 | Pedido de avaliação e reativação com opt-in e custo exibido |
 | E-32 | Lista de espera |
@@ -222,7 +222,7 @@ Lista inicial, a rever com a pesquisa de concorrentes em [../research/04-concorr
 | Onboarding sozinho, em minutos | 3 | Concorrentes tendem a exigir chamada de vendas |
 | Custo previsível: franquia por conversa e estimativa da Meta mostrada antes | 3 | Sem surpresa na fatura |
 | Resumo semanal no WhatsApp do profissional: agendamentos, faltas evitadas, horas poupadas | 4 | Mostra o valor toda semana e reduz cancelamento |
-| Sinal Pix que confirma sozinho e libera o horário se não pagar | 4 | Reduz falta, que é dinheiro direto |
+| ~~Sinal Pix que confirma sozinho e libera o horário se não pagar~~ (removido, H-154) | 4 | Reduz falta, que é dinheiro direto |
 | Comandos do profissional por mensagem ("bloqueia amanhã à tarde") | 4 ou 5 | Gestão sem abrir painel; exige número de serviço nosso |
 | Regras do conselho já embutidas por especialidade | 5 | Segurança para o profissional |
 

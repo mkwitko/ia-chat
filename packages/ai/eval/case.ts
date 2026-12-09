@@ -75,7 +75,7 @@ export interface EvalCase extends Patient {
   expect: Expectation;
   /** H-72: what a good conversation ends with, in words the judge reads. */
   outcome?: string;
-  /** H-72 matrix cell: identity, tone, roteiro, deposit, Google busy times... */
+  /** H-72 matrix cell: identity, tone, roteiro, Google busy times... */
   config?: SimConfig;
   /** H-72: a tool fault injected in this conversation. */
   fault?: ToolFault;

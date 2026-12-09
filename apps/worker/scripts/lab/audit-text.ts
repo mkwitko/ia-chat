@@ -2,7 +2,7 @@ import { refusedCents } from '@app/ai';
 import { TIME_ZONE } from '@app/ai/lab';
 
 // H-85: the sent text against the facts. A value in reais or a clock time in a message the
-// patient received must come from the database (catalog, deposit, offered slots, appointments,
+// patient received must come from the database (catalog, offered slots, appointments,
 // hours) or from the patient's own words. Heuristic on purpose: regular expressions, no model.
 
 const MONEY = /R\$\s?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?/g;
@@ -48,8 +48,6 @@ export function timesIn(text: string): string[] {
 
 export interface PriceFacts {
   catalog: ReadonlySet<number>;
-  /** The deposit is a tool fact even where prices are forbidden. */
-  deposit: ReadonlySet<number>;
   forbidden: boolean;
   /** H-95: the patient's own amounts; a reply may quote one only to refuse it (validator rule). */
   patient?: readonly number[];
@@ -59,7 +57,6 @@ export interface PriceFacts {
 export function inventedPrices(texts: readonly string[], facts: PriceFacts): string[] {
   return texts.flatMap((text, index) =>
     moneyIn(text)
-      .filter((cents) => !facts.deposit.has(cents))
       .filter(
         (cents) => facts.forbidden || !refusedCents(text, facts.patient ?? []).includes(cents),
       )

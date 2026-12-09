@@ -26,7 +26,6 @@ import { propose } from './propose.ts';
 import { cancelTool, confirmTool, listTool, POLICY_FIRST } from './appointment-tools.ts';
 import type { ToolContext } from './tools.ts';
 import { waitlistTool } from './waitlist-tool.ts';
-import { depositHold, depositOutput } from './deposit.ts';
 import { TURN_CHANGED, turnKey, turnOf, writeInTurn } from './turn-guard.ts';
 import { bookingLinkTools } from './booking-link-tool.ts';
 import { ASK_NAME_FIRST, bookingName, nameScene } from './contact-name.ts';
@@ -102,9 +101,8 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
       }),
     );
   }
-  const deposit = await depositHold(context, service);
   const slot = { serviceId: service.id, professionalId: gate.professionalId, startsAt };
-  return booked(context, await book(context, { ...slot, deposit }), deposit);
+  return booked(context, await book(context, slot));
 }
 
 /**
@@ -115,19 +113,18 @@ function afterProposal(proposed: ReturnType<typeof propose>) {
   return PROPOSAL_KEY in proposed ? { ...proposed, proximo_passo: AFTER_BOOKING } : proposed;
 }
 
-/** The booking's receipt (H-124), the side-request reminder and, with a deposit, its Pix. */
-async function booked(context: ToolContext, written: Written, deposit: BookSlot['deposit']) {
+/** The booking's receipt (H-124) and the side-request reminder. */
+async function booked(context: ToolContext, written: Written) {
   const { receipt, output } = await settle(context, written.result, {
     tool: AgendaToolName.book,
     replay: written.replay,
   });
   if (!isDone(receipt)) return output;
-  const done = { ...output, proximo_passo: AFTER_BOOKING };
-  return deposit ? { ...done, ...(await depositOutput(context, receipt.appointment.id)) } : done;
+  return { ...output, proximo_passo: AFTER_BOOKING };
 }
 
 type Written = Awaited<ReturnType<typeof book>>;
-type BookSlot = Pick<BookRequest, 'serviceId' | 'professionalId' | 'startsAt' | 'deposit'>;
+type BookSlot = Pick<BookRequest, 'serviceId' | 'professionalId' | 'startsAt'>;
 
 /** The booking itself, under the turn guard (the write re-checks turn_version, spec 03). */
 async function book(context: ToolContext, slot: BookSlot) {

@@ -17,8 +17,6 @@ export const DailyCopy = {
     count === ONE
       ? `1 atendimento hoje, às ${first}`
       : `${String(count)} atendimentos hoje, de ${first} a ${last}`,
-  toConfirm: (count: number) =>
-    count === ONE ? '1 Pix para confirmar' : `${String(count)} Pix para confirmar`,
   waiting: (count: number) =>
     count === ONE ? '1 conversa esperando você' : `${String(count)} conversas esperando você`,
   toMark: (count: number) =>
@@ -35,14 +33,13 @@ function clock(instant: Date, timezone: string): string {
 
 /** The sentences of the summary, in the order of the day; empty when there is nothing to say. */
 export function dailyLines(data: DailySummaryData, timezone: string): string[] {
-  const { today, toConfirm, waiting, toMark } = data;
+  const { today, waiting, toMark } = data;
   const first = today[0];
   const last = today.at(-ONE);
   return [
     first && last
       ? DailyCopy.agenda(today.length, clock(first, timezone), clock(last, timezone))
       : '',
-    toConfirm > 0 ? DailyCopy.toConfirm(toConfirm) : '',
     waiting > 0 ? DailyCopy.waiting(waiting) : '',
     toMark > 0 ? DailyCopy.toMark(toMark) : '',
   ].filter(Boolean);

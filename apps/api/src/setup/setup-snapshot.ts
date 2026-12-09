@@ -1,13 +1,12 @@
 import { centsIn } from '@app/ai';
 import {
-  Feature,
   parseBusinessProfile,
   parsePolicy,
   Sensitivity,
   type SetupSnapshot,
   type SnapshotKnowledge,
 } from '@app/core';
-import { CalendarStatus, ChannelStatus, featureEnabledIn, type Tx } from '@app/db';
+import { CalendarStatus, ChannelStatus, type Tx } from '@app/db';
 import { looksLikeHealth } from './tone-learn/select.ts';
 
 // H-128 (JOR-04): the picture of the setup the pure rules of packages/core read. Everything under
@@ -70,15 +69,15 @@ function readRows(tx: Tx, tenantId: string) {
     }),
     tx.serviceDiscount.findMany({ where: { active: true } }),
     tx.channel.count({ where: { status: ChannelStatus.connected } }),
-    tx.depositSettings.count(),
     tx.calendarIntegration.count({ where: { status: CalendarStatus.needs_reconnect } }),
-    featureEnabledIn(tx, tenantId, Feature.sessionPixCharge),
   ]);
 }
 
 export async function setupSnapshot(tx: Tx, tenantId: string): Promise<SetupSnapshot> {
-  const [tenant, services, team, rules, knowledge, discounts, channels, pixKeys, broken, pixOn] =
-    await readRows(tx, tenantId);
+  const [tenant, services, team, rules, knowledge, discounts, channels, broken] = await readRows(
+    tx,
+    tenantId,
+  );
   const profile = parseBusinessProfile(tenant.businessProfile);
   // H-45: a professional with no service link performs every service.
   const performers = (serviceId: string) =>
@@ -106,8 +105,6 @@ export async function setupSnapshot(tx: Tx, tenantId: string): Promise<SetupSnap
       // A rule that ends at midnight is stored as 00:00.
       endMinute: minuteOf(rule.endTime) || MINUTES_PER_DAY,
     })),
-    pixChargeOn: pixOn,
-    pixKeySet: pixKeys > 0,
     calendarError: broken > 0,
     healthArea: parsePolicy(tenant.specialtyPolicy?.rules).sensitivity === Sensitivity.health,
   };

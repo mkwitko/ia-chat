@@ -145,20 +145,6 @@ describe('approve mode (H-84)', () => {
     expect((await journey()).stage).toBe(JourneyStage.booked);
   });
 
-  it('sends the Pix code once: an approval replay does not return it again', async () => {
-    await db.withTenant(tenantId, async (tx) => {
-      await tx.service.updateMany({ data: { depositCents: 5_000 } });
-      await tx.depositSettings.create({
-        data: { tenantId, pixKey: 'pix@exemplo.com', receiverName: 'Clinica', city: 'Sao Paulo' },
-      });
-    });
-    const proposal = await proposedBooking();
-    const first = await executeProposal(scope(), proposal);
-    expect(first).toMatchObject({ ok: true, messages: [expect.any(String), expect.any(String)] });
-    const replay = await executeProposal(scope(), proposal);
-    expect(replay).toMatchObject({ ok: true, messages: [expect.any(String)] });
-  });
-
   it('a turn that moved on (new patient message) books nothing', async () => {
     const proposal = await proposedBooking();
     await db.withTenant(tenantId, (tx) =>

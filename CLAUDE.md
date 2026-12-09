@@ -17,7 +17,7 @@ Assistente de IA no WhatsApp para profissionais de saúde autônomos no Brasil. 
 - Autenticação: Better Auth com organizações.
 - IA: Vercel AI SDK atrás do AI Gateway interno (`packages/ai`), que chama os modelos pelo Vercel AI Gateway.
 - WhatsApp: dois adaptadores atrás de `ChannelAdapter`: Cloud API oficial (padrão) e conexão por QR code via gateway externo em contêiner (WAHA com motor GOWS no piloto), acessado por HTTP e webhooks. Não embutir Baileys. O domínio nunca sabe qual está em uso.
-- Pagamentos: Asaas para a nossa assinatura (`BillingProvider`); Pix do paciente pelo Asaas numa conta (subconta) do próprio profissional, com a chave Pix manual até o Asaas ser liberado (`DepositProvider`; decisão do dono, 09/12/2026). Nunca guardamos dinheiro de paciente.
+- Pagamentos: Asaas só para a nossa assinatura (`BillingProvider`). Recebimento de dinheiro de paciente está fora do escopo (H-154). Nunca guardamos dinheiro de paciente.
 
 ## Regras que não se quebram
 

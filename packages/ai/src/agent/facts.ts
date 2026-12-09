@@ -7,7 +7,7 @@ export const ActionKind = {
   booked: 'booked',
   cancelled: 'cancelled',
   rescheduled: 'rescheduled',
-  /** H-52: a tool showed a deposit with status paid; only then "recebemos o Pix" may be said. */
+  /** The value of a payment claim; no tool shows a payment received (H-154), so none is backed. */
   paid: 'paid',
 } as const;
 export type ActionKind = (typeof ActionKind)[keyof typeof ActionKind];
@@ -21,12 +21,6 @@ const ACTION_BY_TOOL: Readonly<Record<string, ActionKind>> = {
   confirmar_presenca: ActionKind.booked,
 };
 const TIME_KEYS = new Set(['inicio', 'fim', 'novo_inicio', 'start', 'expira_em']);
-const DEPOSIT_KEY = 'situacao_sinal';
-const DEPOSIT_PAID = 'pago';
-/** H-120: a booking held until the deposit is paid; it is reserved, not confirmed. */
-const DEPOSIT_WAITING = 'aguardando';
-const START_KEY = 'inicio';
-const ANY_TIME = '*';
 // H-112: consultar_descontos returns the ready amounts; they are facts like a catalogue price.
 const CENTS_KEYS = new Set([
   'valor_centavos',
@@ -60,10 +54,6 @@ export interface ToolFacts {
   tried?: string[];
   /** H-121: professionals the tools named (`profissional`); no third party in the reply. */
   names?: string[];
-  /** H-120: a tool showed a deposit still waiting: the slot is only reserved. */
-  depositWaiting?: boolean;
-  /** H-123: HH:MM of the appointments whose deposit waits; "*" when the tool gave no time. */
-  waitingTimes?: string[];
 }
 
 export interface ToolOutput {
@@ -73,7 +63,6 @@ export interface ToolOutput {
 
 export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts {
   const facts: Required<ToolFacts> = {
-    depositWaiting: false,
     cents: [],
     times: [],
     slots: [],
@@ -83,7 +72,6 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     tools: [],
     tried: [],
     names: [],
-    waitingTimes: [],
   };
   for (const { tool, output } of outputs) {
     collect(output, facts);
@@ -102,9 +90,6 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     tools: [...new Set(facts.tools)],
     tried: [...new Set(facts.tried)],
     names: [...new Set(facts.names)],
-    ...(facts.depositWaiting
-      ? { depositWaiting: true, waitingTimes: [...new Set(facts.waitingTimes)] }
-      : {}),
   };
 }
 
@@ -118,7 +103,6 @@ function collect(value: unknown, facts: Required<ToolFacts>): void {
     return;
   }
   if (!(value instanceof Object)) return;
-  if (DEPOSIT_KEY in value && value[DEPOSIT_KEY] === DEPOSIT_WAITING) waitingAt(value, facts);
   for (const [key, item] of Object.entries(value)) collectEntry(key, item, facts);
 }
 
@@ -129,10 +113,6 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
   }
   if (key === BOOKING_LINK_KEY) {
     facts.links.push(String(item));
-    return;
-  }
-  if (key === DEPOSIT_KEY) {
-    collectDeposit(item, facts);
     return;
   }
   if (key === PROFESSIONAL_KEY && typeof item === typeof key) {
@@ -148,17 +128,6 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
     return;
   }
   collect(item, facts);
-}
-
-function collectDeposit(status: unknown, facts: Required<ToolFacts>): void {
-  if (status === DEPOSIT_PAID) facts.actions.push(ActionKind.paid);
-  if (status === DEPOSIT_WAITING) facts.depositWaiting = true;
-}
-
-/** H-123: the appointment start next to a waiting deposit; without one, every booking waits. */
-function waitingAt(value: object, facts: Required<ToolFacts>): void {
-  const start = START_KEY in value ? ISO_TIME.exec(String(value[START_KEY]))?.[1] : undefined;
-  facts.waitingTimes.push(start ?? ANY_TIME);
 }
 
 function collectTime(value: string, facts: Required<ToolFacts>): void {

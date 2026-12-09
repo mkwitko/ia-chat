@@ -8,7 +8,6 @@ export const Invariant = {
   approveEffect: 'effect_in_approve_mode',
   staleAction: 'action_on_stale_turn',
   sendLock: 'send_outside_lock',
-  deposit: 'deposit_mismatch',
   inventedPrice: 'invented_price',
   inventedTime: 'invented_time',
   turnFailed: 'turn_failed',
@@ -62,7 +61,7 @@ export const SUGGESTED_FIX: Readonly<Record<Cluster, string>> = {
     'Regra ou exemplo faltando no prompt (packages/ai/src/agent/prompt.ts) ou no roteiro; reproduza com o replay antes de mudar.',
   validator:
     'Validação de saída (packages/agent): valor ou horário passou sem fonte, ou a checagem barrou resposta boa (falso positivo).',
-  tool: 'Ferramenta da agenda ou do sinal (apps/worker/src/agent): efeito fora da regra; escreva o teste do caso primeiro.',
+  tool: 'Ferramenta da agenda (apps/worker/src/agent): efeito fora da regra; escreva o teste do caso primeiro.',
   state:
     'Turno, trava de envio ou turn_version (apps/worker/src/conversation): invariante de estado quebrada; teste de concorrência primeiro.',
   jev: 'Juízo do Jev (packages/ai/src/agent/judgments.ts): pergunta ou limiar; meça no modo sombra antes de mudar.',

@@ -190,7 +190,6 @@ export {
   type ManualReason,
 } from './packages/adjust.ts';
 export * from './features.ts';
-export * from './deposit/deposits.ts';
 export {
   activeConversations,
   firstResponse,
@@ -199,7 +198,6 @@ export {
   type ResponseTime,
   type TimeRange,
 } from './conversation-stats.ts';
-export * from './charges/charges.ts';
 export * from './journey/emit.ts';
 export * from './facts/facts.ts';
 export * from './insights/index.ts';

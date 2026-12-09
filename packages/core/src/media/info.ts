@@ -29,8 +29,8 @@ export const mediaInfoSchema = z.object({
   key: z.string().optional(),
   /** Audio longer than MAX_AUDIO_SECONDS: only the first minutes were transcribed. */
   truncated: z.boolean().optional(),
-  /** H-53: what the image looked like to the reader; only the receipt changes what the model sees. */
-  reading: z.enum(ReadingKind).optional(),
+  /** H-53: what the image looked like to the reader. A legacy "pix_receipt" (H-154) reads as none. */
+  reading: z.enum(ReadingKind).optional().catch(undefined),
 });
 export type MediaInfo = z.infer<typeof mediaInfoSchema>;
 

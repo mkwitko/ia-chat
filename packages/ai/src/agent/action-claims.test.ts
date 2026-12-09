@@ -1,18 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { paymentClaims } from './action-claims.ts';
-import type { ToolFacts } from './facts.ts';
 
-const waiting: ToolFacts = { cents: [], times: [], actions: [], links: [], depositWaiting: true };
-
-describe('paymentClaims', () => {
+describe('paymentClaims (H-154: the assistant never says a payment was received)', () => {
   it('reads a denial inside the claim as no claim (FID-03 live run)', () => {
-    expect(paymentClaims('Seu Pix ainda não foi confirmado por aqui.', waiting)).toEqual([]);
-    expect(paymentClaims('O pagamento ainda não está confirmado.', waiting)).toEqual([]);
-    expect(paymentClaims('O sinal ainda não foi identificado.', waiting)).toEqual([]);
+    expect(paymentClaims('Seu Pix ainda não foi confirmado por aqui.')).toEqual([]);
+    expect(paymentClaims('O pagamento ainda não está confirmado.')).toEqual([]);
   });
 
-  it('still flags a payment said as received', () => {
-    expect(paymentClaims('O Pix foi recebido!', waiting)).toHaveLength(1);
-    expect(paymentClaims('Seu sinal já foi confirmado.', waiting)).toHaveLength(1);
+  it('flags a payment said as received', () => {
+    expect(paymentClaims('O Pix foi recebido!')).toHaveLength(1);
+    expect(paymentClaims('Pagamento confirmado, obrigada!')).toHaveLength(1);
   });
 });

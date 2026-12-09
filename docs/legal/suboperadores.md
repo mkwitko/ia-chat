@@ -25,7 +25,6 @@ Lista pública e versionada. Para cada fornecedor no exterior, o mecanismo de tr
 | --- | --- | --- | --- |
 | Meta Platforms (WhatsApp Business Platform, Cloud API) | Envio e recebimento das mensagens | Telefone, nome do perfil, mensagens e mídia | Exterior (provedor global) |
 | Google (Google Agenda) | Espelho da agenda, quando o Cliente conecta | Eventos de agendamento (horário e serviço) | Exterior (provedor global) |
-| Mercado Pago | Cobrança do sinal por Pix na conta do Cliente, quando usado | Valor e identificação da cobrança | Brasil  |
 
 ## Prestadores que tratam só dados dos nossos clientes (não de pacientes)
 

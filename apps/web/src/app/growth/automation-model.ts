@@ -16,7 +16,6 @@ export const Automation = {
   followUp: 'followUp',
   noShow: 'noShow',
   review: 'review',
-  depositExpired: 'depositExpired',
   waitlist: 'waitlist',
   reactivation: 'reactivation',
 } as const;
@@ -121,14 +120,6 @@ function growthCards({ followUp, review }: HubData, feature: Find): AutomationCa
 
 function slotCards(feature: Find): AutomationCard[] {
   return [
-    {
-      key: Automation.depositExpired,
-      title: items.depositExpired.title,
-      when: items.depositExpired.when,
-      preview: Copy.preview.depositExpired,
-      control: featureControl(feature(FeatureKey.pixDeposit)),
-      edit: Route.depositSettings,
-    },
     {
       key: Automation.waitlist,
       title: items.waitlist.title,

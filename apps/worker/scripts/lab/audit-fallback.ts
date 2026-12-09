@@ -1,4 +1,4 @@
-import { DEPOSIT, HOURS, isOn, MIN_CANCEL_HOURS, SERVICES, Speaker } from '@app/ai/lab';
+import { HOURS, MIN_CANCEL_HOURS, SERVICES, Speaker } from '@app/ai/lab';
 import { hhmm, localTime, timesIn } from './audit-text.ts';
 import type { LabConversation, LabJob } from './conversation.ts';
 import type { AllowedFacts } from './facts.ts';
@@ -21,12 +21,10 @@ export function heuristicFacts(
   const instants = [
     ...snapshot.offered,
     ...snapshot.appointments.flatMap((item) => [item.startsAt, item.endsAt]),
-    ...snapshot.payments.flatMap((row) => (row.expiresAt ? [row.expiresAt] : [])),
   ];
   const patient = run.lines.filter((line) => line.speaker === Speaker.patient);
   return {
     cents: new Set(SERVICES.map((service) => service.priceCents)),
-    depositCents: new Set(isOn(job.cell.deposit) ? [DEPOSIT.amountCents] : []),
     times: new Set([
       ...[...hours, ...durations, MIN_CANCEL_HOURS].map((value) => hhmm(value)),
       ...instants.map(localTime),

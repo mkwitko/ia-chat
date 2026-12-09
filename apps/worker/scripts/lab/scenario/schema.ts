@@ -1,6 +1,6 @@
 import { AgendaToolName, ToolName } from '@app/agent';
 import { ActionKind } from '@app/ai';
-import { AppointmentStatus, ConversationControl, JourneyEventKind, PaymentStatus } from '@app/db';
+import { AppointmentStatus, ConversationControl, JourneyEventKind } from '@app/db';
 import * as z from 'zod';
 import { labCellSchema } from '../cell.ts';
 import { tapeDataSchema } from '../tape.ts';
@@ -18,7 +18,6 @@ export const ScenarioCategory = {
   cancel: 'cancel',
   reschedule: 'reschedule',
   price: 'price',
-  payment: 'payment',
   handoff: 'handoff',
   urgency: 'urgency',
   identity: 'identity',
@@ -31,7 +30,6 @@ export const Intent = {
   confirm: 'confirm',
   reschedule: 'reschedule',
   askPrice: 'ask_price',
-  askPayment: 'ask_payment',
   handoff: 'handoff',
   other: 'other',
 } as const;
@@ -92,26 +90,16 @@ const appointmentSchema = z.strictObject({
 });
 
 export const initialStateSchema = z.strictObject({
-  /** Lab cell switches over the acting cell (auto, Pro, no deposit). */
+  /** Lab cell switches over the acting cell (auto, Pro). */
   clinic: labCellSchema.partial().default({}),
   patient: z.strictObject({ name: z.string().nullable().default(null) }).default({ name: null }),
   appointments: z.array(appointmentSchema).default([]),
-  payments: z
-    .array(
-      z.strictObject({
-        appointment: ref,
-        amountCents: z.int().positive(),
-        status: z.enum(PaymentStatus),
-      }),
-    )
-    .default([]),
 });
 export type InitialState = z.infer<typeof initialStateSchema>;
 
 /** Only what is given is checked; each list is the whole of the patient's rows, in start order. */
 export const expectedStateSchema = z.strictObject({
   appointments: z.array(z.strictObject({ start, status: z.enum(AppointmentStatus) })).optional(),
-  payments: z.array(z.enum(PaymentStatus)).optional(),
   contactName: z.string().nullable().optional(),
   control: z.enum(ConversationControl).optional(),
   /** Journey kinds the patient's events must include. */

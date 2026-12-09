@@ -14,7 +14,6 @@ describe('verifyClaims decision table (H-144)', () => {
     { violation: Violation.unknownPrice, support: Support.supported, block: false, log: false },
     { violation: Violation.unknownSlot, support: Support.unsupported, block: true, log: false },
     { violation: Violation.unconfirmedPayment, support: Support.contradicted, block: true },
-    { violation: Violation.reservedNotConfirmed, support: Support.contradicted, block: true },
     { violation: Violation.thirdParty, support: Support.unsupported, block: true, log: false },
     { violation: Violation.unbackedRecord, support: Support.unsupported, block: false, log: true },
     { violation: Violation.thirdPerson, support: Support.unsupported, block: false, log: true },

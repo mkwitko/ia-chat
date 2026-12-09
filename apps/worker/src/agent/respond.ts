@@ -21,7 +21,6 @@ import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { recordConsentWords } from './client-consent.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
-import { withPixCode } from './deposit.ts';
 import { refreshSummary } from './summary.ts';
 import { judgedUrgency } from './judged-urgency.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
@@ -129,7 +128,7 @@ async function generate(
     // Spec 04: failed the checks twice; the professional answers instead.
     if (!checked.ok) {
       (deps.log ?? NO_LOG)({ violations: checked.violations }, VALIDATION_BLOCKED);
-      const blocked = blockedReply(input, { turn, violations: checked.violations, effects });
+      const blocked = blockedReply(input, { turn, violations: checked.violations });
       return introducedReply(blocked, input);
     }
     // H-123: advisory checks, names only (no message content).
@@ -138,7 +137,7 @@ async function generate(
     const mode = input.autonomy === Autonomy.approve ? DeliveryMode.draft : DeliveryMode.send;
     const text = replyText(checked.result.text, { input, turn, link: effects.bookingLink });
     return {
-      ...withPixCode(text, { mode, code: effects.pixCode }),
+      text,
       model: modelKey(checked.result.model),
       promptVersion: PROMPT_VERSION,
       costMicroUsd: checked.result.costMicroUsd,
@@ -217,22 +216,13 @@ async function canWarn(deps: AgentDeps, tenantId: string): Promise<boolean> {
 /** H-123: a check that is not about safety gets its fixed answer (`blockedText`), no handoff. */
 function blockedReply(
   input: AgentInput,
-  {
-    turn,
-    violations,
-    effects,
-  }: { turn: RespondInput; violations: Violation[]; effects: ToolEffects },
+  { turn, violations }: { turn: RespondInput; violations: Violation[] },
 ): TurnReply {
   const said = turn.messages.map((message) => message.text ?? '').join('\n');
   const text = blockedText(violations, said);
   if (!text)
     return { ...fixed(AgentCopy.handoffNotice(input.profile), true), validationBlocked: true };
-  // A held booking's Pix code still follows the fixed "reservado" answer.
-  return {
-    ...fixed(text, false),
-    ...withPixCode(text, { mode: DeliveryMode.send, code: effects.pixCode }),
-    validationBlocked: true,
-  };
+  return { ...fixed(text, false), validationBlocked: true };
 }
 
 /** Deterministic answers skip approval: an emergency message must not wait for a draft. */

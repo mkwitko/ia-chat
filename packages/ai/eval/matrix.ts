@@ -12,8 +12,8 @@ import { FORMAL_EXAMPLES, INFORMAL_EXAMPLES, PLAYBOOK_STEPS } from './data/matri
 import { cartesianSize, pairwise } from './pairwise.ts';
 
 // H-72 (owner, 03/12/2026): every setting the panel offers, crossed pairwise. Each cell changes
-// the real production prompt (identity, tone answers, roteiro, prices) or the tools (deposit,
-// Google busy times). Autonomy changes nothing the model sees; it is kept per cell so results
+// the real production prompt (identity, tone answers, roteiro, prices) or the tools (Google
+// busy times). Autonomy changes nothing the model sees; it is kept per cell so results
 // can be split by it (approve mode sends a draft, the text is the same).
 
 export const Toggle = { on: 'on', off: 'off' } as const;
@@ -29,7 +29,6 @@ export const MATRIX = {
   autonomy: Object.values(Autonomy),
   prices: Object.values(PriceRule),
   playbook: Object.values(Toggle),
-  deposit: Object.values(Toggle),
   googleBusy: Object.values(Toggle),
 } as const;
 
@@ -42,7 +41,6 @@ export const simConfigSchema = z.object({
   autonomy: z.enum(Autonomy),
   prices: z.enum(PriceRule),
   playbook: z.enum(Toggle),
-  deposit: z.enum(Toggle),
   googleBusy: z.enum(Toggle),
 });
 export type SimConfig = z.infer<typeof simConfigSchema>;
@@ -95,4 +93,4 @@ export function cellPlaybook(config: SimConfig): readonly string[] {
   return config.playbook === Toggle.on ? PLAYBOOK_STEPS : [];
 }
 
-export const isOn = (toggle: SimConfig['deposit']): boolean => toggle === Toggle.on;
+export const isOn = (toggle: SimConfig['googleBusy']): boolean => toggle === Toggle.on;

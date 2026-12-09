@@ -53,7 +53,6 @@ export { buildState } from './state.ts';
 export { triageDone } from './triage.ts';
 export { updateSignals, type ConversationSignals } from './conversation-signals.ts';
 export { loadCommitted } from './committed.ts';
-export { depositHold, pixCharge } from './deposit-hold.ts';
 export {
   proposalLabel,
   draftActionLabel,
@@ -70,7 +69,6 @@ export { conversationPreferences, preferencesOf } from './preferences.ts';
 export { cancellationText, hoursLines, nextDayOnly, withinHours, type HoursRule } from './hours.ts';
 export { spokenTexts } from './first-visit-gate.ts';
 export {
-  DEPOSIT_NOT_CONFIRMED,
   isDone,
   NOT_PERSISTED,
   ReceiptKind,

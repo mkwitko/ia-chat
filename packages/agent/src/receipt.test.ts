@@ -2,7 +2,6 @@ import { AgendaError, CalendarSyncState, type AppointmentView } from '@app/db';
 import { describe, expect, it } from 'vitest';
 import { HANDED_OVER } from './agenda-support.ts';
 import {
-  DEPOSIT_NOT_CONFIRMED,
   NOT_PERSISTED,
   ReceiptKind,
   receiptOf,
@@ -98,13 +97,9 @@ describe('toToolOutput (the model reads what it read before)', () => {
     expect(output({ kind: ReceiptKind.alreadyExists, appointment: view }).out).toEqual(booked);
   });
 
-  it('turn changed and a pending deposit keep their fixed outputs', () => {
+  it('turn changed keeps its fixed output', () => {
     expect(output({ kind: ReceiptKind.turnChanged })).toEqual({
       out: TURN_CHANGED,
-      handoff: false,
-    });
-    expect(output({ kind: ReceiptKind.rejected, reason: AgendaError.depositPending })).toEqual({
-      out: DEPOSIT_NOT_CONFIRMED,
       handoff: false,
     });
   });

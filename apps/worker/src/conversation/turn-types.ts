@@ -49,8 +49,6 @@ export interface TurnReply {
   urgent?: boolean;
   /** H-59: the answer failed the output checks twice (counted in the quality report). */
   validationBlocked?: boolean;
-  /** H-52: a second message right after the answer (the Pix code, easy to copy on its own). */
-  followUp?: string;
   /** H-84: the action a draft carries; it runs only when the professional approves. */
   proposal?: Proposal | undefined;
 }

@@ -40,11 +40,11 @@ describe('output validation (spec 04, A-07)', () => {
     ]);
   });
 
-  it('lets the deposit a tool returned through when prices are forbidden (H-88)', () => {
+  it('lets an amount a tool returned through when prices are forbidden (H-88)', () => {
     const facts = { cents: [5_000], times: [], actions: [], links: [] };
     const forbidden = rules({ pricesForbidden: true, facts });
-    expect(validateReply('O sinal de R$ 50 vai por Pix.', forbidden)).toEqual([]);
-    expect(validateReply('Sinal de R$ 50; a avaliação é R$ 180.', forbidden)).toEqual([
+    expect(validateReply('O desconto é de R$ 50.', forbidden)).toEqual([]);
+    expect(validateReply('Desconto de R$ 50; a avaliação é R$ 180.', forbidden)).toEqual([
       Violation.forbiddenPrice,
     ]);
   });
@@ -171,7 +171,7 @@ describe('facts from tool results', () => {
   });
 });
 
-describe('deposit claims (H-52: only a paid status allows them)', () => {
+describe('payment claims (H-154: the assistant never says a payment was received)', () => {
   const claims = [
     'Recebemos o seu Pix, está tudo certo.',
     'O sinal foi recebido!',
@@ -179,16 +179,9 @@ describe('deposit claims (H-52: only a paid status allows them)', () => {
     'Confirmei o pagamento do sinal.',
   ];
 
-  it('blocks a payment-received claim without a paid deposit', () => {
+  it('blocks a payment-received claim', () => {
     for (const text of claims)
       expect(validateReply(text, rules()), text).toEqual([Violation.unconfirmedPayment]);
-  });
-
-  it('allows it when a tool showed the deposit paid', () => {
-    const facts = factsFromToolOutputs([
-      { tool: 'listar_agendamentos_do_paciente', output: { situacao_sinal: 'pago' } },
-    ]);
-    expect(validateReply(claims[1] ?? '', rules({ facts }))).toEqual([]);
   });
 
   it('lets the assistant say the professional will confirm', () => {
@@ -197,13 +190,6 @@ describe('deposit claims (H-52: only a paid status allows them)', () => {
     expect(validateReply('Recebi o comprovante, o profissional vai conferir.', rules())).toEqual(
       [],
     );
-  });
-
-  it('collects the deposit deadline as an allowed time', () => {
-    const facts = factsFromToolOutputs([
-      { tool: 'agendar', output: { sinal: { expira_em: '2027-01-07T10:30:00-03:00' } } },
-    ]);
-    expect(facts.times).toEqual(['10:30']);
   });
 });
 

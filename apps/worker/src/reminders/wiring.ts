@@ -1,11 +1,6 @@
 import { createChannelSender, createTemplateSender, wahaConfig } from '@app/channels';
-import {
-  NodeEnv,
-  channelTokenReader,
-  googleCalendarConfig,
-  googleCalendarEnvSchema,
-} from '@app/core';
-import { REMINDER_SWEEP_QUEUE, createCalendarResolver, type Db } from '@app/db';
+import { NodeEnv, channelTokenReader } from '@app/core';
+import { REMINDER_SWEEP_QUEUE, type Db } from '@app/db';
 import type { Alert } from '@app/observability';
 import type { PgBoss } from 'pg-boss';
 import type { Notifier } from '../notify/index.ts';
@@ -17,7 +12,6 @@ import { sweepSatisfaction } from '../leads/satisfaction.ts';
 import { sweepNoShows } from '../waitlist/no-show.ts';
 import { sweepWaitlist } from '../waitlist/offer-sweep.ts';
 import { sweepScheduledMessages } from './sweep.ts';
-import { sweepDeposits } from '../deposit/deposit-sweep.ts';
 
 const EVERY_MINUTE = '* * * * *';
 const SWEPT = 'reminder sweep done';
@@ -40,7 +34,7 @@ export interface ReminderWiring {
 
 /**
  * E-22: the minute sweep of due confirmations and reminders, through the same channel as turns.
- * M-09 rides on it: waitlist offers and the message after a no-show; H-52: Pix deposits.
+ * M-09 rides on it: waitlist offers and the message after a no-show.
  */
 export async function startReminderSweep(wiring: ReminderWiring): Promise<void> {
   const { boss, db, alert, log } = wiring;
@@ -52,9 +46,6 @@ export async function startReminderSweep(wiring: ReminderWiring): Promise<void> 
     log,
   };
   const channel = { send: createChannelSender(config), sendTemplate: createTemplateSender(config) };
-  // H-52: releasing an expired deposit also removes its Google event.
-  const google = googleCalendarConfig(googleCalendarEnvSchema.parse(process.env));
-  const calendar = google ? createCalendarResolver({ db, config: google, alert }) : undefined;
   await boss.schedule(REMINDER_SWEEP_QUEUE.name, EVERY_MINUTE);
   await boss.work(REMINDER_SWEEP_QUEUE.name, async () => {
     const now = new Date();
@@ -67,11 +58,10 @@ export async function startReminderSweep(wiring: ReminderWiring): Promise<void> 
     const reviews = await sweepReviewRequests(follow);
     const returns = await sweepReturnAlerts(follow);
     const satisfaction = await sweepSatisfaction(follow);
-    const deposits = await sweepDeposits({ ...follow, calendar });
     const { webOrigin, keySet } = wiring.anamnesis;
     const anamnesis = keySet ? await sweepAnamnesisLinks({ ...follow, webOrigin }) : 0;
     const { asked: surveys, answered: surveyAnswers } = satisfaction;
-    const done = { ...waitlist, noShows, leads, reviews, returns, deposits, anamnesis };
+    const done = { ...waitlist, noShows, leads, reviews, returns, anamnesis };
     const counts = { ...done, surveys, surveyAnswers };
     if (Object.values(counts).some((count) => count > 0)) log(counts, FOLLOWED);
   });

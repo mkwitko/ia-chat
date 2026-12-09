@@ -59,17 +59,6 @@ const DRAWINGS: Record<Automation, ReactNode> = {
       <circle cx="102" cy="22" r="6" className={SUN} />
     </>
   ),
-  [Automation.depositExpired]: (
-    <>
-      <path d="M40 18h40M40 82h40" className={LINE} />
-      <path
-        d="M44 18c0 20 32 20 32 32S44 62 44 82h32c0-20-32-20-32-32s32-12 32-32z"
-        className={CARD}
-      />
-      <path d="M50 78c4-8 16-8 20 0z" className={JADE} />
-      <circle cx="98" cy="24" r="6" className={SUN} />
-    </>
-  ),
   [Automation.waitlist]: (
     <>
       <rect x="28" y="20" width="64" height="62" rx="8" className={CARD} />

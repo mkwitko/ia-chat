@@ -18,8 +18,6 @@ const rules = (over: Partial<ReplyRules> = {}): ReplyRules => ({
   ...over,
 });
 
-const PAID = { ...NO_FACTS, actions: ['paid' as const] };
-const WAITING = { ...NO_FACTS, depositWaiting: true, waitingTimes: ['*'] };
 const BOOKED = { ...NO_FACTS, actions: ['booked' as const] };
 const LINK = 'https://app.exemplo.com/agendar#abc.def';
 
@@ -37,16 +35,10 @@ export const BEFORE_AFTER: { text: string; over?: Partial<ReplyRules>; before: V
   { text: 'Agendei para você.', before: [Violation.unconfirmedAction] },
   { text: 'Agendei para você.', over: { facts: BOOKED }, before: [] },
   { text: 'Recebemos seu Pix!', before: [Violation.unconfirmedPayment] },
-  { text: 'Recebemos seu Pix!', over: { facts: PAID }, before: [] },
   {
     text: 'Recebemos seu Pix!',
-    over: { facts: WAITING, patientText: 'o Pix caiu' },
+    over: { patientText: 'o Pix caiu' },
     before: [Violation.unconfirmedPayment],
-  },
-  {
-    text: 'Sua avaliação está confirmada.',
-    over: { facts: WAITING },
-    before: [Violation.unconfirmedAction, Violation.reservedNotConfirmed],
   },
   { text: `Agende por aqui: ${LINK}`, before: [Violation.unknownLink] },
   { text: `Agende por aqui: ${LINK}`, over: { facts: { ...NO_FACTS, links: [LINK] } }, before: [] },

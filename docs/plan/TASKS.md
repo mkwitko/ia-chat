@@ -457,7 +457,7 @@ Spec: [11-pequenos-negocios.md](../spec/11-pequenos-negocios.md). Inventário: [
 | Onboarding | E-24 | Em curso; passo de perfil em M-04 |
 | Assinatura e produção | E-25, E-26 | Abertas; retenção e exclusão de dados em M-03 e E-26 |
 | Piloto | E-28 | Aberta; métricas em M-07 |
-| Follow-up, reativação, sinal Pix | Fase 4 (sem tarefas ainda) | M-10 detalha a reativação |
+| Follow-up, reativação (sinal Pix removido, H-154) | Fase 4 (sem tarefas ainda) | M-10 detalha a reativação |
 
 ### M-01 Consentimento e opt-out (P0)
 Spec: 11 (H-28), 03, 06. Bloqueio: código; texto do aviso, jurídico (E-00e).
@@ -600,7 +600,7 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] Tela Conta > Recursos com um interruptor por recurso e o plano que tem os de fora
 - Pronto quando: os testes do catálogo, da API e do job de mídia passam.
 
-### REC-02 Sinal por Pix com chave manual (decisão do dono, 26/11/2026, H-52)
+### REC-02 Sinal por Pix com chave manual (decisão do dono, 26/11/2026, H-52) [removido em 09/12/2026, H-154]
 - [x] **(teste primeiro)** BR Code e CRC-16 contra o exemplo do Banco Central e o valor de verificação padrão; tipos de chave (`packages/core/src/deposit/brcode.test.ts`)
 - [x] **(teste primeiro)** Reserva: pagamento pendente sem mensagens, confirmação dispara confirmação e lembretes, prazo vencido uma vez só, remarcar leva, cancelar encerra (`packages/db/src/deposit/deposits.test.ts`)
 - [x] `agendar` com sinal devolve valor e prazo e deixa o código para uma mensagem própria; recurso desligado não pede sinal (`apps/worker/src/agent/deposit-tool.test.ts`)
@@ -609,7 +609,7 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] API de configuração (só o dono), lista e "Recebi o Pix" (`apps/api/src/deposits/deposits.test.ts`); telas `/mais/conta/recursos/sinal` e `/sinais`
 - Pronto quando: os testes acima passam.
 
-### REC-03a Leitura do comprovante de Pix (decisão do dono, 26/11/2026, H-53)
+### REC-03a Leitura do comprovante de Pix (decisão do dono, 26/11/2026, H-53) [removido em 09/12/2026, H-154]
 - [x] **(teste primeiro)** Tipos por recurso, limpeza da resposta do modelo e combinação comprovante–sinal (`packages/core/src/ocr/reading.test.ts`)
 - [x] Tabela `image_readings` com RLS, apagada com a mídia (H-34) e com a conversa
 - [x] Job de mídia lê a imagem do paciente só com o recurso ligado; leitor falso nos testes (`apps/worker/src/media/read-image.test.ts`); tarefa `ocr` no gateway sem gravar imagem nem resposta no traço
@@ -667,13 +667,13 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] `POST /api/config-by-text/propose` (não escreve) e `/apply` (mesmas rotas dos formulários, auditoria própria sem a frase); só o dono; "não entendi" com links (`apps/api/src/config-text/config-text.test.ts`)
 - [x] Painel: Conta › Configurar falando, lista antes e depois, Aplicar e Descartar
 - [x] Spec 10 e H-109
-### REC-05 Cobrança de sessão e pacote pela chave Pix (decisão do dono, 07/12/2026, H-107)
+### REC-05 Cobrança de sessão e pacote pela chave Pix (decisão do dono, 07/12/2026, H-107) [removido em 09/12/2026, H-154]
 - [x] **(teste primeiro)** Cobrança, "Recebi", desfazer, pacote criado e removido, cancelada não paga (`packages/db/src/charges/charges.test.ts`)
 - [x] Migrations `session_charges` (RLS) e recurso `session_pix_charge` (Agenda); linha de fixture no teste de isolamento
 - [x] API: gerar, listar, enviar na conversa, confirmar, desfazer, cancelar (`apps/api/src/charges/charges.test.ts`)
 - [x] Ferramenta `enviar_pix_de_pagamento` com o código escrito por código (`apps/worker/src/agent/charge-tool.test.ts`)
 - [x] Painel: "Cobrar por Pix" na ficha e no atendimento; "Cobranças para confirmar" em `/sinais`; recurso em Recursos
-- [ ] Comprovante por imagem casado com a cobrança (adiado, ver H-107)
+- [~] Comprovante por imagem casado com a cobrança (cancelado, H-154)
 - Pronto quando: os testes acima passam.
 
 ### REC-06 Resumo do dia para o profissional (decisão do dono, 07/12/2026, H-108)
@@ -683,7 +683,7 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [ ] Versão por WhatsApp para o número do profissional (adiada: falta modelo UTILITY e endereço sem conversa, ver H-108)
 - Pronto quando: os testes acima passam.
 
-## Fase 7 — Outros segmentos (decisão do dono, 09/12/2026, H-154)
+## Fase 7 — Outros segmentos (decisão do dono, 09/12/2026, H-157)
 
 Plano e ondas em [SEGMENTOS.md](SEGMENTOS.md). Preço não muda. Sem chamada paga de IA sem autorização do dono: as baterias rodam com `--free`.
 

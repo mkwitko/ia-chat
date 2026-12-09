@@ -12,7 +12,7 @@ export const Task = {
   prefill: 'prefill',
   /** Painel: draft of an answer to a question the assistant could not answer (spec 04, 10). */
   faqSuggest: 'faq_suggest',
-  /** H-53: reads an image the patient sent (receipt, document, exam) into fields. */
+  /** H-53: reads an image the patient sent (document, exam) into fields. */
   ocr: 'ocr',
   /** H-96/H-97: the lab's judge, quality_review's rubric without its Claude fallback (never in turns). */
   labJudge: 'lab_judge',

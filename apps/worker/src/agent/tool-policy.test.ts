@@ -55,16 +55,6 @@ beforeEach(async () => {
     confirmado: true,
   });
   appointmentId = (booked.agendamento as { id: string }).id;
-  await db.withTenant(base.tenantId, async (tx) => {
-    await tx.depositSettings.create({
-      data: {
-        tenantId: base.tenantId,
-        pixKey: 'pix@exemplo.test',
-        receiverName: 'Exemplo',
-        city: 'Cidade',
-      },
-    });
-  });
   // Spec 04: the cancellation was asked before the person's answer.
   await says('Quer cancelar a sessão de segunda?', MessageAuthor.ai);
   await says(`meu nome é ${OTHER_NAME}, pode ser às 10h ou às 11h`);
@@ -118,7 +108,6 @@ const effectInputs = (): Record<string, object> => ({
   [ToolName.preference]: { servico: 'Sessão' },
   [ToolName.preregistration]: { data_nascimento: '1990-05-01' },
   [ToolName.unanswered]: { pergunta: 'Tem estacionamento?' },
-  [ToolName.pixCharge]: { tipo: 'sessao', nome: 'Sessão' },
 });
 
 /** Everything an effect tool could write. */
@@ -130,7 +119,6 @@ const written = () =>
     }),
     waitlist: await tx.slotWaitlistEntry.count(),
     questions: await tx.knowledgeItem.count(),
-    charges: await tx.sessionCharge.count(),
     links: await tx.bookingLink.count(),
     facts: await tx.contactFact.count(),
     contact: await tx.contact.findUniqueOrThrow({

@@ -4,12 +4,11 @@ import {
   AgendaError,
   bookAppointment,
   cancelAppointment,
-  confirmAppointment,
   createDb,
   rescheduleAppointment,
   type BookRequest,
 } from '../index.ts';
-import { AppointmentCreator, AppointmentStatus } from '../../generated/prisma/enums.ts';
+import { AppointmentCreator } from '../../generated/prisma/enums.ts';
 
 // H-122 (external review, 08/12/2026): the side effect is guarded in the database, not in the
 // reply text. Fictitious data.
@@ -18,7 +17,6 @@ const db = createDb(process.env.DATABASE_URL ?? '', { max: 4 });
 afterAll(() => db.client.$disconnect());
 
 const NOW = new Date('2027-01-01T12:00:00Z');
-const DEADLINE = new Date('2027-01-01T12:30:00Z');
 const MONDAY_9 = new Date('2027-01-04T12:00:00Z');
 const MONDAY_10 = new Date('2027-01-04T13:00:00Z');
 /** Sunday 13:00 in Sao Paulo: Monday 9h is 20 hours away. */
@@ -59,7 +57,7 @@ beforeEach(async () => {
   }));
 });
 
-const request = (deposit?: BookRequest['deposit']): BookRequest => ({
+const request = (): BookRequest => ({
   tenantId,
   contactId,
   serviceId,
@@ -67,46 +65,13 @@ const request = (deposit?: BookRequest['deposit']): BookRequest => ({
   key: randomUUID(),
   createdBy: AppointmentCreator.ai,
   now: NOW,
-  deposit,
 });
 
-async function booked(deposit?: BookRequest['deposit']): Promise<string> {
-  const result = await bookAppointment(db, request(deposit));
+async function booked(): Promise<string> {
+  const result = await bookAppointment(db, request());
   if (!result.ok) throw new Error(result.error);
   return result.value.id;
 }
-
-const statusOf = (id: string) =>
-  db.withTenant(
-    tenantId,
-    async (tx) => (await tx.appointment.findUniqueOrThrow({ where: { id } })).status,
-  );
-
-describe('confirming with the deposit still pending (review item 4)', () => {
-  it('"Confirmar." on a held booking leaves it scheduled', async () => {
-    const id = await booked({ amountCents: 5_000, expiresAt: DEADLINE });
-    const result = await confirmAppointment(db, {
-      tenantId,
-      contactId,
-      appointmentId: id,
-      now: NOW,
-    });
-    expect(result).toEqual({ ok: false, error: AgendaError.depositPending });
-    expect(await statusOf(id)).toBe(AppointmentStatus.scheduled);
-  });
-
-  it('confirms a booking without a deposit', async () => {
-    const id = await booked();
-    const result = await confirmAppointment(db, {
-      tenantId,
-      contactId,
-      appointmentId: id,
-      now: NOW,
-    });
-    expect(result.ok).toBe(true);
-    expect(await statusOf(id)).toBe(AppointmentStatus.confirmed);
-  });
-});
 
 describe('a written cancellation policy within 24 hours (review item 9)', () => {
   const setPolicy = () =>

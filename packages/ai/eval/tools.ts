@@ -12,7 +12,7 @@ import { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from '../src/agent/rules.ts';
 import { bookingLinkReply, bookingLinkTool } from './booking-link-tool.ts';
 import { UTC_OFFSET } from './data/clinic.ts';
 import { formatSlot, isoLocal, parseStart } from './format.ts';
-import { depositPart, SLOTS_UNAVAILABLE, takeFault, ToolFault, type FaultState } from './faults.ts';
+import { SLOTS_UNAVAILABLE, takeFault, ToolFault, type FaultState } from './faults.ts';
 
 // Spec 04 tools, against the in-memory agenda. Names stay in Portuguese, as in the spec.
 export const ToolName = {
@@ -170,9 +170,7 @@ function bookConfirmed(
   state.contactName ??= request.nome;
   if (takeFault(state, ToolFault.slotRace)) state.agenda.block(request.servico, start);
   const result = state.agenda.book(request.servico, start);
-  return result.appointment
-    ? { ...outcome(result), ...depositPart(state, request.servico) }
-    : outcome(result);
+  return outcome(result);
 }
 
 // ponytail: "offered in an earlier turn" stands in for the spec check (the previous

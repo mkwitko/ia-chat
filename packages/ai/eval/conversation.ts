@@ -65,7 +65,6 @@ export async function runConversation(
     offered: new Map(),
     contactName: evalCase.contactName,
     fault: evalCase.fault,
-    deposit: config && isOn(config.deposit),
   };
   const result: ConversationResult = {
     caseId: evalCase.id,

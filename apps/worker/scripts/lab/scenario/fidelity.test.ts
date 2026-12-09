@@ -21,8 +21,8 @@ const parsed = FIDELITY_CASES.map((item) => ({
 }));
 
 describe('fidelity battery (H-140)', () => {
-  it('six cases, each with every variant, all critical, ids unique', () => {
-    expect(FIDELITY_BATTERY).toHaveLength(6);
+  it('five cases (D removed, H-154), each with every variant, all critical, ids unique', () => {
+    expect(FIDELITY_BATTERY).toHaveLength(5);
     for (const letter of FIDELITY_BATTERY)
       expect(letter.map((item) => item.variant)).toEqual(Object.values(Variant));
     const ids = parsed.map((item) => item.scenario.id);

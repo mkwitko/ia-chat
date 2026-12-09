@@ -19,7 +19,6 @@ export const PLAYBOOK_STEPS = [
   'Pergunte o que está incomodando e há quanto tempo, sem avaliar.',
   'Explique como é a primeira consulta: conversa, avaliação e o primeiro ajuste.',
   'Ofereça os 2 horários livres mais próximos e pergunte qual fica melhor.',
-  'Se o serviço pede sinal, explique como pagar antes de confirmar o horário.',
   'Depois de marcar, mande o endereço e como chegar.',
 ] as const;
 
@@ -32,13 +31,3 @@ export const GOOGLE_BUSY: readonly { serviceId: string; start: string }[] = [
   { serviceId: 'avaliacao', start: '2027-01-06T11:00:00-03:00' },
   { serviceId: 'avaliacao', start: '2027-01-07T14:00:00-03:00' },
 ];
-
-/** H-52: the evaluation asks a Pix deposit when the cell turns deposits on. */
-export const DEPOSIT = {
-  serviceId: 'avaliacao',
-  amountCents: 5_000,
-  holdMinutes: 60,
-  status: 'aguardando',
-  instruction:
-    'O horário fica reservado até expira_em, esperando o sinal. O código Pix copia e cola vai numa mensagem separada logo depois da sua; não escreva o código. Diga o valor, o prazo e que o profissional confirma o recebimento. Nunca diga que o pagamento foi recebido.',
-} as const;

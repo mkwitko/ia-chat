@@ -15,7 +15,7 @@ export const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
   [Violation.unconfirmedAction]:
     'afirmou uma ação (agendar, cancelar, remarcar) sem a ferramenta confirmar',
   [Violation.unconfirmedPayment]:
-    'disse que o pagamento ou o sinal foi recebido sem a ferramenta mostrar o sinal pago; diga que o profissional confirma o recebimento',
+    'disse que um pagamento foi recebido; você nunca sabe disso: diga que o profissional confere o pagamento',
   [Violation.forbiddenTerm]: 'usou um termo proibido pela especialidade',
   [Violation.clinicalConduct]: 'deu orientação clínica',
   [Violation.internalTerm]:
@@ -28,8 +28,6 @@ export const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'deu a entender que outra pessoa tem horário ou consulta; diga só que não passa informação de outras pessoas, sem confirmar nem negar nada sobre ela',
   [Violation.unsentLink]:
     'ofereceu mandar o link de agendamento em vez de mandar; chame enviar_link_agendamento e mande o link que ela devolver nesta resposta, sem perguntar antes',
-  [Violation.reservedNotConfirmed]:
-    'chamou de confirmado um horário que fica só reservado até o sinal ser pago; diga que está reservado e que se confirma com o sinal',
   [Violation.unbackedClaim]:
     'disse que tem horários (ou ofereceu consultar) sem chamar consultar_horarios; consulte antes de falar em horários',
   [Violation.unbackedRecord]: 'disse que anotou ou registrou algo que nenhuma ferramenta registrou',

@@ -23,10 +23,10 @@ Mensagem de paciente a profissional de saúde pode conter dado sensível mesmo q
 
 ## Leitura de imagens (H-53)
 
-Decisão do dono, 26/11/2026. Recursos `ocr_pix_receipt` (Consultório), `ocr_id_card` e `ocr_medical_request` (Pro; o de exame nasce desligado), ver [01](01-produto-e-planos.md), "Recursos".
+Decisão do dono, 26/11/2026. Recursos `ocr_id_card` e `ocr_medical_request` (Pro; o de exame nasce desligado), ver [01](01-produto-e-planos.md), "Recursos".
 
 - Só imagens enviadas pelo paciente, só com o recurso ligado, e o modelo só pode responder os tipos ligados. Chamada pelo nosso `packages/ai` (Vercel AI Gateway, sem retenção, sem treino); o traço da chamada não grava a imagem nem a resposta (`recordInputs` e `recordOutputs` desligados).
-- O resultado é uma sugestão em `image_readings` (RLS), vista só no painel. Nada é feito sozinho: o comprovante nunca confirma pagamento (A-17), só o toque do profissional.
+- O resultado é uma sugestão em `image_readings` (RLS), vista só no painel. Nada é feito sozinho. A leitura de comprovante de Pix foi removida em 09/12/2026 (H-154).
 - Documento (RG, CNH, carteirinha): nome, CPF (só com dígito verificador válido) e nascimento (só data passada) viram sugestão na ficha; o profissional aceita campo por campo. A auditoria guarda só quais campos, nunca os valores.
 - Pedido médico ou exame (recurso `ocr_medical_request`, Pro, **desligado até o dono ligar**): resumo factual de até 400 caracteres (tipo de documento, o que foi pedido ou examinado, data), sem interpretação. É dado sensível (LGPD, art. 11). Base legal: tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f"), a mesma da queixa; o paciente é informado no aviso de privacidade (versão 1.1). Só o dono e o profissional veem, na ficha do cliente (`GET /api/customers/:id/exams`); a recepção não. "Apagar" exclui na hora (`DELETE`), e a auditoria registra só que foi apagado. O assistente não comenta o conteúdo: a imagem chega ao modelo da conversa só como "[imagem]".
 - A imagem vai ao provedor de IA só para essa leitura, pelo Vercel AI Gateway com retenção zero, sem treino, nas mesmas cláusulas-padrão de transferência internacional da conversa.
@@ -38,7 +38,7 @@ Decisão do dono, 26/11/2026. Recursos `ocr_pix_receipt` (Consultório), `ocr_id
 Decisão do dono, 03/12/2026. Exceção à RN-21, com as mesmas cercas do resumo de exame:
 
 - **Desligada por padrão.** O profissional liga em Assistente › Anamnese, escolhe as perguntas (prontas por área, editáveis, até 12) e quando o cliente recebe: depois do primeiro agendamento ou só pelo link que ele mesmo manda.
-- **Formulário, nunca chat.** O assistente manda uma única mensagem fixa em código (o propósito, "pode pular" e o link), uma vez por cliente, só para quem nunca foi atendido e sem sinal pendente, pelo caminho dos envios ativos (opt-out, controle da IA, janela de 24 h). As respostas vão direto do formulário para a API: nunca entram no texto da conversa nem no contexto do modelo.
+- **Formulário, nunca chat.** O assistente manda uma única mensagem fixa em código (o propósito, "pode pular" e o link), uma vez por cliente, só para quem nunca foi atendido, pelo caminho dos envios ativos (opt-out, controle da IA, janela de 24 h). As respostas vão direto do formulário para a API: nunca entram no texto da conversa nem no contexto do modelo.
 - **Consentimento e escolha.** A página abre explicando para que servem as perguntas e que são opcionais; "Prefiro não responder" fecha sem enviar nada além da recusa; cada pergunta tem "Pular".
 - **Link.** Token `<tenant>.<segredo>` no fragmento da URL (o navegador não o manda ao servidor, e a pré-visualização do WhatsApp também não), enviado à API no corpo; só o hash do segredo fica no banco; vale 7 dias e uma resposta.
 - **Guarda.** `anamnesis_forms` (RLS), respostas cifradas com AES-256-GCM (`HEALTH_DATA_KEY`, 32 bytes, fora do repositório). Sem a chave, nenhum link é feito ou enviado e nada é coletado.

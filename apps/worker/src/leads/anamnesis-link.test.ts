@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { AnamnesisTrigger, AppointmentStatus, PaymentStatus, createDb } from '@app/db';
+import { AnamnesisTrigger, AppointmentStatus, createDb } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sweepAnamnesisLinks } from './anamnesis-link.ts';
 
@@ -125,24 +125,5 @@ describe('anamnesis link after a first booking', () => {
     expect(forms[0]?.sentAt).toEqual(NOW);
     const secret = sent[0]?.split('.').pop() ?? '';
     expect(JSON.stringify(forms)).not.toContain(secret);
-  });
-
-  it('skips a client already seen and a booking waiting for its deposit', async () => {
-    await configure({ enabled: true });
-    const seen = await book({ status: AppointmentStatus.completed, hoursFromNow: -48 });
-    await book({ contactId: seen.contactId });
-    const waiting = await book();
-    await inTenant((tx) =>
-      tx.payment.create({
-        data: {
-          tenantId,
-          appointmentId: waiting.appointmentId,
-          amountCents: 5_000,
-          provider: 'pix',
-          status: PaymentStatus.pending,
-        },
-      }),
-    );
-    expect(await sweep()).toBe(0);
   });
 });

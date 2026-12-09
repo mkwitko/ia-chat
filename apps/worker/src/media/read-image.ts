@@ -1,12 +1,11 @@
 import {
   ReadingKind,
   cleanReading,
-  matchReceipt,
   readingKindsFor,
   type RawReading,
   type Reading,
 } from '@app/core';
-import { PaymentStatus, readFeatures, type Db, type Prisma, type Tx } from '@app/db';
+import { readFeatures, type Db, type Prisma, type Tx } from '@app/db';
 
 // H-53: an image the patient sent, read by the vision model through our gateway, for the
 // enabled kinds only. The result is a suggestion stored for the professional; nothing is acted
@@ -21,8 +20,6 @@ export type ReadImage = (input: {
 export interface ReadDeps {
   db: Db;
   readImage?: ReadImage | undefined;
-  /** H-53: a receipt that looks like a pending deposit tells the professional (no content). */
-  onReceipt?: ((tenantId: string) => Promise<void>) | undefined;
   /** Ids and error names only (RN-38). */
   log: (fields: object, message: string) => void;
 }
@@ -52,8 +49,7 @@ export async function readPatientImage(
     const image = { bytes: target.bytes, mime: target.mime };
     const reading = cleanReading(await deps.readImage({ tenantId, kinds, image }), kinds);
     if (!reading) return undefined;
-    const matched = await deps.db.withTenant(tenantId, (tx) => save(tx, { target, reading }));
-    if (matched) await deps.onReceipt?.(tenantId);
+    await deps.db.withTenant(tenantId, (tx) => save(tx, { target, reading }));
     return reading.kind;
   } catch (error) {
     // A reading is a convenience: the image is stored and the turn goes on without it.
@@ -63,13 +59,12 @@ export async function readPatientImage(
   }
 }
 
-/** Stores the reading; true when a receipt matched a pending deposit of this contact. */
+/** Stores the reading for the professional. */
 async function save(tx: Tx, { target, reading }: { target: ImageTarget; reading: Reading }) {
   const { contactId } = await tx.conversation.findUniqueOrThrow({
     where: { id: target.conversationId },
     select: { contactId: true },
   });
-  const paymentId = await receiptMatch(tx, { contactId, reading });
   const { kind, ...data } = reading;
   await tx.imageReading.upsert({
     where: { tenantId_messageId: { tenantId: target.tenantId, messageId: target.messageId } },
@@ -79,23 +74,7 @@ async function save(tx: Tx, { target, reading }: { target: ImageTarget; reading:
       contactId,
       kind,
       data: data satisfies Prisma.InputJsonValue,
-      paymentId,
     },
     update: {},
   });
-  return paymentId !== null;
-}
-
-async function receiptMatch(
-  tx: Tx,
-  { contactId, reading }: { contactId: string; reading: Reading },
-) {
-  if (reading.kind !== ReadingKind.pixReceipt) return null;
-  const settings = await tx.depositSettings.findFirst();
-  if (!settings) return null;
-  const deposits = await tx.payment.findMany({
-    where: { status: PaymentStatus.pending, appointment: { contactId } },
-    select: { id: true, amountCents: true, createdAt: true, expiresAt: true },
-  });
-  return matchReceipt(reading, { deposits, pixKey: settings.pixKey, now: new Date() });
 }

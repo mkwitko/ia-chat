@@ -64,15 +64,6 @@ async function world({ on }: { on: boolean }) {
           status,
         },
       });
-    await tx.sessionCharge.create({
-      data: {
-        tenantId,
-        contactId: contact.id,
-        kind: 'session',
-        description: 'Sessão',
-        amountCents: 18_000,
-      },
-    });
   });
   return tenantId;
 }
@@ -90,10 +81,10 @@ async function run(tenantId: string) {
 }
 
 describe('daily summary (H-108)', () => {
-  it('counts today, the Pix to confirm, the waiting chats and yesterday to mark', async () => {
+  it('counts today, the waiting chats and yesterday to mark', async () => {
     const [notice] = await run(await world({ on: true }));
     expect(notice?.body).toBe(
-      '2 atendimentos hoje, de 08:00 a 15:00. 1 Pix para confirmar. 1 conversa esperando você. 1 atendimento de ontem para marcar.',
+      '2 atendimentos hoje, de 08:00 a 15:00. 1 conversa esperando você. 1 atendimento de ontem para marcar.',
     );
     expect(notice?.url).toBe('/agenda?dia=2027-01-05');
     expect(JSON.stringify(notice)).not.toContain(PATIENT_NAME);
@@ -104,7 +95,7 @@ describe('daily summary (H-108)', () => {
   });
 
   it('sends nothing for a day with nothing to say', () => {
-    const empty = { day: '2027-01-05', today: [], toConfirm: 0, waiting: 0, toMark: 0 };
+    const empty = { day: '2027-01-05', today: [], waiting: 0, toMark: 0 };
     expect(buildDailyNotice(empty, 'America/Sao_Paulo')).toBeUndefined();
   });
 

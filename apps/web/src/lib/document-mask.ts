@@ -24,11 +24,3 @@ export function maskDocument(value: string): string {
   const digits = Array.from(documentDigits(value));
   return fill(digits, digits.length > CPF_LENGTH ? CNPJ_PATTERN : CPF_PATTERN);
 }
-
-/** Always the CPF shape (a Pix key typed as CPF). */
-export const maskCpf = (value: string): string =>
-  fill(Array.from(documentDigits(value).slice(0, CPF_LENGTH)), CPF_PATTERN);
-
-/** Always the CNPJ shape (a Pix key typed as CNPJ). */
-export const maskCnpj = (value: string): string =>
-  fill(Array.from(documentDigits(value)), CNPJ_PATTERN);

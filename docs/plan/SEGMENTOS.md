@@ -43,7 +43,7 @@ Critério de ordem: segmento que entra com menos código novo e menos risco prim
 - Segmento novo só abre com: política preenchida, norma do conselho ou da categoria revisada, bateria do segmento aprovada no modo grátis (`--free`) e página no site.
 - Sem chamada paga de IA sem autorização do dono (decisão de 09/12/2026). A bateria de cada segmento roda no modo grátis; a medição paga é pedida à parte, com estimativa.
 - Dados de teste fictícios. O limite de dado de saúde vale para todo segmento com `sensitivity = health`.
-- Preço igual para todos os segmentos (H-154). O que muda é o template, o texto e o argumento de venda, nunca o valor.
+- Preço igual para todos os segmentos (H-157). O que muda é o template, o texto e o argumento de venda, nunca o valor.
 
 ## Venda por segmento
 

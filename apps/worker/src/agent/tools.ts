@@ -14,7 +14,6 @@ import {
   selfIdentified,
 } from './contact-name.ts';
 import { preregistrationTool } from './preregistration.ts';
-import { chargeTool } from './charge-tool.ts';
 import { discountTool } from './discount-tool.ts';
 import { factTool } from './fact-tool.ts';
 import { packageTool } from './package-tool.ts';
@@ -87,10 +86,6 @@ function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): T
     // H-112: the discounts the owner registered (Consultório); the reply may state only these.
     ...(features.has(Feature.serviceDiscounts)
       ? { [ToolName.discounts]: discountTool(context) }
-      : {}),
-    // H-107: the Pix to pay a session or package (Consultório).
-    ...(features.has(Feature.sessionPixCharge)
-      ? { [ToolName.pixCharge]: chargeTool(context, features.has(Feature.packageBalance)) }
       : {}),
   };
 }
