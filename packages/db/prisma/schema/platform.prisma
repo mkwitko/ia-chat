@@ -33,6 +33,9 @@ model Tenant {
   leadFollowUpDays       Int          @default(2) @map("lead_follow_up_days")
   /// The text the owner approved; null until they confirm one, and nothing is sent while null.
   leadFollowUpText       String?      @map("lead_follow_up_text")
+  /// JOR-05 (H-130): the approved text per RecoveryReason ({ "asked_price": "..." }); a reason
+  /// without a text sends nothing. Saving is approving.
+  recoveryTexts          Json         @default("{}") @map("recovery_texts")
   /// M-12: delay of the review request after "Compareceu"; on/off is Feature review_request (H-56).
   reviewRequestDelayHours Int         @default(3) @map("review_request_delay_hours")
   /// H-57: days without an attended visit before a client is offered for reactivation; on/off is Feature reactivation.

@@ -1,4 +1,6 @@
-import type { CalendarSyncState } from '../../generated/prisma/enums.ts';
+import type { AppointmentCreator, CalendarSyncState } from '../../generated/prisma/enums.ts';
+import type { Calendars } from '../calendar/link.ts';
+import type { TurnRef } from '../conversation/send-lock.ts';
 
 // Business outcomes of the agenda (spec 05). The codes are what the assistant tools return.
 
@@ -22,6 +24,8 @@ export const AgendaError = {
   turnChanged: 'conversa_mudou',
   /** H-122: the deposit of this appointment is still waiting; only the professional confirms it. */
   depositPending: 'sinal_pendente',
+  /** H-131: an open waitlist offer holds the slot for another client; the panel may go on. */
+  slotHeld: 'horario_reservado',
 } as const;
 export type AgendaError = (typeof AgendaError)[keyof typeof AgendaError];
 
@@ -57,4 +61,25 @@ export function isExclusionViolation(error: unknown): boolean {
   if (!(error instanceof Object)) return false;
   const text = JSON.stringify(error, Object.getOwnPropertyNames(error));
   return text.includes(EXCLUSION_VIOLATION) || text.includes('appointments_no_overlap');
+}
+
+/** H-131: raised by the trigger `appointments_respect_holds` (an open waitlist offer). */
+const HOLD_VIOLATION = 'slot_held_by_offer';
+
+/** Another booking (exclusion constraint) or an offer's hold (trigger) took the slot first. */
+export function isSlotConflict(error: unknown): boolean {
+  if (isExclusionViolation(error)) return true;
+  if (!(error instanceof Object)) return false;
+  return JSON.stringify(error, Object.getOwnPropertyNames(error)).includes(HOLD_VIOLATION);
+}
+
+export interface CancelRequest {
+  /** The professional (human) is not bound by the patient's notice window (RF-44 is for patients). */
+  createdBy?: AppointmentCreator;
+  tenantId: string;
+  contactId: string;
+  appointmentId: string;
+  now: Date;
+  calendar?: Calendars | undefined;
+  turn?: TurnRef | undefined;
 }

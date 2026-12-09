@@ -122,6 +122,7 @@ export {
   skipSlotOffer,
   type ClaimedOffer,
 } from './agenda/slot-offers.ts';
+export { heldSlots, type HeldSlot } from './agenda/holds.ts';
 export {
   AgendaError,
   AgendaFailure,

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { createDb, Plan, WaitlistStatus } from '@app/db';
+import { createDb, DayPeriod, Plan, WaitlistStatus } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgendaToolName } from './agenda-tools.ts';
 import { conversationTools, type ToolContext } from './tools.ts';
@@ -80,5 +80,32 @@ describe('entrar_lista_de_espera', () => {
     expect(inverted).toEqual({ erro: WaitlistError.invalidRange });
     const long = await join({ ...request, ate: '2027-06-01', confirmado: true });
     expect(long).toEqual({ erro: WaitlistError.invalidRange });
+  });
+
+  it('keeps the periods and days the client accepts (H-131)', async () => {
+    await join({ ...request, periodos: ['manha'], dias: ['segunda', 'quarta'], confirmado: true });
+    const [entry] = await entries();
+    expect(entry?.periods).toEqual([DayPeriod.morning]);
+    expect(entry?.weekdays).toEqual([1, 3]);
+  });
+
+  it('what was not said comes from the client preferences (JOR-03)', async () => {
+    await db.withTenant(context.tenantId, (tx) =>
+      tx.contact.update({
+        where: { id: context.contactId },
+        data: { preferredPeriod: DayPeriod.evening, preferredWeekdays: [5] },
+      }),
+    );
+    await join({ ...request, confirmado: true });
+    const [entry] = await entries();
+    expect(entry?.periods).toEqual([DayPeriod.evening]);
+    expect(entry?.weekdays).toEqual([5]);
+  });
+
+  it('with nothing said and nothing known, any period and day', async () => {
+    await join({ ...request, confirmado: true });
+    const [entry] = await entries();
+    expect(entry?.periods).toEqual([]);
+    expect(entry?.weekdays).toEqual([]);
   });
 });

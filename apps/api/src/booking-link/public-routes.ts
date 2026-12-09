@@ -103,7 +103,8 @@ async function freeSlots(request: FastifyRequest, reply: FastifyReply) {
       const service = await patientService(tx, body.data.serviceId);
       if (!service || service.depositCents) return null;
       const { durationMinutes } = service;
-      return linkSlots(tx, { serviceId: service.id, durationMinutes, calendar, now });
+      const { contactId } = link;
+      return linkSlots(tx, { serviceId: service.id, contactId, durationMinutes, calendar, now });
     })
     .catch((error: unknown) => {
       // Google could not be read: no slots are offered (A-13).

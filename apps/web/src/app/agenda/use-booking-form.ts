@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/notify';
 import { ApiError } from '@/lib/api';
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { AgendaCopy } from './agenda-copy';
 import {
   useBook,
@@ -24,15 +25,33 @@ function errorText(error: Error): string {
   return known ?? AgendaCopy.failed;
 }
 
-function outcome(onClose: () => void, onFailure: () => void) {
+/** H-131: the slot is held for a waitlist client; the professional may book over it. */
+const SLOT_HELD = 'horario_reservado';
+const isHeld = (error: Error) => error instanceof ApiError && error.code === SLOT_HELD;
+
+interface Outcome {
+  onClose: () => void;
+  onFailure: () => void;
+  /** Called again with the hold overridden, after the professional confirms. */
+  retry: () => void;
+}
+
+function outcome({ onClose, onFailure, retry }: Outcome) {
   return (message: string) => ({
     onSuccess: () => {
       toast.success(message);
       onClose();
     },
     onError: (error: Error) => {
-      notifyError(errorText(error));
-      onFailure();
+      if (!isHeld(error)) {
+        notifyError(errorText(error));
+        onFailure();
+        return;
+      }
+      void confirmAction(AgendaCopy.held).then((goOn) => {
+        if (goOn) retry();
+        else onFailure();
+      });
     },
   });
 }
@@ -63,6 +82,46 @@ function useWhen(initialServiceId: string) {
   };
 }
 
+interface SendArgs {
+  target: BookingTarget;
+  key: string;
+  onClose: () => void;
+  onFailure: () => void;
+  /** What to book; null while the form is incomplete. */
+  order: { slot: Slot; serviceId: string; patient: PatientChoice | null } | null;
+}
+
+/** Books or moves; a slot held for the waitlist asks first, then goes on over the hold (H-131). */
+function useSend({ target, key, onClose, onFailure, order }: SendArgs) {
+  const book = useBook();
+  const move = useReschedule();
+  const send = (overrideHold: boolean) => {
+    if (!order) return;
+    const { startsAt, professionalId } = order.slot;
+    const done = outcome({
+      onClose,
+      onFailure,
+      retry: () => {
+        send(true);
+      },
+    });
+    const base = { key, startsAt, ...(overrideHold && { overrideHold }) };
+    if (target.kind === BookingKind.move)
+      move.mutate({ id: target.appointment.id, ...base }, done(AgendaCopy.rescheduled));
+    else if (order.patient)
+      book.mutate(
+        { ...base, serviceId: order.serviceId, professionalId, patient: order.patient },
+        done(AgendaCopy.booked),
+      );
+  };
+  return {
+    submit: () => {
+      send(false);
+    },
+    pending: book.isPending || move.isPending,
+  };
+}
+
 /**
  * State of the booking form: new (patient, service, day, slot) or move (day, slot).
  * One idempotency key per form, so a double tap books once.
@@ -78,28 +137,24 @@ export function useBookingForm({
   const [key] = useState(() => crypto.randomUUID());
   const [patient, setPatient] = useState<PatientChoice | null>(null);
   const when = useWhen(moving ? target.appointment.serviceId : '');
-  const book = useBook();
-  const move = useReschedule();
   const slot = when.slot.value;
   const serviceId = when.service.id;
-  const done = outcome(onClose, () => {
-    when.slot.set(null);
+  const { submit, pending } = useSend({
+    target,
+    key,
+    onClose,
+    onFailure: () => {
+      when.slot.set(null);
+    },
+    order: slot && (moving || patient) ? { slot, serviceId, patient } : null,
   });
-  const submit = () => {
-    if (!slot) return;
-    const { startsAt, professionalId } = slot;
-    if (moving)
-      move.mutate({ id: target.appointment.id, key, startsAt }, done(AgendaCopy.rescheduled));
-    else if (patient)
-      book.mutate({ key, serviceId, startsAt, professionalId, patient }, done(AgendaCopy.booked));
-  };
   return {
     ...when,
     moving,
     /** A move stays with the same professional; a new booking follows the Agenda filter. */
     professionalId: moving ? target.appointment.professionalId : target.professionalId,
     ready: Boolean(slot && serviceId && (moving || patient)),
-    pending: book.isPending || move.isPending,
+    pending,
     patient: { set: setPatient },
     submit,
   };

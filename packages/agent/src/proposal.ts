@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { DayPeriod } from '@app/core';
 import { AgendaToolName } from './shared-tools.ts';
 
 // H-84, approve mode: an effect tool records what it would do instead of doing it. The draft
@@ -15,6 +16,7 @@ const WHEN: Intl.DateTimeFormatOptions = {
 };
 const DAY: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit' };
 
+const SATURDAY = 6;
 const id = z.uuid();
 const instant = z.iso.datetime({ offset: true });
 /** What the professional and the patient read: the service and the time, made by code. */
@@ -42,6 +44,9 @@ export const proposalSchema = z.discriminatedUnion('action', [
     serviceId: id,
     windowStart: instant,
     windowEnd: instant,
+    /** H-131: what the client accepts; absent in proposals made before JOR-05. */
+    periods: z.array(z.enum(DayPeriod)).optional(),
+    weekdays: z.array(z.int().min(0).max(SATURDAY)).optional(),
     ...label,
   }),
 ]);

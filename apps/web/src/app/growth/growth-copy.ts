@@ -9,7 +9,7 @@ export const GrowthCopy = defineMessages({
     followUp: {
       heading: 'Retomar quem não marcou',
       toggleHint:
-        'Uma única mensagem por contato, nunca repetida. Não vai para quem pediu para parar, nem para conversa que você assumiu. Fora das 24 horas do WhatsApp, o assistente não envia: avisa você.',
+        'O texto geral vai uma única vez a quem nunca marcou. Não vai para quem pediu para parar, nem para conversa que você assumiu. Fora das 24 horas do WhatsApp, o assistente não envia: avisa você.',
       daysLabel: 'Esperar sem resposta por',
       days: (count: number) => (count === 1 ? '1 dia' : `${String(count)} dias`),
       textLabel: 'Texto da mensagem',

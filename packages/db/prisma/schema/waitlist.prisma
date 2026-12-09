@@ -9,6 +9,10 @@ model SlotWaitlistEntry {
   serviceId   String         @map("service_id") @db.Uuid
   windowStart DateTime       @map("window_start") @db.Timestamptz
   windowEnd   DateTime       @map("window_end") @db.Timestamptz
+  /// JOR-05 (H-131): the periods the client accepts; empty means any.
+  periods     DayPeriod[]    @default([])
+  /// 0 = Sunday; empty means any day.
+  weekdays    Int[]          @default([]) @db.SmallInt
   status      WaitlistStatus @default(waiting)
   createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt   DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz

@@ -25,6 +25,8 @@ export interface OfferContext {
   db: Db;
   tenantId: string;
   conversationId: string;
+  /** H-131: the client asking; a waitlist offer open for someone else holds its slot. */
+  contactId?: string | undefined;
   now: Date;
   /** Google Calendar of the tenant (E-21); absent means the agenda runs on our own rules. */
   calendar?: CalendarResolver | undefined;

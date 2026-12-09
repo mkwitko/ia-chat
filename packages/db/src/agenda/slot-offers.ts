@@ -1,8 +1,9 @@
-import { MS_PER_MINUTE } from '@app/core';
+import { MS_PER_MINUTE, fitsWaitlist } from '@app/core';
 import { AppointmentStatus, SlotOfferState, WaitlistStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import { loadScope, type AgendaScope } from './availability.ts';
 import { slotsAcross } from './professionals.ts';
+import { lockSlotHolds } from './holds.ts';
 
 // M-09 (spec 05, "Lista de espera"): a cancelled future appointment frees its start time; the
 // worker offers it to the oldest matching entry, one open offer per slot (partial unique index),
@@ -67,15 +68,16 @@ export interface ClaimedOffer {
 }
 
 /**
- * Opens an offer of `startsAt` for the oldest waiting entry whose window covers it, that was never
- * offered this slot and whose service still fits there. Null when nobody matches. A concurrent
- * open offer for the same slot makes the insert fail (the caller's transaction rolls back).
+ * Opens an offer of `startsAt` for the oldest waiting entry whose window, periods and weekdays
+ * cover it (H-131), that was never offered this slot and whose service still fits there. Null
+ * when nobody matches. A concurrent open offer for the same slot makes the insert fail (the
+ * caller's transaction rolls back); the hold lock makes a concurrent booking wait or lose.
  */
 export async function claimSlotOffer(
   tx: Tx,
   { startsAt, now }: { startsAt: Date; now: Date },
 ): Promise<ClaimedOffer | null> {
-  const entries = await tx.slotWaitlistEntry.findMany({
+  const matching = await tx.slotWaitlistEntry.findMany({
     where: {
       status: WaitlistStatus.waiting,
       windowStart: { lte: startsAt },
@@ -85,8 +87,12 @@ export async function claimSlotOffer(
     orderBy: { createdAt: 'asc' },
     include: { service: true },
   });
-  if (entries.length === 0) return null;
+  if (matching.length === 0) return null;
   const scope = await loadScope(tx);
+  const entries = matching.filter((entry) => fitsWaitlist(entry, startsAt, scope.timezone));
+  const [first] = entries;
+  if (!first) return null;
+  await lockSlotHolds(tx, first.tenantId);
   for (const entry of entries) {
     const { serviceId, service } = entry;
     const free = { scope, startsAt, now, serviceId, durationMinutes: service.durationMinutes };

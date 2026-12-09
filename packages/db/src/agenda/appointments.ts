@@ -27,8 +27,9 @@ import {
 import {
   AgendaError,
   AgendaFailure,
-  isExclusionViolation,
+  isSlotConflict,
   type AgendaResult,
+  type CancelRequest,
   type AppointmentView,
 } from './types.ts';
 
@@ -52,21 +53,12 @@ export interface BookRequest {
   deposit?: DepositHold | undefined;
   /** Assistant tools: refuse if the conversation moved on before the commit. */
   turn?: TurnRef | undefined;
+  /** H-131: the panel books over a waitlist offer's hold, after the warning. */
+  overrideHold?: boolean | undefined;
 }
 
 export interface MoveRequest extends Omit<BookRequest, 'serviceId'> {
   appointmentId: string;
-}
-
-export interface CancelRequest {
-  /** The professional (human) is not bound by the patient's notice window (RF-44 is for patients). */
-  createdBy?: AppointmentCreator;
-  tenantId: string;
-  contactId: string;
-  appointmentId: string;
-  now: Date;
-  calendar?: Calendars | undefined;
-  turn?: TurnRef | undefined;
 }
 
 export async function bookAppointment(db: Db, req: BookRequest) {
@@ -119,7 +111,7 @@ async function runAgenda<T>(
     return { ok: true, value: await db.withTenant(tenantId, work) };
   } catch (error) {
     if (error instanceof AgendaFailure) return { ok: false, error: error.code };
-    if (isExclusionViolation(error)) return { ok: false, error: AgendaError.slotTaken };
+    if (isSlotConflict(error)) return { ok: false, error: AgendaError.slotTaken };
     throw error;
   }
 }

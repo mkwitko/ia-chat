@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { WaitlistStatus } from '@app/db';
+import { AgendaError, DayPeriod, WaitlistStatus } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Role } from '../auth/access.ts';
 import {
@@ -87,5 +87,66 @@ describe('waitlist in the agenda', () => {
       tx.auditLog.count({ where: { entity: 'waitlist_entry' } }),
     );
     expect(audits).toBe(1);
+  });
+});
+
+describe('a slot held by a waitlist offer (H-131)', () => {
+  const startsAt = new Date(`${day}T12:00:00Z`); // 09:00 in Sao Paulo
+  const at = (time: string) => new Date(`1970-01-01T${time}:00Z`);
+
+  it('the agenda shows the order, what the client accepts and the held slot', async () => {
+    const serviceId = await ctx.db.withTenant(tenantId, async (tx) => {
+      const professional = await tx.professional.create({
+        data: { tenantId, name: 'Dr. Exemplo' },
+      });
+      await tx.availabilityRule.createMany({
+        data: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+          tenantId,
+          professionalId: professional.id,
+          weekday,
+          startTime: at('09:00'),
+          endTime: at('12:00'),
+        })),
+      });
+      const service = await tx.service.findFirstOrThrow();
+      const contact = await tx.contact.create({ data: { tenantId, bsuid: `BR.${randomUUID()}` } });
+      const entry = await tx.slotWaitlistEntry.create({
+        data: {
+          tenantId,
+          contactId: contact.id,
+          serviceId: service.id,
+          windowStart: new Date(`${day}T03:00:00Z`),
+          windowEnd: new Date(new Date(`${day}T03:00:00Z`).getTime() + DAY_MS),
+          periods: [DayPeriod.morning],
+        },
+      });
+      await tx.slotOffer.create({
+        data: { tenantId, entryId: entry.id, startsAt, expiresAt: new Date(Date.now() + DAY_MS) },
+      });
+      return service.id;
+    });
+    const view = (await call('GET', `/api/agenda?from=${day}&days=1`)).json<{
+      waitlist: { periods: string[]; offer: { startsAt: string } | null }[];
+    }>();
+    expect(view.waitlist.map((item) => [item.periods, item.offer?.startsAt])).toEqual([
+      [[DayPeriod.morning], startsAt.toISOString()],
+    ]);
+    const book = (extra: object) =>
+      ctx.app.inject({
+        method: 'POST',
+        url: '/api/agenda/appointments',
+        headers: { cookie: owner },
+        payload: {
+          key: randomUUID(),
+          serviceId,
+          startsAt: startsAt.toISOString(),
+          newPatient: { name: 'Outra Paciente', phone: '11 99999-0001' },
+          ...extra,
+        },
+      });
+    const warned = await book({});
+    expect(warned.statusCode).toBe(409);
+    expect(warned.json()).toEqual({ error: AgendaError.slotHeld });
+    expect((await book({ overrideHold: true })).statusCode).toBe(201);
   });
 });
