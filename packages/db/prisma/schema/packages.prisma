@@ -13,6 +13,8 @@ model ClientPackage {
   /// Local date of the purchase, as the owner typed it.
   purchasedOn DateTime @map("purchased_on") @db.Date
   paid        Boolean  @default(false)
+  /// H-135: copied from the profile package; N days after the last session the return alert goes.
+  returnAfterDays Int? @map("return_after_days")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)

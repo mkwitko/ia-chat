@@ -10,14 +10,14 @@ import {
   syncStage,
   type Tx,
 } from '@app/db';
-import { onPatientMessage, type TurnRequest } from '../conversation/schedule.ts';
+import type { TurnRequest } from '../conversation/schedule.ts';
 import { applyChannelState } from './channel-state.ts';
 import { applyHistoryEvents, isHistoryEvent, type HistoryEvent } from './history-apply.ts';
 import { countMessage, MessageCategory, type UsageNotice } from '../usage/counters.ts';
 import { contentColumns } from './message-row.ts';
 import { mediaToFetch } from './media-request.ts';
 import { recordMetaUsage } from './meta-usage.ts';
-import { patientJourney } from './journey.ts';
+import { patientTurn } from './journey.ts';
 
 type LiveEvent = Exclude<InboundEvent, HistoryEvent>;
 const WINDOW_MS = 86_400_000; // Meta customer service window: 24 h from the patient's last message
@@ -158,8 +158,8 @@ async function storeMessage(tx: Tx, { tenantId, channelId, event }: StoreMessage
   });
   const updated = await touchConversation(tx, conversation, event);
   if (fromPatient) {
-    await patientJourney(tx, { tenantId, conversation: updated, content: event.content, now });
-    return { contactId: contact.id, turn: await onPatientMessage(tx, updated, now), usage, media };
+    const said = { tenantId, conversation: updated, content: event.content, now };
+    return { contactId: contact.id, turn: await patientTurn(tx, said), usage, media };
   }
   // RF-30: the owner answered from the phone; same transaction as the message.
   await setControl(tx, {

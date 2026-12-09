@@ -104,6 +104,9 @@ export const HomeCopy = defineMessages({
       'Se alguém faltou, toque em Voltar e marque um por um. Depois, só dá para corrigir na ficha de cada cliente.',
     ending: (count: number) =>
       plural(count, '1 cliente com o pacote no fim', '# clientes com o pacote no fim'),
+    unhappy: (name: string) => `${name} disse que o atendimento poderia melhorar`,
+    unhappyHint: 'Só você vê. Abra a conversa se quiser falar com o cliente.',
+    unhappySeen: 'Visto',
     todayHeading: 'Hoje',
     todayEmpty: 'Ninguém marcado para hoje.',
     seeAgenda: 'Ver a agenda',

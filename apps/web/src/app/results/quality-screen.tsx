@@ -61,8 +61,22 @@ function Week({ week, minSample }: Readonly<{ week: QualityWeek; minSample: numb
           />
         </MetricGrid>
       </Section>
+      {week.satisfaction && <Satisfaction counts={week.satisfaction} />}
       <Suggestions suggestions={week.suggestions} />
     </div>
+  );
+}
+
+function Satisfaction({ counts }: Readonly<{ counts: NonNullable<QualityWeek['satisfaction']> }>) {
+  return (
+    <Section title={Copy.satisfactionTitle}>
+      <Note>{Copy.satisfactionHint}</Note>
+      <MetricGrid>
+        <CountMetric title={Copy.great.title} count={counts.great} />
+        <CountMetric title={Copy.good.title} count={counts.good} />
+        <CountMetric title={Copy.poor.title} count={counts.poor} />
+      </MetricGrid>
+    </Section>
   );
 }
 

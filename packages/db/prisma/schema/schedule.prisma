@@ -38,6 +38,7 @@ model Appointment {
   packageEntries    PackageEntry[]     @relation("PackageEntry_appointment")
   anamnesisForms    AnamnesisForm[]    @relation("AnamnesisForm_appointment")
   bookingLinks      BookingLink[]      @relation("BookingLink_appointment")
+  satisfaction      SatisfactionResponse[] @relation("SatisfactionResponse_appointment")
 
   @@unique([tenantId, id])
   @@unique([tenantId, rescheduledFromId])
@@ -97,6 +98,8 @@ enum ScheduledMessageKind {
   return_alert
   /// H-105: the extra reminder for a booking at risk of a no-show.
   risk_reminder
+  /// JOR-07 (H-134): the single satisfaction question after an attended appointment.
+  satisfaction_survey
 }
 
 enum ScheduledMessageState {

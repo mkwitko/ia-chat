@@ -12,6 +12,8 @@ export interface QualityWeek {
   validationBlocks: number;
   firstResponse: { sample: number; medianSeconds: number | null };
   suggestions: { id: string; question: string; count: number }[];
+  /** H-134: the week's answers to "como foi o atendimento"; null when the survey is off. */
+  satisfaction: { great: number; good: number; poor: number } | null;
 }
 
 export interface QualityView {

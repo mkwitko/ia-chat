@@ -32,6 +32,9 @@ export const ProfileCopy = defineMessages({
     packagesIntro: 'Várias sessões vendidas juntas, por um valor só. Opcional.',
     packageName: 'Nome do pacote',
     packageSessions: 'Sessões',
+    packageReturnAfter: (days: number) => `Depois de ${String(days)} dias da última sessão`,
+    packageReturnHint:
+      'Quando o cliente usar a última sessão do pacote, recebe uma única mensagem convidando a voltar. O prazo é seu: o assistente nunca sugere. Precisa de “Lembrar o cliente de voltar” ligado em Recursos.',
     packageSessionsCount: (count: number) =>
       count === 1 ? '1 sessão' : `${String(count)} sessões`,
     packagePrice: 'Valor do pacote',

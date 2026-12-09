@@ -11,6 +11,7 @@ import {
   Prisma,
   ScheduledMessageKind,
   ScheduledMessageState,
+  featureEnabled,
   type Tx,
 } from '@app/db';
 import { NotifyReason } from '../notify/index.ts';
@@ -32,6 +33,8 @@ export type ReviewRequestDeps = WaitlistDeps;
 export async function sweepReviewRequests(deps: ReviewRequestDeps): Promise<number> {
   let sent = 0;
   await forEachTenantWith(deps, Feature.reviewRequest, async (tenantId) => {
+    // H-134: with the satisfaction survey on, only "Ótimo" gets the link (satisfaction-answer.ts).
+    if (await featureEnabled(deps.db, tenantId, Feature.satisfactionSurvey)) return;
     const settings = await deps.db.withTenant(tenantId, (tx) =>
       tx.tenant.findUniqueOrThrow({
         where: { id: tenantId },
@@ -44,7 +47,7 @@ export async function sweepReviewRequests(deps: ReviewRequestDeps): Promise<numb
     const due = await deps.db.withTenant(tenantId, (tx) => attended(tx, { deps, hours }));
     for (const appointment of due) {
       const result = await deps.db.withTenant(tenantId, (tx) =>
-        ask(tx, { deps, tenantId, appointment, text: reviewRequestText(link) }),
+        askForReview(tx, { deps, tenantId, appointment, text: reviewRequestText(link) }),
       );
       if (result?.outcome === ProactiveOutcome.sent) sent += 1;
       if (result?.conversationId && tellsProfessional(result.outcome))
@@ -85,14 +88,15 @@ const askedSince = (since: Date): Prisma.ScheduledMessageWhereInput => ({
   sendAt: { gte: since },
 });
 
-interface Ask {
-  deps: ReviewRequestDeps;
+export interface ReviewAsk {
+  deps: Pick<ReviewRequestDeps, 'channel' | 'now'>;
   tenantId: string;
   appointment: { id: string; contactId: string };
   text: string;
 }
 
-async function ask(tx: Tx, { deps, tenantId, appointment, text }: Ask) {
+/** H-48: one per appointment and one per client in REVIEW_MIN_GAP_DAYS; the ledger row is kept. */
+export async function askForReview(tx: Tx, { deps, tenantId, appointment, text }: ReviewAsk) {
   const { id: appointmentId, contactId } = appointment;
   await tx.$queryRaw(
     Prisma.sql`select id from appointments where id = ${appointmentId}::uuid for update`,

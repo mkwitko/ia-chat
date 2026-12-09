@@ -54,6 +54,7 @@ model Contact {
   sessionCharges      SessionCharge[]     @relation("SessionCharge_contact")
   journeyEvents       JourneyEvent[]      @relation("JourneyEvent_contact")
   facts               ContactFact[]       @relation("ContactFact_contact")
+  satisfaction        SatisfactionResponse[] @relation("SatisfactionResponse_contact")
 
   @@unique([tenantId, id])
   @@unique([tenantId, bsuid])

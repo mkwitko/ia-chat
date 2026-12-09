@@ -1,5 +1,6 @@
 import { renderTemplate, type MessageTemplate } from '@app/core';
 import {
+  ChannelKind,
   ConversationControl,
   MessageAuthor,
   lockConversation,
@@ -38,6 +39,11 @@ export interface ProactiveMessage {
    * UTILITY template, like an appointment reminder (owner decision, 07/12/2026).
    */
   template?: { template: MessageTemplate; params: string[] } | undefined;
+  /**
+   * H-134: on the official channel (inside the window) this text goes with quick-reply buttons
+   * instead of `text`; the QR code connection has no buttons and keeps `text`.
+   */
+  buttons?: { titles: readonly string[]; text: string } | undefined;
 }
 
 type Channel = Pick<ReminderChannel, 'send'> & Partial<Pick<ReminderChannel, 'sendTemplate'>>;
@@ -48,10 +54,13 @@ export async function sendProactive(
 ): Promise<ProactiveResult> {
   const route = await routeOf(tx, { message, canTemplate: Boolean(channel.sendTemplate) });
   if ('refusal' in route) return route.refusal;
-  const { conversationId, windowOpen } = route;
+  const { conversationId, windowOpen, official } = route;
   const { tenantId } = message;
   const template = !windowOpen ? message.template : undefined;
-  const text = template ? renderTemplate(template.template, template.params) : message.text;
+  const buttons = official && !template ? message.buttons : undefined;
+  const text = template
+    ? renderTemplate(template.template, template.params)
+    : (buttons?.text ?? message.text);
   const { providerMessageId } =
     template && channel.sendTemplate
       ? await channel.sendTemplate(tx, {
@@ -59,7 +68,11 @@ export async function sendProactive(
           template: template.template,
           vars: template.params,
         })
-      : await channel.send(tx, { conversationId, text });
+      : await channel.send(tx, {
+          conversationId,
+          text,
+          ...(buttons && { buttons: buttons.titles }),
+        });
   await recordOutbound(tx, {
     tenantId,
     conversationId,
@@ -70,7 +83,8 @@ export async function sendProactive(
   return { outcome: ProactiveOutcome.sent, conversationId };
 }
 
-type Route = { refusal: ProactiveResult } | { conversationId: string; windowOpen: boolean };
+type Route =
+  { refusal: ProactiveResult } | { conversationId: string; windowOpen: boolean; official: boolean };
 
 /** The gate, the conversation, the send lock and the window: everything before the send. */
 async function routeOf(
@@ -92,14 +106,14 @@ async function routeOf(
   const { id } = conversation;
   const locked = await lockConversation(tx, id);
   if (locked?.control !== ConversationControl.ai) return stop(ProactiveOutcome.humanControl, id);
-  const { windowExpiresAt } = await tx.conversation.findUniqueOrThrow({
+  const { windowExpiresAt, channel } = await tx.conversation.findUniqueOrThrow({
     where: { id },
-    select: { windowExpiresAt: true },
+    select: { windowExpiresAt: true, channel: { select: { kind: true } } },
   });
   const windowOpen = windowExpiresAt !== null && windowExpiresAt > now;
   if (!windowOpen && !(message.template && canTemplate))
     return stop(ProactiveOutcome.windowClosed, id);
-  return { conversationId: id, windowOpen };
+  return { conversationId: id, windowOpen, official: channel.kind === ChannelKind.cloud_api };
 }
 
 /** The professional hears about it when the message could not go out but a person can act. */
