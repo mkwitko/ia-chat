@@ -37,6 +37,7 @@ import { sweepTrials } from './trial/sweep.ts';
 import { startReminderSweep } from './reminders/wiring.ts';
 import { startBilling } from './billing/wiring.ts';
 import { startTenantDeletion } from './retention/wiring.ts';
+import { startCalendarReconcile } from './calendar/reconcile.ts';
 
 const WORKER_READY = 'worker ready';
 const RECONCILE_CODE = 'no_status_after_1h';
@@ -183,6 +184,8 @@ await startReminderSweep({
   log: appLog.info,
   anamnesis: { webOrigin, keySet: Boolean(process.env.HEALTH_DATA_KEY) },
 });
+// JOR-01 (H-124): failed Google writes tried again every 15 minutes, 3 times at most.
+await startCalendarReconcile({ boss, db, alert, deliver, source: process.env, log: appLog.info });
 // E-09b (RF-29): QR code sessions checked every 5 minutes.
 await startSessionHealth({ boss, db, alert, deliver, source: process.env, log: appLog.info });
 await startMediaWorker({

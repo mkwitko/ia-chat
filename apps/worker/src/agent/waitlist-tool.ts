@@ -13,6 +13,7 @@ import { TURN_CHANGED, turnOf } from './turn-guard.ts';
 import { tool } from 'ai';
 import * as z from 'zod';
 import type { ToolContext } from './tools.ts';
+import { entryPersisted, notPersisted } from './verify.ts';
 
 // M-09 (spec 05, "Lista de espera"): the client asks to be told when an earlier slot opens.
 // The request is only written after the client confirmed the service and the dates.
@@ -63,6 +64,9 @@ export function waitlistTool(context: ToolContext) {
         turn: turnOf(context),
       });
       if (!entry) return TURN_CHANGED;
+      // H-124: said as done only if the entry is there when read back.
+      if (!(await entryPersisted(context, entry.id)))
+        return notPersisted(context, AgendaToolName.waitlist);
       return { lista_de_espera: { servico: service.name, de, ate, aviso: NOTICE } };
     },
   });

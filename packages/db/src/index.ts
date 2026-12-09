@@ -2,7 +2,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type Prisma } from '../generated/prisma/client.ts';
 import { INVALID_TENANT_ID, TENANT_SETTING, isUuid } from './tenant-context.ts';
 
-export { TENANT_CONTEXT_MISSING, TENANT_SETTING } from './tenant-context.ts';
+export * from './tenant-context.ts';
 export * from '../generated/prisma/enums.ts';
 export { Prisma } from '../generated/prisma/client.ts';
 
@@ -94,6 +94,7 @@ export {
   type ResolverOptions,
 } from './calendar/resolver.ts';
 export * from './calendar/link.ts';
+export * from './calendar/reconcile.ts';
 export { listUpcoming } from './agenda/upcoming.ts';
 export { loadScope, slotsIn } from './agenda/availability.ts';
 export {

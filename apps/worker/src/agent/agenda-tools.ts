@@ -11,26 +11,27 @@ import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import {
   calendarOf,
-  confirmedSlot,
   failure,
   findService,
   professionalArg,
   serviceMissing,
-  wantedProfessional,
   AgendaToolName,
   availabilityTool,
   PROPOSAL_KEY,
+  isDone,
   whenLabel,
 } from '@app/agent';
 import { oncePerTurn } from './book-once.ts';
 import { propose } from './propose.ts';
-import { cancelTool, confirmTool, listTool, outcome, POLICY_FIRST } from './appointment-tools.ts';
+import { cancelTool, confirmTool, listTool, POLICY_FIRST } from './appointment-tools.ts';
 import type { ToolContext } from './tools.ts';
 import { waitlistTool } from './waitlist-tool.ts';
 import { depositHold, depositOutput } from './deposit.ts';
 import { TURN_CHANGED, turnKey, turnOf, writeInTurn } from './turn-guard.ts';
 import { bookingLinkTools } from './booking-link-tool.ts';
 import { ASK_NAME_FIRST, nameScene, shouldAskName } from './contact-name.ts';
+import { keyUsed, settle } from './verify.ts';
+import { confirmed, gateOf, instant } from './slot-gate.ts';
 
 // Agenda plan tools (spec 04, "Ferramentas"; spec 05). Booking, moving and cancelling happen
 // only after the patient confirmed a slot offered in an earlier turn; the code checks it.
@@ -38,33 +39,6 @@ import { ASK_NAME_FIRST, nameScene, shouldAskName } from './contact-name.ts';
 export { AgendaToolName };
 
 const MAX_NAME_LENGTH = 80;
-
-const confirmed = z
-  .boolean()
-  .describe('true só se o paciente já confirmou de forma explícita este horário');
-const instant = z.iso.datetime({ offset: true });
-
-interface SlotChoice {
-  serviceId: string;
-  startsAt: Date;
-  confirmado: boolean;
-  profissional: string | undefined;
-}
-
-/** Who serves the confirmed slot, or the refusal to hand back (unknown name, not confirmed). */
-async function gateOf(context: ToolContext, choice: SlotChoice) {
-  const wanted = await context.db.withTenant(context.tenantId, (tx) =>
-    wantedProfessional(tx, choice.profissional),
-  );
-  if (!wanted.ok) return { refusal: wanted.refusal };
-  const gate = await confirmedSlot(context, {
-    serviceId: choice.serviceId,
-    startsAt: choice.startsAt,
-    confirmed: choice.confirmado,
-    professionalId: wanted.id,
-  });
-  return gate.ok ? { professionalId: gate.professionalId } : { refusal: failure(gate.error) };
-}
 
 export function agendaTools(context: ToolContext, features: ReadonlySet<Feature>): ToolSet {
   return {
@@ -132,29 +106,36 @@ function afterProposal(proposed: ReturnType<typeof propose>) {
   return PROPOSAL_KEY in proposed ? { ...proposed, proximo_passo: AFTER_BOOKING } : proposed;
 }
 
-/** The booking's outcome, the side-request reminder and, with a deposit, its Pix. */
-async function booked(context: ToolContext, result: BookResult, deposit: BookSlot['deposit']) {
-  if (!result.ok) return outcome(context, result);
-  const done = { ...outcome(context, result), proximo_passo: AFTER_BOOKING };
-  return deposit ? { ...done, ...(await depositOutput(context, result.value.id)) } : done;
+/** The booking's receipt (H-124), the side-request reminder and, with a deposit, its Pix. */
+async function booked(context: ToolContext, written: Written, deposit: BookSlot['deposit']) {
+  const { receipt, output } = await settle(context, written.result, {
+    tool: AgendaToolName.book,
+    replay: written.replay,
+  });
+  if (!isDone(receipt)) return output;
+  const done = { ...output, proximo_passo: AFTER_BOOKING };
+  return deposit ? { ...done, ...(await depositOutput(context, receipt.appointment.id)) } : done;
 }
 
-type BookResult = Awaited<ReturnType<typeof book>>;
+type Written = Awaited<ReturnType<typeof book>>;
 type BookSlot = Pick<BookRequest, 'serviceId' | 'professionalId' | 'startsAt' | 'deposit'>;
 
 /** The booking itself, under the turn guard (the write re-checks turn_version, spec 03). */
 async function book(context: ToolContext, slot: BookSlot) {
   const { db, tenantId, contactId, now } = context;
-  return bookAppointment(db, {
+  const key = `${turnKey(context)}:${AgendaToolName.book}:${slot.startsAt.toISOString()}`;
+  const replay = await keyUsed(context, key);
+  const result = await bookAppointment(db, {
     ...slot,
     tenantId,
     contactId,
-    key: `${turnKey(context)}:${AgendaToolName.book}:${slot.startsAt.toISOString()}`,
+    key,
     createdBy: AppointmentCreator.ai,
     now,
     calendar: await calendarOf(context),
     turn: turnOf(context),
   });
+  return { result, replay };
 }
 
 function rememberName(context: ToolContext, name: string) {
@@ -198,7 +179,8 @@ function rescheduleTool(context: ToolContext) {
           when: whenLabel(startsAt, context.timezone),
         });
       const move = { appointmentId: agendamento, professionalId: gate.professionalId, startsAt };
-      return outcome(context, await moveTo(context, move));
+      const { result, replay } = await moveTo(context, move);
+      return (await settle(context, result, { tool: AgendaToolName.reschedule, replay })).output;
     },
   });
 }
@@ -213,14 +195,17 @@ interface Move {
 async function moveTo(context: ToolContext, move: Move) {
   const { db, tenantId, contactId, now } = context;
   const target = `${move.appointmentId}:${move.startsAt.toISOString()}`;
-  return rescheduleAppointment(db, {
+  const key = `${turnKey(context)}:${AgendaToolName.reschedule}:${target}`;
+  const replay = await keyUsed(context, key);
+  const result = await rescheduleAppointment(db, {
     ...move,
     tenantId,
     contactId,
-    key: `${turnKey(context)}:${AgendaToolName.reschedule}:${target}`,
+    key,
     createdBy: AppointmentCreator.ai,
     now,
     calendar: await calendarOf(context),
     turn: turnOf(context),
   });
+  return { result, replay };
 }

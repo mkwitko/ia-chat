@@ -18,6 +18,8 @@ model Appointment {
   idempotencyKey    String?            @map("idempotency_key")
   googleEventId     String?            @map("google_event_id")
   calendarSync      CalendarSyncState  @default(none) @map("calendar_sync")
+  /// JOR-01 (H-124): tries of the calendar reconcile job on a `failed` row; it stops at 3.
+  calendarAttempts  Int                @default(0) @map("calendar_attempts") @db.SmallInt
   /// M-09 (metric 8): the cancelled appointment this one replaces; set only on a remarcação.
   rescheduledFromId String?            @map("rescheduled_from_id") @db.Uuid
   createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz

@@ -30,6 +30,7 @@ export { DEFAULT_ROUTES, GROQ_DEV_ROUTES, Task, routeTable } from './routing.ts'
 export { startTracing, type Tracing } from './tracing.ts';
 export { typeSafeJudge } from './typesafe-judge.ts';
 export { dbUsageStore } from './usage-store.ts';
+export { PROMPT_VERSION } from './agent/prompt-version.ts';
 export {
   conversationBlocks,
   formatCents,

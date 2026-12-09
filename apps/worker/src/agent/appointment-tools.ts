@@ -1,10 +1,9 @@
 import {
-  AgendaError,
   cancelAppointment,
   confirmAppointment,
   listUpcoming,
   PaymentStatus,
-  type AgendaResult,
+  readOnly,
   type Db,
   type AppointmentView,
 } from '@app/db';
@@ -15,14 +14,16 @@ import {
   appointmentOutput,
   calendarOf,
   failure,
-  handedOver,
-  needsProfessional,
+  isDone,
   ToolError,
 } from '@app/agent';
 import { proposeOn } from './propose.ts';
 import type { ToolContext } from './tools.ts';
 import { DEPOSIT_PAID, DEPOSIT_WAITING } from './deposit.ts';
-import { TURN_CHANGED, turnOf } from './turn-guard.ts';
+import { turnOf } from './turn-guard.ts';
+import { settle } from './verify.ts';
+
+export { DEPOSIT_NOT_CONFIRMED } from '@app/agent';
 
 // Agenda tools on an existing appointment: cancel, confirm, list (spec 04, "Ferramentas").
 
@@ -65,8 +66,8 @@ export function cancelTool(context: ToolContext) {
         calendar: await calendarOf(context),
         turn: turnOf(context),
       });
-      const done = outcome(context, result);
-      return result.ok ? { ...done, proximo_passo: OFFER_REBOOK } : done;
+      const { receipt, output } = await settle(context, result, { tool: AgendaToolName.cancel });
+      return isDone(receipt) ? { ...output, proximo_passo: OFFER_REBOOK } : output;
     },
   });
 }
@@ -77,23 +78,24 @@ export function confirmTool(context: ToolContext) {
     description:
       'Marca como confirmado o agendamento do paciente quando ele responde "confirmar" a um lembrete.',
     inputSchema: z.object({ agendamento: z.uuid() }),
-    execute: async ({ agendamento }) =>
-      context.proposeOnly
-        ? proposeOn(context, { action: AgendaToolName.confirm, appointmentId: agendamento })
-        : outcome(
-            context,
-            await confirmAppointment(db, {
-              tenantId,
-              contactId,
-              appointmentId: agendamento,
-              now,
-              turn: turnOf(context),
-            }),
-          ),
+    execute: async ({ agendamento }) => {
+      if (context.proposeOnly)
+        return proposeOn(context, { action: AgendaToolName.confirm, appointmentId: agendamento });
+      const result = await confirmAppointment(db, {
+        tenantId,
+        contactId,
+        appointmentId: agendamento,
+        now,
+        turn: turnOf(context),
+      });
+      return (await settle(context, result, { tool: AgendaToolName.confirm })).output;
+    },
   });
 }
 
-export function listTool({ db, tenantId, contactId, now, timezone }: ToolContext) {
+/** H-125: a read tool; every query it runs is read-only. */
+export function listTool({ db: writer, tenantId, contactId, now, timezone }: ToolContext) {
+  const db = readOnly(writer);
   return tool({
     description: 'Lista os agendamentos futuros do paciente desta conversa.',
     inputSchema: z.object({}),
@@ -126,27 +128,4 @@ async function depositStates(db: Db, tenantId: string, upcoming: readonly Appoin
       payment.status === PaymentStatus.paid ? DEPOSIT_PAID : DEPOSIT_WAITING,
     ]),
   );
-}
-
-/** H-122 (review item 4): confirmar_presenca on a booking whose Pix is still waiting. */
-export const DEPOSIT_NOT_CONFIRMED = {
-  erro: AgendaError.depositPending,
-  instrucao:
-    'Nada foi confirmado: o horário continua reservado esperando o sinal. Diga que a presença fica confirmada depois que o profissional conferir o Pix; não diga que está confirmado nem que o pagamento foi recebido.',
-} as const;
-
-/** A late cancellation or move, or a calendar that failed, goes to the professional (RF-44, A-13). */
-export function outcome(
-  context: Pick<ToolContext, 'effects' | 'timezone'>,
-  result: AgendaResult<AppointmentView>,
-) {
-  if (result.ok) return { agendamento: appointmentOutput(result.value, context.timezone) };
-  if (result.error === AgendaError.turnChanged) return TURN_CHANGED;
-  if (result.error === AgendaError.depositPending) return DEPOSIT_NOT_CONFIRMED;
-  if (needsProfessional(result.error)) {
-    context.effects.handoff = true;
-    return handedOver(result.error);
-  }
-  if (result.error === AgendaError.tooLateToCancel) context.effects.handoff = true;
-  return failure(result.error);
 }

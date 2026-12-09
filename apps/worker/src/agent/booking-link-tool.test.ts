@@ -33,7 +33,8 @@ async function sendLink(scope: Awaited<ReturnType<typeof conversation>>, now = N
       db,
       now,
       turnId: randomUUID(),
-      turnVersion: 1,
+      // H-125: the link is an effect, written under the turn guard: the conversation's version.
+      turnVersion: 0,
       timezone: 'America/Sao_Paulo',
       effects,
       health: () => Promise.resolve(false),
@@ -70,7 +71,8 @@ describe('enviar_link_agendamento (H-83)', () => {
         db,
         now: NOW,
         turnId: randomUUID(),
-        turnVersion: 1,
+        // H-125: the link is an effect, written under the turn guard: the conversation's version.
+        turnVersion: 0,
         timezone: 'America/Sao_Paulo',
         effects: { handoff: false },
         health: () => Promise.resolve(false),

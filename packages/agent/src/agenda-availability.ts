@@ -15,6 +15,7 @@ import {
   recordOffers,
   slotsAcross,
   vacationReturn,
+  withTenantReadOnly,
   type Calendars,
   type Tx,
 } from '@app/db';
@@ -60,16 +61,26 @@ export function availabilityTool(context: OfferContext, record = true) {
   });
 }
 
-/** An unreadable calendar offers nothing and hands the patient to the professional (A-13). */
+/**
+ * An unreadable calendar offers nothing and hands the patient to the professional (A-13).
+ * H-125: the search is a read-only transaction; the offers it made are recorded after it, in a
+ * write of their own (the confirmation gate reads them in a later turn).
+ */
 async function offered(
   context: OfferContext,
   { record, query }: { record: boolean; query: AvailabilityQuery },
 ) {
   const calendar = await calendarOf(context);
+  const offers: OfferRecord[] = [];
   try {
-    return await context.db.withTenant(context.tenantId, (tx) =>
-      offerSlots(tx, { context, record, calendar }, query),
+    const found = await withTenantReadOnly(context.db, context.tenantId, (tx) =>
+      offerSlots(tx, { context, offers, calendar }, query),
     );
+    if (record && offers.length)
+      await context.db.withTenant(context.tenantId, async (tx) => {
+        for (const offer of offers) await recordOffers(tx, offer);
+      });
+    return found;
   } catch (error) {
     if (!(error instanceof AgendaFailure) || !needsProfessional(error.code)) throw error;
     if (context.effects) context.effects.handoff = true;
@@ -77,9 +88,12 @@ async function offered(
   }
 }
 
+type OfferRecord = Parameters<typeof recordOffers>[1];
+
 interface OfferRun {
   context: OfferContext;
-  record: boolean;
+  /** The offers this search made, recorded after the read-only search. */
+  offers: OfferRecord[];
   calendar: Calendars | undefined;
 }
 
@@ -133,8 +147,7 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
   );
   const ranked = await rankForClient(tx, { conversationId, timezone, query }, inPeriod);
   const options = ranked.map((item) => item.slot);
-  if (run.record)
-    await recordOffers(tx, { conversationId, serviceId: service.id, now, slots: options });
+  run.offers.push({ conversationId, serviceId: service.id, now, slots: options });
   const back = await soleVacation(tx, { ...scope, ...window });
   return {
     opcoes: ranked.map(({ slot, preferred }) => ({

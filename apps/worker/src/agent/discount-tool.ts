@@ -1,5 +1,5 @@
 import { DiscountKind, type DiscountOffer } from '@app/core';
-import { currentDiscountOffers } from '@app/db';
+import { currentDiscountOffers, withTenantReadOnly } from '@app/db';
 import { tool } from 'ai';
 import * as z from 'zod';
 import type { ToolContext } from './tools.ts';
@@ -28,7 +28,8 @@ export function discountTool({ db, tenantId }: ToolContext) {
       'Lista os descontos que o profissional cadastrou, por serviço, com o valor final já calculado e a condição. Use quando a pessoa pedir desconto, perguntar se há promoção ou disser que se encaixa numa condição. Cite só o que vier daqui.',
     inputSchema: z.object({}),
     execute: async () => {
-      const offers = await db.withTenant(tenantId, currentDiscountOffers);
+      // H-125: a read tool runs read-only.
+      const offers = await withTenantReadOnly(db, tenantId, currentDiscountOffers);
       return offers.length ? { descontos: offers.map(discountOf) } : { aviso: NONE_REGISTERED };
     },
   });

@@ -78,6 +78,9 @@ export const QUALITY_REVIEW_QUEUE: QueueDefinition = { name: 'report.quality_rev
 /** E-09b (RF-29): every 5 minutes, checks each QR code session against the WAHA gateway. */
 export const SESSION_HEALTH_QUEUE: QueueDefinition = { name: 'channel.session_health' };
 
+/** JOR-01 (H-124): every 15 minutes, Google writes that failed are tried again (3 tries). */
+export const CALENDAR_RECONCILE_QUEUE: QueueDefinition = { name: 'calendar.reconcile' };
+
 /** Every queue the app uses, created by `pnpm db:migrate` with our retry defaults. Stages add theirs here. */
 export const QUEUES: readonly QueueDefinition[] = [
   INBOUND_QUEUE,
@@ -98,4 +101,5 @@ export const QUEUES: readonly QueueDefinition[] = [
   WEEKLY_REPORT_QUEUE,
   SESSION_HEALTH_QUEUE,
   QUALITY_REVIEW_QUEUE,
+  CALENDAR_RECONCILE_QUEUE,
 ];
