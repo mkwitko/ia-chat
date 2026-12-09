@@ -8,7 +8,9 @@ import {
   windowLabel,
 } from '@app/agent';
 import { propose } from './propose.ts';
-import { joinWaitlist } from '@app/db';
+import { conversationPreferences } from '@app/agent';
+import { joinWaitlist, type DayPeriod } from '@app/db';
+import { DAYS, dayIndex, Period, PERIOD_WORDS } from './fact-tool.ts';
 import { TURN_CHANGED, turnOf } from './turn-guard.ts';
 import { tool } from 'ai';
 import * as z from 'zod';
@@ -33,18 +35,30 @@ function localDate(iso: string): LocalDate {
   return { year, month, day: dayOfMonth };
 }
 
+const inputSchema = z.object({
+  servico: z.string().min(1),
+  de: day,
+  ate: day,
+  periodos: z
+    .array(z.enum(PERIOD_WORDS))
+    .max(PERIOD_WORDS.length)
+    .optional()
+    .describe('só os períodos que o cliente disse aceitar; omita se aceita qualquer'),
+  dias: z
+    .array(z.enum(DAYS))
+    .max(DAYS.length)
+    .optional()
+    .describe('só os dias da semana que o cliente disse aceitar; omita se aceita qualquer'),
+  confirmado: z.boolean().describe('true só se o cliente confirmou o serviço e o período'),
+});
+
 export function waitlistTool(context: ToolContext) {
   const { db, tenantId, contactId, now, timezone } = context;
   return tool({
     description:
       'Coloca o cliente na lista de espera de um serviço, para ser avisado se abrir um horário entre duas datas (por exemplo, mais cedo do que os horários oferecidos). Só chame depois que o cliente confirmar o serviço e o período.',
-    inputSchema: z.object({
-      servico: z.string().min(1),
-      de: day,
-      ate: day,
-      confirmado: z.boolean().describe('true só se o cliente confirmou o serviço e o período'),
-    }),
-    execute: async ({ servico, de, ate, confirmado }) => {
+    inputSchema,
+    execute: async ({ servico, de, ate, periodos, dias, confirmado }) => {
       if (!confirmado) return failure(ToolError.notConfirmed);
       const service = await db.withTenant(tenantId, (tx) => findService(tx, servico));
       if (!service) return serviceMissing;
@@ -53,14 +67,16 @@ export function waitlistTool(context: ToolContext) {
       const windowEnd = zonedToUtc(addDays(localDate(ate), 1), 0, timezone);
       const days = (windowEnd.getTime() - windowStart.getTime()) / MS_PER_DAY;
       if (days <= 0 || days > MAX_WAIT_DAYS) return failure(WaitlistError.invalidRange);
+      const accepts = await acceptedTimes(context, { periodos, dias });
       if (context.proposeOnly)
-        return proposeWait(context, { service, from: windowStart, to: windowEnd });
+        return proposeWait(context, { service, from: windowStart, to: windowEnd, accepts });
       const entry = await joinWaitlist(db, {
         tenantId,
         contactId,
         serviceId: service.id,
         windowStart,
         windowEnd,
+        ...accepts,
         turn: turnOf(context),
       });
       if (!entry) return TURN_CHANGED;
@@ -72,16 +88,43 @@ export function waitlistTool(context: ToolContext) {
   });
 }
 
-/** H-84: the waitlist entry the approval makes; the label shows the last day, not the midnight after. */
-function proposeWait(
+interface Accepts {
+  periods: DayPeriod[];
+  weekdays: number[];
+}
+
+/**
+ * H-131: the periods and days the client said for this request; what is not said comes from the
+ * client's file or what they said before (JOR-03, H-127). Empty means any.
+ */
+async function acceptedTimes(
   context: ToolContext,
-  { service, from, to }: { service: { id: string; name: string }; from: Date; to: Date },
-) {
+  said: Pick<z.infer<typeof inputSchema>, 'periodos' | 'dias'>,
+): Promise<Accepts> {
+  const known = await context.db.withTenant(context.tenantId, (tx) =>
+    conversationPreferences(tx, { conversationId: context.conversationId, now: context.now }),
+  );
+  return {
+    periods: said.periodos?.map((word) => Period[word]) ?? (known.period ? [known.period] : []),
+    weekdays: said.dias?.map(dayIndex) ?? [...known.weekdays],
+  };
+}
+
+interface WaitProposal {
+  service: { id: string; name: string };
+  from: Date;
+  to: Date;
+  accepts: Accepts;
+}
+
+/** H-84: the waitlist entry the approval makes; the label shows the last day, not the midnight after. */
+function proposeWait(context: ToolContext, { service, from, to, accepts }: WaitProposal) {
   return propose(context, {
     action: AgendaToolName.waitlist,
     serviceId: service.id,
     windowStart: from.toISOString(),
     windowEnd: to.toISOString(),
+    ...accepts,
     service: service.name,
     when: windowLabel({ from, to: new Date(to.getTime() - 1) }, context.timezone),
   });

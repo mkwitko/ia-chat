@@ -128,6 +128,8 @@ async function waitlist(scope: ProposalScope, proposal: Of<typeof AgendaToolName
     serviceId: proposal.serviceId,
     windowStart: new Date(proposal.windowStart),
     windowEnd: new Date(proposal.windowEnd),
+    periods: proposal.periods,
+    weekdays: proposal.weekdays,
     turn: turnOf(scope),
   });
   if (!entry) return { ok: false as const, error: AgendaError.turnChanged };

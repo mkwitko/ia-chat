@@ -138,6 +138,7 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
     durationMinutes: service.durationMinutes,
     calendar: run.calendar,
     now,
+    forContactId: run.context.contactId,
   });
   // One option per time: with nobody named, the oldest free professional takes it.
   const inPeriod = slots.filter(

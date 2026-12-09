@@ -1,4 +1,9 @@
-import { AppointmentStatus, SlotOfferState, WaitlistStatus } from '../../generated/prisma/enums.ts';
+import {
+  AppointmentStatus,
+  SlotOfferState,
+  WaitlistStatus,
+  type DayPeriod,
+} from '../../generated/prisma/enums.ts';
 import type { Db, Tx } from '../index.ts';
 import { turnStillCurrent, type TurnRef } from '../conversation/send-lock.ts';
 
@@ -11,12 +16,21 @@ export interface JoinRequest {
   serviceId: string;
   windowStart: Date;
   windowEnd: Date;
+  /** H-131: the periods and weekdays (0 = Sunday) the client accepts; empty means any. */
+  periods?: readonly DayPeriod[] | undefined;
+  weekdays?: readonly number[] | undefined;
   turn?: TurnRef | undefined;
 }
 
 /** One waiting entry per client and service: asking again moves the window (partial unique index). */
 export async function joinWaitlist(db: Db, req: JoinRequest) {
-  const { tenantId, contactId, serviceId, windowStart, windowEnd } = req;
+  const { tenantId, contactId, serviceId } = req;
+  const terms = {
+    windowStart: req.windowStart,
+    windowEnd: req.windowEnd,
+    periods: [...(req.periods ?? [])],
+    weekdays: [...(req.weekdays ?? [])],
+  };
   return db.withTenant(tenantId, async (tx) => {
     // null: the conversation moved on before the commit (assistant turn only).
     if (req.turn && !(await turnStillCurrent(tx, req.turn))) return null;
@@ -26,11 +40,9 @@ export async function joinWaitlist(db: Db, req: JoinRequest) {
     if (current)
       return tx.slotWaitlistEntry.update({
         where: { id: current.id },
-        data: { windowStart, windowEnd },
+        data: terms,
       });
-    return tx.slotWaitlistEntry.create({
-      data: { tenantId, contactId, serviceId, windowStart, windowEnd },
-    });
+    return tx.slotWaitlistEntry.create({ data: { tenantId, contactId, serviceId, ...terms } });
   });
 }
 
@@ -47,12 +59,22 @@ export async function removeWaitlistEntry(tx: Tx, id: string): Promise<boolean> 
   return count > 0;
 }
 
-/** Waiting entries whose window touches [start, end): what the Agenda shows per day. */
+/**
+ * Waiting entries whose window touches [start, end), first come first (the order offers follow,
+ * H-131), with the offer each one holds now: what the Agenda shows per day.
+ */
 export function waitlistBetween(tx: Tx, { start, end }: { start: Date; end: Date }) {
   return tx.slotWaitlistEntry.findMany({
     where: { status: WaitlistStatus.waiting, windowStart: { lt: end }, windowEnd: { gt: start } },
     orderBy: { createdAt: 'asc' },
-    include: { service: true, contact: true },
+    include: {
+      service: true,
+      contact: true,
+      offers: {
+        where: { state: SlotOfferState.open },
+        select: { startsAt: true, expiresAt: true },
+      },
+    },
   });
 }
 

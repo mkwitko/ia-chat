@@ -4,6 +4,7 @@ import type { Tx } from '../index.ts';
 import { loadScope, slotsIn, type AgendaScope } from './availability.ts';
 import type { BookRequest, MoveRequest } from './appointments.ts';
 import { performersOf } from './professionals.ts';
+import { assertNotHeld } from './holds.ts';
 import { AgendaError, AgendaFailure, MAX_FUTURE_APPOINTMENTS } from './types.ts';
 
 // The rules a booking or a cancellation must pass (spec 05).
@@ -106,6 +107,8 @@ export async function professionalFor(
     professionalId: req.professionalId,
   });
   if (candidates.length === 0) throw new AgendaFailure(AgendaError.professionalNotFound);
+  const endsAt = new Date(req.startsAt.getTime() + service.durationMinutes * MS_PER_MINUTE);
+  await assertNotHeld(tx, { ...req, endsAt });
   return offeredProfessional(tx, {
     scope,
     req,

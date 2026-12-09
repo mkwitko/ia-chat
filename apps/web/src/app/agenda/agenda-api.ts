@@ -34,14 +34,8 @@ export interface TimeOffItem {
   professionalId: string;
 }
 /** M-09: a client waiting for a slot of this service to open inside the window. */
-export interface WaitlistItem {
-  id: string;
-  serviceName: string;
-  patientName: string | null;
-  patientPhone: string | null;
-  windowStart: string;
-  windowEnd: string;
-}
+import type { WaitlistItem } from './waitlist-model';
+export type { WaitlistItem };
 /** A busy time in the professional's Google calendar, outside our own appointments. */
 export interface GoogleBusyItem {
   professionalId: string;
@@ -105,6 +99,8 @@ export interface BookInput {
   professionalId: string;
   startsAt: string;
   patient: PatientChoice;
+  /** H-131: book over a waitlist offer's hold, after the warning. */
+  overrideHold?: boolean;
 }
 
 const Method = { post: 'POST', put: 'PUT', delete: 'DELETE' } as const;
@@ -183,8 +179,13 @@ export const useBook = () =>
     }),
   );
 export const useReschedule = () =>
-  useWrite([Path.agenda], ({ id, ...body }: { id: string; key: string; startsAt: string }) =>
-    api(`${Path.appointments}/${id}/reschedule`, { method: Method.post, body }),
+  useWrite(
+    [Path.agenda],
+    ({
+      id,
+      ...body
+    }: Omit<BookInput, 'serviceId' | 'professionalId' | 'patient'> & { id: string }) =>
+      api(`${Path.appointments}/${id}/reschedule`, { method: Method.post, body }),
   );
 export const useCancel = () =>
   useWrite([Path.agenda], (id: string) =>

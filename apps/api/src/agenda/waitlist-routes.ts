@@ -16,7 +16,11 @@ export function registerWaitlistRoutes(app: FastifyInstance): void {
   app.delete(ITEM_PATH, { preHandler: requireTenant(Permission.agendaBook) }, removeOne);
 }
 
-/** What the agenda view adds to its range: who waits for which service, and between when. */
+/**
+ * What the agenda view adds to its range: who waits for which service, between when, which
+ * periods and days they accept, first come first (the order offers follow, H-131), and the slot
+ * their open offer holds now.
+ */
 export async function waitlistView(tx: Tx, range: { start: Date; end: Date }) {
   const rows = await waitlistBetween(tx, range);
   return rows.map((row) => ({
@@ -26,6 +30,10 @@ export async function waitlistView(tx: Tx, range: { start: Date; end: Date }) {
     patientPhone: row.contact.phoneE164,
     windowStart: row.windowStart,
     windowEnd: row.windowEnd,
+    periods: row.periods,
+    weekdays: row.weekdays,
+    since: row.createdAt,
+    offer: row.offers[0] ?? null,
   }));
 }
 

@@ -51,6 +51,12 @@ export const AgendaCopy = defineMessages({
     rescheduled: 'Atendimento remarcado.',
     booked: 'Atendimento marcado.',
     failed: 'Não conseguimos concluir. Tente de novo em instantes.',
+    /** H-131: the panel may book over a waitlist offer, after this. */
+    held: {
+      title: 'Este horário está guardado para um cliente da lista de espera',
+      body: 'O assistente ofereceu esta vaga a ele há pouco e ela fica guardada por até 30 minutos. Se você marcar agora, ele perde a vaga.',
+      confirm: 'Marcar mesmo assim',
+    },
     errors: {
       slot_taken: 'Esse horário acabou de ser ocupado. Escolha outro.',
       horario_indisponivel: 'Esse horário está fora da sua disponibilidade. Escolha outro.',

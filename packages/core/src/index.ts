@@ -19,6 +19,7 @@ export {
   type RankedSlot,
   type SlotPreference,
 } from './agenda/preference.ts';
+export { fitsWaitlist, type WaitlistFilter } from './agenda/waitlist-fit.ts';
 export { busyBlocks, busyOutsideOwn, type BusyBlock } from './agenda/external-busy.ts';
 export {
   addDays,
@@ -103,3 +104,4 @@ export {
   type TimePreferences,
 } from './facts/facts.ts';
 export * from './setup-check/setup-check.ts';
+export * from './recovery/index.ts';

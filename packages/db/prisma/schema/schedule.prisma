@@ -73,6 +73,8 @@ model ScheduledMessage {
   sequence       Int                   @default(0)
   sendAt         DateTime              @map("send_at") @db.Timestamptz
   state          ScheduledMessageState @default(scheduled)
+  /// JOR-05 (H-130): why a `recovery` message went out (or the professional was told instead).
+  recoveryReason RecoveryReason?       @map("recovery_reason")
   createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz
 
   tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
@@ -82,6 +84,7 @@ model ScheduledMessage {
 
   @@index([tenantId, appointmentId])
   @@index([tenantId, state, sendAt])
+  @@index([tenantId, contactId, kind])
   @@map("scheduled_messages")
 }
 
@@ -97,6 +100,18 @@ enum ScheduledMessageKind {
   return_alert
   /// H-105: the extra reminder for a booking at risk of a no-show.
   risk_reminder
+  /// JOR-05 (H-130): contextual recovery; the ledger of one per reason and contact every 90 days.
+  recovery
+}
+
+/// JOR-05 (H-130): where the client stopped. Mirrors RecoveryReason in packages/core.
+enum RecoveryReason {
+  asked_price
+  slots_not_chosen
+  booking_unfinished
+  cancelled
+  no_show
+  package_finished
 }
 
 enum ScheduledMessageState {

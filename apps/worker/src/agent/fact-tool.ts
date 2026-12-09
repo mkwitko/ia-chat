@@ -11,15 +11,15 @@ import type { ToolContext } from './tools.ts';
 // registered service), only what the patient said about himself, under the turn guard. Nothing
 // of health: there is no kind for it and no free-text argument.
 
-const PERIOD_WORDS = ['manha', 'tarde', 'noite'] as const;
+export const PERIOD_WORDS = ['manha', 'tarde', 'noite'] as const;
 type PeriodWord = (typeof PERIOD_WORDS)[number];
-const Period: Readonly<Record<PeriodWord, DayPeriod>> = {
+export const Period: Readonly<Record<PeriodWord, DayPeriod>> = {
   manha: DayPeriod.morning,
   tarde: DayPeriod.afternoon,
   noite: DayPeriod.evening,
 };
 /** Index = weekday, 0 = Sunday. */
-const DAYS = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'] as const;
+export const DAYS = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'] as const;
 type DayWord = (typeof DAYS)[number];
 
 const MAX_SERVICE_NAME = 80;
@@ -64,7 +64,7 @@ async function saidByPatient(context: ToolContext, { periodo, dias = [] }: Input
   return words.every((word) => text.includes(word));
 }
 
-const dayIndex = (day: DayWord) => DAYS.indexOf(day);
+export const dayIndex = (day: DayWord) => DAYS.indexOf(day);
 
 function timeValues({ periodo, dias }: Input): FactValue[] {
   return [

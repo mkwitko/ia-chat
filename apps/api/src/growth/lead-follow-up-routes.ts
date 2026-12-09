@@ -13,6 +13,7 @@ import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
+import { registerRecoveryRoutes } from './recovery-routes.ts';
 
 // M-10: the wait and approved text for the lead follow-up. Saving a text is approving it; nothing
 // goes out without one. On/off is the feature lead_follow_up in Recursos (H-56), shown here.
@@ -50,6 +51,8 @@ async function viewIn(tx: Tx, tenantId: string) {
 export function registerLeadFollowUpRoutes(app: FastifyInstance): void {
   app.get(PATH, { preHandler: requireTenant(Permission.assistantRead) }, read);
   app.put(PATH, { preHandler: requireTenant(Permission.assistantManage) }, save);
+  // JOR-05: the text per reason lives beside the generic one (same screen, same switch).
+  registerRecoveryRoutes(app);
 }
 
 async function read(request: FastifyRequest) {

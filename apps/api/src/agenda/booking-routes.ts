@@ -41,10 +41,18 @@ const bookSchema = z
     startsAt: z.iso.datetime({ offset: true }),
     contactId: z.uuid().optional(),
     newPatient: newPatient.optional(),
+    /** H-131: book over a waitlist offer's hold, after the panel's warning. */
+    overrideHold: z.boolean().optional(),
   })
   .strict()
   .refine((body) => Boolean(body.contactId) !== Boolean(body.newPatient));
-const moveSchema = z.object({ key: z.uuid(), startsAt: z.iso.datetime({ offset: true }) }).strict();
+const moveSchema = z
+  .object({
+    key: z.uuid(),
+    startsAt: z.iso.datetime({ offset: true }),
+    overrideHold: z.boolean().optional(),
+  })
+  .strict();
 const cancelSchema = z.object({}).strict();
 
 export function registerBookingRoutes(app: FastifyInstance): void {
@@ -105,6 +113,7 @@ async function createAppointment(request: FastifyRequest, reply: FastifyReply) {
     createdBy: AppointmentCreator.human,
     now: new Date(),
     calendar: await calendarOf(request, tenant),
+    overrideHold: body.overrideHold,
   });
   if (result.ok) await record(tenant, result.value.id, AuditAction.create);
   return respond(reply, result, HttpStatus.created);
@@ -127,6 +136,7 @@ async function rescheduleOne(request: FastifyRequest, reply: FastifyReply) {
     createdBy: AppointmentCreator.human,
     now: new Date(),
     calendar: await calendarOf(request, tenant),
+    overrideHold: body.overrideHold,
   });
   if (result.ok) await record(tenant, result.value.id, AuditAction.update);
   return respond(reply, result, HttpStatus.ok);

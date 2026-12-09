@@ -13,6 +13,8 @@ import { useLeadFollowUp, useReviewRequest } from './growth-api';
 import { GrowthCopy as Copy } from './growth-copy';
 import { LeadFollowUpSection } from './lead-follow-up-section';
 import { ReviewRequestSection } from './review-request-section';
+import { useRecovery } from './recovery-api';
+import { RecoverySection } from './recovery-section';
 
 /**
  * Mais › Assistente › Mensagens automáticas (owner, 03/12/2026): one card per message the assistant
@@ -87,6 +89,7 @@ function Rules() {
 function EditScreen({ target }: Readonly<{ target: EditTarget }>) {
   const followUp = useLeadFollowUp();
   const review = useReviewRequest();
+  const recovery = useRecovery();
   const query = target === EditTarget.followUp ? followUp : review;
   const title = target === EditTarget.followUp ? Copy.followUp.heading : Copy.review.heading;
   return (
@@ -96,7 +99,10 @@ function EditScreen({ target }: Readonly<{ target: EditTarget }>) {
         <LoadError message={Copy.loadFailed} onRetry={() => void query.refetch()} />
       )}
       {target === EditTarget.followUp && followUp.data && (
-        <LeadFollowUpSection view={followUp.data} />
+        <div className="grid gap-6 xl:grid-cols-2">
+          <LeadFollowUpSection view={followUp.data} />
+          {recovery.data && <RecoverySection view={recovery.data} />}
+        </div>
       )}
       {target === EditTarget.review && review.data && <ReviewRequestSection view={review.data} />}
     </EditorScreen>

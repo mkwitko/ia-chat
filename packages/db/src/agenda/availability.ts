@@ -9,6 +9,7 @@ import { AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import { externalBusyOf, type Calendars } from '../calendar/link.ts';
 import { AgendaFailure, AgendaError } from './types.ts';
+import { heldSlots } from './holds.ts';
 
 const MINUTES_PER_HOUR = 60;
 const NOT_CANCELLED = { not: AppointmentStatus.cancelled };
@@ -45,13 +46,19 @@ export interface SlotWindow {
   now: Date;
   /** The connected calendars: the professional's busy time is subtracted (E-21, H-45). */
   calendar?: Calendars | undefined;
+  /**
+   * H-131: the contact asking (assistant, booking link). A waitlist offer open for someone else
+   * holds its slot. Absent (panel): nothing is held here; booking warns instead.
+   */
+  forContactId?: string | undefined;
 }
 
 /** Reads the inputs of `availableSlots` for one professional. */
 export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
-  const { professionalId, from, to, calendar, ...query } = window;
+  const { professionalId, from, to, calendar, forContactId, ...query } = window;
   const longest = window.durationMinutes * MS_PER_MINUTE;
-  const [rules, timeOffs, booked, externalBusy] = await Promise.all([
+  const end = new Date(to.getTime() + longest);
+  const [rules, timeOffs, booked, externalBusy, held] = await Promise.all([
     tx.availabilityRule.findMany({ where: { professionalId } }),
     tx.timeOff.findMany({ where: { professionalId, startsAt: { lt: to }, endsAt: { gt: from } } }),
     tx.appointment.findMany({
@@ -62,12 +69,18 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
         endsAt: { gt: from },
       },
     }),
-    externalBusyOf(calendar?.(professionalId), { from, to: new Date(to.getTime() + longest) }),
+    externalBusyOf(calendar?.(professionalId), { from, to: end }),
+    forContactId
+      ? heldSlots(tx, { from, to: end, now: window.now, exceptContactId: forContactId })
+      : [],
   ]);
   return availableSlots({
     rules: rules.map(toRule),
     timeOffs: timeOffs.map((off) => ({ start: off.startsAt, end: off.endsAt })),
-    appointments: booked.map((one) => ({ start: one.startsAt, end: one.endsAt })),
+    appointments: [
+      ...booked.map((one) => ({ start: one.startsAt, end: one.endsAt })),
+      ...held.map(({ start, end: until }) => ({ start, end: until })),
+    ],
     externalBusy,
     from,
     to,

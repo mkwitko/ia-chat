@@ -51,6 +51,7 @@ async function pickSlot(
     if (service.depositCents) return { refusal: DEPOSIT_REQUIRED };
     const slots = await linkSlots(tx, {
       serviceId: service.id,
+      contactId: opened.link.contactId,
       durationMinutes: service.durationMinutes,
       calendar,
       now: new Date(),

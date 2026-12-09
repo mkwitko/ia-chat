@@ -46,6 +46,8 @@ export function calendarFor(request: FastifyRequest, tenantId: string) {
 
 export interface SlotQuery {
   serviceId: string;
+  /** H-131: the link's client; a waitlist offer open for someone else holds its slot. */
+  contactId: string;
   durationMinutes: number;
   calendar: Calendars | undefined;
   now: Date;
@@ -69,6 +71,7 @@ export async function linkSlots(tx: Tx, query: SlotQuery) {
     from: window.start > now ? window.start : now,
     to: window.end,
     now,
+    forContactId: query.contactId,
   });
 }
 
