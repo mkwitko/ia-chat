@@ -60,7 +60,8 @@ Não é código. Quem faz é você; começa já.
 - [x] Termo de consentimento do piloto para depoimento e uso de números
 
 ### E-00f Nome e contas
-- [ ] Escolher o nome (a skill `founder-brand` ajuda) e conferir marca no INPI
+- [x] Nome: decisão do dono (09/12/2026), "Consultório Aberto" fica por enquanto, com o site genérico (H-30, H-167); revisar quando um segmento fora da saúde abrir
+- [ ] Conferir marca no INPI
 - [x] Registrar domínio; criar contas de GitHub, Cloudflare e e-mail transacional (consultorioaberto.com.br; e-mail pela Resend, `packages/core/src/trial/resend-sender.ts`)
 
 ### E-00g Chaves e acessos para desenvolver
@@ -435,7 +436,7 @@ Spec: `09-site-aquisicao-suporte.md`.
 
 ### S-08 Busca
 - [x] Sitemap (`/sitemap.xml`, endpoint próprio, sem dependência nova), canônicas, Open Graph e Twitter, JSON-LD (Organization em todas as páginas, SoftwareApplication com os preços em `/precos`), `robots.txt` com o sitemap, `llms.txt`. `SITE_ORIGIN` agora vai ao build da imagem (antes as canônicas sairiam com localhost): definir a variável `SITE_ORIGIN` do repositório
-- [x] Página da primeira especialidade (`/para/quiropraxia`) e de três problemas (`/problemas/mensagens-sem-resposta-fora-do-horario`, `/problemas/faltas-e-no-show`, `/problemas/cobranca-de-sinal`)
+- [x] Página da primeira especialidade (`/para/quiropraxia`) e de três problemas (`/problemas/mensagens-sem-resposta-fora-do-horario`, `/problemas/faltas-e-no-show`, `/problemas/cobranca-de-sinal` (página removida em 09/12/2026, Pix do paciente))
 - [ ] Search Console configurado
 
 ---
@@ -682,3 +683,83 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] Conta > Avisos: horário do resumo; Recursos: cartão "Resumo do dia de manhã"
 - [ ] Versão por WhatsApp para o número do profissional (adiada: falta modelo UTILITY e endereço sem conversa, ver H-108)
 - Pronto quando: os testes acima passam.
+
+## Fase 7 — Outros segmentos (decisão do dono, 09/12/2026, H-157)
+
+Plano e ondas em [SEGMENTOS.md](SEGMENTOS.md). Preço não muda. Sem chamada paga de IA sem autorização do dono: as baterias rodam com `--free`.
+
+### SEG-00 Pesquisa e escolha da ordem
+- [ ] Rodar o prompt do Anexo A de SEGMENTOS.md no GPT e na nossa pesquisa; juntar as duas tabelas, conferindo as fontes
+- [ ] Dono escolhe a ordem dentro das ondas e decide o nome (H-30) e o nome das ferramentas
+- Pronto quando: ordem e decisões registradas em SEGMENTOS.md e no README da spec.
+
+### SEG-01 Vocabulário do segmento em todo texto (Onda 1)
+- [ ] **(teste primeiro)** Painel, mensagens fixas do worker e prompt usam `policy.vocabulary` e um dicionário de termos (atendimento, consulta, sessão); sem política, "paciente" (mais conservador)
+- [ ] Ferramentas e campos do modelo com nomes neutros, se o dono decidir (SEG-00); fitas do lab regravadas no modo grátis
+- [ ] Varredura: nenhum "paciente" ou "consulta" literal fora do dicionário (teste que procura no código)
+- Pronto quando: os testes passam e o simulador com o template `salao-de-beleza` não mostra termo de saúde.
+
+### SEG-02 Bateria e gabarito por segmento
+- [ ] Cenários do lab parametrizados pelo template; 10 a 15 cenários próprios por segmento da onda (preço, escolha de profissional, urgência do segmento, termo proibido)
+- [ ] `pnpm eval:fidelity --free --segment <id>` com relatório por segmento
+- Pronto quando: a bateria grátis roda para quiropraxia, estética e salão, e o relatório sai por segmento.
+
+### SEG-03 Página e textos do segmento
+- [ ] Página por segmento no site (`apps/site`), com a conta de atendimentos que pagam o plano, sem preço novo
+- [ ] Demonstração com o template do segmento; textos legais sem dado de saúde para `sensitivity = none`
+- [ ] Norma do conselho ou da categoria revisada e registrada na política, antes de abrir o segmento
+- Pronto quando: as páginas da Onda 1 estão no ar e o build do site passa.
+
+### SEG-04 Vários serviços no mesmo horário (Onda 2)
+- [ ] **(teste primeiro)** Agendamento com lista de serviços: duração somada, preço somado só de valores cadastrados, profissional que faz todos
+- [ ] Migração com tabela de itens do agendamento (RLS e teste de isolamento); lembrete e relatório leem os itens
+- [ ] Ferramentas `consultar_horarios` e `agendar` aceitam a lista; validação de saída confere a soma
+- Pronto quando: os testes passam e o cenário "corte + barba" da bateria grátis aprova.
+
+### SEG-05 Regra própria do segmento (Onda 2)
+- [ ] Campo `rules` de texto curto na política, escrito por nós e revisado (ex.: teste de mecha antes de química), entrando no prompt só daquele segmento
+- Pronto quando: teste do prompt mostra a regra só no segmento dela.
+
+### SEG-06 Dependente atendido (Onda 3, só com demanda)
+- [ ] Spec primeiro: cadastro de dependente (pet, filho) ligado ao contato, atributos por template, dado mínimo
+- Pronto quando: spec aprovada pelo dono; código só depois.
+
+### SEG-07 Turma com vagas (Onda 3, só com demanda)
+- [ ] Spec primeiro: horário com capacidade, reserva de vaga, lista de espera por turma
+- Pronto quando: spec aprovada pelo dono; código só depois.
+
+## Fase 8 — Vendas: prova de valor e prospecção (decisão do dono, 09/12/2026)
+
+Plano em `founder/comercial/`. Primeiro público: quiropraxia e acupuntura. Portões de prontidão em `founder/comercial/04-prontidao.md`.
+
+### VEN-01 Diagnóstico pela conversa exportada (página pública)
+- [x] **(teste primeiro)** Leitor do .txt exportado do WhatsApp, reaproveitando o importador: mensagens com o consultório fechado, mediana da primeira resposta, pedidos de horário sem resposta por mais de 2 h
+- [x] Página no site que lê o arquivo só no navegador: nada enviado, nenhum modelo de IA, só contagens e a conta com suposição editável
+- Pronto quando: o teste do leitor passa com conversa fictícia e a página funciona sem nenhuma requisição de rede ao abrir o arquivo.
+
+### VEN-02 Mensalidade contra valor trazido
+- [x] **(teste primeiro)** "Este mês o assistente trouxe R$ X; sua mensalidade é R$ Y", com "Como calculamos"; abaixo de 5 casos, só a contagem
+- [x] Início, Resultados e relatório semanal
+- Pronto quando: os testes do cálculo e do relatório passam.
+
+### VEN-03 Atribuição de lista de espera e de retorno
+- [x] **(teste primeiro)** Agendamento vindo da oferta da lista de espera e agendamento até 14 dias depois de mensagem de retomada, retorno ou recuperação, contados à parte do valor recuperado
+- Pronto quando: os testes passam e Resultados mostra as duas linhas.
+
+### VEN-04 Pesquisa de possíveis clientes (só se o ciclo manual funcionar)
+- [ ] Script interno (`scripts/`) que busca negócios por categoria e cidade numa API de mapas e preenche os campos públicos da ficha de `founder/comercial/02-prospeccao.md`; saída fora do repositório
+- [ ] Estimativa de custo da API e autorização do dono antes de rodar
+- Pronto quando: o dono aprovar o custo e o script gerar a planilha de uma cidade.
+
+### VEN-05 Quiropraxia e acupuntura juntas na bateria (e saída dos cenários de Pix do paciente)
+- [x] Cenários com as duas áreas no mesmo negócio (serviço de cada uma, pacote, urgência das duas políticas)
+- [x] Tirar da bateria os cenários de Pix do paciente (família D), removido em 09/12/2026
+- Pronto quando: os cenários passam na bateria grátis.
+
+### VEN-06 Página de quiropraxia e acupuntura
+- [x] Página no site com o serviço real do piloto (autorizado em 26/11/2026), calculadora preenchida com o valor da sessão e conversas de exemplo das duas áreas (dados fictícios)
+- Pronto quando: o build do site passa e a página está no sitemap.
+
+### VEN-07 Número de WhatsApp de demonstração (precisa de decisão do dono)
+- [ ] Consultório fictício atendendo num número próprio, aberto só por link com código de convite, com limite de mensagens por pessoa e teto de gasto mensal
+- Pronto quando: o dono aprovar o teto de gasto; sem isso, a demonstração segue ao vivo com o fundador.

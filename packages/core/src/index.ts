@@ -8,6 +8,7 @@ export {
   type Env,
 } from './env.ts';
 export { IMPORT_STAGING_DAYS, MESSAGE_TEXT_RETENTION_DAYS } from './retention.ts';
+export { attendedLabel, firstName } from './agenda/attended.ts';
 export { availableSlots, overlaps } from './agenda/slots.ts';
 export type { AvailabilityRule, Interval, SlotQuery } from './agenda/slots.ts';
 export { MAX_OPTIONS, periodOf, pickSpread } from './agenda/spread.ts';
@@ -40,6 +41,7 @@ export {
   type SpecialtyPolicy,
 } from './policy.ts';
 export * from './plans.ts';
+export * from './fee.ts';
 export * from './discounts.ts';
 export * from './features.ts';
 export * from './preregistration.ts';
@@ -105,3 +107,6 @@ export {
 export * from './setup-check/setup-check.ts';
 export * from './recovery/index.ts';
 export * from './satisfaction/satisfaction.ts';
+export * from './diagnostic/parse-export.ts';
+export * from './diagnostic/metrics.ts';
+export * from './diagnostic/estimate.ts';

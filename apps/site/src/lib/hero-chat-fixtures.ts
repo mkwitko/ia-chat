@@ -27,14 +27,16 @@ export interface ChatMessage {
 }
 
 const PATIENT = 'Marina';
-const S = PILOT_SERVICE;
+/** A made-up service for the generic home: the pilot's real service lives on the niche page. */
+export const DEMO_SERVICE = { name: 'Corte e escova', minutes: 60, priceCents: 12_000 } as const;
+const S = DEMO_SERVICE;
 
 export const HERO_CHAT: readonly ChatMessage[] = [
-  { author: ChatAuthor.patient, time: '21:14', text: 'Oi! Quanto custa a primeira consulta?' },
+  { author: ChatAuthor.patient, time: '21:14', text: 'Oi! Quanto custa corte e escova?' },
   {
     author: ChatAuthor.assistant,
     time: '21:14',
-    text: `Oi, ${PATIENT}! A ${S.name.toLowerCase()} (${S.detail}) dura ${String(S.minutes)} min e custa ${formatBrl(S.priceCents)}.`,
+    text: `Oi, ${PATIENT}! O ${S.name.toLowerCase()} dura ${String(S.minutes)} min e custa ${formatBrl(S.priceCents)}.`,
   },
   { author: ChatAuthor.patient, time: '21:15', text: 'Tem horário na quinta?' },
   {

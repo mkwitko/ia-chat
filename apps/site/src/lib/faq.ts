@@ -14,14 +14,14 @@ const bill = exampleBill();
  */
 export const FAQS: readonly Faq[] = [
   {
-    question: 'O paciente fala com um robô?',
+    question: 'O cliente fala com um robô?',
     answer:
-      'Com o assistente do consultório. Se perguntarem “é uma pessoa?”, ele responde: “Sou o assistente virtual do consultório.”',
+      'Com o assistente virtual do seu negócio. Se perguntarem “é uma pessoa?”, ele diz que é o assistente virtual.',
   },
   {
     question: 'Preciso trocar de número?',
     answer:
-      'Não. O paciente escreve para o mesmo número de sempre, e você continua respondendo pelo app do WhatsApp Business quando quiser.',
+      'Não. O cliente escreve para o mesmo número de sempre, e você continua respondendo pelo app do WhatsApp Business quando quiser.',
   },
   {
     question: 'Quanto tempo leva para começar?',
@@ -30,11 +30,11 @@ export const FAQS: readonly Faq[] = [
   {
     question: 'O que conta como uma conversa?',
     answer:
-      'As mensagens trocadas com um paciente sem pausa maior que 24 horas, não importa quantas. Ana pergunta o preço às 9h e marca às 15h: uma conversa. Volta a escrever dois dias depois: outra.',
+      'As mensagens trocadas com um cliente sem pausa maior que 24 horas, não importa quantas. Ana pergunta o preço às 9h e marca às 15h: uma conversa. Volta a escrever dois dias depois: outra.',
   },
   {
     question: 'Quem paga a Meta?',
-    answer: `A Meta é a dona do WhatsApp e cobra pelas mensagens que o consultório inicia, como lembretes. Você paga direto a ela, no seu cartão: cerca de ${bill.metaAbout} num mês de ${bill.conversations} conversas.`,
+    answer: `A Meta é a dona do WhatsApp e cobra pelas mensagens que o seu negócio inicia, como lembretes. Você paga direto a ela, no seu cartão: cerca de ${bill.metaAbout} num mês de ${bill.conversations} conversas.`,
   },
   {
     question: 'E se eu quiser parar?',

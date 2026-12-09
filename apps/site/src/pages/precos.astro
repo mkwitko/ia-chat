@@ -19,7 +19,7 @@ const softwareApplication = {
   operatingSystem: 'Web',
   inLanguage: 'pt-BR',
   description:
-    'Assistente no WhatsApp para profissionais de saúde: responde pacientes, agenda e lembra.',
+    'Assistente no WhatsApp para negócios que atendem com hora marcada: responde clientes, agenda e lembra.',
   offers: PLAN_ORDER.map((id) => ({
     '@type': 'Offer',
     name: PLAN_NAMES[id],
@@ -49,7 +49,7 @@ const over = overageExample();
     <h1>Escolha seu plano.</h1>
     <p class="lede">
       Preço aberto, sem fidelidade. Uma <strong id="conversa">conversa</strong> é a troca de mensagens com um
-      paciente, sem pausa maior que 24 horas.
+      cliente, sem pausa maior que 24 horas.
     </p>
   </section>
 
@@ -78,7 +78,7 @@ const over = overageExample();
         </li>
         <li>
           <strong>Teto de gasto:</strong> você define o máximo de excedente. Chegou nele, o assistente
-          avisa o paciente que você responde em breve e chama você.
+          avisa o cliente que você responde em breve e chama você.
         </li>
       </ul>
     </div>
@@ -96,7 +96,7 @@ const over = overageExample();
   </section>
 
   <p class="prose muted small wrap">
-    Dúvidas sobre os dados dos pacientes? Leia <a href="/seguranca">Segurança e privacidade</a>.
+    Dúvidas sobre os dados dos seus clientes? Leia <a href="/seguranca">Segurança e privacidade</a>.
   </p>
 
   <Invite founder={false} />

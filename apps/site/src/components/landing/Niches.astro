@@ -1,0 +1,26 @@
+---
+import { NICHES } from '../../lib/niches/index.ts';
+import './landing-blocks.css';
+
+// "Para o seu segmento": one card per niche page (lib/niches). Health-specific content lives there,
+// never on the generic home.
+---
+
+<section class="lb-block wrap" id="segmentos" aria-labelledby="segmentos-titulo">
+  <header class="l-head">
+    <h2 id="segmentos-titulo">Feito para o seu tipo de negócio.</h2>
+    <p>Exemplos e regras de cada segmento, com as conversas que ele realmente tem.</p>
+  </header>
+  <ul class="lb-cards two three">
+    {
+      NICHES.map((niche) => (
+        <li class="lb-card">
+          <h3>
+            <a href={niche.path}>{niche.label}</a>
+          </h3>
+          <p>{niche.blurb}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

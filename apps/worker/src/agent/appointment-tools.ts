@@ -68,7 +68,10 @@ export function cancelTool(context: ToolContext) {
     // The reason stays out of the database: it can carry health information (privacy rule).
     execute: async ({ agendamento, confirmado }) => {
       if (!confirmado) return failure(ToolError.notConfirmed);
-      if (!(await cancelAsked(context))) return CONFIRM_CANCEL_FIRST;
+      if (!(await cancelAsked(context))) {
+        context.effects.cancelNeedsConfirmation = true;
+        return CONFIRM_CANCEL_FIRST;
+      }
       if (context.proposeOnly)
         return proposeOn(context, { action: AgendaToolName.cancel, appointmentId: agendamento });
       const result = await cancelAppointment(db, {

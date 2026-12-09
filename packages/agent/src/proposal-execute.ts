@@ -82,6 +82,7 @@ async function book(
     contactId,
     serviceId: service.id,
     professionalId: proposal.professionalId,
+    attendeeName: proposal.attendeeName,
     startsAt: new Date(proposal.startsAt),
     key,
     createdBy: AppointmentCreator.ai,
@@ -97,6 +98,7 @@ function moveRequest(scope: ProposalScope, proposal: Of<typeof AgendaToolName.re
   return {
     ...onAppointment(scope, proposal),
     professionalId: proposal.professionalId,
+    attendeeName: proposal.attendeeName,
     startsAt: new Date(proposal.startsAt),
     key: keyOf(scope, proposal.action, target),
     createdBy: AppointmentCreator.ai,

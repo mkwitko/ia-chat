@@ -1,0 +1,204 @@
+---
+import { PLANS } from '@app/core';
+import Base from '../../layouts/Base.astro';
+import Calculator from '../Calculator.astro';
+import DemoPhone from '../demo/DemoPhone.astro';
+import HardCases from '../landing/HardCases.astro';
+import '../landing/landing-blocks.css';
+import { sessionsToPay } from '../../lib/calculator.ts';
+import { formatBrl } from '../../lib/money.ts';
+import type { Niche } from '../../lib/niches/types.ts';
+import { PLAN_NAMES, PLAN_ORDER } from '../../lib/plans-view.ts';
+
+// One layout for every niche page. Everything specific (service, cases, limits, conversations) is
+// the niche's data; prices only from plans.ts.
+interface Props {
+  niche: Niche;
+}
+const { niche } = Astro.props;
+const { service } = niche;
+const rows = service
+  ? PLAN_ORDER.map((plan) => ({
+      name: PLAN_NAMES[plan],
+      monthly: formatBrl(PLANS[plan].monthlyCents),
+      sessions: sessionsToPay(PLANS[plan].monthlyCents, service.priceCents),
+    }))
+  : [];
+---
+
+<Base title={niche.title} description={niche.description} path={niche.path}>
+  <section class="hero prose">
+    <p class="eyebrow">{niche.eyebrow}</p>
+    <h1>{niche.h1}</h1>
+    <p class="lede">{niche.lede}</p>
+    <p class="actions"><a class="btn" href="/#convite">Pedir convite</a></p>
+  </section>
+
+  {
+    service && (
+      <section class="lb-block prose" aria-labelledby="servico">
+        <h2 id="servico">Um serviço de verdade, como o assistente o apresenta</h2>
+        <div class="service">
+          <p>
+            <strong>{service.name}</strong> ({service.detail})
+          </p>
+          <p class="muted">
+            {service.minutes} min · {formatBrl(service.priceCents)}
+          </p>
+        </div>
+        {niche.serviceNote && <p class="muted small">{niche.serviceNote}</p>}
+      </section>
+    )
+  }
+
+  <HardCases cases={niche.cases} note={niche.casesNote} />
+
+  <section class="lb-block wrap" aria-labelledby="limites">
+    <header class="l-head">
+      <h2 id="limites">O que ela não faz.</h2>
+      <p>Os limites ficam no produto, não na boa vontade.</p>
+    </header>
+    <ul class="lb-cards three">
+      {
+        niche.limits.map((limit) => (
+          <li class="lb-card">
+            <h3>{limit.title}</h3>
+            <p>{limit.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="lb-block prose" aria-labelledby="conversas">
+    <h2 id="conversas">Conversas de exemplo</h2>
+    {niche.conversationsNote && <p class="muted small">{niche.conversationsNote}</p>}
+  </section>
+  <div class="chats">
+    {
+      niche.conversations.map((conversation) => (
+        <section class="chat" aria-labelledby={`${conversation.slug}-t`}>
+          <h3 id={`${conversation.slug}-t`}>{conversation.title}</h3>
+          <p class="muted small">{conversation.scenario}</p>
+          <DemoPhone conversation={conversation} />
+        </section>
+      ))
+    }
+  </div>
+
+  {
+    service && (
+      <section class="lb-block prose" aria-labelledby="conta">
+        <h2 id="conta">Quantas sessões pagam o plano</h2>
+        <p>
+          Com o serviço a {formatBrl(service.priceCents)}, esta é a conta das sessões do mês que
+          cobrem a mensalidade de cada plano. Troque o valor na calculadora para usar o seu.
+        </p>
+        <table class="plans">
+          <thead>
+            <tr>
+              <th scope="col">Plano</th>
+              <th scope="col">Mensalidade</th>
+              <th scope="col">Sessões por mês</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map((row) => (
+                <tr>
+                  <th scope="row">{row.name}</th>
+                  <td>{row.monthly}</td>
+                  <td>{row.sessions}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </section>
+    )
+  }
+
+  {
+    service && (
+      <section class="calc-block">
+        <Calculator />
+        <p class="muted small prose">
+          A calculadora e a tabela só repetem os números digitados e os preços dos planos. Não são
+          uma promessa de mais clientes nem de aumento de faturamento.
+        </p>
+      </section>
+    )
+  }
+
+  <section class="lb-block prose end">
+    <h2>Quer isso no seu WhatsApp?</h2>
+    <p>
+      <a href="/seguranca">Veja como a IA é controlada</a>, <a href="/precos">compare os planos</a>{
+        niche.seoPath && (
+          <>
+            , <a href={niche.seoPath}>leia o guia completo</a>
+          </>
+        )
+      } ou <a href="/demonstracao">veja mais conversas</a>.
+    </p>
+    <p class="actions"><a class="btn" href="/#convite">Pedir convite</a></p>
+  </section>
+</Base>
+
+<style>
+  .service {
+    margin: 16px 0;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .service p {
+    margin: 0;
+  }
+  .chats {
+    display: grid;
+    gap: 56px;
+    justify-items: center;
+    margin-top: 32px;
+  }
+  .chat {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    text-align: center;
+    max-width: 44ch;
+  }
+  .chat h3 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .chat p {
+    margin: 0;
+  }
+  .plans {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+  }
+  .plans th,
+  .plans td {
+    text-align: left;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .calc-block {
+    margin-top: 56px;
+  }
+  .end {
+    padding-top: 56px;
+    padding-bottom: 24px;
+  }
+  @media (min-width: 900px) {
+    .chats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+</style>

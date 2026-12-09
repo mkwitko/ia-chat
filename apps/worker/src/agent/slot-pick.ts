@@ -1,10 +1,13 @@
 import { patientTimesIn } from '@app/ai';
 import { plain } from './turn-text.ts';
 
-// FID-03 (H-141): "pode ser quinta" with two times offered on Thursday is no choice. The pick is
-// clear when the person wrote the hour in this turn or the one before ("15h", "às 3 da tarde", "a das 9"), took
-// it from a button or list, named its place ("a primeira", "a última"), or the last reply asked
-// about that one time only. High precision: anything unreadable counts as clear.
+// FID-03 (H-141, H-156): "pode ser quinta" with two times offered on Thursday is no choice. A pick
+// is clear only when (1) the person wrote the hour in this turn or the one before ("15h", "às 3 da
+// tarde", "a das 9"), (2) it came from a button or list, (3) the person named its place in the
+// times the last reply listed ("a primeira", "a última"), or (4) the last reply showed that one
+// time for the day and the person answered. Anything else is a guess: the tool refuses it.
+// What the person saw is the text of the last reply, not the database's latest offer: a second
+// consultar_horarios in the turn can leave a single time there while the reply listed two.
 
 const PAD = 2;
 const NOON = 12;
@@ -26,12 +29,12 @@ export interface LocalSlot {
 
 export interface PickScene {
   pick: LocalSlot;
-  /** The latest offer the person saw, in order. */
+  /** The latest offer, in order: tells which day each time listed in the reply belongs to. */
   offered: readonly LocalSlot[];
   /** The person's words in this turn and the one before. */
   patientText: string;
   fromButton: boolean;
-  /** The times in the last reply before this turn. */
+  /** The times in the replies right before this turn: what the person saw. */
   lastReplyTimes: readonly string[];
 }
 
@@ -58,23 +61,24 @@ function placeIndex(text: string, size: number): number {
   return LAST.test(said) ? size - 1 : NOT_FOUND;
 }
 
-function byPlace(scene: PickScene, sameDay: readonly string[]): boolean {
-  const lists = [sameDay, scene.offered.map((slot) => slot.time)];
-  return lists.some(
-    (times) => times[placeIndex(scene.patientText, times.length)] === scene.pick.time,
-  );
+function byPlace(scene: PickScene): boolean {
+  const times = [...new Set(scene.lastReplyTimes)];
+  return times[placeIndex(scene.patientText, times.length)] === scene.pick.time;
 }
 
-/** True when more than one time was offered that day and nothing says which one. */
+/** The last reply showed this one time for the day, and the person answered it. */
+function oneTimeShown(scene: PickScene): boolean {
+  const { pick, offered, lastReplyTimes } = scene;
+  // A listed time belongs to another day only when the offer says so; unknown counts as this day.
+  const elsewhere = (time: string) =>
+    offered.some((slot) => slot.time === time && slot.day !== pick.day) &&
+    !offered.some((slot) => slot.time === time && slot.day === pick.day);
+  const shown = new Set(lastReplyTimes.filter((time) => !elsewhere(time)));
+  return shown.size === 1 && shown.has(pick.time) && Boolean(scene.patientText.trim());
+}
+
+/** True unless the pick is clear: the person said the hour, tapped it, placed it or agreed to one. */
 export function ambiguousPick(scene: PickScene): boolean {
-  const { pick, patientText } = scene;
-  if (scene.fromButton || !patientText.trim()) return false;
-  const sameDay = [
-    ...new Set(scene.offered.filter((slot) => slot.day === pick.day).map((slot) => slot.time)),
-  ];
-  if (sameDay.length <= 1 || !sameDay.includes(pick.time)) return false;
-  if (written(pick.time, patientText)) return false;
-  const asked = new Set(scene.lastReplyTimes);
-  if (asked.size === 1 && asked.has(pick.time)) return false;
-  return !byPlace(scene, sameDay);
+  if (scene.fromButton || written(scene.pick.time, scene.patientText)) return false;
+  return !oneTimeShown(scene) && !byPlace(scene);
 }

@@ -40,6 +40,26 @@ describe('the name is the person’s own (H-118, H-122)', () => {
     expect(selfIdentified('Ana Clara', patient('meu nome é Ana, minha filha é Clara'))).toBe(false);
   });
 
+  it.each([
+    ['Ana', 'minha mãe Ana'],
+    ['Ana Teste', 'Quero marcar para minha mãe Ana Teste'],
+    ['Ana Teste', 'Pode ser às 11h. O nome dela é Ana Teste.'],
+    ['Pedro', 'é para o meu filho Pedro'],
+  ])(
+    'refuses %s written only after a relation word, even as the name answer (H-155)',
+    (name, text) => {
+      const asked = [reply('Qual é o seu nome?')];
+      expect(selfIdentified(name, [...asked, ...patient(text)])).toBe(false);
+    },
+  );
+
+  it('keeps a name that follows "sou" even next to a relation (H-155)', () => {
+    const text = 'Quero marcar para minha mãe Ana. Eu sou Carlos.';
+    expect(selfIdentified('Carlos', patient(text))).toBe(true);
+    expect(selfIdentified('Ana', patient(text))).toBe(false);
+    expect(selfIdentified('Ana', patient('minha mãe Ana', 'eu sou Ana'))).toBe(true);
+  });
+
   it('refuses a name the person did not write, and an empty conversation', () => {
     expect(selfIdentified('Paulo', patient('prefiro de tarde'))).toBe(false);
     expect(selfIdentified('Paulo', [])).toBe(false);

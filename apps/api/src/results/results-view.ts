@@ -13,11 +13,13 @@ import {
   firstResponse,
   featureEnabledIn,
   recoveredMoney,
+  valueAttribution,
+  tenantFeeCents,
   type Tx,
   withYouConversations,
 } from '@app/db';
 import { microUsdToCents } from '../operator/overview.ts';
-import { periodRange, type Period, type Range } from '../period.ts';
+import { Period, periodRange, type Range } from '../period.ts';
 import {
   newConversations,
   newConversationsByHeardFrom,
@@ -69,10 +71,23 @@ async function appointmentCounts(tx: Tx, { range, now }: { range: Range; now: Da
 /** H-56: the recovered-money report is Pro; null below it (the screen leaves it out). */
 async function recoveredReport(
   tx: Tx,
-  { tenantId, range, timezone }: { tenantId: string; range: Range; timezone: string },
+  {
+    tenantId,
+    range,
+    timezone,
+    period,
+  }: { tenantId: string; range: Range; timezone: string; period: Period },
 ) {
   const on = await featureEnabledIn(tx, tenantId, Feature.recoveredReport);
-  return on ? recoveredMoney(tx, { range, timezone }) : null;
+  if (!on) return { recoveredMoney: null, attribution: null };
+  const money = await recoveredMoney(tx, { range, timezone });
+  // VEN-02: the fee is a monthly figure, compared only with a calendar month's money.
+  const feeCents = period === Period.month ? await tenantFeeCents(tx, tenantId) : null;
+  // VEN-03 (H-161): the attribution is Pro too and never added to the recovered money.
+  return {
+    recoveredMoney: { ...money, feeCents },
+    attribution: await valueAttribution(tx, { range }),
+  };
 }
 
 /** Spec 11 metrics 2, 4, 7, 11 and 15 (H-62). Cost per conversation stays a numerator and a base. */
@@ -120,7 +135,7 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     newConversationsByOrigin(tx, range),
     appointmentCounts(tx, { range, now }),
     tx.contact.findFirst({ orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
-    recoveredReport(tx, { tenantId, range, timezone }),
+    recoveredReport(tx, { tenantId, range, timezone, period }),
     pilotMetrics(tx, { range, now }),
   ]);
   return {
@@ -139,7 +154,7 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     attendance: appointments.attendance,
     recovered,
     repeatBookings: repeat,
-    recoveredMoney: money,
+    ...money,
     ...pilot,
     ...(await breakdowns(tx, range)),
   };

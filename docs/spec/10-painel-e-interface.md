@@ -173,7 +173,7 @@ Por profissional (plano Clínica, "Relatório por profissional", 01/12/2026): co
 | Contatos novos que agendaram (métrica 7) | contatos novos com ao menos um atendimento não cancelado ÷ contatos novos |
 | Contatos por status (métrica 11) | todos os contatos pelo status de hoje (o mesmo de Clientes) e há quantos dias estão nele (mediana) |
 | Custo do assistente por conversa (métrica 15) | custo de IA do período em reais (H-09) ÷ conversas |
-| Dinheiro recuperado (H-41) | atendimentos agendados pelo assistente, marcados "Compareceu" e com início no período, somados pelo preço do serviço; quantos foram agendados com o consultório fechado; detalhe por semana (segunda a domingo, hora local). Estimativa pela tabela de preços, não valor recebido |
+| Dinheiro recuperado (H-41) | atendimentos agendados pelo assistente, marcados "Compareceu" e com início no período, somados pelo preço do serviço; quantos foram agendados com o consultório fechado; detalhe por semana (segunda a domingo, hora local). Estimativa pela tabela de preços, não valor recebido. Com 5 atendimentos ou mais e assinatura ativa, a frase "Este mês o assistente trouxe R$ X. Sua mensalidade é R$ Y." (mensalidade do plano atual, de `plans.ts`; H-166) aparece no card do Início, em Resultados no período "este mês" e no relatório semanal; "Como calculamos" explica a mensalidade. Conta de cortesia ou sem assinatura não mostra a comparação |
 
 Aviso fixo de linha de base: os números começam na data do primeiro registro; para comparar com antes do assistente, o profissional anota hoje o que tem. Pedidos de agendamento ainda não são medidos (nada os registra).
 

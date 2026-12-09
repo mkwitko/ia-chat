@@ -3,7 +3,9 @@ import Base from '../layouts/Base.astro';
 import { PRIVACY_EMAIL } from '../lib/contact.ts';
 import { setupTerms } from '../lib/plan-offer.ts';
 
-// Trust page for a lay health professional. Every sentence here comes from docs/legal and
+// Trust page for any appointment-based business (H-167). Health-only limits live in the labelled
+// block "Para negócios de saúde" and on the niche page.
+// Every sentence here comes from docs/legal and
 // docs/spec/06 and 02; no certification, number or testimonial is invented. When the docs mark
 // something as not verified, it is not claimed here.
 const t = setupTerms();
@@ -11,12 +13,12 @@ const t = setupTerms();
 
 <Base
   title="Segurança e privacidade"
-  description="Onde ficam os dados, quem tem acesso, o que o assistente nunca faz e como você controla cada resposta."
+  description="Onde ficam os dados dos seus clientes, quem tem acesso, o que o assistente nunca faz e como você controla cada resposta."
   path="/seguranca"
 >
   <section class="hero prose">
     <p class="eyebrow">Segurança e privacidade</p>
-    <h1>Os dados dos seus pacientes são seus.</h1>
+    <h1>Os dados dos seus clientes são seus.</h1>
     <p class="lede">
       Aqui está, em palavras simples, onde as informações ficam, quem pode vê-las e como você
       controla o assistente. O texto completo está na <a href="/privacidade">Política de Privacidade</a>
@@ -29,7 +31,7 @@ const t = setupTerms();
     <ul>
       <li>
         <strong>Servidor e banco de dados no Brasil.</strong> Ficam na Oracle Cloud, em São Paulo.
-        Os dados de cada consultório são separados dos dos outros no próprio banco.
+        Os dados de cada negócio são separados dos dos outros no próprio banco.
       </li>
       <li>
         <strong>Fotos, áudios e documentos, e as cópias de segurança,</strong> ficam na Cloudflare.
@@ -56,21 +58,17 @@ const t = setupTerms();
         ficam cifradas, com a chave guardada fora do banco.
       </li>
       <li>
-        Se você usar a anamnese (desligada por padrão), as respostas do cliente ficam cifradas, só
-        você e o profissional veem na ficha, e cada leitura fica registrada.
-      </li>
-      <li>
-        Nossa equipe só olha dados de um consultório com motivo, por tempo limitado e com registro
+        Nossa equipe só olha dados de um negócio com motivo, por tempo limitado e com registro
         que o cliente pode ver.
       </li>
-      <li>Os dados dos pacientes não são vendidos nem usados para outra finalidade nossa.</li>
+      <li>Os dados dos clientes não são vendidos nem usados para outra finalidade nossa.</li>
     </ul>
   </section>
 
   <section class="block prose" aria-labelledby="ia">
     <h2 id="ia">Os modelos não treinam com os seus dados</h2>
     <p>
-      Não usamos as conversas dos pacientes para treinar modelos de inteligência artificial, e só
+      Não usamos as conversas dos clientes para treinar modelos de inteligência artificial, e só
       contratamos fornecedores de IA em modalidade em que eles também não treinam com o que
       enviamos. Está escrito nos <a href="/termos">Termos de Uso</a> e no
       <a href="/contrato-de-operador">Contrato de Operador</a>.
@@ -85,33 +83,23 @@ const t = setupTerms();
         conversa.
       </li>
       <li>
-        <strong>Resumo de pedido médico ou exame</strong> que o paciente manda em foto: apagado
-        junto com a mídia, em 90 dias.
-      </li>
-      <li>
-        <strong>Respostas da anamnese:</strong> apagadas 90 dias depois de enviadas.
-      </li>
-      <li>
-        <strong>Conta encerrada:</strong> os dados do consultório são apagados 30 dias depois do
+        <strong>Conta encerrada:</strong> os dados do negócio são apagados 30 dias depois do
         encerramento.
       </li>
     </ul>
     <p>
-      <strong>Como pedir a exclusão de um paciente:</strong> o paciente pede ao profissional, que
-      é quem responde pelos dados dele, e o profissional apaga as mensagens e a mídia do contato no
-      painel. Se precisar de ajuda, escreva para
+      <strong>Como pedir a exclusão de um cliente:</strong> o cliente pede ao negócio, que é quem
+      responde pelos dados dele, e o negócio apaga as mensagens e a mídia do contato no painel. Se precisar de ajuda, escreva para
       <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>.
     </p>
   </section>
 
-  <section class="block prose" aria-labelledby="clinica">
-    <h2 id="clinica">O assistente não dá orientação clínica</h2>
+  <section class="block prose" aria-labelledby="nunca">
+    <h2 id="nunca">O que o assistente não faz</h2>
     <p>
-      Ele não diagnostica, não indica tratamento e não comenta exame ou sintoma. Se o paciente
-      descreve urgência, ele indica o SAMU 192 e avisa você. Pode perguntar o que incomoda e há
-      quanto tempo, e essa queixa fica só no texto da conversa, fora do cadastro, dos resumos e dos
-      relatórios. Quando o paciente pergunta se fala com uma pessoa, ele diz que é o assistente
-      virtual do consultório.
+      Ele não inventa preço, horário nem política: tudo vem do que você cadastrou. Não promete o que
+      você não prometeu e não negocia desconto. Quando o cliente pergunta se fala com uma pessoa,
+      ele diz que é o assistente virtual do negócio.
     </p>
   </section>
 
@@ -133,7 +121,7 @@ const t = setupTerms();
         responder aquela conversa.
       </li>
       <li>
-        <strong>Não sabe? Chama você.</strong> Quando não tem a informação, ele avisa o paciente
+        <strong>Não sabe? Chama você.</strong> Quando não tem a informação, ele avisa o cliente
         que você responde e te notifica.
       </li>
       <li>
@@ -148,8 +136,43 @@ const t = setupTerms();
     <h2 id="duvida">Ficou com dúvida?</h2>
     <p>
       Escreva para o encarregado de dados em
-      <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>. Veja também o
-      <a href="/aviso-ao-paciente">Aviso de Privacidade do Paciente</a>.
+      <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>.
+    </p>
+  </section>
+
+  <section class="block prose health" aria-labelledby="saude">
+    <p class="eyebrow">Para negócios de saúde</p>
+    <h2 id="saude">Se você atende pacientes, valem limites a mais</h2>
+    <p>
+      Dado de saúde é mais sensível, e por isso o assistente tem regras próprias para quem atende
+      pacientes. Veja as conversas e os limites do segmento na página
+      <a href="/quiropraxia-e-acupuntura">Para quiropraxia e acupuntura</a>.
+    </p>
+    <ul>
+      <li>
+        <strong>Sem orientação clínica.</strong> Ele não diagnostica, não indica tratamento e não
+        comenta exame ou sintoma. Se o paciente descreve urgência, indica o SAMU 192 e avisa você.
+      </li>
+      <li>
+        <strong>A queixa fica só na mensagem.</strong> Ele pode perguntar o que incomoda e há quanto
+        tempo, e essa queixa fica só no texto da conversa, fora do cadastro, dos resumos e dos
+        relatórios.
+      </li>
+      <li>
+        <strong>Resumo de pedido médico ou exame</strong> que o paciente manda em foto: fica visível
+        só ao profissional na ficha, nunca vai a outro prompt, relatório ou registro técnico, e é
+        apagado junto com a mídia, em 90 dias.
+      </li>
+      <li>
+        <strong>Anamnese (desligada por padrão):</strong> o cliente responde num formulário por
+        link, nunca pelo chat, e pode pular tudo. As respostas ficam cifradas, só o dono e o
+        profissional veem na ficha (cada leitura fica registrada), nunca vão a prompt, relatório,
+        resumo, exportação ou registro técnico, e são apagadas 90 dias depois de enviadas ou com o
+        pedido de exclusão do cliente.
+      </li>
+    </ul>
+    <p>
+      Veja também o <a href="/aviso-ao-paciente">Aviso de Privacidade do Paciente</a>.
     </p>
   </section>
 </Base>

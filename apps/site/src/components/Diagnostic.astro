@@ -1,0 +1,167 @@
+---
+import { DEFAULT_CONVERSION_ONE_IN, DEFAULT_HOURS } from '@app/core';
+
+const DAYS = [
+  { value: 1, label: 'seg' },
+  { value: 2, label: 'ter' },
+  { value: 3, label: 'qua' },
+  { value: 4, label: 'qui' },
+  { value: 5, label: 'sex' },
+  { value: 6, label: 'sáb' },
+  { value: 0, label: 'dom' },
+];
+---
+
+<div data-diagnostic class="diag">
+  <div class="card">
+    <div class="field">
+      <label for="dg-files">Conversa exportada (.txt ou .zip). Pode escolher mais de uma.</label>
+      <input id="dg-files" type="file" accept=".txt,.zip,text/plain,application/zip" multiple />
+      <p class="hint">
+        No WhatsApp: abra a conversa, toque em ⋮ ou no nome, “Exportar conversa”, “Sem mídia”.
+      </p>
+    </div>
+    <p class="hint err" data-error role="alert" hidden></p>
+  </div>
+
+  <div data-setup hidden class="stack">
+    <div class="card">
+      <fieldset class="field">
+        <legend>Qual desses nomes é você?</legend>
+        <div data-names class="choices"></div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Seu horário de atendimento</legend>
+        <div class="choices">
+          {
+            DAYS.map((day) => (
+              <label class="choice">
+                <input
+                  type="checkbox"
+                  name="day"
+                  value={day.value}
+                  checked={DEFAULT_HOURS.days.includes(day.value)}
+                />
+                {day.label}
+              </label>
+            ))
+          }
+        </div>
+        <div class="hours">
+          <label>
+            Das
+            <input name="start" type="number" min="0" max="23" step="1" value={DEFAULT_HOURS.startHour} inputmode="numeric" /> h
+          </label>
+          <label>
+            às
+            <input name="end" type="number" min="1" max="24" step="1" value={DEFAULT_HOURS.endHour} inputmode="numeric" /> h
+          </label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="dg-price">Quanto custa uma sessão</label>
+        <input id="dg-price" name="price" type="text" inputmode="numeric" autocomplete="off" placeholder="R$ 0,00" />
+      </div>
+      <div class="field">
+        <label for="dg-conv">Suposição: de cada quantos pedidos sem resposta, 1 viraria sessão</label>
+        <input id="dg-conv" name="conversion" type="number" min="1" max="100" step="1" inputmode="numeric" value={DEFAULT_CONVERSION_ONE_IN} />
+        <p class="hint">Padrão: 1 em {DEFAULT_CONVERSION_ONE_IN}. É um palpite seu, não um dado.</p>
+      </div>
+    </div>
+
+    <div class="card" data-result hidden aria-live="polite">
+      <h2>O que a conversa mostra</h2>
+      <dl class="rows" data-rows></dl>
+      <h2>A conta, com a sua suposição</h2>
+      <p data-money-empty class="muted">Informe o valor da sessão para ver a estimativa.</p>
+      <div data-money-ready hidden>
+        <p class="total"><strong class="num" data-money-total></strong> <span class="muted">por mês, estimativa</span></p>
+        <p class="small muted" data-money-formula></p>
+      </div>
+      <p class="small muted">Para comparar com a mensalidade:</p>
+      <ul class="small" data-plans></ul>
+      <p class="small muted">
+        Tudo aqui é estimativa feita só com contagens do arquivo que você escolheu: não garante
+        que esses pedidos virariam sessões nem promete aumento de faturamento.
+      </p>
+      <p class="cta"><a class="btn" href="/#convite">Pedir convite</a> <a href="/precos">Comparar os planos</a></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .diag,
+  .stack {
+    display: grid;
+    gap: 24px;
+    max-width: 720px;
+  }
+  fieldset {
+    border: 0;
+    margin: 0 0 16px;
+    padding: 0;
+  }
+  legend {
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .choices,
+  .hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .choice,
+  .hours label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .hours input {
+    width: 4.5em;
+  }
+  .rows {
+    display: grid;
+    gap: 4px 16px;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 0 24px;
+  }
+  .rows :global(dt) {
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .rows :global(dd) {
+    margin: 0;
+  }
+  .total strong {
+    font-size: clamp(32px, 6vw, 48px);
+    letter-spacing: -0.03em;
+  }
+  .err {
+    color: var(--danger);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .cta a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  @media (min-width: 720px) {
+    .rows {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+    .rows :global(dt) {
+      margin-top: 0;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/diagnostic.ts';
+</script>

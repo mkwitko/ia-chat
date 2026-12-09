@@ -97,3 +97,50 @@ describe('agendar refuses an ambiguous pick (H-141)', () => {
     expect((await book(MONDAY_9)).erro).toBeUndefined();
   });
 });
+
+describe('agendar needs a clear pick (H-156)', () => {
+  it('refuses when the offer came in two messages and the person only said the day', async () => {
+    await conversation([
+      { text: 'quero marcar segunda' },
+      { text: 'Na segunda tenho às 9h, 10h e 11h.', ai: true },
+      { text: 'Qual prefere?', ai: true },
+      { text: 'pode ser segunda' },
+    ]);
+    expect(await book(MONDAY_9)).toEqual(AMBIGUOUS_PICK);
+  });
+
+  it('refuses an hour the person wrote three turns ago', async () => {
+    await conversation([
+      { text: 'tem segunda às 10h?' },
+      OFFER_REPLY,
+      { text: 'hum' },
+      { text: 'Qual prefere?', ai: true },
+      { text: 'pode ser segunda' },
+    ]);
+    expect(await book(MONDAY_10)).toEqual(AMBIGUOUS_PICK);
+    expect(await appointments()).toBe(0);
+  });
+
+  it('refuses when the person sent nothing readable', async () => {
+    await conversation([{ text: 'quero marcar segunda' }, OFFER_REPLY, { text: '' }]);
+    expect(await book(MONDAY_9)).toEqual(AMBIGUOUS_PICK);
+  });
+
+  it('books "sim" to a reply that showed that one time only', async () => {
+    await conversation([
+      { text: 'quero marcar segunda' },
+      { text: 'Na segunda tenho às 10h. Posso agendar?', ai: true },
+      { text: 'sim' },
+    ]);
+    expect((await book(MONDAY_10)).erro).toBeUndefined();
+  });
+
+  it('refuses "sim" to a reply that showed another time', async () => {
+    await conversation([
+      { text: 'quero marcar segunda' },
+      { text: 'Na segunda tenho às 10h. Posso agendar?', ai: true },
+      { text: 'sim' },
+    ]);
+    expect(await book(MONDAY_9)).toEqual(AMBIGUOUS_PICK);
+  });
+});

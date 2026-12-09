@@ -2,7 +2,7 @@
 import { PanelTone, PatientKind, WEEK_MOMENTS } from '../../lib/week-moments.ts';
 import './week.css';
 
-// "Uma semana no consultório": four moments read across, each with what the patient sends, what
+// "Uma semana no negócio": four moments read across, each with what the patient sends, what
 // the assistant answers (jade) and the line the professional sees in the panel. Replaces the
 // feature list and the 1-2-3 steps: every capability shows up doing its job.
 const BAR_HEIGHTS = [6, 12, 9, 15, 8, 13, 5, 11, 14, 7, 10, 6, 12, 8] as const;
@@ -11,7 +11,7 @@ const initial = (name: string) => name.split(' ').at(-1)?.charAt(0) ?? '';
 
 <section class="week wrap" id="como-funciona" aria-labelledby="semana">
   <header class="l-head">
-    <h2 id="semana">Uma semana no seu consultório.</h2>
+    <h2 id="semana">Uma semana no seu negócio.</h2>
     <p>O que chega, o que o assistente responde e o que você vê no painel.</p>
   </header>
   <ol class="moments">
@@ -28,7 +28,7 @@ const initial = (name: string) => name.split(' ').at(-1)?.charAt(0) ?? '';
           </div>
           <div class="chat" role="group" aria-label="No WhatsApp">
             <p class="b patient">
-              <span class="sr-only">Paciente: </span>
+              <span class="sr-only">Cliente: </span>
               {m.patient.kind === PatientKind.audio && (
                 <span class="audio">
                   <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -75,5 +75,5 @@ const initial = (name: string) => name.split(' ').at(-1)?.charAt(0) ?? '';
       ))
     }
   </ol>
-  <p class="note">Pacientes fictícios. Pacotes do consultório piloto.</p>
+  <p class="note">Clientes e valores fictícios.</p>
 </section>

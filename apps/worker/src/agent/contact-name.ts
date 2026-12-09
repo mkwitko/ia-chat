@@ -1,4 +1,5 @@
 import { MessageAuthor } from '@app/db';
+import { RELATION, relationOnly } from './relation-name.ts';
 import type { ToolContext } from './tools.ts';
 
 // What may be saved as a contact's name: a few words of letters. The judge catches the rest.
@@ -29,29 +30,6 @@ const NAME_QUESTION = /(?<!\p{L})nome(?!\p{L})/iu;
 /** "meu nome é", "me chamo", "pode me chamar de", "sou o/a", "aqui é (o/a)": the person names themself. */
 const SELF_MARKER =
   /(?<!\p{L})(?:meu nome [ée]|me chamo|pode me chamar de|sou(?: o| a)?|aqui [ée](?: o| a)?)\s+([^,.;!?\n]+)/giu;
-/** "sou a mãe da Ana": a relation, not the person's own name. */
-const RELATION = new Set([
-  'mae',
-  'pai',
-  'filho',
-  'filha',
-  'esposa',
-  'esposo',
-  'marido',
-  'irma',
-  'irmao',
-  'avo',
-  'tia',
-  'tio',
-  'namorada',
-  'namorado',
-  'amiga',
-  'amigo',
-  'responsavel',
-  'acompanhante',
-  'paciente',
-  'cliente',
-]);
 const PUNCTUATION = /[!?.,;]/gu;
 
 /** The words the person used for their own name in one message. */
@@ -77,8 +55,16 @@ export function selfIdentified(name: string, messages: readonly Spoken[]): boole
     else for (const word of ownNameWords(text, nameAsked)) said.add(word);
   }
   const words = plainWords(name);
-  if (words.length === 0) return false;
+  if (words.length === 0 || mentionedForOther(words, messages)) return false;
   return words.every((word) => said.has(word)) || fullNameAlone(words, messages);
+}
+
+/** H-155: written after a relation word and never after "sou", "me chamo", "meu nome é". */
+function mentionedForOther(words: readonly string[], messages: readonly Spoken[]): boolean {
+  const said = messages.filter((one) => one.patient).map((one) => one.text);
+  const marked = new Set(said.flatMap((text) => ownNameWords(text, false)));
+  if (words.every((word) => marked.has(word))) return false;
+  return relationOnly(words, said.map(plainWords));
 }
 
 const SENTENCE_BREAK = /[,.;!?\n]/u;

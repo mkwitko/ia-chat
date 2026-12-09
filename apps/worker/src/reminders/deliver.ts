@@ -12,7 +12,14 @@ import {
   recordOutbound,
   type Tx,
 } from '@app/db';
-import { Feature, PlannedKind, renderTemplate, templateFor, templateParams } from '@app/core';
+import {
+  Feature,
+  firstName,
+  PlannedKind,
+  renderTemplate,
+  templateFor,
+  templateParams,
+} from '@app/core';
 
 // RF-46 and RF-47: sends one scheduled confirmation or reminder. Every proactive message
 // passes the gate first (M-01, A-15); the conversation row is locked like any other send
@@ -133,7 +140,7 @@ async function compose(
   });
   const { location } = appointment;
   const params = templateParams({
-    serviceName: appointment.service.name,
+    serviceName: serviceLabel(appointment),
     startsAt: appointment.startsAt,
     timezone,
     address:
@@ -145,6 +152,11 @@ async function compose(
     buttons,
   );
   return { ...choice, params, text: renderTemplate(choice.template, params) };
+}
+
+/** H-155: "Avaliação (para Ana)" when the appointment is for someone else; the template is unchanged. */
+function serviceLabel({ service, attendeeName }: Appointment): string {
+  return attendeeName ? `${service.name} (para ${firstName(attendeeName)})` : service.name;
 }
 
 const PLANNED_KIND: Partial<Record<ScheduledMessageKind, PlannedKind>> = {

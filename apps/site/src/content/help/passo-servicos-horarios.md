@@ -5,7 +5,7 @@ order: 4
 summary: 'Revise os serviços, os valores e os horários de atendimento.'
 ---
 
-O assistente só informa aos pacientes o que está cadastrado. Preço e horário nunca saem da cabeça do assistente: vêm dos seus serviços e da sua agenda.
+O assistente só informa aos clientes o que está cadastrado. Preço e horário nunca saem da cabeça do assistente: vêm dos seus serviços e da sua agenda.
 
 ## Como fazer
 

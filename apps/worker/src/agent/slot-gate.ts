@@ -5,7 +5,7 @@ import { latestOffers } from '@app/db';
 import * as z from 'zod';
 import { ambiguousPick, type LocalSlot, type PickScene } from './slot-pick.ts';
 import type { ToolContext } from './tools.ts';
-import { joined, lastTurns, recentSaid, turnMessages } from './turn-text.ts';
+import { joined, lastTurns, recentSaid, repliesBefore, turnMessages } from './turn-text.ts';
 
 // The confirmation gate of `agendar` and `remarcar` (spec 04): the slot was offered in an earlier
 // turn, the patient confirmed it, the named professional (if any) is the one it was offered with,
@@ -42,7 +42,8 @@ export async function gateOf(context: ToolContext, choice: SlotChoice) {
     professionalId: wanted.id,
   });
   if (!gate.ok) return { refusal: failure(gate.error) };
-  if (ambiguousPick(await pickScene(context, choice.startsAt))) return { refusal: AMBIGUOUS_PICK };
+  const scene = await pickScene(context, choice.startsAt);
+  if (scene && ambiguousPick(scene)) return { refusal: AMBIGUOUS_PICK };
   return { professionalId: gate.professionalId };
 }
 
@@ -57,18 +58,20 @@ function localSlot(instant: Date, timezone: string): LocalSlot {
   return { day: iso.slice(0, DAY_END), time: iso.slice(TIME_START, TIME_END) };
 }
 
-async function pickScene(context: ToolContext, startsAt: Date): Promise<PickScene> {
+/** What the person saw and said; none when the conversation has no messages (a tool test). */
+async function pickScene(context: ToolContext, startsAt: Date): Promise<PickScene | undefined> {
   const { db, tenantId, conversationId, timezone } = context;
   const said = await recentSaid(context);
+  // A turn always has its inbound message: no message at all means no conversation to read.
+  if (said.length === 0) return undefined;
   const offers = await db.withTenant(tenantId, (tx) => latestOffers(tx, conversationId));
   const turn = turnMessages(said);
-  const lastReply = said.at(-turn.length - 1);
   const starts = offers.map((offer) => new Date(offer.startsAt)).sort((a, b) => +a - +b);
   return {
     pick: localSlot(startsAt, timezone),
     offered: starts.map((start) => localSlot(start, timezone)),
     patientText: joined(lastTurns(said, PICK_TURNS)),
     fromButton: turn.some((one) => one.button),
-    lastReplyTimes: lastReply && !lastReply.patient ? timesIn(lastReply.text) : [],
+    lastReplyTimes: timesIn(repliesBefore(said, turn.length)),
   };
 }

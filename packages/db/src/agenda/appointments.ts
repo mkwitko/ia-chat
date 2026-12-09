@@ -44,6 +44,8 @@ export interface BookRequest {
   calendar?: Calendars | undefined;
   /** Assistant tools: refuse if the conversation moved on before the commit. */
   turn?: TurnRef | undefined;
+  /** H-155: the attended person's name when it is not the contact's. */
+  attendeeName?: string | undefined;
   /** H-131: the panel books over a waitlist offer's hold, after the warning. */
   overrideHold?: boolean | undefined;
 }
@@ -131,6 +133,7 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
       startsAt: req.startsAt,
       endsAt,
       createdBy: req.createdBy,
+      attendeeName: req.attendeeName ?? null,
       idempotencyKey: req.key,
       calendarSync: calendar ? CalendarSyncState.failed : CalendarSyncState.none,
       rescheduledFromId: await rebookSource(tx, req),
@@ -171,6 +174,7 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
     ...req,
     serviceId: old.serviceId,
     professionalId: req.professionalId ?? old.professionalId,
+    attendeeName: req.attendeeName ?? old.attendeeName ?? undefined,
   });
 }
 

@@ -37,7 +37,14 @@ export interface ResultsView {
     count: number;
     valueCents: number;
     afterHours: number;
+    /** VEN-02: monthly fee; null for a courtesy account and for periods other than the month. */
+    feeCents: number | null;
     weeks: RecoveredWeek[];
+  } | null;
+  /** VEN-03 (H-161): value from the waitlist and from messages, apart from the above; Pro too. */
+  attribution: {
+    waitlist: { count: number; valueCents: number };
+    returned: { count: number; valueCents: number };
   } | null;
   /** Spec 11 metrics 2, 4, 7, 11 and 15 (H-62). */
   waiting: { count: number; afterHours: number };

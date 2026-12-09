@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { PLANS } from '@app/core';
 import { AppointmentCreator, AppointmentStatus, Plan, createDb, type Db } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { readWeeklyReport } from './weekly-report.ts';
@@ -62,6 +63,9 @@ const SAMPLE: WeeklyReport = {
   withRecovered: true,
   unanswered: 2,
   minSample: 5,
+  monthCount: 7,
+  monthValueCents: 150_000,
+  feeCents: 19_700,
 };
 
 describe('weekly report', () => {
@@ -80,6 +84,9 @@ describe('weekly report', () => {
       withRecovered: true,
       unanswered: 1,
       minSample: 5,
+      monthCount: 1,
+      monthValueCents: PRICE,
+      feeCents: null,
     });
   });
 
@@ -94,6 +101,18 @@ describe('weekly report', () => {
     expect(lines.join()).not.toContain('Recuperado');
   });
 
+  it('carries the plan fee when the tenant has a subscription (VEN-02)', async () => {
+    const tenantId = await seed(true);
+    await db.client.tenant.update({
+      where: { id: tenantId },
+      data: { billingSubscriptionId: `sub_${randomUUID()}` },
+    });
+    const report = await db.withTenant(tenantId, (tx) =>
+      readWeeklyReport(tx, { tenantId, now: NOW }),
+    );
+    expect(report?.feeCents).toBe(PLANS.pro.monthlyCents);
+  });
+
   it('is off when the owner turned it off', async () => {
     const tenantId = await seed(false);
     const report = await db.withTenant(tenantId, (tx) =>
@@ -103,12 +122,27 @@ describe('weekly report', () => {
   });
 
   it('writes five lines of counts and the money only with enough sample', () => {
-    const lines = weeklyLines(SAMPLE);
+    const lines = weeklyLines({ ...SAMPLE, feeCents: null });
     expect(lines).toHaveLength(5);
     expect(lines[3]).toContain('R$');
-    const small = weeklyLines({ ...SAMPLE, attended: 2 });
+    const small = weeklyLines({ ...SAMPLE, attended: 2, feeCents: null });
     expect(small[3]).toContain('ainda sem dados');
     expect(small[3]).not.toContain('R$');
+  });
+
+  it('sets the month to date against the monthly fee (VEN-02)', () => {
+    const lines = weeklyLines(SAMPLE);
+    expect(lines).toHaveLength(6);
+    expect(lines[4]?.replaceAll('\u00a0', ' ')).toBe(
+      'No mês até agora o assistente trouxe R$ 1.500,00. Sua mensalidade é R$ 197,00.',
+    );
+  });
+
+  it('leaves the fee line out below the sample, without a fee and below Pro (VEN-02)', () => {
+    for (const change of [{ monthCount: 4 }, { feeCents: null }, { withRecovered: false }]) {
+      const lines = weeklyLines({ ...SAMPLE, ...change });
+      expect(lines.join()).not.toContain('mensalidade');
+    }
   });
 
   it('never carries a patient name or message text', () => {

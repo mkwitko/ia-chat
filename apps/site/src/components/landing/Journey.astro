@@ -1,0 +1,88 @@
+---
+import { JOURNEY } from '../../lib/patient-journey.ts';
+import './landing-blocks.css';
+---
+
+<section class="lb-block wrap" id="jornada" aria-labelledby="jornada-titulo">
+  <header class="l-head">
+    <h2 id="jornada-titulo">Do primeiro “oi” ao cliente de volta.</h2>
+    <p>A recepção conversa até a pessoa marcar, e continua depois.</p>
+  </header>
+  <ol class="steps">
+    {
+      JOURNEY.map((step, index) => (
+        <li>
+          <span class="n" aria-hidden="true">
+            {index + 1}
+          </span>
+          <div>
+            <h3>
+              {step.title}
+              {step.soon && <span class="pill">Em breve</span>}
+              {step.plan && <span class="plan">Plano {step.plan}</span>}
+            </h3>
+            <p>{step.text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="lb-note">
+    Cada mensagem que o assistente começa sozinho você pode ligar ou desligar nos Recursos.
+  </p>
+</section>
+
+<style>
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 12px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .n {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--jade-soft);
+    color: var(--jade-ink);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  h3 {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.015em;
+  }
+  .steps p {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+  .plan {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  @media (min-width: 1100px) {
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 48px;
+    }
+  }
+</style>

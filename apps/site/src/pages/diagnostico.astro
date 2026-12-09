@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Diagnostic from '../components/Diagnostic.astro';
+---
+
+<Base
+  title="Diagnóstico gratuito pela sua conversa do WhatsApp"
+  description="Escolha uma conversa exportada do WhatsApp e veja, só com contagens, quantas mensagens chegam fora do horário e quantos pedidos de horário ficam sem resposta. O arquivo não sai do seu aparelho."
+  path="/diagnostico"
+>
+  <section class="hero">
+    <h1>Veja quantos pedidos de horário ficam sem resposta.</h1>
+    <p class="lede prose">
+      Escolha a conversa exportada do WhatsApp (“Exportar conversa”, sem mídia). A leitura acontece
+      no seu aparelho: o arquivo não é enviado, não é guardado e nenhuma inteligência artificial o
+      lê.
+    </p>
+    <Diagnostic />
+  </section>
+</Base>

@@ -45,3 +45,14 @@ export function moneyOf(count: number, cents: number, minSample: number): Money 
   if (count < minSample || count === 0) return { kind: Shown.insufficient, count };
   return { kind: Shown.ok, count, cents };
 }
+
+export interface FeeComparison {
+  valueCents: number;
+  feeCents: number;
+}
+
+/** VEN-02: the monthly fee next to the money, only when the money itself is shown and there is a fee. */
+export function feeComparison(money: Money, feeCents: number | null): FeeComparison | null {
+  if (money.kind !== Shown.ok || feeCents === null) return null;
+  return { valueCents: money.cents, feeCents };
+}

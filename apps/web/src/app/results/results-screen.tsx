@@ -15,6 +15,7 @@ import {
   ConversationsSection,
   MoneySection,
 } from './report-sections';
+import { Attribution } from './attribution';
 import { RecoveredCard, RecoveredWeeks } from './recovered';
 import { RecoveredCopy } from './recovered-copy';
 import { Period, useResults, type ResultsView } from './results-api';
@@ -82,6 +83,9 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
         <RiseBlock index={4}>
           <MoneySection results={results}>
             <RecoveredSection money={results.recoveredMoney} minSample={results.minSample} />
+            {results.attribution && (
+              <Attribution figures={results.attribution} minSample={results.minSample} />
+            )}
           </MoneySection>
         </RiseBlock>
       )}
@@ -100,8 +104,8 @@ interface RecoveredProps {
 
 /** The recovered money and its weeks, inside the "Dinheiro" card. */
 function RecoveredSection({ money, minSample }: Readonly<RecoveredProps>) {
-  const { count, valueCents, afterHours, weeks } = money;
-  const figure = { count, valueCents, afterHours, minSample };
+  const { count, valueCents, afterHours, feeCents, weeks } = money;
+  const figure = { count, valueCents, afterHours, feeCents, minSample };
   return (
     <>
       <RecoveredCard title={RecoveredCopy.resultsTitle} figure={figure} />

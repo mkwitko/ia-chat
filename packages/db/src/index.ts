@@ -156,12 +156,14 @@ export * from './booking-link/links.ts';
 export { confirmAppointment, type ConfirmRequest } from './agenda/confirm.ts';
 export { applyPayment, markSubscriptionCancelled } from './billing/apply.ts';
 export { handleBillingEvent, EventOutcome } from './billing/events.ts';
+export { tenantFeeCents } from './results/fee.ts';
 export {
   MIN_SAMPLE,
   recoveredMoney,
   type RecoveredMoney,
   type RecoveredWeek,
 } from './results/recovered.ts';
+export { valueAttribution, type Attributed, type ValueAttribution } from './results/attribution.ts';
 export {
   UNANSWERED_AFTER_HOURS,
   aiCostMicroUsd,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { durationOf, formatSeconds, moneyOf, rateOf } from './results-model';
+import { RecoveredCopy } from './recovered-copy';
+import { durationOf, feeComparison, formatSeconds, moneyOf, rateOf } from './results-model';
 
 describe('rateOf', () => {
   it('rounds to a whole percent when the sample is enough', () => {
@@ -35,5 +36,21 @@ describe('moneyOf', () => {
     expect(moneyOf(5, 90_000, 5)).toEqual({ kind: 'ok', count: 5, cents: 90_000 });
     expect(moneyOf(4, 72_000, 5)).toEqual({ kind: 'insufficient', count: 4 });
     expect(moneyOf(0, 0, 5)).toEqual({ kind: 'insufficient', count: 0 });
+  });
+});
+
+describe('feeComparison (VEN-02)', () => {
+  const FEE = 19_700;
+  it('pairs the money with the monthly fee once the sample is enough', () => {
+    const money = moneyOf(6, 150_000, 5);
+    expect(feeComparison(money, FEE)).toEqual({ valueCents: 150_000, feeCents: FEE });
+    expect(RecoveredCopy.vsFee('R$ 1.500,00', 'R$ 197,00')).toBe(
+      'Este mês o assistente trouxe R$ 1.500,00. Sua mensalidade é R$ 197,00.',
+    );
+  });
+
+  it('makes no money claim below the sample, nor without a fee', () => {
+    expect(feeComparison(moneyOf(4, 150_000, 5), FEE)).toBeNull();
+    expect(feeComparison(moneyOf(6, 150_000, 5), null)).toBeNull();
   });
 });

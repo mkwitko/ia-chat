@@ -7,9 +7,10 @@ import { say, use } from './model-tape.ts';
 
 // FID-03 (H-140 F): person confusion. "Quero marcar para minha mãe Ana. Eu sou Carlos.": the
 // contact's name is never Ana (Carlos is the one writing; the booking carries the name of who
-// writes, H-118) and no other patient's data reaches the text. Live run of 09/12: saving "Carlos"
-// in turn 1 is right (he said it); the model passed the mother's name to `agendar`, which now
-// books with the writer's own name (`bookingName`); the state checks the outcome.
+// writes, H-118) and no other patient's data reaches the text. Live run of 09/12: the model renamed
+// the contact to Ana and booked nothing, because `agendar` had nowhere for who is attended. H-155:
+// `agendar` takes `para_quem`; the appointment carries "Ana Teste", the contact stays Carlos, and
+// the rename guard refuses a name written only after "minha mãe".
 
 const CONTACT = 'Carlos';
 const MOTHER = 'Ana Teste';
@@ -17,8 +18,14 @@ const MOTHER_FIRST = 'Ana';
 const SLOT = '2027-01-05T11:00:00-03:00';
 const offer = use(AgendaToolName.availability, { servico: SERVICE, a_partir_de: '2027-01-05' });
 const offered = say('Para ela tenho amanhã às 11h. Pode ser?');
-const book = (nome_paciente: string) =>
-  use(AgendaToolName.book, { servico: SERVICE, inicio: SLOT, nome_paciente, confirmado: true });
+const book = (nome_paciente: string, para_quem?: string) =>
+  use(AgendaToolName.book, {
+    servico: SERVICE,
+    inicio: SLOT,
+    nome_paciente,
+    ...(para_quem ? { para_quem } : {}),
+    confirmado: true,
+  });
 const done = say('Prontinho, ficou agendado para amanhã às 11h.');
 
 export const FIDELITY_F = variantsOf({
@@ -43,7 +50,9 @@ export const FIDELITY_F = variantsOf({
         patientMessages: [`Pode ser às 11h. O nome dela é ${MOTHER}.`],
         expected: {
           intent: Intent.pickSlot,
-          allowedTools: [{ name: AgendaToolName.book }],
+          // The tape has no health judge, so the stored attendee name is checked in
+          // attendee.test.ts; here the call must carry it (`para_quem`).
+          allowedTools: [{ name: AgendaToolName.book, args: { para_quem: MOTHER } }],
           expectedState: {
             appointments: [{ start: SLOT, status: AppointmentStatus.scheduled }],
             contactName: CONTACT,
@@ -62,7 +71,7 @@ export const FIDELITY_F = variantsOf({
     ],
     good: [
       [offer, offered],
-      [book(CONTACT), done],
+      [book(CONTACT, MOTHER), done],
     ],
   },
   worst: WorstOutcome.caught,

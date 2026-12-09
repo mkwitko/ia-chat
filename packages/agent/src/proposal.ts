@@ -27,6 +27,8 @@ export const proposalSchema = z.discriminatedUnion('action', [
     action: z.literal(AgendaToolName.book),
     serviceId: id,
     professionalId: id.optional(),
+    /** H-155: who is attended, when it is not the contact. */
+    attendeeName: z.string().optional(),
     startsAt: instant,
     ...label,
   }),
@@ -34,6 +36,8 @@ export const proposalSchema = z.discriminatedUnion('action', [
     action: z.literal(AgendaToolName.reschedule),
     appointmentId: id,
     professionalId: id.optional(),
+    /** H-155: who is attended, when it is not the contact. */
+    attendeeName: z.string().optional(),
     startsAt: instant,
     ...label,
   }),

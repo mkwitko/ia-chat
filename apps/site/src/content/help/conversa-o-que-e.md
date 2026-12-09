@@ -5,7 +5,7 @@ order: 1
 summary: 'Como contamos as conversas do plano.'
 ---
 
-Uma conversa é uma sequência de mensagens com o mesmo paciente, **sem intervalo maior que 24 horas**. Não importa quantas mensagens ela tenha.
+Uma conversa é uma sequência de mensagens com o mesmo cliente, **sem intervalo maior que 24 horas**. Não importa quantas mensagens ela tenha.
 
 O plano tem uma franquia de conversas por mês. Veja o quanto você usou em **Mais > Plano e uso**.
 

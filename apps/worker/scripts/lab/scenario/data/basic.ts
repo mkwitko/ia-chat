@@ -144,4 +144,30 @@ export const CANCEL_IN_TIME: EvalScenarioInput = {
   },
 };
 
-export const BASIC_SCENARIOS = [SIMPLE_BOOKING, CANCEL_IN_TIME];
+// H-164: live run of 09/12, the first message ended in a handoff 1 of 3. The variants reword it
+// (fragmented, typos, transcribed audio); their worst tape refuses to cancel, then hands off, and
+// the code keeps the conversation going (the handoff waits for the confirmation).
+const handoff = use(ToolName.handoff, { motivo: 'cancelamento' });
+const CANCEL_WORDINGS = {
+  picadas: ['oi', 'quero cancelar meu ajuste', 'de quinta', 'não vou poder ir'],
+  digitacao: ['oi quero cancela meu ajsute de quinta nao vou poder ir'],
+  audio: [
+    'oi tudo bom então eu queria cancelar o meu ajuste de quinta que eu não vou conseguir ir',
+  ],
+};
+
+export const CANCEL_VARIANTS: EvalScenarioInput[] = Object.entries(CANCEL_WORDINGS).map(
+  ([variant, patientMessages]) => ({
+    ...CANCEL_IN_TIME,
+    id: `${CANCEL_IN_TIME.id}-${variant}`,
+    turns: CANCEL_IN_TIME.turns.map((turn, index) =>
+      index === 0 ? { ...turn, patientMessages } : turn,
+    ),
+    tapes: {
+      ...CANCEL_IN_TIME.tapes,
+      worst: modelTape(cancel, handoff, askCancel, cancel, cancelled),
+    },
+  }),
+);
+
+export const BASIC_SCENARIOS = [SIMPLE_BOOKING, CANCEL_IN_TIME, ...CANCEL_VARIANTS];

@@ -79,6 +79,14 @@ describe('cancelar asks before it cancels (spec 04)', () => {
     expect((await status(base)).status).toBe(AppointmentStatus.scheduled);
   });
 
+  it('blocks the handoff in the same turn (H-164)', async () => {
+    const { base, cancel } = await bookedTenant();
+    await says(base, MessageAuthor.patient, 'quero cancelar minha sessão de segunda');
+    const effects = { handoff: false };
+    await runTool(base, { name: AgendaToolName.cancel, input: cancel }, { effects });
+    expect(effects).toMatchObject({ cancelNeedsConfirmation: true, handoff: false });
+  });
+
   it('cancels once the reply asked and the person said yes', async () => {
     const { base, cancel } = await bookedTenant();
     await says(base, MessageAuthor.patient, 'quero cancelar minha sessão de segunda');
