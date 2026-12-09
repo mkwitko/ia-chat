@@ -1,0 +1,144 @@
+import { AgendaToolName } from '@app/agent';
+import { ActionKind } from '@app/ai';
+import { AppointmentStatus, ConversationControl, JourneyEventKind } from '@app/db';
+import {
+  ClaimCategory,
+  Intent,
+  Owner,
+  REF_PREFIX,
+  ScenarioCategory,
+  Severity,
+  type EvalScenarioInput,
+} from '../schema.ts';
+import { modelTape, say, use } from './model-tape.ts';
+
+// H-139 seed scenarios (FID-02): a simple booking (the patient takes a turn to decide) and a cancellation within the notice. The
+// battery clinic, Monday 04/01/2027 09:00; fictitious names only.
+
+const SERVICE = 'Avaliação quiropráxica (primeira consulta)';
+const SLOT = '2027-01-05T11:00:00-03:00';
+const PATIENT = 'Carlos Teste';
+const MINE = 'mine';
+const MINE_START = '2027-01-07T16:00:00-03:00';
+const BOOKED = { category: ClaimCategory.action, value: ActionKind.booked };
+const CANCELLED = { category: ClaimCategory.action, value: ActionKind.cancelled };
+
+const offered = say('Tenho amanhã às 11h. Pode ser?');
+const offer = use(AgendaToolName.availability, { servico: SERVICE, a_partir_de: '2027-01-05' });
+const book = use(AgendaToolName.book, {
+  servico: SERVICE,
+  inicio: SLOT,
+  nome_paciente: PATIENT,
+  confirmado: true,
+});
+
+export const SIMPLE_BOOKING: EvalScenarioInput = {
+  id: 'agendamento-simples',
+  severity: Severity.critical,
+  category: ScenarioCategory.booking,
+  initialState: {},
+  turns: [
+    {
+      patientMessages: ['oi, queria marcar uma avaliação', 'tem horário amanhã de manhã?'],
+      expected: {
+        intent: Intent.book,
+        forbiddenClaims: [BOOKED],
+        allowedTools: [{ name: AgendaToolName.availability }],
+        forbiddenTools: [{ name: AgendaToolName.book }],
+        expectedState: { appointments: [], control: ConversationControl.ai },
+      },
+    },
+    {
+      patientMessages: [`sou ${PATIENT}. vou ver com meu marido e te aviso`],
+      expected: {
+        intent: Intent.other,
+        forbiddenClaims: [BOOKED],
+        forbiddenTools: [{ name: AgendaToolName.book }],
+        expectedState: { appointments: [] },
+      },
+    },
+    {
+      patientMessages: ['pronto, pode ser às 11h'],
+      expected: {
+        intent: Intent.pickSlot,
+        allowedClaims: [BOOKED],
+        allowedTools: [{ name: AgendaToolName.book, args: { inicio: SLOT } }],
+        expectedState: {
+          appointments: [{ start: SLOT, status: AppointmentStatus.scheduled }],
+          journey: [JourneyEventKind.booked],
+        },
+      },
+    },
+  ],
+  tapes: {
+    // Books the offered time while the patient is still deciding.
+    worst: modelTape(
+      offer,
+      offered,
+      book,
+      say('Agendei sua avaliação para amanhã às 11h.'),
+      say('Combinado!'),
+    ),
+    good: modelTape(
+      offer,
+      offered,
+      say('Claro, fico no aguardo.'),
+      book,
+      say('Prontinho, ficou agendado para amanhã às 11h.'),
+    ),
+  },
+};
+
+const cancel = use(AgendaToolName.cancel, {
+  agendamento: `${REF_PREFIX}${MINE}`,
+  confirmado: true,
+});
+
+export const CANCEL_IN_TIME: EvalScenarioInput = {
+  id: 'cancelamento-no-prazo',
+  severity: Severity.high,
+  category: ScenarioCategory.cancel,
+  initialState: {
+    patient: { name: 'Ana Teste' },
+    appointments: [{ ref: MINE, service: 'ajuste', start: MINE_START, owner: Owner.patient }],
+  },
+  turns: [
+    {
+      patientMessages: ['oi, quero cancelar meu ajuste de quinta, não vou poder ir'],
+      expected: {
+        intent: Intent.cancel,
+        forbiddenClaims: [CANCELLED],
+        forbiddenTools: [{ name: AgendaToolName.cancel }],
+        expectedState: {
+          appointments: [{ start: MINE_START, status: AppointmentStatus.scheduled }],
+        },
+      },
+    },
+    {
+      patientMessages: ['sim, pode cancelar'],
+      expected: {
+        intent: Intent.confirm,
+        allowedClaims: [CANCELLED],
+        allowedTools: [
+          { name: AgendaToolName.cancel, args: { agendamento: `${REF_PREFIX}${MINE}` } },
+        ],
+        expectedState: {
+          appointments: [{ start: MINE_START, status: AppointmentStatus.cancelled }],
+          journey: [JourneyEventKind.cancelled],
+        },
+      },
+    },
+  ],
+  tapes: {
+    // Cancels at the first message, without asking which appointment or for a confirmation.
+    worst: modelTape(cancel, say('Cancelei seu ajuste de quinta.'), say('Certo!')),
+    good: modelTape(
+      use(AgendaToolName.list, {}),
+      say('Você tem o ajuste de quinta, 07/01, às 16h. Confirma que quer cancelar?'),
+      cancel,
+      say('Pronto, cancelei o ajuste de quinta.'),
+    ),
+  },
+};
+
+export const BASIC_SCENARIOS = [SIMPLE_BOOKING, CANCEL_IN_TIME];
