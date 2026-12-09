@@ -22,7 +22,7 @@ export interface SectionProps {
   previous?: ResultsView | undefined;
 }
 
-function ReportSection({
+export function ReportSection({
   title,
   icon: Icon,
   children,

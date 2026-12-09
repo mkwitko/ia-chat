@@ -20,6 +20,7 @@ export const Route = {
   reactivation: '/clientes/reativar',
   results: '/resultados',
   quality: '/resultados/qualidade',
+  resultsAsk: '/resultados/perguntar',
   more: '/mais',
   assistant: '/mais/assistente',
   assistantAutonomy: '/mais/assistente/autonomia',
