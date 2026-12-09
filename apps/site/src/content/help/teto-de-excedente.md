@@ -9,4 +9,4 @@ O teto é o valor máximo de excedente que você aceita pagar no mês, em reais.
 
 ## Quando o teto é atingido
 
-O assistente só avisa o paciente que você responde em breve, e as conversas passam para você. Para voltar ao normal, aumente ou remova o teto.
+O assistente só avisa o cliente que você responde em breve, e as conversas passam para você. Para voltar ao normal, aumente ou remova o teto.

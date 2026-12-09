@@ -11,7 +11,7 @@ A Meta cobra à parte, direto no seu cartão, as mensagens que o assistente envi
 - **Lembretes e confirmações** (modelos de mensagem): R$ 0,035 cada.
 - **Mensagens de divulgação**: R$ 0,32 cada.
 
-As mensagens que o paciente envia e as que você responde pelo celular não são cobradas. Na tela **Uso** do painel você acompanha quantas respostas grátis já usou no mês e a estimativa do que a Meta vai cobrar.
+As mensagens que o cliente envia e as que você responde pelo celular não são cobradas. Na tela **Uso** do painel você acompanha quantas respostas grátis já usou no mês e a estimativa do que a Meta vai cobrar.
 
 Esse valor não entra na sua fatura nem no excedente, e depende da tabela da Meta para o Brasil. Na [página de preços](/precos) há uma estimativa para o seu volume.
 

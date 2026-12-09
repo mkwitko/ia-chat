@@ -5,7 +5,7 @@ order: 4
 summary: 'Por que aparece a faixa de notificações e como ativar.'
 ---
 
-No topo do painel aparece: "Notificações desligadas. Você não será avisado quando um paciente precisar de você." Isso importa porque, sem notificação, você não fica sabendo quando uma conversa precisa de você.
+No topo do painel aparece: "Notificações desligadas. Você não será avisado quando um cliente precisar de você." Isso importa porque, sem notificação, você não fica sabendo quando uma conversa precisa de você.
 
 ## Como resolver
 

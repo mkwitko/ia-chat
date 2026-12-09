@@ -5,7 +5,7 @@ order: 5
 summary: 'O aviso de que o número saiu do ar e o que fazer.'
 ---
 
-A faixa diz: "WhatsApp desconectado. Seus pacientes não estão sendo respondidos." Enquanto ela aparecer, o assistente não responde.
+A faixa diz: "WhatsApp desconectado. Seus clientes não estão sendo respondidos." Enquanto ela aparecer, o assistente não responde.
 
 ## O que fazer
 

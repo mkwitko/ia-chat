@@ -12,4 +12,4 @@ O endereço e o "como chegar" ficam na mesma tela dos serviços.
 1. Na Configuração guiada, toque em **Abrir endereço** (ou vá em **Mais > Serviços e local**).
 2. Preencha o endereço e as instruções de chegada, como andar, estacionamento ou ponto de referência.
 
-O assistente usa esse texto quando o paciente pergunta onde fica o consultório.
+O assistente usa esse texto quando o cliente pergunta onde fica o consultório.
