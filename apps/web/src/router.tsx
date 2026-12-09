@@ -36,7 +36,7 @@ import { CustomerScreen } from './app/customers/customer-screen';
 import { CustomersScreen } from './app/customers/customers-screen';
 import { HomeScreen } from './app/home/home-screen';
 import { QualityScreen } from './app/results/quality-screen';
-import { ResultsRoute } from './app/results/results-access';
+import { AskRoute, ResultsRoute } from './app/results/results-access';
 import { MoreScreen } from './app/screens/more-screen';
 import { KnowledgeScreen } from './app/setup/knowledge-screen';
 import { PlaybookScreen } from './app/assistant/playbook-screen';
@@ -89,6 +89,7 @@ export const router = createBrowserRouter([
       { path: Route.customer, element: <CustomerScreen /> },
       { path: Route.results, element: <ResultsRoute /> },
       { path: Route.quality, element: <QualityScreen /> },
+      { path: Route.resultsAsk, element: <AskRoute /> },
       { path: Route.deposits, element: <DepositsScreen /> },
       {
         path: Route.more,

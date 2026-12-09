@@ -1,3 +1,4 @@
+import type { AiGateway } from '@app/ai';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -5,6 +6,8 @@ import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { Period } from '../period.ts';
 import { tenantOf } from '../setup/guarded.ts';
+import { registerInsightRoutes } from '../insights/insight-routes.ts';
+import { registerJourneyRoutes } from './journey-routes.ts';
 import { registerReportRoutes } from './report-routes.ts';
 import { registerQualityRoutes } from './quality-routes.ts';
 import { readResults } from './results-view.ts';
@@ -12,11 +15,16 @@ import { readResults } from './results-view.ts';
 const PATH = '/api/results';
 const query = z.object({ period: z.enum(Period).default(Period.month) });
 
-/** Spec 10, "Resultados do mês": the pilot's numbers from real rows. Any member. */
-export function registerResultsRoutes(app: FastifyInstance): void {
+/** Spec 10, "Resultados do mês": the pilot's numbers from real rows; "Perguntar" calls the model. */
+export function registerResultsRoutes(
+  app: FastifyInstance,
+  deps: { gateway: AiGateway | undefined },
+): void {
   app.get(PATH, { preHandler: requireTenant(Permission.resultsRead) }, results);
   registerReportRoutes(app);
   registerQualityRoutes(app);
+  registerJourneyRoutes(app);
+  registerInsightRoutes(app, deps);
 }
 
 function results(request: FastifyRequest, reply: FastifyReply) {

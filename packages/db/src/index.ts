@@ -201,3 +201,4 @@ export {
 export * from './charges/charges.ts';
 export * from './journey/emit.ts';
 export * from './facts/facts.ts';
+export * from './insights/index.ts';

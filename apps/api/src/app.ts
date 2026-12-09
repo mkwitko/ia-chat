@@ -193,6 +193,7 @@ function registerModelRoutes(app: FastifyInstance, deps: AppDeps): void {
   registerUnansweredRoutes(app, { gateway: deps.simulatorGateway });
   registerFaqGenerateRoutes(app, { gateway: deps.simulatorGateway });
   registerConfigTextRoutes(app, { gateway: deps.simulatorGateway });
+  registerResultsRoutes(app, { gateway: deps.simulatorGateway });
   registerToneLearnRoutes(app, { gateway: deps.simulatorGateway });
   const pages = deps.prefillFetch ?? fetchPage;
   registerPrefillRoutes(app, { gateway: deps.simulatorGateway, fetchPage: pages });
@@ -221,6 +222,5 @@ function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider)
   registerAgendaRoutes(app);
   registerCustomerRoutes(app);
   registerHomeRoutes(app);
-  registerResultsRoutes(app);
   registerCalendarRoutes(app);
 }
