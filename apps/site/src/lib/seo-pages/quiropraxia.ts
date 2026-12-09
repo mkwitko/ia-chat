@@ -42,4 +42,8 @@ export const quiropraxia = {
       ],
     },
   ],
+  next: {
+    href: '/quiropraxia-e-acupuntura',
+    label: 'Veja conversas de exemplo e a conta das sessões para quiropraxia e acupuntura',
+  },
 } as const satisfies SeoPage;

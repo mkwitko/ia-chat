@@ -8,6 +8,7 @@ import {
   MIN_SAMPLE,
   PipelineStage,
   recoveredMoney,
+  tenantFeeCents,
   type Tx,
   worthACall,
 } from '@app/db';
@@ -131,25 +132,22 @@ export async function readHome(tx: Tx, { tenantId, now }: { tenantId: string; no
     select: { timezone: true, firstBookingSeenAt: true },
   });
   const month = monthRange(now, timezone);
-  const [conversations, counts, lists, unanswered, notBooked, recovered] = await Promise.all([
-    listConversations(tx),
-    monthCounts(tx, month),
-    appointmentLists(tx, { now, day: localDayRange(now, timezone) }),
-    pendingCount(tx),
-    notBookedSummary(tx, now),
-    recoveredMoney(tx, { range: month, timezone }),
-  ]);
+  const [conversations, counts, lists, unanswered, notBooked, recovered, feeCents] =
+    await Promise.all([
+      listConversations(tx),
+      monthCounts(tx, month),
+      appointmentLists(tx, { now, day: localDayRange(now, timezone) }),
+      pendingCount(tx),
+      notBookedSummary(tx, now),
+      recoveredMoney(tx, { range: month, timezone }),
+      tenantFeeCents(tx, tenantId),
+    ]);
   const { ending, unhappy } = await clientNotices(tx, { tenantId, now });
   const waiting = conversations.filter((item) => NEEDS_YOU.includes(item.state));
   return {
     timezone,
     month: { ...counts, awaiting: waiting.length },
-    recovered: {
-      count: recovered.count,
-      valueCents: recovered.valueCents,
-      afterHours: recovered.afterHours,
-      minSample: MIN_SAMPLE,
-    },
+    recovered: { ...recovered, feeCents, minSample: MIN_SAMPLE },
     attention: {
       conversations: waiting.slice(0, SHOWN),
       drafts: waiting.filter((item) => item.state === InboxState.awaitingApproval).length,

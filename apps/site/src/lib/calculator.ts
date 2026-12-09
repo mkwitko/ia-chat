@@ -169,3 +169,8 @@ export function fieldHint(issue: FieldIssue, max: number, unit: (limit: string) 
       return issue satisfies never;
   }
 }
+
+/** How many sessions at `sessionCents` cover a monthly fee (rounded up); null without a price. */
+export function sessionsToPay(monthlyCents: number, sessionCents: number): number | null {
+  return sessionCents > 0 ? Math.ceil(monthlyCents / sessionCents) : null;
+}

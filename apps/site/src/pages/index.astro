@@ -2,29 +2,40 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/landing/Hero.astro';
 import Week from '../components/landing/Week.astro';
+import HardCases from '../components/landing/HardCases.astro';
+import Journey from '../components/landing/Journey.astro';
+import Versus from '../components/landing/Versus.astro';
+import Guarantee from '../components/landing/Guarantee.astro';
+import Risk from '../components/landing/Risk.astro';
 import Control from '../components/landing/Control.astro';
-import DemoTeaser from '../components/landing/DemoTeaser.astro';
+import Niches from '../components/landing/Niches.astro';
 import Rules from '../components/landing/Rules.astro';
 import Price from '../components/landing/Price.astro';
 import Faq from '../components/landing/Faq.astro';
 import Invite from '../components/landing/Invite.astro';
 
-// The conversation proves it (hero), a real one plays right under it (trust comes first), a week shows every job being done, then control, the rules,
-// the plans, the last questions and the invite (structural pass of 30/11/2026).
+// Generic for any appointment-based business (H-165): the pitch, a week, hard cases, the customer's
+// timeline, agenda x reception, how we guarantee it, control and rules, risk removal, the niche pages,
+// plans, questions and the invite. Health-specific content lives in lib/niches.
 ---
 
 <Base
-  title="Consultório Aberto: seu WhatsApp atende, você cuida do paciente"
-  description="Assistente no WhatsApp para profissionais de saúde: responde, marca e lembra no seu Google Agenda, a qualquer hora, no mesmo número. Você aprova o que sai."
+  title="Consultório Aberto: sua recepção no WhatsApp"
+  description="Recepção no WhatsApp para quem atende com hora marcada: responde, marca, lembra, preenche vaga e traz o cliente de volta, no mesmo número. Você aprova o que sai."
   path="/"
   bleed
   invite
 >
   <Hero />
-  <DemoTeaser />
   <Week />
+  <HardCases />
+  <Journey />
+  <Versus />
+  <Guarantee />
   <Control />
   <Rules />
+  <Risk />
+  <Niches />
   <Price />
   <Faq />
   <Invite />

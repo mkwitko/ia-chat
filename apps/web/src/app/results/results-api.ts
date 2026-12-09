@@ -37,6 +37,8 @@ export interface ResultsView {
     count: number;
     valueCents: number;
     afterHours: number;
+    /** VEN-02: monthly fee; null for a courtesy account and for periods other than the month. */
+    feeCents: number | null;
     weeks: RecoveredWeek[];
   } | null;
   /** VEN-03 (H-161): value from the waitlist and from messages, apart from the above; Pro too. */

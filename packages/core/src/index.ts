@@ -41,6 +41,7 @@ export {
   type SpecialtyPolicy,
 } from './policy.ts';
 export * from './plans.ts';
+export * from './fee.ts';
 export * from './discounts.ts';
 export * from './features.ts';
 export * from './preregistration.ts';

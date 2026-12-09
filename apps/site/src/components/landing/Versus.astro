@@ -1,0 +1,70 @@
+---
+import './landing-blocks.css';
+
+// Scheduling app x reception: no competitor names, no competitor prices (spec 09).
+const ROWS = [
+  {
+    topic: 'Quem começa',
+    app: 'Espera o cliente abrir o link e marcar sozinho.',
+    reception: 'Responde no WhatsApp onde o cliente já está e conversa até ele marcar.',
+  },
+  {
+    topic: 'Dúvida no meio do caminho',
+    app: 'Quem tem dúvida sobre preço ou horário desiste ou liga.',
+    reception: 'Tira a dúvida na hora, com o preço e os horários do seu cadastro.',
+  },
+  {
+    topic: 'Depois de marcar',
+    app: 'O lembrete é um aviso; ninguém conversa com quem faltou.',
+    reception: 'Lembra com botão de confirmar, preenche a vaga de quem cancelou e chama quem sumiu.',
+  },
+  {
+    topic: 'A conta no fim do mês',
+    app: 'Você descobre sozinho se valeu a pena.',
+    reception: 'Mostra quanto trouxe, ao lado da mensalidade.',
+    soon: true,
+  },
+] as const;
+---
+
+<section class="lb-block wrap" id="agenda-ou-recepcao" aria-labelledby="versus">
+  <header class="l-head">
+    <h2 id="versus">Agenda online ou recepção?</h2>
+    <p>Um app de agenda espera. A recepção conversa até marcar e mostra a conta.</p>
+  </header>
+  <ul class="lb-cards two rows">
+    {
+      ROWS.map((row) => (
+        <li class="lb-card">
+          <h3>
+            {row.topic}
+            {'soon' in row && <span class="pill">Em breve</span>}
+          </h3>
+          <p class="app">
+            <strong>App de agenda:</strong> {row.app}
+          </p>
+          <p class="reception">
+            <strong>Recepção no WhatsApp:</strong> {row.reception}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  strong {
+    font-weight: 600;
+  }
+  .reception {
+    color: var(--ink);
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+</style>

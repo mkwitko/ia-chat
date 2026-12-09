@@ -1,0 +1,36 @@
+---
+import { setupTerms } from '../../lib/plan-offer.ts';
+import './landing-blocks.css';
+
+// Risk removal. The guarantee days come from plans.ts through setupTerms(); no price is typed here.
+const { guaranteeDays } = setupTerms();
+const ITEMS = [
+  { title: 'Configuramos com o seu áudio', text: 'Você fala como atende, nós montamos o cadastro.' },
+  { title: 'O mesmo número de WhatsApp', text: 'Seus clientes continuam falando com o mesmo número.' },
+  { title: 'Você aprova antes de sair', text: 'No começo, nada é enviado sem o seu OK.' },
+  { title: 'Assuma com um toque', text: 'Quando quiser entrar na conversa, o assistente para.' },
+  {
+    title: `Garantia de implantação: ${guaranteeDays} dias úteis`,
+    text: `Se o assistente não estiver atendendo em ${guaranteeDays} dias úteis depois do pagamento da implantação, por motivo nosso, devolvemos a taxa.`,
+  },
+  { title: 'Sem fidelidade', text: 'Cancele quando quiser, no mesmo número de toques que assinar.' },
+] as const;
+---
+
+<section class="lb-block wrap" id="sem-risco" aria-labelledby="risco">
+  <header class="l-head">
+    <h2 id="risco">Começar sem medo.</h2>
+    <p>O controle fica com você o tempo todo.</p>
+  </header>
+  <ul class="lb-cards two three">
+    {
+      ITEMS.map((item) => (
+        <li class="lb-card">
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="lb-note"><a href="#planos">Ver preços e a taxa de implantação</a></p>
+</section>

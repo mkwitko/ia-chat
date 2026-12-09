@@ -7,6 +7,7 @@ import {
   readCount,
   readField,
   readReais,
+  sessionsToPay,
   type CalculatorReadings,
   type CalculatorSnapshot,
 } from './calculator.ts';
@@ -167,5 +168,18 @@ describe('readReais', () => {
     expect(readReais('', 100_000).issue).toBe('empty');
     expect(readReais('dez', 100_000).issue).toBe('invalid');
     expect(readReais('200.000', 100_000).issue).toBe('over');
+  });
+});
+
+describe('sessionsToPay (VEN-06)', () => {
+  it('rounds up to whole sessions at the price of one session, in cents', () => {
+    expect(sessionsToPay(19_700, 25_000)).toBe(1);
+    expect(sessionsToPay(29_700, 25_000)).toBe(2);
+    expect(sessionsToPay(49_700, 25_000)).toBe(2);
+    expect(sessionsToPay(69_700, 25_000)).toBe(3);
+  });
+
+  it('is null without a session price', () => {
+    expect(sessionsToPay(19_700, 0)).toBeNull();
   });
 });

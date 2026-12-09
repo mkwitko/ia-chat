@@ -1,0 +1,42 @@
+---
+import type { HardCase } from '../../lib/hard-cases.ts';
+import { GENERIC_CASES } from '../../lib/hard-cases.ts';
+import './landing-blocks.css';
+
+// Used by the home (generic cases) and by every niche page (its own cases).
+interface Props {
+  cases?: readonly HardCase[];
+  note?: string;
+}
+const { cases = GENERIC_CASES, note = 'Clientes, negócio e valores fictícios.' } = Astro.props;
+---
+
+<section class="lb-block wrap" id="casos-dificeis" aria-labelledby="casos">
+  <header class="l-head">
+    <h2 id="casos">Tente fazer ela errar.</h2>
+    <p>Os pedidos que mais complicam um atendimento, e o que ela faz em cada um.</p>
+  </header>
+  <ul class="lb-cards two three">
+    {
+      cases.map((item) => (
+        <li class="lb-card">
+          <h3>{item.title}</h3>
+          <div class="lb-bubbles" role="group" aria-label="No WhatsApp">
+            <p class="customer">
+              <span class="sr-only">Cliente: </span>
+              {item.customer}
+            </p>
+            <p class="assistant">
+              <span class="sr-only">Assistente: </span>
+              {item.assistant}
+            </p>
+          </div>
+          <p class="lb-proves">
+            <strong>O que prova:</strong> {item.proves}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="lb-note">{note}</p>
+</section>

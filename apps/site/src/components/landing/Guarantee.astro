@@ -1,0 +1,87 @@
+---
+import './landing-blocks.css';
+
+// "Como garantimos": in plain words, only what docs/spec/README.md (H-140, H-141) and
+// docs/plan/FIDELITY.md say. No rates, no model names, no "zero errors".
+const LAYERS = [
+  {
+    title: 'Preço, horário e marcação não vêm do modelo',
+    text: 'Vêm do seu cadastro e da agenda de verdade, por ferramentas. A IA só escreve a conversa em volta.',
+  },
+  {
+    title: 'Toda resposta é conferida antes de sair',
+    text: 'Se ela afirmar algo que as ferramentas não devolveram, uma data, um valor ou uma marcação, a resposta é bloqueada e a conversa vai para você.',
+  },
+  {
+    title: 'Nenhuma versão nova sai sem passar nos casos difíceis',
+    text: 'Antes de cada versão ir ao ar, ela enfrenta uma bateria de cenários críticos. Se um falha, a versão não sai.',
+  },
+] as const;
+
+const SCENARIOS = [
+  'Pedido ambíguo',
+  'Mudança de ideia',
+  'Referência a mensagens antigas',
+  'Negação',
+  'Confusão de pessoa',
+  'Informação não confirmada',
+  'Erros de digitação',
+  'Mensagens picadas',
+  'Áudio transcrito',
+] as const;
+---
+
+<section class="lb-block wrap" id="como-garantimos" aria-labelledby="garantimos">
+  <header class="l-head">
+    <h2 id="garantimos">Como garantimos que ela não inventa.</h2>
+    <p>Três travas, uma em cima da outra.</p>
+  </header>
+  <ol class="lb-cards three">
+    {
+      LAYERS.map((layer) => (
+        <li class="lb-card">
+          <h3>{layer.title}</h3>
+          <p>{layer.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="battery">
+    <h3>Os casos que a bateria testa</h3>
+    <ul>
+      {SCENARIOS.map((scenario) => <li>{scenario}</li>)}
+    </ul>
+    <p class="lb-note">
+      Também repetimos cada caso com mensagens picadas, erros de digitação e áudio transcrito. Nenhum caso crítico sai da bateria sem decisão do dono do produto.
+    </p>
+  </div>
+</section>
+
+<style>
+  .battery {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-strong);
+  }
+  .battery h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.015em;
+  }
+  .battery ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .battery li {
+    padding: 4px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 22px;
+  }
+</style>
