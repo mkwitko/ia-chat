@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Locale } from '@/i18n/locale';
 import { formatPhone } from '@/lib/phone';
 import { defineMessages } from '@/i18n/messages';
@@ -8,6 +9,7 @@ import { feedback } from '../setup/feedback';
 import { AgendaCopy } from './agenda-copy';
 import { dayOf, lastDayOf, shortDay, timeLabel } from './agenda-dates';
 import { acceptsLabel } from './waitlist-model';
+import { WaitlistEdit } from './waitlist-edit';
 import { useRemoveWaitlist, type WaitlistItem } from './agenda-api';
 
 // M-09 (spec 10, "Agenda"): who asked the assistant to be told when a slot opens on this day.
@@ -18,11 +20,13 @@ const Copy = defineMessages({
   [Locale.ptBR]: {
     heading: 'Lista de espera',
     intro:
-      'Se um horário vagar, o assistente avisa o primeiro da fila que aceita aquele período e dia. O horário fica guardado para ele por 30 minutos.',
+      'Se um horário vagar, o assistente avisa o primeiro da fila que aceita aquele período e dia; quem escolheu período ou dia passa na frente de quem aceita qualquer um. O horário fica guardado para ele por 30 minutos.',
     until: (day: string) => `até ${day}`,
     place: (position: number) => `${String(position)}º da fila`,
     at: (day: string, time: string) => `${day} às ${time}`,
     held: (when: string, until: string) => `Vaga de ${when} guardada até ${until}`,
+    edit: 'Editar',
+    editLabel: (name: string) => `Editar o que ${name} aceita`,
     remove: 'Tirar da lista',
     removeLabel: (name: string) => `Tirar ${name} da lista de espera`,
     removed: 'Removido da lista de espera.',
@@ -64,8 +68,8 @@ interface RowProps {
 }
 
 function WaitlistRow({ item, position, timezone }: Readonly<RowProps>) {
-  const remove = useRemoveWaitlist();
   const { gone, leave } = useLeaving();
+  const [editing, setEditing] = useState(false);
   const name =
     item.patientName ?? (item.patientPhone ? formatPhone(item.patientPhone) : AgendaCopy.noPatient);
   if (gone) return null;
@@ -77,7 +81,48 @@ function WaitlistRow({ item, position, timezone }: Readonly<RowProps>) {
           {detailsOf({ item, position, timezone })}
         </span>
         {item.offer && <HeldLine offer={item.offer} timezone={timezone} />}
+        {editing && (
+          <WaitlistEdit
+            item={item}
+            onDone={() => {
+              setEditing(false);
+            }}
+          />
+        )}
       </span>
+      {!editing && (
+        <RowActions
+          item={item}
+          name={name}
+          onEdit={() => {
+            setEditing(true);
+          }}
+          leave={leave}
+        />
+      )}
+    </RiseItem>
+  );
+}
+
+interface ActionsProps {
+  item: WaitlistItem;
+  name: string;
+  onEdit: () => void;
+  leave: ReturnType<typeof useLeaving>['leave'];
+}
+
+function RowActions({ item, name, onEdit, leave }: Readonly<ActionsProps>) {
+  const remove = useRemoveWaitlist();
+  return (
+    <>
+      <Button
+        variant="ghost"
+        className="min-h-11"
+        aria-label={Copy.editLabel(name)}
+        onClick={onEdit}
+      >
+        {Copy.edit}
+      </Button>
       <Button
         variant="ghost"
         className="min-h-11"
@@ -94,7 +139,7 @@ function WaitlistRow({ item, position, timezone }: Readonly<RowProps>) {
       >
         {Copy.remove}
       </Button>
-    </RiseItem>
+    </>
   );
 }
 

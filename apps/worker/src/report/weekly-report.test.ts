@@ -1,7 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { PLANS } from '@app/core';
-import { AppointmentCreator, AppointmentStatus, Plan, createDb, type Db } from '@app/db';
+import {
+  AppointmentCreator,
+  DigestAction,
+  AppointmentStatus,
+  Plan,
+  createDb,
+  type Db,
+} from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
+import { digestSentence } from './digest-text.ts';
 import { readWeeklyReport } from './weekly-report.ts';
 import { weeklyEmail, weeklyLines, weeklyNotice, type WeeklyReport } from './weekly-text.ts';
 import { WEEKLY_CRON } from './wiring.ts';
@@ -66,6 +74,13 @@ const SAMPLE: WeeklyReport = {
   monthCount: 7,
   monthValueCents: 150_000,
   feeCents: 19_700,
+  digest: {
+    newContacts: 5,
+    booked: 2,
+    interested: 3,
+    emptySlots: 12,
+    actions: [DigestAction.priceNoBooking, DigestAction.emptySlots],
+  },
 };
 
 describe('weekly report', () => {
@@ -87,6 +102,7 @@ describe('weekly report', () => {
       monthCount: 1,
       monthValueCents: PRICE,
       feeCents: null,
+      digest: { newContacts: 0, booked: 0, interested: 0, emptySlots: 0, actions: [] },
     });
   });
 
@@ -152,6 +168,20 @@ describe('weekly report', () => {
     expect(all).not.toContain(PATIENT);
     expect(all).not.toContain('convênio');
     expect(email.text).toContain('https://x/resultados');
+  });
+
+  it('puts the digest in the e-mail and the push (H-170)', () => {
+    const email = weeklyEmail({ to: 'dono@exemplo.test', report: SAMPLE, panelUrl: 'https://x' });
+    const sentence = digestSentence(SAMPLE.digest);
+    expect(email.text).toContain(sentence);
+    expect(email.text).toContain('Ver os horários vagos: https://x/agenda');
+    expect(weeklyNotice(SAMPLE).body).toBe(sentence);
+    const none = weeklyEmail({
+      to: 'dono@exemplo.test',
+      report: { ...SAMPLE, digest: { ...SAMPLE.digest, actions: [] } },
+      panelUrl: 'https://x',
+    });
+    expect(none.text).not.toContain('Próximos passos');
   });
 
   it('runs on Mondays at 08:00', () => {

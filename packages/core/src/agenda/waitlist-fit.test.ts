@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DayPeriod } from './spread.ts';
-import { fitsWaitlist } from './waitlist-fit.ts';
+import { fitsWaitlist, rankWaitlist } from './waitlist-fit.ts';
 
 // JOR-05 (H-131): the period and the weekday of the freed slot filter who gets the offer.
 
@@ -31,5 +31,29 @@ describe('fitsWaitlist', () => {
     const filter = { periods: [DayPeriod.afternoon], weekdays: [MONDAY] };
     expect(fitsWaitlist(filter, MONDAY_AFTERNOON, TZ)).toBe(true);
     expect(fitsWaitlist(filter, MONDAY_MORNING, TZ)).toBe(false);
+  });
+});
+
+describe('rankWaitlist (H-171)', () => {
+  const any = { id: 'any-first', periods: [], weekdays: [] };
+  const mornings = { id: 'mornings', periods: [DayPeriod.morning], weekdays: [] };
+  const mondays = { id: 'mondays', periods: [], weekdays: [MONDAY] };
+  const tuesdays = { id: 'tuesdays', periods: [], weekdays: [TUESDAY] };
+  const ids = (list: { id: string }[]) => list.map(({ id }) => id);
+
+  it('explicit matches come before entries with no preference, each in arrival order', () => {
+    const ranked = rankWaitlist([any, mornings, mondays], MONDAY_MORNING, TZ);
+    expect(ids(ranked)).toEqual(['mornings', 'mondays', 'any-first']);
+  });
+
+  it('drops entries that do not fit', () => {
+    expect(ids(rankWaitlist([tuesdays, any], MONDAY_MORNING, TZ))).toEqual(['any-first']);
+    expect(rankWaitlist([mornings], MONDAY_AFTERNOON, TZ)).toEqual([]);
+  });
+
+  it('does not reorder its input', () => {
+    const input = [any, mornings];
+    rankWaitlist(input, MONDAY_MORNING, TZ);
+    expect(ids(input)).toEqual(['any-first', 'mornings']);
   });
 });

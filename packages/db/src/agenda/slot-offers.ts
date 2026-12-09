@@ -1,4 +1,4 @@
-import { MS_PER_MINUTE, fitsWaitlist } from '@app/core';
+import { MS_PER_MINUTE, rankWaitlist } from '@app/core';
 import { AppointmentStatus, SlotOfferState, WaitlistStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import { loadScope, type AgendaScope } from './availability.ts';
@@ -69,7 +69,7 @@ export interface ClaimedOffer {
 
 /**
  * Opens an offer of `startsAt` for the oldest waiting entry whose window, periods and weekdays
- * cover it (H-131), that was never offered this slot and whose service still fits there. Null
+ * cover it (H-131), explicit preferences before "any" (H-171), that was never offered this slot and whose service still fits there. Null
  * when nobody matches. A concurrent open offer for the same slot makes the insert fail (the
  * caller's transaction rolls back); the hold lock makes a concurrent booking wait or lose.
  */
@@ -89,7 +89,7 @@ export async function claimSlotOffer(
   });
   if (matching.length === 0) return null;
   const scope = await loadScope(tx);
-  const entries = matching.filter((entry) => fitsWaitlist(entry, startsAt, scope.timezone));
+  const entries = rankWaitlist(matching, startsAt, scope.timezone);
   const [first] = entries;
   if (!first) return null;
   await lockSlotHolds(tx, first.tenantId);

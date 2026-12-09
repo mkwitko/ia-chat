@@ -1,5 +1,7 @@
 import type { EmailMessage } from '@app/core';
+import type { WeeklyDigest } from '@app/db';
 import type { Notice } from '../notify/reasons.ts';
+import { digestActionLines, digestSentence } from './digest-text.ts';
 
 // Research 09 #2: the owner's Monday report in five lines (pt-BR, RN-56). Counts and the
 // service-price sum only: no patient name, no message text (RN-38). No promise of gain (RF-71).
@@ -21,6 +23,8 @@ export interface WeeklyReport {
   monthValueCents: number;
   /** The plan's monthly fee; null for a courtesy account (no comparison). */
   feeCents: number | null;
+  /** H-170: the business in four counts and at most two next actions. */
+  digest: WeeklyDigest;
 }
 
 const CENTS_PER_REAL = 100;
@@ -55,8 +59,7 @@ const WeeklyCopy = {
   footer: (url: string) =>
     `Como calculamos e o detalhe por semana: ${url}\nPara não receber mais, desligue em Mais > Notificações.`,
   pushTitle: 'Sua semana no consultório',
-  pushBody: (report: WeeklyReport) =>
-    `${plural(report.answered, ...ANSWERED)}, ${plural(report.booked, 'agendamento', 'agendamentos')} pelo assistente. Toque para ver.`,
+  nextSteps: 'Próximos passos:',
 } as const;
 
 /** VEN-02: the month-to-date money against the fee; none below the sample or without a fee. */
@@ -92,10 +95,14 @@ export function weeklyEmail({
   panelUrl: string;
 }): EmailMessage {
   const lines = weeklyLines(report).map((line) => `- ${line}`);
+  const steps = digestActionLines(report.digest, panelUrl).map((line) => `- ${line}`);
   const text = [
     WeeklyCopy.greeting,
     '',
     ...lines,
+    '',
+    digestSentence(report.digest),
+    ...(steps.length > 0 ? ['', WeeklyCopy.nextSteps, ...steps] : []),
     '',
     WeeklyCopy.footer(`${panelUrl}${RESULTS_PATH}`),
   ];
@@ -105,7 +112,7 @@ export function weeklyEmail({
 export function weeklyNotice(report: WeeklyReport): Notice {
   return {
     title: WeeklyCopy.pushTitle,
-    body: WeeklyCopy.pushBody(report),
+    body: digestSentence(report.digest),
     url: RESULTS_PATH,
     tag: TAG,
     urgent: false,
