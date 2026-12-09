@@ -1,7 +1,7 @@
 import { Feature, FEATURE_PLAN, PlanId } from '@app/core';
 import { PLAN_NAMES } from './plans-view.ts';
 
-// The patient's timeline on the landing: what the reception does before and after the booking.
+// The customer's timeline on the landing: what the reception does before and after the booking.
 // The plan of each step comes from FEATURE_PLAN (single source); what is not built yet is `soon`.
 
 export interface JourneyStep {
@@ -38,7 +38,7 @@ export const JOURNEY: readonly JourneyStep[] = [
   },
   {
     title: 'Depois da consulta',
-    text: 'Pede a avaliação e lembra o retorno de quem sumiu.',
+    text: 'Pede a avaliação e chama de volta quem sumiu.',
     plan: planOf(Feature.reviewRequest),
   },
   {

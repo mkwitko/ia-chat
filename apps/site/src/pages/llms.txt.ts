@@ -15,7 +15,7 @@ export const GET: APIRoute = ({ site }) => {
   );
   const body = `# Consultório Aberto
 
-> Assistente de IA no WhatsApp para profissionais de saúde autônomos no Brasil: atende pacientes, agenda, lembra e cobra o sinal. Não dá orientação clínica. O acesso é por convite.
+> Assistente de IA no WhatsApp para profissionais de saúde autônomos no Brasil: atende pacientes, agenda e lembra. Não dá orientação clínica. O acesso é por convite.
 
 ## Planos (por mês, sem fidelidade)
 
@@ -28,6 +28,7 @@ Detalhes e implantação única: ${url('/precos')}
 ${pages.join('\n')}
 - [Planos e preços](${url('/precos')})
 - [Calculadora de receita perdida](${url('/calculadora')})
+- [Para quiropraxia e acupuntura](${url('/quiropraxia-e-acupuntura')})
 - [Central de ajuda](${url('/ajuda')})
 - [Política de Privacidade](${url('/privacidade')})
 - [Política de Cookies](${url('/cookies')})

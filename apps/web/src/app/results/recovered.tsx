@@ -3,12 +3,14 @@ import { useId } from 'react';
 import { formatCents } from '@/lib/money';
 import { CardList, Note, Section } from '../screens/section';
 import { RecoveredCopy as Copy } from './recovered-copy';
-import { moneyOf, Shown } from './results-model';
+import { feeComparison, moneyOf, Shown } from './results-model';
 
 export interface RecoveredFigure {
   count: number;
   valueCents: number;
   afterHours: number;
+  /** VEN-02: the plan's monthly fee; null for a courtesy account or a period that is not a month. */
+  feeCents: number | null;
   minSample: number;
 }
 
@@ -23,6 +25,7 @@ export function RecoveredCard({
   const headingId = useId();
   const money = moneyOf(figure.count, figure.valueCents, figure.minSample);
   const isOk = money.kind === Shown.ok;
+  const fee = feeComparison(money, figure.feeCents);
   return (
     <section aria-labelledby={headingId} className="pb-6">
       <div className="grid gap-1 panel px-4 py-4 md:px-5 md:py-5">
@@ -42,13 +45,18 @@ export function RecoveredCard({
           {isOk ? Copy.basis(figure.count) : Copy.missing(figure.count, figure.minSample)}
           {isOk && figure.afterHours > 0 && ` ${Copy.afterHours(figure.afterHours)}`}
         </p>
-        <HowWeCount />
+        {fee && (
+          <p className="text-sm font-medium">
+            {Copy.vsFee(formatCents(fee.valueCents), formatCents(fee.feeCents))}
+          </p>
+        )}
+        <HowWeCount withFee={fee !== null} />
       </div>
     </section>
   );
 }
 
-function HowWeCount() {
+function HowWeCount({ withFee }: Readonly<{ withFee: boolean }>) {
   return (
     <Collapse
       className="mt-1 text-sm"
@@ -58,6 +66,7 @@ function HowWeCount() {
       <div className="grid max-w-prose gap-2 pb-1 text-muted-foreground">
         <p>{Copy.how}</p>
         <p>{Copy.howAfterHours}</p>
+        {withFee && <p>{Copy.howFee}</p>}
       </div>
     </Collapse>
   );

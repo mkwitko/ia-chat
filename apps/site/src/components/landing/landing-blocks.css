@@ -13,9 +13,9 @@
 }
 .lb-card {
   display: grid;
-  gap: 8px;
+  gap: 12px;
   align-content: start;
-  padding: 16px;
+  padding: 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -45,7 +45,7 @@
   line-height: 20px;
   color: var(--ink);
 }
-.lb-bubbles .patient {
+.lb-bubbles .customer {
   justify-self: start;
   background: var(--surface);
   border-top-left-radius: 4px;

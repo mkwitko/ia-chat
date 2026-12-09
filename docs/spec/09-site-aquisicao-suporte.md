@@ -26,17 +26,19 @@ Enquanto não saem, o site funciona com lista de espera e convites em lotes. **D
 
 | Bloco | Conteúdo |
 |---|---|
-| Abertura | Posicionamento: "Sua recepção no WhatsApp" (responde, marca, lembra, preenche vaga, traz o paciente de volta; a conta mensal "em breve"). O problema em uma frase e a ação principal: "Converse com a demonstração no WhatsApp" |
+| Abertura | Posicionamento genérico para qualquer negócio com hora marcada, em "cliente": "Sua recepção no WhatsApp" (responde, marca, lembra, preenche vaga, traz o paciente de volta; a conta mensal "em breve"). O problema em uma frase e a ação principal: "Converse com a demonstração no WhatsApp" |
 | Demonstração | Conversa real de exemplo e o botão para o número de demonstração |
 | Como funciona | Três passos: conectar o WhatsApp, cadastrar serviços e horários, ativar |
-| Casos difíceis | "Tente fazer ela errar": sete trocas fictícias (desconto, remédio, "pode ser quinta" com dois horários, marcar para a mãe, dor no peito, horário ocupado no Google Agenda, medo de agulha), cada uma com uma linha do que prova. Toda resposta é algo que o produto faz pelas regras do agente (H-162) |
+| Casos difíceis | "Tente fazer ela errar": seis trocas fictícias genéricas (desconto, "pode ser quinta" com dois horários, marcar para outra pessoa, horário ocupado no Google Agenda, pedido de falar com uma pessoa, mensagem fora do expediente), cada uma com uma linha do que prova. Toda resposta é algo que o produto faz pelas regras do agente (H-162, H-165) |
 | Jornada do paciente | Antes de marcar, marcação, lembrete com botão, vaga preenchida pela lista de espera, avaliação e retorno, aprovar ou assumir, e a conta mensal ("em breve"). O plano de cada etapa vem de `FEATURE_PLAN` |
 | Agenda x recepção | App de agenda espera o paciente marcar sozinho; a recepção conversa até marcar e mostra a conta ("em breve"). Sem nome nem preço de concorrente |
 | Como garantimos | Preço, horário e marcação vêm do cadastro e da agenda por ferramentas; toda resposta é conferida antes de sair; nenhuma versão sai sem passar na bateria de casos críticos (H-140, H-141, `FIDELITY.md`). Sem percentuais nem nomes de modelo |
 | Controle | "Você responde pelo celular e o assistente se cala"; aprovar antes de enviar |
 | Começar sem medo | Configuração pelo seu áudio, mesmo número, aprovar antes de enviar, assumir com um toque, garantia de implantação (dias úteis de `SETUP_GUARANTEE_BUSINESS_DAYS`), sem fidelidade |
+| Segmentos | Um cartão por página de segmento (`lib/niches`), começando por quiropraxia e acupuntura. Conteúdo específico de saúde (serviço real do piloto, SAMU 192, remédio, agulha, limites clínicos) fica só nessas páginas (H-165) |
 | Segurança | Não inventa preço nem horário; não dá orientação clínica; LGPD |
 | Calculadora | Receita perdida por mensagens sem resposta e por faltas |
+| Quiropraxia e acupuntura (H-158) | `/quiropraxia-e-acupuntura`: para quem atende sozinho; serviço real do piloto, três conversas de exemplo (ilustrativas, sem orientação clínica), calculadora com R$ 250 e as sessões que pagam cada plano |
 | Preços | Tabela pública, franquia, custo estimado da Meta |
 | Perguntas frequentes | As dez dúvidas de compra |
 | Chamada final | Pedir convite (sem teste grátis desde 30/11/2026) |
@@ -146,3 +148,8 @@ Transacional por um provedor de envio (Resend ou equivalente): verificação, le
 ## Medição
 
 Indicadores do funil: visitas, conversas com a demonstração, cadastros, chegada ao simulador, ativação, conversão do teste em assinatura, cancelamento por mês, custo de aquisição por canal, chamados por cliente ativo.
+
+
+### Páginas de segmento
+
+Cada segmento é um arquivo de dados em `apps/site/src/lib/niches/` (tipo `Niche`) mais uma página de uma linha que usa `components/niche/NichePage.astro`: abertura, serviço real (só com autorização por escrito do dono), casos difíceis do segmento, o que o assistente não faz, conversas de exemplo, a conta das sessões e a calculadora. A página longa de SEO do mesmo segmento (`lib/seo-pages`) aponta para a página de segmento e vice-versa, sem repetir o texto. O primeiro segmento é `/quiropraxia-e-acupuntura`. O site não menciona Pix do paciente nem sinal (removidos em 09/12/2026).

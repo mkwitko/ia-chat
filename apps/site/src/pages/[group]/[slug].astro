@@ -35,6 +35,7 @@ const related = SEO_PAGES.filter((other) => other.slug !== page.slug);
     <nav class="prose seo-more" aria-label="Outras páginas">
       <h2>Veja também</h2>
       <ul>
+        {page.nicheHref && <li><a href={page.nicheHref}>Conversas de exemplo e a conta das sessões</a></li>}
         {related.map((other) => <li><a href={seoPath(other)}>{other.title}</a></li>)}
       </ul>
     </nav>

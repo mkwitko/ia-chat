@@ -37,6 +37,8 @@ export interface ResultsView {
     count: number;
     valueCents: number;
     afterHours: number;
+    /** VEN-02: monthly fee; null for a courtesy account and for periods other than the month. */
+    feeCents: number | null;
     weeks: RecoveredWeek[];
   } | null;
   /** Spec 11 metrics 2, 4, 7, 11 and 15 (H-62). */

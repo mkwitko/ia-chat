@@ -1,9 +1,9 @@
-import { PILOT_PACKAGES } from './hero-chat-fixtures.ts';
+import { DEMO_SERVICE } from './hero-chat-fixtures.ts';
 import { formatBrlShort } from './money.ts';
 
-// "Uma semana no consultório" on the landing: four real moments, each with what the patient sends,
-// what the assistant answers and what the professional sees in the panel. Patients and words are
-// made up; the packages are the pilot's real ones. Every capability shown is live today.
+// "Uma semana no seu negócio" on the landing: four real moments, each with what the patient sends,
+// what the assistant answers and what the professional sees in the panel. Customers and words are
+// made up. Every capability shown is live today.
 
 export const PatientKind = { text: 'text', audio: 'audio', photo: 'photo' } as const;
 export type PatientKind = (typeof PatientKind)[keyof typeof PatientKind];
@@ -22,18 +22,19 @@ export interface WeekMoment {
   panel: { screen: string; who: string; what: string; tone: PanelTone; label: string };
 }
 
-const [small, large] = PILOT_PACKAGES;
 const CONVERSATIONS_SCREEN = 'Painel · Conversas';
-const packages = `${String(small.sessions)} sessões por ${formatBrlShort(small.priceCents)} ou ${String(large.sessions)} por ${formatBrlShort(large.priceCents)}`;
+const AGENDA_SCREEN = 'Google Agenda';
+const BY_ASSISTANT = 'Pelo assistente';
+const PRICE = formatBrlShort(DEMO_SERVICE.priceCents);
 
 export const WEEK_MOMENTS: readonly WeekMoment[] = [
   {
     day: 'Segunda',
     time: '21:40',
     title: 'Áudio depois do expediente.',
-    does: 'O assistente entende o áudio e responde com os pacotes do seu cadastro.',
+    does: 'O assistente entende o áudio e responde com o preço do seu cadastro.',
     patient: { kind: PatientKind.audio, text: '0:12' },
-    assistant: `Temos, sim: ${packages}. Quer marcar a primeira?`,
+    assistant: `O ${DEMO_SERVICE.name.toLowerCase()} custa ${PRICE}. Quer ver um horário?`,
     panel: {
       screen: CONVERSATIONS_SCREEN,
       who: 'Rafael',
@@ -45,31 +46,30 @@ export const WEEK_MOMENTS: readonly WeekMoment[] = [
   {
     day: 'Quarta',
     time: '14:20',
-    title: 'Três pacientes, e você atendendo.',
-    does: 'Ele responde, marca e manda o Pix do sinal. Você só confere o comprovante.',
-    patient: { kind: PatientKind.photo, text: 'Comprovante do Pix' },
-    assistant: 'Recebi o comprovante. Assim que for conferido, sexta às 9:00 fica garantido.',
+    title: 'Três clientes, e você atendendo.',
+    does: 'Ele responde e marca no seu Google Agenda. Você só confere no painel.',
+    patient: { kind: PatientKind.text, text: 'Pode ser sexta às 9h?' },
+    assistant: 'Marcado: sexta, 9:00. Te lembro um dia antes.',
     panel: {
-      screen: 'Painel · Início',
-      who: 'Sinal de Júlia',
-      what: 'Comprovante recebido',
-      tone: PanelTone.action,
-      label: 'Confirmar',
+      screen: AGENDA_SCREEN,
+      who: 'Júlia',
+      what: 'sex. 9:00',
+      tone: PanelTone.assistant,
+      label: BY_ASSISTANT,
     },
   },
   {
     day: 'Quinta',
     time: '7:50',
-    title: 'Uma mensagem urgente.',
-    does: 'Ele não orienta sobre saúde. Indica o SAMU 192 e chama você na hora.',
-    patient: { kind: PatientKind.text, text: 'Travei as costas, não consigo levantar' },
-    assistant:
-      'Não consigo orientar sobre saúde por aqui. Se for urgente, ligue para o SAMU 192. Já avisei o consultório.',
+    title: 'Um pedido que só você decide.',
+    does: 'Preço é o do cadastro. Desconto e exceção ele passa para você.',
+    patient: { kind: PatientKind.text, text: 'Faz mais barato se eu levar uma amiga?' },
+    assistant: 'Os valores são os do cadastro, iguais para todos. Passo seu pedido para o profissional.',
     panel: {
       screen: CONVERSATIONS_SCREEN,
       who: 'Carlos',
-      what: 'Possível urgência',
-      tone: PanelTone.danger,
+      what: 'Pediu uma exceção',
+      tone: PanelTone.action,
       label: 'Assumir',
     },
   },
@@ -81,11 +81,11 @@ export const WEEK_MOMENTS: readonly WeekMoment[] = [
     patient: { kind: PatientKind.text, text: 'Não vou conseguir segunda às 10h. Tem terça?' },
     assistant: 'Tenho terça, 15:00. Troquei para você: terça, 15:00 às 16:00.',
     panel: {
-      screen: 'Google Agenda',
+      screen: AGENDA_SCREEN,
       who: 'Ana',
       what: 'seg. 10:00 → ter. 15:00',
       tone: PanelTone.assistant,
-      label: 'Pelo assistente',
+      label: BY_ASSISTANT,
     },
   },
 ];

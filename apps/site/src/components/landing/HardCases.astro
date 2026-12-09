@@ -1,6 +1,14 @@
 ---
-import { HARD_CASES } from '../../lib/hard-cases.ts';
+import type { HardCase } from '../../lib/hard-cases.ts';
+import { GENERIC_CASES } from '../../lib/hard-cases.ts';
 import './landing-blocks.css';
+
+// Used by the home (generic cases) and by every niche page (its own cases).
+interface Props {
+  cases?: readonly HardCase[];
+  note?: string;
+}
+const { cases = GENERIC_CASES, note = 'Clientes, negócio e valores fictícios.' } = Astro.props;
 ---
 
 <section class="lb-block wrap" id="casos-dificeis" aria-labelledby="casos">
@@ -10,13 +18,13 @@ import './landing-blocks.css';
   </header>
   <ul class="lb-cards two three">
     {
-      HARD_CASES.map((item) => (
+      cases.map((item) => (
         <li class="lb-card">
           <h3>{item.title}</h3>
           <div class="lb-bubbles" role="group" aria-label="No WhatsApp">
-            <p class="patient">
-              <span class="sr-only">Paciente: </span>
-              {item.patient}
+            <p class="customer">
+              <span class="sr-only">Cliente: </span>
+              {item.customer}
             </p>
             <p class="assistant">
               <span class="sr-only">Assistente: </span>
@@ -30,5 +38,5 @@ import './landing-blocks.css';
       ))
     }
   </ul>
-  <p class="lb-note">Pacientes fictícios. O valor é o da primeira consulta do consultório piloto.</p>
+  <p class="lb-note">{note}</p>
 </section>

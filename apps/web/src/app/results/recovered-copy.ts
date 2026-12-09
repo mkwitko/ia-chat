@@ -22,8 +22,12 @@ export const RecoveredCopy = defineMessages({
         : `Aparece a partir de ${String(min)} pessoas que o assistente marcou e vieram. Até agora: ${String(count)}.`,
     afterHours: (count: number) =>
       `${plural(count, 'deles foi agendado', 'deles foram agendados')} com o consultório fechado.`,
+    vsFee: (value: string, fee: string) =>
+      `Este mês o assistente trouxe ${value}. Sua mensalidade é ${fee}.`,
     howTitle: 'Como calculamos',
     how: 'Somamos o preço do serviço de cada atendimento que o assistente agendou e que você marcou como “Compareceu”. Faltas, cancelamentos e atendimentos sem presença marcada ficam de fora. É uma estimativa pela sua tabela de preços, não um valor recebido.',
+    howFee:
+      'A mensalidade é a do seu plano atual. Ela aparece ao lado só para você comparar; o valor acima é uma estimativa e não garante o mesmo resultado nos próximos meses.',
     howAfterHours:
       'Com o consultório fechado: o assistente fez o agendamento fora dos horários de atendimento da sua agenda.',
     weeksTitle: 'Por semana',

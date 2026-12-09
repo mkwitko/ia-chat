@@ -17,4 +17,6 @@ export interface SeoPage {
   h1: string;
   lede: string;
   sections: readonly PageSection[];
+  /** The niche page that shows conversations and the numbers for this specialty, when there is one. */
+  nicheHref?: string;
 }
