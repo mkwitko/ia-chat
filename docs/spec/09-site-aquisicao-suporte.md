@@ -27,7 +27,7 @@ Enquanto não saem, o site funciona com lista de espera e convites em lotes. **D
 | Bloco | Conteúdo |
 |---|---|
 | Abertura | Posicionamento genérico para qualquer negócio com hora marcada, em "cliente": "Sua recepção no WhatsApp" (responde, marca, lembra, preenche vaga, traz o paciente de volta; a conta mensal "em breve"). O problema em uma frase e a ação principal: "Converse com a demonstração no WhatsApp" |
-| Demonstração | Conversa real de exemplo e o botão para o número de demonstração |
+| Demonstração | `/demonstracao` (H-167): quatro conversas de exemplo inventadas de um negócio fictício ("Studio Exemplo"), com o aviso de que são ilustrativas. As conversas reais de teste do laboratório (urgência, remédio) ficam na página do segmento de saúde, que a demonstração linka |
 | Como funciona | Três passos: conectar o WhatsApp, cadastrar serviços e horários, ativar |
 | Casos difíceis | "Tente fazer ela errar": seis trocas fictícias genéricas (desconto, "pode ser quinta" com dois horários, marcar para outra pessoa, horário ocupado no Google Agenda, pedido de falar com uma pessoa, mensagem fora do expediente), cada uma com uma linha do que prova. Toda resposta é algo que o produto faz pelas regras do agente (H-162, H-165) |
 | Jornada do paciente | Antes de marcar, marcação, lembrete com botão, vaga preenchida pela lista de espera, avaliação e retorno, aprovar ou assumir, e a conta mensal ("em breve"). O plano de cada etapa vem de `FEATURE_PLAN` |
@@ -36,10 +36,10 @@ Enquanto não saem, o site funciona com lista de espera e convites em lotes. **D
 | Controle | "Você responde pelo celular e o assistente se cala"; aprovar antes de enviar |
 | Começar sem medo | Configuração pelo seu áudio, mesmo número, aprovar antes de enviar, assumir com um toque, garantia de implantação (dias úteis de `SETUP_GUARANTEE_BUSINESS_DAYS`), sem fidelidade |
 | Segmentos | Um cartão por página de segmento (`lib/niches`), começando por quiropraxia e acupuntura. Conteúdo específico de saúde (serviço real do piloto, SAMU 192, remédio, agulha, limites clínicos) fica só nessas páginas (H-165) |
-| Segurança | Não inventa preço nem horário; não dá orientação clínica; LGPD |
+| Segurança | `/seguranca` (H-167): genérica, em "cliente" e "negócio": onde ficam os dados, proteção, sem treino de IA, o que é apagado e quando, como a IA é controlada. Os limites de saúde (sem orientação clínica, queixa só na mensagem, resumo de exame H-53, anamnese H-81, SAMU 192) ficam num bloco "Para negócios de saúde" que linka a página do segmento |
 | Calculadora | Receita perdida por mensagens sem resposta e por faltas |
 | Quiropraxia e acupuntura (H-158) | `/quiropraxia-e-acupuntura`: para quem atende sozinho; serviço real do piloto, três conversas de exemplo (ilustrativas, sem orientação clínica), calculadora com R$ 250 e as sessões que pagam cada plano |
-| Preços | Tabela pública, franquia, custo estimado da Meta |
+| Preços | Tabela pública, franquia, custo estimado da Meta. Genérica, em "cliente" (H-167); os nomes dos planos (Consultório, Clínica) são os de `plans.ts` |
 | Perguntas frequentes | As dez dúvidas de compra |
 | Chamada final | Pedir convite (sem teste grátis desde 30/11/2026) |
 

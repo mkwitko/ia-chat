@@ -1,30 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
 import DemoPhone from '../components/demo/DemoPhone.astro';
-import { DEMO_CONVERSATIONS } from '../data/demo-conversations.ts';
+import {
+  GENERIC_BUSINESS,
+  GENERIC_CONVERSATIONS,
+  GENERIC_CUSTOMER_LABEL,
+} from '../data/generic-conversations.ts';
 import { HONEST_LABEL } from '../lib/demo-copy.ts';
 
-// Public demo: real lab conversations replayed as if live. Every conversation is in the HTML, so
+// Public demo (H-167): made-up conversations of a fictional studio, replayed as if live; the real lab
+// conversations of the health niche live on its page. Every conversation is in the HTML, so
 // the page reads without JavaScript (one phone after another); with JS the list on the left picks
 // which single phone shows, and the player animates it.
 ---
 
 <Base
   title="Demonstração"
-  description="Conversas reais de teste do assistente no WhatsApp: agenda, preço, urgência, desconto e cancelamento. Pacientes fictícios, respostas sem edição."
+  description="Conversas de exemplo do assistente no WhatsApp: marcar horário, desconto, pergunta sem resposta e cancelamento. Negócio e clientes fictícios."
   path="/demonstracao"
 >
   <section class="hero prose">
     <p class="eyebrow">Demonstração</p>
     <h1>Veja o assistente atendendo.</h1>
-    <p class="lede">Escolha uma situação do dia a dia do consultório e acompanhe a conversa.</p>
+    <p class="lede">Escolha uma situação do dia a dia do seu negócio e acompanhe a conversa.</p>
   </section>
 
   <div class="stage">
     <nav class="picker" aria-label="Conversas" data-demo-tabs>
       <ol>
         {
-          DEMO_CONVERSATIONS.map((conversation) => (
+          GENERIC_CONVERSATIONS.map((conversation) => (
             <li>
               <a href={`#${conversation.slug}`} data-demo-tab>
                 <strong>{conversation.title}</strong>
@@ -39,7 +44,7 @@ import { HONEST_LABEL } from '../lib/demo-copy.ts';
 
     <div class="panels">
       {
-        DEMO_CONVERSATIONS.map((conversation) => (
+        GENERIC_CONVERSATIONS.map((conversation) => (
           <section
             class="panel"
             id={conversation.slug}
@@ -47,12 +52,25 @@ import { HONEST_LABEL } from '../lib/demo-copy.ts';
             aria-labelledby={`${conversation.slug}-t`}
           >
             <h2 id={`${conversation.slug}-t`}>{conversation.title}</h2>
-            <DemoPhone conversation={conversation} />
+            <DemoPhone
+              conversation={conversation}
+              business={GENERIC_BUSINESS}
+              customer={GENERIC_CUSTOMER_LABEL}
+            />
           </section>
         ))
       }
     </div>
   </div>
+
+  <section class="block prose health">
+    <p class="eyebrow">Para negócios de saúde</p>
+    <h2>Atende pacientes?</h2>
+    <p>
+      Veja as conversas do segmento, com urgência, pergunta de remédio e testes reais do laboratório,
+      em <a href="/quiropraxia-e-acupuntura#conversas">Para quiropraxia e acupuntura</a>.
+    </p>
+  </section>
 
   <section class="block prose end">
     <h2>Quer isso no seu WhatsApp?</h2>

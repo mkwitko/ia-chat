@@ -9,9 +9,12 @@ interface Props {
   conversation: DemoConversation;
   /** "Rever" and "Pular para o fim" under the phone. */
   controls?: boolean;
+  /** Name in the phone header and what the customer is called for screen readers. */
+  business?: string;
+  customer?: string;
 }
-const { conversation, controls = true } = Astro.props;
-const WHO = { [DemoAuthor.patient]: 'Paciente', [DemoAuthor.assistant]: 'Assistente' } as const;
+const { conversation, controls = true, business = 'Consultório', customer = 'Paciente' } = Astro.props;
+const WHO = { [DemoAuthor.patient]: customer, [DemoAuthor.assistant]: 'Assistente' } as const;
 // The lab keeps no clock: the times are only a plausible morning, one minute apart.
 const FIRST_MINUTE = 9 * 60 + 12;
 const MINUTES_PER_HOUR = 60;
@@ -32,7 +35,7 @@ const clock = (index: number) => {
         </svg>
         <BrandMark size={34} />
         <span class="demo-who"
-          ><strong>Consultório</strong><span class="demo-status" data-demo-status>online</span></span
+          ><strong>{business}</strong><span class="demo-status" data-demo-status>online</span></span
         >
       </div>
       <ol class="demo-thread" aria-label={`Conversa: ${conversation.title}`} tabindex="0">

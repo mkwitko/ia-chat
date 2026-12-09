@@ -60,7 +60,8 @@ Não é código. Quem faz é você; começa já.
 - [x] Termo de consentimento do piloto para depoimento e uso de números
 
 ### E-00f Nome e contas
-- [ ] Escolher o nome (a skill `founder-brand` ajuda) e conferir marca no INPI
+- [x] Nome: decisão do dono (09/12/2026), "Consultório Aberto" fica por enquanto, com o site genérico (H-30, H-167); revisar quando um segmento fora da saúde abrir
+- [ ] Conferir marca no INPI
 - [x] Registrar domínio; criar contas de GitHub, Cloudflare e e-mail transacional (consultorioaberto.com.br; e-mail pela Resend, `packages/core/src/trial/resend-sender.ts`)
 
 ### E-00g Chaves e acessos para desenvolver

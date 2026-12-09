@@ -1,4 +1,6 @@
 import { CHIRO_CONVERSATIONS } from '../../data/chiro-conversations.ts';
+import { DEMO_CONVERSATIONS } from '../../data/demo-conversations.ts';
+import { LAB_LABEL } from '../demo-copy.ts';
 import { PILOT_SERVICE } from '../hero-chat-fixtures.ts';
 import { formatBrlShort } from '../money.ts';
 import { quiropraxia } from '../seo-pages/quiropraxia.ts';
@@ -85,6 +87,7 @@ export const QUIROPRAXIA: Niche = {
       text: 'Em dor no peito, falta de ar e sinais parecidos, ela não agenda: indica o SAMU 192 e chama você.',
     },
   ],
-  conversations: CHIRO_CONVERSATIONS,
+  conversations: [...CHIRO_CONVERSATIONS, ...DEMO_CONVERSATIONS],
+  conversationsNote: `As três primeiras são ilustrativas, com falas inventadas. As demais são testes reais do laboratório. ${LAB_LABEL}`,
   seoPath: seoPath(quiropraxia),
 };

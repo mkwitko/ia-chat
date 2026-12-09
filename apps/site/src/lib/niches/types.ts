@@ -36,6 +36,8 @@ export interface Niche {
   /** What the assistant does not do in this niche, and why. */
   limits: readonly NicheLimit[];
   conversations: readonly DemoConversation[];
+  /** Honest label under the conversations heading (real lab transcripts versus made-up ones). */
+  conversationsNote?: string;
   /** The longer SEO page of the same niche, linked from the page. */
   seoPath?: string;
 }

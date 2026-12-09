@@ -3,6 +3,7 @@ import { PLANS, PlanId } from '@app/core';
 import { FEATURED_PLAN, PLAN_NAMES } from '../lib/plans-view.ts';
 import { formatBrl } from '../lib/money.ts';
 import { exampleBill } from '../lib/example-bill.ts';
+import { DEMO_SERVICE } from '../lib/hero-chat-fixtures.ts';
 import { FIX_FIELD, lostRevenue, MAX_COUNT } from '../lib/calculator.ts';
 
 // Defaults reproduce the approved sales example (R$ 250, the pilot's first appointment). They are examples:
@@ -12,7 +13,7 @@ import { FIX_FIELD, lostRevenue, MAX_COUNT } from '../lib/calculator.ts';
 const answerOnly = { name: PLAN_NAMES[PlanId.essencial], price: formatBrl(PLANS[PlanId.essencial].monthlyCents) };
 const withAgenda = { name: PLAN_NAMES[FEATURED_PLAN], price: formatBrl(PLANS[FEATURED_PLAN].monthlyCents) };
 const bill = exampleBill(FEATURED_PLAN);
-const DEFAULTS = { unanswered: 20, booking: 10, noShows: 2, consult: 250 };
+const DEFAULTS = { unanswered: 20, booking: 10, noShows: 2, consult: DEMO_SERVICE.priceCents / 100 };
 // Server-rendered, so the result is there without JavaScript; the script only recomputes it.
 const start = lostRevenue({
   unansweredMessages: DEFAULTS.unanswered,
@@ -34,7 +35,7 @@ const start = lostRevenue({
   <div class="inputs card">
   <p class="muted">Troque os números de exemplo pelos seus. A conta é só multiplicação.</p>
   <div class="field">
-    <label for="c-unanswered">Mensagens de pacientes novos sem resposta rápida, por mês</label>
+    <label for="c-unanswered">Mensagens de clientes novos sem resposta rápida, por mês</label>
     <input id="c-unanswered" name="unanswered" aria-describedby="h-unanswered" type="number" inputmode="numeric" min="0" max={MAX_COUNT} step="1" value={DEFAULTS.unanswered} />
     <p class="hint" id="h-unanswered" data-clamp="unanswered" hidden></p>
   </div>
@@ -50,7 +51,7 @@ const start = lostRevenue({
     <p class="hint" id="h-noShows" data-clamp="noShows" hidden></p>
   </div>
   <div class="field">
-    <label for="c-consult">Valor de uma consulta, em reais</label>
+    <label for="c-consult">Valor de um atendimento, em reais</label>
     <input id="c-consult" name="consult" aria-describedby="h-consult" type="text" inputmode="decimal" autocomplete="off" value={DEFAULTS.consult} />
     <p class="hint" id="h-consult" data-clamp="consult" hidden></p>
   </div>

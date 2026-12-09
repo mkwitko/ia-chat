@@ -30,13 +30,13 @@ interface PlanCopy {
 
 const COPY = {
   [PlanId.essencial]: {
-    audience: 'Para quem perde paciente por demorar a responder',
+    audience: 'Para quem perde cliente por demorar a responder',
     tagline: 'Responde a qualquer hora, marca no Google Agenda e lembra.',
     includes: [
       { label: 'Responde a qualquer hora' },
       { label: 'Entende áudio' },
       { label: 'Google Agenda: marca, remarca e cancela' },
-      { label: 'Lembretes da consulta' },
+      { label: 'Lembretes do horário' },
       { label: 'Resumo do dia' },
       { label: 'Chama você quando precisa' },
       { label: 'Aprovar antes de enviar' },
@@ -51,7 +51,7 @@ const COPY = {
       { label: 'Lista de espera' },
       { label: 'Saldo de pacotes' },
       { label: 'Descontos' },
-      { label: 'Cadastro do paciente novo' },
+      { label: 'Cadastro do cliente novo' },
       { label: 'Botões de confirmar e remarcar no lembrete' },
       { label: 'Lembrete extra para quem pode faltar' },
     ],

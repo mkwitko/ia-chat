@@ -64,7 +64,8 @@ export const WEEK_MOMENTS: readonly WeekMoment[] = [
     title: 'Um pedido que só você decide.',
     does: 'Preço é o do cadastro. Desconto e exceção ele passa para você.',
     patient: { kind: PatientKind.text, text: 'Faz mais barato se eu levar uma amiga?' },
-    assistant: 'Os valores são os do cadastro, iguais para todos. Passo seu pedido para o profissional.',
+    assistant:
+      'Os valores são os do cadastro, iguais para todos. Passo seu pedido para o profissional.',
     panel: {
       screen: CONVERSATIONS_SCREEN,
       who: 'Carlos',
