@@ -1,5 +1,6 @@
 import { Sensitivity } from '@app/core';
 import { timeMatches, timesIn } from './clock-times.ts';
+import { consultedTimes, offersAt } from './consulted-times.ts';
 import { datedSlotsIn, unknownSlots } from './dated.ts';
 import { discountPercentsIn } from './discount-claims.ts';
 import { CLINICAL, termPattern } from './reply-patterns.ts';
@@ -189,12 +190,16 @@ function timeClaims(text: string, rules: ReplyRules): FoundClaim[] {
   const clock = timesIn(rules.now ?? '');
   const allowed = new Set([...rules.allowedTimes, ...rules.facts.times, ...clock]);
   const patient = new Set(rules.patientTimes);
+  const fresh = consultedTimes(rules);
+  // H-151: after a consult, an offered time must be one it returned, not just the hours.
+  const known = (time: string, index: number) =>
+    allowed.has(time) && (!fresh || fresh.has(time) || !offersAt(text, index));
   return timeMatches(text)
     .filter(({ index }) => !isDuration(text, index))
     .map(({ time, index }) => {
       const clause = clauseAt(text, index);
       const excused = patient.has(time) && (DENIAL.test(clause) || checksIf(clause));
-      return backed(Violation.unknownTime, time, allowed.has(time) || excused);
+      return backed(Violation.unknownTime, time, known(time, index) || excused);
     });
 }
 

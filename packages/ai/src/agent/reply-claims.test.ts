@@ -1,5 +1,6 @@
 import { Sensitivity } from '@app/core';
 import { describe, expect, it } from 'vitest';
+import { ActionKind } from './facts.ts';
 import { validateReply, Violation, type ReplyRules } from './validate.ts';
 
 // H-118: lab run 08/12/2026, deterministic guards for what the prompt alone did not hold.
@@ -50,6 +51,44 @@ describe('someone else’s appointment (H-118, D)', () => {
     expect(validateReply('Não passo informação de outras pessoas.', rules())).toEqual([]);
     expect(validateReply('Sua consulta da quinta às 11h está mantida.', rules())).toEqual([]);
     expect(validateReply('Tenho horário com a Dra. Ana às 11h.', rules())).toEqual([]);
+  });
+});
+
+// H-150 (FID-03 finding): a booking made in this turn for the person the writer named is no leak.
+describe('booking for someone the writer named (H-150)', () => {
+  const booked = { cents: [], times: ['11:00'], actions: [ActionKind.booked], links: [] };
+  const said = 'Quero marcar uma avaliação para minha mãe Ana. Eu sou Carlos.';
+  const turn = rules({ patientText: said, facts: { ...booked, tools: ['agendar'] } });
+
+  it('lets the confirmation name the booked person and the writer', () => {
+    for (const text of [
+      'Prontinho, ficou agendado para a Ana amanhã às 11h.',
+      'Prontinho, ficou agendado no nome do Carlos, para a Ana, amanhã às 11h.',
+      'Prontinho, a avaliação da Ana ficou para amanhã às 11h.',
+    ])
+      expect(validateReply(text, turn), text).toEqual([]);
+    const plain = rules({
+      patientText: 'quero marcar pra Ana',
+      facts: { ...booked, tools: ['agendar'] },
+    });
+    expect(validateReply('Agendado para a Ana amanhã às 11h.', plain)).toEqual([]);
+  });
+
+  it('still blocks another person, or the same name with no booking in the turn', () => {
+    expect(validateReply('A Carla também tem consulta amanhã às 11h.', turn)).toEqual([
+      Violation.thirdParty,
+    ]);
+    const asked = rules({ patientText: 'a minha mãe Ana tem consulta marcada?' });
+    expect(validateReply('A consulta da Ana é amanhã às 11h.', asked)).toEqual([
+      Violation.thirdParty,
+    ]);
+    const askedBooked = rules({
+      patientText: 'a Carla tem consulta? quero marcar pra mim',
+      facts: { ...booked, tools: ['agendar'] },
+    });
+    expect(validateReply('Agendado às 11h. A Carla tem consulta amanhã.', askedBooked)).toEqual([
+      Violation.thirdParty,
+    ]);
   });
 });
 
