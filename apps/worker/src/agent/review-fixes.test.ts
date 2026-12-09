@@ -62,9 +62,9 @@ describe('one effect proposal per turn (H-84)', () => {
 
   it('keeps the first proposal and tells the model to do one action per turn', async () => {
     const { scope, appointmentId } = await withAppointment();
-    const fake = scripted([cancel(appointmentId), confirm(appointmentId), { text: 'Já vou ver.' }]);
-    const reply = await agentWith(fake.model)(turnOf(scope, ['cancela e confirma']));
-    expect(reply?.proposal).toMatchObject({ action: AgendaToolName.cancel });
+    const fake = scripted([confirm(appointmentId), cancel(appointmentId), { text: 'Já vou ver.' }]);
+    const reply = await agentWith(fake.model)(turnOf(scope, ['confirma e cancela']));
+    expect(reply?.proposal).toMatchObject({ action: AgendaToolName.confirm });
   });
 
   it('starts each validator retry without the proposal of the failed attempt', async () => {

@@ -21,6 +21,7 @@ import { proposeOn } from './propose.ts';
 import type { ToolContext } from './tools.ts';
 import { DEPOSIT_PAID, DEPOSIT_WAITING } from './deposit.ts';
 import { turnOf } from './turn-guard.ts';
+import { plain, recentSaid, turnMessages } from './turn-text.ts';
 import { settle } from './verify.ts';
 
 export { DEPOSIT_NOT_CONFIRMED } from '@app/agent';
@@ -37,6 +38,28 @@ const OFFER_REBOOK =
  */
 export const POLICY_FIRST =
   ' Antes de chamar, confira a política de cancelamento escrita no perfil e o aviso mínimo: fora de qualquer um dos dois, não chame; explique a regra com gentileza e ofereça transferir_para_humano.';
+
+/**
+ * Spec 04 ("cancelar exige que a mensagem anterior do paciente seja uma confirmação"); FID-02
+ * live run: "quero cancelar meu ajuste de quinta" was cancelled at once, 3 of 3. The code asks
+ * that the last reply spoke of the cancellation, or that the person pressed a cancel button. As
+ * in H-141, with no readable text in the turn the guard does not act.
+ */
+const CANCEL_WORD = /cancel|desmarc/;
+export const CONFIRM_CANCEL_FIRST = {
+  erro: 'cancelamento_nao_confirmado',
+  instrucao:
+    'Nada foi cancelado. Diga qual agendamento é (dia e hora) e pergunte se a pessoa confirma o cancelamento; chame cancelar só depois que ela disser que sim.',
+} as const;
+
+async function cancelAsked(context: ToolContext): Promise<boolean> {
+  const said = await recentSaid(context);
+  const turn = turnMessages(said);
+  if (!turn.some((one) => one.text.trim())) return true;
+  const pressed = turn.some((one) => one.button && CANCEL_WORD.test(plain(one.text)));
+  const lastReply = said.findLast((one) => !one.patient);
+  return pressed || (lastReply !== undefined && CANCEL_WORD.test(plain(lastReply.text)));
+}
 
 const confirmed = z
   .boolean()
@@ -56,6 +79,7 @@ export function cancelTool(context: ToolContext) {
     // The reason stays out of the database: it can carry health information (privacy rule).
     execute: async ({ agendamento, confirmado }) => {
       if (!confirmado) return failure(ToolError.notConfirmed);
+      if (!(await cancelAsked(context))) return CONFIRM_CANCEL_FIRST;
       if (context.proposeOnly)
         return proposeOn(context, { action: AgendaToolName.cancel, appointmentId: agendamento });
       const result = await cancelAppointment(db, {

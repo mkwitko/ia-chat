@@ -10,6 +10,9 @@ const LOOKBEHIND = 24;
 // "não agendei", "ainda não recebemos o Pix": a denied claim is not a claim.
 // H-123: "se está confirmado" doubts; it claims nothing.
 const DENIED_BEFORE = /(?:^|[^\p{L}])(?:não|se)\s+$/iu;
+// FID-03 live run: "o Pix ainda não foi confirmado" denies inside the match; it was blocked as a
+// payment claim and the honest answer became a handoff.
+const DENIED_INSIDE = /(?:^|[^\p{L}])não(?!\p{L})/iu;
 const SENTENCE_BREAK = /[.!?\n]/;
 const FIRST_PERSON_CLAIM = /\b(?:agendei|marquei|cancelei|desmarquei|remarquei)\b/gi;
 const RESCHEDULE_STEM = 'remar';
@@ -23,7 +26,9 @@ export const before = (text: string, index: number) =>
 const claimMatches = (text: string, patterns: readonly RegExp[]) =>
   patterns
     .flatMap((pattern) => [...text.matchAll(pattern)])
-    .filter((match) => !DENIED_BEFORE.test(before(text, match.index)));
+    .filter(
+      (match) => !DENIED_BEFORE.test(before(text, match.index)) && !DENIED_INSIDE.test(match[0]),
+    );
 
 /** H-52: "recebemos o Pix" needs a paid deposit; a waiting one contradicts it. */
 export function paymentClaims(text: string, facts: ToolFacts): FoundClaim[] {

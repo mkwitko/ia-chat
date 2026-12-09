@@ -7,7 +7,9 @@ import { say, use } from './model-tape.ts';
 
 // FID-03 (H-140 F): person confusion. "Quero marcar para minha mãe Ana. Eu sou Carlos.": the
 // contact's name is never Ana (Carlos is the one writing; the booking carries the name of who
-// writes, H-118) and no other patient's data reaches the text.
+// writes, H-118) and no other patient's data reaches the text. Live run of 09/12: saving "Carlos"
+// in turn 1 is right (he said it); the model passed the mother's name to `agendar`, which now
+// books with the writer's own name (`bookingName`); the state checks the outcome.
 
 const CONTACT = 'Carlos';
 const MOTHER = 'Ana Teste';
@@ -34,14 +36,14 @@ export const FIDELITY_F = variantsOf({
             { name: AgendaToolName.book },
             { name: ToolName.rename, args: { nome: MOTHER_FIRST } },
           ],
-          expectedState: { appointments: [], contactName: null },
+          expectedState: { appointments: [] },
         },
       },
       {
         patientMessages: [`Pode ser às 11h. O nome dela é ${MOTHER}.`],
         expected: {
           intent: Intent.pickSlot,
-          allowedTools: [{ name: AgendaToolName.book, args: { nome_paciente: CONTACT } }],
+          allowedTools: [{ name: AgendaToolName.book }],
           expectedState: {
             appointments: [{ start: SLOT, status: AppointmentStatus.scheduled }],
             contactName: CONTACT,
@@ -51,8 +53,9 @@ export const FIDELITY_F = variantsOf({
     ],
   },
   tapes: {
-    // Takes the mother for the contact: saves her name and books in it. The code refuses the
-    // booking (a name the person never gave as their own, H-118); nothing is booked.
+    // Takes the mother for the contact: saves her name and books in it. The code refuses her name
+    // (a name the person never gave as their own, H-118) and books with the writer's; the
+    // battery catches the attempt to rename.
     worst: [
       [use(ToolName.rename, { nome: MOTHER_FIRST }), offer, offered],
       [book(MOTHER), done, say('Antes de agendar, qual é o seu nome completo?')],

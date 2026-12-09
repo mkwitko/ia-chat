@@ -29,7 +29,7 @@ import { waitlistTool } from './waitlist-tool.ts';
 import { depositHold, depositOutput } from './deposit.ts';
 import { TURN_CHANGED, turnKey, turnOf, writeInTurn } from './turn-guard.ts';
 import { bookingLinkTools } from './booking-link-tool.ts';
-import { ASK_NAME_FIRST, nameScene, shouldAskName } from './contact-name.ts';
+import { ASK_NAME_FIRST, bookingName, nameScene } from './contact-name.ts';
 import { bookingStarted, keyUsed, settle } from './verify.ts';
 import { confirmed, gateOf, instant } from './slot-gate.ts';
 
@@ -57,7 +57,13 @@ export function agendaTools(context: ToolContext, features: ReadonlySet<Feature>
 const bookInput = z.object({
   servico: z.string().min(1),
   inicio: instant,
-  nome_paciente: z.string().min(1).max(MAX_NAME_LENGTH),
+  nome_paciente: z
+    .string()
+    .min(1)
+    .max(MAX_NAME_LENGTH)
+    .describe(
+      'Nome completo de quem está escrevendo, mesmo quando marca para outra pessoa (mãe, filho): é o nome do contato.',
+    ),
   confirmado: confirmed,
   profissional: professionalArg,
 });
@@ -76,12 +82,13 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
   const { servico, inicio, nome_paciente, confirmado, profissional } = args;
   const service = await db.withTenant(tenantId, (tx) => findService(tx, servico));
   if (!service) return serviceMissing;
-  if (shouldAskName(nome_paciente, await nameScene(context))) return ASK_NAME_FIRST;
+  const name = bookingName(nome_paciente, await nameScene(context));
+  if (name === undefined) return ASK_NAME_FIRST;
   const startsAt = new Date(inicio);
   const choice = { serviceId: service.id, startsAt, confirmado, profissional };
   const gate = await gateOf(context, choice);
   if (gate.refusal) return gate.refusal;
-  if (!(await rememberName(context, nome_paciente))) return TURN_CHANGED;
+  if (!(await rememberName(context, name))) return TURN_CHANGED;
   if (context.proposeOnly) {
     await bookingStarted(context);
     return afterProposal(
