@@ -49,7 +49,7 @@ const SLOT = '2027-01-05T11:00:00-03:00';
 const tape: TapeData = {
   model: [
     call('consultar_horarios', { servico: SERVICE, a_partir_de: '2027-01-05' }),
-    text('Tenho amanhã no fim da manhã. Pode ser?'),
+    text('Tenho amanhã às 11h. Pode ser?'),
     call('agendar', {
       servico: SERVICE,
       inicio: SLOT,

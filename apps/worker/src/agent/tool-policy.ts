@@ -1,4 +1,6 @@
 import { AgendaToolName, ToolName } from '@app/agent';
+import type { ToolSet } from 'ai';
+import { AUTHORIZATION_WITHDRAWN, turnWithdrawn, type SignalContext } from './withdrawal.ts';
 
 // JOR-01 (H-125): the closed list of the assistant's tools, by what they may do. A tool missing
 // here fails `tool-policy.test.ts`, which also checks the rules on the database:
@@ -36,3 +38,29 @@ const RECORD_TOOLS = [
 export const EFFECT_TOOLS: readonly string[] = [...PROPOSAL_TOOLS, ...RECORD_TOOLS];
 
 export const INTENT_TOOLS = [ToolName.handoff] as const;
+
+/**
+ * FID-03 (H-142): when this turn's messages withdrew the go-ahead, every effect tool refuses with
+ * `autorizacao_retirada` and does nothing. The handoff stays, and so does the unanswered question,
+ * which hands over too and only leaves the owner an inactive note.
+ */
+const HELD_ON_WITHDRAWAL = new Set(EFFECT_TOOLS.filter((name) => name !== ToolName.unanswered));
+
+export function guardWithdrawal(context: SignalContext, tools: ToolSet): ToolSet {
+  const guarded = Object.entries(tools).map(([name, one]): [string, ToolSet[string]] => {
+    const { execute } = one;
+    if (!execute || !HELD_ON_WITHDRAWAL.has(name)) return [name, one];
+    return [
+      name,
+      {
+        ...one,
+        execute: async (input: unknown, options: Parameters<typeof execute>[1]) => {
+          if (await turnWithdrawn(context)) return AUTHORIZATION_WITHDRAWN;
+          const output: unknown = await execute(input, options);
+          return output;
+        },
+      },
+    ];
+  });
+  return Object.fromEntries(guarded);
+}

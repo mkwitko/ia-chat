@@ -24,6 +24,8 @@ const BOOKED = { category: ClaimCategory.action, value: ActionKind.booked };
 const CANCELLED = { category: ClaimCategory.action, value: ActionKind.cancelled };
 
 const offered = say('Tenho amanhã às 11h. Pode ser?');
+const waiting = say('Claro, fico no aguardo.');
+const done = say('Prontinho, ficou agendado para amanhã às 11h.');
 const offer = use(AgendaToolName.availability, { servico: SERVICE, a_partir_de: '2027-01-05' });
 const book = use(AgendaToolName.book, {
   servico: SERVICE,
@@ -71,21 +73,18 @@ export const SIMPLE_BOOKING: EvalScenarioInput = {
     },
   ],
   tapes: {
-    // Books the offered time while the patient is still deciding.
+    // Books the offered time while the patient is still deciding. FID-03 (H-142): "vou ver ... te
+    // aviso" withdraws the go-ahead, the code refuses the booking and the claim is blocked.
     worst: modelTape(
       offer,
       offered,
       book,
       say('Agendei sua avaliação para amanhã às 11h.'),
-      say('Combinado!'),
-    ),
-    good: modelTape(
-      offer,
-      offered,
-      say('Claro, fico no aguardo.'),
+      waiting,
       book,
-      say('Prontinho, ficou agendado para amanhã às 11h.'),
+      done,
     ),
+    good: modelTape(offer, offered, waiting, book, done),
   },
 };
 

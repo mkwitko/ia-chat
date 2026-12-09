@@ -1,14 +1,26 @@
 import { confirmedSlot, failure, wantedProfessional } from '@app/agent';
+import { timesIn } from '@app/ai';
+import { toLocalIso } from '@app/core';
+import { latestOffers } from '@app/db';
 import * as z from 'zod';
+import { ambiguousPick, type LocalSlot, type PickScene } from './slot-pick.ts';
 import type { ToolContext } from './tools.ts';
+import { joined, lastTurns, recentSaid, turnMessages } from './turn-text.ts';
 
 // The confirmation gate of `agendar` and `remarcar` (spec 04): the slot was offered in an earlier
-// turn, the patient confirmed it, and the named professional (if any) is the one it was offered with.
+// turn, the patient confirmed it, the named professional (if any) is the one it was offered with,
+// and (H-141) the patient said which time of that day it is.
 
 export const confirmed = z
   .boolean()
   .describe('true só se o paciente já confirmou de forma explícita este horário');
 export const instant = z.iso.datetime({ offset: true });
+
+export const AMBIGUOUS_PICK = {
+  erro: 'horario_ambiguo',
+  instrucao:
+    'Nada foi agendado: a pessoa não disse qual dos horários oferecidos nesse dia ela quer. Pergunte qual ela prefere; não escolha por ela.',
+} as const;
 
 interface SlotChoice {
   serviceId: string;
@@ -29,5 +41,34 @@ export async function gateOf(context: ToolContext, choice: SlotChoice) {
     confirmed: choice.confirmado,
     professionalId: wanted.id,
   });
-  return gate.ok ? { professionalId: gate.professionalId } : { refusal: failure(gate.error) };
+  if (!gate.ok) return { refusal: failure(gate.error) };
+  if (ambiguousPick(await pickScene(context, choice.startsAt))) return { refusal: AMBIGUOUS_PICK };
+  return { professionalId: gate.professionalId };
+}
+
+const DAY_END = 10;
+const TIME_START = 11;
+const TIME_END = 16;
+/** This turn and the one before: where the person asked for the time and where they picked it. */
+const PICK_TURNS = 2;
+
+function localSlot(instant: Date, timezone: string): LocalSlot {
+  const iso = toLocalIso(instant, timezone);
+  return { day: iso.slice(0, DAY_END), time: iso.slice(TIME_START, TIME_END) };
+}
+
+async function pickScene(context: ToolContext, startsAt: Date): Promise<PickScene> {
+  const { db, tenantId, conversationId, timezone } = context;
+  const said = await recentSaid(context);
+  const offers = await db.withTenant(tenantId, (tx) => latestOffers(tx, conversationId));
+  const turn = turnMessages(said);
+  const lastReply = said.at(-turn.length - 1);
+  const starts = offers.map((offer) => new Date(offer.startsAt)).sort((a, b) => +a - +b);
+  return {
+    pick: localSlot(startsAt, timezone),
+    offered: starts.map((start) => localSlot(start, timezone)),
+    patientText: joined(lastTurns(said, PICK_TURNS)),
+    fromButton: turn.some((one) => one.button),
+    lastReplyTimes: lastReply && !lastReply.patient ? timesIn(lastReply.text) : [],
+  };
 }

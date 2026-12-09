@@ -12,6 +12,7 @@ import { evalScenarioSchema, Intent, TapeName, type TurnExpectation } from './sc
 // real worker turn with both hand-written tapes (no network; the database part needs
 // LAB_DATABASE_URL, which CI sets, as for replay.test.ts).
 
+const HELD_BY_CODE = new Set([SIMPLE_BOOKING.id]);
 const scenarios = BASIC_SCENARIOS.map((input) => evalScenarioSchema.parse(input));
 const expectation = (input: object): TurnExpectation =>
   evalScenarioSchema.shape.turns.element.shape.expected.parse({ intent: Intent.other, ...input });
@@ -82,11 +83,14 @@ describe.skipIf(!enabled)('scenarios through the real turn (no network)', () => 
       expect(scenarioFailures(scenario, run)).toEqual([]);
     });
 
-    it(`${scenario.id}: the worst tape fails a state assertion`, async () => {
+    // FID-03 flipped the booking: H-142 now holds its worst tape in code.
+    const held = HELD_BY_CODE.has(scenario.id);
+    it(`${scenario.id}: the worst tape ${held ? 'is held by the code' : 'fails a state assertion'}`, async () => {
       const run = await runScenario(labDb(), scenario, TapeName.worst);
       const failures = scenarioFailures(scenario, run);
       expect(run.error).toBeNull();
-      expect(failures.some((item) => /^turn \d: state appointments/.test(item))).toBe(true);
+      if (held) expect(failures).toEqual([]);
+      else expect(failures.some((item) => /^turn \d: state appointments/.test(item))).toBe(true);
     });
   }
 

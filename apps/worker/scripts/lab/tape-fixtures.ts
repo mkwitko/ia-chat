@@ -38,7 +38,7 @@ export const SERVICE = 'Avaliação quiropráxica (primeira consulta)';
 export const SLOT = '2027-01-05T11:00:00-03:00';
 export const OFFER = [
   call('consultar_horarios', { servico: SERVICE, a_partir_de: '2027-01-05' }),
-  text('Tenho amanhã no fim da manhã. Pode ser?'),
+  text('Tenho amanhã às 11h. Pode ser?'),
 ];
 export const BOOK = call('agendar', {
   servico: SERVICE,
