@@ -13,6 +13,7 @@ import {
   type AgentProfile,
   type Evidence,
   type EvidenceScope,
+  type LastExchange,
   type Ledger,
   type ReplyRules,
   type ToolFacts,
@@ -123,6 +124,7 @@ export function replyRules(input: AgentInput, turn: TurnLedger): ReplyRules {
     patientTimes: patientValues(turn, time),
     patientCents: patientValues(turn, price).map(Number),
     patientText: patientValues(turn, EvidenceKind.patientSaid).join(LINE_JOIN),
+    lastExchange: lastExchange(input),
     // H-95: a day with a time must be one the state or an earlier (checked) reply already holds.
     knownSlots: of(slot, [state, history]),
     // Live appointments: a reply may restate them ("está marcada para quarta às 11h").
@@ -175,6 +177,23 @@ export const offeredTimes = (input: Pick<AgentInput, 'history'>): string[] =>
   textOf(input, ASSISTANT_ROLE).flatMap(timesIn);
 
 /** The plain-text messages of one role. */
+/** H-163: the assistant's last reply, and what the person wrote after it and before it. */
+export function lastExchange(input: AgentInput): LastExchange | undefined {
+  const { history } = input;
+  const isReply = (message: { role: string }) => message.role === ASSISTANT_ROLE;
+  const at = history.findLastIndex(isReply);
+  if (at < 0) return undefined;
+  const previous = history.slice(0, at).findLastIndex(isReply);
+  const written = (from: number, to: number) =>
+    textOf({ history: history.slice(from, to) }, USER_ROLE).join(LINE_JOIN);
+  return {
+    assistant: textOf({ history: history.slice(at, at + 1) }, ASSISTANT_ROLE).join(LINE_JOIN),
+    patient: written(at + 1, history.length),
+    before: written(previous + 1, at),
+    services: input.profile.services.map((service) => service.name),
+  };
+}
+
 function textOf({ history }: Pick<AgentInput, 'history'>, role: string): string[] {
   return history.flatMap((message) =>
     // JSON.stringify: the content type narrows differently under tsc and eslint; text is all we need.

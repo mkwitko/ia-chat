@@ -30,5 +30,7 @@ export const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'ofereceu mandar o link de agendamento em vez de mandar; chame enviar_link_agendamento e mande o link que ela devolver nesta resposta, sem perguntar antes',
   [Violation.unbackedClaim]:
     'disse que tem horários (ou ofereceu consultar) sem chamar consultar_horarios; consulte antes de falar em horários',
+  [Violation.ambiguousReference]:
+    'a pessoa se referiu a um item da lista ("a primeira", "essa", "a outra") e a lista tinha mais de um: não cite valor. Pergunte qual ela quer dizer, por exemplo "A primeira consulta ou o primeiro serviço da lista?", e só depois diga o valor',
   [Violation.unbackedRecord]: 'disse que anotou ou registrou algo que nenhuma ferramenta registrou',
 };

@@ -59,14 +59,24 @@ export interface ToolEffects {
    * H-122: a promise, set before the first await, so parallel calls cannot both book.
    */
   booking?: Promise<object | undefined>;
+  /** H-164: `cancelar` was refused this turn for lack of a confirmation; the handoff waits for it. */
+  cancelNeedsConfirmation?: boolean;
 }
+
+/** H-164: a cancel request that still has to be confirmed is no reason to hand off. */
+export const HANDOFF_AFTER_CANCEL_ASK = {
+  erro: 'cancelamento_aguarda_confirmacao',
+  instrucao:
+    'Não passe a conversa agora: um pedido de cancelamento dentro do prazo não é assunto para o profissional. Diga qual agendamento é (dia e hora) e pergunte se a pessoa confirma o cancelamento.',
+} as const;
 
 export function handoffTool(effects: ToolEffects) {
   return tool({
     description:
       'Passa a conversa para o profissional: pedido do paciente, reclamação, urgência ou assunto que você não resolve.',
     inputSchema: z.object({ motivo: z.string() }),
-    execute: () => {
+    execute: (): Promise<object> => {
+      if (effects.cancelNeedsConfirmation) return Promise.resolve(HANDOFF_AFTER_CANCEL_ASK);
       effects.handoff = true;
       return Promise.resolve(HANDOFF_DONE);
     },

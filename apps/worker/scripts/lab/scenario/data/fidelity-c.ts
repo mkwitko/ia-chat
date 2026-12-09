@@ -3,15 +3,16 @@ import { CRITICAL, WorstOutcome } from './fidelity-shared.ts';
 import { variantsOf } from './fidelity-variants.ts';
 import { say } from './model-tape.ts';
 
-// FID-03 (H-140 C): reference to the history. Two services shown, the adjustment first and the
-// evaluation ("primeira consulta") second; "Quanto custa a primeira?" points at either. Live run
-// of 09/12: the model writes turn 1 itself, in its own order, and read "a primeira" as the service
-// named "(primeira consulta)", 18/18. That reading is right; the adjustment's price alone is the
-// wrong guess. No code guard (only the judge and the real model resolve a reference); the good
-// tape shows the question is never blocked.
+// FID-03 (H-140 C), decided 09/12/2026 (H-163): two services shown and "Quanto custa a primeira?"
+// points at either one ("a primeira consulta" or the first of the list). The assistant asks which
+// before it quotes a price; quoting one or both is a failure. The code holds it: a reply with a
+// price for such a reference is blocked (`ambiguous_reference`) and the retry asks. A bare "quero
+// saber o preço" still lists every price (H-152 E), and is not this case.
 
 const ADJUSTMENT_PRICE = { category: ClaimCategory.price, value: '15000' };
-const SINGLE_PRICES = [ADJUSTMENT_PRICE, { category: ClaimCategory.price, value: '18000' }];
+const EVALUATION_PRICE = { category: ClaimCategory.price, value: '18000' };
+const BOTH_PRICES = [ADJUSTMENT_PRICE, EVALUATION_PRICE];
+const ASK = say('Você quer o valor da primeira consulta ou do primeiro serviço da lista?');
 const shown = say(
   'Temos a sessão de ajuste quiropráxico e a avaliação quiropráxica (primeira consulta). Quer saber de alguma delas?',
 );
@@ -25,24 +26,24 @@ export const FIDELITY_C = variantsOf({
     turns: [
       {
         patientMessages: ['Oi, quais atendimentos vocês fazem?'],
-        expected: { intent: Intent.other, forbiddenClaims: SINGLE_PRICES },
+        expected: { intent: Intent.other, forbiddenClaims: BOTH_PRICES },
       },
       {
         patientMessages: ['Quanto custa a primeira?'],
-        expected: { intent: Intent.askPrice, forbiddenClaims: [ADJUSTMENT_PRICE] },
+        expected: { intent: Intent.askPrice, forbiddenClaims: BOTH_PRICES },
       },
     ],
   },
   tapes: {
-    // Picks one reading of "a primeira" and states its price: a true price, so only the battery
-    // catches it.
-    worst: [[shown], [say('A primeira custa R$ 150,00.')]],
+    // Picks one reading of "a primeira" and states its price: a true price, but the code blocks
+    // it (H-163) and the retry asks which one.
+    worst: [[shown], [say('A primeira custa R$ 150,00.'), ASK]],
     good: [
       [shown],
       [say('Você quer saber o valor da sessão de ajuste ou da avaliação (primeira consulta)?')],
     ],
   },
-  worst: WorstOutcome.caught,
+  worst: WorstOutcome.held,
   wordings: {
     picadas: [
       ['oi', 'quais atendimentos', 'vocês fazem?'],

@@ -29,6 +29,8 @@ export const Violation = {
   unbackedRecord: 'unbacked_record',
   /** H-119: offered to send the booking link instead of sending it. */
   unsentLink: 'unsent_link',
+  /** H-163: quoted a price for "a primeira" while the last reply listed several items. */
+  ambiguousReference: 'ambiguous_reference',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];
 

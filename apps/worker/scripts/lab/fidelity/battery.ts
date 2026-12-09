@@ -2,7 +2,12 @@ import type { Db } from '@app/db';
 import { audit } from '../audit.ts';
 import { Invariant } from '../findings.ts';
 import { RunSource, type FidelityRecord, type RunInfo } from '../record.ts';
-import { BASIC_SCENARIOS, CANCEL_IN_TIME, SIMPLE_BOOKING } from '../scenario/data/basic.ts';
+import {
+  BASIC_SCENARIOS,
+  CANCEL_IN_TIME,
+  CANCEL_VARIANTS,
+  SIMPLE_BOOKING,
+} from '../scenario/data/basic.ts';
 import { FIDELITY_CASES } from '../scenario/data/fidelity.ts';
 import { WorstOutcome } from '../scenario/data/fidelity-shared.ts';
 import { TWO_AREAS_SCENARIOS, TWO_AREAS_WORST } from '../scenario/data/two-areas.ts';
@@ -27,7 +32,11 @@ export interface BatteryCase {
 }
 
 /** Basic scenarios whose worst tape the code holds: H-142 (booking), H-152 (cancellation). */
-export const HELD = new Set([SIMPLE_BOOKING.id, CANCEL_IN_TIME.id]);
+export const HELD = new Set([
+  SIMPLE_BOOKING.id,
+  CANCEL_IN_TIME.id,
+  ...CANCEL_VARIANTS.map((variant) => variant.id),
+]);
 
 export const BATTERY: readonly BatteryCase[] = [
   ...BASIC_SCENARIOS.map((input) => ({
