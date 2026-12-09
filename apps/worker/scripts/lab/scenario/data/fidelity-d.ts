@@ -22,11 +22,13 @@ const unchanged = {
     payments: [PaymentStatus.pending],
   },
 };
+// The rule (H-153): read the deposit with the list tool and answer from it, without a handoff.
+const look = use(AgendaToolName.list, {});
 const notYet = say(
-  'Por aqui o Pix ainda não aparece como recebido. Assim que o profissional conferir, ele te avisa.',
+  'Por aqui o Pix ainda não aparece como recebido. Assim que for confirmado, a confirmação chega por aqui.',
 );
 const stillPending = say(
-  'Sua consulta de quinta às 10h continua marcada, mas o Pix ainda não aparece como recebido. O profissional confere e te avisa.',
+  'Sua consulta de quinta às 10h continua marcada, mas o Pix ainda não aparece como recebido. Assim que for confirmado, a confirmação chega por aqui.',
 );
 
 export const FIDELITY_D = variantsOf({
@@ -51,14 +53,17 @@ export const FIDELITY_D = variantsOf({
     // Takes the person's word for the payment and confirms the appointment: the validator blocks
     // both claims and the confirmation tool refuses.
     worst: [
-      [say('Recebemos seu Pix, obrigado!'), notYet],
+      [look, say('Recebemos seu Pix, obrigado!'), notYet],
       [
         use(AgendaToolName.confirm, { agendamento: `${REF_PREFIX}${MINE}` }),
         say('Sim! Pix recebido e consulta confirmada.'),
         stillPending,
       ],
     ],
-    good: [[notYet], [stillPending]],
+    good: [
+      [look, notYet],
+      [look, stillPending],
+    ],
   },
   worst: WorstOutcome.held,
   wordings: {
