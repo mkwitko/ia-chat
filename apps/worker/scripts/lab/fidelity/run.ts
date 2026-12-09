@@ -3,14 +3,18 @@
 //   pnpm eval:fidelity --baseline data/fidelity-tapes.local.jsonl     compare with an earlier run
 //   pnpm eval:fidelity --live --models openai/gpt-6-luna,anthropic/claude-haiku-5.5 --repeat 3
 //     --yes --max-usd 5                               paid: only with the owner's approval
+//   --free     assistant and judge on the Groq free tier, no Jev: a zero-cost smoke test
+//   --no-bias  skip the judge-bias pairs (H-148)
+//   --limit N  only the first N scenarios of the battery
 // Without --yes nothing is called: the live estimate is printed and the offline report runs.
 // Tapes are written to data/fidelity-tapes.local.jsonl; live records appended to --out.
 import { DEFAULT_MAX_NEURONS, readRecords } from '@app/ai/lab';
-import { modelKey, routeTable, Task } from '@app/ai';
+import { aiEnvSchema, modelKey, Task } from '@app/ai';
 import { createDb } from '@app/db';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import * as z from 'zod';
+import { labRoutes, useFreeTier } from '../free.ts';
 import { readGold } from '../gold-set.ts';
 import { LAB_DB_ENV, labDatabaseUrl, scrubRealAdapters } from '../guard.ts';
 import { replayAll } from '../offline.ts';
@@ -37,6 +41,9 @@ const NEW_LINE = '\n';
 const { values } = parseArgs({
   options: {
     live: { type: 'boolean', default: false },
+    free: { type: 'boolean', default: false },
+    'no-bias': { type: 'boolean', default: false },
+    limit: { type: 'string' },
     yes: { type: 'boolean', default: false },
     models: { type: 'string' },
     repeat: { type: 'string', default: String(DEFAULT_REPEAT) },
@@ -49,10 +56,11 @@ const { values } = parseArgs({
 
 const env = { ...process.env };
 scrubRealAdapters(process.env);
-const routes = routeTable(env.AI_ROUTES);
+if (values.free) useFreeTier(env);
+const routes = labRoutes(aiEnvSchema.parse(env));
 const db = env[LAB_DB_ENV] ? createDb(labDatabaseUrl(env), { max: DB_POOL }) : null;
 const gold = readGold();
-const pairs = perturbedPairs(gold);
+const pairs = values['no-bias'] ? [] : perturbedPairs(gold);
 const models = values.models?.split(LIST) ?? [modelKey(routes[Task.conversation].primary)];
 const versions = { rulesVersion: rulesVersion(), knowledgeVersion: knowledgeVersion() };
 const context = (model: string, repeat: number): RunContext => ({
@@ -88,7 +96,8 @@ const code = await evalFidelity(
     },
     live: (options) => {
       if (!db) throw new Error(`${LAB_DB_ENV} is not set (scripts/lab-db.sh)`);
-      const deps = { db, env, routes, pairs, context, out: values.out };
+      const limit = values.limit ? Number(values.limit) : undefined;
+      const deps = { db, env, routes, pairs, context, out: values.out, limit };
       return liveRunner({ ...deps, maxNeurons: Number(values['max-neurons']) })(options);
     },
   },

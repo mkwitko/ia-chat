@@ -1,4 +1,4 @@
-import { aiEnvSchema, gatewayModelResolver, Provider, typeSafeJudge, type ModelRef } from '@app/ai';
+import { aiEnvSchema, Provider, typeSafeJudge, type ModelRef } from '@app/ai';
 import {
   appendRecord,
   createBudget,
@@ -9,6 +9,7 @@ import {
 } from '@app/ai/lab';
 import type { Db } from '@app/db';
 import * as z from 'zod';
+import { labResolver } from '../free.ts';
 import { judgeInput } from '../judge-input.ts';
 import { RunSource, type FidelityRecord } from '../record.ts';
 import { allJobs, jobOf } from '../recorded.ts';
@@ -44,6 +45,8 @@ export interface LiveDeps {
   maxNeurons: number;
   out: string;
   pairs: readonly BiasPair[];
+  /** Only the first N scenarios of the battery (the free smoke test). */
+  limit?: number | undefined;
   context: (model: string, repeat: number) => RunContext;
 }
 
@@ -60,7 +63,7 @@ export function liveRunner(deps: LiveDeps) {
   ): Promise<LiveResult> => {
     const budget = createBudget({ maxUsd: options.maxUsd, maxNeurons: deps.maxNeurons });
     const aiEnv = aiEnvSchema.parse(deps.env);
-    const resolver = gatewayModelResolver(aiEnv);
+    const resolver = labResolver(aiEnv);
     const jev = aiEnv.TYPESAFE_API_KEY ? typeSafeJudge(aiEnv.TYPESAFE_API_KEY) : null;
     const judge = reviewJudge({ env: deps.env, budget, db: deps.db });
     const wiringOf = (model: string): LabWiring => ({
@@ -84,7 +87,7 @@ async function modelRound(
 ): Promise<FidelityRecord[]> {
   const { deps } = live;
   const records: FidelityRecord[] = [];
-  for (const { scenario } of BATTERY) {
+  for (const { scenario } of BATTERY.slice(0, deps.limit)) {
     if (live.budget.stopReason(ZERO_COST)) break;
     const graded = {
       source: RunSource.live,

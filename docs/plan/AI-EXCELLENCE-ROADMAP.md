@@ -77,6 +77,7 @@ Para o **modo automático** de um consultório: as três metas acima e, no pilot
 - `pnpm lab:db` (uma vez) e `pnpm eval:fidelity`: offline, custo zero. Roda a bateria de 38 cenários com as duas fitas pelo turno real, reproduz as fixtures, lê os registros ao vivo salvos e os vereditos já gravados, e imprime: bateria (execuções como declarado), estimativa ao vivo, concordância por conjunto, viés do juiz, métricas por fonte e gravidade, portões e liberação. Sai com erro só se uma fita não terminar como declarado ou uma invariante quebrar.
 - `pnpm eval:fidelity --baseline apps/worker/scripts/lab/data/fidelity-tapes.local.jsonl`: compara com uma rodada anterior (as fitas de cada rodada ficam nesse arquivo; guarde uma cópia antes da mudança).
 - Ao vivo, só com a estimativa aprovada pelo dono: `pnpm eval:fidelity --live --models <provedor/modelo,...> --repeat 3 --yes --max-usd <teto>`. Sem `--yes`, nada é chamado. Registros em `apps/worker/scripts/lab/data/fidelity.local.jsonl`; com dois modelos, o relatório compara o primeiro com os outros.
+- `--free` (decisão do dono, 09/12/2026): assistente e juiz no Groq gratuito, sem Jev, custo zero. Teste de fumaça da rodada ao vivo; não mede os candidatos de produção nem conta para liberação. `--no-bias` pula os pares de viés do juiz.
 - Sem `LAB_DATABASE_URL`, a bateria sai "não medido" e o resto roda.
 
 ### Aprendizado controlado

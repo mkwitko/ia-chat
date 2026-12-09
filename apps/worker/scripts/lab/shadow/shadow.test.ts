@@ -19,6 +19,8 @@ const HOLDOUT_ALLOWED = new Set([
   'holdout.ts',
   // H-137: the page where the owner labels the gold set's holdout (never the sheet).
   'gold-page.ts',
+  // Owner, 09/12/2026: grows the holdout from recorded conversations (never tunes on it).
+  'gold-extend.ts',
   // H-136, H-147 (FID-05): the fidelity command's aggregate agreement per set and rubric check.
   'fidelity/calibration.ts',
 ]);

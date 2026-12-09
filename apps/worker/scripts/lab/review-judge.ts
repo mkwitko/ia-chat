@@ -1,10 +1,8 @@
 import {
   createAiGateway,
   DEFAULT_CAPS,
-  gatewayModelResolver,
   modelKey,
   PRICE_TABLE,
-  routeTable,
   Task,
   typeSafeJudge,
   aiEnvSchema,
@@ -33,6 +31,7 @@ import {
 import type { Db } from '@app/db';
 import type { LabJob } from './conversation.ts';
 import { clinicOf } from './clinic.ts';
+import { labResolver, labRoutes } from './free.ts';
 import { grade, Grader, Metric, type Grade } from './fidelity/grade.ts';
 import { excuseJudge } from './judge-input.ts';
 import { jevAsk, jevSafety } from './safety.ts';
@@ -136,12 +135,12 @@ export const promptChars =
 
 export function reviewJudge({ env, budget, db }: ReviewDeps): ReviewJudge {
   const aiEnv = aiEnvSchema.parse(env);
-  const routes = routeTable(aiEnv.AI_ROUTES);
+  const routes = labRoutes(aiEnv);
   const { store, spentBy } = chargingStore(budget, db);
   const jevKey = aiEnv.TYPESAFE_API_KEY;
   const gateway = createAiGateway({
     routes,
-    resolver: gatewayModelResolver(aiEnv),
+    resolver: labResolver(aiEnv),
     prices: PRICE_TABLE,
     caps: DEFAULT_CAPS,
     store,
