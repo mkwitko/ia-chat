@@ -81,6 +81,12 @@ export const SESSION_HEALTH_QUEUE: QueueDefinition = { name: 'channel.session_he
 /** JOR-01 (H-124): every 15 minutes, Google writes that failed are tried again (3 tries). */
 export const CALENDAR_RECONCILE_QUEUE: QueueDefinition = { name: 'calendar.reconcile' };
 
+/** H-175: every hour, each tenant's own numbers are checked against its own baseline (no AI). */
+export const DIAGNOSIS_QUEUE: QueueDefinition = { name: 'diagnosis.sweep' };
+
+/** H-176: every hour, our future appointments are compared with the Google events (no AI). */
+export const CALENDAR_AUDIT_QUEUE: QueueDefinition = { name: 'calendar.audit' };
+
 /** Every queue the app uses, created by `pnpm db:migrate` with our retry defaults. Stages add theirs here. */
 export const QUEUES: readonly QueueDefinition[] = [
   INBOUND_QUEUE,
@@ -102,4 +108,6 @@ export const QUEUES: readonly QueueDefinition[] = [
   SESSION_HEALTH_QUEUE,
   QUALITY_REVIEW_QUEUE,
   CALENDAR_RECONCILE_QUEUE,
+  DIAGNOSIS_QUEUE,
+  CALENDAR_AUDIT_QUEUE,
 ];
