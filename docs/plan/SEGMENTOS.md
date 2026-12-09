@@ -57,6 +57,10 @@ Critério de ordem: segmento que entra com menos código novo e menos risco prim
 2. Ordem dentro das ondas, depois da pesquisa.
 3. Renomear as ferramentas do modelo para termos neutros (exige regravar as fitas do lab) ou manter os nomes e trocar só o texto que a pessoa lê. Recomendação: renomear, porque o nome da ferramenta puxa o modelo a escrever "paciente".
 
+## Resultado da pesquisa (09/12/2026)
+
+A pesquisa do GPT voltou e está resumida em `founder/comercial/05-expansao.md`. Mudanças neste plano: banho e tosa sobe de prioridade e vira o primeiro da Onda 3, antes das turmas; fonoaudiologia entra na Onda 1; recurso físico (sala, cadeira, equipamento) e sessões em série ficam registrados para avaliar. Os números da pesquisa ainda precisam ser conferidos na fonte (SEG-00).
+
 ## Anexo A: prompt de pesquisa (GPT e nossa)
 
 ```text

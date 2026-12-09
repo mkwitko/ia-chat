@@ -726,3 +726,30 @@ Plano e ondas em [SEGMENTOS.md](SEGMENTOS.md). Preço não muda. Sem chamada pag
 ### SEG-07 Turma com vagas (Onda 3, só com demanda)
 - [ ] Spec primeiro: horário com capacidade, reserva de vaga, lista de espera por turma
 - Pronto quando: spec aprovada pelo dono; código só depois.
+
+## Fase 8 — Vendas: prova de valor e prospecção (decisão do dono, 09/12/2026)
+
+Plano em `founder/comercial/`. Primeiro público: quiropraxia e acupuntura. Portões de prontidão em `founder/comercial/04-prontidao.md`.
+
+### VEN-01 Diagnóstico pela conversa exportada (página pública)
+- [ ] **(teste primeiro)** Leitor do .txt exportado do WhatsApp, reaproveitando o importador: mensagens com o consultório fechado, mediana da primeira resposta, pedidos de horário sem resposta por mais de 2 h
+- [ ] Página no site que lê o arquivo só no navegador: nada enviado, nenhum modelo de IA, só contagens e a conta com suposição editável
+- Pronto quando: o teste do leitor passa com conversa fictícia e a página funciona sem nenhuma requisição de rede ao abrir o arquivo.
+
+### VEN-02 Mensalidade contra valor trazido
+- [ ] **(teste primeiro)** "Este mês o assistente trouxe R$ X; sua mensalidade é R$ Y", com "Como calculamos"; abaixo de 5 casos, só a contagem
+- [ ] Início, Resultados e relatório semanal
+- Pronto quando: os testes do cálculo e do relatório passam.
+
+### VEN-03 Atribuição de lista de espera e de retorno
+- [ ] **(teste primeiro)** Agendamento vindo da oferta da lista de espera e agendamento até 14 dias depois de mensagem de retomada, retorno ou recuperação, contados à parte do valor recuperado
+- Pronto quando: os testes passam e Resultados mostra as duas linhas.
+
+### VEN-04 Pesquisa de possíveis clientes (só se o ciclo manual funcionar)
+- [ ] Script interno (`scripts/`) que busca negócios por categoria e cidade numa API de mapas e preenche os campos públicos da ficha de `founder/comercial/02-prospeccao.md`; saída fora do repositório
+- [ ] Estimativa de custo da API e autorização do dono antes de rodar
+- Pronto quando: o dono aprovar o custo e o script gerar a planilha de uma cidade.
+
+### VEN-05 Quiropraxia e acupuntura juntas na bateria
+- [ ] Cenários com as duas áreas no mesmo negócio (serviço de cada uma, pacote, urgência das duas políticas)
+- Pronto quando: os cenários passam na bateria grátis.
