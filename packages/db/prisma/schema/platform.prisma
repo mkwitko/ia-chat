@@ -19,6 +19,8 @@ model Tenant {
   weeklyReport           Boolean      @default(true) @map("weekly_report")
   /// Round 3 (26/11/2026): when someone of the account closed Início's "first booking" card; it never shows again.
   firstBookingSeenAt     DateTime?    @map("first_booking_seen_at") @db.Timestamptz
+  /// H-175, H-176: findings active now (kept by `syncDiagnoses`); lets the operator list skip tenants with none.
+  activeDiagnoses        Int          @default(0) @map("active_diagnoses")
   /// RF-47: minutes before the appointment of each reminder; default 24 h and 2 h.
   reminderOffsetsMinutes Int[]        @default([1440, 120]) @map("reminder_offsets_minutes")
   /// M-11: the short code this business gives to others; created on first use.
@@ -140,6 +142,8 @@ model Tenant {
   packageEntries       PackageEntry[]
   pushSubscriptions    PushSubscription[]
   calendars            CalendarIntegration[]
+  diagnoses            Diagnosis[]
+  toolCalls            ToolCall[]
   featureSettings      FeatureSetting[]
   qualityWeeks         QualityWeek[]
   qualityReviews       QualityReview[]

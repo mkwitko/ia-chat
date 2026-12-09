@@ -29,6 +29,7 @@ import { registerEraseMessagesRoute } from './customers/erase-messages.ts';
 import { registerCustomerRoutes } from './customers/customers-routes.ts';
 import { registerHomeRoutes } from './home/home-routes.ts';
 import { registerResultsRoutes } from './results/results-routes.ts';
+import { registerDiagnosisRoutes } from './diagnosis/diagnosis-routes.ts';
 import { registerOperatorRoutes } from './operator/operator-routes.ts';
 import { registerPushRoutes } from './push/push-routes.ts';
 import { registerEventsRoute } from './realtime/events-route.ts';
@@ -220,5 +221,6 @@ function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider)
   registerAgendaRoutes(app);
   registerCustomerRoutes(app);
   registerHomeRoutes(app);
+  registerDiagnosisRoutes(app);
   registerCalendarRoutes(app);
 }

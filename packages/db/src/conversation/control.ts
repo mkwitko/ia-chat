@@ -25,7 +25,7 @@ export const ActorType = {
 } as const;
 export type ActorType = (typeof ActorType)[keyof typeof ActorType];
 
-const AUDIT_ACTION = 'conversation.control_changed';
+export const CONTROL_CHANGED_ACTION = 'conversation.control_changed';
 const AUDIT_ENTITY = 'conversation';
 
 export interface ControlChange {
@@ -61,7 +61,7 @@ export async function setControl(tx: Tx, change: ControlChange): Promise<boolean
       tenantId: change.tenantId,
       actorType: change.actor.type,
       actorId: change.actor.id ?? null,
-      action: AUDIT_ACTION,
+      action: CONTROL_CHANGED_ACTION,
       entity: AUDIT_ENTITY,
       entityId: change.conversationId,
       before: { control: current.control, reason: current.controlReason },

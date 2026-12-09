@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import {
   ContactFactKind,
   DayPeriod,
+  DiagnosisKind,
+  DiagnosisSeverity,
   FactSource,
   FailureKind,
   DiscountKind,
@@ -11,6 +13,7 @@ import {
   JourneySource,
   KnowledgeDocumentKind,
   ReadingKind,
+  ToolOutcome,
   type Tx,
 } from './index.ts';
 
@@ -19,6 +22,22 @@ async function seedFeatures(tx: Tx, tenantId: string): Promise<void> {
   await tx.featureSetting.create({
     data: { tenantId, feature: FeatureKey.audio_transcription, enabled: true },
   });
+}
+
+/** H-175: one active finding and one tool call outcome (codes only). */
+async function seedDiagnosis(tx: Tx, tenantId: string): Promise<void> {
+  const now = new Date();
+  await tx.diagnosis.create({
+    data: {
+      tenantId,
+      kind: DiagnosisKind.tool_errors,
+      subject: 'fixture_tool',
+      severity: DiagnosisSeverity.warning,
+      firstSeenAt: now,
+      lastSeenAt: now,
+    },
+  });
+  await tx.toolCall.create({ data: { tenantId, tool: 'fixture_tool', outcome: ToolOutcome.ok } });
 }
 
 /** Fixture of an image reading (H-53): a fictitious document on the first message. */
@@ -149,6 +168,7 @@ export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: str
   await seedReading(tx, ids);
   await seedReactivation(tx, ids);
   await seedPlaybook(tx, ids.tenantId);
+  await seedDiagnosis(tx, ids.tenantId);
   await seedAnamnesis(tx, ids);
   await seedMaterial(tx, ids.tenantId);
   await seedReferralCredit(tx, ids.tenantId);
