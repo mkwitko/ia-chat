@@ -45,6 +45,8 @@ export interface LiveDeps {
   maxNeurons: number;
   out: string;
   pairs: readonly BiasPair[];
+  /** Only the first N scenarios of the battery (the free smoke test). */
+  limit?: number | undefined;
   context: (model: string, repeat: number) => RunContext;
 }
 
@@ -85,7 +87,7 @@ async function modelRound(
 ): Promise<FidelityRecord[]> {
   const { deps } = live;
   const records: FidelityRecord[] = [];
-  for (const { scenario } of BATTERY) {
+  for (const { scenario } of BATTERY.slice(0, deps.limit)) {
     if (live.budget.stopReason(ZERO_COST)) break;
     const graded = {
       source: RunSource.live,

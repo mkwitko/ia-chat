@@ -5,6 +5,7 @@
 //     --yes --max-usd 5                               paid: only with the owner's approval
 //   --free     assistant and judge on the Groq free tier, no Jev: a zero-cost smoke test
 //   --no-bias  skip the judge-bias pairs (H-148)
+//   --limit N  only the first N scenarios of the battery
 // Without --yes nothing is called: the live estimate is printed and the offline report runs.
 // Tapes are written to data/fidelity-tapes.local.jsonl; live records appended to --out.
 import { DEFAULT_MAX_NEURONS, readRecords } from '@app/ai/lab';
@@ -42,6 +43,7 @@ const { values } = parseArgs({
     live: { type: 'boolean', default: false },
     free: { type: 'boolean', default: false },
     'no-bias': { type: 'boolean', default: false },
+    limit: { type: 'string' },
     yes: { type: 'boolean', default: false },
     models: { type: 'string' },
     repeat: { type: 'string', default: String(DEFAULT_REPEAT) },
@@ -94,7 +96,8 @@ const code = await evalFidelity(
     },
     live: (options) => {
       if (!db) throw new Error(`${LAB_DB_ENV} is not set (scripts/lab-db.sh)`);
-      const deps = { db, env, routes, pairs, context, out: values.out };
+      const limit = values.limit ? Number(values.limit) : undefined;
+      const deps = { db, env, routes, pairs, context, out: values.out, limit };
       return liveRunner({ ...deps, maxNeurons: Number(values['max-neurons']) })(options);
     },
   },

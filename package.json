@@ -28,6 +28,7 @@
     "lab:rejudge": "node --env-file-if-exists=.env apps/worker/scripts/lab/rejudge.ts",
     "lab:gold": "node --env-file-if-exists=.env apps/worker/scripts/lab/gold.ts",
     "lab:gold-page": "node apps/worker/scripts/lab/gold-page.ts",
+    "lab:gold-extend": "node --env-file-if-exists=.env apps/worker/scripts/lab/gold-extend.ts",
     "lab:gold-import": "node apps/worker/scripts/lab/gold-import.ts",
     "lab:gold-sheet": "node apps/worker/scripts/lab/gold-sheet.ts",
     "eval:fidelity": "node --env-file-if-exists=.env apps/worker/scripts/lab/fidelity/run.ts",
