@@ -1,5 +1,7 @@
 import { monthOf, PlanId, subscriptionCents, usageStatus } from '@app/core';
 import { ChannelStatus, ControlReason, TurnState, type Db, type Prisma, type Tx } from '@app/db';
+import { Role } from '../auth/access.ts';
+import { memberEmails, type Member } from './members.ts';
 
 // Spec 07: real AI cost (ai_usage) against plan revenue. Aggregates only; no message content (RN-38).
 
@@ -32,6 +34,11 @@ export interface ClientRow {
   handoffs: number;
   /** H-79: the weekly review by the judge is on. */
   qualityReview: boolean;
+  /** H-168: account e-mails for the operator (owner first). Never logged. */
+  ownerEmail: string | null;
+  members: Member[];
+  /** H-169: when the courtesy plan stops holding (ISO), or null. */
+  planEndsAt: string | null;
 }
 
 /**
@@ -74,15 +81,15 @@ function readMonth(tx: Tx, tenantId: string, now: Date) {
     tx.turn.groupBy({ by: ['state'], where: { startedAt: inMonth }, _count: true }),
     tx.conversation.count({ where: handoffsIn(inMonth) }),
     tx.professional.count(),
+    tx.membership.findMany({ where: { tenantId }, select: { userId: true, role: true } }),
   ]);
 }
 
 async function clientRow(db: Db, tenant: TenantRow, now: Date): Promise<ClientRow> {
   const planId = PlanId[tenant.plan];
-  const [channels, counter, usage, turns, handoffs, professionals] = await db.withTenant(
-    tenant.id,
-    (tx) => readMonth(tx, tenant.id, now),
-  );
+  const [channels, counter, usage, turns, handoffs, professionals, memberships] =
+    await db.withTenant(tenant.id, (tx) => readMonth(tx, tenant.id, now));
+  const members = await memberEmails(db, memberships);
   const conversations = counter?.conversations ?? 0;
   const capCents = tenant.overageCapCents;
   const status = usageStatus({ plan: planId, conversations, capCents, professionals });
@@ -105,5 +112,8 @@ async function clientRow(db: Db, tenant: TenantRow, now: Date): Promise<ClientRo
     discardedTurns: count(TurnState.discarded),
     handoffs,
     qualityReview: tenant.qualityReviewEnabled,
+    ownerEmail: members.find((m) => m.role === Role.owner)?.email ?? null,
+    members,
+    planEndsAt: tenant.planEndsAt?.toISOString() ?? null,
   };
 }

@@ -1,4 +1,6 @@
 import { Button } from '@/components/ui/button';
+import { CopyEmail } from './copy-email';
+import { planUntil } from './plan-label';
 import { useSetQualityReview, type ClientRow } from './operator-api';
 import { OperatorCopy as Copy } from './operator-copy';
 
@@ -37,11 +39,7 @@ function ClientLine({
 }: Readonly<{ row: ClientRow; onRequest: Props['onRequest'] }>) {
   return (
     <tr>
-      <th scope="row" className="px-3 py-2 font-medium">
-        {row.name}
-        <span className="block text-xs font-normal text-muted-foreground">{row.status}</span>
-      </th>
-      <td className="px-3 py-2">{row.plan}</td>
+      <IdentityCells row={row} />
       <td className="px-3 py-2">{row.channelConnected ? Copy.connected : Copy.notConnected}</td>
       <td className="px-3 py-2">{Copy.usageLine(row.conversations, row.franchise)}</td>
       <td className="px-3 py-2">{Copy.money(row.revenueCents)}</td>
@@ -67,6 +65,23 @@ function ClientLine({
         </Button>
       </td>
     </tr>
+  );
+}
+
+/** Who the client is (name, status, owner e-mail) and which plan holds, until when. */
+function IdentityCells({ row }: Readonly<{ row: ClientRow }>) {
+  return (
+    <>
+      <th scope="row" className="px-3 py-2 font-medium">
+        {row.name}
+        <span className="block text-xs font-normal text-muted-foreground">{row.status}</span>
+        <CopyEmail email={row.ownerEmail} />
+      </th>
+      <td className="px-3 py-2">
+        {row.plan}
+        <span className="block text-xs text-muted-foreground">{planUntil(row.planEndsAt)}</span>
+      </td>
+    </>
   );
 }
 
