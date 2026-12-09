@@ -750,6 +750,15 @@ Plano em `founder/comercial/`. Primeiro público: quiropraxia e acupuntura. Port
 - [ ] Estimativa de custo da API e autorização do dono antes de rodar
 - Pronto quando: o dono aprovar o custo e o script gerar a planilha de uma cidade.
 
-### VEN-05 Quiropraxia e acupuntura juntas na bateria
+### VEN-05 Quiropraxia e acupuntura juntas na bateria (e saída dos cenários de Pix do paciente)
 - [ ] Cenários com as duas áreas no mesmo negócio (serviço de cada uma, pacote, urgência das duas políticas)
+- [ ] Tirar da bateria os cenários de Pix do paciente (família D), removido em 09/12/2026
 - Pronto quando: os cenários passam na bateria grátis.
+
+### VEN-06 Página de quiropraxia e acupuntura
+- [ ] Página no site com o serviço real do piloto (autorizado em 26/11/2026), calculadora preenchida com o valor da sessão e conversas de exemplo das duas áreas (dados fictícios)
+- Pronto quando: o build do site passa e a página está no sitemap.
+
+### VEN-07 Número de WhatsApp de demonstração (precisa de decisão do dono)
+- [ ] Consultório fictício atendendo num número próprio, aberto só por link com código de convite, com limite de mensagens por pessoa e teto de gasto mensal
+- Pronto quando: o dono aprovar o teto de gasto; sem isso, a demonstração segue ao vivo com o fundador.
