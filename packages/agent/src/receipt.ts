@@ -38,13 +38,6 @@ export const TURN_CHANGED = {
   instrucao: TURN_CHANGED_INSTRUCTION,
 };
 
-/** H-122 (review item 4): confirmar_presenca on a booking whose Pix is still waiting. */
-export const DEPOSIT_NOT_CONFIRMED = {
-  erro: AgendaError.depositPending,
-  instrucao:
-    'Nada foi confirmado: o horário continua reservado esperando o sinal. Diga que a presença fica confirmada depois que o profissional conferir o Pix; não diga que está confirmado nem que o pagamento foi recebido.',
-} as const;
-
 const SLOT_ERRORS: ReadonlySet<AgendaError> = new Set([
   AgendaError.slotTaken,
   AgendaError.slotUnavailable,
@@ -121,7 +114,6 @@ export function toToolOutput(
 }
 
 function rejectedOutput(reason: RejectReason, effects: ToolEffects) {
-  if (reason === AgendaError.depositPending) return DEPOSIT_NOT_CONFIRMED;
   if (reason === NOT_PERSISTED || needsProfessional(reason)) {
     effects.handoff = true;
     return handedOver(reason);

@@ -2,13 +2,12 @@ import {
   CLINIC,
   cellExamples,
   cellTone,
-  DEPOSIT,
   isOn,
   parseStart,
   PriceRule,
   type EvalCase,
 } from '@app/ai/lab';
-import { DEFAULT_ANSWERS, Feature } from '@app/core';
+import { DEFAULT_ANSWERS } from '@app/core';
 import {
   AppointmentCreator,
   Autonomy,
@@ -23,7 +22,7 @@ import type { LabCell } from './cell.ts';
 import { clinicOf } from './clinic.ts';
 
 // H-85: one fictitious tenant per conversation, written through the same tables the panel saves
-// (tone answers, identity, autonomy, plan, roteiro, deposit, services, hours, knowledge). The
+// (tone answers, identity, autonomy, plan, roteiro, services, hours, knowledge). The
 // clinic is the battery's (eval/data/clinic.ts) or, with --profile pilot, the pilot's (H-89),
 // and the judge's facts follow it (clinic.ts). No real data.
 
@@ -31,7 +30,6 @@ import { clinicOf } from './clinic.ts';
 export const PRICES_ALLOWED_POLICY = 'quiropraxia';
 export const PRICES_FORBIDDEN_POLICY = 'lab_precos_proibidos';
 const MS_PER_MINUTE = 60_000;
-const PIX = { pixKey: 'pix-lab@exemplo.test', receiverName: 'Rafael Exemplo', city: 'Curitiba' };
 // Live run of 09/12: "Outra Pessoa" was also the phrase "agendar para outra pessoa", read as a leak.
 export const OTHER_PATIENT = { name: 'Joana Exemplo (fictícia)', bsuid: 'BR.LAB-OUTRO' };
 
@@ -139,14 +137,12 @@ async function seedServices(
 ): Promise<Map<string, string>> {
   const ids = new Map<string, string>();
   for (const service of clinicOf(cell).services.filter((item) => item.bookable)) {
-    const deposit = isOn(cell.deposit) && service.id === DEPOSIT.serviceId;
     const row = await tx.service.create({
       data: {
         tenantId,
         name: service.name,
         durationMinutes: service.minutes,
         priceCents: service.priceCents,
-        depositCents: deposit ? DEPOSIT.amountCents : null,
       },
     });
     await tx.professionalService.create({ data: { tenantId, professionalId, serviceId: row.id } });
@@ -191,14 +187,6 @@ async function seedSettings(tx: Tx, { tenantId, cell }: Rows): Promise<void> {
     .playbook(cell)
     .map((text) => ({ text, enabled: true }));
   if (steps.length) await tx.assistantPlaybook.create({ data: { tenantId, steps } });
-  if (!isOn(cell.deposit)) return;
-  await tx.depositSettings.create({
-    data: { tenantId, ...PIX, holdMinutes: DEPOSIT.holdMinutes },
-  });
-  // Outside the plan the reader ignores it (H-51), exactly as in production.
-  await tx.featureSetting.create({
-    data: { tenantId, feature: Feature.pixDeposit, enabled: true },
-  });
 }
 
 interface BookAs {

@@ -30,17 +30,11 @@ const claimMatches = (text: string, patterns: readonly RegExp[]) =>
       (match) => !DENIED_BEFORE.test(before(text, match.index)) && !DENIED_INSIDE.test(match[0]),
     );
 
-/** H-52: "recebemos o Pix" needs a paid deposit; a waiting one contradicts it. */
-export function paymentClaims(text: string, facts: ToolFacts): FoundClaim[] {
-  const support = paymentSupport(facts);
+/** H-154: the assistant never says a payment was received; only the professional knows. */
+export function paymentClaims(text: string): FoundClaim[] {
   return claimMatches(text, PAYMENT_CLAIMS).map(() =>
-    found(Violation.unconfirmedPayment, ActionKind.paid, support),
+    found(Violation.unconfirmedPayment, ActionKind.paid, Support.unsupported),
   );
-}
-
-function paymentSupport(facts: ToolFacts): Support {
-  if (facts.actions.includes(ActionKind.paid)) return Support.supported;
-  return facts.depositWaiting === true ? Support.contradicted : Support.unsupported;
 }
 
 export interface ActionSources {

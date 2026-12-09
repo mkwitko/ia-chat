@@ -24,14 +24,13 @@ export const PROPOSAL_TOOLS = [
   AgendaToolName.waitlist,
 ] as const;
 
-/** Contact records, the unanswered question, the Pix and the booking link: guarded, not proposed. */
+/** Contact records, the unanswered question and the booking link: guarded, not proposed. */
 const RECORD_TOOLS = [
   ToolName.rename,
   ToolName.email,
   ToolName.preference,
   ToolName.preregistration,
   ToolName.unanswered,
-  ToolName.pixCharge,
   AgendaToolName.bookingLink,
 ] as const;
 

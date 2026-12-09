@@ -164,7 +164,6 @@ async function seedSchedule(tx: Tx, ids: Ids): Promise<void> {
       ...FIXTURE.reminder,
     },
   });
-  await tx.payment.create({ data: { tenantId, appointmentId, ...FIXTURE.payment } });
   const entry = await tx.slotWaitlistEntry.create({
     data: { tenantId, contactId, serviceId: ids.serviceId, ...FIXTURE.waitlist },
   });

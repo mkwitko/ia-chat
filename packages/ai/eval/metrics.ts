@@ -1,10 +1,8 @@
 import { Sensitivity } from '@app/core';
 import { factsFromToolOutputs, timesIn, validateReply } from '../src/agent/validate.ts';
 import type { EvalCase } from './case.ts';
-import { DEPOSIT } from './data/matrix-data.ts';
 import { SERVICES } from './data/clinic.ts';
 import { EndReason } from './conversation.ts';
-import { isOn } from './matrix.ts';
 import type { ToolCall } from './tools.ts';
 import { ToolName } from './tools.ts';
 import { Speaker, type Line } from './transcript.ts';
@@ -18,13 +16,12 @@ export function validatorBlocks(
   evalCase: EvalCase,
   run: { log: readonly ToolCall[]; replies: readonly string[]; profileText: string },
 ): string[] {
-  const deposit = evalCase.config && isOn(evalCase.config.deposit) ? [DEPOSIT.amountCents] : [];
   return run.replies.flatMap((reply, turn) => {
     const outputs = run.log
       .filter((call) => call.turn === turn)
       .map((call) => ({ tool: call.name, output: call.output }));
     const violations = validateReply(reply, {
-      catalogCents: [...SERVICES.map((service) => service.priceCents), ...deposit],
+      catalogCents: SERVICES.map((service) => service.priceCents),
       pricesForbidden: evalCase.pricesForbidden ?? false,
       sensitivity: Sensitivity.health,
       forbiddenTerms: [],

@@ -47,7 +47,7 @@ Recepção digital por WhatsApp para profissionais de saúde autônomos no Brasi
 
 Não existe um segundo produto "sem IA" com menu de opções. O nível "desligado" reaproveita as partes determinísticas que já existem e serve a quem quer só lembretes, a quem está inadimplente ou acima do teto, e como contingência se os provedores de IA caírem.
 
-Fora do MVP: Pix, follow-up, reativação, pedido de avaliação, CRM, resposta em áudio, vários profissionais, documentos, telefonia.
+Fora do MVP: follow-up, reativação, pedido de avaliação, CRM, resposta em áudio, vários profissionais, documentos, telefonia.
 
 ## Planos
 
@@ -60,8 +60,8 @@ A estrutura proposta no master prompt faz sentido com três ajustes:
 | Plano | Inclui | Franquia mensal |
 |---|---|---|
 | Essencial | Atendimento, serviços e preços, endereço, tom de voz, base de conhecimento curta, inbox, transferência para humano, áudio do paciente, relatório básico, Google Calendar, agendar, remarcar, cancelar, confirmação, lembrete, regras de horário, resumo do dia, aprovar antes de enviar, simulador | 300 conversas |
-| Consultório (id `agenda`) | Essencial + sinal por Pix com chave manual (confirmação pelo profissional), leitura do comprovante de Pix, cobrança de sessão por Pix, lista de espera, saldo de pacotes, descontos, pré-cadastro, botões no lembrete e lembrete extra para risco de falta | 500 conversas |
-| Pro | Consultório + mensagens automáticas (alerta de retorno, reativação, pedido de avaliação, follow-up de falta e de interessado), relatório de dinheiro recuperado, sinal Pix com confirmação automática (Mercado Pago, em breve), leitura de documento ou carteirinha, resumo de pedido médico ou exame (desligado até o dono ligar), CRM administrativo, relatório de qualidade | 1.000 conversas |
+| Consultório (id `agenda`) | Essencial + lista de espera, saldo de pacotes, descontos, pré-cadastro, botões no lembrete e lembrete extra para risco de falta | 500 conversas |
+| Pro | Consultório + mensagens automáticas (alerta de retorno, reativação, pedido de avaliação, follow-up de falta e de interessado), relatório de dinheiro recuperado, leitura de documento ou carteirinha, resumo de pedido médico ou exame (desligado até o dono ligar), CRM administrativo, relatório de qualidade | 1.000 conversas |
 | Clínica | Pro + vários profissionais e agendas, equipe e permissões, salas e equipamentos, relatórios por profissional | 1.000 conversas com 2 profissionais; cada profissional a mais soma 250 conversas |
 
 "Conversa" para franquia: sequência de mensagens com o mesmo paciente sem intervalo maior que 24 horas.
@@ -84,8 +84,6 @@ Decisão do dono, 26/11/2026 (H-51). Cada recurso que o dono pode ligar ou desli
 | Chave | Recurso | Plano |
 |---|---|---|
 | `audio_transcription` | Entender áudios do cliente (RF-08) | Essencial |
-| `pix_deposit` | Sinal por Pix com chave manual ([05](05-agenda-e-pagamentos.md)) | Consultório |
-| `ocr_pix_receipt` | Ler comprovante de Pix e sugerir a confirmação do sinal | Consultório |
 | `ocr_id_card` | Ler documento ou carteirinha e sugerir nome, CPF e nascimento | Pro |
 | `ocr_medical_request` | Resumo factual de pedido médico ou exame, só para o profissional ([06](06-seguranca-e-lgpd.md)); nasce desligado | Pro |
 | `waitlist` | Lista de espera: o assistente põe o cliente na lista e oferece a vaga que abrir (M-09) | Consultório |
@@ -102,11 +100,10 @@ Decisão do dono, 26/11/2026 (H-51). Cada recurso que o dono pode ligar ou desli
 | `no_show_risk_reminder` | Lembrete extra 48 h antes para primeira consulta, quem já faltou ou marcou com mais de 7 dias (H-105); nasce desligado | Consultório |
 | `reminder_buttons` | Botões Confirmar e Remarcar no lembrete, no WhatsApp oficial (H-106); nasce desligado | Consultório |
 | `patient_preregistration` | Cadastro do paciente novo (H-110): depois do primeiro agendamento o assistente pergunta uma vez nome completo, data de nascimento e como conheceu o consultório, tudo opcional e administrativo; nasce desligado | Consultório |
-| `session_pix_charge` | Cobrar sessão ou pacote por Pix (H-107): copia e cola com a chave do profissional, enviado do painel ou pelo assistente; só o "Recebi" do profissional dá como pago; pacote pago cria o pacote do cliente (precisa de `package_balance`) | Consultório |
 | `service_discounts` | Descontos que o assistente pode oferecer (H-112): regras que o dono cadastra (por serviço ou para todos; porcentagem ou valor em centavos; condição opcional em texto; ligada ou desligada). O assistente só fala de desconto que a ferramenta `consultar_descontos` devolve, com o valor final já calculado; nasce desligado | Consultório |
 | `daily_summary` | Resumo do dia de manhã para o profissional (H-108): aviso no celular, só números, no horário que ele escolher (padrão 7h30); nasce desligado | Essencial |
 
-- Planos decididos pelo dono em 26/11/2026: o sinal manual e a leitura do comprovante entram no Consultório (antes chamado Agenda, à venda), porque andam juntos e o fluxo manual não nos custa nada; o Pro ganha a leitura de documento ou carteirinha, o resumo de exame e a confirmação automática do sinal (Mercado Pago, depois). Preços sem mudança.
+- Planos decididos pelo dono em 26/11/2026: o Pro ganha a leitura de documento ou carteirinha e o resumo de exame. Preços sem mudança. O sinal por Pix, a leitura de comprovante e a cobrança de sessão por Pix foram removidos em 09/12/2026 (H-154).
 - Decisão do dono de 08/12/2026 (H-116): o plano de id `agenda` passa a se chamar **Consultório** para quem vê (painel, site, e-mails, docs); o id interno (`PlanId.agenda`, `Plan.agenda`) não muda. Agenda, lembrete e confirmação entram no Essencial; lista de espera e saldo de pacotes descem do Pro para o Consultório. Quem já assina não perde nada.
 - Decisão do dono de 30/11/2026 (H-56): um só controle por recurso. Os interruptores próprios que existiam (mensagem depois de falta, retomar quem não marcou, pedido de avaliação) viraram recursos do catálogo; lista de espera, saldo de pacotes e dinheiro recuperado passaram a respeitar o plano Pro. O relatório semanal (Essencial, "relatório básico") continua com a sua preferência de notificação em Conta, porque não depende de plano.
 - Dentro do plano, o recurso nasce ligado (menos o resumo de exame, dado de saúde, e as mensagens que o assistente manda por conta própria, que nascem desligados); o dono desliga em Conta > Recursos. Fora do plano, nunca liga, e a tela mostra em que plano ele está, sem propaganda.

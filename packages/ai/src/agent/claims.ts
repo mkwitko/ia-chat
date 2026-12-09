@@ -36,7 +36,6 @@ export const CATEGORY_OF = {
   [Violation.unknownTime]: ClaimCategory.time,
   [Violation.unknownSlot]: ClaimCategory.time,
   [Violation.unconfirmedAction]: ClaimCategory.action,
-  [Violation.reservedNotConfirmed]: ClaimCategory.action,
   [Violation.unconfirmedPayment]: ClaimCategory.payment,
   [Violation.unknownLink]: ClaimCategory.link,
   [Violation.unbackedClaim]: ClaimCategory.availability,

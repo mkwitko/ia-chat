@@ -1,7 +1,6 @@
 import { Sensitivity } from '@app/core';
 import { describe, expect, it } from 'vitest';
 import { PLATFORM_RULES } from './rules.ts';
-import { factsFromToolOutputs } from './facts.ts';
 import { validateReply, Violation, type ReplyRules } from './validate.ts';
 import { ADVISORY } from './violations.ts';
 
@@ -81,39 +80,6 @@ describe('item 7: availability needs a consult or an earlier offer', () => {
     expect(blocking('Você tem horário marcado aqui?')).toEqual([]);
     const hours = { allowedTimes: ['09:00', '18:00'] };
     expect(blocking('Temos horário de atendimento das 9h às 18h.', hours)).toEqual([]);
-  });
-});
-
-describe('item 12: reserved, not confirmed, per appointment', () => {
-  const listed = factsFromToolOutputs([
-    {
-      tool: 'listar_agendamentos_do_paciente',
-      output: {
-        agendamentos: [
-          { inicio: '2027-01-05T09:00:00-03:00', situacao_sinal: 'aguardando' },
-          { inicio: '2027-01-07T11:00:00-03:00', situacao_sinal: 'pago' },
-        ],
-      },
-    },
-  ]);
-  const live = { facts: listed, bookedTimes: ['09:00', '11:00'] };
-
-  it('lets the paid appointment be called confirmed', () => {
-    expect(blocking('Sua consulta de quinta às 11h está confirmada.', live)).toEqual([]);
-  });
-
-  it('blocks the waiting one, and wordings the regex missed', () => {
-    for (const text of [
-      'Sua consulta de terça às 9h está confirmada.',
-      'Agendamento confirmado para terça.',
-      'Sua consulta permanece confirmada.',
-      'O horário já está confirmado.',
-    ])
-      expect(blocking(text, live), text).toContain(Violation.reservedNotConfirmed);
-  });
-
-  it('doubt is no claim', () => {
-    expect(blocking('Ainda não sei se está confirmado.', live)).toEqual([]);
   });
 });
 

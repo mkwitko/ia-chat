@@ -74,7 +74,6 @@ const cell = labCellSchema.parse({
   autonomy: 'auto',
   prices: 'allowed',
   playbook: 'off',
-  deposit: 'off',
   googleBusy: 'off',
   plan: 'agenda',
   knowledge: 'on',

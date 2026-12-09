@@ -1,5 +1,5 @@
 // H-85: the evaluation lab. Simulated patients talk to the REAL worker turn (prefilters, Jev,
-// model, validator, agenda and deposit tools, send lock) on an isolated "_eval" database, one
+// model, validator, agenda tools, send lock) on an isolated "_eval" database, one
 // fictitious tenant per conversation seeded from a matrix cell. Only WhatsApp, Google Calendar
 // and the clock are fake. Afterwards a deterministic auditor reads the database, and one judge
 // grades naturalness (H-97: the paid lab_judge route with the weekly review's rubric, plus Jev). Every outside answer is taped; failures become replayable fixtures.

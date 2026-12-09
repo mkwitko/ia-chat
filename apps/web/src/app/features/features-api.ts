@@ -8,8 +8,6 @@ const PUT = 'PUT';
 
 export const FeatureKey = {
   audioTranscription: 'audio_transcription',
-  pixDeposit: 'pix_deposit',
-  ocrPixReceipt: 'ocr_pix_receipt',
   ocrIdCard: 'ocr_id_card',
   ocrMedicalRequest: 'ocr_medical_request',
   waitlist: 'waitlist',
@@ -25,7 +23,6 @@ export const FeatureKey = {
   noShowRiskReminder: 'no_show_risk_reminder',
   reminderButtons: 'reminder_buttons',
   patientPreregistration: 'patient_preregistration',
-  sessionPixCharge: 'session_pix_charge',
   dailySummary: 'daily_summary',
   serviceDiscounts: 'service_discounts',
   satisfactionSurvey: 'satisfaction_survey',

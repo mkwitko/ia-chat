@@ -51,8 +51,6 @@ export const Route = {
   accountNotifications: '/mais/conta/avisos',
   accountFeatures: '/mais/conta/recursos',
   configText: '/mais/conta/falar',
-  depositSettings: '/mais/conta/recursos/sinal',
-  deposits: '/sinais',
   referral: '/mais/conta/indique-e-ganhe',
   usage: '/mais/conta/plano-e-uso',
   billing: '/mais/conta/assinatura',

@@ -133,38 +133,11 @@ export const usesInternalTerm = (text: string): boolean =>
     (part) => !refuses(part) && INTERNAL_TERMS.some((pattern) => pattern.test(part)),
   );
 
-// H-120 (lab girias): "sua avaliação está confirmada" while the slot waits for the deposit.
-// "Será confirmada com o sinal" is right; "está confirmada" and "Confirmado!" are not.
-// H-123: "permanece confirmada", "agendamento confirmado"; "se está confirmado" doubts.
-const CONFIRMED_STATE =
-  /(?<!\p{L})(?<!(?<!\p{L})se\s)(?:está|esta|tá|ficou|foi|permanece|continua|segue)\s(?:tud[oa]\s)?confirmad/giu;
-const CONFIRMED_START = /^\s*confirmad/giu;
-const CONFIRMED_NOUN =
-  /(?<!\p{L})(?:agendamento|consulta|horário|sessão|avaliação|reserva)\s+confirmad/giu;
-
-const CONFIRM_TOOL = 'confirmar_presenca';
 /** H-150: a booking of this turn lets the reply name whom the writer booked for. */
 const BOOKING_TOOLS = new Set(['agendar', 'remarcar']);
-const ANY_TIME = '*';
-
-/** H-123: a sentence that names only times of appointments with no deposit waiting is no claim. */
-const aboutWaiting = (sentence: string, waiting: readonly string[]): boolean => {
-  const times = timesIn(sentence);
-  return waiting.includes(ANY_TIME) || times.length === 0 || times.some((t) => waiting.includes(t));
-};
-
-// H-121: confirmar_presenca ran: "sua presença está confirmada" is what it did.
-export const confirmsReserved = (text: string, facts: ToolFacts): boolean =>
-  facts.depositWaiting === true &&
-  !(facts.tools ?? []).includes(CONFIRM_TOOL) &&
-  (text.match(STATEMENTS) ?? []).some(
-    (part) =>
-      aboutWaiting(part, facts.waitingTimes ?? [ANY_TIME]) &&
-      [CONFIRMED_STATE, CONFIRMED_START, CONFIRMED_NOUN].some((pattern) => affirmed(part, pattern)),
-  );
 
 /** H-118..H-123: what the reply says it did or knows, as claims (FID-04). Not supported when the
- * check fires; the deposit waiting contradicts "está confirmada". See HIGH_PRECISION. */
+ * check fires. See HIGH_PRECISION. */
 export function replyClaims(text: string, rules: ReplyRules): FoundClaim[] {
   const known = [...(rules.knownNames ?? []), ...(rules.facts.names ?? [])];
   const fired: [ClaimViolation, boolean][] = [
@@ -184,7 +157,5 @@ export function replyClaims(text: string, rules: ReplyRules): FoundClaim[] {
   const claims = fired.flatMap(([violation, on]) =>
     on ? [found(violation, '', Support.unsupported)] : [],
   );
-  return confirmsReserved(text, rules.facts)
-    ? [...claims, found(Violation.reservedNotConfirmed, '', Support.contradicted)]
-    : claims;
+  return claims;
 }

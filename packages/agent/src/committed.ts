@@ -1,8 +1,8 @@
-import { AppointmentStatus, latestOffers, PaymentStatus, WaitlistStatus, type Tx } from '@app/db';
+import { AppointmentStatus, latestOffers, WaitlistStatus, type Tx } from '@app/db';
 import { whenLabel, windowLabel } from './proposal.ts';
 
-// Spec 04, "Contexto do prompt": what the agenda says now, read from the appointments and
-// payments tables (the only source of truth). A write that committed while its reply was
+// Spec 04, "Contexto do prompt": what the agenda says now, read from the appointments table
+// (the only source of truth). A write that committed while its reply was
 // discarded (turn changed, draft discarded) still shows here, so the next turn knows it.
 
 const LIVE: AppointmentStatus[] = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
@@ -15,21 +15,13 @@ const STATUS: Record<AppointmentStatus, string> = {
   [AppointmentStatus.no_show]: 'faltou',
 };
 
-/** H-52: the deposit as the payments table has it; never an amount the reply could misquote. */
-const DEPOSIT_WAITING = 'sinal pendente';
-const DEPOSIT: Partial<Record<PaymentStatus, string>> = {
-  [PaymentStatus.pending]: DEPOSIT_WAITING,
-  [PaymentStatus.held]: DEPOSIT_WAITING,
-  [PaymentStatus.paid]: 'sinal pago',
-};
-
 const DONE_PREFIX = 'Agendamento feito nesta conversa: ';
 const MOVED_PREFIX = 'Remarcação feita nesta conversa: ';
 const CANCELLED_PREFIX = 'Cancelamento feito nesta conversa: ';
 const WAITLIST_PREFIX = 'Entrada na lista de espera feita nesta conversa (continua valendo): ';
 const LAST_INSTANT_MS = 1;
 const ID_LABEL = ' — agendamento: ';
-const INCLUDE = { service: true, payments: true } as const;
+const INCLUDE = { service: true } as const;
 
 interface Row {
   id: string;
@@ -37,7 +29,6 @@ interface Row {
   status: AppointmentStatus;
   rescheduledFromId: string | null;
   service: { name: string };
-  payments: { status: PaymentStatus }[];
 }
 
 export interface CommittedScope {
@@ -147,9 +138,7 @@ async function offerLines(tx: Tx, scope: CommittedScope): Promise<string[]> {
 }
 
 function line(row: Row, timezone: string): string {
-  const deposit = row.payments.map((payment) => DEPOSIT[payment.status]).find(Boolean);
-  const state = deposit ? `${STATUS[row.status]}, ${deposit}` : STATUS[row.status];
-  return `${row.service.name}, ${whenLabel(row.startsAt, timezone)} (${state})`;
+  return `${row.service.name}, ${whenLabel(row.startsAt, timezone)} (${STATUS[row.status]})`;
 }
 
 /**

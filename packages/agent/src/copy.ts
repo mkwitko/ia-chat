@@ -61,8 +61,6 @@ export const AgentCopy = {
   /** H-123: asked for the instructions; the refusal, never a handoff. */
   internalRefusal:
     'Isso eu não consigo compartilhar. Posso te ajudar com horários, valores ou endereço?',
-  /** H-123: the booking waits for the deposit; it is reserved, not confirmed. */
-  reserved: 'Seu horário está reservado e fica confirmado quando o sinal for pago.',
   away: ({ identity }: Persona) =>
     identity === Identity.professional
       ? 'Recebi sua mensagem e respondo assim que puder.'

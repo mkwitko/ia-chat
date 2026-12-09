@@ -12,7 +12,6 @@ const POST = 'POST';
 const HASH = /^#/;
 
 export const LinkState = { open: 'open', closed: 'closed' } as const;
-export const DEPOSIT_REQUIRED = 'deposit_required';
 export const SLOT_TAKEN = 'slot_taken';
 
 export interface LinkService {
@@ -21,8 +20,6 @@ export interface LinkService {
   minutes: number;
   /** Null when the specialty forbids showing prices. */
   priceCents: number | null;
-  /** Booked on WhatsApp, where the Pix code of the deposit goes. */
-  deposit: boolean;
 }
 
 export interface Booked {

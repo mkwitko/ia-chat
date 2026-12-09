@@ -71,8 +71,6 @@ async function businessOf(tx: Tx, tenantId: string) {
       minutes: service.durationMinutes,
       // The specialty policy may forbid prices (spec 11): then none goes to the page.
       priceCents: pricesForbidden ? null : service.priceCents,
-      // H-52: a deposit service is booked on WhatsApp, where the Pix code goes.
-      deposit: Boolean(service.depositCents),
     })),
   };
 }
@@ -101,7 +99,7 @@ async function freeSlots(request: FastifyRequest, reply: FastifyReply) {
   const slots = await request.server.db
     .withTenant(tenantId, async (tx) => {
       const service = await patientService(tx, body.data.serviceId);
-      if (!service || service.depositCents) return null;
+      if (!service) return null;
       const { durationMinutes } = service;
       const { contactId } = link;
       return linkSlots(tx, { serviceId: service.id, contactId, durationMinutes, calendar, now });

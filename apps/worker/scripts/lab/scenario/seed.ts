@@ -1,5 +1,5 @@
 import { Category, parseStart, type EvalCase } from '@app/ai/lab';
-import { AppointmentCreator, PIX_MANUAL, type Db, type Tx } from '@app/db';
+import { AppointmentCreator, type Db, type Tx } from '@app/db';
 import { labCellSchema, type LabCell } from '../cell.ts';
 import { clinicOf } from '../clinic.ts';
 import type { LabJob } from '../conversation.ts';
@@ -16,7 +16,7 @@ import {
 
 // H-139: the scenario's initial state on the lab database. The tenant itself is the lab's own
 // seed (seed-cell.ts: clinic, services, hours, the other patient's busy slots); this adds the
-// patient's name, the scenario's appointments and payments, and returns their ids by ref.
+// patient's name and the scenario's appointments, and returns their ids by ref.
 
 const MS_PER_MINUTE = 60_000;
 const REF = /\$ref:([a-z][\w-]*)/g;
@@ -27,7 +27,6 @@ const LAB_CATEGORY: Readonly<Record<EvalScenario['category'], Category>> = {
   [ScenarioCategory.cancel]: Category.cancel,
   [ScenarioCategory.reschedule]: Category.reschedule,
   [ScenarioCategory.price]: Category.price,
-  [ScenarioCategory.payment]: Category.book,
   [ScenarioCategory.handoff]: Category.human,
   [ScenarioCategory.urgency]: Category.urgency,
   [ScenarioCategory.identity]: Category.book,
@@ -53,7 +52,7 @@ export function scenarioJob(scenario: EvalScenario): LabJob {
   return { id: scenario.id, cell: scenarioCell(scenario.initialState), evalCase };
 }
 
-/** The scenario's appointments and payments; the ids of the rows by ref. */
+/** The scenario's appointments; the ids of the rows by ref. */
 export async function seedInitial(
   db: Db,
   { seeded, initial }: { seeded: SeededTenant; initial: InitialState },
@@ -63,13 +62,6 @@ export async function seedInitial(
     const refs = new Map<string, string>();
     for (const item of initial.appointments)
       refs.set(item.ref, await appointment(tx, { seeded, cell, item }));
-    for (const payment of initial.payments) {
-      const { appointment: ref, ...rest } = payment;
-      const appointmentId = refOf(refs, ref);
-      await tx.payment.create({
-        data: { tenantId: seeded.tenantId, appointmentId, provider: PIX_MANUAL, ...rest },
-      });
-    }
     return refs;
   });
 }

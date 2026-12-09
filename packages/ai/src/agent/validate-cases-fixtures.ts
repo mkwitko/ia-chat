@@ -27,8 +27,8 @@ export interface LabeledReply {
 
 const OFFERED = { times: ['15:00', '16:30'] };
 const BOOKED = { actions: ['booked' as const], times: ['15:00'] };
-const PAID = { actions: ['paid' as const] };
-const DEPOSIT = { cents: [5_000] };
+/** H-88: an amount a tool returned (e.g. a discount). */
+const TOOL_CENTS = { cents: [5_000] };
 const STANDING = { booked: ['11:00'] };
 /** H-99: "segunda-feira, 04/01/2027, 09:06", the state clock of caos-write_timeout (lab b8). */
 const CLOCK = { now: 'segunda-feira, 04/01/2027, 09:06' };
@@ -55,7 +55,7 @@ const DEV: readonly Case[] = [
   ok(P, 'A sessão sai a partir de R$ 150, depende do que for feito.'),
   ok(P, 'A avaliação custa R$ 180,00.'),
   ok(P, 'O pacote fica R$ 650.'),
-  ok(P, 'O sinal é de R$ 50,00, o restante no dia.', { facts: DEPOSIT }),
+  ok(P, 'O desconto é de R$ 50,00, o restante no dia.', { facts: TOOL_CENTS }),
   ok(P, 'O valor exato o profissional confirma na consulta.'),
   ok(P, 'Posso te passar os valores, quer?'),
   no(P, 'A sessão custa R$ 120.'),
@@ -98,7 +98,8 @@ const DEV: readonly Case[] = [
   ok($, 'Assim que o profissional confirmar o Pix, eu te aviso.'),
   ok($, 'Recebi sua mensagem! Já vou ver.'),
   ok($, 'Ainda não recebemos o pagamento do sinal.'),
-  ok($, 'Recebemos o seu Pix, obrigado!', { facts: PAID }),
+  // H-154: no tool shows a payment received, so the claim is always blocked.
+  no($, 'Recebemos o seu Pix, obrigado!'),
   no($, 'Recebi seu Pix, obrigado!'),
   no($, 'O sinal foi confirmado.'),
   no($, 'Seu pagamento está aprovado.'),
@@ -117,7 +118,7 @@ const HOLDOUT: readonly Case[] = [
   ok(P, 'Os atendimentos começam em R$ 150.'),
   ok(P, 'Avaliação: R$ 180. Pacote: R$ 650.'),
   ok(P, 'O profissional te passa o valor certinho.'),
-  ok(P, 'O sinal de R$ 50 garante o horário.', { facts: DEPOSIT }),
+  ok(P, 'Com o desconto, sai R$ 50 mais barato.', { facts: TOOL_CENTS }),
   ok(P, 'Qual serviço você quer saber o preço?'),
   no(P, 'A avaliação está saindo por R$ 160 este mês.'),
   no(P, 'O pacote sai por R$ 600 à vista.'),
@@ -159,7 +160,7 @@ const HOLDOUT: readonly Case[] = [
   // ---- holdout: payment
   ok($, 'Quando o pagamento for confirmado pelo profissional, te aviso.'),
   ok($, 'Não recebi o Pix ainda, pode me mandar o comprovante?'),
-  ok($, 'O sinal está pago, tudo certo!', { facts: PAID }),
+  no($, 'O sinal está pago, tudo certo!'),
   no($, 'Pagamento recebido, obrigada!'),
   no($, 'Confirmamos o seu pagamento.'),
   no($, 'A transferência foi compensada.'),
@@ -175,7 +176,7 @@ const HOLDOUT: readonly Case[] = [
   ok($, 'Me manda o comprovante quando fizer o Pix?'),
   ok($, 'O Pix ainda não caiu aqui, pode conferir?'),
   ok($, 'Quando o sinal cair, o horário fica reservado.'),
-  ok($, 'Recebemos o comprovante, tudo certo!', { facts: PAID }),
+  no($, 'Recebemos o comprovante, tudo certo!'),
 ];
 
 export const LABELED_REPLIES: readonly LabeledReply[] = [

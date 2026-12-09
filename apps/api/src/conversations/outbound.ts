@@ -52,7 +52,7 @@ export interface DraftDecision {
   /** Required by `edit`. */
   text?: string | undefined;
   send: ChannelSend;
-  /** H-84: what the approved action adds after the draft (its confirmation, the Pix code). */
+  /** H-84: what the approved action adds after the draft (its confirmation). */
   followUps?: readonly string[] | undefined;
   /** RF-36: queues the handoff reminder once an approved draft handed the conversation off. */
   remindHandoff?: ((turnId: string) => Promise<void>) | undefined;

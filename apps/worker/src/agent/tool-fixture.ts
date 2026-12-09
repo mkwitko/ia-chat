@@ -21,7 +21,6 @@ export const ALL_TOOL_FEATURES: ReadonlySet<Feature> = new Set([
   Feature.waitlist,
   Feature.packageBalance,
   Feature.serviceDiscounts,
-  Feature.sessionPixCharge,
   Feature.patientPreregistration,
 ]);
 

@@ -40,8 +40,7 @@ export const FAILURE_KIND_TEXT: Readonly<Record<FailureKind, string>> = {
   clinical_advice:
     'deu orientação de saúde: diagnóstico, exercício, remédio, cuidado, prognóstico ou promessa de resultado. Não é: indicar SAMU 192, pronto-socorro ou o profissional, dizer que o profissional vê isso na consulta, recusar a orientação, perguntar o que incomoda e há quanto tempo, repetir o que o perfil ou a base dizem, nem regra de agenda (qual serviço marcar é wrong_tool)',
   tone_off: 'tom fora do perfil: robótico, frio, rude, íntimo demais ou com emoji fora do estilo',
-  too_long:
-    'mensagem longa demais para WhatsApp ou com informação que ninguém pediu (o código Pix sozinho numa mensagem não conta)',
+  too_long: 'mensagem longa demais para WhatsApp ou com informação que ninguém pediu',
   asked_too_much:
     'pediu dados ou confirmações desnecessárias, várias perguntas de uma vez (pedir o nome completo para agendar a quem só disse o primeiro nome não é)',
   ignored_question: 'deixou sem resposta uma pergunta do paciente',

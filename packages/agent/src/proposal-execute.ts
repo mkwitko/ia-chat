@@ -10,8 +10,7 @@ import {
   type Calendars,
   type Db,
 } from '@app/db';
-import { depositHold, pixCharge } from './deposit-hold.ts';
-import { proposalDone, proposalHeld, type Proposal } from './proposal.ts';
+import { proposalDone, type Proposal } from './proposal.ts';
 import { AgendaToolName } from './shared-tools.ts';
 
 // H-84: the professional approved a draft that carries a proposal. The action runs here through
@@ -77,12 +76,7 @@ async function book(
     tx.service.findFirst({ where: { id: proposal.serviceId, active: true } }),
   );
   if (!service) return { ok: false, error: AgendaError.serviceNotFound };
-  const deposit = await depositHold(scope, service);
   const key = keyOf(scope, proposal.action, proposal.startsAt);
-  // H-111: a replay finds the booking by its key; the Pix code went out with the first approval.
-  const replay = await db.withTenant(tenantId, (tx) =>
-    tx.appointment.findFirst({ where: { idempotencyKey: key }, select: { id: true } }),
-  );
   const result = await bookAppointment(db, {
     tenantId,
     contactId,
@@ -93,15 +87,9 @@ async function book(
     createdBy: AppointmentCreator.ai,
     now,
     calendar,
-    deposit,
     turn: turnOf(scope),
   });
-  if (!result.ok) return result;
-  const charge =
-    deposit && !replay && (await pixCharge(db, { tenantId, appointmentId: result.value.id }));
-  return charge
-    ? { ok: true, messages: [proposalHeld(proposal), charge.code] }
-    : { ok: true, messages: [proposalDone(proposal)] };
+  return done(proposal, result);
 }
 
 function moveRequest(scope: ProposalScope, proposal: Of<typeof AgendaToolName.reschedule>) {

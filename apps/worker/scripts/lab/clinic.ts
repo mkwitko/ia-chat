@@ -28,8 +28,8 @@ import {
 
 // H-89: the clinic a cell's tenant is seeded with. The battery's fictitious clinic by default;
 // `--profile pilot` swaps in the pilot's (seed-pilot.ts) and keeps the cell's tone, identity,
-// autonomy, plan and knowledge switches, with the pilot's own settings (prices allowed, no
-// deposit, his roteiro). The judge's facts follow the same clinic.
+// autonomy, plan and knowledge switches, with the pilot's own settings (prices allowed, his
+// roteiro). The judge's facts follow the same clinic.
 
 const MINUTES_PER_HOUR = 60;
 const bullet = (text: string) => '- ' + text;
@@ -106,7 +106,6 @@ export function pilotCell(cell: LabCell): LabCell {
   return labCellSchema.parse({
     ...cell,
     prices: PriceRule.allowed,
-    deposit: Toggle.off,
     playbook: Toggle.on,
     profile: LabProfile.pilot,
   });

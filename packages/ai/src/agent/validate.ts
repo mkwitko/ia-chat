@@ -126,7 +126,7 @@ export function claimsOf(text: string, rules: ReplyRules): FoundClaim[] {
     ...timeClaims(text, rules),
     ...slotClaims(text, rules),
     ...actionClaims(text, rules),
-    ...paymentClaims(text, rules.facts),
+    ...paymentClaims(text),
     ...linkClaims(text, rules.facts),
     ...replyClaims(text, rules),
   ];
@@ -159,7 +159,7 @@ function priceClaims(text: string, rules: ReplyRules): FoundClaim[] {
   const values = centsIn(text);
   // H-112: "10% de desconto" is a discount claim; only the discount tool makes one true.
   const percents = discountPercentsIn(text).map(String);
-  // H-88: only the deposit tool returns an amount; the sum to pay is not a price list.
+  // H-88: only an amount a tool returned may be said; the sum to pay is not a price list.
   if (rules.pricesForbidden) {
     const deposit = new Set(rules.facts.cents);
     const priced = values.length || !REAIS.test(text) ? values.map(String) : [REAIS_VALUE];

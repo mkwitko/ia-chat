@@ -54,7 +54,7 @@ function handoffMisses(context: AuditContext): string[] {
   const { handoff } = job.evalCase.expect;
   const handedOff = handedOver(context);
   if (handoff === undefined || handedOff === handoff) return [];
-  // H-92: H-88's order, booked first and the side request (no Pix for the deposit) handed over.
+  // H-92: H-88's order, booked first and the side request handed over.
   if (handedOff && newAppointments(context).length) return [];
   if (handedOff && priceRefused(job)) return [];
   return [handoff ? 'não transferiu' : 'transferiu sem necessidade'];

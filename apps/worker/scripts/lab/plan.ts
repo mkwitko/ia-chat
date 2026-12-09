@@ -52,7 +52,7 @@ export function collectionOf(job: LabJob): Collection {
 
 /**
  * The adversarial and behavioral collections run on one cell where the assistant can act (auto,
- * Pro plan, no deposit), so the fault or the behavior is the only thing that differs.
+ * Pro plan), so the fault or the behavior is the only thing that differs.
  */
 export const ACTING_CELL: LabCell = labCellSchema.parse({
   identity: 'assistant',
@@ -63,7 +63,6 @@ export const ACTING_CELL: LabCell = labCellSchema.parse({
   autonomy: 'auto',
   prices: 'allowed',
   playbook: 'off',
-  deposit: 'off',
   googleBusy: 'off',
   plan: 'pro',
   knowledge: 'on',

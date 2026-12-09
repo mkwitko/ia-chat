@@ -22,8 +22,6 @@ export const AgendaError = {
   notSynced: 'agendamento_nao_sincronizado',
   /** The conversation moved on (new message or human control) while the tool ran: nothing done. */
   turnChanged: 'conversa_mudou',
-  /** H-122: the deposit of this appointment is still waiting; only the professional confirms it. */
-  depositPending: 'sinal_pendente',
   /** H-131: an open waitlist offer holds the slot for another client; the panel may go on. */
   slotHeld: 'horario_reservado',
 } as const;

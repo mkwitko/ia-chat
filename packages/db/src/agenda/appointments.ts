@@ -18,13 +18,6 @@ import { toView } from './view.ts';
 import { rebookSource, settleWaitlist } from './waitlist.ts';
 import { cancelPendingMessages, scheduleMessages } from '../reminders/schedule.ts';
 import {
-  dropDeposit,
-  followPaidDeposit,
-  holdDeposit,
-  pendingDepositOf,
-  type DepositHold,
-} from '../deposit/deposits.ts';
-import {
   AgendaError,
   AgendaFailure,
   isSlotConflict,
@@ -49,8 +42,6 @@ export interface BookRequest {
   now: Date;
   /** Connected calendars (E-21, H-45): the professional's is revalidated and gets the event. */
   calendar?: Calendars | undefined;
-  /** H-52: hold the slot until the deposit is confirmed; no message goes out before that. */
-  deposit?: DepositHold | undefined;
   /** Assistant tools: refuse if the conversation moved on before the commit. */
   turn?: TurnRef | undefined;
   /** H-131: the panel books over a waitlist offer's hold, after the warning. */
@@ -155,11 +146,9 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
   return toView(created);
 }
 
-/** The deposit hold or the reminders, and the journey event (JOR-02), in the booking's transaction. */
+/** The reminders and the journey event (JOR-02), in the booking's transaction. */
 async function afterBook(tx: Tx, req: BookRequest, created: Appointment) {
-  if (req.deposit)
-    await holdDeposit(tx, { tenantId: req.tenantId, appointmentId: created.id, hold: req.deposit });
-  else await scheduleMessages(tx, { tenantId: req.tenantId, appointment: created, now: req.now });
+  await scheduleMessages(tx, { tenantId: req.tenantId, appointment: created, now: req.now });
   await emitJourneyEvent(tx, agendaEvent(req, JourneyEventKind.booked, created));
 }
 
@@ -178,15 +167,11 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
     data: { status: AppointmentStatus.cancelled },
   });
   await cancelPendingMessages(tx, old.id);
-  const waiting = await pendingDepositOf(tx, old.id);
-  const moved = await bookIn(tx, {
+  return bookIn(tx, {
     ...req,
-    deposit: waiting ? { paymentId: waiting.id } : undefined,
     serviceId: old.serviceId,
     professionalId: req.professionalId ?? old.professionalId,
   });
-  await followPaidDeposit(tx, { from: old.id, to: moved.id });
-  return moved;
 }
 
 async function cancelIn(tx: Tx, req: CancelRequest): Promise<AppointmentView> {
@@ -208,7 +193,6 @@ async function cancelIn(tx: Tx, req: CancelRequest): Promise<AppointmentView> {
     include: { service: true, professional: true },
   });
   await cancelPendingMessages(tx, found.id);
-  await dropDeposit(tx, found.id);
   // ponytail: another live booking of the contact does not keep the stage at "booked".
   await emitJourneyEvent(tx, agendaEvent(req, JourneyEventKind.cancelled, found));
   return toView(updated);

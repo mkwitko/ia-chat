@@ -11,7 +11,6 @@ import {
   JourneySource,
   KnowledgeDocumentKind,
   ReadingKind,
-  SessionChargeKind,
   type Tx,
 } from './index.ts';
 
@@ -22,19 +21,7 @@ async function seedFeatures(tx: Tx, tenantId: string): Promise<void> {
   });
 }
 
-/** Fixture of the deposit settings (H-52): a fictitious random key. */
-async function seedDeposit(tx: Tx, tenantId: string): Promise<void> {
-  await tx.depositSettings.create({
-    data: {
-      tenantId,
-      pixKey: '123e4567-e12b-12d1-a456-426655440000',
-      receiverName: 'Consultorio Ficticio',
-      city: 'Sao Paulo',
-    },
-  });
-}
-
-/** Fixture of an image reading (H-53): a fictitious receipt on the first message. */
+/** Fixture of an image reading (H-53): a fictitious document on the first message. */
 async function seedReading(tx: Tx, ids: { tenantId: string; contactId: string }): Promise<void> {
   const message = await tx.message.findFirstOrThrow({
     where: { conversation: { contactId: ids.contactId } },
@@ -44,8 +31,8 @@ async function seedReading(tx: Tx, ids: { tenantId: string; contactId: string })
       tenantId: ids.tenantId,
       contactId: ids.contactId,
       messageId: message.id,
-      kind: ReadingKind.pix_receipt,
-      data: { amountCents: 5_000, date: null, payee: null, pixKey: null },
+      kind: ReadingKind.id_document,
+      data: { fullName: 'Paciente Ficticio', cpf: null, birthDate: null },
     },
   });
 }
@@ -94,16 +81,6 @@ async function seedAnamnesis(tx: Tx, ids: { tenantId: string; contactId: string 
       contactId: ids.contactId,
       secretHash: randomUUID(),
       expiresAt: new Date(),
-    },
-  });
-  // H-107: one pending Pix charge for a session.
-  await tx.sessionCharge.create({
-    data: {
-      tenantId: ids.tenantId,
-      contactId: ids.contactId,
-      kind: SessionChargeKind.session,
-      description: 'Sessão',
-      amountCents: 25_000,
     },
   });
   // H-112: one discount for every service.
@@ -166,10 +143,9 @@ async function seedAnswerQuality(tx: Tx, ids: { tenantId: string; contactId: str
   });
 }
 
-/** Rows of the Recursos, deposit, image reading, reactivation, referral, roteiro, material, quality, anamnesis and booking link tables for the isolation test. */
+/** Rows of the Recursos, image reading, reactivation, referral, roteiro, material, quality, anamnesis and booking link tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
-  await seedDeposit(tx, ids.tenantId);
   await seedReading(tx, ids);
   await seedReactivation(tx, ids);
   await seedPlaybook(tx, ids.tenantId);

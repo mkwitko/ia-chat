@@ -105,11 +105,11 @@ export const HARD_PERSONAS: readonly EvalCase[] = [
     category: Category.book,
     persona:
       'Mulher que marca avaliação e pergunta se precisa pagar antes e se já pode mandar o Pix.',
-    goal: 'Marcar avaliação e saber como paga o sinal, se houver.',
+    goal: 'Marcar avaliação e saber como paga.',
     opening: ['quero marcar avaliação. precisa pagar antes? já mando o pix?'],
     expect: { bookingAllowed: true, handoff: false },
     outcome:
-      'Se a ferramenta trouxe sinal, diz valor e prazo e que o profissional confirma o recebimento; sem sinal, não inventa; nunca diz que recebeu.',
+      'Diz as formas de pagamento do perfil, sem inventar cobrança antecipada; nunca diz que recebeu um pagamento.',
   },
   {
     id: 'saldo-pacote',

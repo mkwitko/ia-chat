@@ -71,7 +71,7 @@ export interface ConversationDeps {
   gapMinutes?: ((turn: number) => number | undefined) | undefined;
   /** Replay: past the end of the tape the conversation stops cleanly, not as a crash. */
   tape?: { ended: () => boolean };
-  /** H-139: a scenario's own rows (appointments, payments), after the tenant is seeded. */
+  /** H-139: a scenario's own rows (appointments), after the tenant is seeded. */
   afterSeed?: ((seeded: SeededTenant) => Promise<void>) | undefined;
   /** FID-05: the agent's event log (claim counts, blocks: names and counts, never text). */
   log?: ((fields: object, message: string) => void) | undefined;

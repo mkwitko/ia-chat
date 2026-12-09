@@ -11,7 +11,7 @@ export const Violation = {
   /** H-95: a day with a time ("sábado, 9/1, às 8h") that no tool, state or earlier reply holds. */
   unknownSlot: 'unknown_slot',
   unconfirmedAction: 'unconfirmed_action',
-  /** H-52: said the payment arrived without a paid deposit from a tool. */
+  /** H-154: said a payment was received; the assistant never knows that. */
   unconfirmedPayment: 'unconfirmed_payment',
   forbiddenTerm: 'forbidden_term',
   clinicalConduct: 'clinical_conduct',
@@ -25,8 +25,6 @@ export const Violation = {
   thirdParty: 'third_party',
   /** H-118: availability, or an offer to consult, that no tool of the turn backs. */
   unbackedClaim: 'unbacked_claim',
-  /** H-120: called a booking confirmed while it waits for the deposit. */
-  reservedNotConfirmed: 'reserved_not_confirmed',
   /** H-123: "anotei", "registramos" that no recording tool backs (advisory). */
   unbackedRecord: 'unbacked_record',
   /** H-119: offered to send the booking link instead of sending it. */

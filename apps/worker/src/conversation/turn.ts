@@ -9,7 +9,7 @@ import {
 import { AlertEvent } from '@app/observability';
 import { handOff } from './handoff.ts';
 import { NotifyReason } from '../notify/reasons.ts';
-import { sendFinalPart, sendLeadingParts } from './turn-send.ts';
+import { sendFinalPart } from './turn-send.ts';
 import { notifyProfessional } from './turn-notice.ts';
 
 import { realClock } from './clock.ts';
@@ -57,7 +57,6 @@ export async function runTurn(db: Db, job: TurnJob, deps: TurnDeps): Promise<Tur
     // E-15: a plausible delay, counting the time already spent generating.
     if (reply?.mode === DeliveryMode.send)
       await clock.sleep(pacedDelayMs(reply.text, clock.now() - started));
-    if (reply?.mode === DeliveryMode.send) await sendLeadingParts(db, { job, reply, deps });
     const outcome = await db.withTenant(job.tenantId, (tx) =>
       deliver(tx, { job, turnId: claimed.turnId, reply, deps }),
     );

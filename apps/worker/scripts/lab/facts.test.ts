@@ -27,7 +27,7 @@ const SLOT_TOOL = {
 } as const;
 const result = { text: 'ok', messages: [SLOT_TOOL] } as unknown as GenerateResult;
 const gateway = { generate: () => Promise.resolve(result) } as unknown as AiGateway;
-const EMPTY_SNAPSHOT = { offered: [], appointments: [], payments: [] } as unknown as Snapshot;
+const EMPTY_SNAPSHOT = { offered: [], appointments: [] } as unknown as Snapshot;
 const persona = ALL_PERSONAS[0];
 
 describe('fact collector', () => {

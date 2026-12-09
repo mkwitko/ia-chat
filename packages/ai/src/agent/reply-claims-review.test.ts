@@ -84,15 +84,9 @@ describe('links that are not the booking link (H-121)', () => {
   });
 });
 
-describe('presence confirmed while a deposit waits (H-121)', () => {
+describe('presence confirmed (H-121)', () => {
   it('confirmar_presenca makes "presença confirmada" true', () => {
-    const facts = factsFromToolOutputs([
-      {
-        tool: 'listar_agendamentos_do_paciente',
-        output: { agendamentos: [{ situacao_sinal: 'aguardando' }] },
-      },
-      { tool: 'confirmar_presenca', output: { ok: true } },
-    ]);
+    const facts = factsFromToolOutputs([{ tool: 'confirmar_presenca', output: { ok: true } }]);
     expect(validateReply('Sua presença está confirmada!', rules({ facts }))).toEqual([]);
   });
 });

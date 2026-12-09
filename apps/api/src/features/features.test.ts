@@ -50,7 +50,7 @@ describe('features API', () => {
     const data = await view();
     expect(data.plan).toBe(PlanId.essencial);
     expect(stateOf(data, Feature.audioTranscription)).toMatchObject({ enabled: true });
-    expect(stateOf(data, Feature.pixDeposit)).toMatchObject({
+    expect(stateOf(data, Feature.waitlist)).toMatchObject({
       included: false,
       enabled: false,
       plan: PlanId.agenda,
@@ -58,10 +58,10 @@ describe('features API', () => {
   });
 
   it('refuses to turn on a feature outside the plan and saves nothing', async () => {
-    const reply = await call('PUT', { features: { [Feature.pixDeposit]: true } });
+    const reply = await call('PUT', { features: { [Feature.waitlist]: true } });
     expect(reply.statusCode).toBe(422);
     expect(reply.json<{ error: string }>().error).toBe('feature_not_in_plan');
-    expect(stateOf(await view(), Feature.pixDeposit)?.enabled).toBe(false);
+    expect(stateOf(await view(), Feature.waitlist)?.enabled).toBe(false);
   });
 
   it('turns an included feature off and on, with audit', async () => {
@@ -69,7 +69,7 @@ describe('features API', () => {
     const off = await call('PUT', { features: { [Feature.ocrIdCard]: false } });
     expect(off.statusCode).toBe(200);
     expect(stateOf(off.json<View>(), Feature.ocrIdCard)?.enabled).toBe(false);
-    expect(stateOf(off.json<View>(), Feature.pixDeposit)?.enabled).toBe(true);
+    expect(stateOf(off.json<View>(), Feature.waitlist)?.enabled).toBe(true);
     await call('PUT', { features: { [Feature.ocrIdCard]: true } });
     expect(stateOf(await view(), Feature.ocrIdCard)?.enabled).toBe(true);
     const audits = await ctx.db.withTenant(tenantId, (tx) =>

@@ -16,8 +16,6 @@ export const ToolName = {
   discounts: 'consultar_descontos',
   /** H-110: optional administrative pre-registration (full name, birth date, how they found us). */
   preregistration: 'registrar_cadastro_do_contato',
-  /** H-107: the Pix to pay a session or package; the code is sent by the system. */
-  pixCharge: 'enviar_pix_de_pagamento',
   /** JOR-03 (H-127): period, weekdays or service the patient said about himself; enumerated values. */
   preference: 'registrar_preferencia_do_paciente',
 } as const;
@@ -52,8 +50,6 @@ export const MAX_QUESTION_LENGTH = 300;
 
 export interface ToolEffects {
   handoff: boolean;
-  /** H-52: the Pix "copia e cola" the turn sends in its own message after the answer. */
-  pixCode?: string;
   /** H-83: the booking link the tool made; the turn makes sure the reply carries it. */
   bookingLink?: string;
   /** H-84, approve mode: what the effect tool would do; runs when the professional approves. */

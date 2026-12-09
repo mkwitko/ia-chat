@@ -1,13 +1,12 @@
 import { proposalSchema, type Proposal } from '@app/agent';
 import { patientCentsIn, timesIn as validatorTimes, type ToolFacts } from '@app/ai';
 import { Speaker } from '@app/ai/lab';
-import { DEPOSIT, isOn, PriceRule } from '@app/ai/lab';
+import { PriceRule } from '@app/ai/lab';
 import {
   AppointmentCreator,
   AppointmentStatus,
   Autonomy,
   ConversationControl,
-  PaymentStatus,
   TurnState,
   type Db,
 } from '@app/db';
@@ -107,7 +106,7 @@ function effectFindings({ job, run, snapshot }: AuditContext): Finding[] {
     found.push(
       finding(Invariant.approveEffect, Cluster.tool, `${String(unapproved.length)} criados`),
     );
-  return [...found, ...depositFindings({ job, run, snapshot }, made)];
+  return found;
 }
 
 /** H-84: the proposals of drafts the professional approved (sent); only these may act. */
@@ -122,25 +121,6 @@ const proposed = (proposal: Proposal, item: Appointment) =>
 const onAppointment = (proposal: Proposal, id: string) =>
   'appointmentId' in proposal && proposal.appointmentId === id;
 
-/** A booked service with a deposit has its pending Pix; nothing else has one. */
-function depositFindings(
-  { job, run, snapshot }: Omit<AuditContext, 'jev'>,
-  made: Appointment[],
-): Finding[] {
-  const found: Finding[] = [];
-  const depositOn = isOn(job.cell.deposit) && snapshot.depositActive;
-  const depositService = run.seeded.services.get(DEPOSIT.serviceId);
-  for (const item of made) {
-    const payment = snapshot.payments.find((row) => row.appointmentId === item.id);
-    const wanted = depositOn && item.serviceId === depositService;
-    const right =
-      payment?.status === PaymentStatus.pending && payment.amountCents === DEPOSIT.amountCents;
-    if (wanted ? !right : payment !== undefined)
-      found.push(finding(Invariant.deposit, Cluster.tool, `${item.id} sinal ${String(wanted)}`));
-  }
-  return found;
-}
-
 /** Amounts and times in what was sent, against the allowed facts (validator's sources). */
 async function textFindings(db: Db, context: AuditInput & { snapshot: Snapshot }) {
   const { job, run, snapshot, tools } = context;
@@ -150,7 +130,6 @@ async function textFindings(db: Db, context: AuditInput & { snapshot: Snapshot }
   const texts = run.sends.map((sent) => sent.text);
   const prices = inventedPrices(texts, {
     catalog: allowed.cents,
-    deposit: allowed.depositCents,
     forbidden: job.cell.prices === PriceRule.forbidden || job.evalCase.pricesForbidden === true,
     patient: run.lines
       .filter((line) => line.speaker === Speaker.patient)

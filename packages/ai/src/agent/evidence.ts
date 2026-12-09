@@ -9,7 +9,7 @@ export const EvidenceKind = {
   appointment: 'appointment',
   /** booked, cancelled or rescheduled: a write tool re-read the row (receipt, H-124). */
   action: 'action',
-  /** A deposit status a tool read from the database. */
+  /** A payment status a tool read from the database (none today, H-154). */
   payment: 'payment',
   link: 'link',
   discount: 'discount',

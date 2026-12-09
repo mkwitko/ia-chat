@@ -11,11 +11,11 @@ import {
   type LinkService,
   type LinkView,
 } from './booking-link-api';
-import { Done, WhatsappButton, whenOf } from './booking-frame';
+import { Done, whenOf } from './booking-frame';
 import { LinkSlots } from './booking-slots';
 
-// H-83: service, day, time, confirm. Deposit services go to WhatsApp (the Pix code is sent
-// there); everything else books through the same agenda path as the panel and the assistant.
+// H-83: service, day, time, confirm. It books through the same agenda path as the panel and the
+// assistant.
 
 interface Picked {
   slot: Slot;
@@ -47,10 +47,7 @@ export function BookingFlow({ token, view }: Readonly<{ token: string; view: Lin
           setServiceId(id);
         }}
       />
-      {service?.deposit && <DepositNote whatsapp={view.whatsapp} />}
-      {service && !service.deposit && (
-        <SlotBooking key={service.id} {...{ token, service, view, book }} />
-      )}
+      {service && <SlotBooking key={service.id} {...{ token, service, view, book }} />}
     </div>
   );
 }
@@ -96,15 +93,6 @@ function SlotBooking({ token, service, view, book }: Readonly<SlotBookingProps>)
         </Button>
       )}
     </>
-  );
-}
-
-function DepositNote({ whatsapp }: Readonly<{ whatsapp: string | null }>) {
-  return (
-    <div className="grid gap-3 rounded-xl bg-muted/50 px-4 py-5 text-center">
-      <p>{Copy.depositNote}</p>
-      {whatsapp && <WhatsappButton phone={whatsapp} />}
-    </div>
   );
 }
 

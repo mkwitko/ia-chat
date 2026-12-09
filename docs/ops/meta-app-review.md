@@ -36,7 +36,7 @@ Fale ou mostre legendas em inglês curtas em cada passo, por exemplo: "Customer 
 1. No painel, abra "WhatsApp" (menu Mais → WhatsApp) e clique em "Conectar WhatsApp".
 2. Mostre a janela da Meta (Embedded Signup) abrindo: escolha do portfólio, da conta e do número, e as permissões pedidas. Se não der para concluir com um número novo, pare na tela de permissões e mostre a seguir o número já conectado.
 3. Volte ao painel e mostre "Conectado: +1 555-186-0657" (número de teste da Meta, ligado ao Consultório Teste).
-4. Abra o WhatsApp Manager (https://business.facebook.com/wa/manage/message-templates/) e mostre os modelos `agendamento_confirmado`, `lembrete_agendamento`, `reativacao_cliente` e `sinal_vencido`, criados pelo app.
+4. Abra o WhatsApp Manager (https://business.facebook.com/wa/manage/message-templates/) e mostre os modelos `agendamento_confirmado`, `lembrete_agendamento` e `reativacao_cliente`, criados pelo app.
 
 ## public_profile
 

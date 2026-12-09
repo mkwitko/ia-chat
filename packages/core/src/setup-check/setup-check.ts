@@ -18,7 +18,6 @@ export const SetupIssueCode = {
   knowledgePrice: 'knowledge_price',
   knowledgeTime: 'knowledge_time',
   healthPreparation: 'health_preparation',
-  pixWithoutKey: 'pix_without_key',
   calendarError: 'calendar_error',
   firstVisitMissing: 'first_visit_missing',
 } as const;
@@ -32,7 +31,6 @@ export const FixTarget = {
   professionalServices: 'professional_services',
   payments: 'payments',
   knowledge: 'knowledge',
-  pix: 'pix',
   calendar: 'calendar',
 } as const;
 export type FixTarget = (typeof FixTarget)[keyof typeof FixTarget];
@@ -74,8 +72,6 @@ export interface SetupSnapshot {
   knowledge: readonly SnapshotKnowledge[];
   /** Weekly hours as minutes of the day. */
   hours: readonly { startMinute: number; endMinute: number }[];
-  pixChargeOn: boolean;
-  pixKeySet: boolean;
   calendarError: boolean;
   /** The area's policy is a health one (spec 11). */
   healthArea: boolean;
@@ -180,12 +176,10 @@ function knowledgeWarnings(snapshot: SetupSnapshot): SetupIssue[] {
 }
 
 function settingWarnings(snapshot: SetupSnapshot): SetupIssue[] {
-  const { shortNoticePolicy, pixWithoutKey, calendarError } = SetupIssueCode;
+  const { shortNoticePolicy, calendarError } = SetupIssueCode;
   const found: SetupIssue[] = [];
   if (snapshot.writtenPolicy && snapshot.cancelNoticeMinutes < DAY_NOTICE_MINUTES)
     found.push(warning(shortNoticePolicy, FixTarget.payments, Copy.shortNoticePolicy));
-  if (snapshot.pixChargeOn && !snapshot.pixKeySet)
-    found.push(warning(pixWithoutKey, FixTarget.pix, Copy.pixWithoutKey));
   if (snapshot.calendarError)
     found.push(warning(calendarError, FixTarget.calendar, Copy.calendarError));
   return found;

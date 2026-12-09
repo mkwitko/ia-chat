@@ -7,8 +7,6 @@ import { PlanId } from './plans.ts';
 
 export const Feature = {
   audioTranscription: 'audio_transcription',
-  pixDeposit: 'pix_deposit',
-  ocrPixReceipt: 'ocr_pix_receipt',
   ocrIdCard: 'ocr_id_card',
   ocrMedicalRequest: 'ocr_medical_request',
   waitlist: 'waitlist',
@@ -25,7 +23,6 @@ export const Feature = {
   reminderButtons: 'reminder_buttons',
   /** Research 09 #15 (H-110): ask the new patient for name, birth date and how they found us. */
   patientPreregistration: 'patient_preregistration',
-  sessionPixCharge: 'session_pix_charge',
   dailySummary: 'daily_summary',
   /** H-112: discounts the owner registers; the assistant offers only those. */
   serviceDiscounts: 'service_discounts',
@@ -37,8 +34,6 @@ export type Feature = (typeof Feature)[keyof typeof Feature];
 /** The lowest plan that includes each feature; the plans above include it too. */
 export const FEATURE_PLAN = {
   [Feature.audioTranscription]: PlanId.essencial,
-  [Feature.pixDeposit]: PlanId.agenda,
-  [Feature.ocrPixReceipt]: PlanId.agenda,
   [Feature.ocrIdCard]: PlanId.pro,
   [Feature.ocrMedicalRequest]: PlanId.pro,
   [Feature.waitlist]: PlanId.agenda,
@@ -54,7 +49,6 @@ export const FEATURE_PLAN = {
   [Feature.noShowRiskReminder]: PlanId.agenda,
   [Feature.reminderButtons]: PlanId.agenda,
   [Feature.patientPreregistration]: PlanId.agenda,
-  [Feature.sessionPixCharge]: PlanId.agenda,
   [Feature.dailySummary]: PlanId.essencial,
   [Feature.serviceDiscounts]: PlanId.agenda,
   [Feature.satisfactionSurvey]: PlanId.pro,

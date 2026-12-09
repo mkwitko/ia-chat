@@ -18,7 +18,6 @@ export const SetupCopy = {
     `A resposta de “${question}” fala em ${time}, fora dos seus horários de atendimento.`,
   healthPreparation: (name: string) =>
     `O preparo de “${name}” fala de saúde. O assistente não dá orientação de saúde: deixe só a parte prática.`,
-  pixWithoutKey: 'A cobrança por Pix está ligada, mas falta a sua chave Pix.',
   calendarError:
     'O Google Agenda precisa ser conectado de novo para o assistente ver seus horários.',
   firstVisitMissing:

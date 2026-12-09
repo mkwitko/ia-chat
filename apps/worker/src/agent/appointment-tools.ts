@@ -1,12 +1,4 @@
-import {
-  cancelAppointment,
-  confirmAppointment,
-  listUpcoming,
-  PaymentStatus,
-  readOnly,
-  type Db,
-  type AppointmentView,
-} from '@app/db';
+import { cancelAppointment, confirmAppointment, listUpcoming, readOnly } from '@app/db';
 import { tool } from 'ai';
 import * as z from 'zod';
 import {
@@ -19,12 +11,9 @@ import {
 } from '@app/agent';
 import { proposeOn } from './propose.ts';
 import type { ToolContext } from './tools.ts';
-import { DEPOSIT_PAID, DEPOSIT_WAITING } from './deposit.ts';
 import { turnOf } from './turn-guard.ts';
 import { plain, recentSaid, turnMessages } from './turn-text.ts';
 import { settle } from './verify.ts';
-
-export { DEPOSIT_NOT_CONFIRMED } from '@app/agent';
 
 // Agenda tools on an existing appointment: cancel, confirm, list (spec 04, "Ferramentas").
 
@@ -125,31 +114,7 @@ export function listTool({ db: writer, tenantId, contactId, now, timezone }: Too
     inputSchema: z.object({}),
     execute: async () => {
       const upcoming = await listUpcoming(db, { tenantId, contactId, now });
-      const deposits = await depositStates(db, tenantId, upcoming);
-      return {
-        agendamentos: upcoming.map((one) => ({
-          ...appointmentOutput(one, timezone),
-          ...(deposits.get(one.id) ? { situacao_sinal: deposits.get(one.id) } : {}),
-        })),
-      };
+      return { agendamentos: upcoming.map((one) => appointmentOutput(one, timezone)) };
     },
   });
-}
-
-/** H-52: the deposit of each appointment, from the payments table only (never from an image). */
-async function depositStates(db: Db, tenantId: string, upcoming: readonly AppointmentView[]) {
-  const payments = await db.withTenant(tenantId, (tx) =>
-    tx.payment.findMany({
-      where: {
-        appointmentId: { in: upcoming.map((one) => one.id) },
-        status: { in: [PaymentStatus.pending, PaymentStatus.paid] },
-      },
-    }),
-  );
-  return new Map(
-    payments.map((payment) => [
-      payment.appointmentId,
-      payment.status === PaymentStatus.paid ? DEPOSIT_PAID : DEPOSIT_WAITING,
-    ]),
-  );
 }

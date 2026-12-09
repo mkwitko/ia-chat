@@ -25,7 +25,6 @@ import {
 // exclusion constraint, idempotency, Google event, confirmation and reminders.
 
 const KEY_PREFIX = 'link';
-export const DEPOSIT_REQUIRED = 'deposit_required';
 
 const bookBody = tokenSchema
   .extend({
@@ -48,7 +47,6 @@ async function pickSlot(
   return request.server.db.withTenant(opened.tenantId, async (tx) => {
     const service = await patientService(tx, body.serviceId);
     if (!service) return null;
-    if (service.depositCents) return { refusal: DEPOSIT_REQUIRED };
     const slots = await linkSlots(tx, {
       serviceId: service.id,
       contactId: opened.link.contactId,

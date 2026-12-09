@@ -1,19 +1,12 @@
 import { MS_PER_DAY, anamnesisLinkText, anamnesisUrl } from '@app/core';
-import {
-  AnamnesisTrigger,
-  AppointmentStatus,
-  PaymentStatus,
-  Prisma,
-  createAnamnesisForm,
-  type Tx,
-} from '@app/db';
+import { AnamnesisTrigger, AppointmentStatus, Prisma, createAnamnesisForm, type Tx } from '@app/db';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
 import { ProactiveOutcome, sendProactive } from '../waitlist/proactive.ts';
 import { forEachTenant } from '../waitlist/tenants.ts';
 
 // H-81 (spec 06 "Anamnese"): with the questionnaire on and set to "after the first booking", one
-// message with the link goes out once per client, after a booking with no deposit waiting, when
-// the client has never been seen. Same path as the other proactive sends (opt-out gate, AI
+// message with the link goes out once per client, after a booking, when the client has never
+// been seen. Same path as the other proactive sends (opt-out gate, AI
 // control, 24 h window). The text is fixed in code; the answers never pass through the chat.
 
 const MAX_PER_RUN = 5;
@@ -53,7 +46,6 @@ function firstBookings(tx: Tx, now: Date) {
       status: { in: LIVE },
       startsAt: { gt: now },
       createdAt: { gte: new Date(now.getTime() - LOOKBACK_MS) },
-      payments: { none: { status: PaymentStatus.pending } },
       contact: firstTimer,
     },
     orderBy: { createdAt: 'asc' },

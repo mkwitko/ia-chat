@@ -27,7 +27,7 @@ describe('pilot profile', () => {
     expect(labCellId(first(LAB_CELLS))).not.toContain(LabProfile.pilot);
     for (const cell of PILOT_CELLS) {
       expect(clinicOf(cell)).toBe(PILOT_CLINIC);
-      expect(cell).toMatchObject({ prices: 'allowed', deposit: 'off', playbook: 'on' });
+      expect(cell).toMatchObject({ prices: 'allowed', playbook: 'on' });
       expect(labCellId(cell).endsWith(LabProfile.pilot)).toBe(true);
     }
   });
