@@ -29,6 +29,8 @@ export const Feature = {
   dailySummary: 'daily_summary',
   /** H-112: discounts the owner registers; the assistant offers only those. */
   serviceDiscounts: 'service_discounts',
+  /** JOR-07 (H-134): one question after the visit; unhappy goes only to the professional. */
+  satisfactionSurvey: 'satisfaction_survey',
 } as const;
 export type Feature = (typeof Feature)[keyof typeof Feature];
 
@@ -55,6 +57,7 @@ export const FEATURE_PLAN = {
   [Feature.sessionPixCharge]: PlanId.agenda,
   [Feature.dailySummary]: PlanId.essencial,
   [Feature.serviceDiscounts]: PlanId.agenda,
+  [Feature.satisfactionSurvey]: PlanId.pro,
 } as const satisfies Record<Feature, PlanId>;
 
 /**
@@ -75,6 +78,8 @@ const OFF_BY_DEFAULT: ReadonlySet<Feature> = new Set([
   Feature.dailySummary,
   // H-112: the assistant offers a price cut only after the owner registers and turns it on.
   Feature.serviceDiscounts,
+  // H-134: a new message to the client after the visit, off until the owner chooses it.
+  Feature.satisfactionSurvey,
 ]);
 
 export const FEATURES: readonly Feature[] = Object.values(Feature);

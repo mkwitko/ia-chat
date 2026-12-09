@@ -5,6 +5,7 @@ import {
   MANUAL_REASONS,
   PackageError,
   registerPackage,
+  type Tx,
 } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
@@ -82,6 +83,7 @@ async function create(request: FastifyRequest, reply: FastifyReply) {
       tenantId: tenant.tenantId,
       contactId: contact.id,
       ...body,
+      returnAfterDays: await profileReturnAfter(tx, { tenantId: tenant.tenantId, name: body.name }),
     });
     await audit(tx, tenant, {
       entity: ENTITY,
@@ -92,6 +94,16 @@ async function create(request: FastifyRequest, reply: FastifyReply) {
     return { id: row.id };
   });
   return created ?? notFound(reply);
+}
+
+/** H-135: the interval the professional set on the profile package of that name, if any. */
+async function profileReturnAfter(tx: Tx, { tenantId, name }: { tenantId: string; name: string }) {
+  const row = await tx.tenant.findUniqueOrThrow({
+    where: { id: tenantId },
+    select: { businessProfile: true },
+  });
+  const offered = parseBusinessProfile(row.businessProfile).packages;
+  return offered.find((item) => item.name === name)?.returnAfterDays ?? null;
 }
 
 async function adjust(request: FastifyRequest, reply: FastifyReply) {

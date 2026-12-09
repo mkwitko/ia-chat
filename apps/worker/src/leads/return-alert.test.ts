@@ -217,6 +217,29 @@ describe('return alert (H-104)', () => {
     expect(await sweep()).toBe(0);
   });
 
+  it('H-135: the package interval counts from the last session of a finished package', async () => {
+    await setReturnAfter(null);
+    const PACKAGE_DAYS = 14;
+    const finished = await client({ daysSinceVisit: PACKAGE_DAYS + 1, windowOpen: true });
+    const open = await client({ daysSinceVisit: PACKAGE_DAYS + 1, windowOpen: true });
+    await inTenant(async (tx) => {
+      for (const [{ contactId, appointmentId }, sessions] of [
+        [finished, 1],
+        [open, 2],
+      ] as const) {
+        const purchase = { name: 'Pacote', priceCents: 50_000, purchasedOn: daysAgo(60) };
+        const pkg = await tx.clientPackage.create({
+          data: { tenantId, contactId, sessions, returnAfterDays: PACKAGE_DAYS, ...purchase },
+        });
+        await tx.packageEntry.create({
+          data: { tenantId, packageId: pkg.id, appointmentId, delta: 1, reason: 'attended' },
+        });
+      }
+    });
+    expect(await sweep()).toBe(1);
+    expect((await ledger()).map((row) => row.appointmentId)).toEqual([finished.appointmentId]);
+  });
+
   it('goes on the QR code connection too', async () => {
     await client({ kind: 'qr_gateway', windowOpen: true });
     expect(await sweep()).toBe(1);

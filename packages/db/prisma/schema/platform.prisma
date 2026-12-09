@@ -147,6 +147,7 @@ model Tenant {
   bookingLinks         BookingLink[]
   sessionCharges       SessionCharge[]
   journeyEvents        JourneyEvent[]
+  satisfactionResponses SatisfactionResponse[]
   serviceDiscounts     ServiceDiscount[]
   imageReadings        ImageReading[]
   referralCredits      ReferralCredit[]

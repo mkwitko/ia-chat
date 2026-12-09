@@ -17,6 +17,8 @@ export interface BusinessPackage {
   name: string;
   priceCents: number;
   sessions?: number | undefined;
+  /** H-135: days after the last session; set by the professional only. */
+  returnAfterDays?: number | undefined;
 }
 
 /** H-70: where the work happens; same keys as core `ServiceFormat`. */

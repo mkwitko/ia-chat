@@ -28,6 +28,7 @@ export const FeatureKey = {
   sessionPixCharge: 'session_pix_charge',
   dailySummary: 'daily_summary',
   serviceDiscounts: 'service_discounts',
+  satisfactionSurvey: 'satisfaction_survey',
 } as const;
 export type FeatureKey = (typeof FeatureKey)[keyof typeof FeatureKey];
 

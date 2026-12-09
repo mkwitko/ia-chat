@@ -100,6 +100,10 @@ export const FeaturesCopy = defineMessages({
         label: 'Descontos que o assistente pode oferecer',
         hint: 'Você cadastra os descontos em Serviços e preços, com a condição de cada um (por exemplo, pagamento à vista). O assistente só fala de desconto que estiver cadastrado, com o valor já calculado. Pedido de outro desconto continua indo para você. Nasce desligado.',
       },
+      [FeatureKey.satisfactionSurvey]: {
+        label: 'Perguntar como foi o atendimento',
+        hint: 'Depois do “Compareceu”, o cliente recebe uma pergunta com três opções: Ótimo, Bom ou Poderia melhorar. “Poderia melhorar” chega só para você, no Início e no celular. Só quem responde “Ótimo” recebe o link de avaliação, se “Pedir avaliação” estiver ligado. Sai só se o cliente falou com você nas últimas 24 horas. Nasce desligado.',
+      },
       [FeatureKey.sessionPixCharge]: {
         label: 'Cobrar sessão ou pacote por Pix',
         hint: 'Na ficha do cliente você gera o Pix da sessão ou do pacote e envia na conversa; o assistente também envia quando o cliente pergunta como pagar. O dinheiro vai direto para a sua chave e só vale quando você marca “Recebi”.',

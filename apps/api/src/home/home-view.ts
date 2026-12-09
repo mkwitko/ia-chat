@@ -15,6 +15,7 @@ import { InboxState, listConversations } from '../conversations/view.ts';
 import { listCustomers } from '../customers/customers-view.ts';
 import { monthRange, type Range } from '../period.ts';
 import { pendingCount } from '../setup/unanswered-routes.ts';
+import { unhappyVisits } from './unhappy.ts';
 
 // Spec 10, "Início": the month in four real counts, then what needs the owner, each with a place
 // to act. Everything is counted from rows; nothing is estimated.
@@ -111,6 +112,15 @@ async function notBookedSummary(tx: Tx, now: Date) {
   };
 }
 
+/** Packages near the end (H-56: Pro) and the "Poderia melhorar" answers (H-134). */
+async function clientNotices(tx: Tx, { tenantId, now }: { tenantId: string; now: Date }) {
+  const packagesOn = await featureEnabledIn(tx, tenantId, Feature.packageBalance);
+  return {
+    ending: packagesOn ? await endingPackages(tx, now) : [],
+    unhappy: await unhappyVisits(tx, now),
+  };
+}
+
 export async function readHome(tx: Tx, { tenantId, now }: { tenantId: string; now: Date }) {
   const { timezone, firstBookingSeenAt } = await tx.tenant.findUniqueOrThrow({
     where: { id: tenantId },
@@ -125,9 +135,7 @@ export async function readHome(tx: Tx, { tenantId, now }: { tenantId: string; no
     notBookedSummary(tx, now),
     recoveredMoney(tx, { range: month, timezone }),
   ]);
-  // H-56: the package balance is Pro.
-  const packagesOn = await featureEnabledIn(tx, tenantId, Feature.packageBalance);
-  const ending = packagesOn ? await endingPackages(tx, now) : [];
+  const { ending, unhappy } = await clientNotices(tx, { tenantId, now });
   const waiting = conversations.filter((item) => NEEDS_YOU.includes(item.state));
   return {
     timezone,
@@ -144,6 +152,7 @@ export async function readHome(tx: Tx, { tenantId, now }: { tenantId: string; no
       unanswered,
       toMark: lists.toMark,
       endingPackages: ending,
+      unhappy,
     },
     today: lists.today,
     toConfirm: lists.toConfirm,

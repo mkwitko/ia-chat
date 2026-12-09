@@ -13,6 +13,7 @@ import { sweepAnamnesisLinks } from '../leads/anamnesis-link.ts';
 import { sweepLeadFollowUps } from '../leads/lead-follow-up.ts';
 import { sweepReturnAlerts } from '../leads/return-alert.ts';
 import { sweepReviewRequests } from '../leads/review-request.ts';
+import { sweepSatisfaction } from '../leads/satisfaction.ts';
 import { sweepNoShows } from '../waitlist/no-show.ts';
 import { sweepWaitlist } from '../waitlist/offer-sweep.ts';
 import { sweepScheduledMessages } from './sweep.ts';
@@ -65,20 +66,13 @@ export async function startReminderSweep(wiring: ReminderWiring): Promise<void> 
     const leads = await sweepLeadFollowUps(follow);
     const reviews = await sweepReviewRequests(follow);
     const returns = await sweepReturnAlerts(follow);
+    const satisfaction = await sweepSatisfaction(follow);
     const deposits = await sweepDeposits({ ...follow, calendar });
     const { webOrigin, keySet } = wiring.anamnesis;
     const anamnesis = keySet ? await sweepAnamnesisLinks({ ...follow, webOrigin }) : 0;
-    if (
-      waitlist.offered +
-        waitlist.skipped +
-        noShows +
-        leads +
-        reviews +
-        returns +
-        deposits +
-        anamnesis >
-      0
-    )
-      log({ ...waitlist, noShows, leads, reviews, returns, deposits, anamnesis }, FOLLOWED);
+    const { asked: surveys, answered: surveyAnswers } = satisfaction;
+    const done = { ...waitlist, noShows, leads, reviews, returns, deposits, anamnesis };
+    const counts = { ...done, surveys, surveyAnswers };
+    if (Object.values(counts).some((count) => count > 0)) log(counts, FOLLOWED);
   });
 }

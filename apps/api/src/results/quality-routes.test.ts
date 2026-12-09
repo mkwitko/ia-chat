@@ -94,6 +94,41 @@ describe('GET /api/results/quality', () => {
     expect(JSON.stringify((await get()).json())).not.toContain('too_long');
   });
 
+  it("H-134: counts the week's answers by option, only with the survey on", async () => {
+    expect((await get()).json<{ week: object }>().week).toMatchObject({ satisfaction: null });
+    await ctx.db.withTenant(tenantId, async (tx) => {
+      await tx.featureSetting.create({
+        data: { tenantId, feature: 'satisfaction_survey', enabled: true },
+      });
+      const contact = await tx.contact.create({ data: { tenantId, bsuid: 'BR.SAT1' } });
+      const professional = await tx.professional.create({ data: { tenantId, name: 'Dra. X' } });
+      const service = await tx.service.create({
+        data: { tenantId, name: 'Sessão', durationMinutes: 60, priceCents: 10_000 },
+      });
+      const ids = { tenantId, contactId: contact.id };
+      const inWeek = new Date(WEEK.getTime() + 86_400_000);
+      for (const [index, score] of [3, 3, 1, 2].entries()) {
+        const startsAt = new Date(WEEK.getTime() + index * 3_600_000);
+        const appointment = await tx.appointment.create({
+          data: {
+            ...ids,
+            professionalId: professional.id,
+            serviceId: service.id,
+            startsAt,
+            endsAt: new Date(startsAt.getTime() + 3_600_000),
+            status: 'completed',
+          },
+        });
+        await tx.satisfactionResponse.create({
+          data: { ...ids, appointmentId: appointment.id, score, createdAt: inWeek },
+        });
+      }
+    });
+    expect((await get()).json<{ week: object }>().week).toMatchObject({
+      satisfaction: { great: 2, good: 1, poor: 1 },
+    });
+  });
+
   it('is off after the owner turns the feature off', async () => {
     await ctx.db.withTenant(tenantId, (tx) =>
       tx.featureSetting.create({

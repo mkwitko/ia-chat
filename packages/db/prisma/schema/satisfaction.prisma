@@ -1,0 +1,24 @@
+// JOR-07 (H-134): the answer to the one question after a visit. A score only: no text, no
+// comment, nothing clinical. Deleted with the contact (tenant erase and the client's request).
+
+/// One answer per attended appointment. `score`: 1 poderia melhorar, 2 bom, 3 ótimo.
+model SatisfactionResponse {
+  id            String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  appointmentId String    @map("appointment_id") @db.Uuid
+  contactId     String    @map("contact_id") @db.Uuid
+  score         Int       @db.SmallInt
+  /// The worker sent the thanks (or the review link) and, for "poderia melhorar", told the professional.
+  handledAt     DateTime? @map("handled_at") @db.Timestamptz
+  /// The professional closed the "poderia melhorar" item on Início.
+  seenAt        DateTime? @map("seen_at") @db.Timestamptz
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  appointment Appointment @relation("SatisfactionResponse_appointment", fields: [tenantId, appointmentId], references: [tenantId, id], onDelete: Restrict)
+  contact     Contact     @relation("SatisfactionResponse_contact", fields: [tenantId, contactId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, appointmentId])
+  @@index([tenantId, createdAt])
+  @@map("satisfaction_responses")
+}

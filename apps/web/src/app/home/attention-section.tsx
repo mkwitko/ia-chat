@@ -10,6 +10,7 @@ import { CardList } from '../screens/section';
 import { Folded } from '../screens/folded';
 import { HomeCopy as Copy } from './home-copy';
 import type { HomeView } from './home-api';
+import { UnhappyRow } from './unhappy-row';
 
 export const hasAttention = ({ attention, toConfirm, notBooked }: HomeView) =>
   attention.conversations.length > 0 ||
@@ -17,6 +18,7 @@ export const hasAttention = ({ attention, toConfirm, notBooked }: HomeView) =>
   attention.unanswered > 0 ||
   attention.toMark.length > 0 ||
   attention.endingPackages.length > 0 ||
+  attention.unhappy.length > 0 ||
   toConfirm.length > 0 ||
   notBooked.recoverable > 0;
 
@@ -72,7 +74,13 @@ function countsOf({ attention, toConfirm, notBooked }: HomeView, deposits: numbe
 export function useOthers(home: HomeView, skipId: string | undefined) {
   const conversations = home.attention.conversations.filter((item) => item.id !== skipId);
   const counts = countsOf(home, usePendingDepositCount());
-  return { conversations, counts, total: conversations.length + counts.length };
+  const { unhappy } = home.attention;
+  return {
+    conversations,
+    counts,
+    unhappy,
+    total: conversations.length + counts.length + unhappy.length,
+  };
 }
 
 /** The next-action card already holds one conversation; the rest wait here, open when they hold people. */
@@ -80,15 +88,22 @@ export function AttentionSection({
   home,
   skipId,
 }: Readonly<{ home: HomeView; skipId?: string | undefined }>) {
-  const { conversations, counts, total } = useOthers(home, skipId);
+  const { conversations, counts, unhappy, total } = useOthers(home, skipId);
   if (total === 0) return null;
   return (
-    <Folded title={Copy.othersHeading} count={total} open={conversations.length > 0}>
+    <Folded
+      title={Copy.othersHeading}
+      count={total}
+      open={conversations.length + unhappy.length > 0}
+    >
       <CardList>
         {conversations.map((item, index) => (
           <RiseItem key={item.id} index={index}>
             <ConversationRow item={item} inNeedsYouList />
           </RiseItem>
+        ))}
+        {unhappy.map((item) => (
+          <UnhappyRow key={item.id} item={item} />
         ))}
         {counts.map((item) => (
           <CountLink key={item.label} to={item.to} label={item.label} />

@@ -15,6 +15,7 @@ import {
   Package,
   PiggyBank,
   QrCode,
+  Smile,
   ReceiptText,
   Star,
   UserRoundPen,
@@ -47,4 +48,5 @@ export const FEATURE_ICON: Readonly<Record<FeatureKey, LucideIcon>> = {
   [FeatureKey.sessionPixCharge]: HandCoins,
   [FeatureKey.dailySummary]: Sunrise,
   [FeatureKey.serviceDiscounts]: BadgePercent,
+  [FeatureKey.satisfactionSurvey]: Smile,
 };

@@ -54,6 +54,8 @@ async function erase(request: FastifyRequest, reply: FastifyReply, store: EraseS
     await tx.anamnesisForm.deleteMany({ where: { contactId } });
     // JOR-03 (H-127): what the client said about his preferences goes too.
     await tx.contactFact.deleteMany({ where: { contactId } });
+    // JOR-07 (H-134): and how the client rated the visits.
+    await tx.satisfactionResponse.deleteMany({ where: { contactId } });
     await tx.conversation.updateMany({
       where: { contactId },
       data: { summary: null, summaryUntil: null },

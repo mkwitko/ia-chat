@@ -1,5 +1,5 @@
-import { Feature } from '@app/core';
-import { MIN_SAMPLE, type Tx } from '@app/db';
+import { Feature, MS_PER_DAY, SatisfactionScore } from '@app/core';
+import { featureEnabledIn, MIN_SAMPLE, type Tx } from '@app/db';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -13,6 +13,7 @@ import { tenantOf } from '../setup/guarded.ts';
 // question answered since then drops out.
 
 const ISO_DAY_LENGTH = 10;
+const WEEK_DAYS = 7;
 const PATH = '/api/results/quality';
 const suggestionsSchema = z.array(z.object({ knowledgeItemId: z.string(), count: z.number() }));
 
@@ -39,6 +40,27 @@ async function openSuggestions(tx: Tx, stored: unknown) {
   });
 }
 
+/** H-134: the week's answers by option; null when the survey is off. Counts only, no names. */
+async function satisfactionOf(
+  tx: Tx,
+  { tenantId, weekStart }: { tenantId: string; weekStart: Date },
+) {
+  if (!(await featureEnabledIn(tx, tenantId, Feature.satisfactionSurvey))) return null;
+  const createdAt = { gte: weekStart, lt: new Date(weekStart.getTime() + WEEK_DAYS * MS_PER_DAY) };
+  const rows = await tx.satisfactionResponse.groupBy({
+    by: ['score'],
+    where: { createdAt },
+    _count: { _all: true },
+  });
+  const count = (score: SatisfactionScore) =>
+    rows.find((row) => row.score === score)?._count._all ?? 0;
+  return {
+    great: count(SatisfactionScore.great),
+    good: count(SatisfactionScore.good),
+    poor: count(SatisfactionScore.poor),
+  };
+}
+
 function read(request: FastifyRequest) {
   const tenant = tenantOf(request);
   return tenant.withTenant(async (tx) => {
@@ -57,6 +79,10 @@ function read(request: FastifyRequest) {
           medianSeconds: week.firstResponseMedianSeconds,
         },
         suggestions: await openSuggestions(tx, week.suggestions),
+        satisfaction: await satisfactionOf(tx, {
+          tenantId: tenant.tenantId,
+          weekStart: week.weekStart,
+        }),
       },
     };
   });
