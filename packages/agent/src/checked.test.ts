@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogCents, knownNames, offeredTimes } from './checked.ts';
+import { catalogCents, knownNames, offeredTimes } from './evidence-builder.ts';
 
 describe('offeredTimes (times the assistant already offered pass the time check)', () => {
   it('takes times from earlier assistant replies only, never from the patient', () => {

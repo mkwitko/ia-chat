@@ -1,4 +1,5 @@
 import { timesIn } from './clock-times.ts';
+import { found, Support, type ClaimViolation, type FoundClaim } from './claims.ts';
 import type { ToolFacts } from './facts.ts';
 import { INTERNAL_TERMS } from './reply-patterns.ts';
 import { mentionsThirdParty } from './third-party.ts';
@@ -160,18 +161,24 @@ export const confirmsReserved = (text: string, facts: ToolFacts): boolean =>
       [CONFIRMED_STATE, CONFIRMED_START, CONFIRMED_NOUN].some((pattern) => affirmed(part, pattern)),
   );
 
-/** H-118..H-123: what the reply says it did or knows; see ADVISORY for the ones that only log. */
-export function claimChecks(text: string, rules: ReplyRules): (Violation | null)[] {
+/** H-118..H-123: what the reply says it did or knows, as claims (FID-04). Not supported when the
+ * check fires; the deposit waiting contradicts "está confirmada". See HIGH_PRECISION. */
+export function replyClaims(text: string, rules: ReplyRules): FoundClaim[] {
   const known = [...(rules.knownNames ?? []), ...(rules.facts.names ?? [])];
-  return [
-    usesInternalTerm(text) ? Violation.internalTerm : null,
-    speaksOfSelf(text, rules.ownName) ? Violation.thirdPerson : null,
-    mentionsThirdParty(text, { known, patientText: rules.patientText ?? '' })
-      ? Violation.thirdParty
-      : null,
-    unbackedClaim(text, rules) ? Violation.unbackedClaim : null,
-    confirmsReserved(text, rules.facts) ? Violation.reservedNotConfirmed : null,
-    unbackedRecord(text, rules.facts) ? Violation.unbackedRecord : null,
-    offersUnsentLink(text, rules.facts) ? Violation.unsentLink : null,
+  const fired: [ClaimViolation, boolean][] = [
+    [Violation.thirdPerson, speaksOfSelf(text, rules.ownName)],
+    [
+      Violation.thirdParty,
+      mentionsThirdParty(text, { known, patientText: rules.patientText ?? '' }),
+    ],
+    [Violation.unbackedClaim, unbackedClaim(text, rules)],
+    [Violation.unbackedRecord, unbackedRecord(text, rules.facts)],
+    [Violation.unsentLink, offersUnsentLink(text, rules.facts)],
   ];
+  const claims = fired.flatMap(([violation, on]) =>
+    on ? [found(violation, '', Support.unsupported)] : [],
+  );
+  return confirmsReserved(text, rules.facts)
+    ? [...claims, found(Violation.reservedNotConfirmed, '', Support.contradicted)]
+    : claims;
 }

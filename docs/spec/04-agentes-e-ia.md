@@ -155,6 +155,12 @@ Ajustes das regras (03/12/2026), medidos por um conjunto rotulado de 70 resposta
 
 Conhecido e não ajustado (achado no holdout, que não é usado para ajustar): "Pagamento recebido, obrigada!" sem verbo de estado passa. Entra no `dev` numa próxima rodada.
 
+### Livro de evidências e verificação por afirmação (FID-04, H-143, H-144)
+
+Cada turno monta em memória um livro de evidências (`Evidence {id, kind, source, scope, value, observedAt, validUntil?}`, `packages/ai/src/agent/evidence.ts`) com o que o turno já tem, sem consulta nova: catálogo e base de conhecimento, textos do perfil, agenda do estado, respostas anteriores, fatos das ferramentas do turno, preferências da ficha e as mensagens do paciente (`packages/agent/src/evidence-builder.ts`). A tabela de autoridade diz quem sustenta cada tipo: preço = catálogo ou ferramenta; horário = perfil, estado, resposta anterior ou ferramenta; agendamento vivo = estado; ação e pagamento = ferramenta (recibo relido, H-124); dito pelo paciente = só as mensagens dele; clínico = nunca. A fala do paciente nunca sustenta fato da clínica; evidência de outra conversa, de outro agendamento ou vencida (`validUntil`) não conta. As regras da validação (`ReplyRules`) saem só da evidência usável.
+
+A resposta é decomposta em afirmações (`claimsOf`: preço, horário e dia, ação de agenda, pagamento, link, disponibilidade, privacidade, `patient_context`, `policy`, `service`, `other`) pelos mesmos extratores de antes, e `verifyClaims` decide `supported`, `unsupported` ou `contradicted` e liga a afirmação sustentada às evidências. Bloqueiam: as verificações de forma (vazio, tamanho, marcação, termos, conduta clínica, termo interno), a afirmação `contradicted` e a afirmação `unsupported` das categorias de alta precisão (as que já bloqueavam); nas outras, só o nome da violação vai ao log. `contradicted` hoje: "recebemos o Pix" ou "está confirmada" com sinal `aguardando` (as duas já bloqueavam). Resultado igual ao de antes, provado por `claims-before-after.test.ts` (tabela por categoria e retrato das respostas rotuladas, gravado antes da mudança). Sem modelo no caminho da resposta; o livro não é gravado; o log `agent.claims` leva só a contagem por categoria e suporte.
+
 ## Juízos tipados (Jev)
 
 Decisão de 24/11/2026: adotar o Jev (TypeSafe) como modelo de juízo, atrás do AI Gateway, na tarefa `judge`. Ele não gera texto: recebe um estado e perguntas, e devolve respostas tipadas com probabilidade (sim ou não, escolha entre opções, nota em escala). Não substitui o modelo de conversa.
