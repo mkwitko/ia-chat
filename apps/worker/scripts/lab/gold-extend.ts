@@ -1,6 +1,6 @@
 // Owner, 09/12/2026: the holdout grows to 30 conversations before any paid run (H-137 needs
 // ≥ 30 owner labels). New items come from conversations already recorded (synthetic, no call):
-// the newest batch first, one per persona, none already in a set nor repeating the prompt's words. Their judge input is rebuilt
+// the newest batch first, one per persona, no persona already in a set, none repeating the prompt's words. Their judge input is rebuilt
 // from the lab database (recorded.ts) and the checksum rewritten; the owner labels them on the
 // page (pnpm lab:gold-page). Calls nothing.
 //   pnpm lab:gold-extend --count 25 data/b7-*.local.jsonl
@@ -15,6 +15,7 @@ import { labRecordSchema, type LabRecord } from './record.ts';
 import { allJobs, jobOf, recordedInput } from './recorded.ts';
 
 const REPEAT_MARK = '#';
+const SCRIPT_MARK = '|';
 const MIN_LINES = 3;
 const NEW_LINE = '\n';
 
@@ -24,12 +25,12 @@ const { values, positionals } = parseArgs({
 });
 const count = Number(values.count);
 const gold = readGold();
-const taken = new Set(gold.map((item) => item.id.split(REPEAT_MARK)[0]));
-const personas = new Set<string>();
+// H-137: a script (persona) already in any set stays out, so the holdout is unseen by the tuning.
+const personas = new Set(gold.map((item) => item.id.split(SCRIPT_MARK)[0] ?? item.id));
 const picked: LabRecord[] = [];
 for (const file of positionals)
   for (const record of readRecords(file, labRecordSchema)) {
-    const fresh = !taken.has(record.id) && !personas.has(record.persona);
+    const fresh = !personas.has(record.persona);
     if (!fresh || record.error || !record.tenantId) continue;
     if (record.lines.length < MIN_LINES) continue;
     picked.push(record);
