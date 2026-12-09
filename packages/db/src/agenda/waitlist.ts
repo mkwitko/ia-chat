@@ -46,6 +46,19 @@ export async function joinWaitlist(db: Db, req: JoinRequest) {
   });
 }
 
+/** H-171: the owner edits the periods and weekdays (0 = Sunday) an entry accepts; empty means any. */
+export async function updateWaitlistPreferences(
+  tx: Tx,
+  id: string,
+  accepts: { periods: readonly DayPeriod[]; weekdays: readonly number[] },
+): Promise<boolean> {
+  const { count } = await tx.slotWaitlistEntry.updateMany({
+    where: { id, status: WaitlistStatus.waiting },
+    data: { periods: [...accepts.periods], weekdays: [...accepts.weekdays] },
+  });
+  return count > 0;
+}
+
 /** The owner takes a client off the list (panel). */
 export async function removeWaitlistEntry(tx: Tx, id: string): Promise<boolean> {
   const { count } = await tx.slotWaitlistEntry.updateMany({

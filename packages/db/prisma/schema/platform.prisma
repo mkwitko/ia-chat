@@ -58,6 +58,8 @@ model Tenant {
   /// M-04: business profile (packages, payment methods, contacts...); shape in packages/core.
   businessProfile        Json         @default("{}") @map("business_profile")
   limits                 Json         @default("{}")
+  /// H-169: the operator courtesy plan holds until here; the sweep then restricts the account. Null = no end date.
+  planEndsAt             DateTime?    @map("plan_ends_at") @db.Timestamptz
   /// S-05 (RF-80): legacy trial end; null = no trial. No new trial starts (owner decision, 30/11/2026).
   trialEndsAt            DateTime?    @map("trial_ends_at") @db.Timestamptz
   /// S-05 (RF-88): when the sweep turned the assistant off; the data is kept 30 days from here.

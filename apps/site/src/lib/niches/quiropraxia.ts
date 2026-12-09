@@ -20,7 +20,7 @@ export const QUIROPRAXIA: Niche = {
   title: 'Para quiropraxia e acupuntura',
   description:
     'Recepção no WhatsApp para quiropraxistas e acupunturistas que atendem sozinhos: responde, marca e lembra, sem orientação clínica. Veja conversas de exemplo e a conta das sessões.',
-  h1: 'Seu WhatsApp responde enquanto você atende.',
+  h1: 'Seu consultório não perde pacientes por demora no WhatsApp.',
   lede: 'Para quiropraxistas e acupunturistas que atendem sozinhos e respondem os pacientes pelo próprio WhatsApp. O assistente responde, marca no seu Google Agenda e lembra do horário. Você aprova o que sai e assume qualquer conversa quando quiser.',
   service: PILOT_SERVICE,
   serviceNote:

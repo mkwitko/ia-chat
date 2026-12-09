@@ -9,12 +9,15 @@ import {
   expireWaitlist,
   freedSlots,
   joinWaitlist,
+  updateWaitlistPreferences,
+  type JoinRequest,
   OFFER_TTL_MINUTES,
   rescheduleAppointment,
   type BookRequest,
 } from '../index.ts';
 import {
   AppointmentCreator,
+  DayPeriod,
   SlotOfferState,
   WaitlistStatus,
 } from '../../generated/prisma/enums.ts';
@@ -77,13 +80,14 @@ const booking = (index: number, startsAt: Date, now = NOW): BookRequest => ({
   createdBy: AppointmentCreator.ai,
   now,
 });
-const join = (index: number, windowEnd = WEEK_END) =>
+const join = (index: number, windowEnd = WEEK_END, accepts: Partial<JoinRequest> = {}) =>
   joinWaitlist(db, {
     tenantId,
     contactId: contact(index),
     serviceId,
     windowStart: WEEK_START,
     windowEnd,
+    ...accepts,
   });
 const inTenant = <T>(work: Parameters<typeof db.withTenant<T>>[1]) => db.withTenant(tenantId, work);
 
@@ -109,6 +113,21 @@ describe('joinWaitlist', () => {
   });
 });
 
+describe('updateWaitlistPreferences (H-171)', () => {
+  it('replaces what the entry accepts, and says nothing was found for another id', async () => {
+    const entry = await join(1, WEEK_END, { periods: [DayPeriod.morning] });
+    const accepts = { periods: [DayPeriod.afternoon], weekdays: [2] };
+    expect(await inTenant((tx) => updateWaitlistPreferences(tx, entry?.id ?? '', accepts))).toBe(
+      true,
+    );
+    const [saved] = await inTenant((tx) => tx.slotWaitlistEntry.findMany());
+    expect(saved).toMatchObject(accepts);
+    expect(await inTenant((tx) => updateWaitlistPreferences(tx, randomUUID(), accepts))).toBe(
+      false,
+    );
+  });
+});
+
 describe('slot offers', () => {
   it('a cancellation frees the slot and the first matching entry is offered it', async () => {
     await join(1);
@@ -118,6 +137,23 @@ describe('slot offers', () => {
     const offer = await inTenant((tx) => claimSlotOffer(tx, { startsAt: MONDAY_9, now: NOW }));
     expect(offer?.contactId).toBe(contact(1));
     expect(offer?.expiresAt).toEqual(new Date(NOW.getTime() + OFFER_TTL_MINUTES * 60_000));
+  });
+
+  it('H-171: an entry that named the period comes before an earlier one that takes any', async () => {
+    await join(1);
+    await join(2, WEEK_END, { periods: [DayPeriod.morning] });
+    await join(3, WEEK_END, { periods: [DayPeriod.evening] });
+    await freeMonday9();
+    const offer = await inTenant((tx) => claimSlotOffer(tx, { startsAt: MONDAY_9, now: NOW }));
+    expect(offer?.contactId).toBe(contact(2));
+  });
+
+  it('H-171: with no explicit match the earliest entry that takes any gets it', async () => {
+    await join(1);
+    await join(2, WEEK_END, { weekdays: [2] });
+    await freeMonday9();
+    const offer = await inTenant((tx) => claimSlotOffer(tx, { startsAt: MONDAY_9, now: NOW }));
+    expect(offer?.contactId).toBe(contact(1));
   });
 
   it('while an offer is open the slot is not offered to anyone else', async () => {

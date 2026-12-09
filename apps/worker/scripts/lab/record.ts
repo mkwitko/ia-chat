@@ -88,6 +88,10 @@ export const runInfoSchema = z.object({
   latencyMs: z.number(),
   tokens: z.object({ input: z.number(), output: z.number() }),
   microUsd: z.string(),
+  /** H-172: gateway calls metered for the run (ai_usage rows); absent in older files. */
+  calls: z.number().int().nonnegative().optional(),
+  /** H-172: repeated calls after a failure; absent in older files. */
+  retries: z.number().int().nonnegative().optional(),
   /** null: the provider's default (the gateway sets none). */
   temperature: z.number().nullable(),
   /** This run's index (1..k) and k. */

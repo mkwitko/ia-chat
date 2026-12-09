@@ -4,6 +4,7 @@ import { HOME_KEY } from '../customers/customers-api';
 import type { CustomerSummary } from '../customers/customers-types';
 import type { ConversationSummary } from '../inbox/inbox-api';
 import type { RecoveredFigure } from '../results/recovered';
+import type { Digest } from './digest-model';
 
 // Mirrors GET /api/home; the web does not import server code.
 
@@ -82,8 +83,18 @@ export interface HomeView {
   firstBookingSeen: boolean;
 }
 
+const DIGEST_KEY = 'insights-digest';
+
 export const useHome = () =>
   useQuery({ queryKey: HOME_KEY, queryFn: () => api<HomeView>('/api/home') });
+
+/** H-170: the last seven days in four counts; `enabled` is false for who may not see Resultados. */
+export const useDigest = (enabled: boolean) =>
+  useQuery({
+    queryKey: [DIGEST_KEY],
+    queryFn: () => api<Digest>('/api/insights/digest'),
+    enabled,
+  });
 
 const POST = 'POST';
 

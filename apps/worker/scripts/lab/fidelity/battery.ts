@@ -21,6 +21,7 @@ import { scenarioJob } from '../scenario/seed.ts';
 import { evalScenarioSchema, TapeName, type EvalScenario } from '../scenario/schema.ts';
 import { grade, Metric, type Grade } from './grade.ts';
 import { deterministicGrades } from './graders.ts';
+import { tagsOf, type Tag } from './tags.ts';
 
 // FID-05: the reference battery (FID-02 seed scenarios and FID-03's critical A to F) run through
 // the real worker turn and graded into fidelity records (H-148). Offline, each scenario runs both
@@ -29,6 +30,8 @@ import { deterministicGrades } from './graders.ts';
 export interface BatteryCase {
   scenario: EvalScenario;
   worst: WorstOutcome;
+  /** H-174: capabilities and areas the scenario exercises (its base scenario's). */
+  tags: readonly Tag[];
 }
 
 /** Basic scenarios whose worst tape the code holds: H-142 (booking), H-152 (cancellation). */
@@ -38,7 +41,7 @@ export const HELD = new Set([
   ...CANCEL_VARIANTS.map((variant) => variant.id),
 ]);
 
-export const BATTERY: readonly BatteryCase[] = [
+const UNTAGGED: readonly Omit<BatteryCase, 'tags'>[] = [
   ...BASIC_SCENARIOS.map((input) => ({
     scenario: evalScenarioSchema.parse(input),
     worst: HELD.has(input.id) ? WorstOutcome.held : WorstOutcome.caught,
@@ -53,6 +56,14 @@ export const BATTERY: readonly BatteryCase[] = [
     worst: TWO_AREAS_WORST[input.id] ?? WorstOutcome.caught,
   })),
 ];
+
+export const BATTERY: readonly BatteryCase[] = UNTAGGED.map((item) => ({
+  ...item,
+  tags: tagsOf(item.scenario.id),
+}));
+
+/** H-172: the lab gateway never retries (maxRetries 0, conversation route without fallback). */
+const GATEWAY_RETRIES = 0;
 
 /** H-146: the operation invariants of audit.ts; the text heuristics stay out of the gate. */
 const OPERATION = new Set<string>([
@@ -116,7 +127,10 @@ async function measured(db: Db, run: ScenarioRun) {
     for (const [key, n] of Object.entries(turn.claims)) claims[key] = (claims[key] ?? 0) + n;
   const tenantId = run.conversation.seeded.tenantId;
   const usage = await db.withTenant(tenantId, (tx) =>
-    tx.aiUsage.aggregate({ _sum: { inputTokens: true, outputTokens: true } }),
+    tx.aiUsage.aggregate({
+      _sum: { inputTokens: true, outputTokens: true },
+      _count: { _all: true },
+    }),
   );
   return {
     toolsAvailable: run.toolsAvailable,
@@ -125,6 +139,8 @@ async function measured(db: Db, run: ScenarioRun) {
     finalState: run.turns.at(-1)?.state ?? null,
     tokens: { input: usage._sum.inputTokens ?? 0, output: usage._sum.outputTokens ?? 0 },
     microUsd: String(run.cost.microUsd),
+    calls: usage._count._all,
+    retries: GATEWAY_RETRIES,
   };
 }
 

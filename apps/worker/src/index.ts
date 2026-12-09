@@ -33,6 +33,7 @@ import { channelDownNotifier, startSessionHealth } from './channel/wiring.ts';
 import { processInboundEvent } from './inbound/job.ts';
 import { findStaleMessages } from './inbound/reconcile.ts';
 import { workerEmailSender } from './trial/log-sender.ts';
+import { sweepPlanEnds } from './trial/plan-end.ts';
 import { sweepTrials } from './trial/sweep.ts';
 import { startReminderSweep } from './reminders/wiring.ts';
 import { startBilling } from './billing/wiring.ts';
@@ -152,6 +153,8 @@ await boss.work(TRIAL_SWEEP_QUEUE.name, async () => {
     alert,
   });
   log.info(result, TRIAL_SWEPT);
+  // H-169: courtesy plans past their end date fall back to restricted.
+  log.info({ planEnded: await sweepPlanEnds({ db, now: new Date() }) }, TRIAL_SWEPT);
 });
 
 // Research 09 #2: the owner's Monday report (e-mail and push), scheduled with the summaries.

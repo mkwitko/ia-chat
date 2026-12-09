@@ -105,7 +105,7 @@ export interface BookInput {
   overrideHold?: boolean;
 }
 
-const Method = { post: 'POST', put: 'PUT', delete: 'DELETE' } as const;
+const Method = { post: 'POST', put: 'PUT', patch: 'PATCH', delete: 'DELETE' } as const;
 export const Path = {
   agenda: '/api/agenda',
   slots: '/api/agenda/slots',
@@ -216,6 +216,11 @@ export const useCreateTimeOff = (professionalId?: string) =>
       method: Method.post,
       body: { ...body, ...withProfessional(professionalId) },
     }),
+  );
+/** H-171: what a waiting client accepts (periods, weekdays with 0 = Sunday); empty means any. */
+export const useEditWaitlist = () =>
+  useWrite([Path.agenda], ({ id, ...accepts }: Pick<WaitlistItem, 'id' | 'periods' | 'weekdays'>) =>
+    api(`${Path.waitlist}/${id}`, { method: Method.patch, body: accepts }),
   );
 export const useRemoveWaitlist = () =>
   useWrite([Path.agenda], (id: string) => api(`${Path.waitlist}/${id}`, { method: Method.delete }));
