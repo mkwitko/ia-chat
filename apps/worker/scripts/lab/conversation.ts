@@ -71,6 +71,8 @@ export interface ConversationDeps {
   gapMinutes?: ((turn: number) => number | undefined) | undefined;
   /** Replay: past the end of the tape the conversation stops cleanly, not as a crash. */
   tape?: { ended: () => boolean };
+  /** H-139: a scenario's own rows (appointments, payments), after the tenant is seeded. */
+  afterSeed?: ((seeded: SeededTenant) => Promise<void>) | undefined;
 }
 
 export const FailureSource = {
@@ -99,6 +101,7 @@ export async function runLabConversation(
 ): Promise<LabConversation> {
   const seeded = await seedCell(deps.db, job.cell, job.evalCase);
   await seedChaos(deps.db, { seeded, chaos: job.chaos, cell: job.cell });
+  await deps.afterSeed?.(seeded);
   const sends: CapturedSend[] = [];
   const clock = labClock(clinicOf(job.cell).now);
   const turnDeps = labTurnDeps({ deps, job, clock, send: captureSender(sends, clock.now) });

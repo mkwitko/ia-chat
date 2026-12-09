@@ -48,6 +48,7 @@ O MVP são as fases 1 a 3.
 | Integração (Postgres real) | RLS, exclusion constraint, trava de envio, idempotência de webhook e de ferramentas |
 | Contrato | Payloads reais gravados da Meta, Google e Asaas reproduzidos contra os adaptadores |
 | Avaliação de IA | Bateria de conversas simuladas, em CI a cada mudança de prompt, ferramenta ou modelo |
+| Cenários de fidelidade (H-139) | Cada cenário com as fitas `worst` e `good` pelo turno real, sem rede, no CI (`apps/worker/scripts/lab/scenario/scenario.test.ts`, com `LAB_DATABASE_URL`) |
 | Ponta a ponta | Número de teste da Meta: conversa completa até o agendamento aparecer no Google |
 | Carga | Rajada de webhooks de 100 clientes simultâneos; latência da fila |
 
