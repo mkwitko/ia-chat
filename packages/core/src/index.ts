@@ -20,7 +20,7 @@ export {
   type RankedSlot,
   type SlotPreference,
 } from './agenda/preference.ts';
-export { fitsWaitlist, type WaitlistFilter } from './agenda/waitlist-fit.ts';
+export { fitsWaitlist, rankWaitlist, type WaitlistFilter } from './agenda/waitlist-fit.ts';
 export { busyBlocks, busyOutsideOwn, type BusyBlock } from './agenda/external-busy.ts';
 export {
   addDays,
@@ -41,6 +41,7 @@ export {
   type SpecialtyPolicy,
 } from './policy.ts';
 export * from './plans.ts';
+export * from './plan-term.ts';
 export * from './fee.ts';
 export * from './discounts.ts';
 export * from './features.ts';

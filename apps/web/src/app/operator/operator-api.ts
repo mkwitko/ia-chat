@@ -21,6 +21,11 @@ export interface ClientRow {
   handoffs: number;
   /** H-79: weekly review of answers by the judge (costs Neurons; off by default). */
   qualityReview: boolean;
+  /** H-168: account e-mails, owner first. Operator-only account data; never logged. */
+  ownerEmail: string | null;
+  members: { email: string; role: string }[];
+  /** H-169: when the courtesy plan stops holding (ISO), or null. */
+  planEndsAt: string | null;
 }
 
 export interface Funnel {
@@ -55,33 +60,21 @@ export interface TenantConversations {
   handoffs: { conversationId: string; reason: string | null }[];
 }
 
-export interface Problem {
-  id: string;
-  event: string;
-  tenantId: string | null;
-  queue: string | null;
-  jobId: string | null;
-  conversationId: string | null;
-  turnId: string | null;
-  code: string | null;
-  createdAt: string;
-}
-
 export interface OwnerGrant {
   operatorEmail: string | null;
   reason: string;
   grantedAt: string;
   expiresAt: string;
+  endedAt: string | null;
 }
 
 const ME_PATH = '/api/operator/me';
-const CLIENTS_PATH = '/api/operator/clients';
+export const CLIENTS_PATH = '/api/operator/clients';
 const FUNNEL_PATH = '/api/operator/funnel';
 const META_PATH = '/api/operator/meta-usage';
-const PROBLEMS_PATH = '/api/operator/problems';
 const OWNER_PATH = '/api/operator-access';
-const POST = 'POST';
-const tenantPath = (tenantId: string, leaf: string) => `/api/operator/tenants/${tenantId}/${leaf}`;
+export const tenantPath = (tenantId: string, leaf: string) =>
+  `/api/operator/tenants/${tenantId}/${leaf}`;
 
 /** True only for platform operators; everyone else gets `operator: false` and never sees the area. */
 export const useIsOperator = () =>
@@ -108,35 +101,8 @@ export const useMetaOverview = () =>
     retry: false,
   });
 
-export const useProblems = () =>
-  useQuery({
-    queryKey: [PROBLEMS_PATH],
-    queryFn: () => api<Problem[]>(PROBLEMS_PATH),
-    retry: false,
-  });
-
 export const useOwnerGrants = () =>
   useQuery({ queryKey: [OWNER_PATH], queryFn: () => api<OwnerGrant[]>(OWNER_PATH), retry: false });
-
-export interface GrantRequest {
-  tenantId: string;
-  reason: string;
-  hours: number;
-}
-
-export const useRequestAccess = () =>
-  useMutation({
-    mutationFn: ({ tenantId, ...body }: GrantRequest) =>
-      api(tenantPath(tenantId, 'access'), { method: POST, body }),
-  });
-
-export const useTenantConversations = (tenantId: string, enabled: boolean) =>
-  useQuery({
-    queryKey: [CLIENTS_PATH, tenantId, 'conversations'],
-    queryFn: () => api<TenantConversations>(tenantPath(tenantId, 'conversations')),
-    enabled,
-    retry: false,
-  });
 
 /** H-79: turns the weekly quality review of one client on or off, then refreshes the table. */
 export function useSetQualityReview() {
@@ -152,6 +118,8 @@ export interface CourtesyRequest {
   tenantId: string;
   plan: string;
   setupFee: string;
+  /** H-169: how many months the plan holds. */
+  months: number;
 }
 
 /** Owner, 09/12/2026: opens an account by hand (waiver or paid outside), then refreshes the table. */

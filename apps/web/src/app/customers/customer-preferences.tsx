@@ -106,7 +106,7 @@ function WeekdayChips({
   );
 }
 
-function ChipGroup({
+export function ChipGroup({
   legend,
   hint,
   children,
@@ -120,7 +120,7 @@ function ChipGroup({
   );
 }
 
-function Chip({
+export function Chip({
   on,
   label,
   onClick,

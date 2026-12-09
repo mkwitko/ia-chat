@@ -14,6 +14,7 @@ import { SimulatorLink } from '../simulator/simulator-link';
 import { AttentionSection, hasAttention, useOthers } from './attention-section';
 import { CallSection } from './call-section';
 import { ResultsLink, TodaySection } from './day-sections';
+import { DigestCard } from './digest-card';
 import { FirstBookingMoment } from './first-booking';
 import { HomeDashboard } from './home-dashboard';
 import { useHome, type HomeView } from './home-api';
@@ -142,6 +143,7 @@ function Day({
         </div>
       )}
       <TodaySection home={home} />
+      <DigestCard />
       <HomeDashboard timezone={home.timezone} />
       <SetupCheckCard className="mt-8" />
       <div className="pt-8">

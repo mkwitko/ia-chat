@@ -89,4 +89,15 @@ describe('evalFidelity (H-147)', () => {
     await evalFidelity({ ...OFFLINE, baseline: before }, all);
     expect(lines.join('\n')).toMatch(/Regressão crítica: cenario-ficticio/);
   });
+
+  it('prints the selection first, then the cost and capability sections from saved records', async () => {
+    const saved = [fakeRecord({ microUsd: 2_000_000n }), fakeRecord({ passed: false })];
+    const { all, lines } = deps({ selection: ['Seleção por impacto (H-174): 1 de 41 cenários:'] });
+    await evalFidelity({ ...OFFLINE, saved, baseline: saved }, all);
+    const text = lines.join('\n');
+    expect(text.indexOf('Seleção por impacto')).toBeLessThan(text.indexOf('Estimativa'));
+    expect(text).toMatch(/Custo por tarefa correta \(H-172/);
+    expect(text).toMatch(/Confiabilidade por capacidade \(H-173\)/);
+    expect(text).toMatch(/Custo openai\/modelo-ficticio: .* → /);
+  });
 });

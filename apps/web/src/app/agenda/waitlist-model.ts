@@ -41,3 +41,8 @@ export function acceptsLabel(item: Pick<WaitlistItem, 'periods' | 'weekdays'>): 
   const days = joined(item.weekdays.toSorted((a, b) => a - b).map((day) => DAY_LABEL[day] ?? ''));
   return [periods, days].filter(Boolean).join(SEPARATOR);
 }
+
+/** The list with `value` added, or removed when it was there (a chip pressed). */
+export function toggled<T>(list: readonly T[], value: T): T[] {
+  return list.includes(value) ? list.filter((own) => own !== value) : [...list, value];
+}

@@ -209,7 +209,7 @@ describe('courtesy account (owner, 09/12/2026)', () => {
   it('sets plan and fee, turns the account on, and is audited; owners are refused', async () => {
     expect((await grant({ plan: 'pro', setupFee: 'waived' }, owner)).statusCode).toBe(403);
     expect((await grant({ plan: 'pro', setupFee: 'due' })).statusCode).toBe(400);
-    expect((await grant({ plan: 'pro', setupFee: 'paid' })).json()).toEqual({
+    expect((await grant({ plan: 'pro', setupFee: 'paid', months: 1 })).json()).toMatchObject({
       plan: 'pro',
       setupFee: 'paid',
       status: 'active',

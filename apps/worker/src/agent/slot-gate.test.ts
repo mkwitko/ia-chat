@@ -36,7 +36,8 @@ const conversation = (lines: readonly { text: string; ai?: boolean; button?: boo
     const { channelId } = await tx.conversation.findUniqueOrThrow({
       where: { id: base.conversationId },
     });
-    for (const { text, ai, button } of lines)
+    const start = Date.now();
+    for (const [index, { text, ai, button }] of lines.entries())
       await tx.message.create({
         data: {
           tenantId: base.tenantId,
@@ -47,6 +48,8 @@ const conversation = (lines: readonly { text: string; ai?: boolean; button?: boo
           author: ai ? MessageAuthor.ai : MessageAuthor.patient,
           text,
           status: MessageStatus.received,
+          // One transaction gives every row the same now(): order them explicitly.
+          createdAt: new Date(start + index * MS_PER_SECOND),
         },
       });
   });
@@ -59,6 +62,7 @@ const book = (inicio: string) =>
 
 const appointments = () => db.withTenant(base.tenantId, (tx) => tx.appointment.count());
 
+const MS_PER_SECOND = 1000;
 const OFFER_REPLY = { text: 'Na segunda tenho às 9h, 10h e 11h. Qual prefere?', ai: true };
 
 describe('agendar refuses an ambiguous pick (H-141)', () => {

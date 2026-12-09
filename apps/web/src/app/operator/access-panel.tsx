@@ -1,74 +1,35 @@
-import { useState } from 'react';
-import { toast } from 'sonner';
-import { notifyError } from '@/lib/notify';
-import { AreaField, FormActions, TextField } from '../setup/fields';
-import {
-  useRequestAccess,
-  useTenantConversations,
-  type ClientRow,
-  type TenantConversations,
-} from './operator-api';
-import { OperatorCopy as Copy } from './operator-copy';
-
-const DEFAULT_HOURS = '4';
+import { useAccessState, useTenantConversations } from './access-api';
+import { AccessCopy as Copy } from './access-copy';
+import { AccessForm } from './access-form';
+import { AccessHistory } from './access-history';
+import { ActiveGrant } from './access-status';
+import type { ClientRow, TenantConversations } from './operator-api';
 
 /** RN-35: reason and deadline first; the per-conversation data only loads under an active grant. */
 export function AccessPanel({ client }: Readonly<{ client: ClientRow }>) {
-  const [granted, setGranted] = useState(false);
-  const detail = useTenantConversations(client.id, granted);
+  const state = useAccessState(client.id);
+  const active = state.data?.active ?? null;
+  const detail = useTenantConversations(client.id, active !== null);
   return (
-    <section className="grid gap-4 rounded-xl bg-card shadow-card p-4">
-      <h2 className="text-lg">{Copy.access.heading(client.name)}</h2>
-      <AccessForm
-        tenantId={client.id}
-        onGranted={() => {
-          setGranted(true);
-        }}
-      />
+    <section className="grid gap-4 rounded-xl bg-card p-4 shadow-card">
+      <h2 className="text-lg">{Copy.heading(client.name)}</h2>
+      <p className="text-sm text-muted-foreground">{Copy.intro}</p>
+      {state.data &&
+        (active ? (
+          <ActiveGrant tenantId={client.id} grant={active} />
+        ) : (
+          <>
+            <p role="status" className="font-semibold">
+              {Copy.none.title}
+            </p>
+            <p className="text-sm text-muted-foreground">{Copy.none.hint}</p>
+            <AccessForm tenantId={client.id} />
+          </>
+        ))}
       {detail.isError && <p role="status">{Copy.detail.expired}</p>}
       {detail.data && <Detail data={detail.data} />}
+      {state.data && <AccessHistory grants={state.data.recent} />}
     </section>
-  );
-}
-
-function AccessForm({
-  tenantId,
-  onGranted,
-}: Readonly<{ tenantId: string; onGranted: () => void }>) {
-  const [reason, setReason] = useState('');
-  const [hours, setHours] = useState(DEFAULT_HOURS);
-  const request = useRequestAccess();
-  const callbacks = {
-    onSuccess: () => {
-      onGranted();
-      toast.success(Copy.access.granted);
-    },
-    onError: () => notifyError(Copy.access.failed),
-  };
-  return (
-    <form
-      className="grid gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        request.mutate({ tenantId, reason, hours: Number(hours) }, callbacks);
-      }}
-    >
-      <AreaField
-        id="operator-reason"
-        label={Copy.access.reason}
-        hint={Copy.access.reasonHint}
-        value={reason}
-        onChange={setReason}
-      />
-      <TextField
-        id="operator-hours"
-        label={Copy.access.hours}
-        value={hours}
-        onChange={setHours}
-        inputMode="numeric"
-      />
-      <FormActions pending={request.isPending} saveLabel={Copy.access.submit} />
-    </form>
   );
 }
 
