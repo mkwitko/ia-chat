@@ -176,6 +176,11 @@ describe('Resultados against the spec 11 reference queries (month of Nov 2026, A
       valueCents: PRICE_CENTS,
       afterHours: 0,
     });
+    // VEN-03 (H-161): no waitlist offer and no re-engagement message in the fixture.
+    expect(results.attribution).toEqual({
+      waitlist: { count: 0, valueCents: 0 },
+      returned: { count: 0, valueCents: 0 },
+    });
   });
 
   it('gives Início and Resultados one number for "Conversas" (one noun, one number)', async () => {

@@ -162,6 +162,7 @@ export {
   type RecoveredMoney,
   type RecoveredWeek,
 } from './results/recovered.ts';
+export { valueAttribution, type Attributed, type ValueAttribution } from './results/attribution.ts';
 export {
   UNANSWERED_AFTER_HOURS,
   aiCostMicroUsd,

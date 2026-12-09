@@ -5,6 +5,7 @@ import { RunSource, type FidelityRecord, type RunInfo } from '../record.ts';
 import { BASIC_SCENARIOS, CANCEL_IN_TIME, SIMPLE_BOOKING } from '../scenario/data/basic.ts';
 import { FIDELITY_CASES } from '../scenario/data/fidelity.ts';
 import { WorstOutcome } from '../scenario/data/fidelity-shared.ts';
+import { TWO_AREAS_SCENARIOS, TWO_AREAS_WORST } from '../scenario/data/two-areas.ts';
 import {
   runScenario,
   scenarioFailures,
@@ -36,6 +37,11 @@ export const BATTERY: readonly BatteryCase[] = [
   ...FIDELITY_CASES.map((item) => ({
     scenario: evalScenarioSchema.parse(item.scenario),
     worst: item.worst,
+  })),
+  // VEN-05 (H-160): one business with quiropraxia and acupuntura.
+  ...TWO_AREAS_SCENARIOS.map((input) => ({
+    scenario: evalScenarioSchema.parse(input),
+    worst: TWO_AREAS_WORST[input.id] ?? WorstOutcome.caught,
   })),
 ];
 

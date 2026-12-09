@@ -15,6 +15,7 @@ import {
   ConversationsSection,
   MoneySection,
 } from './report-sections';
+import { Attribution } from './attribution';
 import { RecoveredCard, RecoveredWeeks } from './recovered';
 import { RecoveredCopy } from './recovered-copy';
 import { Period, useResults, type ResultsView } from './results-api';
@@ -82,6 +83,9 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
         <RiseBlock index={4}>
           <MoneySection results={results}>
             <RecoveredSection money={results.recoveredMoney} minSample={results.minSample} />
+            {results.attribution && (
+              <Attribution figures={results.attribution} minSample={results.minSample} />
+            )}
           </MoneySection>
         </RiseBlock>
       )}

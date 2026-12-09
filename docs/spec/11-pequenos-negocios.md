@@ -163,6 +163,7 @@ Princípio: **medir antes de afirmar.** O piloto começa com uma linha de base e
 | 14 | Avaliações pedidas e recebidas (P1) | Pedidos enviados e avaliações públicas obtidas; sem nota inventada | `scheduled_messages`; avaliação lançada à mão | M-12 |
 | 15 | Custo por conversa | Custo de IA em reais ÷ conversas do período (câmbio H-09) | `ai_usage` | Nada |
 | 16 | Dinheiro recuperado (H-41) | Soma de `services.price_cents` dos agendamentos `created_by = ai` com `status = completed` e início no período; com o consultório fechado: criados fora de toda `availability_rules` na hora local | `appointments`, `services`, `availability_rules` | Nada |
+| 17 | Atribuição de valor (H-161) | Atendimentos vindos da lista de espera (oferta aceita) e `completed` criados até 14 dias depois de mensagem `lead_follow_up`, `recovery` ou `return_alert` ao mesmo contato, cada um uma vez (lista de espera primeiro), ao preço do serviço, à parte da métrica 16; abaixo de 5 casos só a contagem | `appointments`, `slot_offers`, `slot_waitlist_entries`, `scheduled_messages`, `services` | Nada |
 
 **Linha de base** (antes de ligar o assistente, 14 dias):
 
