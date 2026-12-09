@@ -107,3 +107,32 @@ describe('ambiguous reference to a listed item (H-163)', () => {
     );
   });
 });
+
+// H-179 (live run of 09/12, fidelidade-c): the first answer listed every service with its price
+// although the person only asked what is offered.
+describe('a price nobody asked for (H-179)', () => {
+  const asked = (patientText: string) => ({ ...rules(''), lastExchange: undefined, patientText });
+  const WITH_PRICES =
+    'Fazemos avaliação quiropráxica (R$ 180,00), liberação miofascial e sessão de ajuste (R$ 150,00).';
+  const NAMES_ONLY = 'Fazemos avaliação quiropráxica, liberação miofascial e sessão de ajuste.';
+
+  it('blocks amounts in the answer to "quais atendimentos vocês fazem"', () => {
+    for (const said of [
+      'Oi, quais atendimentos vocês fazem?',
+      'oi quais atendimento voces fazem',
+    ]) {
+      expect(validateReply(WITH_PRICES, asked(said))).toContain(Violation.unaskedPrice);
+      expect(validateReply(NAMES_ONLY, asked(said))).toEqual([]);
+    }
+  });
+
+  it('allows them once the person asked about price, even earlier in the conversation', () => {
+    for (const said of [
+      'Quanto custa a primeira?',
+      'qnto custa a primera?',
+      'quero saber o preço',
+      'quais atendimentos\nvalores?',
+    ])
+      expect(validateReply(WITH_PRICES, asked(said))).not.toContain(Violation.unaskedPrice);
+  });
+});

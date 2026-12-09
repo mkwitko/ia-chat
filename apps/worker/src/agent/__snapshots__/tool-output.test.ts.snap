@@ -49,10 +49,12 @@ exports[`tool outputs (what the model reads) > a full booking journey reads as b
   "list": {
     "agendamentos": [
       {
+        "dentro_do_prazo_de_cancelamento": true,
         "dia_da_semana": "segunda-feira",
         "fim": "2027-01-04T10:00:00-03:00",
         "id": "<uuid>",
         "inicio": "2027-01-04T09:00:00-03:00",
+        "prazo_de_cancelamento_ate": "2027-01-03T09:00:00-03:00",
         "profissional": "Dr. Exemplo",
         "servico": "Sessão",
         "status": "scheduled",

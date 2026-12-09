@@ -31,6 +31,8 @@ const CENTS_KEYS = new Set([
 ]);
 /** H-112: a whole percent the discount tool returned; the only one a reply may call a discount. */
 const PERCENT_KEY = 'desconto_percentual';
+/** H-178: listar_agendamentos_do_paciente says, per appointment, whether the cancel deadline holds. */
+const WITHIN_DEADLINE_KEY = 'dentro_do_prazo_de_cancelamento';
 const ERROR_KEY = 'erro';
 const PROFESSIONAL_KEY = 'profissional';
 /** H-84, approve mode: the tool only proposed; nothing is done until the professional approves. */
@@ -54,6 +56,8 @@ export interface ToolFacts {
   tried?: string[];
   /** H-121: professionals the tools named (`profissional`); no third party in the reply. */
   names?: string[];
+  /** H-178: `dentro_do_prazo_de_cancelamento` of each appointment the tools listed. */
+  cancelWithin?: boolean[];
 }
 
 export interface ToolOutput {
@@ -72,6 +76,7 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     tools: [],
     tried: [],
     names: [],
+    cancelWithin: [],
   };
   for (const { tool, output } of outputs) {
     collect(output, facts);
@@ -90,6 +95,7 @@ export function factsFromToolOutputs(outputs: readonly ToolOutput[]): ToolFacts 
     tools: [...new Set(facts.tools)],
     tried: [...new Set(facts.tried)],
     names: [...new Set(facts.names)],
+    cancelWithin: [...new Set(facts.cancelWithin)],
   };
 }
 
@@ -117,6 +123,10 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
   }
   if (key === PROFESSIONAL_KEY && typeof item === typeof key) {
     facts.names.push(String(item));
+    return;
+  }
+  if (key === WITHIN_DEADLINE_KEY && (item === true || item === false)) {
+    facts.cancelWithin.push(item);
     return;
   }
   if (key === PERCENT_KEY && Number.isInteger(item)) {

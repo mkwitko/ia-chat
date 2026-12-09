@@ -32,10 +32,12 @@ export { loadReference, patientQuery } from './reference.ts';
 export {
   AgendaToolName,
   handoffTool,
+  HANDOFF_AFTER_CANCEL_ASK,
   OK,
   ToolName,
   unansweredTool,
   MAX_QUESTION_LENGTH,
+  type HandoffGuard,
   type ToolEffects,
 } from './shared-tools.ts';
 export {

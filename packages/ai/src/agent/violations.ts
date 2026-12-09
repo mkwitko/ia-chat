@@ -31,6 +31,10 @@ export const Violation = {
   unsentLink: 'unsent_link',
   /** H-163: quoted a price for "a primeira" while the last reply listed several items. */
   ambiguousReference: 'ambiguous_reference',
+  /** H-179: an amount in the reply, and the person never asked about price or payment. */
+  unaskedPrice: 'unasked_price',
+  /** H-178: said the cancel deadline passed (or holds) against what the listing computed. */
+  wrongDeadline: 'wrong_deadline',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];
 

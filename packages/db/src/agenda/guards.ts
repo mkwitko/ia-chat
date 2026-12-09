@@ -26,13 +26,21 @@ interface NoticeCheck {
   serviceId: string;
 }
 
-/** RF-44: inside the notice window the patient is handed to the professional instead. */
-export async function assertNotice(tx: Tx, { startsAt, now, serviceId }: NoticeCheck) {
+/** H-177: the last instant a cancellation is still the assistant's; later it is the professional's. */
+export async function cancelDeadline(
+  tx: Tx,
+  { startsAt, serviceId }: Pick<NoticeCheck, 'startsAt' | 'serviceId'>,
+) {
   const { cancelNoticeMinutes } = await loadScope(tx);
   const notice = (await hasWrittenPolicy(tx, serviceId))
     ? Math.max(cancelNoticeMinutes, WRITTEN_POLICY_NOTICE_MINUTES)
     : cancelNoticeMinutes;
-  if (startsAt.getTime() - now.getTime() < notice * MS_PER_MINUTE)
+  return new Date(startsAt.getTime() - notice * MS_PER_MINUTE);
+}
+
+/** RF-44: inside the notice window the patient is handed to the professional instead. */
+export async function assertNotice(tx: Tx, check: NoticeCheck) {
+  if (check.now > (await cancelDeadline(tx, check)))
     throw new AgendaFailure(AgendaError.tooLateToCancel);
 }
 

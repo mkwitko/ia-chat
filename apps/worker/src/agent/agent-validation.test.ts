@@ -6,7 +6,7 @@ afterAll(() => db.client.$disconnect());
 
 describe('output validation in the turn (E-14)', () => {
   it('retries once with the correction when the price is not in the catalog (A-07)', async () => {
-    const scope = await conversation({ answered: true });
+    const scope = await conversation({ answered: true, patientSays: 'quanto custa?' });
     const fake = scripted([
       { text: 'A avaliação custa R$ 150,00.' },
       { text: 'A avaliação custa R$ 180,00.' },

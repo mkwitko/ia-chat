@@ -167,6 +167,7 @@ describe('facts from tool results', () => {
       tools: ['consultar_horarios', 'agendar'],
       tried: ['consultar_horarios', 'agendar', 'cancelar'],
       names: [],
+      cancelWithin: [],
     });
   });
 });
