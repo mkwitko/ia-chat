@@ -33,6 +33,7 @@ const NO_MODEL = 'none';
 /** Violation names only, never the text (CLAUDE.md: logs carry no message content). */
 const VALIDATION_BLOCKED = 'agent.validation_blocked';
 const VALIDATION_ADVISORY = 'agent.validation_advisory';
+const CLAIMS_CHECKED = 'agent.claims';
 const NO_COST = 0n;
 
 export interface AgentDeps {
@@ -122,6 +123,9 @@ async function generate(
       // H-84: a retry starts clean; the proposal of a refused attempt is not the answer's.
       onAttempt: () => delete effects.proposal,
     });
+    // FID-04 (H-144): claim counts per category and support, when there are any; never the text.
+    if (Object.keys(checked.claims).length)
+      (deps.log ?? NO_LOG)({ claims: checked.claims }, CLAIMS_CHECKED);
     // Spec 04: failed the checks twice; the professional answers instead.
     if (!checked.ok) {
       (deps.log ?? NO_LOG)({ violations: checked.violations }, VALIDATION_BLOCKED);

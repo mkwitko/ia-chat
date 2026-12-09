@@ -1,4 +1,5 @@
-// Spec 04, "Validação da saída": what the deterministic checks can refuse.
+// Spec 04, "Validação da saída": what the deterministic checks can refuse, in the order they are
+// reported (validate.ts sorts by it).
 
 export const Violation = {
   empty: 'empty',
@@ -24,12 +25,12 @@ export const Violation = {
   thirdParty: 'third_party',
   /** H-118: availability, or an offer to consult, that no tool of the turn backs. */
   unbackedClaim: 'unbacked_claim',
+  /** H-120: called a booking confirmed while it waits for the deposit. */
+  reservedNotConfirmed: 'reserved_not_confirmed',
   /** H-123: "anotei", "registramos" that no recording tool backs (advisory). */
   unbackedRecord: 'unbacked_record',
   /** H-119: offered to send the booking link instead of sending it. */
   unsentLink: 'unsent_link',
-  /** H-120: called a booking confirmed while it waits for the deposit. */
-  reservedNotConfirmed: 'reserved_not_confirmed',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];
 
