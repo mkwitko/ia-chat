@@ -117,6 +117,9 @@ Regras:
 
 - `agendar`, `remarcar`, `cancelar` e `criar_cobranca_sinal` exigem que a mensagem anterior do paciente seja uma confirmação. O código confere que o turno anterior do assistente propôs exatamente aquele horário e serviço; não confere, a ferramenta devolve `needs_confirmation`.
 - Ferramentas de escrita são idempotentes por `(turn_id, nome, argumentos)`.
+- Portão de ações (JOR-01, H-125): a lista de ferramentas é fechada e testada (`apps/worker/src/agent/tool-policy.ts`). As de leitura (`consultar_horarios`, `listar_agendamentos_do_paciente`, `consultar_saldo_de_pacotes`, `consultar_descontos`) rodam em transação somente leitura; `consultar_horarios` grava as opções oferecidas numa escrita própria, depois da busca. As de efeito só gravam sob a trava de turno; as ações de agenda (`agendar`, `remarcar`, `cancelar`, `confirmar_presenca`, `entrar_lista_de_espera`) só propõem no modo aprovar (H-84). `transferir_para_humano` só marca a intenção, aplicada pela trava de envio. Ferramenta nova sem classificação faz o teste falhar.
+- Recibo de ação (JOR-01, H-124): toda ação de agenda termina num recibo tipado (`created`, `already_exists`, `slot_unavailable`, `rejected`, `turn_changed`), conferido contra a linha relida depois do commit. O recibo é interno: o modelo lê a mesma saída de antes (teste de snapshot `tool-output.test.ts`). Linha que não confirma a escrita vira `acao_nao_gravada` com o efeito de transferência; nada é dito como feito.
+- Cada turno guarda `turns.prompt_version`, o hash do bloco fixo de regras (`PROMPT_VERSION`), para comparar respostas entre versões das regras e voltar uma versão.
 - Não há ferramenta para alterar preço, serviço, disponibilidade ou configuração.
 
 ## Validação da saída

@@ -67,6 +67,8 @@ async function setup() {
   return { tenantId, patient, echo, conversation };
 }
 
+const FAKE_PROMPT_VERSION = 'regras-teste';
+
 /** Fake assistant: records what it was asked and answers "ok"; `during` runs mid-generation. */
 function fakeAssistant(during: () => Promise<unknown> = () => Promise.resolve()) {
   const seen: string[][] = [];
@@ -78,6 +80,7 @@ function fakeAssistant(during: () => Promise<unknown> = () => Promise.resolve())
       return {
         text: 'ok',
         model: 'fake',
+        promptVersion: FAKE_PROMPT_VERSION,
         costMicroUsd: 0n,
         mode: DeliveryMode.send,
         handoff: false,
@@ -118,7 +121,11 @@ describe('grouping (E-11)', () => {
     expect(assistant.seen).toEqual([['oi', 'quanto custa', 'a avaliação?']]);
     await db.withTenant(tenantId, async (tx) => {
       const turn = await tx.turn.findFirstOrThrow();
-      expect(turn).toMatchObject({ state: TurnState.sent, model: 'fake' });
+      expect(turn).toMatchObject({
+        state: TurnState.sent,
+        model: 'fake',
+        promptVersion: FAKE_PROMPT_VERSION,
+      });
       expect(turn.messageIds).toHaveLength(3);
       expect(await tx.message.count({ where: { author: MessageAuthor.ai } })).toBe(1);
     });

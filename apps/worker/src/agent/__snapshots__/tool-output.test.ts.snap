@@ -1,0 +1,176 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tool outputs (what the model reads) > a full booking journey reads as before 1`] = `
+{
+  "book": {
+    "agendamento": {
+      "dia_da_semana": "segunda-feira",
+      "fim": "2027-01-04T10:00:00-03:00",
+      "id": "<uuid>",
+      "inicio": "2027-01-04T09:00:00-03:00",
+      "profissional": "Dr. Exemplo",
+      "servico": "Sessão",
+      "status": "scheduled",
+    },
+    "proximo_passo": "Se antes a pessoa fez um pedido à parte que você disse que o profissional responde, chame registrar_duvida_sem_resposta agora, antes de responder.",
+  },
+  "cancel": {
+    "agendamento": {
+      "dia_da_semana": "segunda-feira",
+      "fim": "2027-01-04T11:00:00-03:00",
+      "id": "<uuid>",
+      "inicio": "2027-01-04T10:00:00-03:00",
+      "profissional": "Dr. Exemplo",
+      "servico": "Sessão",
+      "status": "cancelled",
+    },
+    "proximo_passo": "Pergunte se o cliente quer remarcar. Se quiser, use consultar_horarios e siga o fluxo de agendamento; se nenhum horário servir, ofereça a lista de espera.",
+  },
+  "cancelMissing": {
+    "erro": "agendamento_nao_encontrado",
+  },
+  "confirm": {
+    "agendamento": {
+      "dia_da_semana": "segunda-feira",
+      "fim": "2027-01-04T10:00:00-03:00",
+      "id": "<uuid>",
+      "inicio": "2027-01-04T09:00:00-03:00",
+      "profissional": "Dr. Exemplo",
+      "servico": "Sessão",
+      "status": "confirmed",
+    },
+  },
+  "confirmCancelled": {
+    "erro": "agendamento_nao_encontrado",
+  },
+  "discounts": {
+    "aviso": "Nenhum desconto cadastrado: os valores são fixos. Não ofereça nem invente desconto.",
+  },
+  "list": {
+    "agendamentos": [
+      {
+        "dia_da_semana": "segunda-feira",
+        "fim": "2027-01-04T10:00:00-03:00",
+        "id": "<uuid>",
+        "inicio": "2027-01-04T09:00:00-03:00",
+        "profissional": "Dr. Exemplo",
+        "servico": "Sessão",
+        "status": "scheduled",
+      },
+    ],
+  },
+  "listEmpty": {
+    "agendamentos": [],
+  },
+  "move": {
+    "agendamento": {
+      "dia_da_semana": "segunda-feira",
+      "fim": "2027-01-04T11:00:00-03:00",
+      "id": "<uuid>",
+      "inicio": "2027-01-04T10:00:00-03:00",
+      "profissional": "Dr. Exemplo",
+      "servico": "Sessão",
+      "status": "scheduled",
+    },
+  },
+  "offer": {
+    "opcoes": [
+      {
+        "dia_da_semana": "segunda-feira",
+        "fim": "2027-01-04T10:00:00-03:00",
+        "inicio": "2027-01-04T09:00:00-03:00",
+        "profissional": "Dr. Exemplo",
+      },
+      {
+        "dia_da_semana": "segunda-feira",
+        "fim": "2027-01-04T11:00:00-03:00",
+        "inicio": "2027-01-04T10:00:00-03:00",
+        "profissional": "Dr. Exemplo",
+      },
+      {
+        "dia_da_semana": "segunda-feira",
+        "fim": "2027-01-04T12:00:00-03:00",
+        "inicio": "2027-01-04T11:00:00-03:00",
+        "profissional": "Dr. Exemplo",
+      },
+      {
+        "dia_da_semana": "segunda-feira",
+        "fim": "2027-01-11T10:00:00-03:00",
+        "inicio": "2027-01-11T09:00:00-03:00",
+        "profissional": "Dr. Exemplo",
+      },
+      {
+        "dia_da_semana": "segunda-feira",
+        "fim": "2027-01-11T11:00:00-03:00",
+        "inicio": "2027-01-11T10:00:00-03:00",
+        "profissional": "Dr. Exemplo",
+      },
+      {
+        "dia_da_semana": "segunda-feira",
+        "fim": "2027-01-11T12:00:00-03:00",
+        "inicio": "2027-01-11T11:00:00-03:00",
+        "profissional": "Dr. Exemplo",
+      },
+    ],
+  },
+  "packages": {
+    "pacotes": [],
+  },
+  "waitlist": {
+    "lista_de_espera": {
+      "ate": "2027-01-08",
+      "aviso": "Se abrir um horário nesse período, o cliente recebe uma mensagem e fica com ele quem confirmar primeiro. Não prometa que vai abrir.",
+      "de": "2027-01-04",
+      "servico": "Sessão",
+    },
+  },
+}
+`;
+
+exports[`tool outputs (what the model reads) > a stale turn, a refusal, a replay and a second slot read as before 1`] = `
+{
+  "first": {
+    "agendamento": {
+      "dia_da_semana": "segunda-feira",
+      "fim": "2027-01-04T10:00:00-03:00",
+      "id": "<uuid>",
+      "inicio": "2027-01-04T09:00:00-03:00",
+      "profissional": "Dr. Exemplo",
+      "servico": "Sessão",
+      "status": "scheduled",
+    },
+    "proximo_passo": "Se antes a pessoa fez um pedido à parte que você disse que o profissional responde, chame registrar_duvida_sem_resposta agora, antes de responder.",
+  },
+  "notConfirmed": {
+    "erro": "confirmacao_pendente",
+  },
+  "replay": {
+    "agendamento": {
+      "dia_da_semana": "segunda-feira",
+      "fim": "2027-01-04T10:00:00-03:00",
+      "id": "<uuid>",
+      "inicio": "2027-01-04T09:00:00-03:00",
+      "profissional": "Dr. Exemplo",
+      "servico": "Sessão",
+      "status": "scheduled",
+    },
+    "proximo_passo": "Se antes a pessoa fez um pedido à parte que você disse que o profissional responde, chame registrar_duvida_sem_resposta agora, antes de responder.",
+  },
+  "secondSlot": {
+    "agendamento": {
+      "dia_da_semana": "segunda-feira",
+      "fim": "2027-01-04T11:00:00-03:00",
+      "id": "<uuid>",
+      "inicio": "2027-01-04T10:00:00-03:00",
+      "profissional": "Dr. Exemplo",
+      "servico": "Sessão",
+      "status": "scheduled",
+    },
+    "proximo_passo": "Se antes a pessoa fez um pedido à parte que você disse que o profissional responde, chame registrar_duvida_sem_resposta agora, antes de responder.",
+  },
+  "stale": {
+    "erro": "conversa_mudou",
+    "instrucao": "A conversa mudou enquanto você respondia (chegou mensagem nova ou o profissional assumiu). Nada foi feito. Não repita a ação; responda à nova mensagem.",
+  },
+}
+`;

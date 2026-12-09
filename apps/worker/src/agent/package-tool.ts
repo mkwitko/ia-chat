@@ -1,4 +1,4 @@
-import { contactPackages } from '@app/db';
+import { contactPackages, withTenantReadOnly } from '@app/db';
 import { tool } from 'ai';
 import * as z from 'zod';
 import type { ToolContext } from './tools.ts';
@@ -15,7 +15,10 @@ export function packageTool({ db, tenantId, contactId }: ToolContext) {
       'Consulta o saldo de sessões dos pacotes deste paciente: quantas usou e quantas restam. Use sempre que ele perguntar das sessões do pacote; nunca responda de memória. Lista vazia: não há pacote registrado, diga que o profissional confirma.',
     inputSchema: z.object({}),
     execute: async () => {
-      const packages = await db.withTenant(tenantId, (tx) => contactPackages(tx, contactId));
+      // H-125: a read tool runs read-only.
+      const packages = await withTenantReadOnly(db, tenantId, (tx) =>
+        contactPackages(tx, contactId),
+      );
       return {
         pacotes: packages.slice(-SHOWN).map((item) => ({
           nome: item.name,

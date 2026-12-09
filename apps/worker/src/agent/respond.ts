@@ -1,4 +1,10 @@
-import { BudgetExceededError, modelKey, type AiGateway, type Violation } from '@app/ai';
+import {
+  BudgetExceededError,
+  modelKey,
+  PROMPT_VERSION,
+  type AiGateway,
+  type Violation,
+} from '@app/ai';
 import {
   AgentCopy,
   generateChecked,
@@ -130,6 +136,7 @@ async function generate(
     return {
       ...withPixCode(text, { mode, code: effects.pixCode }),
       model: modelKey(checked.result.model),
+      promptVersion: PROMPT_VERSION,
       costMicroUsd: checked.result.costMicroUsd,
       mode,
       handoff: effects.handoff,
