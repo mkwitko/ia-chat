@@ -95,7 +95,7 @@ export {
 } from './calendar/resolver.ts';
 export * from './calendar/link.ts';
 export * from './calendar/reconcile.ts';
-export { listUpcoming } from './agenda/upcoming.ts';
+export { listUpcoming, type UpcomingView } from './agenda/upcoming.ts';
 export { loadScope, slotsIn } from './agenda/availability.ts';
 export {
   findProfessional,

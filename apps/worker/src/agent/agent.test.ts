@@ -80,9 +80,9 @@ describe('conversation agent (E-13)', () => {
   });
 
   it('introduces the assistant in the first answer and sends the catalog in the prompt', async () => {
-    const scope = await conversation();
+    const scope = await conversation({ patientSays: 'oi, quanto custa a avaliação?' });
     const fake = scripted([{ text: 'Oi! A avaliação custa R$ 180,00.' }]);
-    const reply = await agentWith(fake.model)(turnOf(scope, ['oi']));
+    const reply = await agentWith(fake.model)(turnOf(scope, ['oi, quanto custa a avaliação?']));
     expect(reply?.text).toBe(
       'Bom dia! Aqui é Lia, assistente virtual do consultório do Dr. Rafael Exemplo. A avaliação custa R$ 180,00.',
     );
@@ -140,9 +140,12 @@ describe('conversation agent (E-13)', () => {
   });
 
   it('speaks as the professional without any introduction in that mode', async () => {
-    const scope = await conversation({ identityMode: IdentityMode.professional });
+    const scope = await conversation({
+      identityMode: IdentityMode.professional,
+      patientSays: 'oi, qual o valor?',
+    });
     const reply = await agentWith(scripted([{ text: 'Oi! A avaliação custa R$ 180,00.' }]).model)(
-      turnOf(scope, ['oi']),
+      turnOf(scope, ['oi, qual o valor?']),
     );
     expect(reply?.text).toBe('Oi! A avaliação custa R$ 180,00.');
   });

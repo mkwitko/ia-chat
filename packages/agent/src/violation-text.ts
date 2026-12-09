@@ -32,5 +32,9 @@ export const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'disse que tem horários (ou ofereceu consultar) sem chamar consultar_horarios; consulte antes de falar em horários',
   [Violation.ambiguousReference]:
     'a pessoa se referiu a um item da lista ("a primeira", "essa", "a outra") e a lista tinha mais de um: não cite valor. Pergunte qual ela quer dizer, por exemplo "A primeira consulta ou o primeiro serviço da lista?", e só depois diga o valor',
+  [Violation.unaskedPrice]:
+    'citou valor sem a pessoa ter perguntado de preço ou pagamento; o assistente nunca puxa o assunto do preço: responda só o que ela perguntou, sem valores, e diga o valor só se ela perguntar',
+  [Violation.wrongDeadline]:
+    'disse que o prazo de cancelamento passou (ou que vale) contra o que a listagem de agendamentos calculou (`dentro_do_prazo_de_cancelamento`); não conte horas nem datas: se está dentro do prazo, pergunte se confirma o cancelamento; se está fora, diga que o profissional responde',
   [Violation.unbackedRecord]: 'disse que anotou ou registrou algo que nenhuma ferramenta registrou',
 };

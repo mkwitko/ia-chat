@@ -70,15 +70,20 @@ export const HANDOFF_AFTER_CANCEL_ASK = {
     'Não passe a conversa agora: um pedido de cancelamento dentro do prazo não é assunto para o profissional. Diga qual agendamento é (dia e hora) e pergunte se a pessoa confirma o cancelamento.',
 } as const;
 
-export function handoffTool(effects: ToolEffects) {
+/** H-177: a code check on the handoff; an object back is the refusal (nothing is handed off). */
+export type HandoffGuard = (motivo: string) => Promise<object | undefined>;
+
+export function handoffTool(effects: ToolEffects, guard?: HandoffGuard) {
   return tool({
     description:
       'Passa a conversa para o profissional: pedido do paciente, reclamação, urgência ou assunto que você não resolve.',
     inputSchema: z.object({ motivo: z.string() }),
-    execute: (): Promise<object> => {
-      if (effects.cancelNeedsConfirmation) return Promise.resolve(HANDOFF_AFTER_CANCEL_ASK);
+    execute: async ({ motivo }): Promise<object> => {
+      if (effects.cancelNeedsConfirmation) return HANDOFF_AFTER_CANCEL_ASK;
+      const refusal = await guard?.(motivo);
+      if (refusal) return refusal;
       effects.handoff = true;
-      return Promise.resolve(HANDOFF_DONE);
+      return HANDOFF_DONE;
     },
   });
 }

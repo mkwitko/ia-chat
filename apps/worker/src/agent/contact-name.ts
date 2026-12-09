@@ -155,5 +155,5 @@ export const NAME_NOT_SAID = {
 export const ASK_NAME_FIRST = {
   erro: 'nome_pendente',
   instrucao:
-    'Nada foi agendado. Peça o nome completo da pessoa antes de agendar; quando ela disser, chame agendar com esse nome.',
+    'Nada foi agendado. Peça o nome da pessoa (o primeiro nome basta) antes de agendar; quando ela disser, chame agendar com esse nome.',
 } as const;

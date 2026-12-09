@@ -1,4 +1,5 @@
 import { cancelAppointment, confirmAppointment, listUpcoming, readOnly } from '@app/db';
+import { toLocalIso } from '@app/core';
 import { tool } from 'ai';
 import * as z from 'zod';
 import {
@@ -6,6 +7,8 @@ import {
   appointmentOutput,
   calendarOf,
   failure,
+  HANDOFF_AFTER_CANCEL_ASK,
+  type HandoffGuard,
   isDone,
   ToolError,
 } from '@app/agent';
@@ -117,7 +120,34 @@ export function listTool({ db: writer, tenantId, contactId, now, timezone }: Too
     inputSchema: z.object({}),
     execute: async () => {
       const upcoming = await listUpcoming(db, { tenantId, contactId, now });
-      return { agendamentos: upcoming.map((one) => appointmentOutput(one, timezone)) };
+      return {
+        agendamentos: upcoming.map((one) => ({
+          ...appointmentOutput(one, timezone),
+          ...deadlineOutput(one.cancelUntil, { now, timezone }),
+        })),
+      };
     },
   });
+}
+
+/** H-177: the deadline is computed here; the model never works it out from dates. */
+function deadlineOutput(cancelUntil: Date, { now, timezone }: { now: Date; timezone: string }) {
+  return {
+    dentro_do_prazo_de_cancelamento: now <= cancelUntil,
+    prazo_de_cancelamento_ate: toLocalIso(cancelUntil, timezone),
+  };
+}
+
+/**
+ * H-177: a handoff whose reason is a cancellation while every upcoming appointment is still
+ * inside the deadline is refused (H-164 only covered a `cancelar` that had been refused).
+ */
+export function cancelHandoffGuard(context: ToolContext): HandoffGuard {
+  const { db, tenantId, contactId, now } = context;
+  return async (motivo) => {
+    if (!CANCEL_WORD.test(plain(motivo))) return undefined;
+    const upcoming = await listUpcoming(readOnly(db), { tenantId, contactId, now });
+    const inside = upcoming.length > 0 && upcoming.every((one) => now <= one.cancelUntil);
+    return inside ? HANDOFF_AFTER_CANCEL_ASK : undefined;
+  };
 }
