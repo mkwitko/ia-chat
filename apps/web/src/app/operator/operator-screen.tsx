@@ -4,6 +4,7 @@ import { Route } from '@/routes';
 import { ListSkeleton } from '../inbox/query-states';
 import { Screen } from '../screens/screen';
 import { AccessPanel } from './access-panel';
+import { CourtesyPanel } from './courtesy-panel';
 import { ClientsTable } from './clients-table';
 import { FunnelPanel } from './funnel-panel';
 import { InvitesPanel } from './invites-panel';
@@ -31,6 +32,7 @@ export function OperatorScreen() {
         <MetaPanel />
         <FunnelPanel />
         {clients.data && <ClientsTable rows={clients.data} onRequest={setSelected} />}
+        {selected && <CourtesyPanel key={`c-${selected.id}`} client={selected} />}
         {selected && <AccessPanel key={selected.id} client={selected} />}
       </div>
     </Screen>

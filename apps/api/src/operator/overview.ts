@@ -20,6 +20,7 @@ export interface ClientRow {
   name: string;
   plan: string;
   status: string;
+  setupFee: string;
   channelConnected: boolean;
   conversations: number;
   franchise: number;
@@ -93,6 +94,7 @@ async function clientRow(db: Db, tenant: TenantRow, now: Date): Promise<ClientRo
     name: tenant.name,
     plan: tenant.plan,
     status: tenant.status,
+    setupFee: tenant.setupFee,
     channelConnected: channels > 0,
     conversations,
     franchise: status.franchise,
