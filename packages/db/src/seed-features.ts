@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import {
+  ContactFactKind,
+  DayPeriod,
+  FactSource,
   FailureKind,
   DiscountKind,
   FeatureKey,
@@ -171,4 +174,14 @@ export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: str
   await seedMaterial(tx, ids.tenantId);
   await seedReferralCredit(tx, ids.tenantId);
   await seedAnswerQuality(tx, ids);
+  // JOR-03 (H-127): one preference the professional set (no expiry).
+  await tx.contactFact.create({
+    data: {
+      tenantId: ids.tenantId,
+      contactId: ids.contactId,
+      kind: ContactFactKind.preferred_period,
+      source: FactSource.professional,
+      period: DayPeriod.morning,
+    },
+  });
 }

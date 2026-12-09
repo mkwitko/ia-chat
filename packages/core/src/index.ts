@@ -89,3 +89,15 @@ export * from './booking-link/link.ts';
 export * from './profile/service-details.ts';
 export * from './privacy/anonymize.ts';
 export * from './knowledge/material.ts';
+export {
+  expiryOf,
+  FactKind,
+  FactSource,
+  factValueSchema,
+  liveFacts,
+  PATIENT_FACT_DAYS,
+  timePreferences,
+  type FactValue,
+  type StoredFact,
+  type TimePreferences,
+} from './facts/facts.ts';

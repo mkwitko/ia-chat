@@ -26,6 +26,7 @@ export const PROPOSAL_TOOLS = [
 const RECORD_TOOLS = [
   ToolName.rename,
   ToolName.email,
+  ToolName.preference,
   ToolName.preregistration,
   ToolName.unanswered,
   ToolName.pixCharge,

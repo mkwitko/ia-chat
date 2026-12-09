@@ -145,7 +145,7 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
       slots[index - 1]?.start.getTime() !== slot.start.getTime() &&
       periodMatches(slot.start, timezone, query.periodo),
   );
-  const ranked = await rankForClient(tx, { conversationId, timezone, query }, inPeriod);
+  const ranked = await rankForClient(tx, { conversationId, timezone, query, now }, inPeriod);
   const options = ranked.map((item) => item.slot);
   run.offers.push({ conversationId, serviceId: service.id, now, slots: options });
   const back = await soleVacation(tx, { ...scope, ...window });
@@ -169,10 +169,11 @@ async function rankForClient<T extends Interval>(
     conversationId,
     timezone,
     query,
-  }: { conversationId: string; timezone: string; query: AvailabilityQuery },
+    now,
+  }: { conversationId: string; timezone: string; query: AvailabilityQuery; now: Date },
   slots: readonly T[],
 ): Promise<{ slot: T; preferred?: boolean }[]> {
-  const saved = await conversationPreferences(tx, conversationId);
+  const saved = await conversationPreferences(tx, { conversationId, now });
   const preference = query.periodo ? { weekdays: saved.weekdays } : saved;
   const ranked = pickPreferred(slots, preference, { timezone, max: MAX_OPTIONS });
   return hasPreference(preference) ? ranked : ranked.map(({ slot }) => ({ slot }));

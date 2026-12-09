@@ -34,6 +34,8 @@ export interface AgentPreferences {
   period?: DayPeriod | undefined;
   /** 0 = Sunday. */
   weekdays: readonly number[];
+  /** JOR-03 (H-127): part of the times came from what the client said, not from the professional. */
+  fromPatient?: boolean | undefined;
 }
 
 const PERIOD_LABEL: Readonly<Record<DayPeriod, string>> = {
@@ -51,6 +53,8 @@ const WEEKDAY_LABEL = [
   'sábados',
 ];
 const LIST_JOIN = ', ';
+const SET_BY_OWNER = 'definidas pelo profissional';
+const SAID_BY_CLIENT = 'ditas pelo próprio contato';
 
 export function preferenceLines(preferences: AgentPreferences | undefined): string[] {
   if (!preferences) return [];
@@ -60,10 +64,11 @@ export function preferenceLines(preferences: AgentPreferences | undefined): stri
     preferences.period ? PERIOD_LABEL[preferences.period] : '',
     days.length ? `às ${days.join(LIST_JOIN)}` : '',
   ].filter(Boolean);
+  const origin = preferences.fromPatient ? SAID_BY_CLIENT : SET_BY_OWNER;
   return [
     name ? `Como chamar o contato: ${name} (definido pelo profissional).` : '',
     times.length
-      ? `Preferências de horário do contato (definidas pelo profissional): ${times.join('; ')}. A ferramenta de horários já traz primeiro as opções nessas preferências, marcadas \`preferido\`; ofereça essas primeiro e só cite horários que a ferramenta trouxe.`
+      ? `Preferências de horário do contato (${origin}): ${times.join('; ')}. A ferramenta de horários já traz primeiro as opções nessas preferências, marcadas \`preferido\`; ofereça essas primeiro e só cite horários que a ferramenta trouxe.`
       : '',
   ].filter(Boolean);
 }
