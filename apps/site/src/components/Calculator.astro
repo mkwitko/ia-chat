@@ -9,7 +9,7 @@ import { FIX_FIELD, lostRevenue, MAX_COUNT } from '../lib/calculator.ts';
 // Defaults reproduce the approved sales example (R$ 250, the pilot's first appointment). They are examples:
 // the visitor replaces them with their own numbers.
 // The comparison names the two entry plans: Essencial answers, books and reminds; Consultório also
-// keeps the waitlist and flags the risk of a no-show, which is what acts on the no-shows. Meta comes from the same example month as /precos.
+// adds the waiting list, package balance and an extra reminder for who may miss, which is what acts on the no-shows. Meta comes from the same example month as /precos.
 const answerOnly = { name: PLAN_NAMES[PlanId.essencial], price: formatBrl(PLANS[PlanId.essencial].monthlyCents) };
 const withAgenda = { name: PLAN_NAMES[FEATURED_PLAN], price: formatBrl(PLANS[FEATURED_PLAN].monthlyCents) };
 const bill = exampleBill(FEATURED_PLAN);
@@ -85,7 +85,7 @@ const start = lostRevenue({
     </dl>
     <p class="small muted">
       Para comparar: o {answerOnly.name}, que responde, marca e lembra, custa {answerOnly.price} por mês.
-      O {withAgenda.name}, que também avisa quem pode faltar e cuida da lista de espera,
+      O {withAgenda.name}, que também cuida da lista de espera, dos pacotes e avisa quem pode faltar,
       custa {withAgenda.price}, cerca de {bill.totalAbout} com a Meta.
     </p>
     <p class="cta"><a class="btn" href="/#convite">Pedir convite</a> <a href="/precos">Comparar os planos</a></p>

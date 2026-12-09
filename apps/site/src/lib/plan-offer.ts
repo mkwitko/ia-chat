@@ -46,7 +46,7 @@ const COPY = {
   },
   [PlanId.agenda]: {
     audience: 'Para quem vive de hora marcada e sofre com faltas',
-    tagline: 'Cuida da lista de espera, dos pacotes e de quem pode faltar.',
+    tagline: 'Cuida da lista de espera, dos pacotes e avisa quem pode faltar.',
     includes: [
       { label: 'Lista de espera' },
       { label: 'Saldo de pacotes' },

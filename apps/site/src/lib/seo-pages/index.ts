@@ -5,10 +5,6 @@ import type { SeoPage } from './types.ts';
 
 export { PageGroup, type SeoPage } from './types.ts';
 
-export const SEO_PAGES = [
-  quiropraxia,
-  foraDoHorario,
-  faltas,
-] as const satisfies readonly SeoPage[];
+export const SEO_PAGES = [quiropraxia, foraDoHorario, faltas] as const satisfies readonly SeoPage[];
 
 export const seoPath = (page: SeoPage) => `/${page.group}/${page.slug}`;
