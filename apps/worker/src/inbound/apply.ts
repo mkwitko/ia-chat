@@ -17,6 +17,7 @@ import { countMessage, MessageCategory, type UsageNotice } from '../usage/counte
 import { contentColumns } from './message-row.ts';
 import { mediaToFetch } from './media-request.ts';
 import { recordMetaUsage } from './meta-usage.ts';
+import { patientJourney } from './journey.ts';
 
 type LiveEvent = Exclude<InboundEvent, HistoryEvent>;
 const WINDOW_MS = 86_400_000; // Meta customer service window: 24 h from the patient's last message
@@ -156,8 +157,10 @@ async function storeMessage(tx: Tx, { tenantId, channelId, event }: StoreMessage
     now,
   });
   const updated = await touchConversation(tx, conversation, event);
-  if (fromPatient)
+  if (fromPatient) {
+    await patientJourney(tx, { tenantId, conversation: updated, content: event.content, now });
     return { contactId: contact.id, turn: await onPatientMessage(tx, updated, now), usage, media };
+  }
   // RF-30: the owner answered from the phone; same transaction as the message.
   await setControl(tx, {
     tenantId,

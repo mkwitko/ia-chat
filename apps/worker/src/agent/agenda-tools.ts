@@ -30,7 +30,7 @@ import { depositHold, depositOutput } from './deposit.ts';
 import { TURN_CHANGED, turnKey, turnOf, writeInTurn } from './turn-guard.ts';
 import { bookingLinkTools } from './booking-link-tool.ts';
 import { ASK_NAME_FIRST, nameScene, shouldAskName } from './contact-name.ts';
-import { keyUsed, settle } from './verify.ts';
+import { bookingStarted, keyUsed, settle } from './verify.ts';
 import { confirmed, gateOf, instant } from './slot-gate.ts';
 
 // Agenda plan tools (spec 04, "Ferramentas"; spec 05). Booking, moving and cancelling happen
@@ -82,7 +82,8 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
   const gate = await gateOf(context, choice);
   if (gate.refusal) return gate.refusal;
   if (!(await rememberName(context, nome_paciente))) return TURN_CHANGED;
-  if (context.proposeOnly)
+  if (context.proposeOnly) {
+    await bookingStarted(context);
     return afterProposal(
       propose(context, {
         action: AgendaToolName.book,
@@ -93,6 +94,7 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
         when: whenLabel(startsAt, context.timezone),
       }),
     );
+  }
   const deposit = await depositHold(context, service);
   const slot = { serviceId: service.id, professionalId: gate.professionalId, startsAt };
   return booked(context, await book(context, { ...slot, deposit }), deposit);

@@ -10,6 +10,7 @@ import { ReplySlot } from './composer';
 import { ControlBar, ControlHint } from './control-bar';
 import { displayName } from './conversation-row';
 import { HandoffBanner } from './handoff-banner';
+import { JourneyHint } from './journey-hint';
 import { DraftCard } from './draft-card';
 import { InboxState, useConversation, useMarkRead, type ConversationDetail } from './inbox-api';
 import { ConversationCopy as Copy } from './inbox-copy';
@@ -59,7 +60,10 @@ function Header({ detail }: Readonly<{ detail: ConversationDetail | undefined }>
         <>
           <div className="grid min-w-0 flex-1">
             <h1 className="truncate text-lg">{displayName(detail)}</h1>
-            <ControlHint control={detail.control} />
+            <div className="flex min-w-0 flex-wrap gap-x-3">
+              <ControlHint control={detail.control} />
+              <JourneyHint stage={detail.journeyStage} />
+            </div>
           </div>
           {showBadge(detail) && (
             <span className="max-sm:hidden">

@@ -1,5 +1,7 @@
 import * as z from 'zod';
+import { JourneyEventKind, JourneySource } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
+import { emitJourneyEvent } from '../journey/emit.ts';
 
 // Confirmation rule (spec 04): a booking needs a slot the assistant offered in an EARLIER
 // turn, i.e. the patient had a message in between to say yes. Offers live on the conversation.
@@ -42,7 +44,14 @@ export async function recordOffers(tx: Tx, offer: OfferedSlots & { slots: Offere
     ...(slot.professionalId ? { professionalId: slot.professionalId } : {}),
   }));
   const kept = [...(await readOffers(tx, conversationId)), ...fresh].slice(-MAX_OFFERS);
-  await tx.conversation.update({ where: { id: conversationId }, data: { offeredSlots: kept } });
+  const { tenantId, contactId } = await tx.conversation.update({
+    where: { id: conversationId },
+    data: { offeredSlots: kept },
+  });
+  // JOR-02: the patient now has times to choose from.
+  const source = JourneySource.assistant;
+  const kind = JourneyEventKind.slots_offered;
+  await emitJourneyEvent(tx, { tenantId, contactId, conversationId, kind, source, serviceId, now });
 }
 
 /** The slots of the latest consultar_horarios call: what the patient may pick from now. */

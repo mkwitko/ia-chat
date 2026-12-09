@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto';
 import {
   FailureKind,
   DiscountKind,
+  emitJourneyEvent,
   FeatureKey,
+  JourneyEventKind,
+  JourneySource,
   KnowledgeDocumentKind,
   ReadingKind,
   SessionChargeKind,
@@ -171,4 +174,6 @@ export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: str
   await seedMaterial(tx, ids.tenantId);
   await seedReferralCredit(tx, ids.tenantId);
   await seedAnswerQuality(tx, ids);
+  const journey = { kind: JourneyEventKind.patient_message, source: JourneySource.patient };
+  await emitJourneyEvent(tx, { ...ids, ...journey, now: new Date() });
 }

@@ -89,4 +89,5 @@ export * from './booking-link/link.ts';
 export * from './profile/service-details.ts';
 export * from './privacy/anonymize.ts';
 export * from './knowledge/material.ts';
+export * from './journey/journey.ts';
 export * from './setup-check/setup-check.ts';

@@ -234,6 +234,24 @@ Implementação (E-11 e E-12, 24/11/2026):
 - Estado `disconnected` do canal ou ausência de qualquer webhook por período anormal em horário comercial gera alerta ao operador e aviso ao profissional para abrir o app.
 - Com o canal desconectado, o painel mostra aviso de que respostas pelo celular podem não pausar o assistente. `ponytail:` não há como detectar eco perdido; a mitigação é o alerta e o botão no painel.
 
+## Jornada do paciente (JOR-02, H-126)
+
+Cada conversa tem uma etapa da jornada, guardada em `conversations.journey_stage` e mudada só por evento de sistema; nada vem de intenção inferida por modelo. Cada evento é uma linha de `journey_events` (ids e enums, nunca texto), gravada na mesma transação que muda a etapa. O redutor é puro: `nextStage(etapa, evento)` em `packages/core/src/journey/`.
+
+| Evento | Quem emite | Etapa |
+|---|---|---|
+| `patient_message` | entrada (mensagem nova do paciente) | `new_contact` se ainda não há etapa |
+| `price_asked` | entrada, quando a mensagem pergunta preço (sinal por palavra, como H-122; só o tipo do evento fica) | `interest` |
+| `slots_offered` | `consultar_horarios` e a oferta da lista de espera, ao gravar os horários oferecidos | `slots_offered` |
+| `booking_started` | `agendar` recusado pela agenda (horário tomado, recusa, `acao_nao_gravada`) ou proposto no modo aprovar, sob a trava de turno | `booking_started` |
+| `booked` | qualquer agendamento gravado (assistente, painel, link), na transação do agendamento | `booked` |
+| `confirmed` | `confirmar_presenca` | `confirmed` |
+| `attended`, `no_show` | "Compareceu" ou "Faltou" no painel | `attended`; faltou volta a `service_clarified` |
+| `cancelled` | qualquer cancelamento (assistente, painel, link, sinal vencido) | volta a `service_clarified` |
+| `follow_up_due` | alerta de retorno (H-104) | `follow_up`, só depois de `attended` |
+
+Ordem: `new_contact`, `interest`, `service_clarified`, `slots_offered`, `booking_started`, `booked`, `confirmed`, `attended`, `follow_up`. Evento fora de ordem não faz a etapa voltar; só cancelar e faltar voltam. Depois de `attended` ou `follow_up`, só um novo agendamento abre outro ciclo. A etapa **não entra no prompt** até ser medida no laboratório; o painel a mostra no cabeçalho da conversa (spec 10). Um contato com mais de uma conversa: a etapa segue a conversa mais recente.
+
 ## Templates e mensagens ativas
 
 | Uso | Categoria esperada (nv) | Momento |

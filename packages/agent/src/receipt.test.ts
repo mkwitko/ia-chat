@@ -6,6 +6,7 @@ import {
   NOT_PERSISTED,
   ReceiptKind,
   receiptOf,
+  startedBooking,
   toToolOutput,
   TURN_CHANGED,
   type ActionReceipt,
@@ -135,5 +136,16 @@ describe('toToolOutput (the model reads what it read before)', () => {
       out: { erro: AgendaError.limitReached },
       handoff: false,
     });
+  });
+});
+
+describe('startedBooking (JOR-02, H-126)', () => {
+  it('a refused booking still started one; done or a stale turn did not', () => {
+    expect(startedBooking({ kind: ReceiptKind.slotUnavailable, code: AgendaError.slotTaken })).toBe(
+      true,
+    );
+    expect(startedBooking({ kind: ReceiptKind.rejected, reason: NOT_PERSISTED })).toBe(true);
+    expect(startedBooking({ kind: ReceiptKind.turnChanged })).toBe(false);
+    expect(startedBooking({ kind: ReceiptKind.created, appointment: view })).toBe(false);
   });
 });

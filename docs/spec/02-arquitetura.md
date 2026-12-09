@@ -121,7 +121,8 @@ Requisitos do Postgres próprio. São dados de saúde e de agenda, então nenhum
 | `locations` | endereço, instruções de chegada |
 | `knowledge_items` | pergunta, resposta, fonte, ativo |
 | `contacts` | `bsuid`, telefone (pode ser nulo), nome, consentimentos, opt-out |
-| `conversations` | contato, `control` (ai, human), `control_changed_at`, `pause_expires_at`, `window_expires_at`, contadores |
+| `conversations` | contato, `control` (ai, human), `control_changed_at`, `pause_expires_at`, `window_expires_at`, contadores, `journey_stage` e `journey_stage_at` (instantâneo da jornada, JOR-02) |
+| `journey_events` | contato, conversa (nula quando o contato ainda não conversou), `kind`, `service_id`, `ref_id` (agendamento), `source` (`patient`, `assistant`, `professional`, `system`), `created_at`. Só ids e enums, nunca texto; gravado na mesma transação que muda `conversations.journey_stage`; apagado com o contato (H-126) |
 | `messages` | direção, autor (patient, ai, human, system), tipo, texto, mídia, `provider_message_id` único, status |
 | `inbound_events` | payload bruto do webhook, hash, processado em |
 | `turns` | conversa, versão, mensagens agrupadas, estado, modelo, `prompt_version` (hash do bloco fixo de regras que o modelo leu, JOR-01), custo |
