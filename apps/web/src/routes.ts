@@ -59,6 +59,7 @@ export const Route = {
   support: '/mais/ajuda',
   teamInvite: '/convite-equipe/:id',
   operator: '/operador',
+  operatorLogs: '/operador/registros',
 } as const;
 
 /** Old addresses, kept working after the settings moved under "Meu consultório" (26/11/2026). */

@@ -1,24 +1,10 @@
-import { Locale, locale } from '@/i18n/locale';
+import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 import { formatCents } from '@/lib/money';
-import type { Problem } from './operator-api';
 
 // Panel copy in pt-BR for the platform operator (E-27).
 
-const SHORT_ID = 8;
-const REQUEST = 'Pedir acesso';
-const STATE_LABELS: Record<string, string> = { failed: 'falhou', discarded: 'descartado' };
-const EVENT_LABELS: Record<string, string> = {
-  dead_letter: 'Tarefa esgotou as tentativas',
-  delivery_failure: 'Falha na entrega de mensagem',
-  webhook_error: 'Erro no webhook do WhatsApp',
-  turn_aborted: 'Resposta demorou mais de 45 s',
-  queue_error: 'Erro na fila',
-  job_failed: 'Rotina falhou',
-  channel_disconnected: 'WhatsApp por QR code desconectado',
-  channel_mass_failure: 'Muitos WhatsApp por QR code caíram juntos: avisar na página de status',
-};
-const shortId = (id: string) => id.slice(0, SHORT_ID);
+const daysLeft = (days: number) => (days === 1 ? 'falta 1 dia' : `faltam ${String(days)} dias`);
 
 export const OperatorCopy = defineMessages({
   [Locale.ptBR]: {
@@ -35,15 +21,33 @@ export const OperatorCopy = defineMessages({
       'Margem',
       'Problemas',
       'Avaliação semanal',
-      'Acesso',
+      'Ações',
     ],
+    logsLink: 'Ver registros',
+    logsLinkHint: 'Ações da equipe, acessos e erros da plataforma, com filtros.',
+    copy: 'Copiar e-mail',
+    copied: 'E-mail copiado.',
+    copyFailed: 'Não foi possível copiar. Selecione o e-mail e copie.',
+    noEmail: 'Sem e-mail',
+    members: (count: number) => `${String(count)} pessoas na conta`,
+    planUntil: (date: string) => `até ${date}`,
+    planNoEnd: 'sem data de término',
+    planEnded: 'Plano terminou',
+    notices: {
+      heading: 'Planos perto do fim',
+      hint: 'Planos liberados à mão que terminam em até 7 dias. No fim, a conta volta ao estado sem plano, sem cobrança.',
+      line: (name: string, date: string, days: number) =>
+        `${name}: termina em ${date} (${daysLeft(days)})`,
+    },
     reviewOn: 'Ligada',
     reviewOff: 'Desligada',
     reviewHint: (name: string, on: boolean) =>
       `${on ? 'Desligar' : 'Ligar'} a avaliação semanal das respostas de ${name} (até 20 conversas e 3.000 Neurons por semana)`,
     connected: 'Conectado',
     notConnected: 'Sem conexão',
-    request: REQUEST,
+    request: 'Abrir cliente',
+    select: 'Escolher',
+    selected: 'Cliente escolhido',
     usageLine: (used: number, franchise: number) => `${String(used)} de ${String(franchise)}`,
     problemsLine: (failed: number, discarded: number, handoffs: number) =>
       `${String(failed)} falhas, ${String(discarded)} descartes, ${String(handoffs)} transferências`,
@@ -55,51 +59,15 @@ export const OperatorCopy = defineMessages({
       fee: 'Implantação',
       waived: 'Abonada (não cobrar)',
       paid: 'Recebida por fora',
+      months: 'Por quantos meses o plano vale',
+      monthsOption: (months: number) => (months === 1 ? '1 mês' : `${String(months)} meses`),
+      monthsCustom: 'Outro prazo',
+      monthsCustomLabel: 'Número de meses (1 a 36)',
+      endsOn: (date: string) =>
+        `O plano vale até ${date}. Depois a conta volta ao estado sem plano, sem cobrança.`,
       submit: 'Liberar conta',
       done: 'Conta liberada.',
       failed: 'Não foi possível liberar. Se o cliente já tem assinatura, mude pelo Asaas.',
-    },
-    access: {
-      heading: (name: string) => `Acesso a ${name}`,
-      reason: 'Motivo',
-      reasonHint:
-        'Fica no histórico do cliente, que vê quem entrou e por quê (mínimo de 10 letras).',
-      hours: 'Prazo em horas (no máximo 24)',
-      submit: REQUEST,
-      granted: 'Acesso liberado até o fim do prazo.',
-      failed: 'Não foi possível liberar o acesso. Confira o motivo e o prazo.',
-    },
-    detail: {
-      costs: 'Custo por conversa neste mês',
-      issues: 'Conversas com falha ou descarte',
-      handoffs: 'Transferidas pelo assistente',
-      none: 'Nada neste mês.',
-      review: 'Revisão semanal do juiz (registro interno, o cliente não vê)',
-      reviewWeek: (start: string, passed: number, reviewed: number) =>
-        `${start}: ${String(passed)} de ${String(reviewed)} sem erro`,
-      reviewFailed: 'Reprovadas na última semana avaliada',
-      reviewFailLine: (id: string, kinds: string[]) => `${shortId(id)}: ${kinds.join(', ')}`,
-      expired: 'Sem acesso ativo. Peça de novo.',
-      costLine: (id: string, cents: number) => `${shortId(id)}: ${formatCents(cents)}`,
-      issueLine: (id: string, state: string, turns: number) =>
-        `${shortId(id)}: ${STATE_LABELS[state] ?? state} (${String(turns)})`,
-      handoffLine: (id: string, reason: string | null) => `${shortId(id)}: ${reason ?? '-'}`,
-    },
-    problems: {
-      heading: 'Erros recentes',
-      hint: 'Só códigos e identificadores, nunca o conteúdo das conversas.',
-      none: 'Nenhum problema registrado.',
-      event: (event: string) => EVENT_LABELS[event] ?? event,
-      details: (p: Problem) =>
-        [
-          new Date(p.createdAt).toLocaleString(locale),
-          p.code && `código ${p.code}`,
-          p.queue,
-          p.tenantId && `cliente ${shortId(p.tenantId)}`,
-          p.conversationId && `conversa ${shortId(p.conversationId)}`,
-        ]
-          .filter(Boolean)
-          .join(' · '),
     },
     meta: {
       heading: 'Gasto dos clientes na Meta no mês',

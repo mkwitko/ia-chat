@@ -1,4 +1,4 @@
-import { SELLABLE_PLANS } from '@app/core';
+import { addMonthsUtc, planTermMonthsSchema, SELLABLE_PLANS } from '@app/core';
 import { Plan, SetupFee, TenantStatus } from '@app/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
@@ -7,13 +7,19 @@ import { notFound } from '../setup/guarded.ts';
 import { auditOperator, OperatorAction } from './grants.ts';
 
 // Owner, 09/12/2026: while Asaas is not live, the operator opens an account by hand (a waiver, or
-// money received outside). The result is a courtesy account: active, no subscription, no invoice.
+// money received outside). The result is a courtesy account: active, no subscription, no invoice,
+// until the end date (H-169), when the worker's sweep restricts it (no automatic charge).
 
 /** The two ways to settle the setup fee by hand: forgive it, or it was received outside. */
 const MANUAL_FEES = [SetupFee.waived, SetupFee.paid] as const;
 
 export const courtesySchema = z
-  .object({ plan: z.enum(SELLABLE_PLANS), setupFee: z.enum(MANUAL_FEES) })
+  .object({
+    plan: z.enum(SELLABLE_PLANS),
+    setupFee: z.enum(MANUAL_FEES),
+    // H-169: how long the plan holds; the operator always chooses it.
+    months: planTermMonthsSchema,
+  })
   .strict();
 
 const paramsSchema = z.object({ tenantId: z.uuid() });
@@ -32,20 +38,21 @@ export async function grantCourtesy(request: FastifyRequest, reply: FastifyReply
   if (tenant.billingSubscriptionId) {
     return reply.code(HttpStatus.conflict).send({ error: ErrorCode.alreadySubscribed });
   }
-  const { plan, setupFee } = input.data;
+  const { plan, setupFee, months } = input.data;
+  const planEndsAt = addMonthsUtc(new Date(), months);
   const operatorId = request.operator?.userId;
   if (!operatorId) throw new Error('operator guard missing');
   await db.client.tenant.update({
     where: { id: tenantId },
-    data: { plan: Plan[plan], setupFee, status: TenantStatus.active },
+    data: { plan: Plan[plan], setupFee, status: TenantStatus.active, planEndsAt },
   });
   await db.withTenant(tenantId, (tx) =>
     auditOperator(tx, {
       tenantId,
       operatorId,
       action: OperatorAction.courtesy,
-      details: { plan, setupFee },
+      details: { plan, setupFee, months, endsAt: planEndsAt.toISOString() },
     }),
   );
-  return { plan, setupFee, status: TenantStatus.active };
+  return { plan, setupFee, status: TenantStatus.active, planEndsAt: planEndsAt.toISOString() };
 }

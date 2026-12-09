@@ -48,6 +48,7 @@ import { GrowthScreen } from './app/growth/growth-screen';
 import { ReferralScreen } from './app/referral/referral-screen';
 import { ToneScreen } from './app/setup/tone-screen';
 import { SimulatorScreen } from './app/simulator/simulator-screen';
+import { LogsScreen } from './app/operator/logs-screen';
 import { OperatorScreen } from './app/operator/operator-screen';
 import { UsageScreen } from './app/usage/usage-screen';
 import { TeamInvitePage } from './app/team/team-invite-page';
@@ -133,6 +134,7 @@ export const router = createBrowserRouter([
       // The guided setup went away (owner, 03/12/2026): old links land on Meu consultório.
       { path: Route.onboarding, element: <Navigate to={Route.clinic} replace /> },
       { path: Route.operator, element: <OperatorScreen /> },
+      { path: Route.operatorLogs, element: <LogsScreen /> },
     ],
   },
   { path: '*', element: <Navigate to={Route.home} replace /> },
