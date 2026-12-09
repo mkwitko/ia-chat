@@ -1,5 +1,4 @@
-import { failure } from '@app/agent';
-import { AgendaError, turnStillCurrent, type Db, type Tx } from '@app/db';
+import { turnStillCurrent, type Db, type Tx } from '@app/db';
 
 // Spec 03, "Trava de envio", for side effects: a tool's write commits only while the
 // conversation is still this assistant turn's (control 'ai', same turn_version). The check runs
@@ -13,11 +12,8 @@ export interface TurnScope {
   turnVersion: number;
 }
 
-const INSTRUCTION =
-  'A conversa mudou enquanto você respondia (chegou mensagem nova ou o profissional assumiu). Nada foi feito. Não repita a ação; responda à nova mensagem.';
-
-/** The kind refusal every effect tool returns when the turn went stale. */
-export const TURN_CHANGED = { ...failure(AgendaError.turnChanged), instrucao: INSTRUCTION };
+/** The kind refusal every effect tool returns when the turn went stale (JOR-01: in receipt.ts). */
+export { TURN_CHANGED } from '@app/agent';
 
 export function turnOf({ conversationId, turnVersion }: TurnScope) {
   return { conversationId, version: turnVersion };

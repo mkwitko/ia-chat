@@ -67,3 +67,15 @@ export { executeProposal, type ProposalResult, type ProposalScope } from './prop
 export { conversationPreferences, preferencesOf } from './preferences.ts';
 export { cancellationText, hoursLines, nextDayOnly, withinHours, type HoursRule } from './hours.ts';
 export { spokenTexts } from './first-visit-gate.ts';
+export {
+  DEPOSIT_NOT_CONFIRMED,
+  isDone,
+  NOT_PERSISTED,
+  ReceiptKind,
+  receiptOf,
+  toToolOutput,
+  TURN_CHANGED,
+  type ActionReceipt,
+  type ReadBack,
+  type RejectReason,
+} from './receipt.ts';

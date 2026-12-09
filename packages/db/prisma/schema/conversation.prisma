@@ -215,6 +215,8 @@ model Turn {
   /// The draft's turn called transferir_para_humano; approving it hands the conversation off.
   handoff           Boolean   @default(false)
   model             String?
+  /// JOR-01: hash of the fixed rules block the model read, to compare and roll back a prompt.
+  promptVersion     String?   @map("prompt_version")
   costMicroUsd      BigInt    @default(0) @map("cost_micro_usd")
   /// H-59: failed the output checks twice and went to the professional (a flag, no text).
   validationBlocked Boolean   @default(false) @map("validation_blocked")

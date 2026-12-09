@@ -124,8 +124,8 @@ Requisitos do Postgres próprio. São dados de saúde e de agenda, então nenhum
 | `conversations` | contato, `control` (ai, human), `control_changed_at`, `pause_expires_at`, `window_expires_at`, contadores |
 | `messages` | direção, autor (patient, ai, human, system), tipo, texto, mídia, `provider_message_id` único, status |
 | `inbound_events` | payload bruto do webhook, hash, processado em |
-| `turns` | conversa, versão, mensagens agrupadas, estado, modelo, custo |
-| `appointments` | profissional, contato, serviço, `starts_at`, `ends_at`, status, `google_event_id` |
+| `turns` | conversa, versão, mensagens agrupadas, estado, modelo, `prompt_version` (hash do bloco fixo de regras que o modelo leu, JOR-01), custo |
+| `appointments` | profissional, contato, serviço, `starts_at`, `ends_at`, status, `google_event_id`, `calendar_sync`, `calendar_attempts` (tentativas da reconciliação do Google, até 3, H-124) |
 | `scheduled_messages` | tipo (lembrete, confirmação, follow-up), template, quando, estado |
 | `payments` | agendamento, valor, provedor (`mercado_pago` ou `pix_manual`), `provider_charge_id`, status, pago em. O Asaas é só da nossa assinatura |
 | `ai_usage` | tenant, conversa, turno, tarefa, modelo, tokens (entrada, cache, saída), custo em micro-dólares |
@@ -140,3 +140,19 @@ Dinheiro sempre em centavos inteiros. Horários sempre `timestamptz`; o fuso do 
 ## Auditoria
 
 `RN-07`: geram linha em `audit_log` — criação, alteração e cancelamento de agendamento; mudança de controle da conversa; alteração de preço, serviço, disponibilidade e tom de voz; criação e confirmação de cobrança; acesso do operador da plataforma a dados de um tenant; exportação e exclusão de dados.
+
+## Garantias de efeito (JOR-01)
+
+Não há outbox transacional genérico. As garantias abaixo cobrem o mesmo risco; antes de construir outro mecanismo, medir a janela que resta.
+
+| Garantia | Como |
+|---|---|
+| Webhook repetido não duplica | `inbound_events.payload_hash` e `messages.provider_message_id` únicos |
+| Escrita do assistente acontece uma vez por versão do turno | Chave de idempotência por conversa, contato, `turn_version`, ferramenta e alvo (`appointments.idempotency_key`); nova tentativa do job, troca de modelo ou nova validação devolvem o primeiro resultado |
+| Escrita só no turno atual | Trava de turno: `control = 'ai'` e `turn_version` conferidos na mesma transação da escrita, com a linha da conversa travada (spec 03). A lista de ferramentas com efeito é fechada e testada (H-125) |
+| Mensagem só sai no turno atual | A trava de envio confere e grava na mesma transação (spec 03) |
+| Envio em partes não repete | H-111 |
+| O que a resposta diz que foi feito está no banco | Recibo de ação com releitura da linha numa transação nova, somente leitura, depois do commit (H-124); divergência vira `acao_nao_gravada`, evento `action_not_persisted` em `ops_events` e transferência |
+| Google que falhou | `calendar_sync = failed`; a tarefa `calendar.reconcile` repete a cada 15 minutos, até 3 vezes (`calendar_attempts`), depois avisa o profissional (spec 05) |
+| Leituras do assistente não escrevem | Ferramentas de leitura em `withTenantReadOnly` (`SET TRANSACTION READ ONLY`, H-125) |
+| Janela que resta | O provedor aceitou a mensagem e o processo caiu antes de gravar o `provider_message_id`: a repetição do job pode enviar de novo. `messages.reconcile` (diário) mede mensagens sem status; outbox só se essa medida mostrar o problema |

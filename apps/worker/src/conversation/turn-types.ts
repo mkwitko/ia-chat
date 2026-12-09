@@ -39,6 +39,8 @@ export interface TurnMessage {
 export interface TurnReply {
   text: string;
   model: string;
+  /** JOR-01: the fixed rules version the model read; absent on fixed answers (no model). */
+  promptVersion?: string | undefined;
   costMicroUsd: bigint;
   mode: DeliveryMode;
   /** The assistant handed off (RF-35): control goes to the professional after this answer. */

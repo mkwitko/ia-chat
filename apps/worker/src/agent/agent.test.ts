@@ -1,4 +1,4 @@
-import { Identity } from '@app/ai';
+import { Identity, PROMPT_VERSION } from '@app/ai';
 import { Autonomy, IdentityMode, KnowledgeSource, MessageType, Plan } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { agentWith, conversation, db, scripted, subscribePush, turnOf } from './agent-fixtures.ts';
@@ -253,5 +253,16 @@ describe('conversation agent (E-13)', () => {
       messages: long.messages.map((message) => ({ ...message, audioTruncated: true })),
     });
     expect(reply?.text).toBe(`Claro, qual dia?\n\n${AgentCopy.audioTruncated}`);
+  });
+
+  /** JOR-01: the turn keeps the fixed rules version the model read; fixed answers have none. */
+  it('a model reply carries the prompt version, a fixed answer does not', async () => {
+    const scope = await conversation();
+    const reply = await agentWith(scripted([{ text: 'Claro, qual dia?' }]).model)(
+      turnOf(scope, ['quero marcar']),
+    );
+    expect(reply?.promptVersion).toBe(PROMPT_VERSION);
+    const fixed = await agentWith(scripted([]).model)(turnOf(scope, ['SAIR']));
+    expect(fixed?.promptVersion).toBeUndefined();
   });
 });
