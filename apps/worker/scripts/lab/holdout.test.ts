@@ -49,6 +49,12 @@ describe('holdout guard', () => {
     expect(leakedSnippets([holdoutItem(LONG_LINE)], ['nada a ver'])).toEqual([]);
   });
 
+  it("a stretch of the item's own facts quoted back is configuration, not a leak", () => {
+    const quoted = { ...holdoutItem(LONG_LINE) };
+    quoted.input = { ...quoted.input, facts: `Roteiro: ${LONG_LINE}.` };
+    expect(leakedSnippets([quoted], [LONG_LINE])).toEqual([]);
+  });
+
   it('tool lines and short lines are not compared', () => {
     const source = 'consultar_horarios ok true resultado da ferramenta aqui; oi tudo bem';
     expect(leakedSnippets([holdoutItem('oi tudo bem')], [source])).toEqual([]);
