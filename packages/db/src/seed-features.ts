@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import {
+  ContactFactKind,
+  DayPeriod,
+  FactSource,
   FailureKind,
   DiscountKind,
   emitJourneyEvent,
@@ -176,4 +179,14 @@ export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: str
   await seedAnswerQuality(tx, ids);
   const journey = { kind: JourneyEventKind.patient_message, source: JourneySource.patient };
   await emitJourneyEvent(tx, { ...ids, ...journey, now: new Date() });
+  // JOR-03 (H-127): one preference the professional set (no expiry).
+  await tx.contactFact.create({
+    data: {
+      tenantId: ids.tenantId,
+      contactId: ids.contactId,
+      kind: ContactFactKind.preferred_period,
+      source: FactSource.professional,
+      period: DayPeriod.morning,
+    },
+  });
 }

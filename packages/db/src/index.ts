@@ -130,12 +130,7 @@ export {
   type AgendaResult,
   type AppointmentView,
 } from './agenda/types.ts';
-export {
-  recordOpsEvent,
-  recentOpsEvents,
-  RECENT_OPS_EVENTS,
-  type OpsEventInput,
-} from './ops-events.ts';
+export * from './ops-events.ts';
 export { Attendance, markAttendance, type MarkRequest } from './agenda/attendance.ts';
 export { NOT_BOOKED_AFTER_DAYS, deriveStage, type StageFacts } from './customers/stage.ts';
 export { loadFacts, stageOf, type ContactFacts } from './customers/facts.ts';
@@ -205,3 +200,4 @@ export {
 } from './conversation-stats.ts';
 export * from './charges/charges.ts';
 export * from './journey/emit.ts';
+export * from './facts/facts.ts';

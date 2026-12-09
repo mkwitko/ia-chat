@@ -122,6 +122,7 @@ model Tenant {
   payments             Payment[]
   slotWaitlistEntries  SlotWaitlistEntry[]
   slotOffers           SlotOffer[]
+  contactFacts         ContactFact[]
   aiUsages             AiUsage[]
   metaUsages           MetaMessageUsage[]
   usageCounters        UsageCounter[]

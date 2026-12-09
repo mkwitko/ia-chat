@@ -16,6 +16,7 @@ import {
 import { preregistrationTool } from './preregistration.ts';
 import { chargeTool } from './charge-tool.ts';
 import { discountTool } from './discount-tool.ts';
+import { factTool } from './fact-tool.ts';
 import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
@@ -74,6 +75,7 @@ function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): T
     [ToolName.unanswered]: unansweredTool(recordUnanswered(context), context.effects),
     [ToolName.rename]: renameTool(context),
     [ToolName.email]: emailTool(context),
+    [ToolName.preference]: factTool(context), // JOR-03 (H-127)
     // H-110: Consultório; only the fields the owner chose.
     ...(features.has(Feature.patientPreregistration) && context.preregistration?.length
       ? { [ToolName.preregistration]: preregistrationTool(context, context.preregistration) }

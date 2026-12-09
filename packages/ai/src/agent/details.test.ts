@@ -87,6 +87,13 @@ describe('client preferences (H-80)', () => {
     expect(text).toContain('`preferido`');
   });
 
+  it('names the origin: the professional, or the client himself (H-127)', () => {
+    const owner = prompt([service], { ...state, preferences: { weekdays: [5] } });
+    expect(owner).toContain('(definidas pelo profissional)');
+    const said = prompt([service], { ...state, preferences: { weekdays: [5], fromPatient: true } });
+    expect(said).toContain('(ditas pelo próprio contato)');
+  });
+
   it('says nothing without preferences', () => {
     const text = prompt([service], { ...state, preferences: { weekdays: [] } });
     expect(text).not.toContain('Como chamar');

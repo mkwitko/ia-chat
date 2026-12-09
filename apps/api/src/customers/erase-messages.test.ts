@@ -1,5 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { MessageAuthor, MessageDirection, MessageStatus, MessageType } from '@app/db';
+import {
+  ContactFactKind,
+  DayPeriod,
+  FactSource,
+  MessageAuthor,
+  MessageDirection,
+  MessageStatus,
+  MessageType,
+} from '@app/db';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
 
@@ -7,6 +15,7 @@ import { createTenant, signUpVerified, startTestApp, type TestContext } from '..
 // Fictitious data only.
 
 const SECRET = 'texto fictício';
+const DAY_MS = 86_400_000;
 const store = { signedUrl: () => 'x', delete: vi.fn(() => Promise.resolve()) };
 
 let ctx: TestContext;
@@ -48,6 +57,17 @@ async function seedContact(withMedia: boolean) {
           : {}),
       },
     });
+    // JOR-03 (H-127): a preference the client said goes with the request.
+    await tx.contactFact.create({
+      data: {
+        tenantId,
+        contactId: contact.id,
+        kind: ContactFactKind.preferred_period,
+        source: FactSource.patient,
+        period: DayPeriod.morning,
+        expiresAt: new Date(Date.now() + DAY_MS),
+      },
+    });
     return contact.id;
   });
 }
@@ -81,6 +101,9 @@ describe('erase a contact message content', () => {
     );
     expect(JSON.stringify(audits)).not.toContain(SECRET);
     expect(audits).toHaveLength(1);
+    const facts = (id: string) =>
+      ctx.db.withTenant(tenantId, (tx) => tx.contactFact.count({ where: { contactId: id } }));
+    expect([await facts(contactId), await facts(otherContactId)]).toEqual([0, 1]);
   });
 
   it('is idempotent and 404 for an unknown contact', async () => {

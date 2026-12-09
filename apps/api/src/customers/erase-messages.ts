@@ -52,6 +52,8 @@ async function erase(request: FastifyRequest, reply: FastifyReply, store: EraseS
     await tx.imageReading.deleteMany({ where: { contactId } });
     // H-81: the anamnesis answers are health data the client gave; they go with the request.
     await tx.anamnesisForm.deleteMany({ where: { contactId } });
+    // JOR-03 (H-127): what the client said about his preferences goes too.
+    await tx.contactFact.deleteMany({ where: { contactId } });
     await tx.conversation.updateMany({
       where: { contactId },
       data: { summary: null, summaryUntil: null },

@@ -106,6 +106,7 @@ const effectInputs = (): Record<string, object> => ({
   [AgendaToolName.bookingLink]: {},
   [ToolName.rename]: { nome: OTHER_NAME },
   [ToolName.email]: { email: 'paciente@exemplo.test' },
+  [ToolName.preference]: { servico: 'Sessão' },
   [ToolName.preregistration]: { data_nascimento: '1990-05-01' },
   [ToolName.unanswered]: { pergunta: 'Tem estacionamento?' },
   [ToolName.pixCharge]: { tipo: 'sessao', nome: 'Sessão' },
@@ -122,6 +123,7 @@ const written = () =>
     questions: await tx.knowledgeItem.count(),
     charges: await tx.sessionCharge.count(),
     links: await tx.bookingLink.count(),
+    facts: await tx.contactFact.count(),
     contact: await tx.contact.findUniqueOrThrow({
       where: { id: base.contactId },
       select: { name: true, email: true, birthDate: true },
