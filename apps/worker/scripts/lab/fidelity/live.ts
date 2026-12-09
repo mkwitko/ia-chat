@@ -18,6 +18,7 @@ import { scenarioJob } from '../scenario/seed.ts';
 import type { LabWiring } from '../wiring.ts';
 import { BATTERY, runAndGrade, type RunContext } from './battery.ts';
 import type { BiasPair } from './bias.ts';
+import { saveFailure } from './failure-log.ts';
 import type { FidelityOptions, LiveResult } from './main.ts';
 
 // FID-05 (H-147): the authorized live run, only behind `--live --yes` and the estimate. Same
@@ -96,6 +97,7 @@ async function modelRound(
     };
     const source = { wiring: live.wiringOf(model) };
     const { record, run } = await runAndGrade(deps.db, scenario, { source, graded });
+    saveFailure({ record, run });
     const job = scenarioJob(scenario);
     const input = await judgeInput(deps.db, { job, run: run.conversation });
     // Over the ceiling the run stays unjudged: its judge metrics are "não medido".

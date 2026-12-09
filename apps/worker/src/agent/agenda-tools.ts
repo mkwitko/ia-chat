@@ -1,17 +1,10 @@
 import { AFTER_BOOKING } from '@app/ai';
 import { Feature } from '@app/core';
-import {
-  AgendaError,
-  AppointmentCreator,
-  bookAppointment,
-  rescheduleAppointment,
-  type BookRequest,
-} from '@app/db';
+import { AppointmentCreator, bookAppointment, type BookRequest } from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import {
   calendarOf,
-  failure,
   findService,
   professionalArg,
   serviceMissing,
@@ -21,9 +14,11 @@ import {
   isDone,
   whenLabel,
 } from '@app/agent';
+import { attendeeArg, attendeeName } from './attendee.ts';
+import { rescheduleTool } from './reschedule-tool.ts';
 import { oncePerTurn } from './book-once.ts';
 import { propose } from './propose.ts';
-import { cancelTool, confirmTool, listTool, POLICY_FIRST } from './appointment-tools.ts';
+import { cancelTool, confirmTool, listTool } from './appointment-tools.ts';
 import type { ToolContext } from './tools.ts';
 import { waitlistTool } from './waitlist-tool.ts';
 import { TURN_CHANGED, turnKey, turnOf, writeInTurn } from './turn-guard.ts';
@@ -63,6 +58,7 @@ const bookInput = z.object({
     .describe(
       'Nome completo de quem está escrevendo, mesmo quando marca para outra pessoa (mãe, filho): é o nome do contato.',
     ),
+  para_quem: attendeeArg,
   confirmado: confirmed,
   profissional: professionalArg,
 });
@@ -78,11 +74,12 @@ function bookTool(context: ToolContext) {
 
 async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
   const { db, tenantId } = context;
-  const { servico, inicio, nome_paciente, confirmado, profissional } = args;
+  const { servico, inicio, nome_paciente, para_quem, confirmado, profissional } = args;
   const service = await db.withTenant(tenantId, (tx) => findService(tx, servico));
   if (!service) return serviceMissing;
   const name = bookingName(nome_paciente, await nameScene(context));
   if (name === undefined) return ASK_NAME_FIRST;
+  const attendee = await attendeeName(context, { name: para_quem, writer: name });
   const startsAt = new Date(inicio);
   const choice = { serviceId: service.id, startsAt, confirmado, profissional };
   const gate = await gateOf(context, choice);
@@ -95,13 +92,19 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
         action: AgendaToolName.book,
         serviceId: service.id,
         professionalId: gate.professionalId,
+        attendeeName: attendee,
         startsAt: startsAt.toISOString(),
         service: service.name,
         when: whenLabel(startsAt, context.timezone),
       }),
     );
   }
-  const slot = { serviceId: service.id, professionalId: gate.professionalId, startsAt };
+  const slot = {
+    serviceId: service.id,
+    professionalId: gate.professionalId,
+    startsAt,
+    attendeeName: attendee,
+  };
   return booked(context, await book(context, slot));
 }
 
@@ -124,7 +127,7 @@ async function booked(context: ToolContext, written: Written) {
 }
 
 type Written = Awaited<ReturnType<typeof book>>;
-type BookSlot = Pick<BookRequest, 'serviceId' | 'professionalId' | 'startsAt'>;
+type BookSlot = Pick<BookRequest, 'serviceId' | 'professionalId' | 'startsAt' | 'attendeeName'>;
 
 /** The booking itself, under the turn guard (the write re-checks turn_version, spec 03). */
 async function book(context: ToolContext, slot: BookSlot) {
@@ -149,69 +152,4 @@ function rememberName(context: ToolContext, name: string) {
   return writeInTurn(context, (tx) =>
     tx.contact.updateMany({ where: { id: contactId, name: null }, data: { name } }),
   );
-}
-
-function rescheduleTool(context: ToolContext) {
-  const { db, tenantId, contactId } = context;
-  return tool({
-    description:
-      'Remarca um agendamento para o horário que o paciente escolheu e confirmou (oferecido antes por consultar_horarios). Se o novo horário falhar, o original continua.' +
-      POLICY_FIRST,
-    inputSchema: z.object({
-      agendamento: z.uuid(),
-      novo_inicio: instant,
-      confirmado: confirmed,
-      profissional: professionalArg,
-    }),
-    execute: async ({ agendamento, novo_inicio, confirmado, profissional }) => {
-      const current = await db.withTenant(tenantId, (tx) =>
-        tx.appointment.findFirst({
-          where: { id: agendamento, contactId },
-          include: { service: true },
-        }),
-      );
-      if (!current) return failure(AgendaError.appointmentNotFound);
-      const startsAt = new Date(novo_inicio);
-      const choice = { serviceId: current.serviceId, startsAt, confirmado, profissional };
-      const gate = await gateOf(context, choice);
-      if (gate.refusal) return gate.refusal;
-      if (context.proposeOnly)
-        return propose(context, {
-          action: AgendaToolName.reschedule,
-          appointmentId: agendamento,
-          professionalId: gate.professionalId,
-          startsAt: startsAt.toISOString(),
-          service: current.service.name,
-          when: whenLabel(startsAt, context.timezone),
-        });
-      const move = { appointmentId: agendamento, professionalId: gate.professionalId, startsAt };
-      const { result, replay } = await moveTo(context, move);
-      return (await settle(context, result, { tool: AgendaToolName.reschedule, replay })).output;
-    },
-  });
-}
-
-interface Move {
-  appointmentId: string;
-  professionalId: string | undefined;
-  startsAt: Date;
-}
-
-/** The move itself, under the turn guard, keyed per version, appointment and new time. */
-async function moveTo(context: ToolContext, move: Move) {
-  const { db, tenantId, contactId, now } = context;
-  const target = `${move.appointmentId}:${move.startsAt.toISOString()}`;
-  const key = `${turnKey(context)}:${AgendaToolName.reschedule}:${target}`;
-  const replay = await keyUsed(context, key);
-  const result = await rescheduleAppointment(db, {
-    ...move,
-    tenantId,
-    contactId,
-    key,
-    createdBy: AppointmentCreator.ai,
-    now,
-    calendar: await calendarOf(context),
-    turn: turnOf(context),
-  });
-  return { result, replay };
 }

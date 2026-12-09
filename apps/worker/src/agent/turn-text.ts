@@ -50,6 +50,16 @@ export function turnMessages(said: readonly Said[]): Said[] {
   return said.slice(lastReply + 1);
 }
 
+/** The text of the replies right before this turn (all of them: an offer may come in two messages). */
+export function repliesBefore(said: readonly Said[], turnLength: number): string {
+  const before = said.slice(0, said.length - turnLength);
+  const start = before.findLastIndex((one) => one.patient) + 1;
+  return before
+    .slice(start)
+    .map((one) => one.text)
+    .join('\n');
+}
+
 /** The person's last `count` runs of messages (turns), oldest first. */
 export function lastTurns(said: readonly Said[], count: number): Said[] {
   const runs: Said[][] = [];

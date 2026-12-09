@@ -14,6 +14,8 @@ model Appointment {
   endsAt            DateTime           @map("ends_at") @db.Timestamptz
   status            AppointmentStatus  @default(scheduled)
   createdBy         AppointmentCreator @default(human) @map("created_by")
+  /// H-155: who is attended when it is not the contact who writes ("minha mãe Ana"). Name only.
+  attendeeName      String?            @map("attendee_name")
   /// One tool call per turn and action: a retried call returns the first result (E-20).
   idempotencyKey    String?            @map("idempotency_key")
   googleEventId     String?            @map("google_event_id")

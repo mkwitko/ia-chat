@@ -22,7 +22,9 @@ export interface AppointmentItem {
   serviceName: string;
   professionalId: string;
   contactId: string;
+  /** H-155: already reads "Ana (marcado por Carlos)" when the appointment is for someone else. */
   patientName: string | null;
+  attendeeName: string | null;
   patientPhone: string | null;
 }
 export interface TimeOffItem {

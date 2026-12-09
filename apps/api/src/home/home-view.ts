@@ -1,4 +1,4 @@
-import { Feature, MS_PER_DAY } from '@app/core';
+import { attendedLabel, Feature, MS_PER_DAY } from '@app/core';
 import {
   activeConversations,
   AppointmentStatus,
@@ -32,6 +32,7 @@ interface AppointmentRow {
   startsAt: Date;
   status: AppointmentStatus;
   contactId: string;
+  attendeeName: string | null;
   contact: { name: string | null; phoneE164: string | null };
   service: { name: string };
 }
@@ -41,7 +42,10 @@ const appointmentItem = (row: AppointmentRow) => ({
   startsAt: row.startsAt,
   status: row.status,
   contactId: row.contactId,
-  patientName: row.contact.name ?? row.contact.phoneE164,
+  patientName: attendedLabel({
+    contact: row.contact.name ?? row.contact.phoneE164,
+    attendee: row.attendeeName,
+  }),
   serviceName: row.service.name,
 });
 

@@ -752,7 +752,7 @@ Plano em `founder/comercial/`. Primeiro público: quiropraxia e acupuntura. Port
 
 ### VEN-05 Quiropraxia e acupuntura juntas na bateria (e saída dos cenários de Pix do paciente)
 - [ ] Cenários com as duas áreas no mesmo negócio (serviço de cada uma, pacote, urgência das duas políticas)
-- [ ] Tirar da bateria os cenários de Pix do paciente (família D), removido em 09/12/2026
+- [x] Tirar da bateria os cenários de Pix do paciente (família D), removido em 09/12/2026
 - Pronto quando: os cenários passam na bateria grátis.
 
 ### VEN-06 Página de quiropraxia e acupuntura
