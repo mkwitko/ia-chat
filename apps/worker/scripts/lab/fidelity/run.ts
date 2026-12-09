@@ -6,6 +6,7 @@
 //   --free     assistant and judge on the Groq free tier, no Jev: a zero-cost smoke test
 //   --no-bias  skip the judge-bias pairs (H-148)
 //   --limit N  only the first N scenarios of the battery
+//   --only a,b only these scenario ids (the estimate counts only them)
 // Without --yes nothing is called: the live estimate is printed and the offline report runs.
 // Tapes are written to data/fidelity-tapes.local.jsonl; live records appended to --out.
 import { DEFAULT_MAX_NEURONS, readRecords } from '@app/ai/lab';
@@ -44,6 +45,7 @@ const { values } = parseArgs({
     free: { type: 'boolean', default: false },
     'no-bias': { type: 'boolean', default: false },
     limit: { type: 'string' },
+    only: { type: 'string' },
     yes: { type: 'boolean', default: false },
     models: { type: 'string' },
     repeat: { type: 'string', default: String(DEFAULT_REPEAT) },
@@ -70,6 +72,14 @@ const context = (model: string, repeat: number): RunContext => ({
   repeat,
   k: 1,
 });
+const only = values.only?.split(LIST);
+const limit = values.limit ? Number(values.limit) : undefined;
+const selected = (only ? BATTERY.filter((item) => only.includes(item.scenario.id)) : BATTERY).slice(
+  0,
+  limit,
+);
+if (only && selected.length !== only.length)
+  throw new Error(`--only: unknown scenario id in ${values.only ?? ''}`);
 const records = (file: string) => readRecords(file, fidelityRecordSchema);
 
 const code = await evalFidelity(
@@ -89,15 +99,14 @@ const code = await evalFidelity(
     tapes: db ? () => offline(db) : null,
     gold,
     plan: {
-      scenarios: BATTERY.map((item) => item.scenario),
+      scenarios: selected.map((item) => item.scenario),
       judgeModel: modelKey(routes[Task.labJudge].primary),
       pairs,
       chars: promptChars(),
     },
     live: (options) => {
       if (!db) throw new Error(`${LAB_DB_ENV} is not set (scripts/lab-db.sh)`);
-      const limit = values.limit ? Number(values.limit) : undefined;
-      const deps = { db, env, routes, pairs, context, out: values.out, limit };
+      const deps = { db, env, routes, pairs, context, out: values.out, battery: selected };
       return liveRunner({ ...deps, maxNeurons: Number(values['max-neurons']) })(options);
     },
   },
