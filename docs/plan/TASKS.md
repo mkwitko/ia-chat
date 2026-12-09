@@ -682,3 +682,47 @@ Gerador de página, Google Meu Negócio, campanhas, automações avançadas, ins
 - [x] Conta > Avisos: horário do resumo; Recursos: cartão "Resumo do dia de manhã"
 - [ ] Versão por WhatsApp para o número do profissional (adiada: falta modelo UTILITY e endereço sem conversa, ver H-108)
 - Pronto quando: os testes acima passam.
+
+## Fase 7 — Outros segmentos (decisão do dono, 09/12/2026, H-154)
+
+Plano e ondas em [SEGMENTOS.md](SEGMENTOS.md). Preço não muda. Sem chamada paga de IA sem autorização do dono: as baterias rodam com `--free`.
+
+### SEG-00 Pesquisa e escolha da ordem
+- [ ] Rodar o prompt do Anexo A de SEGMENTOS.md no GPT e na nossa pesquisa; juntar as duas tabelas, conferindo as fontes
+- [ ] Dono escolhe a ordem dentro das ondas e decide o nome (H-30) e o nome das ferramentas
+- Pronto quando: ordem e decisões registradas em SEGMENTOS.md e no README da spec.
+
+### SEG-01 Vocabulário do segmento em todo texto (Onda 1)
+- [ ] **(teste primeiro)** Painel, mensagens fixas do worker e prompt usam `policy.vocabulary` e um dicionário de termos (atendimento, consulta, sessão); sem política, "paciente" (mais conservador)
+- [ ] Ferramentas e campos do modelo com nomes neutros, se o dono decidir (SEG-00); fitas do lab regravadas no modo grátis
+- [ ] Varredura: nenhum "paciente" ou "consulta" literal fora do dicionário (teste que procura no código)
+- Pronto quando: os testes passam e o simulador com o template `salao-de-beleza` não mostra termo de saúde.
+
+### SEG-02 Bateria e gabarito por segmento
+- [ ] Cenários do lab parametrizados pelo template; 10 a 15 cenários próprios por segmento da onda (preço, escolha de profissional, urgência do segmento, termo proibido)
+- [ ] `pnpm eval:fidelity --free --segment <id>` com relatório por segmento
+- Pronto quando: a bateria grátis roda para quiropraxia, estética e salão, e o relatório sai por segmento.
+
+### SEG-03 Página e textos do segmento
+- [ ] Página por segmento no site (`apps/site`), com a conta de atendimentos que pagam o plano, sem preço novo
+- [ ] Demonstração com o template do segmento; textos legais sem dado de saúde para `sensitivity = none`
+- [ ] Norma do conselho ou da categoria revisada e registrada na política, antes de abrir o segmento
+- Pronto quando: as páginas da Onda 1 estão no ar e o build do site passa.
+
+### SEG-04 Vários serviços no mesmo horário (Onda 2)
+- [ ] **(teste primeiro)** Agendamento com lista de serviços: duração somada, preço somado só de valores cadastrados, profissional que faz todos
+- [ ] Migração com tabela de itens do agendamento (RLS e teste de isolamento); lembrete e relatório leem os itens
+- [ ] Ferramentas `consultar_horarios` e `agendar` aceitam a lista; validação de saída confere a soma
+- Pronto quando: os testes passam e o cenário "corte + barba" da bateria grátis aprova.
+
+### SEG-05 Regra própria do segmento (Onda 2)
+- [ ] Campo `rules` de texto curto na política, escrito por nós e revisado (ex.: teste de mecha antes de química), entrando no prompt só daquele segmento
+- Pronto quando: teste do prompt mostra a regra só no segmento dela.
+
+### SEG-06 Dependente atendido (Onda 3, só com demanda)
+- [ ] Spec primeiro: cadastro de dependente (pet, filho) ligado ao contato, atributos por template, dado mínimo
+- Pronto quando: spec aprovada pelo dono; código só depois.
+
+### SEG-07 Turma com vagas (Onda 3, só com demanda)
+- [ ] Spec primeiro: horário com capacidade, reserva de vaga, lista de espera por turma
+- Pronto quando: spec aprovada pelo dono; código só depois.
