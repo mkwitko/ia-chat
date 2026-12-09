@@ -176,6 +176,8 @@ Princípio: **medir antes de afirmar.** O piloto começa com uma linha de base e
 
 H-25 a H-30 em [README.md](README.md).
 
+- H-170 (resumo proativo da semana, sem IA) e H-171 (lista de espera com preferências) valem também para os pequenos negócios: o resumo usa o catálogo de perguntas e o relatório semanal de sempre, e a lista de espera ranqueia quem disse período ou dia antes de quem aceita qualquer um.
+
 ## Canais de WhatsApp (decisão do dono em 25/11/2026)
 
 Os dois canais continuam no produto, atrás do mesmo `ChannelAdapter`:

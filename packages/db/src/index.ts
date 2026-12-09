@@ -111,6 +111,7 @@ export { vacationReturn } from './agenda/vacation.ts';
 export {
   joinWaitlist,
   removeWaitlistEntry,
+  updateWaitlistPreferences,
   waitlistBetween,
   type JoinRequest,
 } from './agenda/waitlist.ts';

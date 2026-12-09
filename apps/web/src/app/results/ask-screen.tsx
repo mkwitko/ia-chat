@@ -1,6 +1,6 @@
 import { ChevronRight, MessageCircleQuestion } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { Route } from '@/routes';
@@ -47,8 +47,16 @@ export function AskLink() {
   );
 }
 
+/** H-170: the digest links here with the question already chosen (`?pergunta=price_no_booking`). */
+const QUESTION_PARAM = 'pergunta';
+const questionOf = (value: string | null): Pick | null => {
+  const queryId = QUESTIONS.find((id) => id === value);
+  return queryId ? { queryId, period: Period.month } : null;
+};
+
 export function AskScreen() {
-  const [pick, setPick] = useState<Pick | null>(null);
+  const [params] = useSearchParams();
+  const [pick, setPick] = useState<Pick | null>(() => questionOf(params.get(QUESTION_PARAM)));
   const [text, setText] = useState('');
   const ask = useAskInsight();
   const asked = ask.data?.understood ? ask.data : null;

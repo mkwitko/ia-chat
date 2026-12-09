@@ -1,5 +1,6 @@
 import { Task, type AiGateway } from '@app/ai';
-import { isInsightQuery, runInsight, type InsightQuery, type Tx } from '@app/db';
+import { MS_PER_DAY } from '@app/core';
+import { isInsightQuery, readDigest, runInsight, type InsightQuery, type Tx } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission, roles } from '../auth/access.ts';
@@ -22,7 +23,9 @@ import {
 
 const ASK_PATH = '/api/insights/ask';
 const ONE_PATH = '/api/insights/:queryId';
+const DIGEST_PATH = '/api/insights/digest';
 const UNKNOWN = 'unknown';
+const DIGEST_DAYS = 7;
 
 const periodQuery = z.object({ period: z.enum(Period).default(Period.month) });
 const askSchema = z.object({ text: z.string().trim().min(1).max(MAX_QUESTION) }).strict();
@@ -49,6 +52,7 @@ export function registerInsightRoutes(
   app: FastifyInstance,
   deps: { gateway: AiGateway | undefined },
 ): void {
+  app.get(DIGEST_PATH, { preHandler: requireTenant(Permission.resultsRead) }, digest);
   app.get<{ Params: { queryId: string } }>(
     ONE_PATH,
     { preHandler: requireTenant(Permission.resultsRead) },
@@ -57,6 +61,20 @@ export function registerInsightRoutes(
   app.post(ASK_PATH, { preHandler: requireAi(Permission.resultsRead) }, (request, reply) =>
     ask(deps.gateway, request, reply),
   );
+}
+
+/** H-170: the last seven days in four counts, for the card on Início. No names. */
+function digest(request: FastifyRequest) {
+  const tenant = tenantOf(request);
+  const now = new Date();
+  return tenant.withTenant(async (tx: Tx) => {
+    const { timezone } = await tx.tenant.findUniqueOrThrow({
+      where: { id: tenant.tenantId },
+      select: { timezone: true },
+    });
+    const range = { start: new Date(now.getTime() - DIGEST_DAYS * MS_PER_DAY), end: now };
+    return readDigest(tx, { range, now, timezone });
+  });
 }
 
 function one(request: FastifyRequest<{ Params: { queryId: string } }>, reply: FastifyReply) {

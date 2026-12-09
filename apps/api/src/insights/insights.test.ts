@@ -67,6 +67,24 @@ describe('GET /api/insights/:queryId', () => {
   });
 });
 
+describe('GET /api/insights/digest (H-170)', () => {
+  it('returns the four counts and the next actions of an empty week, numbers only', async () => {
+    const response = await get('/api/insights/digest');
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      newContacts: 0,
+      booked: 0,
+      interested: 0,
+      emptySlots: 0,
+      actions: [],
+    });
+  });
+
+  it('is for members who see Resultados only', async () => {
+    expect((await get('/api/insights/digest', receptionist)).statusCode).toBe(403);
+  });
+});
+
 describe('POST /api/insights/ask', () => {
   it('the model picks the id and the period; the answer comes from SQL', async () => {
     const response = await ask('quem perguntou preço e sumiu no mês passado?', {

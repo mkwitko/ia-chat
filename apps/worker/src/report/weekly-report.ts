@@ -6,6 +6,7 @@ import {
   MessageAuthor,
   MessageDirection,
   MIN_SAMPLE,
+  readDigest,
   recoveredMoney,
   tenantFeeCents,
   type Tx,
@@ -71,13 +72,14 @@ export async function readWeeklyReport(
   const last = localDayRange(now, timezone, -1);
   const range = { start: first.start, end: last.end };
   const created = { gte: range.start, lt: range.end };
-  const [answered, booked, money, unanswered, withRecovered, month] = await Promise.all([
+  const [answered, booked, money, unanswered, withRecovered, month, digest] = await Promise.all([
     answeredConversations(tx, created),
     tx.appointment.count({ where: { createdBy: AppointmentCreator.ai, createdAt: created } }),
     recoveredMoney(tx, { range, timezone }),
     tx.knowledgeItem.count({ where: { active: true, answer: null } }),
     featureEnabledIn(tx, tenantId, Feature.recoveredReport),
     monthAgainstFee(tx, { tenantId, lastDay: last.start, range, timezone }),
+    readDigest(tx, { range, now, timezone }),
   ]);
   return {
     from: first.day,
@@ -90,5 +92,6 @@ export async function readWeeklyReport(
     unanswered,
     minSample: MIN_SAMPLE,
     ...month,
+    digest,
   };
 }

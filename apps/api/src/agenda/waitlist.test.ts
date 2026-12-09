@@ -51,6 +51,8 @@ afterAll(() => ctx.app.close());
 
 const call = (method: 'GET' | 'DELETE', url: string, cookie = owner) =>
   ctx.app.inject({ method, url, headers: { cookie } });
+const patch = (url: string, payload: object, cookie = owner) =>
+  ctx.app.inject({ method: 'PATCH', url, headers: { cookie }, payload });
 
 describe('waitlist in the agenda', () => {
   it('shows the waiting client on the days of the window, not outside it', async () => {
@@ -71,6 +73,21 @@ describe('waitlist in the agenda', () => {
     expect(outside.waitlist).toEqual([]);
   });
 
+  it('H-171: the owner edits what the entry accepts; bad values and other clinics are refused', async () => {
+    const url = `/api/agenda/waitlist/${entryId}`;
+    const accepts = { periods: [DayPeriod.afternoon], weekdays: [2] };
+    expect((await patch(url, accepts)).statusCode).toBe(200);
+    const entry = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.slotWaitlistEntry.findUniqueOrThrow({ where: { id: entryId } }),
+    );
+    expect(entry).toMatchObject(accepts);
+    expect((await patch(url, { periods: ['madrugada'], weekdays: [] })).statusCode).toBe(400);
+    expect((await patch(url, { periods: [], weekdays: [7] })).statusCode).toBe(400);
+    const stranger = await signUpVerified(ctx);
+    await createTenant(ctx, stranger);
+    expect((await patch(url, accepts, stranger)).statusCode).toBe(404);
+  });
+
   it('another clinic cannot remove the entry; the owner can, with audit', async () => {
     const stranger = await signUpVerified(ctx);
     await createTenant(ctx, stranger);
@@ -84,7 +101,7 @@ describe('waitlist in the agenda', () => {
     );
     expect(entry.status).toBe(WaitlistStatus.removed);
     const audits = await ctx.db.withTenant(tenantId, (tx) =>
-      tx.auditLog.count({ where: { entity: 'waitlist_entry' } }),
+      tx.auditLog.count({ where: { entity: 'waitlist_entry', action: 'archive' } }),
     );
     expect(audits).toBe(1);
   });
