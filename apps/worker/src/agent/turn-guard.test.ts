@@ -144,7 +144,7 @@ describe('stale turn guard for effect tools', () => {
 
   it('a human took over: no booking and no contact write', async () => {
     await offer();
-    await saidOwnName('meu nome é Outro Nome');
+    await saidOwnName('meu nome é Outro Nome, pode ser às 9h');
     await changeConversation({ control: ConversationControl.human });
     expect((await book()).erro).toBe(AgendaError.turnChanged);
     const renamed = await run(ToolName.rename, { nome: 'Outro Nome' });

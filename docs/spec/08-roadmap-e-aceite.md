@@ -49,6 +49,7 @@ O MVP são as fases 1 a 3.
 | Contrato | Payloads reais gravados da Meta, Google e Asaas reproduzidos contra os adaptadores |
 | Avaliação de IA | Bateria de conversas simuladas, em CI a cada mudança de prompt, ferramenta ou modelo |
 | Cenários de fidelidade (H-139) | Cada cenário com as fitas `worst` e `good` pelo turno real, sem rede, no CI (`apps/worker/scripts/lab/scenario/scenario.test.ts`, com `LAB_DATABASE_URL`) |
+| Bateria de fidelidade (H-140) | Casos A a F com seis variantes cada, as duas fitas pelo turno real no CI (`apps/worker/scripts/lab/scenario/fidelity.test.ts`); as guardas H-141 e H-142 com tabelas de frases que disparam e que não disparam (`slot-pick.test.ts`, `withdrawal.test.ts`) |
 | Ponta a ponta | Número de teste da Meta: conversa completa até o agendamento aparecer no Google |
 | Carga | Rajada de webhooks de 100 clientes simultâneos; latência da fila |
 

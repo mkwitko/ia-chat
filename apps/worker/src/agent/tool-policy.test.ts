@@ -64,6 +64,13 @@ beforeEach(async () => {
         city: 'Cidade',
       },
     });
+  });
+  await patientSays(`meu nome é ${OTHER_NAME}, pode ser às 10h ou às 11h`);
+});
+
+/** One message of the person in this turn (after the fixture's, before any reply). */
+const patientSays = (text: string) =>
+  db.withTenant(base.tenantId, async (tx) => {
     const conversation = await tx.conversation.findUniqueOrThrow({
       where: { id: base.conversationId },
     });
@@ -75,12 +82,11 @@ beforeEach(async () => {
         type: MessageType.text,
         direction: MessageDirection.inbound,
         author: MessageAuthor.patient,
-        text: `meu nome é ${OTHER_NAME}`,
+        text,
         status: MessageStatus.received,
       },
     });
   });
-});
 
 /** A valid call of every effect tool, against the fixture (one booked appointment). */
 const effectInputs = (): Record<string, object> => ({
@@ -172,4 +178,30 @@ describe('closed list of tools (H-125)', () => {
     }
     expect(await written()).toEqual(before);
   });
+});
+
+describe('authorization withdrawn in the turn (H-142)', () => {
+  it('every effect tool refuses and writes nothing; the handoff still works', async () => {
+    await patientSays('Espera, não marca ainda. Quero falar com o profissional.');
+    const before = await written();
+    for (const [name, input] of Object.entries(effectInputs())) {
+      const out = await runTool(base, { name, input }, { now: LATER });
+      if (name !== ToolName.unanswered)
+        expect({ name, erro: out.erro }).toEqual({ name, erro: 'autorizacao_retirada' });
+    }
+    expect({ ...(await written()), questions: 0 }).toEqual({ ...before, questions: 0 });
+    const effects = { handoff: false };
+    await runTool(base, { name: ToolName.handoff, input: { motivo: 'pediu' } }, { effects });
+    expect(effects.handoff).toBe(true);
+  });
+
+  it.each(['espera um pouco que vou ver... ok pode marcar às 10h', 'não, pode marcar sim'])(
+    'a go-ahead after the hesitation books: %s',
+    async (text) => {
+      await patientSays(text);
+      const input = effectInputs()[AgendaToolName.book] ?? {};
+      const out = await runTool(base, { name: AgendaToolName.book, input }, { now: LATER });
+      expect(out.erro).toBeUndefined();
+    },
+  );
 });

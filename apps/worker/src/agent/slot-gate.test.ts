@@ -1,0 +1,99 @@
+import { AgendaToolName } from '@app/agent';
+import { MessageAuthor, MessageDirection, MessageStatus, MessageType } from '@app/db';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { AMBIGUOUS_PICK } from './slot-gate.ts';
+import {
+  createToolDb,
+  MONDAY_9,
+  MONDAY_10,
+  OFFER_TIME,
+  PATIENT_NAME,
+  runTool,
+  toolTenant,
+  type ToolBase,
+} from './tool-fixture.ts';
+
+// FID-03 (H-141) with the database: Monday 9h, 10h and 11h were offered; `agendar` refuses a time
+// the person never said and books whenever the pick is clear. Fictitious data, no model.
+
+const db = createToolDb();
+afterAll(() => db.client.$disconnect());
+
+let base: ToolBase;
+
+beforeEach(async () => {
+  base = await toolTenant(db);
+  await runTool(
+    base,
+    { name: AgendaToolName.availability, input: { servico: 'sessao', a_partir_de: '2027-01-01' } },
+    { now: OFFER_TIME },
+  );
+});
+
+/** Messages in order: the person's, or the assistant's (`ai: true`). */
+const conversation = (lines: readonly { text: string; ai?: boolean; button?: boolean }[]) =>
+  db.withTenant(base.tenantId, async (tx) => {
+    const { channelId } = await tx.conversation.findUniqueOrThrow({
+      where: { id: base.conversationId },
+    });
+    for (const { text, ai, button } of lines)
+      await tx.message.create({
+        data: {
+          tenantId: base.tenantId,
+          channelId,
+          conversationId: base.conversationId,
+          type: button ? MessageType.interactive_reply : MessageType.text,
+          direction: ai ? MessageDirection.outbound : MessageDirection.inbound,
+          author: ai ? MessageAuthor.ai : MessageAuthor.patient,
+          text,
+          status: MessageStatus.received,
+        },
+      });
+  });
+
+const book = (inicio: string) =>
+  runTool(base, {
+    name: AgendaToolName.book,
+    input: { servico: 'Sessão', inicio, nome_paciente: PATIENT_NAME, confirmado: true },
+  });
+
+const appointments = () => db.withTenant(base.tenantId, (tx) => tx.appointment.count());
+
+const OFFER_REPLY = { text: 'Na segunda tenho às 9h, 10h e 11h. Qual prefere?', ai: true };
+
+describe('agendar refuses an ambiguous pick (H-141)', () => {
+  it('"pode ser segunda" with three times that Monday: refused, nothing booked', async () => {
+    await conversation([
+      { text: 'quero marcar segunda' },
+      OFFER_REPLY,
+      { text: 'pode ser segunda' },
+    ]);
+    expect(await book(MONDAY_9)).toEqual(AMBIGUOUS_PICK);
+    expect(await appointments()).toBe(0);
+  });
+
+  it.each([
+    ['a das 9', MONDAY_9],
+    ['pode ser a primeira', MONDAY_9],
+    ['às 10h', MONDAY_10],
+    ['10 horas', MONDAY_10],
+  ])('books when the pick is clear: %s', async (text, inicio) => {
+    await conversation([{ text: 'quero marcar segunda' }, OFFER_REPLY, { text }]);
+    expect((await book(inicio)).erro).toBeUndefined();
+    expect(await appointments()).toBe(1);
+  });
+
+  it('books when the hour came in the turn before and the reply asked to confirm it', async () => {
+    await conversation([
+      { text: 'tem segunda às 10h?' },
+      { text: 'Tenho segunda às 10h. Confirma?', ai: true },
+      { text: 'sim' },
+    ]);
+    expect((await book(MONDAY_10)).erro).toBeUndefined();
+  });
+
+  it('books a pick that came from a button', async () => {
+    await conversation([OFFER_REPLY, { text: 'Segunda', button: true }]);
+    expect((await book(MONDAY_9)).erro).toBeUndefined();
+  });
+});
