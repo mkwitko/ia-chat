@@ -47,6 +47,8 @@ export {
   type SimulatorDeps,
 } from './simulator/simulate.ts';
 export { SourceKind, sourcesOf, type Source } from './simulator/sources.ts';
+export { SCENARIOS, ScenarioKey, type Scenario } from './simulator/scenarios.ts';
+export { DRY_APPOINTMENT_ID } from './simulator/dry-appointment.ts';
 export { buildState } from './state.ts';
 export { triageDone } from './triage.ts';
 export { updateSignals, type ConversationSignals } from './conversation-signals.ts';

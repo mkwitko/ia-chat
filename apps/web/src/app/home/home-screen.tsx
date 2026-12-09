@@ -7,6 +7,8 @@ import { EmptyArt } from '../screens/empty-art';
 import { HelpArticle } from '../screens/screen-help';
 import { Screen } from '../screens/screen';
 import { useServices } from '../setup/setup-api';
+import { SetupCheckCard } from '../setup-check/setup-check-card';
+import { SETUP_PATH_CODES } from '../setup-check/setup-check-api';
 import { ServiceStatus } from '../shell/service-status';
 import { SimulatorLink } from '../simulator/simulator-link';
 import { AttentionSection, hasAttention, useOthers } from './attention-section';
@@ -95,6 +97,7 @@ function Setup({ status }: Readonly<{ status: TopStatus }>) {
     <>
       {status.kind === StatusKind.problem && <StatusCard status={status} />}
       <SetupCard path={path} />
+      <SetupCheckCard skip={SETUP_PATH_CODES} className="mt-6" />
     </>
   );
 }
@@ -105,6 +108,7 @@ function Waiting({ status }: Readonly<{ status: TopStatus }>) {
     <>
       {isUrgent(status) && <StatusCard status={status} />}
       <EmptyState {...Copy.empty} art={EmptyArt.home} action={<SimulatorLink />} />
+      <SetupCheckCard className="mt-6" />
       <div className="pt-6">
         <ServiceCard tip={isTip(status) ? status : null} results={false} />
       </div>
@@ -137,6 +141,7 @@ function Day({
       )}
       <TodaySection home={home} />
       <HomeDashboard timezone={home.timezone} />
+      <SetupCheckCard className="mt-8" />
       <div className="pt-8">
         <ServiceCard tip={isTip(below) ? below : null} results />
       </div>

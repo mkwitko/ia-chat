@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
 // Mirrors SimRole and SourceKind of @app/agent (the web does not import packages).
@@ -31,12 +31,23 @@ export interface SimulationReply {
   fixed: boolean;
   handoff: boolean;
   sources: Source[];
+  /** H-129: what the turn would do ("agendar …"), as a rehearsal; null when nothing. */
+  action: string | null;
+}
+
+/** H-129: a fixed scenario; each turn is the patient's messages before the answer. */
+export interface Scenario {
+  key: string;
+  title: string;
+  check: string;
+  turns: string[][];
 }
 
 /** A line of the test chat; only assistant lines carry what was used. */
 export type ChatLine = SimulatedMessage & { reply?: SimulationReply };
 
 const PATH = '/api/simulator';
+const SCENARIOS_PATH = '/api/simulator/scenarios';
 const POST = 'POST';
 export const TOO_MANY_REQUESTS = 429;
 
@@ -59,3 +70,10 @@ export function useSimulatorCompare() {
       api<{ comparison: Comparison }>(PATH, { method: POST, body: { messages, compare: true } }),
   });
 }
+
+export const useScenarios = () =>
+  useQuery({
+    queryKey: [SCENARIOS_PATH],
+    queryFn: () => api<{ scenarios: Scenario[] }>(SCENARIOS_PATH),
+    staleTime: Infinity,
+  });

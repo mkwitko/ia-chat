@@ -59,6 +59,7 @@ import { registerFeatureRoutes } from './features/feature-routes.ts';
 import { registerDepositRoutes } from './deposits/deposit-routes.ts';
 import { registerProfileRoutes } from './setup/profile-routes.ts';
 import { registerServiceRoutes } from './setup/services-routes.ts';
+import { registerSetupCheckRoutes } from './setup/setup-check-routes.ts';
 import { registerSimulatorRoutes } from './simulator/simulator-routes.ts';
 import { registerToneRoutes } from './setup/tone-routes.ts';
 import { registerToneLearnRoutes } from './setup/tone-learn/learn-routes.ts';
@@ -215,6 +216,7 @@ function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider)
   registerDepositRoutes(app);
   registerKnowledgeRoutes(app);
   registerOnboardingRoutes(app);
+  registerSetupCheckRoutes(app);
   registerDocumentRoute(app);
   registerToneRoutes(app);
   registerUsageRoutes(app);

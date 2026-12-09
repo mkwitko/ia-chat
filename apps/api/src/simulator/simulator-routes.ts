@@ -1,9 +1,10 @@
-import { simulateTurn, SimRole, type SimulationRequest } from '@app/agent';
+import { SCENARIOS, simulateTurn, SimRole, type SimulationRequest } from '@app/agent';
 import { Formality } from '@app/core';
 import type { AiGateway } from '@app/ai';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
+import { requireTenant } from '../auth/tenant-guard.ts';
 import { requireAi } from '../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import {
@@ -13,6 +14,8 @@ import {
 } from './turn-limiter.ts';
 
 export const SIMULATOR_PATH = '/api/simulator';
+/** H-129: the fixed scenarios; the panel runs each turn through SIMULATOR_PATH. */
+export const SCENARIOS_PATH = '/api/simulator/scenarios';
 /** ai_usage.task prefix of every simulator call. */
 export const SIMULATOR_USAGE_PREFIX = 'simulator';
 
@@ -44,6 +47,9 @@ export function registerSimulatorRoutes(
   { gateway }: { gateway: AiGateway | undefined },
 ): void {
   const limiter = createTurnLimiter(Date.now, SIMULATOR_TURNS_PER_HOUR, SIMULATOR_TURNS_PER_DAY);
+  app.get(SCENARIOS_PATH, { preHandler: requireTenant(Permission.assistantRead) }, () => ({
+    scenarios: SCENARIOS,
+  }));
   app.post(
     SIMULATOR_PATH,
     { preHandler: requireAi(Permission.assistantRead) },
