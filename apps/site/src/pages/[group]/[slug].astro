@@ -28,6 +28,7 @@ const related = SEO_PAGES.filter((other) => other.slug !== page.slug);
         </section>
       ))
     }
+    {page.next && <p class="prose"><a href={page.next.href}>{page.next.label}</a>.</p>}
     <p class="seo-actions">
       <a class="btn" href="/precos">Ver planos e preços</a>
       <a class="btn ghost" href="/calculadora">Fazer a minha conta</a>

@@ -5,7 +5,7 @@ export const quiropraxia = {
   slug: 'quiropraxia',
   title: 'Recepção no WhatsApp para quiropraxia',
   description:
-    'Assistente no WhatsApp que responde pacientes, marca consultas, lembra do horário e cobra o sinal, para quiropraxistas autônomos.',
+    'Assistente no WhatsApp que responde pacientes, marca consultas, lembra do horário, para quiropraxistas autônomos.',
   h1: 'Recepção no WhatsApp para quiropraxistas.',
   lede: 'Quem tem dor quer marcar agora. Se você está atendendo, a mensagem espera, e o paciente escreve para outro consultório. O assistente responde na hora, com as suas regras, e você vê tudo no painel.',
   sections: [
@@ -18,7 +18,6 @@ export const quiropraxia = {
         'Responde dúvidas sobre endereço, serviços, formas de pagamento e política de cancelamento, com o que você cadastrou.',
         'Oferece só horários livres da sua agenda no Google Agenda e marca depois da confirmação do paciente.',
         'Lembra o paciente da consulta e pergunta se ele vem, para você saber antes quem vai faltar.',
-        'Pede o sinal por Pix quando você quer, para reservar o horário.',
         'Chama você quando o assunto é com você: a conversa passa para o seu painel.',
       ],
     },
@@ -43,4 +42,8 @@ export const quiropraxia = {
       ],
     },
   ],
+  next: {
+    href: '/quiropraxia-e-acupuntura',
+    label: 'Veja conversas de exemplo e a conta das sessões para quiropraxia e acupuntura',
+  },
 } as const satisfies SeoPage;

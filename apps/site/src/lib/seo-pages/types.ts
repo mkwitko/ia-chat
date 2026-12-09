@@ -17,4 +17,6 @@ export interface SeoPage {
   h1: string;
   lede: string;
   sections: readonly PageSection[];
+  /** Optional pointer to the product page that covers the same audience with another intent. */
+  next?: { href: string; label: string };
 }

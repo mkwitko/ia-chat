@@ -23,6 +23,7 @@ export interface WeekMoment {
 }
 
 const [small, large] = PILOT_PACKAGES;
+const BY_ASSISTANT = 'Pelo assistente';
 const CONVERSATIONS_SCREEN = 'Painel · Conversas';
 const packages = `${String(small.sessions)} sessões por ${formatBrlShort(small.priceCents)} ou ${String(large.sessions)} por ${formatBrlShort(large.priceCents)}`;
 
@@ -46,15 +47,15 @@ export const WEEK_MOMENTS: readonly WeekMoment[] = [
     day: 'Quarta',
     time: '14:20',
     title: 'Três pacientes, e você atendendo.',
-    does: 'Ele responde, marca e manda o Pix do sinal. Você só confere o comprovante.',
-    patient: { kind: PatientKind.photo, text: 'Comprovante do Pix' },
-    assistant: 'Recebi o comprovante. Assim que for conferido, sexta às 9:00 fica garantido.',
+    does: 'Ele responde, oferece os horários livres e marca. Você vê tudo no painel.',
+    patient: { kind: PatientKind.text, text: 'Tem horário na sexta?' },
+    assistant: 'Sexta tenho às 9:00. Quer que eu marque?',
     panel: {
       screen: 'Painel · Início',
-      who: 'Sinal de Júlia',
-      what: 'Comprovante recebido',
-      tone: PanelTone.action,
-      label: 'Confirmar',
+      who: 'Júlia',
+      what: 'Agendamento feito',
+      tone: PanelTone.assistant,
+      label: BY_ASSISTANT,
     },
   },
   {
@@ -85,7 +86,7 @@ export const WEEK_MOMENTS: readonly WeekMoment[] = [
       who: 'Ana',
       what: 'seg. 10:00 → ter. 15:00',
       tone: PanelTone.assistant,
-      label: 'Pelo assistente',
+      label: BY_ASSISTANT,
     },
   },
 ];

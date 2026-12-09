@@ -15,7 +15,7 @@ export const GET: APIRoute = ({ site }) => {
   );
   const body = `# Consultório Aberto
 
-> Assistente de IA no WhatsApp para profissionais de saúde autônomos no Brasil: atende pacientes, agenda, lembra e cobra o sinal. Não dá orientação clínica. O acesso é por convite.
+> Assistente de IA no WhatsApp para profissionais de saúde autônomos no Brasil: atende pacientes, agenda e lembra. Não dá orientação clínica. O acesso é por convite.
 
 ## Planos (por mês, sem fidelidade)
 

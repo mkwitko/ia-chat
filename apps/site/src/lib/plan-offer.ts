@@ -46,11 +46,8 @@ const COPY = {
   },
   [PlanId.agenda]: {
     audience: 'Para quem vive de hora marcada e sofre com faltas',
-    tagline: 'Pede o sinal, cobra a sessão e cuida da lista de espera e dos pacotes.',
+    tagline: 'Cuida da lista de espera, dos pacotes e avisa quem pode faltar.',
     includes: [
-      { label: 'Sinal por Pix' },
-      { label: 'Leitura do comprovante' },
-      { label: 'Cobrança de sessão por Pix' },
       { label: 'Lista de espera' },
       { label: 'Saldo de pacotes' },
       { label: 'Descontos' },
@@ -71,7 +68,6 @@ const COPY = {
       { label: 'Quantas consultas ele marcou fora do seu horário' },
       { label: 'Leitura de documentos' },
       { label: 'Resumo de pedido de exame' },
-      { label: 'Confirmação automática do sinal', soon: true },
     ],
   },
   [PlanId.clinica]: {
