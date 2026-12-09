@@ -28,6 +28,7 @@ Detalhes e implantação única: ${url('/precos')}
 ${pages.join('\n')}
 - [Planos e preços](${url('/precos')})
 - [Calculadora de receita perdida](${url('/calculadora')})
+- [Para quiropraxia e acupuntura](${url('/quiropraxia-e-acupuntura')})
 - [Central de ajuda](${url('/ajuda')})
 - [Política de Privacidade](${url('/privacidade')})
 - [Política de Cookies](${url('/cookies')})

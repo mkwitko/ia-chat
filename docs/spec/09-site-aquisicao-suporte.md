@@ -32,6 +32,7 @@ Enquanto não saem, o site funciona com lista de espera e convites em lotes. **D
 | Controle | "Você responde pelo celular e o assistente se cala"; aprovar antes de enviar |
 | Segurança | Não inventa preço nem horário; não dá orientação clínica; LGPD |
 | Calculadora | Receita perdida por mensagens sem resposta e por faltas |
+| Quiropraxia e acupuntura (H-158) | `/quiropraxia-e-acupuntura`: para quem atende sozinho; serviço real do piloto, três conversas de exemplo (ilustrativas, sem orientação clínica), calculadora com R$ 250 e as sessões que pagam cada plano |
 | Preços | Tabela pública, franquia, custo estimado da Meta |
 | Perguntas frequentes | As dez dúvidas de compra |
 | Chamada final | Pedir convite (sem teste grátis desde 30/11/2026) |

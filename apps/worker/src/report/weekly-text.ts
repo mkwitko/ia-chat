@@ -16,6 +16,11 @@ export interface WeeklyReport {
   withRecovered: boolean;
   unanswered: number;
   minSample: number;
+  /** VEN-02: attended assistant bookings and their value, month to date up to the week's last day. */
+  monthCount: number;
+  monthValueCents: number;
+  /** The plan's monthly fee; null for a courtesy account (no comparison). */
+  feeCents: number | null;
 }
 
 const CENTS_PER_REAL = 100;
@@ -41,6 +46,8 @@ const WeeklyCopy = {
     `${plural(n, 'atendimento agendado pelo assistente', 'atendimentos agendados pelo assistente')} com "compareceu" marcado`,
   recovered: (cents: number) =>
     `Recuperado: ${money(cents)} (preço dos serviços desses atendimentos)`,
+  vsFee: (value: number, fee: number) =>
+    `No mês até agora o assistente trouxe ${money(value)}. Sua mensalidade é ${money(fee)}.`,
   noData: (n: number, min: number) =>
     `Recuperado: ainda sem dados suficientes (${String(n)} de ${String(min)} atendimentos)`,
   unanswered: (n: number) =>
@@ -52,7 +59,14 @@ const WeeklyCopy = {
     `${plural(report.answered, ...ANSWERED)}, ${plural(report.booked, 'agendamento', 'agendamentos')} pelo assistente. Toque para ver.`,
 } as const;
 
-/** The lines, in order: answered, booked, attended, recovered (Pro), unanswered. */
+/** VEN-02: the month-to-date money against the fee; none below the sample or without a fee. */
+function feeLine(report: WeeklyReport): string[] {
+  const { feeCents } = report;
+  if (!report.withRecovered || feeCents === null || report.monthCount < report.minSample) return [];
+  return [WeeklyCopy.vsFee(report.monthValueCents, feeCents)];
+}
+
+/** The lines, in order: answered, booked, attended, recovered (Pro), fee, unanswered. */
 export function weeklyLines(report: WeeklyReport): string[] {
   const enough = report.attended >= report.minSample;
   const recovered = enough
@@ -63,6 +77,7 @@ export function weeklyLines(report: WeeklyReport): string[] {
     WeeklyCopy.booked(report.booked),
     WeeklyCopy.attended(report.attended),
     ...(report.withRecovered ? [recovered] : []),
+    ...feeLine(report),
     WeeklyCopy.unanswered(report.unanswered),
   ];
 }

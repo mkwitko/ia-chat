@@ -1,0 +1,163 @@
+---
+import { PLANS } from '@app/core';
+import Base from '../layouts/Base.astro';
+import Calculator from '../components/Calculator.astro';
+import DemoPhone from '../components/demo/DemoPhone.astro';
+import { CHIRO_CONVERSATIONS } from '../data/chiro-conversations.ts';
+import { sessionsToPay } from '../lib/calculator.ts';
+import { PILOT_SERVICE } from '../lib/hero-chat-fixtures.ts';
+import { formatBrl } from '../lib/money.ts';
+import { PLAN_NAMES, PLAN_ORDER } from '../lib/plans-view.ts';
+
+// VEN-06: public page for quiropraxistas e acupunturistas. The service and its price are the pilot's
+// real ones (owner authorization, 26/11/2026); the conversations are illustrative. Prices only from plans.ts.
+const S = PILOT_SERVICE;
+const rows = PLAN_ORDER.map((plan) => ({
+  name: PLAN_NAMES[plan],
+  monthly: formatBrl(PLANS[plan].monthlyCents),
+  sessions: sessionsToPay(PLANS[plan].monthlyCents, S.priceCents),
+}));
+---
+
+<Base
+  title="Para quiropraxia e acupuntura"
+  description="Assistente no WhatsApp para quiropraxistas e acupunturistas que atendem sozinhos: responde, marca e lembra, sem orientação clínica. Veja conversas de exemplo e a conta das sessões."
+  path="/quiropraxia-e-acupuntura"
+>
+  <section class="hero prose">
+    <p class="eyebrow">Quiropraxia e acupuntura</p>
+    <h1>Seu WhatsApp responde enquanto você atende.</h1>
+    <p class="lede">
+      Para quiropraxistas e acupunturistas que atendem sozinhos e respondem os pacientes pelo
+      próprio WhatsApp. O assistente responde, marca no seu Google Agenda e lembra do horário. Você
+      aprova o que sai e assume qualquer conversa quando quiser.
+    </p>
+  </section>
+
+  <section class="block prose" aria-labelledby="servico">
+    <h2 id="servico">Um serviço de verdade, como o assistente o apresenta</h2>
+    <div class="card service">
+      <p class="name"><strong>{S.name}</strong> ({S.detail})</p>
+      <p class="muted">{S.minutes} min · {formatBrl(S.priceCents)}</p>
+    </div>
+    <p class="muted small">
+      Serviço e valor reais do consultório piloto, com autorização do profissional. As conversas
+      abaixo são ilustrativas: os pacientes e as falas são inventados.
+    </p>
+  </section>
+
+  <section class="block prose" aria-labelledby="conversas">
+    <h2 id="conversas">Três conversas de exemplo</h2>
+    <p>
+      O assistente nunca dá orientação de saúde: não diagnostica, não indica remédio nem exercício.
+      Pode perguntar o que incomoda e há quanto tempo, e passa para você o que só você decide.
+    </p>
+  </section>
+
+  <div class="chats">
+    {
+      CHIRO_CONVERSATIONS.map((conversation) => (
+        <section class="chat" aria-labelledby={`${conversation.slug}-t`}>
+          <h3 id={`${conversation.slug}-t`}>{conversation.title}</h3>
+          <p class="muted small">{conversation.scenario}</p>
+          <DemoPhone conversation={conversation} />
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="block prose" aria-labelledby="conta">
+    <h2 id="conta">Quantas sessões pagam o plano</h2>
+    <p>
+      Com a primeira consulta a {formatBrl(S.priceCents)}, esta é a conta das sessões do mês que
+      cobrem a mensalidade de cada plano. Troque o valor na calculadora para usar o seu.
+    </p>
+    <table class="plans">
+      <thead>
+        <tr><th scope="col">Plano</th><th scope="col">Mensalidade</th><th scope="col">Sessões por mês</th></tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <th scope="row">{row.name}</th>
+              <td>{row.monthly}</td>
+              <td>{row.sessions}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="calc-block">
+    <Calculator />
+    <p class="muted small prose">
+      A calculadora e a tabela só repetem os números digitados e os preços dos planos. Não são uma
+      promessa de mais pacientes nem de aumento de faturamento.
+    </p>
+  </section>
+
+  <section class="block prose end">
+    <h2>Quer isso no seu WhatsApp?</h2>
+    <p>
+      <a href="/seguranca">Veja como a IA é controlada</a>, <a href="/precos">compare os planos</a> ou
+      <a href="/demonstracao">veja mais conversas</a>.
+    </p>
+    <p class="actions"><a class="btn" href="/#convite">Pedir convite</a></p>
+  </section>
+</Base>
+
+<style>
+  .service {
+    margin: 16px 0;
+  }
+  .service p {
+    margin: 0;
+  }
+  .chats {
+    display: grid;
+    gap: 56px;
+    justify-items: center;
+    margin-top: 32px;
+  }
+  .chat {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    text-align: center;
+    max-width: 44ch;
+  }
+  .chat h3 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .chat p {
+    margin: 0;
+  }
+  .plans {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+  }
+  .plans th,
+  .plans td {
+    text-align: left;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .calc-block {
+    margin-top: 56px;
+  }
+  .end {
+    padding-top: 56px;
+    padding-bottom: 24px;
+  }
+  @media (min-width: 900px) {
+    .chats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+</style>

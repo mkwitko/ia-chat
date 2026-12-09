@@ -100,8 +100,8 @@ interface RecoveredProps {
 
 /** The recovered money and its weeks, inside the "Dinheiro" card. */
 function RecoveredSection({ money, minSample }: Readonly<RecoveredProps>) {
-  const { count, valueCents, afterHours, weeks } = money;
-  const figure = { count, valueCents, afterHours, minSample };
+  const { count, valueCents, afterHours, feeCents, weeks } = money;
+  const figure = { count, valueCents, afterHours, feeCents, minSample };
   return (
     <>
       <RecoveredCard title={RecoveredCopy.resultsTitle} figure={figure} />

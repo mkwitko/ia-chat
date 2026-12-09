@@ -737,8 +737,8 @@ Plano em `founder/comercial/`. Primeiro público: quiropraxia e acupuntura. Port
 - Pronto quando: o teste do leitor passa com conversa fictícia e a página funciona sem nenhuma requisição de rede ao abrir o arquivo.
 
 ### VEN-02 Mensalidade contra valor trazido
-- [ ] **(teste primeiro)** "Este mês o assistente trouxe R$ X; sua mensalidade é R$ Y", com "Como calculamos"; abaixo de 5 casos, só a contagem
-- [ ] Início, Resultados e relatório semanal
+- [x] **(teste primeiro)** "Este mês o assistente trouxe R$ X; sua mensalidade é R$ Y", com "Como calculamos"; abaixo de 5 casos, só a contagem
+- [x] Início, Resultados e relatório semanal
 - Pronto quando: os testes do cálculo e do relatório passam.
 
 ### VEN-03 Atribuição de lista de espera e de retorno
@@ -756,7 +756,7 @@ Plano em `founder/comercial/`. Primeiro público: quiropraxia e acupuntura. Port
 - Pronto quando: os cenários passam na bateria grátis.
 
 ### VEN-06 Página de quiropraxia e acupuntura
-- [ ] Página no site com o serviço real do piloto (autorizado em 26/11/2026), calculadora preenchida com o valor da sessão e conversas de exemplo das duas áreas (dados fictícios)
+- [x] Página no site com o serviço real do piloto (autorizado em 26/11/2026), calculadora preenchida com o valor da sessão e conversas de exemplo das duas áreas (dados fictícios)
 - Pronto quando: o build do site passa e a página está no sitemap.
 
 ### VEN-07 Número de WhatsApp de demonstração (precisa de decisão do dono)
