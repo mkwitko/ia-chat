@@ -80,4 +80,33 @@ describe('first visit before slots (H-118)', () => {
         asked,
       ).toContain('pela primeira vez');
   });
+
+  // H-149 (FID-03 finding): "voltei" back to the chat, or a symptom coming back, is no visit.
+  it('coming back to the chat or a symptom coming back is no return', () => {
+    for (const text of [
+      'voltei, desculpa a demora',
+      'oi, voltei! quero a avaliação',
+      'voltando aqui, pode ser quinta?',
+      'voltei a sentir dor nas costas',
+      'a dor voltou a incomodar, quero voltar a sentir bem',
+    ])
+      expect(
+        firstVisitRefusal(SERVICES, 'avaliacao', signals({ patient: [text] })),
+        text,
+      ).toBeNull();
+  });
+
+  it('a true return still refuses the first-visit service (H-149)', () => {
+    for (const text of [
+      'já fui aí ano passado',
+      'já sou paciente',
+      'voltei aí mês passado e melhorou',
+      'quero voltar a me consultar com ele',
+      'estou voltando pro tratamento',
+    ])
+      expect(
+        firstVisitRefusal(SERVICES, 'avaliacao', signals({ patient: [text] })),
+        text,
+      ).toContain('já veio');
+  });
 });

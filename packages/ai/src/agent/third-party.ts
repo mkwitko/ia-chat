@@ -77,19 +77,39 @@ function patientNames(patientText: string): string[] {
   return [...afterKin, ...asked].filter((name) => name.length >= MIN_NAME && !NOT_NAMES.has(name));
 }
 
+// H-150: the writer ("eu sou Carlos") is no third party; whoever the writer named to book for
+// ("minha mãe Ana", "pra Ana") is none either once a booking ran in this turn.
+const SELF_NAME =
+  /(?<!\p{L})(?:eu sou|sou|me chamo|meu nome é|aqui é)\s+(?:[oa]\s+)?(\p{L}{3,})/giu;
+const BOOKED_FOR = /(?<!\p{L})p(?:a)?ra\s+(?:[oa]\s+)?(\p{L}{3,})/giu;
+const captured = (text: string, pattern: RegExp) =>
+  [...text.matchAll(pattern)].map(({ 1: name = '' }) => name);
+
+function writerNames(patientText: string, booked: boolean): string[] {
+  const words = lower(patientText).match(WORD) ?? [];
+  const kin = words.filter((word, index) => index > 0 && KIN.has(words[index - 1] ?? ''));
+  const forWhom = booked ? [...kin, ...captured(patientText, BOOKED_FOR)] : [];
+  return [...captured(patientText, SELF_NAME), ...forWhom];
+}
+
 const named = (sentence: string, name: string): boolean =>
   new RegExp(
     ARTICLE + name.replace(REGEX_SPECIAL, String.raw`\$&`) + String.raw`(?!\p{L})`,
     'iu',
   ).test(sentence);
 
-/** `known`: the team, the services and what the tools named; those names are no third party. */
+/** `known`: the team, the services and what the tools named; those names are no third party.
+ * `booked`: agendar or remarcar ran without error in this turn (H-150). */
 export function mentionsThirdParty(
   text: string,
-  { known = [], patientText = '' }: { known?: readonly string[]; patientText?: string } = {},
+  {
+    known = [],
+    patientText = '',
+    booked = false,
+  }: { known?: readonly string[]; patientText?: string; booked?: boolean } = {},
 ): boolean {
   if (PRONOUN.test(text)) return true;
-  const said = lower(known.join('\n'));
+  const said = lower([...known, ...writerNames(patientText, booked)].join('\n'));
   const stranger = (name: string) =>
     !NOT_PEOPLE.has(lower(name)) &&
     !new RegExp(String.raw`(?<!\p{L})${lower(name)}(?!\p{L})`, 'u').test(said);
