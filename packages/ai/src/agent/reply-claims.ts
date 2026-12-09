@@ -143,6 +143,8 @@ const CONFIRMED_NOUN =
   /(?<!\p{L})(?:agendamento|consulta|horário|sessão|avaliação|reserva)\s+confirmad/giu;
 
 const CONFIRM_TOOL = 'confirmar_presenca';
+/** H-150: a booking of this turn lets the reply name whom the writer booked for. */
+const BOOKING_TOOLS = new Set(['agendar', 'remarcar']);
 const ANY_TIME = '*';
 
 /** H-123: a sentence that names only times of appointments with no deposit waiting is no claim. */
@@ -169,7 +171,11 @@ export function replyClaims(text: string, rules: ReplyRules): FoundClaim[] {
     [Violation.thirdPerson, speaksOfSelf(text, rules.ownName)],
     [
       Violation.thirdParty,
-      mentionsThirdParty(text, { known, patientText: rules.patientText ?? '' }),
+      mentionsThirdParty(text, {
+        known,
+        patientText: rules.patientText ?? '',
+        booked: (rules.facts.tools ?? []).some((tool) => BOOKING_TOOLS.has(tool)),
+      }),
     ],
     [Violation.unbackedClaim, unbackedClaim(text, rules)],
     [Violation.unbackedRecord, unbackedRecord(text, rules.facts)],

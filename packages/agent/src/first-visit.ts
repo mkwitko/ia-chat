@@ -13,12 +13,18 @@ const TIGHT_FIRST_SERVICE = /primeir|inicial/i;
 // (a burst: "não [é primeira]", "é retorno") is not "não é retorno".
 const NOT_FIRST = /n[ãa]o +(?:é +)?(?:a +)?(?:minha +)?primeira/i;
 const NOT_RETURNING = /n[ãa]o +(?:é +)?(?:um +)?retorno/i;
+// H-149: what one comes back to: the treatment or the clinic, never just the chat.
+const CARE = '(?:consult|tratament|sess|cl[íi]nic|quiropra|atendiment|me\\s+consultar)';
 // H-121: whole words ("as dores voltaram", "retornou" are no return); "já fiz quiropraxia" and
 // anything said of another place ("em outra clínica") tell of treatment elsewhere.
 const RETURNING = [
   /\bretorno\b/i,
   /j[áa]\s+(?:vim|fui|sou|consultei|estive|passei)\b/i,
-  /\bvolt(?:ar|ando|ei)\b/i,
+  // H-149: "voltar" yes, but not "voltar a sentir/doer" (a symptom); "voltei", "voltando" only
+  // with a place or the treatment ("voltei aí", "voltando pro tratamento"): bare, it is the chat.
+  /\bvoltar\b(?!\s+a\s+(?:sentir|doer|ter|incomodar|piorar|travar))/i,
+  /\bvolt(?:ei|ando)\s+(?:a[ií]|l[áa])(?!\w)/i,
+  new RegExp(String.raw`\bvolt(?:ei|ando)\s+(?:pr[oa]|para|ao|[àa])\s+(?:[oa]\s+)?${CARE}`, 'i'),
   NOT_FIRST,
 ];
 const ELSEWHERE = /\boutr[oa]s?\b/i;
