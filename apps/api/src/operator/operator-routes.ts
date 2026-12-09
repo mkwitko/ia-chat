@@ -13,6 +13,7 @@ import {
   OperatorAction,
   recentGrants,
 } from './grants.ts';
+import { grantCourtesy } from './courtesy.ts';
 import { isOperator, requireOperator } from './operator-guard.ts';
 import { funnelOf } from './funnel.ts';
 import { metaOverview } from './meta-overview.ts';
@@ -37,6 +38,7 @@ export function registerOperatorRoutes(app: FastifyInstance): void {
   app.post(`${BASE}/tenants/:tenantId/access`, { preHandler }, grantAccess);
   app.get(`${BASE}/tenants/:tenantId/conversations`, { preHandler }, readConversations);
   app.put(`${BASE}/tenants/:tenantId/quality-review`, { preHandler }, setQualityReview);
+  app.put(`${BASE}/tenants/:tenantId/courtesy`, { preHandler }, grantCourtesy);
   app.get(OWNER_VIEW, { preHandler: requireTenant(Permission.billingManage) }, ownerView);
 }
 

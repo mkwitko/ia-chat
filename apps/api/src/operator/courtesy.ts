@@ -1,0 +1,51 @@
+import { SELLABLE_PLANS } from '@app/core';
+import { Plan, SetupFee, TenantStatus } from '@app/db';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import * as z from 'zod';
+import { ErrorCode, HttpStatus } from '../http.ts';
+import { notFound } from '../setup/guarded.ts';
+import { auditOperator, OperatorAction } from './grants.ts';
+
+// Owner, 09/12/2026: while Asaas is not live, the operator opens an account by hand (a waiver, or
+// money received outside). The result is a courtesy account: active, no subscription, no invoice.
+
+/** The two ways to settle the setup fee by hand: forgive it, or it was received outside. */
+const MANUAL_FEES = [SetupFee.waived, SetupFee.paid] as const;
+
+export const courtesySchema = z
+  .object({ plan: z.enum(SELLABLE_PLANS), setupFee: z.enum(MANUAL_FEES) })
+  .strict();
+
+const paramsSchema = z.object({ tenantId: z.uuid() });
+
+/** Sets plan and setup fee and turns the account on. Refused when Asaas already bills it. */
+export async function grantCourtesy(request: FastifyRequest, reply: FastifyReply) {
+  const params = paramsSchema.safeParse(request.params);
+  const input = courtesySchema.safeParse(request.body);
+  if (!params.success || !input.success) {
+    return reply.code(HttpStatus.badRequest).send({ error: ErrorCode.invalidRequest });
+  }
+  const { tenantId } = params.data;
+  const { db } = request.server;
+  const tenant = await db.client.tenant.findUnique({ where: { id: tenantId } });
+  if (!tenant) return notFound(reply);
+  if (tenant.billingSubscriptionId) {
+    return reply.code(HttpStatus.conflict).send({ error: ErrorCode.alreadySubscribed });
+  }
+  const { plan, setupFee } = input.data;
+  const operatorId = request.operator?.userId;
+  if (!operatorId) throw new Error('operator guard missing');
+  await db.client.tenant.update({
+    where: { id: tenantId },
+    data: { plan: Plan[plan], setupFee, status: TenantStatus.active },
+  });
+  await db.withTenant(tenantId, (tx) =>
+    auditOperator(tx, {
+      tenantId,
+      operatorId,
+      action: OperatorAction.courtesy,
+      details: { plan, setupFee },
+    }),
+  );
+  return { plan, setupFee, status: TenantStatus.active };
+}

@@ -8,6 +8,7 @@ export const OperatorAction = {
   accessGranted: 'operator.access_granted',
   tenantRead: 'operator.tenant_read',
   qualityReview: 'operator.quality_review',
+  courtesy: 'operator.courtesy',
 } as const;
 export const OPERATOR_ENTITY = 'operator_access';
 

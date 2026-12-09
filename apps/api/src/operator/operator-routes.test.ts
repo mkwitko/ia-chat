@@ -196,3 +196,29 @@ describe('weekly quality review switch (H-79)', () => {
     expect(audits).toHaveLength(1);
   });
 });
+
+describe('courtesy account (owner, 09/12/2026)', () => {
+  const grant = (payload: object, cookie = operator) =>
+    ctx.app.inject({
+      method: 'PUT',
+      url: `/api/operator/tenants/${tenantId}/courtesy`,
+      headers: { cookie },
+      payload,
+    });
+
+  it('sets plan and fee, turns the account on, and is audited; owners are refused', async () => {
+    expect((await grant({ plan: 'pro', setupFee: 'waived' }, owner)).statusCode).toBe(403);
+    expect((await grant({ plan: 'pro', setupFee: 'due' })).statusCode).toBe(400);
+    expect((await grant({ plan: 'pro', setupFee: 'paid' })).json()).toEqual({
+      plan: 'pro',
+      setupFee: 'paid',
+      status: 'active',
+    });
+    const tenant = await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } });
+    expect(tenant).toMatchObject({ plan: 'pro', setupFee: 'paid', status: 'active' });
+    const audits = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.auditLog.findMany({ where: { action: 'operator.courtesy' } }),
+    );
+    expect(audits).toHaveLength(1);
+  });
+});

@@ -9,6 +9,7 @@ export interface ClientRow {
   name: string;
   plan: string;
   status: string;
+  setupFee: string;
   channelConnected: boolean;
   conversations: number;
   franchise: number;
@@ -143,6 +144,22 @@ export function useSetQualityReview() {
   return useMutation({
     mutationFn: ({ tenantId, enabled }: { tenantId: string; enabled: boolean }) =>
       api(tenantPath(tenantId, 'quality-review'), { method: 'PUT', body: { enabled } }),
+    onSuccess: () => client.invalidateQueries({ queryKey: [CLIENTS_PATH] }),
+  });
+}
+
+export interface CourtesyRequest {
+  tenantId: string;
+  plan: string;
+  setupFee: string;
+}
+
+/** Owner, 09/12/2026: opens an account by hand (waiver or paid outside), then refreshes the table. */
+export function useGrantCourtesy() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ tenantId, ...body }: CourtesyRequest) =>
+      api(tenantPath(tenantId, 'courtesy'), { method: 'PUT', body }),
     onSuccess: () => client.invalidateQueries({ queryKey: [CLIENTS_PATH] }),
   });
 }

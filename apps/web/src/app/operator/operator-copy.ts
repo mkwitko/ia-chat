@@ -48,6 +48,17 @@ export const OperatorCopy = defineMessages({
     problemsLine: (failed: number, discarded: number, handoffs: number) =>
       `${String(failed)} falhas, ${String(discarded)} descartes, ${String(handoffs)} transferências`,
     money: formatCents,
+    courtesy: {
+      heading: (name: string) => `Plano e implantação de ${name}`,
+      hint: 'Para abonar ou para quem pagou por fora. A conta fica ativa, sem cobrança nem fatura.',
+      plan: 'Plano',
+      fee: 'Implantação',
+      waived: 'Abonada (não cobrar)',
+      paid: 'Recebida por fora',
+      submit: 'Liberar conta',
+      done: 'Conta liberada.',
+      failed: 'Não foi possível liberar. Se o cliente já tem assinatura, mude pelo Asaas.',
+    },
     access: {
       heading: (name: string) => `Acesso a ${name}`,
       reason: 'Motivo',
