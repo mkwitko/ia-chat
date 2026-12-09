@@ -131,6 +131,7 @@ model Service {
   slotWaitlistEntries SlotWaitlistEntry[]   @relation("SlotWaitlistEntry_service")
   professionals       ProfessionalService[] @relation("ProfessionalService_service")
   discounts           ServiceDiscount[]     @relation("ServiceDiscount_service")
+  contactFacts        ContactFact[]         @relation("ContactFact_service")
 
   @@unique([tenantId, id])
   @@map("services")

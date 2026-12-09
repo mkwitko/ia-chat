@@ -74,7 +74,10 @@ interface StateParts {
 }
 
 const loadConversation = (tx: Tx, id: string) =>
-  tx.conversation.findUniqueOrThrow({ where: { id }, include: { contact: true } });
+  tx.conversation.findUniqueOrThrow({
+    where: { id },
+    include: { contact: { include: { facts: true } } },
+  });
 
 async function stateOf(tx: Tx, parts: StateParts) {
   const { conversation, tenant, history, firstMessage, now } = parts;
@@ -90,7 +93,7 @@ async function stateOf(tx: Tx, parts: StateParts) {
     summary: conversation.summary,
     ...hoursOf(tenant, now),
     reference: await loadReference(tx, patientQuery(history)),
-    preferences: preferencesOf(conversation.contact), // H-80: structured only, never the notes
+    preferences: preferencesOf(conversation.contact, now), // H-80: structured only, never the notes
     returning: firstMessage && booked,
     emailAsked: asked.emailAsked,
     nameAsked: asked.nameAsked,

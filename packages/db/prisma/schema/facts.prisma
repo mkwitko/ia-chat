@@ -1,0 +1,40 @@
+// JOR-03 (H-127): the patient's operational memory. A closed list of kinds, each with one typed
+// column (period, weekdays or service), never text; a CHECK in the migration ties the kind to its
+// column. What the patient said expires in 180 days; what the professional set never expires.
+
+/// One preference about a contact, one row per kind.
+model ContactFact {
+  id          String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId    String          @map("tenant_id") @db.Uuid
+  contactId   String          @map("contact_id") @db.Uuid
+  kind        ContactFactKind
+  source      FactSource
+  period      DayPeriod?
+  /// 0 = Sunday.
+  weekdays    Int[]           @default([]) @db.SmallInt
+  serviceId   String?         @map("service_id") @db.Uuid
+  confirmedAt DateTime?       @map("confirmed_at") @db.Timestamptz
+  /// Null: never expires (the professional's).
+  expiresAt   DateTime?       @map("expires_at") @db.Timestamptz
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  contact Contact  @relation("ContactFact_contact", fields: [tenantId, contactId], references: [tenantId, id], onDelete: Restrict)
+  service Service? @relation("ContactFact_service", fields: [tenantId, serviceId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, contactId, kind])
+  @@map("contact_facts")
+}
+
+enum ContactFactKind {
+  preferred_period
+  preferred_weekdays
+  service_interest
+}
+
+enum FactSource {
+  patient
+  professional
+  system
+}

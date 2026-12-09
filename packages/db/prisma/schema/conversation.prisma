@@ -53,6 +53,7 @@ model Contact {
   bookingLinks        BookingLink[]       @relation("BookingLink_contact")
   sessionCharges      SessionCharge[]     @relation("SessionCharge_contact")
   journeyEvents       JourneyEvent[]      @relation("JourneyEvent_contact")
+  facts               ContactFact[]       @relation("ContactFact_contact")
 
   @@unique([tenantId, id])
   @@unique([tenantId, bsuid])

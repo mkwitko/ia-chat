@@ -16,6 +16,7 @@ import { FeatureKey, useFeatureOn } from '../features/features-api';
 import { CrmSections } from './customer-crm';
 import { PackagesSection } from './customer-packages';
 import { PreferencesSection } from './customer-preferences';
+import { SaidFactsSection } from './customer-said-facts';
 import { ReadingsSection } from './customer-readings';
 import { ExamsSection } from './customer-exams';
 import { AnamnesisSection } from './customer-anamnesis';
@@ -33,6 +34,9 @@ import { ChargeButton } from '../charges/charge-dialog';
 import { BookingLinkButton } from './booking-link-button';
 
 const NOT_FOUND = 404;
+
+const preferencesKey = ({ preferences }: CustomerDetail) =>
+  `${preferences.preferredPeriod ?? ''}:${preferences.preferredWeekdays.join()}`;
 
 /** Spec 10, "Cliente": origin, appointments, packages, consent and status of one person. */
 export function CustomerScreen() {
@@ -66,7 +70,9 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
       <div className="grid content-start">
         <EmailSection customer={customer} />
         <AppointmentsSection appointments={customer.appointments} />
-        <PreferencesSection customer={customer} />
+        {/* Keyed: a preference confirmed below (H-127) reloads the form with it. */}
+        <PreferencesSection key={preferencesKey(customer)} customer={customer} />
+        <SaidFactsSection customerId={customer.id} />
         {packagesOn && <PackagesSection customerId={customer.id} />}
         {crmOn && <CrmSections customer={customer} />}
       </div>

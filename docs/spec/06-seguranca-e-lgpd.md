@@ -18,6 +18,7 @@ Mensagem de paciente a profissional de saúde pode conter dado sensível mesmo q
 | RN-21 | Informação de saúde que o paciente envia, espontaneamente ou porque o assistente perguntou, fica só no texto da mensagem. Não é extraída para campos de cadastro, CRM, resumos de longo prazo ou relatórios. Exceções deliberadas do dono: o resumo factual de pedido médico ou exame enviado em foto (26/11/2026, H-53, ver "Leitura de imagens") e as respostas da anamnese, dadas num formulário próprio e nunca pelo chat (03/12/2026, H-81, ver "Anamnese") |
 | RN-22 | Imagens e documentos não vão ao modelo da conversa. Exceção (decisão do dono, 26/11/2026, H-53): com o recurso de leitura ligado, a imagem do paciente vai a um modelo de visão só para preencher campos de uma sugestão ao profissional (ver "Leitura de imagens"); o que foi lido nunca volta ao modelo da conversa |
 | RN-23 | Relatórios e análises trabalham com metadados e categorias administrativas |
+| RN-23a | Memória operacional (JOR-03, H-127): do que o paciente diz, só período, dias e serviço de interesse são guardados (`contact_facts`), em lista fechada e coluna tipada (nunca texto, nunca saúde), com origem e validade de 180 dias; apagados com o pedido de exclusão (RF-61) e com o tenant encerrado |
 | RN-24 | Traços de IA não levam conteúdo (mensagem, prompt, resposta, estado, argumentos de ferramenta); só metadados |
 
 ## Leitura de imagens (H-53)

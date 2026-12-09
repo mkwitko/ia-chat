@@ -5,6 +5,7 @@ import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { notFound, parsed } from '../setup/guarded.ts';
+import { registerFactRoutes } from './facts-routes.ts';
 
 // H-80 (spec 10, "Cliente"): how to call the client and the preferred period and weekdays. The
 // assistant reads these (never the private note) to address the client and rank free slots.
@@ -16,6 +17,7 @@ const idParams = z.object({ id: z.uuid() });
 
 export function registerPreferenceRoutes(app: FastifyInstance): void {
   app.put(ITEM_PATH, { preHandler: requireTenant(Permission.customersUpdate) }, save);
+  registerFactRoutes(app); // JOR-03 (H-127): what the client said
 }
 
 async function save(request: FastifyRequest, reply: FastifyReply) {
