@@ -732,8 +732,8 @@ Plano e ondas em [SEGMENTOS.md](SEGMENTOS.md). Preço não muda. Sem chamada pag
 Plano em `founder/comercial/`. Primeiro público: quiropraxia e acupuntura. Portões de prontidão em `founder/comercial/04-prontidao.md`.
 
 ### VEN-01 Diagnóstico pela conversa exportada (página pública)
-- [ ] **(teste primeiro)** Leitor do .txt exportado do WhatsApp, reaproveitando o importador: mensagens com o consultório fechado, mediana da primeira resposta, pedidos de horário sem resposta por mais de 2 h
-- [ ] Página no site que lê o arquivo só no navegador: nada enviado, nenhum modelo de IA, só contagens e a conta com suposição editável
+- [x] **(teste primeiro)** Leitor do .txt exportado do WhatsApp, reaproveitando o importador: mensagens com o consultório fechado, mediana da primeira resposta, pedidos de horário sem resposta por mais de 2 h
+- [x] Página no site que lê o arquivo só no navegador: nada enviado, nenhum modelo de IA, só contagens e a conta com suposição editável
 - Pronto quando: o teste do leitor passa com conversa fictícia e a página funciona sem nenhuma requisição de rede ao abrir o arquivo.
 
 ### VEN-02 Mensalidade contra valor trazido

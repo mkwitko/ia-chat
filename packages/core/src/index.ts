@@ -106,3 +106,6 @@ export {
 export * from './setup-check/setup-check.ts';
 export * from './recovery/index.ts';
 export * from './satisfaction/satisfaction.ts';
+export * from './diagnostic/parse-export.ts';
+export * from './diagnostic/metrics.ts';
+export * from './diagnostic/estimate.ts';

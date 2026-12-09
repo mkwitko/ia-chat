@@ -28,6 +28,7 @@ Detalhes e implantação única: ${url('/precos')}
 ${pages.join('\n')}
 - [Planos e preços](${url('/precos')})
 - [Calculadora de receita perdida](${url('/calculadora')})
+- [Diagnóstico gratuito pela conversa do WhatsApp (lido só no navegador)](${url('/diagnostico')})
 - [Central de ajuda](${url('/ajuda')})
 - [Política de Privacidade](${url('/privacidade')})
 - [Política de Cookies](${url('/cookies')})

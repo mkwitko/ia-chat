@@ -134,6 +134,15 @@ Depois da ativação, o Início mostra uma lista curta: tom de voz, lembretes (j
 | Agências | Revenda com marca própria (fase 5) |
 | Anúncio com clique para o WhatsApp | Cai direto na demonstração; a janela gratuita da Meta reduz o custo da conversa |
 
+### Diagnóstico gratuito pela conversa (VEN-01, H-159)
+
+Página pública `/diagnostico`, ligada no rodapé e no mapa do site. O profissional escolhe um ou mais `.txt` (ou `.zip` com o `.txt`) de "Exportar conversa" do WhatsApp (Android ou iPhone) e informa qual dos nomes detectados é ele, os dias e horas de atendimento (padrão seg a sex, 8h às 18h) e, se quiser, o valor da sessão.
+
+- O arquivo é lido só no navegador: nenhuma requisição, nada guardado, nenhum evento com conteúdo, nenhum modelo de IA. Um teste prova que o processamento não usa `fetch`, XHR, WebSocket nem `sendBeacon`.
+- A saída são contagens: período coberto, mensagens de clientes fora do horário, mediana da primeira resposta por sequência de mensagens do cliente, pedidos de horário (palavras-chave simples) sem resposta por mais de 2 h e dias mais movimentados. Nenhum texto de mensagem aparece.
+- A conta: valor da sessão (mascarado em reais, começa vazio) × pedidos sem resposta por mês × suposição de conversão (padrão "1 em 3", editável, mostrada como "suposição"), com o preço dos planos de `packages/core/src/plans.ts` ao lado ("1 sessão paga o Essencial"). Tudo rotulado como estimativa, sem promessa de resultado.
+- Termina com o convite ("Pedir convite").
+
 ## E-mail
 
 Transacional por um provedor de envio (Resend ou equivalente): verificação, lembretes de onboarding, avisos de franquia e cobrança, resumo semanal. Nunca conteúdo de conversa de paciente por e-mail.
