@@ -6,6 +6,7 @@ import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { notFound, parsed, tenantOf } from '../setup/guarded.ts';
+import { registerSetupCheckRoutes } from '../setup/setup-check-routes.ts';
 import { applyTemplate } from './apply-template.ts';
 import { completeStep, progressView, readProgress } from './progress.ts';
 import { documentSet, stepBlocked } from './requirements.ts';
@@ -32,6 +33,8 @@ export function registerOnboardingRoutes(app: FastifyInstance): void {
   app.put(STEP_PATH, manage, saveStep);
   app.post(SPECIALTY_PATH, manage, chooseSpecialty);
   app.post(TEMPLATE_PATH, manage, useTemplate);
+  // H-128: what activation checks, read by the panel.
+  registerSetupCheckRoutes(app);
 }
 
 async function saveStep(request: FastifyRequest, reply: FastifyReply) {
