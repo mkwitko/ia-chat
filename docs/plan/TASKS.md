@@ -742,7 +742,7 @@ Plano em `founder/comercial/`. Primeiro público: quiropraxia e acupuntura. Port
 - Pronto quando: os testes do cálculo e do relatório passam.
 
 ### VEN-03 Atribuição de lista de espera e de retorno
-- [ ] **(teste primeiro)** Agendamento vindo da oferta da lista de espera e agendamento até 14 dias depois de mensagem de retomada, retorno ou recuperação, contados à parte do valor recuperado
+- [x] **(teste primeiro)** Agendamento vindo da oferta da lista de espera e agendamento até 14 dias depois de mensagem de retomada, retorno ou recuperação, contados à parte do valor recuperado
 - Pronto quando: os testes passam e Resultados mostra as duas linhas.
 
 ### VEN-04 Pesquisa de possíveis clientes (só se o ciclo manual funcionar)
@@ -751,7 +751,7 @@ Plano em `founder/comercial/`. Primeiro público: quiropraxia e acupuntura. Port
 - Pronto quando: o dono aprovar o custo e o script gerar a planilha de uma cidade.
 
 ### VEN-05 Quiropraxia e acupuntura juntas na bateria (e saída dos cenários de Pix do paciente)
-- [ ] Cenários com as duas áreas no mesmo negócio (serviço de cada uma, pacote, urgência das duas políticas)
+- [x] Cenários com as duas áreas no mesmo negócio (serviço de cada uma, pacote, urgência das duas políticas)
 - [x] Tirar da bateria os cenários de Pix do paciente (família D), removido em 09/12/2026
 - Pronto quando: os cenários passam na bateria grátis.
 

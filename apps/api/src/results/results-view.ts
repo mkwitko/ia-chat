@@ -13,6 +13,7 @@ import {
   firstResponse,
   featureEnabledIn,
   recoveredMoney,
+  valueAttribution,
   type Tx,
   withYouConversations,
 } from '@app/db';
@@ -72,7 +73,12 @@ async function recoveredReport(
   { tenantId, range, timezone }: { tenantId: string; range: Range; timezone: string },
 ) {
   const on = await featureEnabledIn(tx, tenantId, Feature.recoveredReport);
-  return on ? recoveredMoney(tx, { range, timezone }) : null;
+  if (!on) return { recoveredMoney: null, attribution: null };
+  // VEN-03 (H-161): the attribution is Pro too and never added to the recovered money.
+  return {
+    recoveredMoney: await recoveredMoney(tx, { range, timezone }),
+    attribution: await valueAttribution(tx, { range }),
+  };
 }
 
 /** Spec 11 metrics 2, 4, 7, 11 and 15 (H-62). Cost per conversation stays a numerator and a base. */
@@ -139,7 +145,7 @@ export async function readResults(tx: Tx, { tenantId, period, now }: ResultsInpu
     attendance: appointments.attendance,
     recovered,
     repeatBookings: repeat,
-    recoveredMoney: money,
+    ...money,
     ...pilot,
     ...(await breakdowns(tx, range)),
   };

@@ -62,7 +62,7 @@ export const PILOT_CANCELLATION =
 
 export const PILOT_PROFILE: BusinessProfile = {
   description: 'Quiropraxia e acupuntura no Sul da Ilha: menos dor, mais movimento.',
-  areas: ['acupuntura'],
+  areas: ['Acupuntura'],
   paymentMethods: [PaymentMethod.pix],
   cancellationPolicy: PILOT_CANCELLATION,
   welcomeMessage: PILOT_WELCOME,

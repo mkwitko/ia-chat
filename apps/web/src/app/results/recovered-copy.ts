@@ -29,6 +29,12 @@ export const RecoveredCopy = defineMessages({
     weeksTitle: 'Por semana',
     week: (day: string) => `Semana de ${day.replace(DAY_MONTH, '$2/$1')}`,
     weekCount: (count: number) => plural(count, 'atendimento', 'atendimentos'),
+    attributionTitle: 'De onde vieram mais atendimentos',
+    attributionWaitlist: 'Vagas preenchidas pela lista de espera',
+    attributionReturned: 'Clientes que voltaram depois de uma mensagem',
+    attributionCount: (count: number) => plural(count, 'atendimento', 'atendimentos'),
+    attributionHow:
+      'Contamos à parte do dinheiro recuperado. Lista de espera: agendamentos feitos pela vaga que o cliente aceitou. Mensagem: atendimentos com presença marcada, agendados até 14 dias depois de uma mensagem de retomada, de retorno ou de recuperação ao mesmo cliente. Cada atendimento entra uma vez, e a lista de espera vem primeiro. O valor é o preço do serviço, uma estimativa pela sua tabela.',
     weeksEmpty: 'Nenhum atendimento agendado pelo assistente com presença marcada neste período.',
   },
   [Locale.enUS]: {},
