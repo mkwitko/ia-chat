@@ -58,12 +58,24 @@ export {
   timesIn,
   factsFromToolOutputs,
   validateReply,
+  checkReply,
   ADVISORY,
   Violation,
+  type ReplyCheck,
   type ReplyRules,
   type ToolFacts,
   type ToolOutput,
 } from './agent/validate.ts';
+export {
+  EvidenceKind,
+  EvidenceSource,
+  patientValues,
+  usableValues,
+  type Evidence,
+  type EvidenceScope,
+  type Ledger,
+  type LedgerContext,
+} from './agent/evidence.ts';
 export { patientTimesIn } from './agent/spoken-times.ts';
 export { patientCentsIn } from './agent/spoken-prices.ts';
 export { datedSlotsIn } from './agent/dated.ts';
