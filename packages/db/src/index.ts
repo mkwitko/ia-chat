@@ -193,13 +193,7 @@ export {
   type Adjustment,
   type ManualReason,
 } from './packages/adjust.ts';
-export {
-  featureEnabled,
-  featureEnabledIn,
-  featureStateIn,
-  readFeatures,
-  tenantFeatures,
-} from './features.ts';
+export * from './features.ts';
 export * from './deposit/deposits.ts';
 export {
   activeConversations,
@@ -210,3 +204,4 @@ export {
   type TimeRange,
 } from './conversation-stats.ts';
 export * from './charges/charges.ts';
+export * from './journey/emit.ts';

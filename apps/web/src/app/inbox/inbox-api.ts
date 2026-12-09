@@ -96,10 +96,25 @@ export interface PendingDraft {
 
 export interface ConversationDetail extends Omit<ConversationSummary, 'lastMessage'> {
   contactId: string;
+  /** JOR-02: null before the first event. */
+  journeyStage: JourneyStage | null;
   draft: PendingDraft | null;
   messages: MessageView[];
   events: ControlEvent[];
 }
+
+export const JourneyStage = {
+  newContact: 'new_contact',
+  interest: 'interest',
+  serviceClarified: 'service_clarified',
+  slotsOffered: 'slots_offered',
+  bookingStarted: 'booking_started',
+  booked: 'booked',
+  confirmed: 'confirmed',
+  attended: 'attended',
+  followUp: 'follow_up',
+} as const;
+export type JourneyStage = (typeof JourneyStage)[keyof typeof JourneyStage];
 
 const BASE = '/api/conversations';
 const POST = 'POST';

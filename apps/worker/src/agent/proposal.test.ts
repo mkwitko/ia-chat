@@ -7,6 +7,8 @@ import {
   bookAppointment,
   createDb,
   joinWaitlist,
+  JourneyEventKind,
+  JourneyStage,
   Plan,
 } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -126,6 +128,21 @@ describe('approve mode (H-84)', () => {
     expect(first).toEqual({ ok: true, messages: [expect.stringMatching(/^Agendado: Sessão/)] });
     expect(await executeProposal(scope(), proposal)).toMatchObject({ ok: true });
     expect(await appointments()).toMatchObject([{ createdBy: AppointmentCreator.ai }]);
+  });
+
+  it('JOR-02: offered slots, then the proposal and the approval move the journey', async () => {
+    const proposal = await proposedBooking();
+    const journey = () =>
+      db.withTenant(tenantId, async (tx) => ({
+        kinds: (await tx.journeyEvent.findMany({ orderBy: { id: 'asc' } })).map((e) => e.kind),
+        stage: (await tx.conversation.findFirstOrThrow()).journeyStage,
+      }));
+    expect(await journey()).toEqual({
+      kinds: [JourneyEventKind.slots_offered, JourneyEventKind.booking_started],
+      stage: JourneyStage.booking_started,
+    });
+    await executeProposal(scope(), proposal);
+    expect((await journey()).stage).toBe(JourneyStage.booked);
   });
 
   it('sends the Pix code once: an approval replay does not return it again', async () => {

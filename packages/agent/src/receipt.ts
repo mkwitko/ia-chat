@@ -91,6 +91,10 @@ export const isDone = (
 ): receipt is Extract<ActionReceipt, { appointment: AppointmentView }> =>
   receipt.kind === ReceiptKind.created || receipt.kind === ReceiptKind.alreadyExists;
 
+/** JOR-02 (H-126): a booking the agenda refused still started one; a stale turn did nothing. */
+export const startedBooking = (receipt: ActionReceipt): boolean =>
+  receipt.kind === ReceiptKind.slotUnavailable || receipt.kind === ReceiptKind.rejected;
+
 /**
  * What the model reads. A late cancellation or move, a calendar that failed, or a write the row
  * does not show go to the professional (RF-44, A-13, H-124).

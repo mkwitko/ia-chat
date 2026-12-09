@@ -1,4 +1,9 @@
-import { AppointmentStatus } from '../../generated/prisma/enums.ts';
+import {
+  AppointmentCreator,
+  AppointmentStatus,
+  JourneyEventKind,
+} from '../../generated/prisma/enums.ts';
+import { agendaEvent, emitJourneyEvent } from '../journey/emit.ts';
 import type { Db } from '../index.ts';
 import { turnStillCurrent, type TurnRef } from '../conversation/send-lock.ts';
 import { pendingDepositOf } from '../deposit/deposits.ts';
@@ -43,6 +48,8 @@ export async function confirmAppointment(
       data: { status: AppointmentStatus.confirmed },
       include: { service: true, professional: true },
     });
+    const byAssistant = { ...req, createdBy: AppointmentCreator.ai };
+    await emitJourneyEvent(tx, agendaEvent(byAssistant, JourneyEventKind.confirmed, found));
     return { ok: true, value: toView(updated) } as const;
   });
 }

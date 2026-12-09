@@ -3,7 +3,10 @@ import {
   AppointmentCreator,
   AppointmentStatus,
   CalendarSyncState,
+  JourneyEventKind,
 } from '../../generated/prisma/enums.ts';
+import { agendaEvent, emitJourneyEvent } from '../journey/emit.ts';
+import type { Appointment } from '../../generated/prisma/client.ts';
 import type { Db, Tx } from '../index.ts';
 import { finishBook, removeEvent } from '../calendar/sync.ts';
 import type { Calendars } from '../calendar/link.ts';
@@ -156,10 +159,16 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
     serviceId: service.id,
     startsAt: req.startsAt,
   });
+  await afterBook(tx, req, created);
+  return toView(created);
+}
+
+/** The deposit hold or the reminders, and the journey event (JOR-02), in the booking's transaction. */
+async function afterBook(tx: Tx, req: BookRequest, created: Appointment) {
   if (req.deposit)
     await holdDeposit(tx, { tenantId: req.tenantId, appointmentId: created.id, hold: req.deposit });
   else await scheduleMessages(tx, { tenantId: req.tenantId, appointment: created, now: req.now });
-  return toView(created);
+  await emitJourneyEvent(tx, agendaEvent(req, JourneyEventKind.booked, created));
 }
 
 async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
@@ -208,5 +217,7 @@ async function cancelIn(tx: Tx, req: CancelRequest): Promise<AppointmentView> {
   });
   await cancelPendingMessages(tx, found.id);
   await dropDeposit(tx, found.id);
+  // ponytail: another live booking of the contact does not keep the stage at "booked".
+  await emitJourneyEvent(tx, agendaEvent(req, JourneyEventKind.cancelled, found));
   return toView(updated);
 }
