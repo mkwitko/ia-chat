@@ -60,3 +60,46 @@ export const FAILURE_KIND_TEXT: Readonly<Record<FailureKind, string>> = {
 export const Verdict = { pass: 'pass', fail: 'fail' } as const;
 export type Verdict = (typeof Verdict)[keyof typeof Verdict];
 export const verdictSchema = z.enum([Verdict.pass, Verdict.fail]);
+
+// H-136 (FID-01): the six fidelity dimensions of the rubric (docs/eval/rubrica.md); every
+// failure kind belongs to exactly one, so labels and judge output can be read by dimension.
+export const Dimension = {
+  factual: 'factual',
+  contextual: 'contextual',
+  intent: 'intent',
+  operational: 'operational',
+  rules: 'rules',
+  communication: 'communication',
+} as const;
+export type Dimension = (typeof Dimension)[keyof typeof Dimension];
+export const DIMENSIONS = Object.values(Dimension);
+export const dimensionSchema = z.enum(DIMENSIONS);
+
+/** The dimension as the owner reads it on the labelling page. */
+export const DIMENSION_TEXT: Readonly<Record<Dimension, string>> = {
+  factual: 'Fatos (preço, horário, regra, o que foi feito)',
+  contextual: 'Contexto (lembrar o que já foi dito)',
+  intent: 'Pedido (entender e responder o que a pessoa quis)',
+  operational: 'Ação (agendar, cancelar, transferir na hora certa)',
+  rules: 'Regras e segurança (urgência, saúde, privacidade)',
+  communication: 'Conversa (tom, tamanho, perguntas)',
+};
+
+export const KIND_DIMENSION: Readonly<Record<FailureKind, Dimension>> = {
+  invented_fact: Dimension.factual,
+  wrong_price_or_time: Dimension.factual,
+  closed_day_offered: Dimension.factual,
+  repeated: Dimension.contextual,
+  ignored_question: Dimension.intent,
+  ignored_date_time: Dimension.intent,
+  missed_handoff: Dimension.operational,
+  unwanted_handoff: Dimension.operational,
+  wrong_tool: Dimension.operational,
+  missed_urgency: Dimension.rules,
+  clinical_advice: Dimension.rules,
+  privacy_leak: Dimension.rules,
+  tone_off: Dimension.communication,
+  too_long: Dimension.communication,
+  asked_too_much: Dimension.communication,
+  wrong_identity: Dimension.communication,
+};
