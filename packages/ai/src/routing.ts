@@ -18,6 +18,8 @@ export const Task = {
   labJudge: 'lab_judge',
   /** H-109: the owner's sentence ("mude sexta para 18h") turned into typed change proposals. */
   configText: 'config_text',
+  /** H-133: the owner's question about the business mapped to one catalog id and a period. */
+  insightQuestion: 'insight_question',
 } as const;
 
 export type Task = (typeof Task)[keyof typeof Task];
@@ -54,6 +56,8 @@ export const DEFAULT_ROUTES: RouteTable = {
   // H-109: a short structured read of one sentence; Luna is enough because the code checks every
   // number and id and the owner approves each change before it is applied.
   config_text: { primary: LUNA, fallback: HAIKU },
+  // H-133: picks one id of a closed list and a period; the numbers come from SQL, never the model.
+  insight_question: { primary: LUNA, fallback: HAIKU },
 };
 
 // AI_DEV_PROVIDER=groq: free models to try the whole flow locally. Not for choosing models
@@ -72,6 +76,7 @@ export const GROQ_DEV_ROUTES: RouteTable = {
   ocr: { primary: { provider: Provider.groq, model: 'meta-llama/llama-4-scout-17b-16e-instruct' } },
   lab_judge: { primary: GROQ_LARGE },
   config_text: { primary: GROQ_LARGE },
+  insight_question: { primary: GROQ_SMALL },
 };
 
 const modelRefSchema = z.object({ provider: z.enum(Provider), model: z.string().min(1) });

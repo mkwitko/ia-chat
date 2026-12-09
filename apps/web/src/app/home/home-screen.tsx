@@ -12,6 +12,7 @@ import { SETUP_PATH_CODES } from '../setup-check/setup-check-api';
 import { ServiceStatus } from '../shell/service-status';
 import { SimulatorLink } from '../simulator/simulator-link';
 import { AttentionSection, hasAttention, useOthers } from './attention-section';
+import { CallSection } from './call-section';
 import { ResultsLink, TodaySection } from './day-sections';
 import { FirstBookingMoment } from './first-booking';
 import { HomeDashboard } from './home-dashboard';
@@ -134,6 +135,7 @@ function Day({
         home={home}
         skipId={next.kind === NextKind.toMark ? next.item.id : undefined}
       />
+      <CallSection home={home} />
       {below && !isTip(below) && (
         <div className="pt-8">
           <StatusCard status={below} />

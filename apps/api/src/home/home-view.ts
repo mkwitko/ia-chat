@@ -9,6 +9,7 @@ import {
   PipelineStage,
   recoveredMoney,
   type Tx,
+  worthACall,
 } from '@app/db';
 import { InboxState, listConversations } from '../conversations/view.ts';
 import { listCustomers } from '../customers/customers-view.ts';
@@ -62,7 +63,7 @@ async function monthCounts(tx: Tx, month: Range) {
 
 async function appointmentLists(tx: Tx, { now, day }: { now: Date; day: Range }) {
   const confirmUntil = new Date(now.getTime() + CONFIRM_DAYS * MS_PER_DAY);
-  const [today, toConfirm, toMark] = await Promise.all([
+  const [today, toConfirm, toMark, confirmByPhone] = await Promise.all([
     tx.appointment.findMany({
       where: { status: { in: LIVE }, startsAt: { gte: day.start, lt: day.end } },
       include: withPeople,
@@ -80,11 +81,14 @@ async function appointmentLists(tx: Tx, { now, day }: { now: Date; day: Range })
       orderBy: { startsAt: 'desc' },
       take: SHOWN,
     }),
+    // H-132: "Vale confirmar por telefone"; reading the risk never changes an appointment.
+    worthACall(tx, now),
   ]);
   return {
     today: today.map(appointmentItem),
     toConfirm: toConfirm.map(appointmentItem),
     toMark: toMark.map(appointmentItem),
+    confirmByPhone,
   };
 }
 
@@ -143,6 +147,7 @@ export async function readHome(tx: Tx, { tenantId, now }: { tenantId: string; no
     },
     today: lists.today,
     toConfirm: lists.toConfirm,
+    confirmByPhone: lists.confirmByPhone,
     notBooked,
     firstBookingSeen: firstBookingSeenAt !== null,
   };

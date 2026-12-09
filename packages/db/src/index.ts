@@ -205,3 +205,4 @@ export {
 } from './conversation-stats.ts';
 export * from './charges/charges.ts';
 export * from './journey/emit.ts';
+export * from './insights/index.ts';

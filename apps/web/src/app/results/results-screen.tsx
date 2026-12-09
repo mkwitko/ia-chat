@@ -5,6 +5,8 @@ import { ChoicePills } from '../screens/choice-pills';
 import { RiseBlock } from '../screens/rise';
 import { Screen } from '../screens/screen';
 import { HelpArticle } from '../screens/screen-help';
+import { AskLink } from './ask-screen';
+import { JourneySection } from './journey-section';
 import { MetricGridSkeleton } from './metric';
 import { QualityLink } from './quality-screen';
 import {
@@ -34,6 +36,7 @@ export function ResultsScreen() {
     >
       <PeriodPicker value={period} onChange={setPeriod} />
       <QualityLink />
+      <AskLink />
       {results.isPending && <MetricGridSkeleton />}
       {results.isError && (
         <LoadError message={Copy.loadFailed} onRetry={() => void results.refetch()} />
@@ -74,8 +77,9 @@ function Content({ results }: Readonly<{ results: ResultsView }>) {
       <RiseBlock index={2}>
         <ClientsSection results={results} previous={shown} />
       </RiseBlock>
+      <JourneySection period={results.period} index={3} />
       {results.recoveredMoney && (
-        <RiseBlock index={3}>
+        <RiseBlock index={4}>
           <MoneySection results={results}>
             <RecoveredSection money={results.recoveredMoney} minSample={results.minSample} />
           </MoneySection>

@@ -238,6 +238,7 @@ Preços por milhão de tokens (entrada / cache lido / saída), conforme a pesqui
 | Conversa escalada | GPT-6.1 Terra (1,00 / 0,05 / 5,00) | Claude Sonnet 5.5 (2,00 / 0,10 / 10,00) | Ver gatilhos abaixo |
 | Resumo de histórico | GPT-6 Luna | Claude Haiku 5.5 (0,10 / 0,01 / 0,50) | |
 | Avaliação de qualidade e insights | GPT-6.2 Sol (2,00 / 0,10 / 10,00) | Claude Sonnet 5.5 | Candidato incluído pelo dono em 24/11/2026; amostragem |
+| Pergunta sobre o consultório (`insight_question`, H-133) | GPT-6 Luna | Claude Haiku 5.5 | JOR-06: só escolhe um id do catálogo fechado e o período (saída estruturada, Zod); número e texto da resposta vêm do SQL e do código. Groq pequeno em desenvolvimento; modelo falso nos testes |
 | Transcrição | `mistral/voxtral-mini-transcribe-3` pelo gateway (US$ 0,0035 por minuto; custo por minuto em `ai_usage`) | — | Trocado em 30/11/2026: o `openai/gpt-transcribe` não tem provedor com ZDR no gateway e falha com `zeroDataRetention: true` (ver "Retenção zero de dados") |
 | Embeddings | Adiado | — | Só com o módulo de documentos |
 | Síntese de voz | Adiado | — | Módulo de voz |
