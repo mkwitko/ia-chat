@@ -22,6 +22,9 @@ describe('EvalScenario schema', () => {
     expect(scenarios.map((item) => item.id)).toEqual([
       'agendamento-simples',
       'cancelamento-no-prazo',
+      'cancelamento-no-prazo-picadas',
+      'cancelamento-no-prazo-digitacao',
+      'cancelamento-no-prazo-audio',
     ]);
   });
 

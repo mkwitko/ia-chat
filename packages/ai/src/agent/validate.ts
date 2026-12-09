@@ -11,9 +11,11 @@ import { actionClaims, before, paymentClaims } from './action-claims.ts';
 import { backed, type FoundClaim, type ResponseClaim } from './claims.ts';
 import { blocks, logsOnly, tallyOf, verifyClaims, violationsWhere } from './claim-verify.ts';
 import type { Ledger } from './evidence.ts';
+import { ambiguousPriceReference, type LastExchange } from './price-reference.ts';
 
 export { factsFromToolOutputs, type ToolFacts, type ToolOutput } from './facts.ts';
 export { timesIn } from './clock-times.ts';
+export type { LastExchange } from './price-reference.ts';
 
 // Spec 04, "Validação da saída": deterministic checks before anything is sent.
 
@@ -46,6 +48,8 @@ export interface ReplyRules {
   ownName?: string;
   /** H-121: the professional, the team and the services: names that are no third party. */
   knownNames?: readonly string[];
+  /** H-163: the last turn, to tell "a primeira" from a service named in full. */
+  lastExchange?: LastExchange | undefined;
   facts: ToolFacts;
   /** FID-04: the ledger the rules came from; it only links claims to evidence ids. */
   ledger?: Ledger;
@@ -115,9 +119,14 @@ function formViolations(text: string, rules: ReplyRules): Violation[] {
       : null,
     CLINICAL.some((pattern) => pattern.test(text)) ? Violation.clinicalConduct : null,
     usesInternalTerm(text) ? Violation.internalTerm : null,
+    asksWhichItem(text, rules) ? Violation.ambiguousReference : null,
   ];
   return found.filter((violation) => violation !== null);
 }
+
+/** H-163: a price in the reply for a reference that fits several listed items. */
+const asksWhichItem = (text: string, { lastExchange }: ReplyRules): boolean =>
+  lastExchange !== undefined && centsIn(text).length > 0 && ambiguousPriceReference(lastExchange);
 
 /** FID-04: the reply decomposed into claims by today's extractors, each with its support. */
 export function claimsOf(text: string, rules: ReplyRules): FoundClaim[] {

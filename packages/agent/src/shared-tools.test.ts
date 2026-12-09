@@ -1,6 +1,12 @@
 import { UNANSWERED_DONE } from '@app/ai';
 import { describe, expect, it } from 'vitest';
-import { HANDOFF_DONE, unansweredTool, type ToolEffects } from './shared-tools.ts';
+import {
+  handoffTool,
+  HANDOFF_AFTER_CANCEL_ASK,
+  HANDOFF_DONE,
+  unansweredTool,
+  type ToolEffects,
+} from './shared-tools.ts';
 
 // H-79: a question with no answer is recorded and the conversation goes to the professional.
 
@@ -29,5 +35,26 @@ describe('what a handoff tells the model', () => {
     for (const efeito of [HANDOFF_DONE.efeito, UNANSWERED_DONE.efeito])
       expect(efeito).toContain('Não faça mais perguntas nesta resposta, nem a da triagem');
     expect(HANDOFF_DONE.efeito).toContain('chame agendar antes de responder');
+  });
+});
+
+// H-164: live run of 09/12, "quero cancelar" ended in a handoff 1 of 3 times.
+describe('transferir_para_humano after a refused cancel (H-164)', () => {
+  const call = (effects: ToolEffects) =>
+    handoffTool(effects).execute(
+      { motivo: 'cancelamento' },
+      { toolCallId: 't1', messages: [], context: {} },
+    );
+
+  it('refuses while the cancellation waits for its confirmation', async () => {
+    const effects: ToolEffects = { handoff: false, cancelNeedsConfirmation: true };
+    expect(await call(effects)).toEqual(HANDOFF_AFTER_CANCEL_ASK);
+    expect(effects.handoff).toBe(false);
+  });
+
+  it('still hands off otherwise', async () => {
+    const effects: ToolEffects = { handoff: false };
+    expect(await call(effects)).toEqual(HANDOFF_DONE);
+    expect(effects.handoff).toBe(true);
   });
 });

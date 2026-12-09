@@ -61,6 +61,7 @@ export {
   checkReply,
   ADVISORY,
   Violation,
+  type LastExchange,
   type ReplyCheck,
   type ReplyRules,
   type ToolFacts,
