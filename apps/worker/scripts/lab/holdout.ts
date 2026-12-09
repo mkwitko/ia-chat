@@ -36,12 +36,20 @@ function snippets(text: string): string[] {
   );
 }
 
-/** Stretches of the holdout's patient and clinic lines found in any of the sources. */
+/**
+ * Stretches of the holdout's patient and clinic lines found in any of the sources. A stretch that
+ * is also in the item's own facts is the configuration quoted back (the reply asking "o que está
+ * incomodando e há quanto tempo", as the prompt tells it to), not holdout text: it does not count.
+ */
 export function leakedSnippets(items: readonly GoldItem[], sources: readonly string[]): string[] {
   const haystack = sources.map(normalize).join(SPACE);
-  const lines = items.flatMap((item) => item.input.lines);
-  const spoken = lines.filter((line) => line.speaker !== Speaker.tool);
-  const leaked = spoken.flatMap((line) => snippets(line.text)).filter((s) => haystack.includes(s));
+  const leaked = items.flatMap((item) => {
+    const own = normalize(item.input.facts);
+    const spoken = item.input.lines.filter((line) => line.speaker !== Speaker.tool);
+    return spoken
+      .flatMap((line) => snippets(line.text))
+      .filter((s) => haystack.includes(s) && !own.includes(s));
+  });
   return [...new Set(leaked)];
 }
 

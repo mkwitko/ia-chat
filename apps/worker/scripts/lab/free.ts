@@ -17,24 +17,27 @@ import {
 // `pnpm eval:fidelity --free` (owner, 09/12/2026): a zero-cost smoke test of the live harness.
 // The assistant and the judge run on the Groq free tier (GROQ_DEV_ROUTES) and Jev is left out.
 // It checks the wiring end to end; it does not measure the production candidates (H-147).
-const FREE_PROVIDER = 'groq';
 
-/** Turns the environment into the free one: Groq routes, no Jev (a paid key). */
+// Set only by `--free`: a developer's .env may hold AI_DEV_PROVIDER=groq, and every other lab run
+// (the paid judge, the measured run) must use the production routes (H-147), never Groq.
+let freeTier = false;
+
+/** Free: Groq routes, no Jev (a paid key). */
 export function useFreeTier(env: Record<string, string | undefined>): void {
-  env.AI_DEV_PROVIDER = FREE_PROVIDER;
+  freeTier = true;
   delete env.TYPESAFE_API_KEY;
 }
 
-const isFree = (env: AiEnv) => env.AI_DEV_PROVIDER !== undefined;
+const isFree = () => freeTier;
 
 export const labRoutes = (env: AiEnv): RouteTable =>
-  isFree(env) ? GROQ_DEV_ROUTES : routeTable(env.AI_ROUTES);
+  isFree() ? GROQ_DEV_ROUTES : routeTable(env.AI_ROUTES);
 
 type ModelResolver = ReturnType<typeof gatewayModelResolver>;
 const isModelId = (model: LanguageModel): model is string => typeof model === MODEL_ID;
 
 export function labResolver(env: AiEnv): ModelResolver {
-  if (!isFree(env)) return gatewayModelResolver(env);
+  if (!isFree()) return gatewayModelResolver(env);
   const dev = devModelResolver(env, false);
   return {
     ...dev,

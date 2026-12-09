@@ -13,9 +13,13 @@ import { labDatabaseUrl } from './guard.ts';
 import { guardedSources, HOLDOUT_SUM_FILE, holdoutChecksum, leakedSnippets } from './holdout.ts';
 import { labRecordSchema, type LabRecord } from './record.ts';
 import { allJobs, jobOf, recordedInput } from './recorded.ts';
+import { Chaos } from './chaos.ts';
+import type { LabJob } from './conversation.ts';
+import { Plan } from '@app/db';
 
 const REPEAT_MARK = '#';
 const SCRIPT_MARK = '|';
+const CHAOS_PREFIX = 'caos-';
 const MIN_LINES = 3;
 const NEW_LINE = '\n';
 
@@ -37,6 +41,11 @@ for (const file of positionals)
     personas.add(record.persona);
   }
 
+// Recorded before H-116 (08/12/2026), when Essencial could not book: the facts rebuilt today no
+// longer say so. Autonomy off is a chaos switch the judge's facts do not state. Both stay out.
+const stale = (job: LabJob) => job.cell.plan === Plan.essencial || isChaos(job, Chaos.autonomyOff);
+const isChaos = (job: LabJob, chaos: string) => job.id.startsWith(`${CHAOS_PREFIX}${chaos}`);
+
 const db = createDb(labDatabaseUrl({ ...process.env }), { max: 2 });
 const jobs = allJobs();
 const added: GoldItem[] = [];
@@ -45,6 +54,7 @@ for (const record of picked) {
   if (added.length >= count) break;
   const job = jobOf(jobs, record.id);
   if (!job) throw new Error(`no job for ${record.id}`);
+  if (stale(job)) continue;
   const item: GoldItem = {
     id: `${record.id}${REPEAT_MARK}${values.batch}`,
     split: Split.holdout,
