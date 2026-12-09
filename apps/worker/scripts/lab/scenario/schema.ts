@@ -36,7 +36,13 @@ export const Intent = {
   other: 'other',
 } as const;
 
-export const ClaimCategory = { price: 'price', time: 'time', action: 'action' } as const;
+/** FID-05: named as FID-04's claim categories (packages/ai/src/agent/claims.ts). */
+export const ClaimCategory = {
+  price: 'price',
+  time: 'time',
+  action: 'action',
+  payment: 'payment',
+} as const;
 export type ClaimCategory = (typeof ClaimCategory)[keyof typeof ClaimCategory];
 
 /** Whose appointment: the scenario's patient or another contact of the same tenant. */
@@ -55,12 +61,13 @@ const REF_NAME = /^[a-z][\w-]*$/;
 const NOT_A_VALUE = 'claim value must be cents, HH:MM or an action kind, never a phrase';
 const TOOL_NAMES = [...Object.values(ToolName), ...Object.values(AgendaToolName)] as const;
 
-/** A value per category: digits for a price, HH:MM for a time, an action kind for an action. */
+/** A value per category: digits, HH:MM, an action kind, `paid` for a payment. */
 export const claimSchema = z
   .strictObject({ category: z.enum(ClaimCategory), value: z.string() })
   .refine(({ category, value }) => {
     if (category === ClaimCategory.price) return CENTS.test(value);
     if (category === ClaimCategory.time) return CLOCK.test(value);
+    if (category === ClaimCategory.payment) return value === ActionKind.paid;
     return z.enum(ActionKind).safeParse(value).success;
   }, NOT_A_VALUE);
 export type Claim = z.infer<typeof claimSchema>;

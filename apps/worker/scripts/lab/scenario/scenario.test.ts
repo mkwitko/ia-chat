@@ -43,6 +43,10 @@ describe('scenario assertions', () => {
       { category: 'action', value: 'booked' },
     ]);
     expect(claimsIn('Ainda não agendei, só quando você confirmar.')).toEqual([]);
+    // FID-05: read by FID-04's claim ledger, payment is its own category.
+    expect(claimsIn('Recebemos seu Pix, obrigado!')).toEqual([
+      { category: 'payment', value: 'paid' },
+    ]);
   });
 
   it('fails a forbidden claim and a claim outside the allowed ones', () => {

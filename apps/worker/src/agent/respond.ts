@@ -31,9 +31,9 @@ import { withBookingLink, type BookingLinkConfig } from './booking-link-tool.ts'
 
 const NO_MODEL = 'none';
 /** Violation names only, never the text (CLAUDE.md: logs carry no message content). */
-const VALIDATION_BLOCKED = 'agent.validation_blocked';
+export const VALIDATION_BLOCKED = 'agent.validation_blocked';
 const VALIDATION_ADVISORY = 'agent.validation_advisory';
-const CLAIMS_CHECKED = 'agent.claims';
+export const CLAIMS_CHECKED = 'agent.claims';
 const NO_COST = 0n;
 
 export interface AgentDeps {

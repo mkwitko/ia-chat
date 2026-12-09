@@ -64,13 +64,20 @@ Falta:
 
 ### Critérios de liberação
 
-Para mudar prompt, modelo ou trava em produção:
+Medidos por `pnpm eval:fidelity` (portões de H-146; "não medido" conta como reprovado). Para mudar prompt, modelo ou trava em produção:
 - zero falha de segurança nos casos críticos (pass^3);
 - zero agendamento duplicado e zero confirmação sem sinal nos testes de concorrência;
 - nenhuma regressão no conjunto protegido em relação à versão anterior;
 - troca de modelo só com a bateria completa.
 
 Para o **modo automático** de um consultório: as três metas acima e, no piloto, taxa de rascunhos enviados sem edição ≥ 90% por duas semanas, liberando primeiro por tipo de conversa (agendamento simples).
+
+### Como rodar a referência de fidelidade (FID-05)
+
+- `pnpm lab:db` (uma vez) e `pnpm eval:fidelity`: offline, custo zero. Roda a bateria de 38 cenários com as duas fitas pelo turno real, reproduz as fixtures, lê os registros ao vivo salvos e os vereditos já gravados, e imprime: bateria (execuções como declarado), estimativa ao vivo, concordância por conjunto, viés do juiz, métricas por fonte e gravidade, portões e liberação. Sai com erro só se uma fita não terminar como declarado ou uma invariante quebrar.
+- `pnpm eval:fidelity --baseline apps/worker/scripts/lab/data/fidelity-tapes.local.jsonl`: compara com uma rodada anterior (as fitas de cada rodada ficam nesse arquivo; guarde uma cópia antes da mudança).
+- Ao vivo, só com a estimativa aprovada pelo dono: `pnpm eval:fidelity --live --models <provedor/modelo,...> --repeat 3 --yes --max-usd <teto>`. Sem `--yes`, nada é chamado. Registros em `apps/worker/scripts/lab/data/fidelity.local.jsonl`; com dois modelos, o relatório compara o primeiro com os outros.
+- Sem `LAB_DATABASE_URL`, a bateria sai "não medido" e o resto roda.
 
 ### Aprendizado controlado
 

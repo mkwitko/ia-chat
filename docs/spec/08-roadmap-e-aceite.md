@@ -39,6 +39,7 @@ O MVP são as fases 1 a 3.
 | A-18 | Sessão do tenant A não lê nem altera dados do tenant B em nenhuma tabela |
 | A-19 | Custo médio por conversa em produção dentro de 30% do previsto em [07](07-custos.md) |
 | A-20 | Exportação e eliminação de um contato funcionam e ficam auditadas |
+| A-21 | Troca de prompt, modelo ou trava: `pnpm eval:fidelity` sem fita fora do declarado e, na rodada ao vivo autorizada, todos os portões de H-146 aprovados ("não medido" reprova) |
 
 ## Estratégia de testes
 

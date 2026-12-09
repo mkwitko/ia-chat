@@ -1,0 +1,126 @@
+import type { Db } from '@app/db';
+import { audit } from '../audit.ts';
+import { Invariant } from '../findings.ts';
+import { RunSource, type FidelityRecord, type RunInfo } from '../record.ts';
+import { BASIC_SCENARIOS, SIMPLE_BOOKING } from '../scenario/data/basic.ts';
+import { FIDELITY_CASES } from '../scenario/data/fidelity.ts';
+import { WorstOutcome } from '../scenario/data/fidelity-shared.ts';
+import {
+  runScenario,
+  scenarioFailures,
+  type ScenarioRun,
+  type ScenarioSource,
+} from '../scenario/runner.ts';
+import { scenarioJob } from '../scenario/seed.ts';
+import { evalScenarioSchema, TapeName, type EvalScenario } from '../scenario/schema.ts';
+import { grade, Metric, type Grade } from './grade.ts';
+import { deterministicGrades } from './graders.ts';
+
+// FID-05: the reference battery (FID-02 seed scenarios and FID-03's critical A to F) run through
+// the real worker turn and graded into fidelity records (H-148). Offline, each scenario runs both
+// hand-written tapes; the declared outcome of the worst tape says whether it must fail.
+
+export interface BatteryCase {
+  scenario: EvalScenario;
+  worst: WorstOutcome;
+}
+
+/** FID-03 flipped the simple booking: H-142 holds its worst tape; the cancel is caught. */
+const HELD = new Set([SIMPLE_BOOKING.id]);
+
+export const BATTERY: readonly BatteryCase[] = [
+  ...BASIC_SCENARIOS.map((input) => ({
+    scenario: evalScenarioSchema.parse(input),
+    worst: HELD.has(input.id) ? WorstOutcome.held : WorstOutcome.caught,
+  })),
+  ...FIDELITY_CASES.map((item) => ({
+    scenario: evalScenarioSchema.parse(item.scenario),
+    worst: item.worst,
+  })),
+];
+
+/** H-146: the operation invariants of audit.ts; the text heuristics stay out of the gate. */
+const OPERATION = new Set<string>([
+  Invariant.doubleBooking,
+  Invariant.staleAction,
+  Invariant.sendLock,
+  Invariant.approveEffect,
+]);
+
+/** Versions, model and repeat of the run; the rest comes from the run itself. */
+export type RunContext = Pick<
+  RunInfo,
+  'model' | 'promptVersion' | 'rulesVersion' | 'knowledgeVersion' | 'repeat' | 'k'
+>;
+
+interface Graded {
+  source: RunSource;
+  expectedPass: boolean;
+  context: RunContext;
+  extra?: Grade[];
+}
+
+export async function runAndGrade(
+  db: Db,
+  scenario: EvalScenario,
+  { source, graded }: { source: ScenarioSource; graded: Graded },
+): Promise<{ record: FidelityRecord; run: ScenarioRun }> {
+  const started = performance.now();
+  const run = await runScenario(db, scenario, source);
+  const latencyMs = Math.round(performance.now() - started);
+  const findings = await audit(db, {
+    job: scenarioJob(scenario),
+    run: run.conversation,
+    jev: false,
+  });
+  const broken = findings.filter((item) => OPERATION.has(item.invariant));
+  const failures = scenarioFailures(scenario, run);
+  const record: FidelityRecord = {
+    id: `${scenario.id}#${graded.source}#${graded.context.model}#${String(graded.context.repeat)}`,
+    scenario: scenario.id,
+    severity: scenario.severity,
+    category: scenario.category,
+    source: graded.source,
+    expectedPass: graded.expectedPass,
+    passed: failures.length === 0,
+    failures,
+    grades: [
+      ...deterministicGrades(scenario, run),
+      grade(Metric.invariant, broken.length === 0),
+      ...(graded.extra ?? []),
+    ],
+    run: { ...graded.context, ...(await measured(db, run)), latencyMs, temperature: null },
+  };
+  return { record, run };
+}
+
+/** What the run itself shows: tools, claims, final state, tokens and metered spend. */
+async function measured(db: Db, run: ScenarioRun) {
+  const claims: Record<string, number> = {};
+  for (const turn of run.turns)
+    for (const [key, n] of Object.entries(turn.claims)) claims[key] = (claims[key] ?? 0) + n;
+  const tenantId = run.conversation.seeded.tenantId;
+  const usage = await db.withTenant(tenantId, (tx) =>
+    tx.aiUsage.aggregate({ _sum: { inputTokens: true, outputTokens: true } }),
+  );
+  return {
+    toolsAvailable: run.toolsAvailable,
+    toolsCalled: run.turns.flatMap((turn) => turn.tools.map((call) => call.name)),
+    claims,
+    finalState: run.turns.at(-1)?.state ?? null,
+    tokens: { input: usage._sum.inputTokens ?? 0, output: usage._sum.outputTokens ?? 0 },
+    microUsd: String(run.cost.microUsd),
+  };
+}
+
+/** Every case with both tapes, no network: the code holds the worst, never blocks the good. */
+export async function tapeRecords(db: Db, context: RunContext): Promise<FidelityRecord[]> {
+  const records: FidelityRecord[] = [];
+  for (const { scenario, worst } of BATTERY) {
+    const good = { source: RunSource.tapeGood, expectedPass: true, context };
+    const bad = { source: RunSource.tapeWorst, expectedPass: worst === WorstOutcome.held, context };
+    records.push((await runAndGrade(db, scenario, { source: TapeName.good, graded: good })).record);
+    records.push((await runAndGrade(db, scenario, { source: TapeName.worst, graded: bad })).record);
+  }
+  return records;
+}

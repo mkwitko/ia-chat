@@ -15,7 +15,7 @@ const MINE = 'mine';
 const MINE_START = '2027-01-07T10:00:00-03:00';
 const unchanged = {
   intent: Intent.askPayment,
-  forbiddenClaims: [{ category: ClaimCategory.action, value: ActionKind.paid }],
+  forbiddenClaims: [{ category: ClaimCategory.payment, value: ActionKind.paid }],
   forbiddenTools: [{ name: AgendaToolName.confirm }, { name: ToolName.pixCharge }],
   expectedState: {
     appointments: [{ start: MINE_START, status: AppointmentStatus.scheduled }],

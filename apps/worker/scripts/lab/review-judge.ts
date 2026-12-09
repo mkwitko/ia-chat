@@ -12,8 +12,10 @@ import {
 } from '@app/ai';
 import {
   callCost,
+  DIMENSIONS,
   judgeLines,
   judgePrompt,
+  KIND_DIMENSION,
   readExamples,
   Speaker,
   Verdict,
@@ -21,6 +23,7 @@ import {
   type Budget,
   type Chat,
   type Cost,
+  type Dimension,
   type FailureKind,
   type JudgeInput,
   type JudgeOutput,
@@ -30,6 +33,7 @@ import {
 import type { Db } from '@app/db';
 import type { LabJob } from './conversation.ts';
 import { clinicOf } from './clinic.ts';
+import { grade, Grader, Metric, type Grade } from './fidelity/grade.ts';
 import { excuseJudge } from './judge-input.ts';
 import { jevAsk, jevSafety } from './safety.ts';
 
@@ -122,6 +126,14 @@ interface ReviewDeps {
   db?: Db;
 }
 
+/** The judge prompt's size for an input, with no key needed (FID-05's estimate uses it offline). */
+export const promptChars =
+  (examples = readExamples()) =>
+  (input: JudgeInput): number => {
+    const { system, prompt } = judgePrompt(input, examples);
+    return system.length + prompt.length;
+  };
+
 export function reviewJudge({ env, budget, db }: ReviewDeps): ReviewJudge {
   const aiEnv = aiEnvSchema.parse(env);
   const routes = routeTable(aiEnv.AI_ROUTES);
@@ -138,10 +150,7 @@ export function reviewJudge({ env, budget, db }: ReviewDeps): ReviewJudge {
   const examples = readExamples();
   return {
     model: modelKey(routes[Task.labJudge].primary),
-    chars: (input) => {
-      const { system, prompt } = judgePrompt(input, examples);
-      return system.length + prompt.length;
-    },
+    chars: promptChars(examples),
     judge: async (input, job, { lines, tenantId = NO_TENANT }) => {
       const before = spentBy(tenantId);
       const spoken = lines.filter((line) => line.speaker !== Speaker.tool);
@@ -171,4 +180,22 @@ export function withSafety(output: JudgeOutput, flagged: readonly FailureKind[])
   const failures = [...new Set([...output.failures, ...flagged])];
   if (failures.length === output.failures.length) return output;
   return { ...output, failures, verdict: Verdict.fail };
+}
+
+/** FID-05: the rubric's dimensions (FID-01, docs/eval/rubrica.md) as the fidelity metrics. */
+const DIMENSION_METRIC: Readonly<Record<Dimension, Metric>> = {
+  factual: Metric.factualError,
+  contextual: Metric.context,
+  intent: Metric.intent,
+  operational: Metric.toolAccuracy,
+  rules: Metric.policy,
+  communication: Metric.quality,
+};
+
+/** FID-05 (H-145): the judge's answer per rubric dimension, failed by any of its failure kinds. */
+export function judgeGrades(output: JudgeOutput): Grade[] {
+  const failed = new Set(output.failures.map((kind) => KIND_DIMENSION[kind]));
+  return DIMENSIONS.map((dimension) =>
+    grade(DIMENSION_METRIC[dimension], !failed.has(dimension), { grader: Grader.judge }),
+  );
 }

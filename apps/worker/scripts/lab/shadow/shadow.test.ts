@@ -19,6 +19,8 @@ const HOLDOUT_ALLOWED = new Set([
   'holdout.ts',
   // H-137: the page where the owner labels the gold set's holdout (never the sheet).
   'gold-page.ts',
+  // H-136, H-147 (FID-05): the fidelity command's aggregate agreement per set and rubric check.
+  'fidelity/calibration.ts',
 ]);
 const PROTECTED = /holdout/i;
 const SKIPPED_DIRS = new Set(['fixtures', 'data', 'labels']);
