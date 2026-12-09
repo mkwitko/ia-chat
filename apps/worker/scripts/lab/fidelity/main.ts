@@ -2,7 +2,9 @@ import type { FidelityRecord } from '../record.ts';
 import type { GoldItem } from '../gold-set.ts';
 import { biasLines, type Perturbation } from './bias.ts';
 import { agreementLine, rubricValidated, savedAgreement } from './calibration.ts';
+import { capabilityLines } from './capability.ts';
 import { compare, compareLines } from './compare.ts';
+import { costCompareLines, costLines } from './cost.ts';
 import { biasCost, liveCost, type LivePlan } from './estimate.ts';
 import { batteryMismatches, evaluateGates, GateId, GateStatus } from './gates.ts';
 import { batteryLines, costText, gateLines, metricSections } from './report.ts';
@@ -40,12 +42,15 @@ export interface FidelityDeps {
   tapes: (() => Promise<FidelityRecord[]>) | null;
   gold: readonly GoldItem[];
   plan: Omit<LivePlan, 'models' | 'repeat'>;
+  /** H-174: which scenarios were selected and why (--only, --changed), printed first. */
+  selection?: readonly string[];
   live: (options: Pick<FidelityOptions, 'models' | 'repeat' | 'maxUsd'>) => Promise<LiveResult>;
 }
 
 export async function evalFidelity(options: FidelityOptions, deps: FidelityDeps): Promise<number> {
   const { print } = deps;
   print(`pnpm eval:fidelity, ${options.live ? 'ao vivo' : 'offline (custo zero)'}.`);
+  deps.selection?.forEach(print);
   const tapes = deps.tapes ? await deps.tapes() : [];
   if (deps.tapes) batteryLines(tapes).forEach(print);
   else print('Bateria com fitas: não medido (sem LAB_DATABASE_URL; scripts/lab-db.sh).');
@@ -60,8 +65,10 @@ export async function evalFidelity(options: FidelityOptions, deps: FidelityDeps)
   print(`Viés do juiz (H-148), ${String(deps.plan.pairs.length)} pares perturbados do dev:`);
   biasLines(fresh.bias).forEach(print);
   metricSections([...tapes, ...live]).forEach(print);
+  costLines(live).forEach(print);
+  capabilityLines([...tapes, ...live]).forEach(print);
   const failedInvariants = gatesStep({ tapes, live, validated }, print);
-  compareStep(options, { tapes, live: fresh.records }).forEach(print);
+  compareStep(options, { tapes, live }).forEach(print);
   return batteryMismatches(tapes).length || failedInvariants ? 1 : 0;
 }
 
@@ -122,7 +129,11 @@ function gatesStep(
 function compareStep(options: FidelityOptions, { tapes, live }: Records): string[] {
   if (options.baseline) {
     const current = live.length ? live : tapes;
-    return ['Comparação base × candidato:', ...compareLines(compare(options.baseline, current))];
+    return [
+      'Comparação base × candidato:',
+      ...compareLines(compare(options.baseline, current)),
+      ...costCompareLines(options.baseline, current),
+    ];
   }
   const [first, ...others] = [...new Set(live.map((record) => record.run.model))];
   if (!first || !others.length) return ['Comparação: sem base (use --baseline <arquivo>).'];
@@ -130,5 +141,6 @@ function compareStep(options: FidelityOptions, { tapes, live }: Records): string
   return others.flatMap((model) => [
     `Comparação ${first} × ${model}:`,
     ...compareLines(compare(of(first), of(model))),
+    ...costCompareLines(of(first), of(model)),
   ]);
 }

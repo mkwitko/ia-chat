@@ -7,6 +7,10 @@
 //   --no-bias  skip the judge-bias pairs (H-148)
 //   --limit N  only the first N scenarios of the battery
 //   --only a,b only these scenario ids (the estimate counts only them)
+//   --changed <git-ref>  only the scenarios the diff against <ref> can affect (H-174): picked by
+//              tags, every critical one with a tag in common, the whole battery when a changed
+//              path cannot be classified or routing, model or prompt changed; prints why
+//   --affected same as --changed origin/main
 // Without --yes nothing is called: the live estimate is printed and the offline report runs.
 // Tapes are written to data/fidelity-tapes.local.jsonl; live records appended to --out.
 import { DEFAULT_MAX_NEURONS, readRecords } from '@app/ai/lab';
@@ -24,7 +28,9 @@ import { readFixtures } from '../fixtures.ts';
 import { promptChars } from '../review-judge.ts';
 import { BATTERY, tapeRecords, type RunContext } from './battery.ts';
 import { perturbedPairs } from './bias.ts';
+import { changedPaths } from './changed-paths.ts';
 import { liveRunner } from './live.ts';
+import { selectByImpact } from './selection.ts';
 import { evalFidelity } from './main.ts';
 import { knowledgeVersion, rulesVersion } from './versions.ts';
 import { promptVersion } from '../version.ts';
@@ -38,6 +44,7 @@ const DEFAULT_MAX_USD = 5;
 const LIST = ',';
 const DB_POOL = 4;
 const NEW_LINE = '\n';
+const DEFAULT_REF = 'origin/main';
 
 const { values } = parseArgs({
   options: {
@@ -46,6 +53,8 @@ const { values } = parseArgs({
     'no-bias': { type: 'boolean', default: false },
     limit: { type: 'string' },
     only: { type: 'string' },
+    changed: { type: 'string' },
+    affected: { type: 'boolean', default: false },
     yes: { type: 'boolean', default: false },
     models: { type: 'string' },
     repeat: { type: 'string', default: String(DEFAULT_REPEAT) },
@@ -74,12 +83,14 @@ const context = (model: string, repeat: number): RunContext => ({
 });
 const only = values.only?.split(LIST);
 const limit = values.limit ? Number(values.limit) : undefined;
-const selected = (only ? BATTERY.filter((item) => only.includes(item.scenario.id)) : BATTERY).slice(
-  0,
-  limit,
-);
-if (only && selected.length !== only.length)
+const ref = values.changed ?? (values.affected ? DEFAULT_REF : undefined);
+if (ref && only) throw new Error('--only and --changed/--affected are exclusive');
+if (only?.some((id) => !BATTERY.some((item) => item.scenario.id === id)))
   throw new Error(`--only: unknown scenario id in ${values.only ?? ''}`);
+const impact = ref ? selectByImpact(BATTERY, changedPaths(ref)) : null;
+const chosen =
+  impact?.selected ?? (only ? BATTERY.filter((item) => only.includes(item.scenario.id)) : BATTERY);
+const selected = chosen.slice(0, limit);
 const records = (file: string) => readRecords(file, fidelityRecordSchema);
 
 const code = await evalFidelity(
@@ -96,6 +107,7 @@ const code = await evalFidelity(
     print: (line) => {
       console.log(line);
     },
+    selection: impact?.lines ?? [],
     tapes: db ? () => offline(db) : null,
     gold,
     plan: {

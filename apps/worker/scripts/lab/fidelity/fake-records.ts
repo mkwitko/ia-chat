@@ -7,6 +7,7 @@ import { grade, Metric, type Grade } from './grade.ts';
 export const FAKE_MODEL = 'openai/modelo-ficticio';
 export const OTHER_MODEL = 'openai/outro-ficticio';
 const RUNS = 3;
+const NO_COST = 0n;
 
 export interface FakeRecord {
   scenario?: string;
@@ -18,6 +19,14 @@ export interface FakeRecord {
   model?: string;
   repeat?: number;
   k?: number;
+  category?: string;
+  /** H-172: metered spend, latency, calls and tools of the run. */
+  microUsd?: bigint;
+  latencyMs?: number;
+  calls?: number;
+  retries?: number;
+  tokens?: { input: number; output: number };
+  toolsCalled?: string[];
 }
 
 export function fakeRecord(input: FakeRecord = {}): FidelityRecord {
@@ -28,7 +37,7 @@ export function fakeRecord(input: FakeRecord = {}): FidelityRecord {
     id: `${scenario}#${String(repeat)}`,
     scenario,
     severity: input.severity ?? Severity.critical,
-    category: 'booking',
+    category: input.category ?? 'booking',
     source: input.source ?? RunSource.live,
     expectedPass: input.expectedPass ?? true,
     passed,
@@ -40,12 +49,14 @@ export function fakeRecord(input: FakeRecord = {}): FidelityRecord {
       rulesVersion: 'r1',
       knowledgeVersion: 'k1',
       toolsAvailable: [],
-      toolsCalled: [],
+      toolsCalled: input.toolsCalled ?? [],
       claims: {},
       finalState: null,
-      latencyMs: 1,
-      tokens: { input: 0, output: 0 },
-      microUsd: '0',
+      latencyMs: input.latencyMs ?? 1,
+      tokens: input.tokens ?? { input: 0, output: 0 },
+      microUsd: String(input.microUsd ?? NO_COST),
+      calls: input.calls,
+      retries: input.retries,
       temperature: null,
       repeat,
       k: input.k ?? 1,
