@@ -113,3 +113,26 @@ export async function removeEvent(db: Db, calendars: Calendars | undefined, targ
   }
   await mark(db, target, { calendarSync: CalendarSyncState.none, googleEventId: null });
 }
+
+/**
+ * H-176: puts the event of a live appointment back when Google lost it. The deterministic id keeps
+ * a repeat harmless; a deleted event keeps its id (an insert would answer 409), so it is restored
+ * with an update. Returns false when it could not be written; the row is never touched.
+ */
+export async function restoreEvent(
+  db: Db,
+  calendars: Calendars,
+  { target, deleted }: { target: Target; deleted: boolean },
+): Promise<boolean> {
+  const { event, professionalId } = await eventOf(db, target);
+  const link = calendars(professionalId);
+  if (!link) return false;
+  const input = { calendarId: link.calendarId, event };
+  try {
+    await (deleted ? link.provider.update(input) : link.provider.insert(input));
+  } catch (error) {
+    await link.onFailure(error);
+    return false;
+  }
+  return true;
+}

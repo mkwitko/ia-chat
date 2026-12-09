@@ -125,7 +125,14 @@ export async function conversation({
   answered = false,
   identityMode = IdentityMode.assistant,
   plan,
-}: { autonomy?: Autonomy; answered?: boolean; identityMode?: IdentityMode; plan?: Plan } = {}) {
+  patientSays = 'oi',
+}: {
+  autonomy?: Autonomy;
+  answered?: boolean;
+  identityMode?: IdentityMode;
+  plan?: Plan;
+  patientSays?: string;
+} = {}) {
   const tenant = await db.client.tenant.create({
     data: {
       name: 'Agente (fictício)',
@@ -168,7 +175,7 @@ export async function conversation({
         ...base,
         direction: MessageDirection.inbound,
         author: MessageAuthor.patient,
-        text: 'oi',
+        text: patientSays,
         status: MessageStatus.received,
       },
     });

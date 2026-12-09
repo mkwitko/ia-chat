@@ -39,6 +39,8 @@ import { startReminderSweep } from './reminders/wiring.ts';
 import { startBilling } from './billing/wiring.ts';
 import { startTenantDeletion } from './retention/wiring.ts';
 import { startCalendarReconcile } from './calendar/reconcile.ts';
+import { startCalendarAudit } from './calendar/audit-wiring.ts';
+import { startDiagnosis } from './diagnosis/wiring.ts';
 
 const WORKER_READY = 'worker ready';
 const RECONCILE_CODE = 'no_status_after_1h';
@@ -192,6 +194,10 @@ await startReminderSweep({
 });
 // JOR-01 (H-124): failed Google writes tried again every 15 minutes, 3 times at most.
 await startCalendarReconcile({ boss, db, alert, deliver, source: process.env, log: appLog.info });
+// H-176: our future appointments against the Google events, every hour (no AI, never auto-fixes).
+await startCalendarAudit({ boss, db, alert, deliver, source: process.env, log: appLog.info });
+// H-175: each tenant's last 24 hours against its own previous week, every hour (no AI).
+await startDiagnosis({ boss, db, alert, deliver, log: appLog.info });
 // E-09b (RF-29): QR code sessions checked every 5 minutes.
 await startSessionHealth({ boss, db, alert, deliver, source: process.env, log: appLog.info });
 await startMediaWorker({

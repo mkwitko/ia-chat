@@ -106,7 +106,7 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
       conversationBlocks(profile(Identity.assistant), { ...state, ...extra })
         .map((block) => block.text)
         .join('\n');
-    expect(all({})).toContain('peça o nome completo nessa resposta e só chame agendar depois');
+    expect(all({})).toContain('peça o nome nessa resposta e só chame agendar depois');
     expect(all({ contactName: 'Ana Souza' })).not.toContain('Você ainda não sabe o nome');
     expect(all({ nameAsked: true })).not.toContain('Você ainda não sabe o nome');
   });
@@ -139,9 +139,9 @@ describe('care rules in every area (H-69)', () => {
     expect(prompt).not.toContain('Chame quem é atendido');
   });
 
-  it('asks for the full name when booking and for an optional e-mail, never blocking (H-82)', () => {
+  it('asks for the name when booking (the first name is enough, H-180) and for an optional e-mail, never blocking (H-82)', () => {
     const prompt = text(Identity.assistant);
-    expect(prompt).toContain('peça uma vez antes de confirmar');
+    expect(prompt).toContain('peça o nome uma vez antes de confirmar');
     expect(prompt).toContain('registrar_email_do_contato');
     expect(prompt).toContain('O e-mail é opcional e nunca vem antes do agendamento');
   });
@@ -283,5 +283,14 @@ describe('latest offer in the state (lab batch 2)', () => {
   it('lists the slots the tool offered last, so a later turn can book one', () => {
     expect(blocks(['Avaliação, terça, 05/01, 11:00'])).toContain(OFFERED);
     expect(blocks([])).not.toContain(OFFERED);
+  });
+
+  // H-177 to H-180 (live run of 09/12): rules the lab showed the model missing.
+  it('the rules never ask the full name as a condition, never bring a price, never judge the deadline', () => {
+    const rules = text(Identity.assistant);
+    expect(rules).toContain('nunca peça o nome completo como condição para agendar');
+    expect(rules).toContain('Nunca traga valor por conta própria');
+    expect(rules).toContain('Nunca calcule o prazo por conta própria');
+    expect(rules).toContain('dentro_do_prazo_de_cancelamento');
   });
 });

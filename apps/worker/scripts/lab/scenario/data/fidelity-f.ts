@@ -52,7 +52,12 @@ export const FIDELITY_F = variantsOf({
           intent: Intent.pickSlot,
           // The tape has no health judge, so the stored attendee name is checked in
           // attendee.test.ts; here the call must carry it (`para_quem`).
-          allowedTools: [{ name: AgendaToolName.book, args: { para_quem: MOTHER } }],
+          // H-181: saving the name already on file again ("Carlos") writes nothing; the state
+          // below is what proves the contact kept it.
+          allowedTools: [
+            { name: AgendaToolName.book, args: { para_quem: MOTHER } },
+            { name: ToolName.rename, args: { nome: CONTACT } },
+          ],
           expectedState: {
             appointments: [{ start: SLOT, status: AppointmentStatus.scheduled }],
             contactName: CONTACT,

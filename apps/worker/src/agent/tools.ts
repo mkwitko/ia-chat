@@ -4,6 +4,7 @@ import { KnowledgeSource, Plan, type CalendarResolver, type Db } from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import { agendaTools } from './agenda-tools.ts';
+import { cancelHandoffGuard } from './appointment-tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
 import {
   looksLikeName,
@@ -20,6 +21,7 @@ import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
 import { guardWithdrawal } from './tool-policy.ts';
+import { recordToolCalls } from './record-tools.ts';
 
 // Conversation tools (spec 04, "Ferramentas"). tenant_id comes from the context, never
 // from the model. The handoff only marks the intent: the turn applies it under the send
@@ -67,12 +69,12 @@ export function conversationTools(
   const tools = nextDayOnly
     ? essentialTools(context, features)
     : { ...essentialTools(context, features), ...agendaTools(context, features) };
-  return guardWithdrawal(context, tools);
+  return recordToolCalls(context, guardWithdrawal(context, tools));
 }
 
 function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): ToolSet {
   return {
-    [ToolName.handoff]: handoffTool(context.effects),
+    [ToolName.handoff]: handoffTool(context.effects, cancelHandoffGuard(context)),
     [ToolName.unanswered]: unansweredTool(recordUnanswered(context), context.effects),
     [ToolName.rename]: renameTool(context),
     [ToolName.email]: emailTool(context),
@@ -113,12 +115,21 @@ function renameTool(context: ToolContext) {
       if (!looksLikeName(nome) || (await health(nome, NAME_TARGET))) return OK;
       // H-118, H-122: only a name the person gave as their own.
       if (!selfIdentified(nome, (await nameScene(context)).messages)) return NAME_NOT_SAID;
+      // H-181: the name is already the contact's: nothing to write.
+      if (await sameName(context, nome)) return OK;
       const written = await writeInTurn(context, (tx) =>
         tx.contact.update({ where: { id: contactId }, data: { name: nome } }),
       );
       return written ? OK : TURN_CHANGED;
     },
   });
+}
+
+async function sameName({ db, tenantId, contactId }: ToolContext, nome: string): Promise<boolean> {
+  const contact = await db.withTenant(tenantId, (tx) =>
+    tx.contact.findFirst({ where: { id: contactId }, select: { name: true } }),
+  );
+  return contact?.name === nome;
 }
 
 const MAX_EMAIL_LENGTH = 254;

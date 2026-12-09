@@ -69,3 +69,32 @@ export function ambiguousPriceReference({ assistant, patient, before, services }
   if (own.some((words) => mentions(patient, words))) return false;
   return own.filter((words) => mentions(assistant, words)).length >= MIN_LISTED;
 }
+
+// H-179 (live run of 09/12, fidelidade-c): "quais atendimentos vocês fazem?" was answered with every
+// service and its price. The assistant never brings the price up (spec 01): a reply with an amount
+// needs the person to have talked about money somewhere in the conversation.
+const MONEY_TALK = new RegExp(
+  `\\b(?:${[
+    'q(?:ua)?nto',
+    'qto',
+    'cust[ao]s?',
+    'precos?',
+    'valor(?:es)?',
+    'cobra\\w*',
+    'pag(?:ar|amento|o)',
+    'desconto',
+    'promocao',
+    'pacote',
+    'orcamento',
+    'tabela',
+    'reais',
+    'pix',
+    'cartao',
+    'parcel\\w*',
+  ].join('|')})\\b`,
+);
+const CURRENCY = /r\$/i;
+
+/** True when the person's words (the whole conversation) touch on price or payment. */
+export const talksAboutMoney = (patientText: string): boolean =>
+  CURRENCY.test(patientText) || MONEY_TALK.test(plain(patientText));

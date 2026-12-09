@@ -122,7 +122,7 @@ describe('replyRules from the ledger', () => {
       observedAt: NOW,
       validUntil: new Date('2027-01-01T00:00:00Z'),
     };
-    const rules = build('oi', NO_FACTS, [stale]);
+    const rules = build('quanto custa?', NO_FACTS, [stale]);
     expect(checkReply('Fica R$ 150,00.', rules).blocking).toEqual([Violation.unknownPrice]);
     expect(checkReply('Fica R$ 180,00.', rules).blocking).toEqual([]);
   });

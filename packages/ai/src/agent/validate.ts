@@ -11,7 +11,8 @@ import { actionClaims, before, paymentClaims } from './action-claims.ts';
 import { backed, type FoundClaim, type ResponseClaim } from './claims.ts';
 import { blocks, logsOnly, tallyOf, verifyClaims, violationsWhere } from './claim-verify.ts';
 import type { Ledger } from './evidence.ts';
-import { ambiguousPriceReference, type LastExchange } from './price-reference.ts';
+import { wrongDeadline } from './deadline-claims.ts';
+import { ambiguousPriceReference, talksAboutMoney, type LastExchange } from './price-reference.ts';
 
 export { factsFromToolOutputs, type ToolFacts, type ToolOutput } from './facts.ts';
 export { timesIn } from './clock-times.ts';
@@ -120,9 +121,15 @@ function formViolations(text: string, rules: ReplyRules): Violation[] {
     CLINICAL.some((pattern) => pattern.test(text)) ? Violation.clinicalConduct : null,
     usesInternalTerm(text) ? Violation.internalTerm : null,
     asksWhichItem(text, rules) ? Violation.ambiguousReference : null,
+    unasked(text, rules) ? Violation.unaskedPrice : null,
+    wrongDeadline(text, rules.facts) ? Violation.wrongDeadline : null,
   ];
   return found.filter((violation) => violation !== null);
 }
+
+/** H-179: an amount in a reply to a person who never talked about price or payment. */
+const unasked = (text: string, { patientText }: ReplyRules): boolean =>
+  patientText !== undefined && centsIn(text).length > 0 && !talksAboutMoney(patientText);
 
 /** H-163: a price in the reply for a reference that fits several listed items. */
 const asksWhichItem = (text: string, { lastExchange }: ReplyRules): boolean =>

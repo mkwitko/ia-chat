@@ -33,6 +33,7 @@ import {
   wantedProfessional,
   type OfferContext,
 } from './agenda-support.ts';
+import { moreOnTheDay } from './availability-day.ts';
 import { conversationPreferences } from './preferences.ts';
 import { visitGate } from './first-visit-gate.ts';
 
@@ -140,17 +141,15 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
     now,
     forContactId: run.context.contactId,
   });
-  // One option per time: with nobody named, the oldest free professional takes it.
-  const inPeriod = slots.filter(
-    (slot, index) =>
-      slots[index - 1]?.start.getTime() !== slot.start.getTime() &&
-      periodMatches(slot.start, timezone, query.periodo),
+  const inPeriod = onePerTime(slots).filter((slot) =>
+    periodMatches(slot.start, timezone, query.periodo),
   );
   const ranked = await rankForClient(tx, { conversationId, timezone, query, now }, inPeriod);
   const options = ranked.map((item) => item.slot);
   run.offers.push({ conversationId, serviceId: service.id, now, slots: options });
   const back = await soleVacation(tx, { ...scope, ...window });
   return {
+    ...moreOnTheDay(inPeriod, options, { query, timezone }),
     opcoes: ranked.map(({ slot, preferred }) => ({
       ...slotOutput(slot, timezone),
       profissional: slot.professionalName,
@@ -159,6 +158,10 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
     ...(back ? vacationOutput(back, timezone) : {}),
   };
 }
+
+/** One option per time: with nobody named, the oldest free professional takes it. */
+const onePerTime = <T extends Interval>(slots: readonly T[]): T[] =>
+  slots.filter((slot, index) => slots[index - 1]?.start.getTime() !== slot.start.getTime());
 
 /**
  * H-80: the client's saved preferences rank the slots (a period asked now wins over the saved

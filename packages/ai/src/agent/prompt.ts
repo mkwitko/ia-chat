@@ -103,7 +103,7 @@ export interface AgentState {
 
 const CENTS_PER_REAL = 100;
 const OFFERS_INTRO =
-  'Horários que consultar_horarios ofereceu por último nesta conversa (se a pessoa escolher um deles e você souber o nome completo, chame agendar; a ferramenta confere o horário):';
+  'Horários que consultar_horarios ofereceu por último nesta conversa (se a pessoa escolher um deles e você souber o nome dela, chame agendar; a ferramenta confere o horário):';
 const MONEY_DECIMALS = 2;
 const NONE = 'nenhum';
 const EMAIL_ASKED =
@@ -113,7 +113,7 @@ const NAME_ASKED =
 // H-120 (lab data-vaga, preco-e-horario): the slot was picked, agendar ran without a name and
 // came back "nome_pendente". The name is asked in the reply to the choice, before agendar.
 const NAME_NEEDED =
-  'Você ainda não sabe o nome completo da pessoa e não o pediu: quando ela escolher um horário sem ter dito o nome nesta conversa, peça o nome completo nessa resposta e só chame agendar depois que ela disser.';
+  'Você ainda não sabe nenhum nome da pessoa e não o pediu: quando ela escolher um horário sem ter dito o nome nesta conversa, peça o nome nessa resposta e só chame agendar depois que ela disser (o primeiro nome basta).';
 const TRIAGE_DONE =
   'A triagem já está feita nesta conversa (a pessoa já disse há quanto tempo, ou você já perguntou): não pergunte o que incomoda nem há quanto tempo, nem comente que não vai perguntar.';
 /** H-110: optional, administrative, once; never a complaint or history (CLAUDE.md, M-03). */
