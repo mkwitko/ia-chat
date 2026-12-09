@@ -138,5 +138,5 @@ A folha (`data/gold-sheet.local.html`) mostra só as conversas de `dev` e `regre
 
 ## O que falta
 
-- A bateria de 80 casos (`pnpm eval`) ainda usa o avaliador antigo (`grader.ts`, GPT-6.2 Sol). Quando o juiz novo passar na calibração, trocar o avaliador da bateria por ele.
+- A bateria de 80 casos (`pnpm eval`) ainda usa o avaliador antigo (`grader.ts`, GPT-6.2 Sol). Resposta de FID-05 (09/12/2026): a referência de fidelidade é `pnpm eval:fidelity`, que já usa o juiz do laboratório (`lab_judge` + Jev, uma nota por dimensão da rubrica) só na rodada ao vivo. O `grader.ts` passa a usar o juiz novo quando a calibração passar, isto é, quando `pnpm eval:fidelity` imprimir "Rubrica validada: sim" (≥ 30 rótulos do dono no holdout e ≥ 90% de concordância). Até lá nada muda nele.
 - Conversa cujo juiz falhou fica gravada "sem nota" e não é avaliada de novo automaticamente.

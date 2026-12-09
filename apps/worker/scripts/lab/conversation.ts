@@ -73,6 +73,8 @@ export interface ConversationDeps {
   tape?: { ended: () => boolean };
   /** H-139: a scenario's own rows (appointments, payments), after the tenant is seeded. */
   afterSeed?: ((seeded: SeededTenant) => Promise<void>) | undefined;
+  /** FID-05: the agent's event log (claim counts, blocks: names and counts, never text). */
+  log?: ((fields: object, message: string) => void) | undefined;
 }
 
 export const FailureSource = {
@@ -139,7 +141,7 @@ function labTurnDeps(input: {
       db: deps.db,
       gateway: deps.gateway,
       now: clock.now,
-      log: NO_LOG,
+      log: deps.log ?? NO_LOG,
       bookingLink: BOOKING_LINK,
       ...(calendar && { calendar }),
     }),
@@ -205,11 +207,10 @@ interface OneTurn {
 }
 
 /** The patient's message, the turn(s), and what the clinic sent back, on the transcript. */
-async function exchange(deps: ConversationDeps, turn: OneTurn): Promise<void> {
-  const { run, text } = turn;
+async function exchange(deps: ConversationDeps, { run, text, turnDeps }: OneTurn): Promise<void> {
   run.lines.push({ speaker: Speaker.patient, text });
   const before = run.sends.length;
-  await oneTurn(deps, turn);
+  await oneTurn(deps, { run, text, turnDeps });
   for (const sent of run.sends.slice(before))
     run.lines.push({ speaker: Speaker.clinic, text: sent.text });
 }

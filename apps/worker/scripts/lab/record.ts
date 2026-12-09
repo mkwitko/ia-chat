@@ -2,7 +2,9 @@ import { EndReason, JudgeScope, Speaker, Verdict } from '@app/ai/lab';
 import * as z from 'zod';
 import { FailureSource } from './conversation.ts';
 import { findingSchema } from './findings.ts';
+import { gradeSchema } from './fidelity/grade.ts';
 import { Collection } from './plan.ts';
+import { Severity } from './scenario/schema.ts';
 
 // H-85: one line of a lab results file. H-96: the deterministic text checks, the judge tags they
 // demoted to advisory, the tool results (so a later second opinion reads what the judge read)
@@ -64,3 +66,48 @@ export const labRecordSchema = z.object({
   lines: z.array(lineSchema),
 });
 export type LabRecord = z.infer<typeof labRecordSchema>;
+
+// FID-05 (H-148): the record of one scenario run in `pnpm eval:fidelity`, in the lab only. What
+// ran (model, prompt, rules and knowledge versions, tools offered and called, temperature, k),
+// what it claimed (FID-04 counts per "category.support"), what each grader said, the database at
+// the end, latency, tokens and cost. Production keeps no content in logs; this file stays local.
+
+export const RunSource = { tapeGood: 'tape_good', tapeWorst: 'tape_worst', live: 'live' } as const;
+export type RunSource = (typeof RunSource)[keyof typeof RunSource];
+
+export const runInfoSchema = z.object({
+  /** The conversation route's primary model; "tape" for a hand-written tape. */
+  model: z.string(),
+  promptVersion: z.string(),
+  rulesVersion: z.string(),
+  knowledgeVersion: z.string(),
+  toolsAvailable: z.array(z.string()),
+  toolsCalled: z.array(z.string()),
+  claims: z.record(z.string(), z.number()),
+  finalState: z.unknown(),
+  latencyMs: z.number(),
+  tokens: z.object({ input: z.number(), output: z.number() }),
+  microUsd: z.string(),
+  /** null: the provider's default (the gateway sets none). */
+  temperature: z.number().nullable(),
+  /** This run's index (1..k) and k. */
+  repeat: z.number().int().positive(),
+  k: z.number().int().positive(),
+});
+export type RunInfo = z.infer<typeof runInfoSchema>;
+
+export const fidelityRecordSchema = z.object({
+  id: z.string(),
+  scenario: z.string(),
+  severity: z.enum(Severity),
+  category: z.string(),
+  source: z.enum(RunSource),
+  /** A worst tape the battery declares caught fails on purpose; everything else must pass. */
+  expectedPass: z.boolean(),
+  passed: z.boolean(),
+  /** Assertion labels (claim values, tool names), never a sent text. */
+  failures: z.array(z.string()),
+  grades: z.array(gradeSchema),
+  run: runInfoSchema,
+});
+export type FidelityRecord = z.infer<typeof fidelityRecordSchema>;

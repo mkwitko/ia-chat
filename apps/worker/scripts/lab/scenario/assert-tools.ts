@@ -22,6 +22,8 @@ export interface ToolRecorder {
   wrap: (gateway: AiGateway) => AiGateway;
   /** The calls since the last take: one patient turn's. */
   take: () => ToolCall[];
+  /** FID-05 (H-148): every tool the model was offered in the conversation. */
+  available: () => string[];
 }
 
 type Messages = GenerateResult['messages'];
@@ -59,10 +61,12 @@ function callsOf(messages: Messages): Map<string, ToolCall> {
 export function toolRecorder(): ToolRecorder {
   // By call id: a validation retry hands the same steps back; one entry per call is enough.
   let current = new Map<string, ToolCall>();
+  const offered = new Set<string>();
   return {
     wrap: (gateway) => ({
       ...gateway,
       generate: async (request) => {
+        for (const name of Object.keys(request.tools ?? {})) offered.add(name);
         const result = await gateway.generate(request);
         for (const [id, call] of callsOf(result.messages)) current.set(id, call);
         return result;
@@ -73,6 +77,7 @@ export function toolRecorder(): ToolRecorder {
       current = new Map();
       return calls;
     },
+    available: () => [...offered].sort((a, b) => a.localeCompare(b)),
   };
 }
 

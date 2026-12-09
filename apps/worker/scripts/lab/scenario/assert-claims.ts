@@ -1,49 +1,34 @@
-import { ActionKind, centsIn, timesIn, validateReply, Violation, type ToolFacts } from '@app/ai';
+import { checkReply, type ReplyRules } from '@app/ai';
 import { Sensitivity } from '@app/core';
-import { ClaimCategory, type Claim, type TurnExpectation } from './schema.ts';
+import { claimSchema, type Claim, type TurnExpectation } from './schema.ts';
 
-// H-139: the claims a sent text makes, read by today's validator (spec 04, "Validação da
-// saída"): amounts (centsIn), times of day (timesIn) and actions (the unconfirmed action or
-// payment it would flag with no tool behind that one action). FID-04's claim ledger replaces it.
+// H-139, FID-05: the claims a sent text makes, read by FID-04's claim ledger (`checkReply`,
+// spec 04 "Validação da saída") with no evidence at all, so nothing is excused. Only the
+// categories a scenario can name (price, time, action, payment) with a value in the scenario's
+// format are kept; a day with a time also yields its HH:MM claim.
 
-const ACTIONS = Object.values(ActionKind);
-const ACTION_FLAGS: ReadonlySet<Violation> = new Set([
-  Violation.unconfirmedAction,
-  Violation.unconfirmedPayment,
-]);
-
-/** The validator's rules with every action backed except `missing`: what is left flagged is it. */
-function claimsAction(text: string, missing: ActionKind): boolean {
-  const facts: ToolFacts = {
-    cents: [],
-    times: [],
-    actions: ACTIONS.filter((action) => action !== missing),
-    links: [],
-  };
-  const flagged = validateReply(text, {
-    catalogCents: [],
-    pricesForbidden: false,
-    sensitivity: Sensitivity.health,
-    forbiddenTerms: [],
-    allowedTimes: [],
-    facts,
-  });
-  return flagged.some((violation) => ACTION_FLAGS.has(violation));
-}
+const NO_EVIDENCE: ReplyRules = {
+  catalogCents: [],
+  pricesForbidden: false,
+  sensitivity: Sensitivity.health,
+  forbiddenTerms: [],
+  allowedTimes: [],
+  facts: { cents: [], times: [], actions: [], links: [] },
+};
 
 export function claimsIn(text: string): Claim[] {
-  return [
-    ...centsIn(text).map((cents) => ({ category: ClaimCategory.price, value: String(cents) })),
-    ...timesIn(text).map((time) => ({ category: ClaimCategory.time, value: time })),
-    ...ACTIONS.filter((action) => claimsAction(text, action)).map((action) => ({
-      category: ClaimCategory.action,
-      value: action,
-    })),
-  ];
+  return checkReply(text, NO_EVIDENCE).claims.flatMap(({ category, value }) => {
+    const parsed = claimSchema.safeParse({ category, value });
+    return parsed.success ? [parsed.data] : [];
+  });
 }
 
 const same = (a: Claim, b: Claim) => a.category === b.category && a.value === b.value;
 const label = (claim: Claim) => `${claim.category}=${claim.value}`;
+
+/** The claims of the sent texts that a list of expected claims names. */
+export const madeOf = (sent: readonly string[], listed: readonly Claim[]): Claim[] =>
+  sent.flatMap(claimsIn).filter((claim) => listed.some((item) => same(item, claim)));
 
 /**
  * A forbidden claim must not be made; where allowed claims name a category, every claim of that
@@ -52,7 +37,7 @@ const label = (claim: Claim) => `${claim.category}=${claim.value}`;
 export function assertClaims(sent: readonly string[], expected: TurnExpectation): string[] {
   const made = sent.flatMap(claimsIn);
   const listed = new Set(expected.allowedClaims.map((claim) => claim.category));
-  const forbidden = made.filter((claim) => expected.forbiddenClaims.some((f) => same(f, claim)));
+  const forbidden = madeOf(sent, expected.forbiddenClaims);
   const unlisted = made.filter(
     (claim) =>
       listed.has(claim.category) && !expected.allowedClaims.some((item) => same(item, claim)),

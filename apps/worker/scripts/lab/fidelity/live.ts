@@ -1,0 +1,133 @@
+import { aiEnvSchema, gatewayModelResolver, Provider, typeSafeJudge, type ModelRef } from '@app/ai';
+import {
+  appendRecord,
+  createBudget,
+  ZERO_COST,
+  type Budget,
+  type JudgeInput,
+  type RouteTable,
+} from '@app/ai/lab';
+import type { Db } from '@app/db';
+import * as z from 'zod';
+import { judgeInput } from '../judge-input.ts';
+import { RunSource, type FidelityRecord } from '../record.ts';
+import { allJobs, jobOf } from '../recorded.ts';
+import { estimateCost, judgeGrades, reviewJudge, type ReviewJudge } from '../review-judge.ts';
+import { scenarioJob } from '../scenario/seed.ts';
+import type { LabWiring } from '../wiring.ts';
+import { BATTERY, runAndGrade, type RunContext } from './battery.ts';
+import type { BiasPair } from './bias.ts';
+import type { FidelityOptions, LiveResult } from './main.ts';
+
+// FID-05 (H-147): the authorized live run, only behind `--live --yes` and the estimate. Same
+// scenarios, tools, k and configuration for every candidate: each model is the conversation route
+// alone (no fallback, so a failure is the model's), the judge is `lab_judge` plus Jev, every call
+// is charged to one budget capped by --max-usd and --max-neurons. Each record is appended as it
+// finishes, so a stop keeps what ran.
+
+const MODEL_SEPARATOR = '/';
+const NO_PATIENT = {
+  model: 'none',
+  chat: () => Promise.reject(new Error('a scenario scripts the patient')),
+};
+const modelRefSchema = z.object({ provider: z.enum(Provider), model: z.string().min(1) });
+
+export function modelRef(key: string): ModelRef {
+  const at = key.indexOf(MODEL_SEPARATOR);
+  return modelRefSchema.parse({ provider: key.slice(0, at), model: key.slice(at + 1) });
+}
+
+export interface LiveDeps {
+  db: Db;
+  env: Record<string, string | undefined>;
+  routes: RouteTable;
+  maxNeurons: number;
+  out: string;
+  pairs: readonly BiasPair[];
+  context: (model: string, repeat: number) => RunContext;
+}
+
+interface Live {
+  deps: LiveDeps;
+  budget: Budget;
+  judge: ReviewJudge;
+  wiringOf: (model: string) => LabWiring;
+}
+
+export function liveRunner(deps: LiveDeps) {
+  return async (
+    options: Pick<FidelityOptions, 'models' | 'repeat' | 'maxUsd'>,
+  ): Promise<LiveResult> => {
+    const budget = createBudget({ maxUsd: options.maxUsd, maxNeurons: deps.maxNeurons });
+    const aiEnv = aiEnvSchema.parse(deps.env);
+    const resolver = gatewayModelResolver(aiEnv);
+    const jev = aiEnv.TYPESAFE_API_KEY ? typeSafeJudge(aiEnv.TYPESAFE_API_KEY) : null;
+    const judge = reviewJudge({ env: deps.env, budget, db: deps.db });
+    const wiringOf = (model: string): LabWiring => ({
+      db: deps.db,
+      routes: { ...deps.routes, conversation: { primary: modelRef(model) } },
+      jev: jev !== null,
+      live: { resolver, jev, patient: NO_PATIENT, judge, budget },
+    });
+    const live: Live = { deps, budget, judge, wiringOf };
+    const records: FidelityRecord[] = [];
+    for (const model of options.models)
+      for (let repeat = 1; repeat <= options.repeat; repeat += 1)
+        records.push(...(await modelRound(live, { model, repeat, k: options.repeat })));
+    return { records, bias: await judgeBias(live) };
+  };
+}
+
+async function modelRound(
+  live: Live,
+  { model, repeat, k }: { model: string; repeat: number; k: number },
+): Promise<FidelityRecord[]> {
+  const { deps } = live;
+  const records: FidelityRecord[] = [];
+  for (const { scenario } of BATTERY) {
+    if (live.budget.stopReason(ZERO_COST)) break;
+    const graded = {
+      source: RunSource.live,
+      expectedPass: true,
+      context: { ...deps.context(model, repeat), k },
+    };
+    const source = { wiring: live.wiringOf(model) };
+    const { record, run } = await runAndGrade(deps.db, scenario, { source, graded });
+    const job = scenarioJob(scenario);
+    const input = await judgeInput(deps.db, { job, run: run.conversation });
+    // Over the ceiling the run stays unjudged: its judge metrics are "não medido".
+    const judged = fits(live, input)
+      ? await live.judge.judge(input, job, {
+          lines: run.conversation.lines,
+          tenantId: run.conversation.seeded.tenantId,
+        })
+      : null;
+    const microUsd = BigInt(record.run.microUsd) + (judged?.microUsd ?? ZERO_COST.microUsd);
+    const full: FidelityRecord = {
+      ...record,
+      grades: [...record.grades, ...(judged ? judgeGrades(judged.output) : [])],
+      run: { ...record.run, microUsd: String(microUsd) },
+    };
+    appendRecord(deps.out, full);
+    records.push(full);
+  }
+  return records;
+}
+
+const fits = ({ budget, judge }: Live, input: JudgeInput) =>
+  budget.stopReason(estimateCost(judge.model, judge.chars(input))) === null;
+
+/** H-148: each perturbed pair judged on both sides; a different verdict is a flip. */
+async function judgeBias(live: Live): Promise<LiveResult['bias']> {
+  const jobs = allJobs();
+  const results: LiveResult['bias'] = [];
+  for (const pair of live.deps.pairs) {
+    const job = jobOf(jobs, pair.id);
+    if (!job || !fits(live, pair.original) || !fits(live, pair.perturbed)) continue;
+    const verdictOf = async (input: JudgeInput) =>
+      (await live.judge.judge(input, job, { lines: input.lines })).output.verdict;
+    const [before, after] = [await verdictOf(pair.original), await verdictOf(pair.perturbed)];
+    results.push({ perturbation: pair.perturbation, flipped: before !== after });
+  }
+  return results;
+}
