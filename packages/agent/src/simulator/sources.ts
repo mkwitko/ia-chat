@@ -27,6 +27,11 @@ const TOOL_LABEL: Readonly<Record<string, string>> = {
   [AgendaToolName.availability]: 'Consultou os horários livres da agenda',
   [ToolName.handoff]: 'Passaria a conversa para você',
   [ToolName.unanswered]: 'Registraria a dúvida na sua base de conhecimento',
+  // H-129: effect tools in rehearsal; what they would do is the reply's `action`.
+  [AgendaToolName.book]: 'Tentou agendar (ensaio: nada foi gravado)',
+  [AgendaToolName.reschedule]: 'Tentou remarcar (ensaio: nada foi gravado)',
+  [AgendaToolName.cancel]: 'Tentou cancelar (ensaio: nada foi gravado)',
+  [AgendaToolName.list]: 'Consultou os agendamentos do paciente de teste',
 };
 // The tool input worth showing next to the label (never patient data: the simulator has none).
 const TOOL_DETAIL_KEY: Readonly<Record<string, string>> = {

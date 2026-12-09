@@ -11,9 +11,16 @@ export const SimulatorCopy = defineMessages({
     notice:
       'Nada aqui é enviado a pacientes nem aparece nas suas conversas. Não escreva dados de pacientes reais.',
     limits:
-      'Agendar, remarcar e cancelar não são executados no simulador: o assistente só consulta os horários livres.',
+      'Agendar, remarcar e cancelar rodam como ensaio: você vê o que o assistente faria, e nada é gravado na sua agenda. O paciente de teste tem um agendamento de mentira, para você testar remarcar e cancelar.',
+    scenariosTitle: 'Cenários prontos',
+    scenariosHint:
+      'Escolha uma situação comum e veja a conversa inteira. Cada mensagem conta no limite de testes.',
+    turns: (count: number) =>
+      count === 1 ? '1 mensagem do paciente' : `${String(count)} mensagens do paciente`,
+    checkLabel: (title: string) => `${title}: o que conferir.`,
+    wouldDo: 'Faria:',
     empty:
-      'Escreva como um paciente escreveria. Por exemplo: “Oi, quanto custa a primeira consulta?”',
+      'Ou escreva como um paciente escreveria. Por exemplo: “Oi, quanto custa a primeira consulta?”',
     fieldLabel: 'Mensagem do paciente',
     placeholder: 'Escreva a mensagem do paciente',
     send: 'Enviar',

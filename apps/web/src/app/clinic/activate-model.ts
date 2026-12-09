@@ -8,6 +8,8 @@ import { ActivateCopy as Copy } from './clinic-copy';
 const ActivateError = {
   whatsappNotConnected: 'whatsapp_not_connected',
   hoursRequired: 'hours_required',
+  servicesRequired: 'services_required',
+  serviceWithoutProfessional: 'service_without_professional',
   planRequired: 'plan_required',
   setupFeeUnpaid: 'setup_fee_unpaid',
   documentRequired: 'document_required',
@@ -18,6 +20,8 @@ const ActivateError = {
 const BY_CODE: Record<string, string> = {
   [ActivateError.whatsappNotConnected]: Copy.needsWhatsapp,
   [ActivateError.hoursRequired]: Copy.needsHours,
+  [ActivateError.servicesRequired]: Copy.needsService,
+  [ActivateError.serviceWithoutProfessional]: Copy.needsPerformer,
   [ActivateError.planRequired]: Copy.needsPlan,
   [ActivateError.setupFeeUnpaid]: Copy.feeOpen,
   [ActivateError.documentRequired]: Copy.needsDocument,

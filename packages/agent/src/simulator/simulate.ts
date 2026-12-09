@@ -1,9 +1,7 @@
 import { BudgetExceededError, type AgentProfile, type AiGateway } from '@app/ai';
 import { toneText, type Formality } from '@app/core';
 import { Autonomy, MessageType, type Db } from '@app/db';
-import type { ModelMessage, ToolSet } from 'ai';
-import { randomUUID } from 'node:crypto';
-import { availabilityTool } from '../agenda-availability.ts';
+import type { ModelMessage } from 'ai';
 import { blockedText } from '../blocked.ts';
 import { generateChecked } from '../checked.ts';
 import { AgentCopy } from '../copy.ts';
@@ -13,14 +11,16 @@ import type { AgentInput } from '../input.ts';
 import { prefilter, PrefilterKind, urgencyClass } from '../prefilter.ts';
 import { loadTenantContext, type TenantContext } from '../profile.ts';
 import { loadReference, patientQuery } from '../reference.ts';
-import { AgendaToolName, handoffTool, ToolName, unansweredTool } from '../shared-tools.ts';
+import { proposalLabel } from '../proposal.ts';
+import type { ToolEffects } from '../shared-tools.ts';
 import { buildState } from '../state.ts';
 import { triageDone } from '../triage.ts';
+import { simulatorTools } from './dry-tools.ts';
 import { sourcesOf, type Source } from './sources.ts';
 
 // Spec 10, "Simulador": the configured assistant on a throwaway chat. Same pre-filters, same
 // prompt, same output checks as a real turn, but nothing is read from or written to a
-// conversation, no patient exists, and the agenda tools only look (no booking tools at all).
+// conversation, no patient exists, and the effect tools run as a rehearsal (H-129, dry-tools.ts).
 
 export const SimRole = { patient: 'patient', assistant: 'assistant' } as const;
 export type SimRole = (typeof SimRole)[keyof typeof SimRole];
@@ -36,6 +36,8 @@ export interface SimulationReply {
   fixed: boolean;
   handoff: boolean;
   sources: Source[];
+  /** H-129: what the turn would do ("agendar …"); nothing was written. Null when nothing. */
+  action: string | null;
 }
 
 /** Spec 10: one simulation can try the other formality; nothing is saved. */
@@ -90,6 +92,7 @@ export async function simulateTurn(
       fixed: true,
       handoff: false,
       sources: NO_SOURCES,
+      action: null,
     };
   return generate(deps, { input, now });
 }
@@ -120,7 +123,7 @@ async function generate(
   deps: SimulatorDeps,
   { input, now }: { input: AgentInput; now: Date },
 ): Promise<SimulationReply> {
-  const effects = { handoff: false };
+  const effects: ToolEffects = { handoff: false };
   const tools = simulatorTools(deps.db, { input, now, effects });
   try {
     const checked = await generateChecked({
@@ -128,6 +131,10 @@ async function generate(
       turn: { tenantId: input.tenantId },
       input,
       tools,
+      // A refused attempt's action is not the turn's: the retry starts clean.
+      onAttempt: () => {
+        delete effects.proposal;
+      },
     });
     if (!checked.ok) {
       // The last history message is the patient's; JSON.stringify, as in checked.ts.
@@ -141,6 +148,7 @@ async function generate(
       fixed: false,
       handoff: effects.handoff,
       sources: sourcesOf({ text, messages }, input.profile),
+      action: effects.proposal ? proposalLabel(effects.proposal) : null,
     };
   } catch (error) {
     if (error instanceof BudgetExceededError) return handoffNotice(input);
@@ -149,7 +157,7 @@ async function generate(
 }
 
 function fixedText(text: string): SimulationReply {
-  return { text, fixed: true, handoff: false, sources: NO_SOURCES };
+  return { text, fixed: true, handoff: false, sources: NO_SOURCES, action: null };
 }
 
 function handoffNotice(input: AgentInput): SimulationReply {
@@ -158,20 +166,6 @@ function handoffNotice(input: AgentInput): SimulationReply {
     fixed: true,
     handoff: true,
     sources: NO_SOURCES,
+    action: null,
   };
-}
-
-/** Nothing here writes: the handoff and unanswered tools only mark what would happen. */
-function simulatorTools(
-  db: Db,
-  { input, now, effects }: { input: AgentInput; now: Date; effects: { handoff: boolean } },
-): ToolSet {
-  const essential = {
-    [ToolName.handoff]: handoffTool(effects),
-    [ToolName.unanswered]: unansweredTool(() => Promise.resolve(), effects),
-  };
-  if (input.state.nextDayOnly) return essential;
-  // record: false leaves no offered slots behind; the conversation id is never stored.
-  const context = { db, tenantId: input.tenantId, conversationId: randomUUID(), now };
-  return { ...essential, [AgendaToolName.availability]: availabilityTool(context, false) };
 }

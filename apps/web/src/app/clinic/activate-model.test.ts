@@ -43,6 +43,11 @@ describe('activate card (owner, 03/12/2026: the first month is charged on activa
   it('turns refusals into words and leaves unknown errors to the generic message', () => {
     expect(activateErrorMessage(new ApiError(409, 'setup_fee_unpaid'))).toBe(Copy.feeOpen);
     expect(activateErrorMessage(new ApiError(503, 'billing_off'))).toBe(Copy.billingOff);
+    // H-128: the two new blockers.
+    expect(activateErrorMessage(new ApiError(409, 'services_required'))).toBe(Copy.needsService);
+    expect(activateErrorMessage(new ApiError(409, 'service_without_professional'))).toBe(
+      Copy.needsPerformer,
+    );
     expect(activateErrorMessage(new ApiError(403))).toBe(Copy.forbidden);
     expect(activateErrorMessage(new ApiError(500))).toBeNull();
     expect(activateErrorMessage(new Error('rede'))).toBeNull();
