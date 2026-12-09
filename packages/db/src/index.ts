@@ -58,6 +58,8 @@ export {
   WEEKLY_REPORT_QUEUE,
   QUALITY_REVIEW_QUEUE,
   SESSION_HEALTH_QUEUE,
+  DIAGNOSIS_QUEUE,
+  CALENDAR_AUDIT_QUEUE,
   QUEUES,
   QUEUE_SCHEMA,
   deadLetterName,
@@ -73,6 +75,7 @@ export {
 } from './queue/tenant-job.ts';
 export {
   ActorType,
+  CONTROL_CHANGED_ACTION,
   ControlReason,
   setControl,
   type ControlChange,
@@ -95,6 +98,10 @@ export {
 } from './calendar/resolver.ts';
 export * from './calendar/link.ts';
 export * from './calendar/reconcile.ts';
+export { restoreEvent } from './calendar/sync.ts';
+export * from './diagnosis/store.ts';
+export * from './diagnosis/tool-calls.ts';
+export { operatorDiagnoses, type OperatorDiagnosis } from './diagnosis/operator.ts';
 export { listUpcoming, type UpcomingView } from './agenda/upcoming.ts';
 export { loadScope, slotsIn } from './agenda/availability.ts';
 export {

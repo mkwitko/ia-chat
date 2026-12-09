@@ -21,6 +21,7 @@ import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
 import { guardWithdrawal } from './tool-policy.ts';
+import { recordToolCalls } from './record-tools.ts';
 
 // Conversation tools (spec 04, "Ferramentas"). tenant_id comes from the context, never
 // from the model. The handoff only marks the intent: the turn applies it under the send
@@ -68,7 +69,7 @@ export function conversationTools(
   const tools = nextDayOnly
     ? essentialTools(context, features)
     : { ...essentialTools(context, features), ...agendaTools(context, features) };
-  return guardWithdrawal(context, tools);
+  return recordToolCalls(context, guardWithdrawal(context, tools));
 }
 
 function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): ToolSet {

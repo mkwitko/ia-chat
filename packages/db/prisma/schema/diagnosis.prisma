@@ -1,0 +1,65 @@
+// H-175, H-176: what the self-diagnosis job and the calendar reconciliation found. Counts, codes and
+// ids only: never message text, a patient name or a complaint (RN-38).
+
+enum DiagnosisKind {
+  tool_errors
+  handoff_spike
+  send_failures
+  calendar_errors
+  slow_replies
+  stuck_conversations
+  /// H-176: our agenda and the Google calendar disagree. `subject` is `<code>:<appointment id>`.
+  calendar_divergence
+}
+
+enum DiagnosisSeverity {
+  warning
+  critical
+}
+
+/// One row per finding. At most one active row (resolved_at null) per tenant, kind and subject: the
+/// partial unique index `diagnoses_active_key` (hand-written, Prisma cannot express it) makes a
+/// repeated run touch last_seen_at instead of duplicating. `notified_at` is the one push.
+model Diagnosis {
+  id          String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId    String            @map("tenant_id") @db.Uuid
+  kind        DiagnosisKind
+  /// What the finding is about inside its kind: a tool name, an error code, `<code>:<appointment id>`.
+  subject     String            @default("")
+  severity    DiagnosisSeverity
+  /// Numbers and codes that explain the finding (rate, baseline, counts). Never content.
+  detail      Json              @default("{}")
+  firstSeenAt DateTime          @map("first_seen_at") @db.Timestamptz
+  lastSeenAt  DateTime          @map("last_seen_at") @db.Timestamptz
+  resolvedAt  DateTime?         @map("resolved_at") @db.Timestamptz
+  notifiedAt  DateTime?         @map("notified_at") @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, resolvedAt])
+  @@map("diagnoses")
+}
+
+enum ToolOutcome {
+  ok
+  /// The tool answered with an error code (a business refusal such as "confirmacao_pendente").
+  refused
+  /// The tool threw: something broke.
+  failed
+}
+
+/// H-175: one row per tool call of the assistant, so the failure rate has a base. Tool name, outcome
+/// and error code only; kept 14 days.
+model ToolCall {
+  id        String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId  String      @map("tenant_id") @db.Uuid
+  tool      String
+  outcome   ToolOutcome
+  errorCode String?     @map("error_code")
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, createdAt])
+  @@map("tool_calls")
+}

@@ -1,11 +1,13 @@
 import * as z from 'zod';
 import type { Interval } from '../agenda/slots.ts';
+import { listAllEvents } from './list-events.ts';
 import {
   CalendarAuthError,
   CalendarError,
   type CalendarEvent,
   type CalendarProvider,
   type CalendarRange,
+  type ListedEvent,
   type TitledInterval,
 } from './types.ts';
 
@@ -47,6 +49,7 @@ const eventsReply = z.object({
   ),
 });
 const TRANSPARENT = 'transparent';
+const CONFIRMED = 'confirmed';
 const MAX_EVENTS = '250';
 const EVENT_FIELDS = 'items(summary,colorId,transparency,start,end)';
 
@@ -108,6 +111,10 @@ export class GoogleCalendar implements CalendarProvider {
     });
   }
 
+  listEvents(range: CalendarRange): Promise<ListedEvent[]> {
+    return listAllEvents(async (path) => (await this.call({ method: 'GET', path })).json(), range);
+  }
+
   async insert({ calendarId, event }: { calendarId: string; event: CalendarEvent }): Promise<void> {
     const path = `/calendars/${encodeURIComponent(calendarId)}/events`;
     await this.call({ method: 'POST', path, body: toBody(event), accept: [Status.conflict] });
@@ -115,7 +122,8 @@ export class GoogleCalendar implements CalendarProvider {
 
   async update({ calendarId, event }: { calendarId: string; event: CalendarEvent }): Promise<void> {
     const path = `/calendars/${encodeURIComponent(calendarId)}/events/${event.id}`;
-    await this.call({ method: 'PATCH', path, body: toBody(event) });
+    // A deleted event keeps its id (an insert answers 409): confirming it restores it (H-176).
+    await this.call({ method: 'PATCH', path, body: { ...toBody(event), status: CONFIRMED } });
   }
 
   async delete({ calendarId, eventId }: { calendarId: string; eventId: string }): Promise<void> {

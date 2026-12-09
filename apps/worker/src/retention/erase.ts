@@ -50,6 +50,9 @@ const ERASERS: readonly Eraser[] = [
   (tx, tenantId) => tx.knowledgeChunk.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.knowledgeDocument.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.knowledgeItem.deleteMany({ where: { tenantId } }),
+  // H-175, H-176: findings and tool outcomes (counts and codes) go with the account.
+  (tx, tenantId) => tx.diagnosis.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.toolCall.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.pushSubscription.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.calendarIntegration.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.featureSetting.deleteMany({ where: { tenantId } }),

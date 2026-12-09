@@ -154,6 +154,7 @@ Não há outbox transacional genérico. As garantias abaixo cobrem o mesmo risco
 | Envio em partes não repete | H-111 |
 | O que a resposta diz que foi feito está no banco | Recibo de ação com releitura da linha numa transação nova, somente leitura, depois do commit (H-124); divergência vira `acao_nao_gravada`, evento `action_not_persisted` em `ops_events` e transferência |
 | Google que falhou | `calendar_sync = failed`; a tarefa `calendar.reconcile` repete a cada 15 minutos, até 3 vezes (`calendar_attempts`), depois avisa o profissional (spec 05) |
+| Autodiagnóstico e agenda divergente | `diagnosis.sweep` e `calendar.audit` (de hora em hora, sem IA) gravam achados em `diagnoses` (RLS, uma ativa por tipo e assunto) e avisam o profissional uma vez; só leem e gravam o achado, nunca reenviam nem corrigem agendamento (H-175, H-176). As chamadas de ferramenta do assistente deixam uma linha em `tool_calls` (nome, resultado, código), guardada 14 dias |
 | O que a resposta afirma tem evidência | Livro de evidências do turno, só em memória, nunca gravado em tabela (FID-04, H-143); verificação por afirmação antes do envio (spec 04) |
 | Leituras do assistente não escrevem | Ferramentas de leitura em `withTenantReadOnly` (`SET TRANSACTION READ ONLY`, H-125) |
 | Janela que resta | O provedor aceitou a mensagem e o processo caiu antes de gravar o `provider_message_id`: a repetição do job pode enviar de novo. `messages.reconcile` (diário) mede mensagens sem status; outbox só se essa medida mostrar o problema |
