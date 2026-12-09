@@ -5,6 +5,7 @@ import { useOnboarding } from '../onboarding/onboarding-api';
 import type { ServiceAlert } from './alert-bar';
 import { useWhatsappConnected } from './service-status';
 import { useCalendarAlert } from './use-calendar-alert';
+import { usePlanEndAlert } from './use-plan-end-alert';
 import { usePushAlert } from './use-push-alert';
 
 function useWhatsappAlert(): ServiceAlert | null {
@@ -21,6 +22,6 @@ function useWhatsappAlert(): ServiceAlert | null {
 
 /** What stops the service, most serious first. The panel shows only the first one. */
 export function useServiceAlerts(): ServiceAlert[] {
-  const alerts = [useWhatsappAlert(), useCalendarAlert(), usePushAlert()];
+  const alerts = [useWhatsappAlert(), useCalendarAlert(), usePlanEndAlert(), usePushAlert()];
   return alerts.filter((alert): alert is ServiceAlert => alert !== null);
 }

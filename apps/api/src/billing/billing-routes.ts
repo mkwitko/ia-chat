@@ -74,6 +74,8 @@ function readBilling(request: FastifyRequest, enabled: boolean) {
       subscribed: row.billingSubscriptionId !== null,
       /** Courtesy account: active, nothing to charge; no plan choice. */
       complimentary: complimentary(row),
+      /** H-183: when the courtesy plan ends (the panel warns from 7 days before), or null. */
+      planEndsAt: row.planEndsAt,
       documentSet: row.document !== null,
       overdueSince: row.billingOverdueSince,
       invoiceUrl: row.billingInvoiceUrl,

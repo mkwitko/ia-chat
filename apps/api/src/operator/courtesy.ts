@@ -44,7 +44,16 @@ export async function grantCourtesy(request: FastifyRequest, reply: FastifyReply
   if (!operatorId) throw new Error('operator guard missing');
   await db.client.tenant.update({
     where: { id: tenantId },
-    data: { plan: Plan[plan], setupFee, status: TenantStatus.active, planEndsAt },
+    data: {
+      plan: Plan[plan],
+      setupFee,
+      status: TenantStatus.active,
+      planEndsAt,
+      // H-183: a new end date starts the owner's end-of-plan notices over.
+      planNoticeWeekSentAt: null,
+      planNoticeDaySentAt: null,
+      planNoticeEndedSentAt: null,
+    },
   });
   await db.withTenant(tenantId, (tx) =>
     auditOperator(tx, {

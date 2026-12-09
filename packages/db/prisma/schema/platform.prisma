@@ -60,6 +60,10 @@ model Tenant {
   limits                 Json         @default("{}")
   /// H-169: the operator courtesy plan holds until here; the sweep then restricts the account. Null = no end date.
   planEndsAt             DateTime?    @map("plan_ends_at") @db.Timestamptz
+  /// H-183: each end-of-plan notice (7 days, 1 day, the end) goes to the owner once; granting the plan again clears them.
+  planNoticeWeekSentAt   DateTime?    @map("plan_notice_week_sent_at") @db.Timestamptz
+  planNoticeDaySentAt    DateTime?    @map("plan_notice_day_sent_at") @db.Timestamptz
+  planNoticeEndedSentAt  DateTime?    @map("plan_notice_ended_sent_at") @db.Timestamptz
   /// S-05 (RF-80): legacy trial end; null = no trial. No new trial starts (owner decision, 30/11/2026).
   trialEndsAt            DateTime?    @map("trial_ends_at") @db.Timestamptz
   /// S-05 (RF-88): when the sweep turned the assistant off; the data is kept 30 days from here.

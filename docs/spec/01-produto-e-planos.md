@@ -64,7 +64,7 @@ A estrutura proposta no master prompt faz sentido com três ajustes:
 | Pro | Consultório + mensagens automáticas (alerta de retorno, reativação, pedido de avaliação, follow-up de falta e de interessado), relatório de dinheiro recuperado, leitura de documento ou carteirinha, resumo de pedido médico ou exame (desligado até o dono ligar), CRM administrativo, relatório de qualidade | 1.000 conversas |
 | Clínica | Pro + vários profissionais e agendas, equipe e permissões, salas e equipamentos, relatórios por profissional | 1.000 conversas com 2 profissionais; cada profissional a mais soma 250 conversas |
 
-Conta liberada à mão pelo operador (cortesia, H-169): o plano vale por um número de meses escolhido por ele (1 a 36) e, no fim, a conta volta ao estado sem plano (restrita, assistente desligado, sem cobrança automática), até assinar pelo fluxo normal.
+Conta liberada à mão pelo operador (cortesia, H-169): o plano vale por um número de meses escolhido por ele (1 a 36) e, no fim, a conta volta ao estado sem plano (restrita, assistente desligado, sem cobrança automática), até assinar pelo fluxo normal. O dono é avisado por e-mail e push 7 dias antes, 1 dia antes e no fim (H-183), e o painel mostra uma faixa nos últimos 7 dias.
 
 "Conversa" para franquia: sequência de mensagens com o mesmo paciente sem intervalo maior que 24 horas.
 
