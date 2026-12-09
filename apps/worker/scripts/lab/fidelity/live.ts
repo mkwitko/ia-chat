@@ -1,4 +1,4 @@
-import { aiEnvSchema, gatewayModelResolver, Provider, typeSafeJudge, type ModelRef } from '@app/ai';
+import { aiEnvSchema, Provider, typeSafeJudge, type ModelRef } from '@app/ai';
 import {
   appendRecord,
   createBudget,
@@ -9,6 +9,7 @@ import {
 } from '@app/ai/lab';
 import type { Db } from '@app/db';
 import * as z from 'zod';
+import { labResolver } from '../free.ts';
 import { judgeInput } from '../judge-input.ts';
 import { RunSource, type FidelityRecord } from '../record.ts';
 import { allJobs, jobOf } from '../recorded.ts';
@@ -60,7 +61,7 @@ export function liveRunner(deps: LiveDeps) {
   ): Promise<LiveResult> => {
     const budget = createBudget({ maxUsd: options.maxUsd, maxNeurons: deps.maxNeurons });
     const aiEnv = aiEnvSchema.parse(deps.env);
-    const resolver = gatewayModelResolver(aiEnv);
+    const resolver = labResolver(aiEnv);
     const jev = aiEnv.TYPESAFE_API_KEY ? typeSafeJudge(aiEnv.TYPESAFE_API_KEY) : null;
     const judge = reviewJudge({ env: deps.env, budget, db: deps.db });
     const wiringOf = (model: string): LabWiring => ({
