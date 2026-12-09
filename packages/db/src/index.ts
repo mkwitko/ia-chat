@@ -99,9 +99,7 @@ export {
 export * from './calendar/link.ts';
 export * from './calendar/reconcile.ts';
 export { restoreEvent } from './calendar/sync.ts';
-export * from './diagnosis/store.ts';
-export * from './diagnosis/tool-calls.ts';
-export { operatorDiagnoses, type OperatorDiagnosis } from './diagnosis/operator.ts';
+export * from './diagnosis/index.ts';
 export { listUpcoming } from './agenda/upcoming.ts';
 export { loadScope, slotsIn } from './agenda/availability.ts';
 export {
