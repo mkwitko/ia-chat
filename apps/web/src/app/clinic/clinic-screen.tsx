@@ -18,6 +18,8 @@ import type { SummaryItem } from '../screens/summary-list';
 import { HelpArticle } from '../screens/screen-help';
 import { SummaryScreen } from '../screens/summary-screen';
 import { useServices } from '../setup/setup-api';
+import { useSetupCheck } from '../setup-check/setup-check-api';
+import { SetupCheckCard } from '../setup-check/setup-check-card';
 import { useQrStatus } from '../whatsapp/qr-api';
 import { useWhatsappStatus } from '../whatsapp/whatsapp-api';
 import { ActivateCard } from './activate-card';
@@ -134,14 +136,22 @@ function useRunningItems(): SummaryItem[] {
 /** Meu consultório (owner, 26/11/2026): a summary, one row per topic, each opening its editor. */
 export function ClinicScreen() {
   const items = [...useAboutItems(), ...useRunningItems()];
-  const ready = items.every((item) => item.summary && item.summary.status !== TopicStatus.todo);
+  // H-128: also no blocker of the setup check (a visible service, someone to perform it).
+  const blocked = useSetupCheck().data?.blocked ?? true;
+  const done = items.every((item) => item.summary && item.summary.status !== TopicStatus.todo);
+  const ready = done && !blocked;
   return (
     <SummaryScreen
       title={Copy.title}
       intro={Copy.intro}
       items={items}
       help={HelpArticle.clinic}
-      top={<ActivateCard ready={ready} />}
+      top={
+        <>
+          <ActivateCard ready={ready} />
+          <SetupCheckCard />
+        </>
+      }
     />
   );
 }

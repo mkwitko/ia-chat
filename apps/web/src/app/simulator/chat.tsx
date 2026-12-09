@@ -60,6 +60,11 @@ export function Used({ reply }: Readonly<{ reply: SimulationReply }>) {
           </li>
         ))}
       </ul>
+      {reply.action && (
+        <p className="font-medium text-foreground">
+          {Copy.wouldDo} {reply.action}
+        </p>
+      )}
       {reply.handoff && <p className="font-medium text-attention">{Copy.handoff}</p>}
     </div>
   );

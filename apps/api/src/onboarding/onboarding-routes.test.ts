@@ -103,6 +103,13 @@ describe('progress', () => {
     await call('PUT', '/api/availability', {
       rules: [{ weekday: 2, start: '07:00', end: '20:00' }],
     });
+    // H-128: a service the patient can see is the third thing it needs.
+    expect((await activate()).json()).toEqual({ error: 'services_required' });
+    await ctx.db.withTenant(tenantId, (tx) =>
+      tx.service.create({
+        data: { tenantId, name: 'Avaliação', durationMinutes: 60, priceCents: 18_000 },
+      }),
+    );
     // Owner, 03/12/2026: in setup, activation goes through billing (it charges the first month).
     expect((await activate()).json()).toEqual({ error: 'first_month_required' });
     await ctx.db.client.tenant.update({

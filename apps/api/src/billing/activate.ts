@@ -35,7 +35,7 @@ export async function activate(
   provider: BillingProvider,
 ) {
   const tenant = tenantOf(request);
-  const blocked = await tenant.withTenant((tx) => activationBlocked(tx));
+  const blocked = await tenant.withTenant((tx) => activationBlocked(tx, tenant.tenantId));
   if (blocked) return failContract(reply, blocked);
   const row = await readTenant(tenant);
   if (!row.billingSubscriptionId && !complimentary(row)) {
