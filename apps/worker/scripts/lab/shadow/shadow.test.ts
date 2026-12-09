@@ -15,6 +15,10 @@ const HOLDOUT_ALLOWED = new Set([
   'shadow/run-shadow.ts',
   'gold.ts',
   'gold-set.ts',
+  // H-137: the gold set's holdout guard (checksum and no-leak check).
+  'holdout.ts',
+  // H-137: the page where the owner labels the gold set's holdout (never the sheet).
+  'gold-page.ts',
 ]);
 const PROTECTED = /holdout/i;
 const SKIPPED_DIRS = new Set(['fixtures', 'data', 'labels']);
