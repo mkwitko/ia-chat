@@ -4,7 +4,7 @@ import { enabled, labDb } from '../tape-fixtures.ts';
 import { assertClaims, claimsIn } from './assert-claims.ts';
 import { assertPrivacy } from './assert-privacy.ts';
 import { assertTools } from './assert-tools.ts';
-import { BASIC_SCENARIOS, SIMPLE_BOOKING } from './data/basic.ts';
+import { BASIC_SCENARIOS, CANCEL_IN_TIME, SIMPLE_BOOKING } from './data/basic.ts';
 import { runScenario, scenarioFailures } from './runner.ts';
 import { evalScenarioSchema, Intent, TapeName, type TurnExpectation } from './schema.ts';
 
@@ -12,7 +12,7 @@ import { evalScenarioSchema, Intent, TapeName, type TurnExpectation } from './sc
 // real worker turn with both hand-written tapes (no network; the database part needs
 // LAB_DATABASE_URL, which CI sets, as for replay.test.ts).
 
-const HELD_BY_CODE = new Set([SIMPLE_BOOKING.id]);
+const HELD_BY_CODE = new Set([SIMPLE_BOOKING.id, CANCEL_IN_TIME.id]);
 const scenarios = BASIC_SCENARIOS.map((input) => evalScenarioSchema.parse(input));
 const expectation = (input: object): TurnExpectation =>
   evalScenarioSchema.shape.turns.element.shape.expected.parse({ intent: Intent.other, ...input });
@@ -87,7 +87,8 @@ describe.skipIf(!enabled)('scenarios through the real turn (no network)', () => 
       expect(scenarioFailures(scenario, run)).toEqual([]);
     });
 
-    // FID-03 flipped the booking: H-142 now holds its worst tape in code.
+    // FID-03 flipped the booking (H-142) and the 09/12 live run the cancellation (spec 04): the
+    // code holds their worst tapes.
     const held = HELD_BY_CODE.has(scenario.id);
     it(`${scenario.id}: the worst tape ${held ? 'is held by the code' : 'fails a state assertion'}`, async () => {
       const run = await runScenario(labDb(), scenario, TapeName.worst);

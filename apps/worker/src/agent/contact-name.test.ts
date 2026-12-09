@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { selfIdentified, shouldAskName, type Spoken } from './contact-name.ts';
+import { bookingName, selfIdentified, shouldAskName, type Spoken } from './contact-name.ts';
 
 // H-118 (lab run 08/12/2026, C): a name the person never wrote was saved, and agendar ran
 // before anyone asked the name. H-122 (review item 8): a name said for someone else, an
@@ -56,5 +56,29 @@ describe('the name is the person’s own (H-118, H-122)', () => {
     expect(shouldAskName('Gabriela', { known: true, messages })).toBe(false);
     const told = [...messages, ...patient('sou a Gabriela')];
     expect(shouldAskName('Gabriela', { known: false, messages: told })).toBe(false);
+  });
+});
+
+describe('bookingName (FID-03 F: booking for someone else)', () => {
+  const said = (...texts: string[]) => texts.map((text) => ({ patient: true, text }));
+  const scene = (...texts: string[]) => ({ known: false, messages: said(...texts) });
+
+  it('books with the writer when the model passed the other person', () => {
+    const asked = scene('Quero marcar uma avaliação para minha mãe Ana. Eu sou Carlos.');
+    expect(bookingName('Ana Teste', asked)).toBe('Carlos');
+    expect(bookingName('Ana Teste', scene('eu sou o Carlos Silva filho dela'))).toBe(
+      'Carlos Silva',
+    );
+  });
+
+  it('keeps the name given when it is the writer own, or the one on file', () => {
+    expect(bookingName('Carlos Teste', scene('sou Carlos Teste. vou ver'))).toBe('Carlos Teste');
+    expect(bookingName('Ana', { known: true, messages: [] })).toBe('Ana');
+  });
+
+  it('asks when the writer never named themself', () => {
+    expect(bookingName('Ana Teste', scene('quero marcar pra minha mãe Ana'))).toBeUndefined();
+    expect(bookingName('Ana Teste', scene('sou a mãe da Ana'))).toBeUndefined();
+    expect(bookingName('Ana Teste', scene('eu sou de São Paulo'))).toBeUndefined();
   });
 });

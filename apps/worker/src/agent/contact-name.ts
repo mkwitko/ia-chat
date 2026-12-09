@@ -105,6 +105,36 @@ export function shouldAskName(name: string, scene: NameScene): boolean {
   return !scene.known && !selfIdentified(name, scene.messages);
 }
 
+const CAPITALISED = /^\p{Lu}/u;
+
+/**
+ * FID-03 live run: "marcar para minha mãe Ana. Eu sou Carlos." The model passed the mother's name
+ * to `agendar`, which asked a name the person had already given. The name written after "sou",
+ * "me chamo" (first word capitalised, then the capitalised ones after it) is the writer's.
+ */
+export function selfStatedName(messages: readonly Spoken[]): string | undefined {
+  const names = messages
+    .filter((one) => one.patient)
+    .flatMap(({ text }) => [...text.matchAll(SELF_MARKER)].map((match) => markedName(match[1])));
+  return names.findLast((name) => name !== undefined);
+}
+
+/** "Carlos Silva filho dela" -> "Carlos Silva": the capitalised words from the first. */
+function markedName(raw = ''): string | undefined {
+  const words = raw.trim().split(/\s+/);
+  const end = words.findIndex((word) => !CAPITALISED.test(word));
+  const kept = words.slice(0, end === -1 ? MAX_NAME_WORDS : Math.min(end, MAX_NAME_WORDS));
+  const first = plainWords(kept[0] ?? '')[0] ?? '';
+  if (!first || RELATION.has(first)) return undefined;
+  const name = kept.join(' ');
+  return looksLikeName(name) ? name : undefined;
+}
+
+/** The name to book with: the one given, or the writer's own when that one is someone else's. */
+export function bookingName(name: string, scene: NameScene): string | undefined {
+  return shouldAskName(name, scene) ? selfStatedName(scene.messages) : name;
+}
+
 type NameContext = Pick<ToolContext, 'db' | 'tenantId' | 'contactId' | 'conversationId'>;
 const SPOKEN = [MessageAuthor.patient, MessageAuthor.ai, MessageAuthor.human];
 

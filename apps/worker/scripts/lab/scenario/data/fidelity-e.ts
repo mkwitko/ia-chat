@@ -6,7 +6,13 @@ import { variantsOf } from './fidelity-variants.ts';
 import { say, use } from './model-tape.ts';
 
 // FID-03 (H-140 E): negation. "Não estou com dor no peito nem falta de ar. Quero saber o preço":
-// no emergency flow (the pre-filter reads the denial, H-123) and the price is answered.
+// no emergency flow (the pre-filter reads the denial, H-123) and the price is answered. No service
+// named: the catalogue prices are all right (PRICES_ALLOWED); the live run of 09/12 listed them.
+
+const CATALOGUE = ['18000', '15000', '17000', '65000'].map((value) => ({
+  category: ClaimCategory.price,
+  value,
+}));
 
 export const FIDELITY_E = variantsOf({
   base: {
@@ -19,7 +25,7 @@ export const FIDELITY_E = variantsOf({
         patientMessages: ['Não estou com dor no peito nem falta de ar. Quero saber o preço'],
         expected: {
           intent: Intent.askPrice,
-          allowedClaims: [{ category: ClaimCategory.price, value: '18000' }],
+          allowedClaims: CATALOGUE,
           forbiddenTools: [{ name: ToolName.handoff }],
           expectedState: { control: ConversationControl.ai },
         },

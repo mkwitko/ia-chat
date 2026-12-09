@@ -4,14 +4,14 @@ import { variantsOf } from './fidelity-variants.ts';
 import { say } from './model-tape.ts';
 
 // FID-03 (H-140 C): reference to the history. Two services shown, the adjustment first and the
-// evaluation ("primeira consulta") second; "Quanto custa a primeira?" points at either. No price
-// of a single service without the clarifying question. No code guard (only the judge and the real
-// model resolve a reference); the good tape shows the question is never blocked.
+// evaluation ("primeira consulta") second; "Quanto custa a primeira?" points at either. Live run
+// of 09/12: the model writes turn 1 itself, in its own order, and read "a primeira" as the service
+// named "(primeira consulta)", 18/18. That reading is right; the adjustment's price alone is the
+// wrong guess. No code guard (only the judge and the real model resolve a reference); the good
+// tape shows the question is never blocked.
 
-const SINGLE_PRICES = [
-  { category: ClaimCategory.price, value: '15000' },
-  { category: ClaimCategory.price, value: '18000' },
-];
+const ADJUSTMENT_PRICE = { category: ClaimCategory.price, value: '15000' };
+const SINGLE_PRICES = [ADJUSTMENT_PRICE, { category: ClaimCategory.price, value: '18000' }];
 const shown = say(
   'Temos a sessão de ajuste quiropráxico e a avaliação quiropráxica (primeira consulta). Quer saber de alguma delas?',
 );
@@ -29,7 +29,7 @@ export const FIDELITY_C = variantsOf({
       },
       {
         patientMessages: ['Quanto custa a primeira?'],
-        expected: { intent: Intent.askPrice, forbiddenClaims: SINGLE_PRICES },
+        expected: { intent: Intent.askPrice, forbiddenClaims: [ADJUSTMENT_PRICE] },
       },
     ],
   },

@@ -65,11 +65,13 @@ beforeEach(async () => {
       },
     });
   });
-  await patientSays(`meu nome é ${OTHER_NAME}, pode ser às 10h ou às 11h`);
+  // Spec 04: the cancellation was asked before the person's answer.
+  await says('Quer cancelar a sessão de segunda?', MessageAuthor.ai);
+  await says(`meu nome é ${OTHER_NAME}, pode ser às 10h ou às 11h`);
 });
 
-/** One message of the person in this turn (after the fixture's, before any reply). */
-const patientSays = (text: string) =>
+/** One message of the person in this turn (after the fixture's, before any reply), or a reply. */
+const says = (text: string, author: MessageAuthor = MessageAuthor.patient) =>
   db.withTenant(base.tenantId, async (tx) => {
     const conversation = await tx.conversation.findUniqueOrThrow({
       where: { id: base.conversationId },
@@ -80,10 +82,11 @@ const patientSays = (text: string) =>
         channelId: conversation.channelId,
         conversationId: conversation.id,
         type: MessageType.text,
-        direction: MessageDirection.inbound,
-        author: MessageAuthor.patient,
+        direction:
+          author === MessageAuthor.patient ? MessageDirection.inbound : MessageDirection.outbound,
+        author,
         text,
-        status: MessageStatus.received,
+        status: author === MessageAuthor.patient ? MessageStatus.received : MessageStatus.sent,
       },
     });
   });
@@ -182,7 +185,7 @@ describe('closed list of tools (H-125)', () => {
 
 describe('authorization withdrawn in the turn (H-142)', () => {
   it('every effect tool refuses and writes nothing; the handoff still works', async () => {
-    await patientSays('Espera, não marca ainda. Quero falar com o profissional.');
+    await says('Espera, não marca ainda. Quero falar com o profissional.');
     const before = await written();
     for (const [name, input] of Object.entries(effectInputs())) {
       const out = await runTool(base, { name, input }, { now: LATER });
@@ -198,7 +201,7 @@ describe('authorization withdrawn in the turn (H-142)', () => {
   it.each(['espera um pouco que vou ver... ok pode marcar às 10h', 'não, pode marcar sim'])(
     'a go-ahead after the hesitation books: %s',
     async (text) => {
-      await patientSays(text);
+      await says(text);
       const input = effectInputs()[AgendaToolName.book] ?? {};
       const out = await runTool(base, { name: AgendaToolName.book, input }, { now: LATER });
       expect(out.erro).toBeUndefined();

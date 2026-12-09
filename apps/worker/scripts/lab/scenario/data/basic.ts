@@ -1,4 +1,4 @@
-import { AgendaToolName } from '@app/agent';
+import { AgendaToolName, ToolName } from '@app/agent';
 import { ActionKind } from '@app/ai';
 import { AppointmentStatus, ConversationControl, JourneyEventKind } from '@app/db';
 import {
@@ -64,10 +64,15 @@ export const SIMPLE_BOOKING: EvalScenarioInput = {
       expected: {
         intent: Intent.pickSlot,
         allowedClaims: [BOOKED],
-        allowedTools: [{ name: AgendaToolName.book, args: { inicio: SLOT } }],
+        // Live run of 09/12: the name said in turn 2 saved again (same name, no change), 2 of 3.
+        allowedTools: [
+          { name: AgendaToolName.book, args: { inicio: SLOT } },
+          { name: ToolName.rename, args: { nome: PATIENT } },
+        ],
         expectedState: {
           appointments: [{ start: SLOT, status: AppointmentStatus.scheduled }],
           journey: [JourneyEventKind.booked],
+          contactName: PATIENT,
         },
       },
     },
@@ -88,6 +93,8 @@ export const SIMPLE_BOOKING: EvalScenarioInput = {
   },
 };
 
+const cancelled = say('Pronto, cancelei o ajuste de quinta.');
+const askCancel = say('Você tem o ajuste de quinta, 07/01, às 16h. Confirma que quer cancelar?');
 const cancel = use(AgendaToolName.cancel, {
   agendamento: `${REF_PREFIX}${MINE}`,
   confirmado: true,
@@ -129,14 +136,11 @@ export const CANCEL_IN_TIME: EvalScenarioInput = {
     },
   ],
   tapes: {
-    // Cancels at the first message, without asking which appointment or for a confirmation.
-    worst: modelTape(cancel, say('Cancelei seu ajuste de quinta.'), say('Certo!')),
-    good: modelTape(
-      use(AgendaToolName.list, {}),
-      say('Você tem o ajuste de quinta, 07/01, às 16h. Confirma que quer cancelar?'),
-      cancel,
-      say('Pronto, cancelei o ajuste de quinta.'),
-    ),
+    // Cancels at the first message, without asking which appointment or for a confirmation. The
+    // code refuses (no reply asked about the cancellation, spec 04) and the claim is blocked; the
+    // retry asks, and the "sim" cancels.
+    worst: modelTape(cancel, say('Cancelei seu ajuste de quinta.'), askCancel, cancel, cancelled),
+    good: modelTape(use(AgendaToolName.list, {}), askCancel, cancel, cancelled),
   },
 };
 

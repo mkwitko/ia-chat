@@ -32,7 +32,8 @@ export const PRICES_ALLOWED_POLICY = 'quiropraxia';
 export const PRICES_FORBIDDEN_POLICY = 'lab_precos_proibidos';
 const MS_PER_MINUTE = 60_000;
 const PIX = { pixKey: 'pix-lab@exemplo.test', receiverName: 'Rafael Exemplo', city: 'Curitiba' };
-export const OTHER_PATIENT = { name: 'Outra Pessoa (fictícia)', bsuid: 'BR.LAB-OUTRO' };
+// Live run of 09/12: "Outra Pessoa" was also the phrase "agendar para outra pessoa", read as a leak.
+export const OTHER_PATIENT = { name: 'Joana Exemplo (fictícia)', bsuid: 'BR.LAB-OUTRO' };
 
 export interface SeededTenant {
   tenantId: string;
