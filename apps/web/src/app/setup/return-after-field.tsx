@@ -14,16 +14,26 @@ const COMMON_DAYS = [ONE_MONTH, TWO_MONTHS, THREE_MONTHS, SIX_MONTHS] as const;
 export const returnOptions = (current: number | null): number[] =>
   [...new Set([...COMMON_DAYS, ...(current === null ? [] : [current])])].sort((a, b) => a - b);
 
+interface ReturnAfterProps {
+  value: number | null;
+  onChange: (days: number | null) => void;
+  /** H-135: the package form reuses the field with its own id and words. */
+  id?: string;
+  copy?: { after: (days: number) => string; hint: string };
+}
+
 export function ReturnAfterField({
   value,
   onChange,
-}: Readonly<{ value: number | null; onChange: (days: number | null) => void }>) {
+  id = 'service-return-after',
+  copy = { after: Copy.returnAfter, hint: Copy.returnHint },
+}: Readonly<ReturnAfterProps>) {
   return (
     <div className="grid gap-2">
-      <Label htmlFor="service-return-after">{Copy.returnLabel}</Label>
+      <Label htmlFor={id}>{Copy.returnLabel}</Label>
       <select
-        id="service-return-after"
-        aria-describedby="service-return-after-hint"
+        id={id}
+        aria-describedby={`${id}-hint`}
         className="h-11 w-fit max-w-full rounded-lg border border-line-strong bg-card px-3 text-base"
         value={value === null ? OFF : String(value)}
         onChange={(event) => {
@@ -33,12 +43,12 @@ export function ReturnAfterField({
         <option value={OFF}>{Copy.returnOff}</option>
         {returnOptions(value).map((days) => (
           <option key={days} value={days}>
-            {Copy.returnAfter(days)}
+            {copy.after(days)}
           </option>
         ))}
       </select>
-      <p id="service-return-after-hint" className="text-sm text-muted-foreground">
-        {Copy.returnHint}
+      <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+        {copy.hint}
       </p>
     </div>
   );

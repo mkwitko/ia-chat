@@ -105,3 +105,4 @@ export {
 } from './facts/facts.ts';
 export * from './setup-check/setup-check.ts';
 export * from './recovery/index.ts';
+export * from './satisfaction/satisfaction.ts';

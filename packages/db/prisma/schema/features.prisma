@@ -37,6 +37,7 @@ enum FeatureKey {
   session_pix_charge
   daily_summary
   service_discounts
+  satisfaction_survey
 }
 
 /// H-52 (spec 05, "Alternativa sem integração"): the professional's own Pix key for the patient's

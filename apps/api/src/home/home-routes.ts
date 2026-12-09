@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { tenantOf } from '../setup/guarded.ts';
 import { readHome } from './home-view.ts';
+import { UNHAPPY_SEEN_PATH, unhappySeen } from './unhappy.ts';
 
 const PATH = '/api/home';
 const FIRST_BOOKING_PATH = '/api/home/first-booking-seen';
@@ -10,6 +11,7 @@ const FIRST_BOOKING_PATH = '/api/home/first-booking-seen';
 export function registerHomeRoutes(app: FastifyInstance): void {
   app.get(PATH, { preHandler: requireTenant() }, home);
   app.post(FIRST_BOOKING_PATH, { preHandler: requireTenant() }, firstBookingSeen);
+  app.post(UNHAPPY_SEEN_PATH, { preHandler: requireTenant() }, unhappySeen);
 }
 
 /** The "first booking" card is closed for the whole account, once (the first close wins). */

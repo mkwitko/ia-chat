@@ -29,7 +29,7 @@ beforeAll(async () => {
       data: {
         businessProfile: {
           packages: [
-            { name: 'Pacote 4 sessões', priceCents: 80_000, sessions: 4 },
+            { name: 'Pacote 4 sessões', priceCents: 80_000, sessions: 4, returnAfterDays: 30 },
             { name: 'Avulso', priceCents: 20_000 },
           ],
         },
@@ -74,6 +74,11 @@ describe('client packages', () => {
     const created = await call('POST', base, { payload: purchase });
     expect(created.statusCode).toBe(200);
     const { id } = created.json<{ id: string }>();
+    // H-135: the professional's return interval is copied from the profile, never from the body.
+    const stored = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.clientPackage.findUniqueOrThrow({ where: { id } }),
+    );
+    expect(stored.returnAfterDays).toBe(30);
 
     const adjust = (delta: number) =>
       call('POST', `${base}/${id}/adjust`, { payload: { delta, reason: 'courtesy' } });

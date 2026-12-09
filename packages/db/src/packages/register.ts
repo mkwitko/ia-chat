@@ -12,6 +12,8 @@ export interface PackagePurchase {
   /** Local date, `YYYY-MM-DD`. */
   purchasedOn: string;
   paid: boolean;
+  /** H-135: the profile package's return interval, copied like the rest. */
+  returnAfterDays?: number | null;
 }
 
 const MIDNIGHT_UTC = 'T00:00:00Z';

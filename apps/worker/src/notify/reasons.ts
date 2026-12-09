@@ -19,6 +19,8 @@ export const NotifyReason = {
   depositExpired: 'deposit_expired',
   /** H-53: the patient sent what looks like the receipt of a pending deposit. */
   receiptReceived: 'receipt_received',
+  /** H-134: a client answered "Poderia melhorar" after the visit. Private: only the professional. */
+  unhappyVisit: 'unhappy_visit',
 } as const;
 export type NotifyReason = (typeof NotifyReason)[keyof typeof NotifyReason];
 
@@ -97,6 +99,10 @@ const COPY: Record<NotifyReason, Copy> = {
   deposit_expired: {
     title: 'Sinal não pago, horário liberado',
     body: 'O prazo do sinal acabou e o horário foi liberado, mas o assistente não pôde avisar o cliente. Toque para falar com ele.',
+  },
+  unhappy_visit: {
+    title: 'Um cliente disse que o atendimento poderia melhorar',
+    body: 'A resposta ficou só com você. Toque para abrir a conversa, se quiser falar com ele.',
   },
   no_show: {
     title: 'Cliente faltou',

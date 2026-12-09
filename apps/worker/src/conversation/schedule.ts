@@ -17,7 +17,7 @@ export function turnDelayMs(now: Date, pendingSince: Date): number {
   return Math.max(0, Math.min(QUIET_MS, cap));
 }
 
-interface ConversationState {
+export interface ConversationState {
   id: string;
   tenantId: string;
   control: ConversationControl;

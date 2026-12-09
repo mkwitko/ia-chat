@@ -45,6 +45,15 @@ export interface EndingPackage {
   remaining: number;
 }
 
+/** H-134: a client answered "Poderia melhorar"; it stays until someone closes it. */
+export interface UnhappyVisit {
+  id: string;
+  contactId: string;
+  conversationId: string | null;
+  patientName: string | null;
+  answeredAt: string;
+}
+
 export interface HomeView {
   timezone: string;
   /** `conversations` is the same count as Resultados' "Conversas" (active this month). */
@@ -62,6 +71,7 @@ export interface HomeView {
     unanswered: number;
     toMark: HomeAppointment[];
     endingPackages: EndingPackage[];
+    unhappy: UnhappyVisit[];
   };
   today: HomeAppointment[];
   toConfirm: HomeAppointment[];
@@ -82,6 +92,16 @@ export function useFirstBookingSeen() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => api<{ seen: boolean }>('/api/home/first-booking-seen', { method: POST }),
+    onSettled: () => client.invalidateQueries({ queryKey: HOME_KEY }),
+  });
+}
+
+/** H-134: closes the "Poderia melhorar" item for the whole account. */
+export function useUnhappySeen() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api<{ seen: boolean }>(`/api/home/unhappy/${id}/seen`, { method: POST }),
     onSettled: () => client.invalidateQueries({ queryKey: HOME_KEY }),
   });
 }

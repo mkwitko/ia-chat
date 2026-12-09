@@ -189,4 +189,9 @@ export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: str
       period: DayPeriod.morning,
     },
   });
+  // JOR-07 (H-134): one answer (a score only) to the question after a visit.
+  const visit = await tx.appointment.findFirstOrThrow({ where: { contactId: ids.contactId } });
+  await tx.satisfactionResponse.create({
+    data: { tenantId: ids.tenantId, contactId: ids.contactId, appointmentId: visit.id, score: 3 },
+  });
 }

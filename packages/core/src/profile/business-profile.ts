@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { RETURN_MAX_DAYS, RETURN_MIN_DAYS } from '../growth/return-alert.ts';
 
 // M-04 (spec 11): the business profile. One JSON column on the tenant (`business_profile`),
 // read by the assistant's prompt; prices of packages in whole cents, never from the model.
@@ -57,6 +58,11 @@ export const packageSchema = z
     priceCents: z.int().min(0),
     /** Sessions in the package; with it, the client's balance can be counted (research 09 #7). */
     sessions: z.int().min(1).max(PROFILE_LIMITS.packageSessions).optional(),
+    /**
+     * H-135: the professional's "lembrar de voltar depois de N dias" once the last session of
+     * the package is used (extends H-104). Never suggested by the model.
+     */
+    returnAfterDays: z.int().min(RETURN_MIN_DAYS).max(RETURN_MAX_DAYS).optional(),
   })
   .strict();
 export type BusinessPackage = z.infer<typeof packageSchema>;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { centsToInput, maskReais, parseReais } from '@/lib/money';
 import { FormActions, MaskedField, TextField } from '../setup/fields';
+import { ReturnAfterField } from '../setup/return-after-field';
 import type { BusinessPackage } from './profile-api';
 import { ProfileCopy as Copy } from './profile-copy';
 
@@ -19,13 +20,25 @@ function usePackageForm(initial: BusinessPackage | undefined) {
   const [name, setName] = useState(initial?.name ?? EMPTY);
   const [price, setPrice] = useState(initial ? centsToInput(initial.priceCents) : EMPTY);
   const [sessions, setSessions] = useState(initial?.sessions ? String(initial.sessions) : EMPTY);
+  const [returnAfter, setReturnAfter] = useState<number | null>(initial?.returnAfterDays ?? null);
   const item = (): BusinessPackage | null => {
     const priceCents = parseReais(price);
     const count = Number(sessions);
     if (priceCents === null || !name.trim()) return null;
-    return { name: name.trim(), priceCents, ...(count ? { sessions: count } : {}) };
+    const back = count && returnAfter !== null ? { returnAfterDays: returnAfter } : {};
+    return { name: name.trim(), priceCents, ...(count ? { sessions: count } : {}), ...back };
   };
-  return { name, setName, price, setPrice, sessions, setSessions, item };
+  return {
+    name,
+    setName,
+    price,
+    setPrice,
+    sessions,
+    setSessions,
+    returnAfter,
+    setReturnAfter,
+    item,
+  };
 }
 
 /** Add or edit one package: name, sessions (optional) and the price, masked in reais. */
@@ -51,6 +64,15 @@ export function PackageForm(props: Readonly<PackageFormProps>) {
         maxLength={80}
       />
       <PackageNumbers form={form} />
+      {/* H-135: only a package with sessions has a "last session". */}
+      {Number(form.sessions) > 0 && (
+        <ReturnAfterField
+          id="package-return-after"
+          value={form.returnAfter}
+          onChange={form.setReturnAfter}
+          copy={{ after: Copy.packageReturnAfter, hint: Copy.packageReturnHint }}
+        />
+      )}
       <FormActions
         pending={pending}
         disabled={form.item() === null}

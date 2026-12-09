@@ -22,6 +22,12 @@ export const QualityCopy = defineMessages({
     suggestionsEmpty: 'Nenhuma pergunta sem resposta nesta semana.',
     times: (count: number) => (count === 1 ? '1 vez' : `${String(count)} vezes`),
     answer: 'Responder na base de conhecimento',
+    satisfactionTitle: 'Como foi o atendimento',
+    satisfactionHint:
+      'Respostas dos clientes à pergunta depois do “Compareceu”. Quem respondeu “Poderia melhorar” aparece no Início.',
+    great: { title: 'Ótimo' },
+    good: { title: 'Bom' },
+    poor: { title: 'Poderia melhorar' },
   },
   [Locale.enUS]: {},
 });
