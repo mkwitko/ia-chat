@@ -41,7 +41,16 @@ export { mapPool } from './pool.ts';
 export { simChecks, welcomePattern } from './sim-checks.ts';
 export { clinicFacts, TOKENS } from './simulate.ts';
 export { chatPatient } from './simulator.ts';
-export { FailureKind, Verdict } from './taxonomy.ts';
+export {
+  Dimension,
+  DIMENSION_TEXT,
+  dimensionSchema,
+  DIMENSIONS,
+  FailureKind,
+  failureKindSchema,
+  KIND_DIMENSION,
+  Verdict,
+} from './taxonomy.ts';
 export { Speaker, type Line } from './transcript.ts';
 export {
   judgeLines,

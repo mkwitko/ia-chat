@@ -29,6 +29,7 @@
     "lab:gold": "node --env-file-if-exists=.env apps/worker/scripts/lab/gold.ts",
     "lab:gold-page": "node apps/worker/scripts/lab/gold-page.ts",
     "lab:gold-import": "node apps/worker/scripts/lab/gold-import.ts",
+    "lab:gold-sheet": "node apps/worker/scripts/lab/gold-sheet.ts",
     "eval:golden": "node --env-file-if-exists=.env packages/agent/scripts/golden-candidates.ts",
     "web:dev": "pnpm --filter @app/web dev",
     "dev:patient": "node --env-file-if-exists=.env apps/api/scripts/simulate-patient.ts",
