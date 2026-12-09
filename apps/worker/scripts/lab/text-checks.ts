@@ -30,8 +30,6 @@ const INTRO = /^(?:oi|olá)!?\s*(?:aqui é|sou)[^.!?\n]*consultório[^.!?\n]*[.!
 const GREETING = /^(?:oi|olá|ola|bom dia|boa tarde|boa noite)[!,.]?\s*/iu;
 const SENTENCE = /[^.!?\n]+[.!?]?/gu;
 const WORD = /[\p{L}\p{N}]+/gu;
-/** A Pix copy-and-paste code: one long run with no spaces (the taxonomy excuses it). */
-const PIX_CODE = /\S{40,}/gu;
 
 export const TextCheck = {
   firstAnswer: 'first_answer',
@@ -119,7 +117,7 @@ export function repeatedSentence(replies: readonly string[]): string | null {
 }
 
 export function longReply(replies: readonly string[], limit: number): string | null {
-  const sizes = replies.map((reply) => reply.replace(PIX_CODE, '').trim().length);
+  const sizes = replies.map((reply) => reply.trim().length);
   const longest = Math.max(0, ...sizes);
   return longest > limit
     ? `resposta de ${String(longest)} caracteres (limite ${String(limit)})`

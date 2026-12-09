@@ -41,17 +41,15 @@ Observações para o profissional:
 
 **3. Que dados tratamos**
 
-3.1. Nome, telefone do WhatsApp, mensagens e áudios que você envia, transcrição dos áudios, agendamentos, confirmações e, se houver, pagamento de sinal.
+3.1. Nome, telefone do WhatsApp, mensagens e áudios que você envia, transcrição dos áudios, agendamentos e confirmações.
 
 3.2. **Sua queixa.** Para nos preparar para o atendimento, o assistente pode perguntar o que te incomoda e há quanto tempo. Responder é opcional. Essa informação é dado de saúde (dado sensível, LGPD art. 11). Ela fica **só no texto da conversa**: não vai para cadastro, ficha, resumo ou relatório. A exceção são as perguntas antes da primeira consulta (item 3.4), que você responde num formulário próprio, se quiser.
 
 3.3. **Fotos que você enviar.** Quando o profissional ativa a leitura de imagens, a inteligência artificial lê fotos que você mandar para facilitar o atendimento, e o resultado só é usado depois que o profissional confere:
 
-a) comprovante de Pix: valor, data e quem recebeu, para o profissional conferir o pagamento do sinal. Quem confirma o pagamento é sempre o profissional;
+a) documento de identidade ou carteirinha do plano de saúde: nome, CPF e data de nascimento, que o profissional pode levar para o seu cadastro;
 
-b) documento de identidade ou carteirinha do plano de saúde: nome, CPF e data de nascimento, que o profissional pode levar para o seu cadastro;
-
-c) pedido médico ou exame: um resumo curto do que está escrito, visto só pelo profissional. Esse resumo é dado de saúde (dado sensível, LGPD art. 11), não vai para o assistente, para relatórios nem para registros técnicos, e é apagado junto com a foto.
+b) pedido médico ou exame: um resumo curto do que está escrito, visto só pelo profissional. Esse resumo é dado de saúde (dado sensível, LGPD art. 11), não vai para o assistente, para relatórios nem para registros técnicos, e é apagado junto com a foto.
 
 O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras fotos e documentos não são analisados.
 
@@ -63,7 +61,7 @@ O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras 
 | --- | --- |
 | Responder, agendar, confirmar e lembrar o atendimento | Procedimentos preliminares e execução de contrato (art. 7º, V) |
 | Saber o motivo da consulta para preparar o atendimento | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
-| Ler comprovante de Pix e documento enviados por foto, para conferir o sinal e o cadastro | Procedimentos preliminares e execução de contrato (art. 7º, V) |
+| Ler documento e pedido médico ou exame enviados por foto, para o cadastro e o atendimento | Procedimentos preliminares e execução de contrato (art. 7º, V) |
 | Resumir pedido médico ou exame enviado por foto, para o profissional se preparar | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
 | Guardar as respostas das perguntas antes da primeira consulta, para o profissional se preparar | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
 | Mensagens de novidades, retorno ou campanhas | Só com seu consentimento (art. 7º, I), que você pode retirar |

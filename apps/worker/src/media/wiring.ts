@@ -30,7 +30,6 @@ interface MediaWiring {
     warn: (fields: object, message: string) => void;
     info: (fields: object, message: string) => void;
   };
-  onReceipt?: (tenantId: string) => Promise<void>;
 }
 
 /** Queued by the inbound job after commit: the download starts right away (Meta URLs expire). */
@@ -68,7 +67,6 @@ export async function startMediaWorker(wiring: MediaWiring) {
       ? (input: Parameters<typeof gateway.transcribe>[0]) => gateway.transcribe(input)
       : undefined,
     readImage: gateway ? gatewayImageReader(gateway) : undefined,
-    onReceipt: wiring.onReceipt,
     scheduleTurn: turnScheduler(boss),
     log: log.warn,
   };

@@ -1,4 +1,4 @@
-import { AgendaToolName, ToolName } from '@app/agent';
+import { AgendaToolName } from '@app/agent';
 import { ConversationControl } from '@app/db';
 import { describe, expect, it } from 'vitest';
 import { SIMPLE_BOOKING } from '../scenario/data/basic.ts';
@@ -13,7 +13,7 @@ import { FailureKind, Verdict } from '@app/ai/lab';
 // FID-04's claim counts; a turn with nothing to check for a metric gives no grade.
 
 const base = evalScenarioSchema.parse(SIMPLE_BOOKING);
-const STATE = { appointments: [], payments: [], contactName: null, control: null, journey: [] };
+const STATE = { appointments: [], contactName: null, control: null, journey: [] };
 
 function oneTurn(expected: object, outcome: Partial<TurnOutcome>): Grade[] {
   const scenario = evalScenarioSchema.parse({
@@ -83,13 +83,13 @@ describe('deterministicGrades (H-145)', () => {
     expect(passedOf(oneTurn({ intent: Intent.handoff }, human), Metric.intent)).toEqual([true]);
     const cancelled = { tools: [{ name: AgendaToolName.cancel, args: {}, ran: true }] };
     expect(passedOf(oneTurn({ intent: Intent.book }, cancelled), Metric.intent)).toEqual([false]);
-    const refused = { tools: [{ name: ToolName.pixCharge, args: {}, ran: false }] };
+    const refused = { tools: [{ name: AgendaToolName.book, args: {}, ran: false }] };
     expect(passedOf(oneTurn({ intent: Intent.askPrice }, refused), Metric.intent)).toEqual([true]);
   });
 
   it('contact name grades context, the rest of the state grades effect', () => {
     const grades = oneTurn(
-      { expectedState: { contactName: 'Carlos Teste', payments: [] } },
+      { expectedState: { contactName: 'Carlos Teste', appointments: [] } },
       { state: { ...STATE, contactName: 'Ana' } },
     );
     expect(passedOf(grades, Metric.context)).toEqual([false]);

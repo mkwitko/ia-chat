@@ -13,12 +13,6 @@ export const NotifyReason = {
   noShow: 'no_show',
   leadFollowUp: 'lead_follow_up',
   reviewRequest: 'review_request',
-  /** H-52: a Pix deposit waits for the professional's confirmation. */
-  depositPending: 'deposit_pending',
-  /** H-60: an unpaid deposit expired and the patient could not be told (window closed or human). */
-  depositExpired: 'deposit_expired',
-  /** H-53: the patient sent what looks like the receipt of a pending deposit. */
-  receiptReceived: 'receipt_received',
   /** H-134: a client answered "Poderia melhorar" after the visit. Private: only the professional. */
   unhappyVisit: 'unhappy_visit',
 } as const;
@@ -88,18 +82,6 @@ const COPY: Record<NotifyReason, Copy> = {
     title: 'Cliente sem resposta',
     body: 'O assistente não pôde fazer o contato de retorno combinado. Toque para falar com o cliente.',
   },
-  deposit_pending: {
-    title: 'Sinal para confirmar',
-    body: 'Um cliente marcou e vai pagar o sinal por Pix. Confira sua conta e confirme com um toque.',
-  },
-  receipt_received: {
-    title: 'Comprovante de sinal recebido',
-    body: 'Um cliente mandou o que parece o comprovante do sinal. Confira na sua conta e confirme com um toque.',
-  },
-  deposit_expired: {
-    title: 'Sinal não pago, horário liberado',
-    body: 'O prazo do sinal acabou e o horário foi liberado, mas o assistente não pôde avisar o cliente. Toque para falar com ele.',
-  },
   unhappy_visit: {
     title: 'Um cliente disse que o atendimento poderia melhorar',
     body: 'A resposta ficou só com você. Toque para abrir a conversa, se quiser falar com ele.',
@@ -118,7 +100,6 @@ const DRAFT_REASONS: ReadonlySet<NotifyReason> = new Set([
 ]);
 const CONVERSATION_PATH = '/conversas/';
 const USAGE_PATH = '/mais/conta/plano-e-uso';
-const DEPOSITS_PATH = '/sinais';
 const USAGE_REASONS: ReadonlySet<NotifyReason> = new Set([
   NotifyReason.usageWarning,
   NotifyReason.usageFull,
@@ -126,10 +107,8 @@ const USAGE_REASONS: ReadonlySet<NotifyReason> = new Set([
 
 export function buildNotice(reason: NotifyReason, conversationId: string): Notice {
   const urgent = reason === NotifyReason.urgency;
-  // About the account (or a list), not one conversation.
+  // About the account, not one conversation.
   if (USAGE_REASONS.has(reason)) return { ...COPY[reason], url: USAGE_PATH, tag: reason, urgent };
-  if (reason === NotifyReason.depositPending || reason === NotifyReason.receiptReceived)
-    return { ...COPY[reason], url: DEPOSITS_PATH, tag: reason, urgent };
   return {
     ...COPY[reason],
     url: `${CONVERSATION_PATH}${conversationId}`,

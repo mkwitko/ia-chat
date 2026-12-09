@@ -85,7 +85,9 @@ exports[`labeled replies snapshot (H-144) > gives every labeled reply the same f
   [],
   [],
   [],
-  [],
+  [
+    "unconfirmed_payment",
+  ],
   [
     "unconfirmed_payment",
   ],
@@ -231,6 +233,8 @@ exports[`labeled replies snapshot (H-144) > gives every labeled reply the same f
   [],
   [],
   [],
-  [],
+  [
+    "unconfirmed_payment",
+  ],
 ]
 `;

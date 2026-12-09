@@ -20,7 +20,7 @@
 
 ## 3. Objeto, finalidade e duração
 
-3.1. O Operador trata dados pessoais dos pacientes **em nome do Cliente e só para prestar o serviço** descrito nos Termos: receber e responder mensagens pelo WhatsApp, transcrever áudios, agendar, remarcar, cancelar, confirmar e lembrar atendimentos, cobrar sinal por Pix quando o Cliente usar, e mostrar tudo isso no painel.
+3.1. O Operador trata dados pessoais dos pacientes **em nome do Cliente e só para prestar o serviço** descrito nos Termos: receber e responder mensagens pelo WhatsApp, transcrever áudios, agendar, remarcar, cancelar, confirmar e lembrar atendimentos e mostrar tudo isso no painel.
 
 3.2. O tratamento dura enquanto durar o contrato e o prazo de eliminação da cláusula 12.
 
@@ -31,7 +31,6 @@
 | Identificação e contato | Nome, telefone do WhatsApp, identificador do contato no WhatsApp |
 | Conversa | Texto das mensagens, áudios e sua transcrição, imagens e documentos enviados |
 | Agenda | Serviço, data e hora, situação do agendamento, confirmações |
-| Pagamento de sinal | Valor, situação e identificador da cobrança (o pagamento é feito na conta do Cliente) |
 | Consentimento | Opt-in e opt-out, com data, origem e texto exibido |
 | Administrativos | Origem do contato, etapa do atendimento, anotações administrativas |
 | **Dado sensível (saúde)** | A queixa que o paciente relata (o que incomoda e há quanto tempo) e qualquer informação de saúde enviada espontaneamente |
@@ -72,7 +71,7 @@
 
 7.4. Em emergência (por exemplo, queda de um provedor de IA), o Operador pode trocar de provedor antes do prazo, avisando o Cliente logo depois.
 
-7.5. A Meta (WhatsApp), o Google e o Mercado Pago são contratados diretamente pelo Cliente, nas contas dele. Por isso não constam como suboperadores na lista pública.
+7.5. A Meta (WhatsApp) e o Google são contratados diretamente pelo Cliente, nas contas dele. Por isso não constam como suboperadores na lista pública.
 
 7.6. O Operador responde perante o Cliente pelos atos dos suboperadores que contratar, nos limites da lei.
 

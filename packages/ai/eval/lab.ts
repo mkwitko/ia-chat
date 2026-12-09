@@ -20,7 +20,7 @@ export {
   type Projection,
 } from './cost.ts';
 export { BUSY, CLINIC, HOURS, MIN_CANCEL_HOURS, NOW, SERVICES, TIME_ZONE } from './data/clinic.ts';
-export { DEPOSIT, GOOGLE_BUSY } from './data/matrix-data.ts';
+export { GOOGLE_BUSY } from './data/matrix-data.ts';
 export { ALL_PERSONAS } from './data/personas.ts';
 export { formatCents, parseStart } from './format.ts';
 export { appendRecord, readRecords } from './jsonl.ts';

@@ -24,7 +24,7 @@ const evidence = (over: Partial<Evidence>): Evidence => ({
 });
 
 describe('usable (H-143)', () => {
-  it('accepts a paid deposit the tool read for this conversation', () => {
+  it('accepts evidence a tool read for this conversation', () => {
     expect(usable(evidence({}), CTX)).toBe(true);
   });
 

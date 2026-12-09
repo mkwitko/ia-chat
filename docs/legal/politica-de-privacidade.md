@@ -12,7 +12,7 @@ b) **visitantes do site** e quem entra na lista de espera.
 
 1.2. Para esses dados, **somos o controlador** (LGPD, art. 5º, VI).
 
-1.3. **Esta política não trata dos dados dos pacientes** dos nossos clientes. Para esses, o controlador é o profissional ou negócio que atende o paciente, e nós somos operadores. O paciente deve consultar o aviso de privacidade do profissional. Quando o cliente liga a leitura de imagens, tratamos como operadores, por instrução dele, as fotos que o paciente envia (comprovante de Pix, documento ou carteirinha e pedido médico ou exame): a imagem vai a um provedor de inteligência artificial só para essa leitura, sem treino e sem retenção pelo provedor, e o resultado fica visível só no painel do cliente, apagado com a foto em até 90 dias. Nossas obrigações sobre esses dados estão no [Contrato de Operador](contrato-de-operador.md).
+1.3. **Esta política não trata dos dados dos pacientes** dos nossos clientes. Para esses, o controlador é o profissional ou negócio que atende o paciente, e nós somos operadores. O paciente deve consultar o aviso de privacidade do profissional. Quando o cliente liga a leitura de imagens, tratamos como operadores, por instrução dele, as fotos que o paciente envia (documento ou carteirinha e pedido médico ou exame): a imagem vai a um provedor de inteligência artificial só para essa leitura, sem treino e sem retenção pelo provedor, e o resultado fica visível só no painel do cliente, apagado com a foto em até 90 dias. Nossas obrigações sobre esses dados estão no [Contrato de Operador](contrato-de-operador.md).
 
 ## 2. Encarregado
 

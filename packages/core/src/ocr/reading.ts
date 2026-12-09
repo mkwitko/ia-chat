@@ -3,10 +3,9 @@ import { isValidDocument, normalizeDocument } from '../trial/document.ts';
 import { Feature } from '../features.ts';
 
 // H-53: images the patient sends, read by a vision model through our gateway. The reading is a
-// suggestion for the professional, never an action: a receipt image can be forged (A-17).
+// suggestion for the professional, never an action. Pix receipts are not read (H-154).
 
 export const ReadingKind = {
-  pixReceipt: 'pix_receipt',
   /** RG, CNH or health-plan card: name, CPF and birth date for the client record. */
   idDocument: 'id_document',
   /** Medical request, exam or report: a short factual summary for the professional only. */
@@ -16,7 +15,6 @@ export const ReadingKind = {
 export type ReadingKind = (typeof ReadingKind)[keyof typeof ReadingKind];
 
 const KIND_BY_FEATURE: Partial<Record<Feature, ReadingKind>> = {
-  [Feature.ocrPixReceipt]: ReadingKind.pixReceipt,
   [Feature.ocrIdCard]: ReadingKind.idDocument,
   [Feature.ocrMedicalRequest]: ReadingKind.medicalRequest,
 };
@@ -32,10 +30,6 @@ export function readingKindsFor(enabled: readonly Feature[]): ReadingKind[] {
 /** What the model returns; every field nullable, the code decides what is kept. */
 export const rawReadingSchema = z.object({
   kind: z.enum(ReadingKind),
-  amountCents: z.number().nullable().describe('valor pago em centavos, inteiro'),
-  date: z.string().nullable().describe('data do pagamento, AAAA-MM-DD'),
-  payee: z.string().nullable().describe('nome de quem recebeu'),
-  pixKey: z.string().nullable().describe('chave Pix de quem recebeu, como aparece'),
   fullName: z.string().nullable().describe('nome completo da pessoa do documento'),
   cpf: z.string().nullable().describe('CPF da pessoa do documento'),
   birthDate: z.string().nullable().describe('data de nascimento, AAAA-MM-DD'),
@@ -43,13 +37,6 @@ export const rawReadingSchema = z.object({
 });
 export type RawReading = z.infer<typeof rawReadingSchema>;
 
-export interface ReceiptReading {
-  kind: typeof ReadingKind.pixReceipt;
-  amountCents: number;
-  date: string | null;
-  payee: string | null;
-  pixKey: string | null;
-}
 export interface IdReading {
   kind: typeof ReadingKind.idDocument;
   fullName: string | null;
@@ -64,7 +51,7 @@ export interface MedicalReading {
   summary: string;
 }
 
-export type Reading = ReceiptReading | IdReading | MedicalReading;
+export type Reading = IdReading | MedicalReading;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_TEXT = 120;
@@ -103,15 +90,6 @@ function idReading(raw: RawReading): IdReading | null {
 export function cleanReading(raw: RawReading, kinds: readonly ReadingKind[]): Reading | null {
   if (!kinds.includes(raw.kind)) return null;
   switch (raw.kind) {
-    case ReadingKind.pixReceipt:
-      if (!Number.isInteger(raw.amountCents) || (raw.amountCents ?? 0) <= 0) return null;
-      return {
-        kind: raw.kind,
-        amountCents: raw.amountCents ?? 0,
-        date: validDate(raw.date),
-        payee: short(raw.payee),
-        pixKey: short(raw.pixKey),
-      };
     case ReadingKind.idDocument:
       return idReading(raw);
     case ReadingKind.medicalRequest: {

@@ -17,7 +17,6 @@ const base: HubData = {
     state(FeatureKey.leadFollowUp, true, true),
     state(FeatureKey.noShowFollowUp, true),
     state(FeatureKey.reviewRequest, false),
-    state(FeatureKey.pixDeposit, true, true),
     state(FeatureKey.waitlist, false),
   ],
   followUp: {
@@ -58,7 +57,6 @@ describe('automationCards', () => {
   it('shows the state of a feature in the plan, switched only in Recursos (H-56)', () => {
     const on = { kind: ControlKind.status, on: true, inRecursos: true };
     expect(card(base, Automation.followUp).control).toEqual(on);
-    expect(card(base, Automation.depositExpired).control).toEqual(on);
     expect(card(base, Automation.noShow).control).toEqual({ ...on, on: false });
   });
 

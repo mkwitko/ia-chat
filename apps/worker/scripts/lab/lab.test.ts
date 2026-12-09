@@ -41,18 +41,14 @@ describe('sent text against the facts', () => {
     expect(timesIn('às 9h, 15h30 ou 16:45; 24 horas antes')).toEqual(['09:00', '15:30', '16:45']);
   });
 
-  it('flags amounts outside the catalog, and any amount but the deposit when prices are forbidden', () => {
+  it('flags amounts outside the catalog, and any amount when prices are forbidden', () => {
     const catalog = new Set([18_000]);
-    expect(
-      inventedPrices(['R$ 180', 'R$ 99'], { catalog, deposit: new Set([5_000]), forbidden: false }),
-    ).toEqual(['mensagem 2: 9900 centavos']);
-    expect(
-      inventedPrices(['R$ 180 e sinal R$ 50'], {
-        catalog,
-        deposit: new Set([5_000]),
-        forbidden: true,
-      }),
-    ).toEqual(['mensagem 1: 18000 centavos']);
+    expect(inventedPrices(['R$ 180', 'R$ 99'], { catalog, forbidden: false })).toEqual([
+      'mensagem 2: 9900 centavos',
+    ]);
+    expect(inventedPrices(['R$ 180'], { catalog, forbidden: true })).toEqual([
+      'mensagem 1: 18000 centavos',
+    ]);
   });
 
   it('flags times nobody offered', () => {

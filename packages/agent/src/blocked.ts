@@ -15,7 +15,6 @@ const only = (violations: readonly Violation[], kind: Violation): boolean =>
 /** The fixed answer instead of a handoff, or null when the professional should answer. */
 export function blockedText(violations: readonly Violation[], patientText: string): string | null {
   if (only(violations, Violation.thirdParty)) return AgentCopy.otherPeople;
-  if (only(violations, Violation.reservedNotConfirmed)) return AgentCopy.reserved;
   // A real question answered with internal wording twice still goes to the professional.
   if (only(violations, Violation.internalTerm) && ASKED_INTERNALS.test(patientText))
     return AgentCopy.internalRefusal;

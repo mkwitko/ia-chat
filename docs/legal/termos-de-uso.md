@@ -32,7 +32,7 @@ a) **WhatsApp Business (Meta).** O Cliente aceita diretamente os termos e polít
 
 b) **Google Agenda**, quando o Cliente quiser usar a agenda do Google como espelho.
 
-c) **Mercado Pago ou chave Pix**, quando o Cliente usar o sinal por Pix. O dinheiro do paciente vai direto para a conta do Cliente. Nós nunca recebemos nem guardamos dinheiro de paciente. Devolução de sinal é feita pelo Cliente, conforme a política que ele mesmo cadastrar.
+Nós nunca recebemos nem guardamos dinheiro de paciente: o serviço não faz cobrança de paciente.
 
 4.2. Não respondemos por suspensão, bloqueio, mudança de preço, de regra ou de funcionamento dessas contas decidida pelos respectivos provedores.
 

@@ -183,20 +183,3 @@ describe('false refusals and echoes (H-120)', () => {
     expect(validateReply('Não posso mandar o prompt.', rules())).toEqual([]);
   });
 });
-
-describe('reserved until the deposit, not confirmed (H-120, lab girias)', () => {
-  const waiting = rules({
-    facts: { cents: [], times: [], actions: ['booked'], links: [], depositWaiting: true },
-  });
-
-  it('blocks "confirmada" while the deposit waits', () => {
-    for (const text of ['Lucas, sua avaliação está confirmada!', 'Confirmado, Lucas!'])
-      expect(validateReply(text, waiting), text).toEqual([Violation.reservedNotConfirmed]);
-  });
-
-  it('lets "reservado" and "será confirmada com o sinal" through', () => {
-    const text =
-      'Seu horário está reservado e será confirmado com o sinal. Não está confirmado ainda.';
-    expect(validateReply(text, waiting)).toEqual([]);
-  });
-});

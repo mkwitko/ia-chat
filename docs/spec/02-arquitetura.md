@@ -128,7 +128,6 @@ Requisitos do Postgres próprio. São dados de saúde e de agenda, então nenhum
 | `turns` | conversa, versão, mensagens agrupadas, estado, modelo, `prompt_version` (hash do bloco fixo de regras que o modelo leu, JOR-01), custo |
 | `appointments` | profissional, contato, serviço, `starts_at`, `ends_at`, status, `google_event_id`, `calendar_sync`, `calendar_attempts` (tentativas da reconciliação do Google, até 3, H-124) |
 | `scheduled_messages` | tipo (lembrete, confirmação, follow-up), template, quando, estado |
-| `payments` | agendamento, valor, provedor (`mercado_pago` ou `pix_manual`), `provider_charge_id`, status, pago em. O Asaas é só da nossa assinatura |
 | `ai_usage` | tenant, conversa, turno, tarefa, modelo, tokens (entrada, cache, saída), custo em micro-dólares |
 | `usage_counters` | tenant, mês, conversas, mensagens por categoria |
 | `audit_log` | quem, o quê, antes, depois, quando |
@@ -140,7 +139,7 @@ Dinheiro sempre em centavos inteiros. Horários sempre `timestamptz`; o fuso do 
 
 ## Auditoria
 
-`RN-07`: geram linha em `audit_log` — criação, alteração e cancelamento de agendamento; mudança de controle da conversa; alteração de preço, serviço, disponibilidade e tom de voz; criação e confirmação de cobrança; acesso do operador da plataforma a dados de um tenant; exportação e exclusão de dados.
+`RN-07`: geram linha em `audit_log` — criação, alteração e cancelamento de agendamento; mudança de controle da conversa; alteração de preço, serviço, disponibilidade e tom de voz; acesso do operador da plataforma a dados de um tenant; exportação e exclusão de dados.
 
 ## Garantias de efeito (JOR-01)
 

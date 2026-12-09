@@ -12,8 +12,6 @@ import { NotificationsScreen } from './app/account-settings/notifications-screen
 import { BusinessEditor } from './app/clinic/business-editor';
 import { AreaEditor, FindEditor } from './app/clinic/area-editor';
 import { FeaturesScreen } from './app/features/features-screen';
-import { DepositSettingsScreen } from './app/deposits/deposit-settings-screen';
-import { DepositsScreen } from './app/deposits/deposits-screen';
 import { ReactivationScreen } from './app/reactivation/reactivation-screen';
 import { ClinicScreen } from './app/clinic/clinic-screen';
 import { legacyRoutes } from './app/clinic/legacy-redirect';
@@ -90,7 +88,6 @@ export const router = createBrowserRouter([
       { path: Route.results, element: <ResultsRoute /> },
       { path: Route.quality, element: <QualityScreen /> },
       { path: Route.resultsAsk, element: <AskRoute /> },
-      { path: Route.deposits, element: <DepositsScreen /> },
       {
         path: Route.more,
         children: [
@@ -123,7 +120,6 @@ export const router = createBrowserRouter([
           { path: Route.accountNotifications, element: <NotificationsScreen /> },
           { path: Route.accountFeatures, element: <FeaturesScreen /> },
           { path: Route.configText, element: <ConfigTextScreen /> },
-          { path: Route.depositSettings, element: <DepositSettingsScreen /> },
           { path: Route.importReview, element: <ReviewScreen /> },
           { path: Route.usage, element: <UsageScreen /> },
           { path: Route.billing, element: <BillingScreen /> },

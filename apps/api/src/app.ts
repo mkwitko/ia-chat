@@ -56,7 +56,6 @@ import { registerLeadFollowUpRoutes } from './growth/lead-follow-up-routes.ts';
 import { registerReviewRequestRoutes } from './growth/review-request-routes.ts';
 import { registerReminderRoutes } from './notifications/reminder-routes.ts';
 import { registerFeatureRoutes } from './features/feature-routes.ts';
-import { registerDepositRoutes } from './deposits/deposit-routes.ts';
 import { registerProfileRoutes } from './setup/profile-routes.ts';
 import { registerServiceRoutes } from './setup/services-routes.ts';
 import { registerSimulatorRoutes } from './simulator/simulator-routes.ts';
@@ -213,7 +212,6 @@ function registerSettingsRoutes(app: FastifyInstance, billing?: BillingProvider)
   registerReviewRequestRoutes(app);
   registerReminderRoutes(app);
   registerFeatureRoutes(app);
-  registerDepositRoutes(app);
   registerKnowledgeRoutes(app);
   registerOnboardingRoutes(app);
   registerDocumentRoute(app);

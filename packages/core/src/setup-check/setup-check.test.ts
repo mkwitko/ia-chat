@@ -31,8 +31,6 @@ const ready: SetupSnapshot = {
   writtenPolicy: true,
   knowledge: [],
   hours: [{ startMinute: MINUTE_8H, endMinute: MINUTE_18H }],
-  pixChargeOn: false,
-  pixKeySet: false,
   calendarError: false,
   healthArea: true,
 };
@@ -101,11 +99,6 @@ describe('checkSetup', () => {
   it('warns about health words in a preparation', () => {
     const services = [{ ...service, preparationMentionsHealth: true }];
     expect(codes({ services })).toEqual([SetupIssueCode.healthPreparation]);
-  });
-
-  it('warns about the Pix charge on without a key', () => {
-    expect(codes({ pixChargeOn: true })).toEqual([SetupIssueCode.pixWithoutKey]);
-    expect(codes({ pixChargeOn: true, pixKeySet: true })).toEqual([]);
   });
 
   it('warns about a Google Agenda that needs reconnecting', () => {

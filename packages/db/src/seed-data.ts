@@ -43,7 +43,6 @@ export const FIXTURE = {
     firstResponseSample: 8,
     firstResponseMedianSeconds: 60,
   },
-  payment: { amountCents: 5_000, provider: 'pix_manual' },
   clientPackage: {
     name: 'Pacote 4 sessões (exemplo)',
     sessions: 4,

@@ -98,10 +98,6 @@ export function draftActionLabel(proposal: Proposal | null, handoff: boolean): s
 /** The message code sends after the approved draft, once the write committed. */
 export const proposalDone = (proposal: Proposal): string => DONE[proposal.action](proposal);
 
-/** H-52: a held booking waits for the deposit; the Pix code follows this line. */
-export const proposalHeld = (proposal: Proposal): string =>
-  `Reservado: ${proposal.service}, ${proposal.when}. O horário fica guardado até o sinal; o código Pix vai na próxima mensagem.`;
-
 /** What an effect tool answers in approve mode, so the reply never says it is done. */
 export const PROPOSAL_KEY = 'proposta';
 export const PROPOSAL_INSTRUCTION =

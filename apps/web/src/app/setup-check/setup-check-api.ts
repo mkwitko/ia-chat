@@ -15,7 +15,6 @@ export const FixTarget = {
   professionalServices: 'professional_services',
   payments: 'payments',
   knowledge: 'knowledge',
-  pix: 'pix',
   calendar: 'calendar',
 } as const;
 export type FixTarget = (typeof FixTarget)[keyof typeof FixTarget];
@@ -46,7 +45,6 @@ export const FIX_ROUTE: Record<FixTarget, string> = {
   [FixTarget.professionalServices]: Route.clinicProServices,
   [FixTarget.payments]: Route.clinicPayments,
   [FixTarget.knowledge]: Route.knowledge,
-  [FixTarget.pix]: Route.depositSettings,
   [FixTarget.calendar]: Route.clinicCalendar,
 };
 

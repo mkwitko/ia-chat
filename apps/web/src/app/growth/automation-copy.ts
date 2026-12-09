@@ -56,10 +56,6 @@ export const AutomationCopy = defineMessages({
         title: 'Pedir avaliação',
         when: (count: number) => `${hours(count)} depois do “Compareceu”`,
       },
-      depositExpired: {
-        title: 'Sinal não pago a tempo',
-        when: 'Quando o prazo do sinal acaba e o horário é liberado',
-      },
       waitlist: { title: 'Vaga da lista de espera', when: 'Quando alguém desmarca' },
       reactivation: {
         title: 'Convite para quem sumiu',
@@ -72,7 +68,6 @@ export const AutomationCopy = defineMessages({
       review: (link: string) =>
         `Oi! Foi um prazer te atender. Se puder, deixe uma avaliação rápida para ajudar outras pessoas a nos encontrar: ${link} Obrigado! Se preferir não receber mais mensagens, é só avisar.`,
       reviewLink: 'g.page/r/seu-link',
-      depositExpired: `O horário de ${EXAMPLE.date} às ${EXAMPLE.time} foi liberado porque o sinal não foi confirmado a tempo. Se ainda quiser, é só responder por aqui.`,
       waitlist: `Abriu um horário que você pediu: ${EXAMPLE.service} em ${EXAMPLE.date} às ${EXAMPLE.time}. Quer ficar com ele? Responda SIM em até ${String(EXAMPLE.minutes)} minutos. Ele fica com quem confirmar primeiro.`,
       reactivation: `Olá, ${EXAMPLE.firstName}! Aqui é do ${EXAMPLE.business}. Faz um tempo que não nos vemos. Se quiser voltar a agendar, é só responder esta mensagem. Para não receber mais avisos como este, responda PARAR.`,
     },

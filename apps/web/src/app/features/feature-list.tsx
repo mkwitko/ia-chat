@@ -1,7 +1,6 @@
 import * as m from 'motion/react-m';
 import { Link } from 'react-router';
 import { Route } from '@/routes';
-import { DepositsCopy } from '../deposits/deposits-copy';
 import { ReactivationCopy } from '../reactivation/reactivation-copy';
 import { PLAN_LABEL } from '../billing/billing-copy';
 import { SwitchRow } from '../growth/switch-row';
@@ -118,13 +117,8 @@ function LockedFeature({ state }: Readonly<{ state: FeatureState }>) {
   );
 }
 
-/** Where each feature is configured (H-52 deposits; H-56 the automatic messages). */
+/** Where each feature is configured (H-56 the automatic messages). */
 const CONFIG_LINKS: Partial<Record<FeatureKey, readonly { to: string; label: string }[]>> = {
-  [FeatureKey.sessionPixCharge]: [{ to: Route.deposits, label: DepositsCopy.title }],
-  [FeatureKey.pixDeposit]: [
-    { to: Route.depositSettings, label: DepositsCopy.settingsLink },
-    { to: Route.deposits, label: DepositsCopy.title },
-  ],
   [FeatureKey.qualityReport]: [{ to: Route.quality, label: Copy.open }],
   [FeatureKey.leadFollowUp]: [{ to: Route.growth, label: Copy.configure }],
   [FeatureKey.reviewRequest]: [{ to: Route.growth, label: Copy.configure }],

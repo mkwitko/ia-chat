@@ -11,6 +11,8 @@ export type PatientKind = (typeof PatientKind)[keyof typeof PatientKind];
 export const PanelTone = { assistant: 'assistant', action: 'action', danger: 'danger' } as const;
 export type PanelTone = (typeof PanelTone)[keyof typeof PanelTone];
 
+const WITH_ASSISTANT = 'Com o assistente';
+
 export interface WeekMoment {
   day: string;
   time: string;
@@ -39,22 +41,22 @@ export const WEEK_MOMENTS: readonly WeekMoment[] = [
       who: 'Rafael',
       what: 'Respondido às 21:40',
       tone: PanelTone.assistant,
-      label: 'Com o assistente',
+      label: WITH_ASSISTANT,
     },
   },
   {
     day: 'Quarta',
     time: '14:20',
     title: 'Três pacientes, e você atendendo.',
-    does: 'Ele responde, marca e manda o Pix do sinal. Você só confere o comprovante.',
-    patient: { kind: PatientKind.photo, text: 'Comprovante do Pix' },
-    assistant: 'Recebi o comprovante. Assim que for conferido, sexta às 9:00 fica garantido.',
+    does: 'Ele responde, oferece os horários livres e marca. Você só vê o resultado no painel.',
+    patient: { kind: PatientKind.text, text: 'Tem horário na sexta de manhã?' },
+    assistant: 'Tenho sexta às 9:00 ou às 10:30. Qual prefere?',
     panel: {
       screen: 'Painel · Início',
-      who: 'Sinal de Júlia',
-      what: 'Comprovante recebido',
-      tone: PanelTone.action,
-      label: 'Confirmar',
+      who: 'Júlia',
+      what: 'Escolhendo o horário de sexta',
+      tone: PanelTone.assistant,
+      label: WITH_ASSISTANT,
     },
   },
   {

@@ -1,9 +1,4 @@
-import {
-  AppointmentStatus,
-  ConversationControl,
-  PaymentStatus,
-  SessionChargeStatus,
-} from '../../generated/prisma/enums.ts';
+import { AppointmentStatus, ConversationControl } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import { localDayRange } from './day.ts';
 
@@ -14,8 +9,6 @@ export interface DailySummaryData {
   day: string;
   /** Start of each live appointment of today, earliest first. */
   today: Date[];
-  /** Pix deposits and session charges waiting for "Recebi". */
-  toConfirm: number;
   /** Conversations in the professional's hands with something unread. */
   waiting: number;
   /** Yesterday's appointments still without "Compareceu" or "Faltou". */
@@ -34,7 +27,7 @@ export async function dailySummaryData(
   });
   const today = localDayRange(now, timezone);
   const yesterday = localDayRange(now, timezone, -1);
-  const [starts, deposits, charges, waiting, toMark] = await Promise.all([
+  const [starts, waiting, toMark] = await Promise.all([
     tx.appointment.findMany({
       where: {
         status: { not: AppointmentStatus.cancelled },
@@ -43,8 +36,6 @@ export async function dailySummaryData(
       orderBy: { startsAt: 'asc' },
       select: { startsAt: true },
     }),
-    tx.payment.count({ where: { status: PaymentStatus.pending, appointmentId: { not: null } } }),
-    tx.sessionCharge.count({ where: { status: SessionChargeStatus.pending } }),
     tx.conversation.count({
       where: { control: ConversationControl.human, unreadCount: { gt: 0 } },
     }),
@@ -55,7 +46,6 @@ export async function dailySummaryData(
   return {
     day: today.day,
     today: starts.map((row) => row.startsAt),
-    toConfirm: deposits + charges,
     waiting,
     toMark,
   };

@@ -8,7 +8,6 @@ const GREET =
   'Cumprimente com bom dia, boa tarde ou boa noite, pelo nome se souber, e diga de onde fala.';
 const TWO_TIMES =
   'Quando a pessoa quiser marcar, ofereça já os 2 horários livres mais próximos e pergunte qual fica melhor.';
-const DEPOSIT = 'Se o serviço pede sinal, explique como pagar antes de confirmar o horário.';
 const ADDRESS = 'Depois de marcar, mande o endereço e como chegar.';
 const COMPLAINT = 'Pergunte o que está incomodando e há quanto tempo, sem avaliar.';
 
@@ -18,7 +17,6 @@ export const DEFAULT_PLAYBOOKS: Readonly<Record<SpecialtyGroup, readonly string[
     COMPLAINT,
     'Explique como é a primeira consulta: conversa, avaliação e o primeiro ajuste.',
     TWO_TIMES,
-    DEPOSIT,
     ADDRESS,
   ],
   [SpecialtyGroup.physiotherapy]: [
@@ -50,7 +48,6 @@ export const DEFAULT_PLAYBOOKS: Readonly<Record<SpecialtyGroup, readonly string[
     'Pergunte o que a pessoa busca: avaliação, limpeza ou outro tratamento.',
     'Se falar de dor forte ou inchaço, ofereça o horário mais próximo.',
     TWO_TIMES,
-    DEPOSIT,
     ADDRESS,
   ],
   [SpecialtyGroup.general]: [
@@ -58,7 +55,6 @@ export const DEFAULT_PLAYBOOKS: Readonly<Record<SpecialtyGroup, readonly string[
     'Pergunte o que a pessoa procura.',
     'Explique como funciona o primeiro atendimento.',
     TWO_TIMES,
-    DEPOSIT,
     ADDRESS,
   ],
 };
@@ -80,7 +76,6 @@ const FIXED_TEMPLATES: Readonly<Record<Exclude<PlaybookTemplate, 'area'>, readon
     'Escute o que a pessoa conta antes de falar de horário.',
     'Explique como funciona o primeiro atendimento e tire as dúvidas.',
     TWO_TIMES,
-    DEPOSIT,
     ADDRESS,
     'No fim, pergunte se ficou alguma dúvida.',
   ],

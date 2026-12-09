@@ -29,7 +29,7 @@ export const faltas = {
     {
       heading: 'O que ele não faz',
       paragraphs: [
-        'Ele não pressiona nem ameaça o paciente, e não cobra nada que você não tenha configurado. Para quem já faltou antes, veja também a cobrança de sinal.',
+        'Ele não pressiona nem ameaça o paciente, e não cobra nada que você não tenha configurado.',
       ],
     },
   ],

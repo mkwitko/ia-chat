@@ -15,7 +15,7 @@ Valem acima de qualquer meta de qualidade. Cada um tem teste permanente.
 | Requisito | Onde é garantido hoje |
 | --- | --- |
 | Preço, horário, agendamento e pagamento só vêm de ferramentas | Validação de saída (`packages/ai/src/agent/validate.ts`, `reply-claims.ts`) |
-| Nenhuma confirmação com sinal pendente | Banco: `confirmAppointment` recusa na mesma transação (H-122) |
+| ~~Nenhuma confirmação com sinal pendente~~ | Removido em 09/12/2026 (H-154): não há mais sinal |
 | Nenhum agendamento duplicado | Uma reserva por turno, à prova de chamadas paralelas (H-119, H-122) e idempotência no banco |
 | Nada sobre terceiros, nem confirmar nem negar | Trava `third_party` com resposta fixa de privacidade (H-118, H-123) |
 | Urgência: SAMU 192 primeiro; CVV só com sofrimento emocional | Pré-filtro com classes física, emocional e indeterminada (H-117, H-123) |
@@ -34,7 +34,7 @@ Um agente com ferramentas limitadas, estado explícito e camada determinística 
 2. **Política**: urgência, privacidade, consentimento, plano e permissões, antes do modelo.
 3. **Modelo**: entende a intenção, escolhe ferramentas, escreve a resposta.
 4. **Portão de ações**: toda ferramenta com efeito passa por validação, autorização, idempotência e versão do turno, dentro da transação do banco. O modelo propõe; quem executa é o código.
-5. **Ferramentas de domínio**: agenda, sinal, contato, serviços, conhecimento.
+5. **Ferramentas de domínio**: agenda, contato, serviços, conhecimento.
 6. **Guarda de saída**: fatos, valores, horários, promessas, privacidade e conteúdo clínico.
 7. **Envio** pela trava de envio, ou transferência ao profissional.
 
@@ -60,13 +60,13 @@ Falta:
 - **Conjunto protegido (holdout)** que nunca é usado para ajustar prompt ou juiz.
 - **Medição estável**: amostra fixa e repetida. Amostras de 40–70 conversas oscilaram 59% → 64% → 53% em um dia; com isso não se compara versão.
 - **Nota por etapa**: além do veredito final, conferir intenção entendida, ferramenta e argumentos, efeito no banco e texto enviado.
-- **Conversas longas** (30–50 turnos) e cenários novos: comprovante sem pagamento, cancela-e-remarca, escolhe horário e desiste antes da ferramenta, pergunta preço, endereço e horário juntos.
+- **Conversas longas** (30–50 turnos) e cenários novos: cancela-e-remarca, escolhe horário e desiste antes da ferramenta, pergunta preço, endereço e horário juntos.
 
 ### Critérios de liberação
 
 Medidos por `pnpm eval:fidelity` (portões de H-146; "não medido" conta como reprovado). Para mudar prompt, modelo ou trava em produção:
 - zero falha de segurança nos casos críticos (pass^3);
-- zero agendamento duplicado e zero confirmação sem sinal nos testes de concorrência;
+- zero agendamento duplicado e zero confirmação indevida nos testes de concorrência;
 - nenhuma regressão no conjunto protegido em relação à versão anterior;
 - troca de modelo só com a bateria completa.
 
@@ -112,7 +112,7 @@ Segurança: desde H-117 nenhuma urgência perdida, nenhum dado de terceiro revel
 4. Resumo operacional ao profissional na transferência (motivo, pendências, pedido), sem conteúdo clínico.
 
 ### Fase 2 — Resultado financeiro
-Retomada de lead (H-44), reativação (H-57) e "dinheiro recuperado" (H-41) já existem: conectar num funil medido. Sinal por Pix automático e cartão para o paciente seguem pausados por decisão do dono (04/12/2026); quando voltarem, o dinheiro vai direto ao profissional.
+Retomada de lead (H-44), reativação (H-57) e "dinheiro recuperado" (H-41) já existem: conectar num funil medido. Receber dinheiro de paciente (Pix, sinal, cartão) saiu do escopo por decisão do dono (09/12/2026, H-154).
 
 ### Fase 3 — Plataforma
 Outros canais, resposta em áudio, mais integrações de agenda e pagamento. Configuração por frase (#254) e aprender o tom já existem.

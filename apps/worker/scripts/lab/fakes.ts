@@ -7,8 +7,7 @@ import type { TurnDeps } from '../../src/conversation/turn-types.ts';
 import { Chaos, takeFault, type ChaosPort } from './chaos.ts';
 
 // H-85: the only fakes of the lab. WhatsApp (sends captured, nothing leaves), Google Calendar
-// (in memory), the clock (moved by the lab between patient messages). The Pix code is the
-// manual provider's own offline BR Code, so it needs no fake.
+// (in memory), the clock (moved by the lab between patient messages).
 
 const MS_PER_MINUTE = 60_000;
 const LAB_CALENDAR = 'lab-calendar';

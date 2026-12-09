@@ -15,9 +15,6 @@ import {
 
 // E-15 on a fake clock: no real waiting, deterministic timings.
 
-const FIRST_PART = 'texto';
-const FOLLOW_UP = 'codigo pix';
-
 const db = createDb(process.env.DATABASE_URL ?? '');
 afterAll(() => db.client.$disconnect());
 
@@ -169,36 +166,5 @@ describe('natural delivery (E-15)', () => {
     await running;
     const contact = await db.withTenant(tenantId, (tx) => tx.contact.findFirstOrThrow());
     expect(contact.optOutAt).not.toBeNull();
-  });
-  it('does not send the first part twice when the follow-up fails and the job retries', async () => {
-    const { tenantId, request } = await pendingTurn();
-    const h = harness(() => Promise.resolve({ ...reply(FIRST_PART), followUp: FOLLOW_UP }));
-    let failFollowUp = true;
-    const send = h.deps.send;
-    h.deps.send = (tx, input) => {
-      if (input.text === FOLLOW_UP && failFollowUp) return Promise.reject(new Error('network'));
-      return send(tx, input);
-    };
-    const settle = async (running: Promise<TurnOutcome>) => {
-      const progress = { finished: false };
-      void running.then(
-        () => (progress.finished = true),
-        () => (progress.finished = true),
-      );
-      for (let attempt = 0; attempt < 200 && !progress.finished; attempt += 1) {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-        await h.clock.advance(60_000);
-      }
-      return running;
-    };
-    await expect(settle(runTurn(db, { tenantId, ...request }, h.deps))).rejects.toThrow('network');
-    failFollowUp = false;
-    expect(await settle(runTurn(db, { tenantId, ...request }, h.deps))).toBe(TurnOutcome.sent);
-    expect(h.sent).toEqual([FIRST_PART, FOLLOW_UP]);
-    const stored = await db.withTenant(tenantId, (tx) =>
-      tx.message.findMany({ where: { author: MessageAuthor.ai }, select: { text: true } }),
-    );
-    expect(stored.map((m) => m.text)).toEqual(expect.arrayContaining([FIRST_PART, FOLLOW_UP]));
-    expect(stored).toHaveLength(2);
   });
 });

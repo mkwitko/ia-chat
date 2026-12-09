@@ -32,7 +32,7 @@ export function WhatsappButton({ phone }: Readonly<{ phone: string }>) {
   return (
     <Button asChild variant="outline" className="justify-self-center">
       <a href={whatsappUrl(phone)} target="_blank" rel="noreferrer">
-        {Copy.depositAction}
+        {Copy.whatsappAction}
       </a>
     </Button>
   );

@@ -46,7 +46,7 @@ export function LoadingFrame({
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index);
 
-/** Conversation, customer or deposit rows: two lines (72 px), with the avatar only where the rows have one. */
+/** Conversation or customer rows: two lines (72 px), with the avatar only where the rows have one. */
 export function ListSkeleton({
   rows = LIST_ROWS,
   avatar = true,

@@ -17,8 +17,6 @@ model FeatureSetting {
 /// Mirrors Feature in packages/core/src/features.ts.
 enum FeatureKey {
   audio_transcription
-  pix_deposit
-  ocr_pix_receipt
   ocr_id_card
   ocr_medical_request
   waitlist
@@ -34,28 +32,9 @@ enum FeatureKey {
   no_show_risk_reminder
   reminder_buttons
   patient_preregistration
-  session_pix_charge
   daily_summary
   service_discounts
   satisfaction_survey
-}
-
-/// H-52 (spec 05, "Alternativa sem integração"): the professional's own Pix key for the patient's
-/// deposit. Money goes straight to their account; we never hold it.
-model DepositSettings {
-  tenantId     String   @id @map("tenant_id") @db.Uuid
-  /// Normalized key (packages/core normalizePixKey).
-  pixKey       String   @map("pix_key")
-  receiverName String   @map("receiver_name")
-  city         String
-  holdMinutes  Int      @default(30) @map("hold_minutes")
-  /// The professional's refund rule in words, said by the assistant when asked.
-  refundPolicy String?  @map("refund_policy")
-  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-
-  @@map("deposit_settings")
 }
 
 /// H-53: what the vision model read in an image the patient sent. A suggestion for the
@@ -68,8 +47,6 @@ model ImageReading {
   contactId String       @map("contact_id") @db.Uuid
   kind      ReadingKind
   data      Json
-  /// Pix receipt: the pending deposit it looks like (the professional still confirms).
-  paymentId String?      @map("payment_id") @db.Uuid
   state     ReadingState @default(suggested)
   createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
 
@@ -77,12 +54,10 @@ model ImageReading {
 
   @@unique([tenantId, messageId])
   @@index([tenantId, contactId])
-  @@index([tenantId, paymentId])
   @@map("image_readings")
 }
 
 enum ReadingKind {
-  pix_receipt
   id_document
   medical_request
 }

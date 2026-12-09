@@ -110,8 +110,6 @@ model Service {
   name             String
   durationMinutes  Int      @map("duration_minutes")
   priceCents       Int      @map("price_cents")
-  /// H-52: Pix deposit asked when the assistant books this service; null = no deposit.
-  depositCents     Int?     @map("deposit_cents")
   /// H-80: short logistics the assistant may quote; never clinical guidance. Null = not filled.
   whatToBring        String? @map("what_to_bring")
   preparation        String?

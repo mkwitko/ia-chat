@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
 
 // H-83: the personal booking link. Hash only, 7 days, reused while live; slots and booking
-// through the shared agenda path; deposit services refused; one live booking per link.
+// through the shared agenda path; one live booking per link.
 
 const KEY = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
 const DAY_MS = 86_400_000;
@@ -19,7 +19,6 @@ let owner: string;
 let tenantId: string;
 let contactId: string;
 let serviceId: string;
-let depositServiceId: string;
 
 beforeAll(async () => {
   ctx = await startTestApp(undefined, { env: { META_TOKEN_KEY: KEY } });
@@ -27,20 +26,15 @@ beforeAll(async () => {
   tenantId = await createTenant(ctx, owner);
   const ids = await ctx.db.withTenant(tenantId, async (tx) => {
     await tx.professional.create({ data: { tenantId, name: 'Dra. Exemplo' } });
-    const service = (name: string, depositCents: number | null) =>
-      tx.service.create({
-        data: { tenantId, name, durationMinutes: 60, priceCents: 15_000, depositCents },
-      });
     const contact = await tx.contact.create({
       data: { tenantId, bsuid: `BR.${randomUUID()}`, name: 'Pessoa Fictícia' },
     });
-    return {
-      contact: contact.id,
-      plain: (await service('Avaliação', null)).id,
-      deposit: (await service('Pacote com sinal', 5_000)).id,
-    };
+    const service = await tx.service.create({
+      data: { tenantId, name: 'Avaliação', durationMinutes: 60, priceCents: 15_000 },
+    });
+    return { contact: contact.id, plain: service.id };
   });
-  ({ contact: contactId, plain: serviceId, deposit: depositServiceId } = ids);
+  ({ contact: contactId, plain: serviceId } = ids);
   await call('/api/availability', { rules: EVERY_DAY }, 'PUT');
 });
 afterAll(() => ctx.app.close());
@@ -95,22 +89,13 @@ describe('making the link', () => {
 });
 
 describe('booking through the link', () => {
-  it('shows services with the deposit flag and refuses deposit services', async () => {
+  it('shows the services with their prices', async () => {
     const token = tokenOf((await makeLink()).url);
     const view = (await pub('view', { token })).json<{
       business: string;
-      services: { id: string; deposit: boolean; priceCents: number | null }[];
+      services: { id: string; priceCents: number | null }[];
     }>();
-    expect(view.services.find((one) => one.id === depositServiceId)?.deposit).toBe(true);
     expect(view.services.find((one) => one.id === serviceId)?.priceCents).toBe(15_000);
-    const booked = await pub('book', {
-      token,
-      key: randomUUID(),
-      serviceId: depositServiceId,
-      startsAt: new Date(Date.now() + 2 * DAY_MS).toISOString(),
-    });
-    expect(booked.statusCode).toBe(409);
-    expect(booked.json()).toEqual({ error: 'deposit_required' });
   });
 
   it('books a shown slot through the shared path, once per link', async () => {

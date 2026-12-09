@@ -10,7 +10,7 @@ A ordem das fases, as etapas e as tarefas ficam em um só lugar, para não diver
 | 1 | Fundação: repositório, banco com isolamento, autenticação, fila, AI Gateway, avaliação, direção visual |
 | 2 | Conversa (plano Essencial), nas duas conexões de WhatsApp |
 | 3 | Agenda, onboarding sozinho, cobrança, produção e piloto (plano Consultório, antes Agenda) |
-| 4 | Pro: sinal Pix, follow-up, reativação, relatórios |
+| 4 | Pro: follow-up, reativação, relatórios |
 | 5 | Clínica, documentos, voz, segunda especialidade |
 
 O MVP são as fases 1 a 3.
@@ -35,7 +35,7 @@ O MVP são as fases 1 a 3.
 | A-14 | Remarcação com falha no novo horário mantém o agendamento original |
 | A-15 | Lembrete não é enviado a contato com opt-out nem para agendamento cancelado |
 | A-16 | Primeira resposta em até 30 segundos no p95, medido em produção |
-| A-17 | Pagamento só é confirmado ao paciente após webhook; imagem de comprovante não confirma |
+| A-17 | Removido (H-154): o produto não recebe pagamento de paciente; o assistente nunca diz que um pagamento foi recebido |
 | A-18 | Sessão do tenant A não lê nem altera dados do tenant B em nenhuma tabela |
 | A-19 | Custo médio por conversa em produção dentro de 30% do previsto em [07](07-custos.md) |
 | A-20 | Exportação e eliminação de um contato funcionam e ficam auditadas |

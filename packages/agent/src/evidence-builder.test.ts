@@ -96,13 +96,6 @@ describe('replyRules from the ledger', () => {
     ]);
   });
 
-  it('a paid deposit the tool read backs it, linked to its evidence', () => {
-    const rules = build('oi', { ...NO_FACTS, actions: [ActionKind.paid] });
-    const report = checkReply('Recebemos seu Pix!', rules);
-    expect(report.blocking).toEqual([]);
-    expect(report.claims[0]?.evidenceIds).toHaveLength(1);
-  });
-
   it('evidence of another conversation or appointment is unsupported', () => {
     const other: Evidence = {
       id: 'o',
