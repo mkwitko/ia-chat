@@ -70,6 +70,14 @@ describe('entrar_lista_de_espera', () => {
     expect(entry?.windowEnd).toEqual(new Date('2027-01-09T03:00:00Z'));
   });
 
+  it('without dates, waits from today for the default window (H-188)', async () => {
+    const out = await join({ servico: 'sessao', periodos: ['manha'], confirmado: true });
+    expect(out).toMatchObject({ lista_de_espera: { de: '2027-01-01', ate: '2027-01-30' } });
+    const [entry] = await entries();
+    expect(entry?.windowStart).toEqual(NOW);
+    expect(entry?.windowEnd).toEqual(new Date('2027-01-31T03:00:00Z'));
+  });
+
   it('refuses an inverted or too long period', async () => {
     const inverted = await join({
       ...request,

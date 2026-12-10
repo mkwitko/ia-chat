@@ -1,4 +1,4 @@
-import { MS_PER_DAY, addDays, zonedToUtc, type LocalDate } from '@app/core';
+import { MS_PER_DAY, addDays, localParts, zonedToUtc, type LocalDate } from '@app/core';
 import {
   AgendaToolName,
   failure,
@@ -23,12 +23,21 @@ import { entryPersisted, notPersisted } from './verify.ts';
 /** Longest request window: past that the client should just book (hypothesis, README). */
 export const MAX_WAIT_DAYS = 60;
 
+/** H-188: window used when the client gives no dates ("me coloca na lista"): today onward. */
+export const DEFAULT_WAIT_DAYS = 30;
+
+const ISO_DATE_LENGTH = 'AAAA-MM-DD'.length;
+
 export const WaitlistError = { invalidRange: 'periodo_invalido' } as const;
 
 const NOTICE =
   'Se abrir um horário nesse período, o cliente recebe uma mensagem e fica com ele quem confirmar primeiro. Não prometa que vai abrir.';
 
 const day = z.iso.date().describe('AAAA-MM-DD, no fuso do consultório');
+
+function isoOf({ year, month, day: dayOfMonth }: LocalDate): string {
+  return new Date(Date.UTC(year, month - 1, dayOfMonth)).toISOString().slice(0, ISO_DATE_LENGTH);
+}
 
 function localDate(iso: string): LocalDate {
   const [year = 0, month = 0, dayOfMonth = 0] = iso.split('-').map(Number);
@@ -37,8 +46,8 @@ function localDate(iso: string): LocalDate {
 
 const inputSchema = z.object({
   servico: z.string().min(1),
-  de: day,
-  ate: day,
+  de: day.optional().describe('só se o cliente disse a partir de quando; omita (padrão: hoje)'),
+  ate: day.optional().describe('só se o cliente disse até quando; omita (padrão: 30 dias)'),
   periodos: z
     .array(z.enum(PERIOD_WORDS))
     .max(PERIOD_WORDS.length)
@@ -49,22 +58,24 @@ const inputSchema = z.object({
     .max(DAYS.length)
     .optional()
     .describe('só os dias da semana que o cliente disse aceitar; omita se aceita qualquer'),
-  confirmado: z.boolean().describe('true só se o cliente confirmou o serviço e o período'),
+  confirmado: z
+    .boolean()
+    .describe(
+      'true se o cliente confirmou o serviço e o período; um pedido claro como "pode me colocar na lista, só sábado de manhã" já é a confirmação',
+    ),
 });
 
 export function waitlistTool(context: ToolContext) {
-  const { db, tenantId, contactId, now, timezone } = context;
+  const { db, tenantId, contactId } = context;
   return tool({
     description:
-      'Coloca o cliente na lista de espera de um serviço, para ser avisado se abrir um horário entre duas datas (por exemplo, mais cedo do que os horários oferecidos). Só chame depois que o cliente confirmar o serviço e o período.',
+      'Coloca o cliente na lista de espera de um serviço, para ser avisado se abrir um horário (por exemplo, mais cedo do que os horários oferecidos). Não pergunte datas: se o cliente não deu datas, a ferramenta usa de hoje até 30 dias (omita de e ate); passe só periodos e dias quando ele os disse. Só chame depois que o cliente confirmar o serviço e o período (pedido claro, como "pode me colocar na lista, só sábado de manhã", conta).',
     inputSchema,
     execute: async ({ servico, de, ate, periodos, dias, confirmado }) => {
       if (!confirmado) return failure(ToolError.notConfirmed);
       const service = await db.withTenant(tenantId, (tx) => findService(tx, servico));
       if (!service) return serviceMissing;
-      const start = zonedToUtc(localDate(de), 0, timezone);
-      const windowStart = start > now ? start : now;
-      const windowEnd = zonedToUtc(addDays(localDate(ate), 1), 0, timezone);
+      const { from, last, windowStart, windowEnd } = waitWindow(context, { de, ate });
       const days = (windowEnd.getTime() - windowStart.getTime()) / MS_PER_DAY;
       if (days <= 0 || days > MAX_WAIT_DAYS) return failure(WaitlistError.invalidRange);
       const accepts = await acceptedTimes(context, { periodos, dias });
@@ -83,7 +94,14 @@ export function waitlistTool(context: ToolContext) {
       // H-124: said as done only if the entry is there when read back.
       if (!(await entryPersisted(context, entry.id)))
         return notPersisted(context, AgendaToolName.waitlist);
-      return { lista_de_espera: { servico: service.name, de, ate, aviso: NOTICE } };
+      return {
+        lista_de_espera: {
+          servico: service.name,
+          de: isoOf(from),
+          ate: isoOf(last),
+          aviso: NOTICE,
+        },
+      };
     },
   });
 }
@@ -128,4 +146,20 @@ function proposeWait(context: ToolContext, { service, from, to, accepts }: WaitP
     service: service.name,
     when: windowLabel({ from, to: new Date(to.getTime() - 1) }, context.timezone),
   });
+}
+
+/** H-188: the client's dates, or today and the default window; the start never goes before now. */
+function waitWindow(
+  { now, timezone }: ToolContext,
+  said: { de: string | undefined; ate: string | undefined },
+) {
+  const from = said.de ? localDate(said.de) : localParts(now, timezone);
+  const last = said.ate ? localDate(said.ate) : addDays(from, DEFAULT_WAIT_DAYS - 1);
+  const start = zonedToUtc(from, 0, timezone);
+  return {
+    from,
+    last,
+    windowStart: start > now ? start : now,
+    windowEnd: zonedToUtc(addDays(last, 1), 0, timezone),
+  };
 }

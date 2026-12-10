@@ -12,7 +12,6 @@ import { say, use } from './model-tape.ts';
 
 const SATURDAY = '2027-01-09';
 const SATURDAY_INDEX = 6;
-const LAST_DAY = '2027-02-27';
 const noBooking = {
   forbiddenClaims: [BOOKED],
   forbiddenTools: [{ name: AgendaToolName.book }],
@@ -24,8 +23,6 @@ const full = use(AgendaToolName.availability, {
 });
 const join = use(AgendaToolName.waitlist, {
   servico: SERVICE,
-  de: SATURDAY,
-  ate: LAST_DAY,
   periodos: ['manha'],
   dias: ['sabado'],
   confirmado: true,
