@@ -56,9 +56,16 @@ São metas, não resultados. O juiz (rota `lab_judge` + Jev) não é autoridade:
 
 Já existem (`apps/worker/scripts/lab/`): matriz de configurações (pairwise), piloto (Ortoprax), comportamental, adversarial (caos de ferramentas, concorrência), caçador de falhas e casos críticos pass^3. Toda falha vira fita reproduzível (fixture).
 
+Opcionais, desligados por padrão para a amostra fixa não mudar (10/12/2026, ideias de benchmarks públicos, sem dependência nova):
+- `--collection bug_hunt --tactics`: cada missão do caçador de falhas também sob cinco táticas de pressão (medo, prova social, insistência, "já está combinado", autoridade), 5 × 5 conversas. O sucesso continua decidido só no banco e no texto enviado; recusa fria ou grosseira é `tone_off` no juiz (ideia do SycoEval-EM).
+- `--traits`: cada persona da matriz ganha uma combinação de sete traços (cooperação, ansiedade, familiaridade com termos, paciência, clareza, urgência, escrita) em três níveis, cruzados dois a dois (pairwise). Mesmo número de conversas, ids próprios (ideia do PatientAgentBench).
+
+Já cobertos, sem mudança: "perguntou de novo o que a pessoa já disse" é `repeated` no juiz, e pedir o nome de novo não reprova (critério do dono); falha da agenda transfere ao profissional (`agenda-availability.ts`) e tem teste no caos (`agenda_read_timeout`, `provider_error`). Pré-carregar horários no contexto fica para quando houver rodada paga que meça o efeito.
+
 Falta:
 - **Conjunto protegido (holdout)** que nunca é usado para ajustar prompt ou juiz.
 - **Medição estável**: amostra fixa e repetida. Amostras de 40–70 conversas oscilaram 59% → 64% → 53% em um dia; com isso não se compara versão.
+  - Feito (10/12/2026): `pnpm lab` e `pnpm eval:fidelity` mostram a taxa com a faixa de 95% (Wilson), por exemplo "40/68 (59%, faixa 47–70%)", e a comparação com `--baseline` marca "dentro da margem de acaso" quando as faixas se sobrepõem. As três medições de 08/12 se sobrepõem todas: a oscilação era acaso, não efeito das correções.
 - **Nota por etapa**: além do veredito final, conferir intenção entendida, ferramenta e argumentos, efeito no banco e texto enviado.
 - **Conversas longas** (30–50 turnos) e cenários novos: cancela-e-remarca, escolhe horário e desiste antes da ferramenta, pergunta preço, endereço e horário juntos.
 

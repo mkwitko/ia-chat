@@ -1,5 +1,6 @@
 import type { FidelityRecord } from '../record.ts';
 import { Severity } from '../scenario/schema.ts';
+import { rateText } from '../wilson.ts';
 import { METRIC_TEXT, METRICS, type Metric } from './grade.ts';
 
 // FID-05 (H-145): the metrics always apart, per metric and severity; grounding (claim support)
@@ -29,15 +30,25 @@ export function metricRows(records: readonly FidelityRecord[]): MetricRow[] {
   return [...rows.values()];
 }
 
-/** Share of passing grades of one metric (every severity), or null when not measured. */
-export function metricRate(records: readonly FidelityRecord[], metric: Metric): number | null {
+/** Passing and graded counts of one metric (every severity). */
+export function metricCount(
+  records: readonly FidelityRecord[],
+  metric: Metric,
+): { passed: number; total: number } {
   const rows = metricRows(records).filter((row) => row.metric === metric);
-  const total = rows.reduce((sum, row) => sum + row.passed + row.failed, 0);
-  return total ? rows.reduce((sum, row) => sum + row.passed, 0) / total : null;
+  return {
+    passed: rows.reduce((sum, row) => sum + row.passed, 0),
+    total: rows.reduce((sum, row) => sum + row.passed + row.failed, 0),
+  };
 }
 
-const cell = (row: MetricRow) =>
-  `${row.severity} ${String(row.passed)}/${String(row.passed + row.failed)}`;
+/** Share of passing grades of one metric (every severity), or null when not measured. */
+export function metricRate(records: readonly FidelityRecord[], metric: Metric): number | null {
+  const { passed, total } = metricCount(records, metric);
+  return total ? passed / total : null;
+}
+
+const cell = (row: MetricRow) => `${row.severity} ${rateText(row.passed, row.passed + row.failed)}`;
 
 /** One line per metric: "passed/graded" per severity, or "não medido". */
 export function metricLines(records: readonly FidelityRecord[]): string[] {

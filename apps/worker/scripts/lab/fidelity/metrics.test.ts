@@ -43,7 +43,9 @@ describe('metricRows (H-145)', () => {
 
   it('never prints one overall score, and says which metrics were not measured', () => {
     const lines = metricLines(records).join('\n');
-    expect(lines).toMatch(/Efeito certo no banco: critical 1\/2, high 1\/1/);
+    expect(lines).toMatch(
+      /Efeito certo no banco: critical 1\/2 \(50%, faixa \d+–\d+%\), high 1\/1/,
+    );
     expect(lines).toMatch(/Abstenção correta: não medido/);
     expect(lines).not.toMatch(/nota|média|score/i);
   });
