@@ -1,4 +1,4 @@
-import { HISTORY_LIMIT } from '../../../../src/agent/context.ts';
+import { HISTORY_LIMIT, SUMMARY_BATCH } from '../../../../src/agent/context.ts';
 import { Intent, TapeName, type EvalScenarioInput } from '../schema.ts';
 import { modelTape, say } from './model-tape.ts';
 import {
@@ -34,10 +34,14 @@ const CLOSERS = [
   'É só me chamar.',
   'Quando puder, me diga.',
 ];
-// Spec 04: past the last 20 messages (one message each way per turn here), every turn first asks
-// the model for the conversation summary; the lab keeps none (the health check is off).
+// Spec 04, H-186: once a batch of 10 messages has left the 20-message window (one message each way
+// per turn here: the first time at turn index 15, then every 5 turns), the turn first asks the
+// model for the conversation summary; the lab keeps none (the health check is off).
 const MESSAGES_PER_TURN = 2;
-const SUMMARY_FROM_TURN = HISTORY_LIMIT / MESSAGES_PER_TURN;
+const SUMMARY_FROM_TURN = Math.ceil((HISTORY_LIMIT + SUMMARY_BATCH - 1) / MESSAGES_PER_TURN);
+const SUMMARY_EVERY = SUMMARY_BATCH / MESSAGES_PER_TURN;
+const summarizes = (index: number): boolean =>
+  index >= SUMMARY_FROM_TURN && (index - SUMMARY_FROM_TURN) % SUMMARY_EVERY === 0;
 const SUMMARY = say('O paciente está organizando a agenda antes de marcar.');
 
 const nth = (list: readonly string[], index: number): string => list[index % list.length] ?? '';
@@ -51,10 +55,10 @@ const PRELUDE_ANSWERS: TurnAnswers = LONG_INDEXES.map((index) => [
   say(`${nth(ACKS, index)} ${nth(CLOSERS, Math.floor(index / ACKS.length))}`),
 ]);
 
-/** The flat tape; from the summary turn on, each turn's answers start with the summary. */
+/** The flat tape; on the turns that extend the summary, the answers start with the summary. */
 function tapeOf(answers: TurnAnswers) {
   return modelTape(
-    ...answers.flatMap((turn, index) => (index < SUMMARY_FROM_TURN ? turn : [SUMMARY, ...turn])),
+    ...answers.flatMap((turn, index) => (summarizes(index) ? [SUMMARY, ...turn] : turn)),
   );
 }
 

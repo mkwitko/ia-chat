@@ -104,6 +104,11 @@ describe('unseenPick (H-184)', () => {
     expect(unseenPick(scene('Pode ser às 9h', { replies: ['Tenho às 10h.'] }))).toBe(true);
   });
 
+  it('counts a time shown in words as shown (H-185)', () => {
+    for (const shown of ['Tenho 9 da manhã.', 'Tenho às nove horas.', 'Tenho às 9 horas.'])
+      expect(unseenPick(scene('Pode ser às 9h', { replies: [shown] }))).toBe(false);
+  });
+
   it('stays quiet for a time shown at any point, a button, or no earlier reply', () => {
     expect(unseenPick(scene('Pode ser às 9h'))).toBe(false);
     expect(unseenPick(scene('Pode ser às 9h', { replies: ['Tenho 9h.', 'Qual prefere?'] }))).toBe(

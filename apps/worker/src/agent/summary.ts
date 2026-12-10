@@ -1,7 +1,7 @@
 import { Task, type AiGateway } from '@app/ai';
 import type { Db, Tx } from '@app/db';
 import { healthGuard, type EventLog } from './health-guard.ts';
-import { HISTORY_LIMIT } from './context.ts';
+import { HISTORY_LIMIT, SUMMARY_BATCH } from './context.ts';
 
 const INSTRUCTIONS =
   'Resuma em até 5 frases o que já foi tratado nesta conversa de recepção de consultório: pedidos, horários combinados, dúvidas pendentes. Não inclua informação de saúde. Responda só com o resumo.';
@@ -21,7 +21,7 @@ interface Scope {
 
 /**
  * Spec 04: history beyond the last 20 messages becomes a summary, stored on the
- * conversation and extended only when more messages fall out of the window.
+ * conversation and extended only when a batch of messages (H-186) has fallen out of the window.
  */
 export async function refreshSummary(deps: SummaryDeps, scope: Scope): Promise<void> {
   const { db, gateway } = deps;
@@ -70,7 +70,7 @@ async function messagesOutOfWindow(tx: Tx, conversationId: string) {
     where: { conversationId, imported: false, createdAt: { gt: after, lt: oldestKept } },
     orderBy: { createdAt: 'asc' },
   });
-  return messages.length ? { messages, previous: conversation.summary } : null;
+  return messages.length >= SUMMARY_BATCH ? { messages, previous: conversation.summary } : null;
 }
 
 function lineOf(message: { author: string; type: string; text: string | null }): string {

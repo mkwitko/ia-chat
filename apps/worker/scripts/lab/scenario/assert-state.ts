@@ -11,6 +11,7 @@ export interface ScenarioState {
   contactName: string | null;
   control: ConversationControl | null;
   journey: JourneyEventKind[];
+  waitlist: { periods: string[]; weekdays: number[] }[];
 }
 
 export interface StateScope {
@@ -31,7 +32,12 @@ export async function readState(db: Db, scope: StateScope): Promise<ScenarioStat
       ? await tx.conversation.findUnique({ where: { id: scope.conversationId } })
       : null;
     const journey = await tx.journeyEvent.findMany({ where: { contactId } });
+    const waitlist = await tx.slotWaitlistEntry.findMany({
+      where: { contactId },
+      orderBy: { createdAt: 'asc' },
+    });
     return {
+      waitlist: waitlist.map((row) => ({ periods: row.periods, weekdays: row.weekdays })),
       appointments: appointments.map((row) => ({
         start: row.startsAt.toISOString(),
         status: row.status,
@@ -59,6 +65,7 @@ export function assertState(state: ScenarioState, expected: ExpectedState): stri
   if (expected.contactName !== undefined)
     differs('contactName', expected.contactName, state.contactName);
   if (expected.control) differs('control', expected.control, state.control);
+  if (expected.waitlist) differs('waitlist', expected.waitlist, state.waitlist);
   const missing = (expected.journey ?? []).filter((kind) => !state.journey.includes(kind));
   if (missing.length) failures.push(`state journey: missing ${missing.join(', ')}`);
   return failures;

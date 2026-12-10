@@ -1,6 +1,6 @@
 import { AgendaToolName, ToolName } from '@app/agent';
 import { ActionKind } from '@app/ai';
-import { AppointmentStatus, ConversationControl, JourneyEventKind } from '@app/db';
+import { AppointmentStatus, ConversationControl, DayPeriod, JourneyEventKind } from '@app/db';
 import * as z from 'zod';
 import { labCellSchema } from '../cell.ts';
 import { tapeDataSchema } from '../tape.ts';
@@ -53,6 +53,8 @@ export type TapeName = (typeof TapeName)[keyof typeof TapeName];
 /** "$ref:<name>" in a tape or an expected argument: the id of the seeded row with that ref. */
 export const REF_PREFIX = '$ref:';
 
+const SUNDAY = 0;
+const SATURDAY = 6;
 const CENTS = /^\d+$/;
 const CLOCK = /^\d{2}:\d{2}$/;
 const REF_NAME = /^[a-z][\w-]*$/;
@@ -104,6 +106,15 @@ export const expectedStateSchema = z.strictObject({
   control: z.enum(ConversationControl).optional(),
   /** Journey kinds the patient's events must include. */
   journey: z.array(z.enum(JourneyEventKind)).optional(),
+  /** The patient's waiting entries, in order, with the periods and weekdays (0 = Sunday) they accept. */
+  waitlist: z
+    .array(
+      z.strictObject({
+        periods: z.array(z.enum(DayPeriod)),
+        weekdays: z.array(z.number().int().min(SUNDAY).max(SATURDAY)),
+      }),
+    )
+    .optional(),
 });
 export type ExpectedState = z.infer<typeof expectedStateSchema>;
 

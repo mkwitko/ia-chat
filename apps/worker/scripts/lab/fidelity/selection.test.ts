@@ -97,7 +97,13 @@ describe('selectByImpact (H-174)', () => {
   });
 
   it('names a tag that no scenario covers yet', () => {
-    const { lines } = selectByImpact(BATTERY, ['apps/worker/src/agent/waitlist-tool.ts']);
-    expect(lines.join('\n')).toMatch(/sem cenário.*waitlist/i);
+    const { lines } = selectByImpact(BATTERY, ['apps/worker/src/agent/reschedule-tool.ts']);
+    expect(lines.join('\n')).toMatch(/sem cenário.*reschedule/i);
+  });
+
+  it('the waitlist tool selects the waitlist scenario (H-187)', () => {
+    const { selected, lines } = selectByImpact(BATTERY, ['apps/worker/src/agent/waitlist-tool.ts']);
+    expect(selected.map((item) => item.scenario.id)).toContain('fidelidade-g-lista-de-espera');
+    expect(lines.join('\n')).not.toMatch(/sem cenário.*waitlist/i);
   });
 });
