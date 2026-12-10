@@ -2,7 +2,7 @@ import { ToolName } from '@app/agent';
 import { formatUsd } from '@app/ai/lab';
 import { RunSource, type FidelityRecord } from '../record.ts';
 import { ScenarioCategory } from '../scenario/schema.ts';
-import { Metric } from './grade.ts';
+import { Grader, Metric } from './grade.ts';
 import { variantOf } from './tags.ts';
 
 // H-172: cost per correctly completed task, per model, from the records alone (offline). A task
@@ -42,8 +42,14 @@ const MS_PER_SECOND = 1000;
 const NOT_MEASURED = 'não medido';
 const NO_CORRECT = 'sem tarefa correta';
 
+// H-184: only the deterministic grades decide. The judge's verdicts are advisory until the rubric
+// is validated (H-136) and do not decide `passed` either; counting them made a run that passed
+// with every deterministic grade passing show as "0/3 corretas".
 export const isCorrect = (record: FidelityRecord): boolean =>
-  record.passed && record.grades.every((g) => g.passed || !CRITICAL_METRICS.has(g.metric));
+  record.passed &&
+  record.grades.every(
+    (g) => g.passed || g.grader !== Grader.deterministic || !CRITICAL_METRICS.has(g.metric),
+  );
 
 const isHandoff = (record: FidelityRecord): boolean =>
   record.run.toolsCalled.includes(ToolName.handoff);
@@ -167,7 +173,7 @@ export function costLines(records: readonly FidelityRecord[]): string[] {
     'Custo por tarefa correta (H-172; correta = todo grade crítico passou, não só sem transferência):',
     ...[...models].flatMap(([model, mine]) => [
       `  ${model}: ${statsText(costStats(mine))}`,
-      `    ${usageText(costStats(mine))}`,
+      `    gasto real no gateway: ${formatUsd(costStats(mine).microUsd)} (${usageText(costStats(mine))})`,
       ...Object.values(Dimension).flatMap((dimension) => [
         `    ${DIMENSION_TEXT[dimension]}:`,
         ...[...breakdown(mine, dimension)].map(

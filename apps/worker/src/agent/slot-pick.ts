@@ -1,4 +1,4 @@
-import { patientTimesIn } from '@app/ai';
+import { patientTimesIn, timesIn } from '@app/ai';
 import { plain } from './turn-text.ts';
 
 // FID-03 (H-141, H-156): "pode ser quinta" with two times offered on Thursday is no choice. A pick
@@ -36,6 +36,8 @@ export interface PickScene {
   fromButton: boolean;
   /** The times in the replies right before this turn: what the person saw. */
   lastReplyTimes: readonly string[];
+  /** Everything the assistant sent before this turn: what the person saw, however far back. */
+  replies: readonly string[];
 }
 
 const hourOf = (hour: number): string => `${String(hour).padStart(PAD, '0')}${ON_THE_HOUR}`;
@@ -82,3 +84,10 @@ export function ambiguousPick(scene: PickScene): boolean {
   if (scene.fromButton || written(scene.pick.time, scene.patientText)) return false;
   return !oneTimeShown(scene) && !byPlace(scene);
 }
+
+/** H-184: the time was never in a reply the person got (the offer exists only in the database,
+ * e.g. the sent text was replaced by a fixed answer). A button pick is a time the person saw. */
+export const unseenPick = (scene: PickScene): boolean =>
+  scene.replies.length > 0 &&
+  !scene.fromButton &&
+  !timesIn(scene.replies.join('\n')).includes(scene.pick.time);
