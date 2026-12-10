@@ -221,4 +221,24 @@ describe('courtesy account (owner, 09/12/2026)', () => {
     );
     expect(audits).toHaveLength(1);
   });
+
+  it('H-183: granting again clears the end-of-plan notice markers', async () => {
+    const stamp = new Date();
+    await ctx.db.client.tenant.update({
+      where: { id: tenantId },
+      data: {
+        planNoticeWeekSentAt: stamp,
+        planNoticeDaySentAt: stamp,
+        planNoticeEndedSentAt: stamp,
+      },
+    });
+    await grant({ plan: 'pro', setupFee: 'paid', months: 3 });
+    expect(await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } })).toMatchObject(
+      {
+        planNoticeWeekSentAt: null,
+        planNoticeDaySentAt: null,
+        planNoticeEndedSentAt: null,
+      },
+    );
+  });
 });

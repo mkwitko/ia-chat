@@ -32,3 +32,5 @@ overrides:
   eslint-plugin-sonarjs>minimatch: 11.0.9
   # GHSA-ghv9-86vm-4v8m via prisma > @prisma/dev > foreground-child (pnpm audit).
   cross-spawn: 7.1.2
+  # Site build only: astro > svgo > css-select/css-what (pnpm audit, GHSA-2xp8-p559-r942 and two more).
+  css-what: 8.1.0

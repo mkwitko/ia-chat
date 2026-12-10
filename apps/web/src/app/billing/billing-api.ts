@@ -21,6 +21,8 @@ export interface Billing {
   subscribed: boolean;
   /** Courtesy account: active with nothing to charge; no plan choice, no cancel. */
   complimentary: boolean;
+  /** H-183: ISO end of the courtesy plan, or null. */
+  planEndsAt: string | null;
   documentSet: boolean;
   /** ISO date of the oldest unpaid invoice, or null. */
   overdueSince: string | null;

@@ -84,6 +84,10 @@ export const AlertCopy = defineMessages({
   [Locale.ptBR]: {
     whatsappDisconnected: 'WhatsApp desconectado. Seus pacientes não estão sendo respondidos.',
     reconnect: 'Reconectar',
+    // H-183: the courtesy plan is about to end; "date" is dd/mm.
+    planEnds: (date: string) =>
+      `Seu plano vai até ${date}. Depois disso o assistente para de responder seus clientes.`,
+    contactUs: 'Falar com a gente',
   },
   [Locale.enUS]: {},
 });
