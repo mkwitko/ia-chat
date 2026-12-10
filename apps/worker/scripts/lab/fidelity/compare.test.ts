@@ -29,7 +29,25 @@ describe('compare', () => {
     const after = [fakeRecord({ grades: [grade(Metric.effect, true)] })];
     const result = compare(before, after);
     expect(result.fixed).toEqual(['cenario-ficticio']);
-    expect(result.metrics).toContainEqual({ metric: Metric.effect, base: 0, candidate: 1 });
+    expect(result.metrics).toContainEqual({
+      metric: Metric.effect,
+      base: { passed: 0, total: 1 },
+      candidate: { passed: 1, total: 1 },
+    });
     expect(compareLines(result).join('\n')).toMatch(/Efeito certo no banco: 0% → 100%/);
+  });
+
+  it('says when a metric moved only within the margin of chance', () => {
+    const runs = (passed: number) =>
+      Array.from({ length: 20 }, (_, index) =>
+        fakeRecord({
+          scenario: `c${String(index)}`,
+          grades: [grade(Metric.effect, index < passed)],
+        }),
+      );
+    expect(compareLines(compare(runs(12), runs(14))).join('\n')).toMatch(
+      /60% → 70% \(dentro da margem de acaso\)/,
+    );
+    expect(compareLines(compare(runs(2), runs(19))).join('\n')).not.toMatch(/margem de acaso/);
   });
 });

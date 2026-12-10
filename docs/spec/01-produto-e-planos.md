@@ -98,7 +98,7 @@ Decisão do dono, 26/11/2026 (H-51). Cada recurso que o dono pode ligar ou desli
 | `crm` | CRM administrativo: etiquetas e anotação particular em cada cliente, e filtro da lista por etiqueta (H-58) | Pro |
 | `quality_report` | Relatório de qualidade da semana em Resultados (H-59): contagens por lote, sem modelo | Pro |
 | `return_alert` | Alerta de retorno: convite único para voltar N dias depois do último atendimento do serviço (H-104) ou da última sessão do pacote, no prazo que o profissional pôs no pacote (H-135); nasce desligado | Pro |
-| `satisfaction_survey` | Pesquisa de satisfação (H-134, JOR-07): depois de "Compareceu", uma pergunta com três opções (Ótimo, Bom, Poderia melhorar), sem texto guardado; "Poderia melhorar" vira aviso privado ao profissional; só "Ótimo" recebe o link de avaliação (regras de H-48); nasce desligado | Pro |
+| `satisfaction_survey` | Pesquisa de satisfação (H-134, JOR-07): depois de "Compareceu", uma pergunta com três opções (Ótimo, Bom, Poderia melhorar), sem texto guardado; "Poderia melhorar" vira aviso privado ao profissional; toda resposta recebe o link de avaliação (regras de H-48, H-189); nasce desligado | Pro |
 | `no_show_risk_reminder` | Lembrete extra 48 h antes para primeira consulta, quem já faltou ou marcou com mais de 7 dias (H-105); nasce desligado | Consultório |
 | `reminder_buttons` | Botões Confirmar e Remarcar no lembrete, no WhatsApp oficial (H-106); nasce desligado | Consultório |
 | `patient_preregistration` | Cadastro do paciente novo (H-110): depois do primeiro agendamento o assistente pergunta uma vez nome completo, data de nascimento e como conheceu o consultório, tudo opcional e administrativo; nasce desligado | Consultório |

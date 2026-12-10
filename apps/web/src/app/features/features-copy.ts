@@ -94,7 +94,7 @@ export const FeaturesCopy = defineMessages({
       },
       [FeatureKey.satisfactionSurvey]: {
         label: 'Perguntar como foi o atendimento',
-        hint: 'Depois do “Compareceu”, o cliente recebe uma pergunta com três opções: Ótimo, Bom ou Poderia melhorar. “Poderia melhorar” chega só para você, no Início e no celular. Só quem responde “Ótimo” recebe o link de avaliação, se “Pedir avaliação” estiver ligado. Sai só se o cliente falou com você nas últimas 24 horas. Nasce desligado.',
+        hint: 'Depois do “Compareceu”, o cliente recebe uma pergunta com três opções: Ótimo, Bom ou Poderia melhorar. “Poderia melhorar” chega só para você, no Início e no celular. Quem responde, seja qual for a resposta, recebe o link de avaliação junto do agradecimento, se “Pedir avaliação” estiver ligado (o Google não permite pedir avaliação só de quem gostou). Sai só se o cliente falou com você nas últimas 24 horas. Nasce desligado.',
       },
     },
   },

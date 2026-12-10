@@ -9,6 +9,7 @@ import {
   SatisfactionSurveyTemplate,
   readSatisfactionAnswer,
   satisfactionThanks,
+  satisfactionThanksWithReview,
   surveyText,
 } from './satisfaction.ts';
 
@@ -50,6 +51,16 @@ describe('survey text', () => {
       expect(text).not.toMatch(/desconto|brinde|cupom|prêmio|grátis/i);
     }
     expect(all[0]).toMatch(/PARAR|não receber/i);
+  });
+
+  it('the review link goes with every score, the same text shape (no gating)', () => {
+    const link = 'https://g.page/r/exemplo-ficticio/review';
+    for (const score of Object.values(SatisfactionScore)) {
+      const text = satisfactionThanksWithReview(score, link);
+      expect(text).toContain(link);
+      expect(text).toContain(satisfactionThanks(score));
+      expect(text).not.toMatch(/desconto|brinde|cupom|prêmio|grátis/i);
+    }
   });
 
   it('the MARKETING template is a draft: never created at signup', () => {

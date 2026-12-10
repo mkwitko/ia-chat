@@ -20,9 +20,11 @@ export function allJobs(): Map<string, LabJob> {
   const jobs = [
     ...planJobs(),
     ...planJobs(undefined, LabProfile.pilot),
+    ...planJobs(undefined, LabProfile.battery, true),
+    ...planJobs(undefined, LabProfile.pilot, true),
     ...planChaos(),
     ...planBehavior(),
-    ...planHunt(),
+    ...planHunt(true),
     ...criticalJobs(true),
   ];
   return new Map(jobs.map((job) => [job.id, job]));

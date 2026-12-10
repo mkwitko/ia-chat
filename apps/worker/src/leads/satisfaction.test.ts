@@ -154,7 +154,7 @@ describe('satisfaction question (H-134)', () => {
 });
 
 describe('after the answer (H-134)', () => {
-  it('"Poderia melhorar" tells only the professional and never gets the review link', async () => {
+  it('"Poderia melhorar" gets thanks and the link, and the professional is told privately', async () => {
     await enableReview();
     const ids = await visit();
     await answer(ids, SatisfactionScore.poor);
@@ -162,9 +162,21 @@ describe('after the answer (H-134)', () => {
     expect(notify).toHaveBeenCalledWith(
       expect.objectContaining({ tenantId, reason: NotifyReason.unhappyVisit }),
     );
-    expect(sent.map((m) => m.text).join(' ')).not.toContain(LINK);
-    expect(await ledger(ScheduledMessageKind.review_request)).toEqual([]);
+    expect(sent.at(-1)?.text).toContain(LINK);
+    expect(sent.at(-1)?.text).toContain('Vou repassar');
+    expect(await ledger(ScheduledMessageKind.review_request)).toHaveLength(1);
     expect((await sweep()).answered).toBe(0);
+  });
+
+  it('"Bom" and "Ótimo" get the link too: it never depends on the score (H-189)', async () => {
+    await enableReview();
+    const good = await visit();
+    await answer(good, SatisfactionScore.good);
+    const great = await visit();
+    await answer(great, SatisfactionScore.great);
+    expect((await sweep()).answered).toBe(2);
+    expect(sent.filter((m) => m.text.includes(LINK))).toHaveLength(2);
+    expect(notify).not.toHaveBeenCalled();
   });
 
   it('"Ótimo" gets the review link once; within 90 days a second "Ótimo" only gets thanks', async () => {
@@ -191,19 +203,34 @@ describe('after the answer (H-134)', () => {
     expect(await ledger(ScheduledMessageKind.review_request)).toHaveLength(1);
   });
 
-  it('"Bom" gets thanks only; "Ótimo" without the review switch too', async () => {
-    const good = await visit();
-    await answer(good, SatisfactionScore.good);
-    const great = await visit();
-    await answer(great, SatisfactionScore.great);
+  it('without the review switch, every answer gets thanks only', async () => {
+    for (const score of [SatisfactionScore.good, SatisfactionScore.great]) {
+      await answer(await visit(), score);
+    }
     expect((await sweep()).answered).toBe(2);
     expect(sent.filter((m) => m.text.includes(LINK))).toEqual([]);
     expect(notify).not.toHaveBeenCalled();
   });
 
-  it('with the survey on, the review sweep never sends the link on its own', async () => {
+  it('with the survey on, the review sweep leaves an open question alone, then asks who never answered', async () => {
     await enableReview();
     await visit();
+    await sweep();
+    expect(await sweepReviewRequests({ ...deps, onlyTenantId: tenantId })).toBe(0);
+    const later = new Date(NOW.getTime() + 49 * HOUR_MS);
+    await inTenant((tx) =>
+      tx.conversation.updateMany({
+        data: { windowExpiresAt: new Date(later.getTime() + HOUR_MS) },
+      }),
+    );
+    const review = { ...deps, now: later, onlyTenantId: tenantId };
+    expect(await sweepReviewRequests(review)).toBe(1);
+    expect(sent.at(-1)?.text).toContain(LINK);
+  });
+
+  it('with the survey on, the review sweep skips an appointment that was answered', async () => {
+    await enableReview();
+    await answer(await visit(), SatisfactionScore.good);
     expect(await sweepReviewRequests({ ...deps, onlyTenantId: tenantId })).toBe(0);
   });
 });
