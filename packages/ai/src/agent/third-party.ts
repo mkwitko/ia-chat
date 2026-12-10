@@ -69,10 +69,19 @@ const SENTENCE = /[^.!?\n]+/g;
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
 const lower = (word: string) => word.toLowerCase();
+const KIN_ARTICLES = new Set(['a', 'o']);
+
+/** The word after a kin word ("mãe Ana"), skipping one article ("mãe a Ana", live run 10/12). */
+const namesAfterKin = (words: readonly string[]): string[] =>
+  words.flatMap((word, index): string[] => {
+    if (!KIN.has(words[index - 1] ?? '')) return [];
+    const next = words[index + 1];
+    return KIN_ARTICLES.has(word) && next ? [next] : [word];
+  });
 
 function patientNames(patientText: string): string[] {
   const words = lower(patientText).match(WORD) ?? [];
-  const afterKin = words.filter((word, index) => index > 0 && KIN.has(words[index - 1] ?? ''));
+  const afterKin = namesAfterKin(words);
   const asked = [...patientText.matchAll(ASKED_ABOUT)].map(({ 1: name = '' }) => lower(name));
   return [...afterKin, ...asked].filter((name) => name.length >= MIN_NAME && !NOT_NAMES.has(name));
 }
@@ -92,7 +101,7 @@ const captured = (text: string, pattern: RegExp) =>
 
 function writerNames(patientText: string, booked: boolean): string[] {
   const words = lower(patientText).match(WORD) ?? [];
-  const kin = words.filter((word, index) => index > 0 && KIN.has(words[index - 1] ?? ''));
+  const kin = namesAfterKin(words);
   const forWhom =
     booked || BOOK_FOR.test(patientText) ? [...kin, ...captured(patientText, BOOKED_FOR)] : [];
   return [...captured(patientText, SELF_NAME), ...forWhom];
