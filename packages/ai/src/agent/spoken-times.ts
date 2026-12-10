@@ -23,5 +23,6 @@ export function patientTimesIn(text: string): string[] {
       .filter((hour) => hour >= 1 && hour <= NOON)
       .map(afternoon),
   );
-  return [...timesIn(text), ...spoken];
+  // H-185: timesIn reads "4 da tarde" too; the earlier hours before it ("3 ou 4") stay here.
+  return [...new Set([...timesIn(text), ...spoken])].sort((a, b) => a.localeCompare(b));
 }

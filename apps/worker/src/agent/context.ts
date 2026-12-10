@@ -18,6 +18,11 @@ import { configuredFields, fieldsToAsk, PREREG_WORD } from './preregistration.ts
 // Spec 04, "Contexto do prompt": everything the agent knows comes from here, read inside
 // the tenant transaction. Recent history: the last 20 messages; older ones are summarized.
 export const HISTORY_LIMIT = 20;
+/**
+ * H-186: the summary is extended only once this many messages have left the window (about five
+ * turns), not on every turn; until then they stay in the history, after the summary's cut.
+ */
+export const SUMMARY_BATCH = 10;
 
 const PLACEHOLDER: Partial<Record<MessageType, string>> = {
   [MessageType.audio]: '[áudio que não deu para ouvir]',
@@ -44,7 +49,7 @@ export async function loadAgentInput(
 ): Promise<AgentInput> {
   const conversation = await loadConversation(tx, conversationId);
   const tenant = await loadTenantContext(tx, conversation.tenantId);
-  const { history, firstMessage } = await loadHistory(tx, conversationId);
+  const { history, firstMessage } = await loadHistory(tx, conversation);
   const contactName = conversation.contact.name ?? undefined;
   const configured = await configuredFields(tx, conversation.tenantId);
   const state = await stateOf(tx, { conversation, tenant, history, firstMessage, now, configured });
@@ -157,13 +162,17 @@ async function hasAppointment(tx: Tx, contactId: string): Promise<boolean> {
 
 async function loadHistory(
   tx: Tx,
-  conversationId: string,
+  { id: conversationId, summaryUntil }: { id: string; summaryUntil: Date | null },
 ): Promise<{ history: ModelMessage[]; firstMessage: boolean }> {
-  const recent = await tx.message.findMany({
+  const latest = await tx.message.findMany({
     where: { conversationId, imported: false }, // E-24b: imported history is never model context
     orderBy: { createdAt: 'desc' },
-    take: HISTORY_LIMIT,
+    take: HISTORY_LIMIT + SUMMARY_BATCH,
   });
+  // H-186: the last 20, plus any older message the summary has not taken in yet.
+  const unsummarized = (message: { createdAt: Date }) =>
+    !summaryUntil || message.createdAt > summaryUntil;
+  const recent = latest.filter((message, index) => index < HISTORY_LIMIT || unsummarized(message));
   const answered = await tx.message.count({
     where: {
       conversationId,

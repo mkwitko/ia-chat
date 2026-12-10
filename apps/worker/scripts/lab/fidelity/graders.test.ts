@@ -13,7 +13,7 @@ import { FailureKind, Verdict } from '@app/ai/lab';
 // FID-04's claim counts; a turn with nothing to check for a metric gives no grade.
 
 const base = evalScenarioSchema.parse(SIMPLE_BOOKING);
-const STATE = { appointments: [], contactName: null, control: null, journey: [] };
+const STATE = { appointments: [], contactName: null, control: null, journey: [], waitlist: [] };
 
 function oneTurn(expected: object, outcome: Partial<TurnOutcome>): Grade[] {
   const scenario = evalScenarioSchema.parse({

@@ -10,7 +10,7 @@ afterAll(() => db.client.$disconnect());
 
 const CLINICAL = 'minha lombar dói quando sento muito tempo, e a protusão na L5?';
 const HANDOFF_TEXT = 'Vou verificar com o Dr. Rafael.';
-const OLDER_MESSAGES = 24;
+const OLDER_MESSAGES = 40;
 const SUMMARY_TEXT = 'Paciente pediu horário.';
 const PREVIOUS_SUMMARY = 'Paciente perguntou o endereço.';
 const unanswered = (pergunta: string) => ({ tool: ToolName.unanswered, input: { pergunta } });
