@@ -1,6 +1,7 @@
 import {
   ActionKind,
   centsIn,
+  conditionalPrices,
   datedSlotsIn,
   EvidenceKind,
   EvidenceSource,
@@ -122,6 +123,7 @@ export function replyRules(input: AgentInput, turn: TurnLedger): ReplyRules {
     // H-123: only earlier offers and the agenda back "tenho às 9h"; the opening hours do not.
     offeredTimes: of(time, [history, state]),
     patientTimes: patientValues(turn, time),
+    conditionalPrices: conditionalPrices(pricedTexts(input.profile), centsIn),
     patientCents: patientValues(turn, price).map(Number),
     patientText: patientValues(turn, EvidenceKind.patientSaid).join(LINE_JOIN),
     lastExchange: lastExchange(input),
@@ -223,6 +225,15 @@ export function catalogCents(profile: CatalogProfile): number[] {
     ...knowledgeTexts(profile).flatMap(centsIn),
   ];
 }
+
+/** H-190: package names with their prices and the knowledge texts, where a condition may be written. */
+const pricedTexts = (profile: CatalogProfile) => [
+  ...(profile.business?.packages ?? []).map((item) => ({
+    text: item.name,
+    cents: item.priceCents,
+  })),
+  ...knowledgeTexts(profile).map((text) => ({ text })),
+];
 
 const knowledgeTexts = (profile: Pick<AgentProfile, 'knowledge'>): string[] =>
   profile.knowledge.map((item) => `${item.question} ${item.answer}`);

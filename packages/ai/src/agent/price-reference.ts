@@ -21,7 +21,7 @@ const SPACES = /\s+/g;
 const MIN_WORD = 5;
 const MIN_LISTED = 2;
 
-const plain = (text: string): string =>
+export const plain = (text: string): string =>
   text
     .normalize('NFD')
     .replace(MARKS, '')
