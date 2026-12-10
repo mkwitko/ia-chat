@@ -3,6 +3,7 @@ import {
   MS_PER_DAY,
   REVIEW_LOOKBACK_DAYS,
   REVIEW_MIN_GAP_DAYS,
+  SURVEY_ANSWER_HOURS,
   parseBusinessProfile,
   reviewRequestText,
 } from '@app/core';
@@ -33,8 +34,9 @@ export type ReviewRequestDeps = WaitlistDeps;
 export async function sweepReviewRequests(deps: ReviewRequestDeps): Promise<number> {
   let sent = 0;
   await forEachTenantWith(deps, Feature.reviewRequest, async (tenantId) => {
-    // H-134: with the satisfaction survey on, only "Ótimo" gets the link (satisfaction-answer.ts).
-    if (await featureEnabled(deps.db, tenantId, Feature.satisfactionSurvey)) return;
+    // H-189: with the survey on, an answer gets the link with its thanks (satisfaction-answer.ts);
+    // this sweep covers the clients who never answered, so the link never depends on the score.
+    const surveyOn = await featureEnabled(deps.db, tenantId, Feature.satisfactionSurvey);
     const settings = await deps.db.withTenant(tenantId, (tx) =>
       tx.tenant.findUniqueOrThrow({
         where: { id: tenantId },
@@ -44,7 +46,7 @@ export async function sweepReviewRequests(deps: ReviewRequestDeps): Promise<numb
     const link = parseBusinessProfile(settings.businessProfile).reviewLink;
     if (!link) return;
     const hours = settings.reviewRequestDelayHours;
-    const due = await deps.db.withTenant(tenantId, (tx) => attended(tx, { deps, hours }));
+    const due = await deps.db.withTenant(tenantId, (tx) => attended(tx, { deps, hours, surveyOn }));
     for (const appointment of due) {
       const result = await deps.db.withTenant(tenantId, (tx) =>
         askForReview(tx, { deps, tenantId, appointment, text: reviewRequestText(link) }),
@@ -65,7 +67,10 @@ export async function sweepReviewRequests(deps: ReviewRequestDeps): Promise<numb
  * Marked "Compareceu" at least the delay ago but not before the lookback (turning the switch on
  * does not reach back), not asked yet, and the client not asked in the last REVIEW_MIN_GAP_DAYS.
  */
-function attended(tx: Tx, { deps, hours }: { deps: ReviewRequestDeps; hours: number }) {
+function attended(
+  tx: Tx,
+  { deps, hours, surveyOn }: { deps: ReviewRequestDeps; hours: number; surveyOn: boolean },
+) {
   const markedBefore = new Date(deps.now.getTime() - hours * MS_PER_HOUR);
   const tooOld = new Date(markedBefore.getTime() - REVIEW_LOOKBACK_DAYS * MS_PER_DAY);
   const gapStart = new Date(deps.now.getTime() - REVIEW_MIN_GAP_DAYS * MS_PER_DAY);
@@ -75,6 +80,10 @@ function attended(tx: Tx, { deps, hours }: { deps: ReviewRequestDeps; hours: num
       updatedAt: { lte: markedBefore, gte: tooOld },
       scheduledMessages: { none: { kind: ScheduledMessageKind.review_request } },
       contact: { scheduledMessages: { none: askedSince(gapStart) } },
+      ...(surveyOn && {
+        satisfaction: { none: {} },
+        NOT: { scheduledMessages: { some: openSurvey(deps.now) } },
+      }),
     },
     orderBy: { updatedAt: 'asc' },
     take: MAX_PER_RUN,
@@ -86,6 +95,13 @@ const askedSince = (since: Date): Prisma.ScheduledMessageWhereInput => ({
   kind: ScheduledMessageKind.review_request,
   state: ScheduledMessageState.sent,
   sendAt: { gte: since },
+});
+
+/** A survey question still waiting for its answer: that path sends the link with the thanks. */
+const openSurvey = (now: Date): Prisma.ScheduledMessageWhereInput => ({
+  kind: ScheduledMessageKind.satisfaction_survey,
+  state: ScheduledMessageState.sent,
+  sendAt: { gte: new Date(now.getTime() - SURVEY_ANSWER_HOURS * MS_PER_HOUR) },
 });
 
 export interface ReviewAsk {

@@ -2,8 +2,8 @@ import {
   Feature,
   SatisfactionScore,
   parseBusinessProfile,
-  reviewRequestText,
   satisfactionThanks,
+  satisfactionThanksWithReview,
 } from '@app/core';
 import { Prisma, featureEnabledIn, type Tx } from '@app/db';
 import { NotifyReason } from '../notify/index.ts';
@@ -11,10 +11,11 @@ import { sendProactive } from '../waitlist/proactive.ts';
 import { askForReview } from './review-request.ts';
 import type { SatisfactionDeps } from './satisfaction.ts';
 
-// JOR-07 (H-134): the reply to an answer, written by code. "Poderia melhorar": thanks, and a
-// private notice to the professional (push and the Início item); never the review link. "Ótimo":
-// the review link under H-48 (switch on, link in the profile, one per client in 90 days), else
-// thanks. "Bom": thanks. Nothing is tied to the answer: no discount, no gift.
+// JOR-07 (H-134, H-189): the reply to an answer, written by code. Every answer gets thanks plus the
+// review link under H-48 (switch on, link in the profile, one per appointment, one per client in
+// 90 days), else thanks alone: the link never depends on the score (review gating is forbidden by
+// Google). "Poderia melhorar" also sends a private notice to the professional (push and the Início
+// item). Nothing is tied to the answer: no discount, no gift.
 
 const MAX_PER_RUN = 5;
 
@@ -76,15 +77,14 @@ async function handle(tx: Tx, { deps, tenantId, response, link }: Handle) {
   );
   if (held.length === 0) return null;
   const { contactId, appointmentId, score } = response;
-  const review =
-    score === SatisfactionScore.great && link
-      ? await askForReview(tx, {
-          deps,
-          tenantId,
-          appointment: { id: appointmentId, contactId },
-          text: reviewRequestText(link),
-        })
-      : null;
+  const review = link
+    ? await askForReview(tx, {
+        deps,
+        tenantId,
+        appointment: { id: appointmentId, contactId },
+        text: satisfactionThanksWithReview(score, link),
+      })
+    : null;
   const reply =
     review ??
     (await sendProactive(tx, {

@@ -124,7 +124,7 @@ Configurações > Retorno de clientes. Interruptor desligado por padrão; espera
 
 ## Pedido de avaliação (M-12)
 
-Configurações > Retorno e avaliações. Desligado por padrão; só liga com o link de avaliação do Google preenchido no perfil do negócio. Depois que o atendimento é marcado "Compareceu" e passa o atraso (padrão 3 h), uma única mensagem fixa em código (agradecimento e o link; nada de saúde) pede a avaliação. Uma por atendimento (`scheduled_messages`, tipo `review_request`) e no máximo uma enviada por cliente a cada 90 dias. Mesma trava de envio das outras mensagens ativas (opt-out, controle da IA, janela de 24 h; fora dela o profissional é avisado). Hipótese H-48.
+Configurações > Retorno e avaliações. Desligado por padrão; só liga com o link de avaliação do Google preenchido no perfil do negócio. Depois que o atendimento é marcado "Compareceu" e passa o atraso (padrão 3 h), uma única mensagem fixa em código (agradecimento e o link; nada de saúde) pede a avaliação. Uma por atendimento (`scheduled_messages`, tipo `review_request`) e no máximo uma enviada por cliente a cada 90 dias. Mesma trava de envio das outras mensagens ativas (opt-out, controle da IA, janela de 24 h; fora dela o profissional é avisado). Com a pesquisa de satisfação ligada (H-134), quem responde recebe o link junto do agradecimento, seja qual for a resposta; o pedido comum só sai para quem não respondeu em 48 h (H-189; o link nunca depende da nota, regra do Google contra pedir avaliação só dos satisfeitos). Nenhum benefício ligado à avaliação. Hipótese H-48.
 
 ## Modelo de indicação
 

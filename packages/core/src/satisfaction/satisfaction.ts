@@ -72,6 +72,13 @@ export function surveyText({
 const THANKS = 'Obrigado por responder! Até a próxima.';
 const THANKS_UNHAPPY = 'Obrigado por contar. Vou repassar ao profissional, que vai ver isso.';
 
+const REVIEW_INVITE = 'Se puder, deixe também uma avaliação pública para ajudar outras pessoas:';
+const REVIEW_OPT_OUT = 'Se preferir não receber mais mensagens, é só avisar.';
+
+/** Thanks for any answer plus the review link, the same for all scores (no review gating, H-189). */
+export const satisfactionThanksWithReview = (score: number, link: string): string =>
+  `${satisfactionThanks(score)} ${REVIEW_INVITE} ${link} ${REVIEW_OPT_OUT}`;
+
 /** The fixed reply when no review link goes out (a stored score). Written by code, never by the model. */
 export const satisfactionThanks = (score: number): string =>
   score === SatisfactionScore.poor ? THANKS_UNHAPPY : THANKS;
