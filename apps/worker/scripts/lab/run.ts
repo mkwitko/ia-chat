@@ -12,6 +12,8 @@
 //   pnpm lab --rerun-stale --yes --max-usd 0.2              stale fixtures recorded again, live
 //   pnpm lab --repeat 5 --yes --max-usd 0.5 [--agenda]      pass^k of the critical cases
 //   pnpm lab --profile pilot --estimate                     the pilot clinic on every cell (H-89)
+//   pnpm lab --collection bug_hunt --tactics --estimate     missions × persuasion tactics
+//   pnpm lab --traits --sample 20 --estimate                personas with pairwise behaviour traits
 //   pnpm lab --personas a,b --cells agenda-on,pro-off       only these personas and cell ids
 //   pnpm lab --collection X --daily --yes --max-usd 0.04    today's window (lab-daily.yml, H-89)
 // Patient: --patient-provider auto|gemini|workers-ai (auto: Gemini when GEMINI_API_KEY is set;
@@ -71,6 +73,8 @@ const { values } = parseArgs({
     out: { type: 'string' },
     repeat: { type: 'string' },
     agenda: { type: 'boolean', default: false },
+    tactics: { type: 'boolean', default: false },
+    traits: { type: 'boolean', default: false },
     'rerun-stale': { type: 'boolean', default: false },
     'max-usd': { type: 'string', default: String(DEFAULT_MAX_USD) },
     'max-neurons': { type: 'string', default: String(DEFAULT_MAX_NEURONS) },
@@ -117,10 +121,10 @@ function planned(): LabJob[] {
   if (values['rerun-stale']) return stale.map(({ fixture }) => fixtureJob(fixture));
   const sample = values.sample === undefined ? undefined : Number(values.sample);
   const plans = {
-    configurational: () => planJobs(sample, profile),
+    configurational: () => planJobs(sample, profile, values.traits),
     adversarial: planChaos,
     behavioral: planBehavior,
-    bug_hunt: planHunt,
+    bug_hunt: () => planHunt(values.tactics),
   };
   return values.daily ? today(plans[collection]()) : plans[collection]();
 }

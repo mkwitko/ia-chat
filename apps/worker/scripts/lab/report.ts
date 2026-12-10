@@ -2,13 +2,13 @@ import { formatUsd } from '@app/ai/lab';
 import { metamorphicMismatches } from './behavior-audit.ts';
 import { Cluster, SUGGESTED_FIX } from './findings.ts';
 import type { LabRecord } from './job.ts';
+import { rateText } from './wilson.ts';
 
 // H-85: the run in a few lines, with no message content: pass rate, invariants broken, failure
 // clusters with where to look, the cells and personas that fail most, endings and cost. The
 // report suggests; it never edits a prompt or production code.
 
 const TOP = 5;
-const PERCENT = 100;
 const NONE = 'nenhum';
 const NOTHING = 0n;
 
@@ -31,7 +31,7 @@ export function reportLines(records: readonly LabRecord[]): string[] {
   const microUsd = records.reduce((sum, record) => sum + BigInt(record.microUsd), NOTHING);
   const neurons = records.reduce((sum, record) => sum + record.neurons, 0);
   return [
-    `Passaram ${String(passed)}/${String(records.length)} (${String(Math.round((passed / records.length) * PERCENT))}%): invariantes, checagens e juiz.`,
+    `Passaram ${rateText(passed, records.length)}: invariantes, checagens e juiz.`,
     `Invariantes quebradas: ${line(tally(findings.map((item) => item.invariant)))}`,
     `Checagens heurísticas: ${line(tally(records.flatMap((r) => r.checks.map(kindOf))))}`,
     `Juiz (naturalidade): ${line(tally(records.flatMap((r) => r.judge?.failures ?? [])))}`,

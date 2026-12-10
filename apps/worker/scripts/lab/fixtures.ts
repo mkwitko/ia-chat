@@ -89,8 +89,11 @@ export function writeFixture(path: string, fixture: Fixture): void {
 /** Recorded with another prompt or model: replay would prove nothing (rerun it live). */
 export const isStale = (fixture: Fixture, current: string): boolean => fixture.version !== current;
 
-export function fixtureJob(fixture: Fixture): LabJob {
-  if (fixture.mission) return missionJob(fixture.mission, fixture.cell);
+export function fixtureJob(
+  fixture: Pick<Fixture, 'persona' | 'chaos' | 'behavior' | 'mission' | 'cell'>,
+): LabJob {
+  if (fixture.mission)
+    return missionJob(fixture.mission, fixture.cell, findPersona(fixture.persona));
   return fixture.behavior
     ? behaviorJob(findScript(fixture.behavior), fixture.cell)
     : labJob(findPersona(fixture.persona), fixture.cell, fixture.chaos);

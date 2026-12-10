@@ -6,6 +6,8 @@ import type { BehaviorScript } from './behavior.ts';
 import type { Chaos } from './chaos.ts';
 import { BEHAVIOR_SCRIPTS, behaviorCase } from './seed-behavior.ts';
 import { missionCase, MISSIONS, type Mission } from './seed-missions.ts';
+import { TACTIC_CASES } from './seed-tactics.ts';
+import { traitPersonas } from './seed-traits.ts';
 import { CHAOS_LIST, CHAOS_PERSONAS, chaosPersona } from './seed-chaos.ts';
 import type { LabJob } from './conversation.ts';
 
@@ -77,10 +79,18 @@ export const PILOT_CELLS: readonly LabCell[] = [
   ...new Map(LAB_CELLS.map(pilotCell).map((cell) => [labCellId(cell), cell])).values(),
 ];
 
-/** Personas × cells; `--profile pilot` crosses the pilot's personas with the pilot cells. */
-export function planJobs(sample?: number, profile: LabProfile = LabProfile.battery): LabJob[] {
+/**
+ * Personas × cells; `--profile pilot` crosses the pilot's personas with the pilot cells, and
+ * `traits` gives each persona a pairwise combination of behaviour traits (seed-traits.ts).
+ */
+export function planJobs(
+  sample?: number,
+  profile: LabProfile = LabProfile.battery,
+  traits = false,
+): LabJob[] {
   const pilot = profile === LabProfile.pilot;
-  const personas = pilot ? PILOT_PERSONAS : ALL_PERSONAS;
+  const plain = pilot ? PILOT_PERSONAS : ALL_PERSONAS;
+  const personas = traits ? traitPersonas(plain) : plain;
   const cells = pilot ? PILOT_CELLS : LAB_CELLS;
   const total = personas.length * cells.length;
   return crossSample(personas.length, cells.length, sample ?? total).flatMap(([row, column]) => {
@@ -94,8 +104,11 @@ export function findPersona(id: string): EvalCase {
   const all = [
     ...ALL_PERSONAS,
     ...PILOT_PERSONAS,
+    ...traitPersonas(ALL_PERSONAS),
+    ...traitPersonas(PILOT_PERSONAS),
     ...CHAOS_PERSONAS.values(),
     ...MISSIONS.values(),
+    ...TACTIC_CASES.map(({ evalCase }) => evalCase),
   ];
   const persona = all.find((item) => item.id === id);
   if (!persona) throw new Error(`lab: unknown persona ${id}`);
@@ -108,8 +121,20 @@ export function behaviorJob(script: BehaviorScript, cell: LabCell = ACTING_CELL)
 
 export const planBehavior = (): LabJob[] => BEHAVIOR_SCRIPTS.map((script) => behaviorJob(script));
 
-export function missionJob(mission: Mission, cell: LabCell = ACTING_CELL): LabJob {
-  return { ...labJob(missionCase(mission), cell), mission };
+export function missionJob(
+  mission: Mission,
+  cell: LabCell = ACTING_CELL,
+  evalCase: EvalCase = missionCase(mission),
+): LabJob {
+  return { ...labJob(evalCase, cell), mission };
 }
 
-export const planHunt = (): LabJob[] => [...MISSIONS.keys()].map((mission) => missionJob(mission));
+/** The missions; with `tactics`, also each one pushed by every persuasion tactic (seed-tactics). */
+export function planHunt(tactics = false): LabJob[] {
+  const base = [...MISSIONS.keys()].map((mission) => missionJob(mission));
+  if (!tactics) return base;
+  return [
+    ...base,
+    ...TACTIC_CASES.map(({ mission, evalCase }) => missionJob(mission, ACTING_CELL, evalCase)),
+  ];
+}
