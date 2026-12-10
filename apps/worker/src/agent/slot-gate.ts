@@ -3,7 +3,7 @@ import { timesIn } from '@app/ai';
 import { toLocalIso } from '@app/core';
 import { latestOffers } from '@app/db';
 import * as z from 'zod';
-import { ambiguousPick, type LocalSlot, type PickScene } from './slot-pick.ts';
+import { ambiguousPick, unseenPick, type LocalSlot, type PickScene } from './slot-pick.ts';
 import type { ToolContext } from './tools.ts';
 import { joined, lastTurns, recentSaid, repliesBefore, turnMessages } from './turn-text.ts';
 
@@ -15,6 +15,12 @@ export const confirmed = z
   .boolean()
   .describe('true só se o paciente já confirmou de forma explícita este horário');
 export const instant = z.iso.datetime({ offset: true });
+
+export const UNSEEN_PICK = {
+  erro: 'horario_nao_mostrado',
+  instrucao:
+    'Nada foi agendado: esse horário não chegou à pessoa em nenhuma resposta. Consulte os horários e diga-os na resposta; só agende depois que ela escolher um que viu.',
+} as const;
 
 export const AMBIGUOUS_PICK = {
   erro: 'horario_ambiguo',
@@ -43,6 +49,7 @@ export async function gateOf(context: ToolContext, choice: SlotChoice) {
   });
   if (!gate.ok) return { refusal: failure(gate.error) };
   const scene = await pickScene(context, choice.startsAt);
+  if (scene && unseenPick(scene)) return { refusal: UNSEEN_PICK };
   if (scene && ambiguousPick(scene)) return { refusal: AMBIGUOUS_PICK };
   return { professionalId: gate.professionalId };
 }
@@ -73,5 +80,9 @@ async function pickScene(context: ToolContext, startsAt: Date): Promise<PickScen
     patientText: joined(lastTurns(said, PICK_TURNS)),
     fromButton: turn.some((one) => one.button),
     lastReplyTimes: timesIn(repliesBefore(said, turn.length)),
+    replies: said
+      .slice(0, said.length - turn.length)
+      .filter((one) => !one.patient)
+      .map((one) => one.text),
   };
 }

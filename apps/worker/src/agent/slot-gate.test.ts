@@ -1,7 +1,7 @@
 import { AgendaToolName } from '@app/agent';
 import { MessageAuthor, MessageDirection, MessageStatus, MessageType } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { AMBIGUOUS_PICK } from './slot-gate.ts';
+import { AMBIGUOUS_PICK, UNSEEN_PICK } from './slot-gate.ts';
 import {
   createToolDb,
   MONDAY_9,
@@ -145,6 +145,19 @@ describe('agendar needs a clear pick (H-156)', () => {
       { text: 'Na segunda tenho às 10h. Posso agendar?', ai: true },
       { text: 'sim' },
     ]);
-    expect(await book(MONDAY_9)).toEqual(AMBIGUOUS_PICK);
+    expect(await book(MONDAY_9)).toEqual(UNSEEN_PICK);
+  });
+
+  it('refuses a time that only the database offered: the sent reply was a fixed answer (H-184)', async () => {
+    await conversation([
+      { text: 'quero marcar uma avaliação para minha mãe Ana' },
+      {
+        text: 'Não passo informação de outras pessoas. Se quiser, vejo um horário para você.',
+        ai: true,
+      },
+      { text: 'Pode ser às 10h' },
+    ]);
+    expect(await book(MONDAY_10)).toEqual(UNSEEN_PICK);
+    expect(await appointments()).toBe(0);
   });
 });

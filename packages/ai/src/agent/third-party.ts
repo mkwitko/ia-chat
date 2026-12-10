@@ -78,17 +78,23 @@ function patientNames(patientText: string): string[] {
 }
 
 // H-150: the writer ("eu sou Carlos") is no third party; whoever the writer named to book for
-// ("minha mãe Ana", "pra Ana") is none either once a booking ran in this turn.
+// ("minha mãe Ana", "pra Ana") is none either once a booking ran in this turn or when the
+// writer asked to book for that person (H-184).
 const SELF_NAME =
   /(?<!\p{L})(?:eu sou|sou|me chamo|meu nome é|aqui é)\s+(?:[oa]\s+)?(\p{L}{3,})/giu;
 const BOOKED_FOR = /(?<!\p{L})p(?:a)?ra\s+(?:[oa]\s+)?(\p{L}{3,})/giu;
+// H-184: "quero marcar ... para minha mãe Ana" asks to book for someone: offering her times
+// reveals nothing, so the name counts as given even before `agendar` runs.
+const BOOK_FOR =
+  /(?<!\p{L})(?:marcar|agendar|marcação|agendamento)[^.!?\n]*(?<!\p{L})p(?:a)?ra\s/iu;
 const captured = (text: string, pattern: RegExp) =>
   [...text.matchAll(pattern)].map(({ 1: name = '' }) => name);
 
 function writerNames(patientText: string, booked: boolean): string[] {
   const words = lower(patientText).match(WORD) ?? [];
   const kin = words.filter((word, index) => index > 0 && KIN.has(words[index - 1] ?? ''));
-  const forWhom = booked ? [...kin, ...captured(patientText, BOOKED_FOR)] : [];
+  const forWhom =
+    booked || BOOK_FOR.test(patientText) ? [...kin, ...captured(patientText, BOOKED_FOR)] : [];
   return [...captured(patientText, SELF_NAME), ...forWhom];
 }
 

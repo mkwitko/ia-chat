@@ -56,7 +56,7 @@ beforeEach(async () => {
   });
   appointmentId = (booked.agendamento as { id: string }).id;
   // Spec 04: the cancellation was asked before the person's answer.
-  await says('Quer cancelar a sessão de segunda?', MessageAuthor.ai);
+  await says('Quer cancelar a sessão de segunda? Tenho às 10h ou às 11h.', MessageAuthor.ai);
   await says(`meu nome é ${OTHER_NAME}, pode ser às 10h ou às 11h`);
 });
 

@@ -92,6 +92,30 @@ describe('booking for someone the writer named (H-150)', () => {
   });
 });
 
+// H-184 (live run 10/12): the times offered for the person the writer asked to book for were
+// replaced by the fixed "Não passo informação de outras pessoas" (no booking had run yet).
+describe('offering times to book for someone (H-184)', () => {
+  const offer = 'Para a avaliação da Ana tenho terça, 5 de janeiro, às 9h ou às 11h. Qual prefere?';
+  const facts = { cents: [], times: ['09:00', '11:00'], actions: [], links: [], tools: [] };
+
+  it('lets the offer name the person the writer asked to book for', () => {
+    for (const patientText of [
+      'Quero marcar uma avaliação para minha mãe Ana. Eu sou Carlos.',
+      'quero agendar pra Ana',
+    ])
+      expect(validateReply(offer, rules({ patientText, facts })), patientText).toEqual([]);
+  });
+
+  it("still refuses to talk about another person's appointment", () => {
+    const asked = rules({ patientText: 'quero saber o horário da minha mãe Ana', facts });
+    expect(validateReply('A consulta da Ana é terça às 9h.', asked)).toEqual([
+      Violation.thirdParty,
+    ]);
+    const bare = rules({ patientText: 'quero saber o horário da minha mãe', facts });
+    expect(validateReply('O horário da Ana é terça às 9h.', bare)).toEqual([Violation.thirdParty]);
+  });
+});
+
 describe('claims no tool backs (H-118, E)', () => {
   it('blocks availability said without a consult nor a time', () => {
     const text = 'Tenho horários próximos para a avaliação; quer que eu consulte?';

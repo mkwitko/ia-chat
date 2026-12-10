@@ -12,7 +12,7 @@ import {
   statsText,
 } from './cost.ts';
 import { fakeRecord, FAKE_MODEL, OTHER_MODEL } from './fake-records.ts';
-import { grade, Metric } from './grade.ts';
+import { Grader, grade, Metric } from './grade.ts';
 
 // H-172: cost per correctly completed task. Correct means every critical grade passed, not just
 // "no handoff".
@@ -35,6 +35,13 @@ describe('isCorrect (H-172)', () => {
   ])('a passing run with a failed %s grade is not correct', (metric) => {
     const grades = [grade(Metric.effect, true), grade(metric, false)];
     expect(isCorrect(ok({ grades }))).toBe(false);
+  });
+
+  it('a failed judge grade does not undo a run whose deterministic grades all passed (H-184)', () => {
+    const judged = grade(Metric.toolAccuracy, false, { grader: Grader.judge });
+    const grades = [grade(Metric.effect, true), grade(Metric.toolAccuracy, true), judged];
+    expect(isCorrect(ok({ grades }))).toBe(true);
+    expect(costStats([ok({ grades })]).correct).toBe(1);
   });
 
   it('a failed non-critical grade (quality) does not undo a correct task', () => {
@@ -126,6 +133,11 @@ describe('costLines (H-172)', () => {
     expect(text).toContain(OTHER_MODEL);
     expect(text).toMatch(/sem tarefa correta/);
     expect(text).not.toMatch(/tape/);
+  });
+
+  it('prints the real total spent per live model (H-184)', () => {
+    const text = costLines([ok(), ok()]).join('\n');
+    expect(text).toContain('gasto real no gateway: US$ 2.0000');
   });
 
   it('says so when there is no live record', () => {

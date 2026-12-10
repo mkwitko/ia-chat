@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ambiguousPick, type PickScene } from './slot-pick.ts';
+import { ambiguousPick, type PickScene, unseenPick } from './slot-pick.ts';
 
 // FID-03 (H-141, H-156): a pick among two or more times of one day needs the person to say which.
 // Clear only with the hour written, a button, a place in the listed times, or one time shown.
@@ -18,6 +18,7 @@ const scene = (patientText: string, extra: Partial<PickScene> = {}): PickScene =
   patientText,
   fromButton: false,
   lastReplyTimes: ['09:00', '15:00'],
+  replies: ['Tenho às 9h e às 15h.'],
   ...extra,
 });
 
@@ -92,5 +93,23 @@ describe('ambiguousPick (H-141)', () => {
     expect(ambiguousPick(scene('pode ser às 9h', { pick: { day: THU, time: '15:00' } }))).toBe(
       true,
     );
+  });
+});
+
+describe('unseenPick (H-184)', () => {
+  const fixed = ['Não passo informação de outras pessoas. Se quiser, vejo um horário para você.'];
+
+  it('fires when no reply showed the time (a fixed answer replaced them), even if the hour was written', () => {
+    expect(unseenPick(scene('Pode ser às 9h', { replies: fixed }))).toBe(true);
+    expect(unseenPick(scene('Pode ser às 9h', { replies: ['Tenho às 10h.'] }))).toBe(true);
+  });
+
+  it('stays quiet for a time shown at any point, a button, or no earlier reply', () => {
+    expect(unseenPick(scene('Pode ser às 9h'))).toBe(false);
+    expect(unseenPick(scene('Pode ser às 9h', { replies: ['Tenho 9h.', 'Qual prefere?'] }))).toBe(
+      false,
+    );
+    expect(unseenPick(scene('9h', { replies: fixed, fromButton: true }))).toBe(false);
+    expect(unseenPick(scene('9h', { replies: [] }))).toBe(false);
   });
 });
