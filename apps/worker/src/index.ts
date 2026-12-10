@@ -156,10 +156,8 @@ await boss.work(TRIAL_SWEEP_QUEUE.name, async () => {
   });
   log.info(result, TRIAL_SWEPT);
   // H-169, H-183: courtesy plans past their end date fall back to restricted; the owner is told.
-  log.info(
-    await runPlanEnds({ db, email: trialEmail, deliver, now: new Date(), alert }),
-    TRIAL_SWEPT,
-  );
+  const planEnds = await runPlanEnds({ db, email: trialEmail, deliver, now: new Date(), alert });
+  log.info(planEnds, TRIAL_SWEPT);
 });
 
 // Research 09 #2: the owner's Monday report (e-mail and push), scheduled with the summaries.
