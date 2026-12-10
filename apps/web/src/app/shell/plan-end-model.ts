@@ -1,8 +1,10 @@
+import { dateFormat } from '@/i18n/locale';
+
 // H-183: the banner shows in the last 7 days of a courtesy plan; before that and after the end
 // (the account is restricted then, and the billing screen takes over) it stays away.
 const WARNING_DAYS = 7;
 const MS_PER_DAY = 86_400_000;
-const DATE = new Intl.DateTimeFormat('pt-BR', {
+const DATE = dateFormat({
   day: '2-digit',
   month: '2-digit',
   timeZone: 'America/Sao_Paulo',
