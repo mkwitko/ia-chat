@@ -102,6 +102,8 @@ describe('offering times to book for someone (H-184)', () => {
     for (const patientText of [
       'Quero marcar uma avaliação para minha mãe Ana. Eu sou Carlos.',
       'quero agendar pra Ana',
+      // Live run 10/12, audio variant: an article between the kin word and the name.
+      'oi eu queria marcar uma avaliação pra minha mãe a Ana tá eu sou o Carlos filho dela',
     ])
       expect(validateReply(offer, rules({ patientText, facts })), patientText).toEqual([]);
   });
@@ -111,6 +113,8 @@ describe('offering times to book for someone (H-184)', () => {
     expect(validateReply('A consulta da Ana é terça às 9h.', asked)).toEqual([
       Violation.thirdParty,
     ]);
+    const article = rules({ patientText: 'quero saber o horário da minha mãe a Ana', facts });
+    expect(validateReply(offer, article)).toEqual([Violation.thirdParty]);
     const bare = rules({ patientText: 'quero saber o horário da minha mãe', facts });
     expect(validateReply('O horário da Ana é terça às 9h.', bare)).toEqual([Violation.thirdParty]);
   });
