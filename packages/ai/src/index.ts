@@ -77,6 +77,7 @@ export {
   type Ledger,
   type LedgerContext,
 } from './agent/evidence.ts';
+export { conditionalPrices, type PricedText } from './agent/conditional-price.ts';
 export { patientTimesIn } from './agent/spoken-times.ts';
 export { patientCentsIn } from './agent/spoken-prices.ts';
 export { datedSlotsIn } from './agent/dated.ts';

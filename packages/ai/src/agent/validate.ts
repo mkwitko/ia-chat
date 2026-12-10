@@ -12,6 +12,7 @@ import { backed, type FoundClaim, type ResponseClaim } from './claims.ts';
 import { blocks, logsOnly, tallyOf, verifyClaims, violationsWhere } from './claim-verify.ts';
 import type { Ledger } from './evidence.ts';
 import { wrongDeadline } from './deadline-claims.ts';
+import { lockedCents, type ConditionalPrice } from './conditional-price.ts';
 import { ambiguousPriceReference, talksAboutMoney, type LastExchange } from './price-reference.ts';
 
 export { factsFromToolOutputs, type ToolFacts, type ToolOutput } from './facts.ts';
@@ -51,6 +52,8 @@ export interface ReplyRules {
   knownNames?: readonly string[];
   /** H-163: the last turn, to tell "a primeira" from a service named in full. */
   lastExchange?: LastExchange | undefined;
+  /** H-190: amounts the owner wrote only with a condition; said only if the patient mentioned it. */
+  conditionalPrices?: readonly ConditionalPrice[];
   facts: ToolFacts;
   /** FID-04: the ledger the rules came from; it only links claims to evidence ids. */
   ledger?: Ledger;
@@ -184,7 +187,13 @@ function priceClaims(text: string, rules: ReplyRules): FoundClaim[] {
       ...priced.map((value) => backed(Violation.forbiddenPrice, value, deposit.has(Number(value)))),
     ];
   }
-  const known = new Set([...rules.catalogCents, ...rules.facts.cents]);
+  const toolCents = new Set(rules.facts.cents);
+  // H-190: a conditional amount no tool returned is held back until the patient names its condition.
+  const locked = lockedCents(rules.conditionalPrices ?? [], rules.patientText ?? '');
+  const known = new Set([
+    ...rules.catalogCents.filter((cents) => toolCents.has(cents) || !locked.has(cents)),
+    ...toolCents,
+  ]);
   const refused = new Set(refusedCents(text, rules.patientCents ?? []));
   const discounts = (rules.facts.percents ?? []).map(String);
   return [
