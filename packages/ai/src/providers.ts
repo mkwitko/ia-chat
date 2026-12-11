@@ -1,3 +1,4 @@
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createGroq } from '@ai-sdk/groq';
 import { createGateway, type LanguageModel, type TranscriptionModel } from 'ai';
 import type { AiEnv } from './env.ts';
@@ -16,6 +17,8 @@ export class MissingCredentialError extends Error {
 
 const GATEWAY_KEY = 'VERCEL_API_KEY';
 const GROQ_KEY = 'GROQ_API_KEY';
+const GEMINI_KEY = 'GEMINI_API_KEY';
+const NO_TRANSCRIPTION = 'The Gemini free tier resolver has no transcription model';
 const DEV_IN_PRODUCTION = 'AI_DEV_PROVIDER is for development only; remove it in production';
 
 /** Ask the gateway to route only to providers that do not retain prompts (spec 04, privacy). */
@@ -44,5 +47,17 @@ export function devModelResolver(env: AiEnv, production: boolean): ModelResolver
     language: (ref) => (ref.provider === Provider.groq ? groq(ref.model) : gateway().language(ref)),
     transcription: (ref) =>
       ref.provider === Provider.groq ? groq.transcription(ref.model) : gateway().transcription(ref),
+  };
+}
+
+/** Lab only (`--free-gemini`): every model goes straight to the Gemini API free tier. */
+export function geminiFreeResolver(env: AiEnv): ModelResolver {
+  if (!env.GEMINI_API_KEY) throw new MissingCredentialError(GEMINI_KEY);
+  const google = createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY });
+  return {
+    language: (ref) => google(ref.model),
+    transcription: () => {
+      throw new Error(NO_TRANSCRIPTION);
+    },
   };
 }
