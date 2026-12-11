@@ -10,6 +10,8 @@ export const aiEnvSchema = z.object({
   TYPESAFE_API_KEY: optionalKey,
   /** Groq free tier, for development only (AI_DEV_PROVIDER=groq). */
   GROQ_API_KEY: optionalKey,
+  /** Gemini API free tier, for the lab only (`--free-gemini`); never in production routes. */
+  GEMINI_API_KEY: optionalKey,
   /** Routes every task to a free development provider. Refused in production. */
   AI_DEV_PROVIDER: z.enum(['groq']).optional(),
   /** Optional JSON with per-task route overrides. */

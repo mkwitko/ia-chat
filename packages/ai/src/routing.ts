@@ -79,6 +79,25 @@ export const GROQ_DEV_ROUTES: RouteTable = {
   insight_question: { primary: GROQ_SMALL },
 };
 
+/** Lab only (`--free-gemini`): the whole table on one Gemini free-tier model; not a candidate. */
+export function geminiFreeRoutes(model: string): RouteTable {
+  const route = { primary: { provider: Provider.google, model } };
+  return {
+    conversation: route,
+    conversation_escalated: route,
+    summarize: route,
+    quality_review: route,
+    insights: route,
+    transcribe: route,
+    prefill: route,
+    faq_suggest: route,
+    ocr: route,
+    lab_judge: route,
+    config_text: route,
+    insight_question: route,
+  };
+}
+
 const modelRefSchema = z.object({ provider: z.enum(Provider), model: z.string().min(1) });
 const routeSchema = z.object({ primary: modelRefSchema, fallback: modelRefSchema.optional() });
 const overrideSchema = z.partialRecord(z.enum(Task), routeSchema);

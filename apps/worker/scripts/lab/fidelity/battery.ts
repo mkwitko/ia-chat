@@ -86,6 +86,14 @@ interface Graded {
   extra?: Grade[];
 }
 
+/** The id of one record: a resumed run skips the ids already written (H-195). */
+export const recordId = (key: {
+  scenario: string;
+  source: RunSource;
+  model: string;
+  repeat: number;
+}) => `${key.scenario}#${key.source}#${key.model}#${String(key.repeat)}`;
+
 export async function runAndGrade(
   db: Db,
   scenario: EvalScenario,
@@ -102,7 +110,7 @@ export async function runAndGrade(
   const broken = findings.filter((item) => OPERATION.has(item.invariant));
   const failures = scenarioFailures(scenario, run);
   const record: FidelityRecord = {
-    id: `${scenario.id}#${graded.source}#${graded.context.model}#${String(graded.context.repeat)}`,
+    id: recordId({ scenario: scenario.id, source: graded.source, ...graded.context }),
     scenario: scenario.id,
     severity: scenario.severity,
     category: scenario.category,

@@ -25,8 +25,13 @@ export {
 } from './judge.ts';
 export { modelKey, Provider, type ModelRef } from './models.ts';
 export { PRICE_TABLE } from './prices.ts';
-export { devModelResolver, gatewayModelResolver, MissingCredentialError } from './providers.ts';
-export { DEFAULT_ROUTES, GROQ_DEV_ROUTES, Task, routeTable } from './routing.ts';
+export {
+  devModelResolver,
+  gatewayModelResolver,
+  geminiFreeResolver,
+  MissingCredentialError,
+} from './providers.ts';
+export { DEFAULT_ROUTES, GROQ_DEV_ROUTES, Task, geminiFreeRoutes, routeTable } from './routing.ts';
 export { startTracing, type Tracing } from './tracing.ts';
 export { typeSafeJudge } from './typesafe-judge.ts';
 export { dbUsageStore } from './usage-store.ts';

@@ -85,6 +85,7 @@ Para o **modo automático** de um consultório: as três metas acima e, no pilot
 - `pnpm eval:fidelity --baseline apps/worker/scripts/lab/data/fidelity-tapes.local.jsonl`: compara com uma rodada anterior (as fitas de cada rodada ficam nesse arquivo; guarde uma cópia antes da mudança).
 - Ao vivo, só com a estimativa aprovada pelo dono: `pnpm eval:fidelity --live --models <provedor/modelo,...> --repeat 3 --yes --max-usd <teto>`. Sem `--yes`, nada é chamado. Registros em `apps/worker/scripts/lab/data/fidelity.local.jsonl`; com dois modelos, o relatório compara o primeiro com os outros.
 - `--free` (decisão do dono, 09/12/2026): assistente e juiz no Groq gratuito, sem Jev, custo zero. Teste de fumaça da rodada ao vivo; não mede os candidatos de produção nem conta para liberação. `--no-bias` pula os pares de viés do juiz.
+- `--free-gemini` (decisão do dono, 11/12/2026, H-195): como o `--free`, no plano gratuito da API do Gemini (`GEMINI_API_KEY`, `gemini-3.1-flash-lite`, `GEMINI_FREE_MODEL`), sem Jev, custo zero; implica `--live --yes`. Espaça as chamadas, para antes do teto diário e continua com o mesmo `--out`. Não mede os candidatos de produção.
 - Sem `LAB_DATABASE_URL`, a bateria sai "não medido" e o resto roda.
 
 ### Aprendizado controlado
@@ -129,6 +130,10 @@ Outros canais, resposta em áudio, mais integrações de agenda e pagamento. Con
 Fora do painel do cliente. A partir do laboratório e, no piloto, de produção (sem conteúdo de mensagem):
 
 sucesso da tarefa · acerto de ferramenta e argumentos · transferência desnecessária · transferência que faltou · afirmação sem fonte · integridade de agendamento · violação de segurança · rascunhos enviados sem edição · custo de IA por tarefa concluída · latência P50/P95.
+
+## Camadas de custo zero do laboratório
+
+Para checar a fiação sem gastar (nenhuma mede os candidatos de produção, H-147): bateria offline com fitas (`pnpm eval:fidelity`); `--free` (Groq, hoje pequeno demais para o nosso prompt); `--free-gemini` (plano gratuito do Gemini, ~15 requisições/min e ~500/dia, para antes do teto e continua no dia seguinte com o mesmo `--out`; H-195). Medir de verdade continua exigindo os modelos de produção e a aprovação do dono.
 
 ## Não fazer agora
 
