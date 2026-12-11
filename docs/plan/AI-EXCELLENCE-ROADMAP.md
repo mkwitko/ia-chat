@@ -131,6 +131,15 @@ Fora do painel do cliente. A partir do laboratório e, no piloto, de produção 
 
 sucesso da tarefa · acerto de ferramenta e argumentos · transferência desnecessária · transferência que faltou · afirmação sem fonte · integridade de agendamento · violação de segurança · rascunhos enviados sem edição · custo de IA por tarefa concluída · latência P50/P95.
 
+## Medições ao vivo publicadas (fonte da página /como-testamos)
+
+Números que o site publica saem só desta tabela. Bateria `pnpm eval:fidelity --live`, modelo de produção `openai/gpt-6-luna`, juiz `openai/gpt-6.2-sol`, 3 repetições por cenário, dados fictícios.
+
+| Data | Código (main) | Escopo | Resultado | Gasto real |
+|---|---|---|---|---|
+| 10/12/2026 | 7212ff6 | 47 cenários × 3 = 141 conversas | 116/141 corretas (82%); 36/47 cenários em pass^3. Falhas: lista de espera 17, preço condicional 3, confusão de pessoa 4, cancelamento 1 | US$ 2,48 |
+| 10/12/2026 | 3556abc (H-188, H-190) | 6 cenários da lista de espera + `duas-areas-pacote`, × 3 | lista de espera 18/18; `duas-areas-pacote` 2/3 (depois fechado na validação, #316, sem nova medição ao vivo) | US$ 0,41 |
+
 ## Camadas de custo zero do laboratório
 
 Para checar a fiação sem gastar (nenhuma mede os candidatos de produção, H-147): bateria offline com fitas (`pnpm eval:fidelity`); `--free` (Groq, hoje pequeno demais para o nosso prompt); `--free-gemini` (plano gratuito do Gemini, ~15 requisições/min e ~500/dia, para antes do teto e continua no dia seguinte com o mesmo `--out`; H-195). Medir de verdade continua exigindo os modelos de produção e a aprovação do dono.

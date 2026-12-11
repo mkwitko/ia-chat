@@ -25,14 +25,14 @@ export const MEASURED_RUNS: readonly MeasuredRun[] = [
     what: 'conversas completas, com o modelo que usamos de verdade',
     passed: 116,
     total: 141,
-    source: 'Rodada ao vivo da bateria (README H-184, H-188, H-190)',
+    source: 'docs/plan/AI-EXCELLENCE-ROADMAP.md, Medições ao vivo publicadas (10/12/2026, 7212ff6)',
   },
   {
     date: LIVE_RUN_DATE,
     what: 'conversas de lista de espera, depois da correção',
     passed: 18,
     total: 18,
-    source: 'Nova medição da lista de espera (README H-188)',
+    source: 'docs/plan/AI-EXCELLENCE-ROADMAP.md, Medições ao vivo publicadas (10/12/2026, 3556abc)',
   },
 ];
 
