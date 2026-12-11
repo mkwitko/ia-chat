@@ -12,6 +12,7 @@ import {
 } from '@app/db';
 import { MockLanguageModelV3 } from 'ai/test';
 import { createConversationAgent } from './respond.ts';
+import type { BlockedDraft } from '@app/agent';
 
 // E-13 with a fake model: no provider is called and nothing is billed.
 
@@ -70,12 +71,14 @@ export function agentWith(
     pushEnabled = false,
     log,
     bookingLink,
+    onBlockedDraft,
   }: {
     caps?: typeof OPEN_CAPS;
     judge?: Record<string, number> | undefined;
     pushEnabled?: boolean;
     log?: (fields: object, message: string) => void;
     bookingLink?: { webOrigin: string; key: string | undefined };
+    onBlockedDraft?: (draft: BlockedDraft) => void;
   } = {},
 ) {
   const gateway = createAiGateway({
@@ -116,6 +119,7 @@ export function agentWith(
     pushEnabled,
     log,
     bookingLink,
+    onBlockedDraft,
     now: () => new Date('2027-01-04T12:00:00Z'),
   });
 }

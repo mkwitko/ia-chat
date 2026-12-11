@@ -67,6 +67,7 @@ export async function runScenario(
       tape,
       afterSeed: hooks.afterSeed,
       log: signals.log,
+      onBlockedDraft: signals.onBlockedDraft,
     },
     scenarioJob(scenario),
   );

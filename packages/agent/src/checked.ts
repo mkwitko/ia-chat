@@ -27,6 +27,17 @@ const RETRY_OUTRO = 'Reescreva a resposta ao paciente sem isso.';
 const TOOL_ROLE = 'tool';
 const TOOL_RESULT = 'tool-result';
 
+/** A draft the checks blocked. The lab reads it to diagnose a failure; production never sets the hook. */
+export interface BlockedDraft {
+  text: string;
+  violations: Violation[];
+  /** 1 for the first try, 2 for the retry. */
+  attempt: number;
+}
+
+const FIRST_ATTEMPT = 1;
+const RETRY_ATTEMPT = 2;
+
 export interface CheckedCall {
   gateway: AiGateway;
   turn: { tenantId: string; conversationId?: string; turnId?: string };
@@ -34,6 +45,8 @@ export interface CheckedCall {
   tools: ToolSet;
   /** Runs before each attempt, so state the tools kept from a failed one can be cleared. */
   onAttempt?: () => void;
+  /** Lab only (H-197): sees each blocked draft's text. Never set in production; never logged. */
+  onBlockedDraft?: ((draft: BlockedDraft) => void) | undefined;
 }
 
 /** Claim counts per "category.support" of the last attempt (FID-04): logged, never text. */
@@ -82,6 +95,12 @@ async function attempt(call: CheckedCall, previous: readonly Violation[]) {
     tools,
   });
   const report = await check(gateway, { turn, input, result });
+  if (report.blocking.length)
+    call.onBlockedDraft?.({
+      text: result.text,
+      violations: report.blocking,
+      attempt: previous.length ? RETRY_ATTEMPT : FIRST_ATTEMPT,
+    });
   return {
     result,
     violations: report.blocking,

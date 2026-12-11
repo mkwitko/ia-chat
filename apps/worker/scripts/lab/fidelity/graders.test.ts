@@ -26,6 +26,7 @@ function oneTurn(expected: object, outcome: Partial<TurnOutcome>): Grade[] {
     state: STATE,
     claims: {},
     blocked: false,
+    blockedDrafts: [],
     ...outcome,
   };
   return deterministicGrades(scenario, { turns: [turn], refs: new Map(), others: [] });
@@ -103,6 +104,7 @@ describe('deterministicGrades (H-145)', () => {
       state: STATE,
       claims: {},
       blocked: false,
+      blockedDrafts: [],
     }));
     const grades = deterministicGrades(base, { turns, refs: new Map(), others: [] });
     expect(new Set(grades.map((item) => item.turn))).toEqual(

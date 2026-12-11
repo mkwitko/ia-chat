@@ -8,6 +8,7 @@ import {
 import {
   AgentCopy,
   generateChecked,
+  type BlockedDraft,
   identified,
   introducedAfter,
   blockedText,
@@ -47,6 +48,8 @@ export interface AgentDeps {
   log?: EventLog | undefined;
   /** H-83: the web origin and key of the booking link; absent, the tool is not offered. */
   bookingLink?: BookingLinkConfig | undefined;
+  /** Lab only (H-197): sees the text of a draft the checks blocked. Production wiring never sets it. */
+  onBlockedDraft?: ((draft: BlockedDraft) => void) | undefined;
 }
 
 const NO_LOG: EventLog = () => undefined;
@@ -119,12 +122,11 @@ async function generate(
       turn,
       input,
       tools,
-      // H-84: a retry starts clean; the proposal of a refused attempt is not the answer's.
-      onAttempt: () => delete effects.proposal,
+      onBlockedDraft: deps.onBlockedDraft,
+      onAttempt: () => delete effects.proposal, // H-84: a retry starts clean
     });
     // FID-04 (H-144): claim counts per category and support, when there are any; never the text.
-    if (Object.keys(checked.claims).length)
-      (deps.log ?? NO_LOG)({ claims: checked.claims }, CLAIMS_CHECKED);
+    logClaims(deps.log, checked.claims);
     // Spec 04: failed the checks twice; the professional answers instead.
     if (!checked.ok) {
       (deps.log ?? NO_LOG)({ violations: checked.violations }, VALIDATION_BLOCKED);
@@ -151,6 +153,10 @@ async function generate(
       return introducedReply(fixed(AgentCopy.handoffNotice(input.profile), true), input);
     throw error;
   }
+}
+
+function logClaims(log: EventLog | undefined, claims: Record<string, number>): void {
+  if (Object.keys(claims).length) (log ?? NO_LOG)({ claims }, CLAIMS_CHECKED);
 }
 
 async function turnTools(

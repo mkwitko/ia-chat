@@ -128,6 +128,8 @@ Regras:
 
 Determinística, antes do envio:
 
+Rascunho bloqueado (H-197): na produção só o nome da violação vai a log (`agent.validation_blocked`); o texto do rascunho nunca é guardado nem registrado. Só o laboratório recebe o texto, pelo gancho opcional `onBlockedDraft` (nunca ligado em `wiring.ts`; `blocked-draft.test.ts` barra qualquer uso fora dele): vai para o `blocked` de cada turno da transcrição de falha (`data/fidelity-failures/`, dados fictícios, fora do git) e uma linha curta no relatório da rodada ao vivo.
+
 | Verificação | Ação se falhar |
 |---|---|
 | Todo valor em reais no texto existe no catálogo do tenant (serviços, pacotes do perfil e valores que o dono escreveu na base de conhecimento, H-90) ou veio de ferramenta neste turno | Regerar; depois transferir |

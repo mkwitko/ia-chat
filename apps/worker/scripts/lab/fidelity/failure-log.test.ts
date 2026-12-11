@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ScenarioRun } from '../scenario/runner.ts';
 import { fakeRecord } from './fake-records.ts';
-import { failureFile, saveFailure } from './failure-log.ts';
+import { blockedLines, failureFile, saveFailure } from './failure-log.ts';
 
 // H-156: a failing live scenario keeps its conversation for diagnosis; a pass or a worst tape that
 // fails on purpose keeps nothing. Fictitious lines.
@@ -16,7 +16,14 @@ const LINES = [
 const run = {
   error: null,
   conversation: { lines: LINES },
-  turns: [{ tools: [{ name: 'agendar', args: {} }], sent: ['Agendei.'], state: {} }],
+  turns: [
+    {
+      tools: [{ name: 'agendar', args: {} }],
+      sent: ['Agendei.'],
+      state: {},
+      blockedDrafts: [{ attempt: 2, violations: ['unknown_price'], text: 'Custa R$ 99,00.' }],
+    },
+  ],
 } as unknown as ScenarioRun;
 
 const dirs: string[] = [];
@@ -38,6 +45,18 @@ describe('saveFailure (H-156)', () => {
     const saved = JSON.parse(readFileSync(file ?? '', 'utf8')) as Record<string, unknown>;
     expect(saved).toMatchObject({ failures: record.failures, lines: LINES });
     expect(JSON.stringify(saved)).toContain('agendar');
+  });
+
+  it('keeps the blocked draft text and violation names per turn (H-197)', () => {
+    const dir = tmp();
+    const record = fakeRecord({ scenario: 'fidelidade-b', passed: false });
+    const saved = JSON.parse(readFileSync(saveFailure({ record, run }, dir) ?? '', 'utf8')) as {
+      turns: { blocked: unknown }[];
+    };
+    expect(saved.turns[0]?.blocked).toEqual([
+      { attempt: 2, violations: ['unknown_price'], text: 'Custa R$ 99,00.' },
+    ]);
+    expect(blockedLines(run)).toEqual(['  rascunho bloqueado (unknown_price): Custa R$ 99,00.']);
   });
 
   it.each([
