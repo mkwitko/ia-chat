@@ -198,10 +198,8 @@ export function lastExchange(input: AgentInput): LastExchange | undefined {
 
 function textOf({ history }: Pick<AgentInput, 'history'>, role: string): string[] {
   return history.flatMap((message) =>
-    // JSON.stringify: the content type narrows differently under tsc and eslint; text is all we need.
-    message.role === role && !Array.isArray(message.content)
-      ? [JSON.stringify(message.content)]
-      : [],
+    // H-191: the raw text (JSON.stringify turned a line break into a literal "\\n").
+    message.role === role && !Array.isArray(message.content) ? [message.content] : [],
   );
 }
 

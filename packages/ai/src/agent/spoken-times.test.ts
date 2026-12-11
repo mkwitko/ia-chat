@@ -21,6 +21,8 @@ describe('patient times written in words (H-91)', () => {
     expect(patientTimesIn('às 7 da noite, ou 18h')).toEqual(['18:00', '19:00']);
     expect(patientTimesIn('meio dia, 12 da tarde')).toEqual(['12:00']);
     expect(patientTimesIn('quero de manhã')).toEqual([]);
+    expect(patientTimesIn('umas tres da tarde')).toEqual(['15:00']);
+    expect(patientTimesIn('umas duas ou três da tarde')).toEqual(['14:00', '15:00']);
   });
 
   it('lets the reply deny them, never offer them (fixture piloto-pacote)', () => {

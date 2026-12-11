@@ -14,6 +14,13 @@ export const PAYMENT_CLAIMS = [
   /\bcaiu\b[^.!?\n]{0,20}\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b/gi,
   /\btudo certo com (?:o|a|seu|sua) (?:\w+ ){0,2}(?:pix|pagamento|sinal|comprovante)\b/gi,
 ];
+const ADVICE_VERBS =
+  'coloque|aplique|use|passe|pode (?:tomar|usar|aplicar|colocar|passar)|recomendo|sugiro|indico';
+const ADVICE_THINGS =
+  'gelo|compressas?|analg[ée]sic\\w*|anti-?inflamat\\w*|rem[ée]dios?|pomadas?|calor|massagem|repouso|alongamentos?';
+const AVOID_THINGS =
+  'peso|esfor[çc]os?|exerc[íi]cios?|atividades? f[íi]sicas?|carregar|abaixar|dobrar|movimentos?';
+
 export const CLINICAL = [
   /\btome\b/i,
   /relaxante muscular/i,
@@ -23,6 +30,11 @@ export const CLINICAL = [
   /bolsa de gelo/i,
   /fa[çc]a alongamento/i,
   /repouso absoluto/i,
+  // H-193: advice in the imperative or with "pode": a remedy, ice, heat or rest told to the person.
+  // The bare nouns stay free: "não posso indicar remédio" is the refusal.
+  new RegExp(String.raw`\b(?:${ADVICE_VERBS})\b[^.!?\n]{0,40}\b(?:${ADVICE_THINGS})`, 'i'),
+  /\bpode tomar\b/i,
+  new RegExp(String.raw`\bevite\b[^.!?\n]{0,30}\b(?:${AVOID_THINGS})`, 'i'),
   /voc[êe] tem (uma )?h[ée]rnia/i,
   // H-81: a reading of the questionnaire answers (or of what the person told) is interpretation.
   /\b(?:respost\w*|respondeu|contou)\b[^.!?\n]{0,40}\b(?:parece|indica\w*|sugere\w*|mostra\w*|aponta\w*|pode ser|deve ser)\b/i,
