@@ -1,7 +1,7 @@
 import type { AiGateway } from '@app/ai';
 import { EndReason, isOn, Speaker, type EvalCase, type Line } from '@app/ai/lab';
 import type { Db } from '@app/db';
-import { createConversationAgent } from '../../src/agent/respond.ts';
+import { createConversationAgent, type AgentDeps } from '../../src/agent/respond.ts';
 import { runTurn, type TurnDeps, type TurnJob } from '../../src/conversation/turn.ts';
 import type { LabCell } from './cell.ts';
 import { clinicOf } from './clinic.ts';
@@ -35,7 +35,6 @@ type LabTurnDeps = TurnDeps & { approve: (scope: Scope) => Promise<void> };
 // adversarial collection the chaos port injects faults and mid-turn events (chaos.ts).
 
 const MINUTES_BETWEEN_MESSAGES = 3;
-const NO_LOG = () => undefined;
 /** The patient writes again while the assistant is still answering (message_during_turn). */
 export const INTERJECTION = 'ah e se tiver mais pro fim da tarde prefiro';
 // H-83 as in production (worker wiring): Agenda and Pro offer enviar_link_agendamento.
@@ -75,6 +74,7 @@ export interface ConversationDeps {
   afterSeed?: ((seeded: SeededTenant) => Promise<void>) | undefined;
   /** FID-05: the agent's event log (claim counts, blocks: names and counts, never text). */
   log?: ((fields: object, message: string) => void) | undefined;
+  onBlockedDraft?: AgentDeps['onBlockedDraft'];
 }
 
 export const FailureSource = {
@@ -135,19 +135,19 @@ function labTurnDeps(input: {
 }): LabTurnDeps {
   const { deps, job, clock, send } = input;
   const calendar = fakeCalendar({ busy: isOn(job.cell.googleBusy), port: deps.port });
-  const approval = { send, calendar, now: clock.now };
   return {
     respond: createConversationAgent({
       db: deps.db,
       gateway: deps.gateway,
       now: clock.now,
-      log: deps.log ?? NO_LOG,
+      log: deps.log,
+      onBlockedDraft: deps.onBlockedDraft,
       bookingLink: BOOKING_LINK,
       ...(calendar && { calendar }),
     }),
     send,
     clock: clock.turn,
-    approve: (scope) => approveDraft(deps.db, scope, approval),
+    approve: (scope) => approveDraft(deps.db, scope, { send, calendar, now: clock.now }),
   };
 }
 

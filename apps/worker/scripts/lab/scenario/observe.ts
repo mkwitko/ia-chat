@@ -1,3 +1,4 @@
+import type { BlockedDraft } from '@app/agent';
 import * as z from 'zod';
 import type { EventLog } from '../../../src/agent/health-guard.ts';
 import { CLAIMS_CHECKED, VALIDATION_BLOCKED } from '../../../src/agent/respond.ts';
@@ -12,11 +13,17 @@ export interface TurnSignals {
   /** "category.support" → count, of the last checked attempt of each reply of the turn. */
   claims: Record<string, number>;
   blocked: boolean;
+  /** H-197: each draft the checks blocked, text included. Lab only; fictitious data, gitignored. */
+  blockedDrafts: BlockedDraft[];
 }
 
-const empty = (): TurnSignals => ({ claims: {}, blocked: false });
+const empty = (): TurnSignals => ({ claims: {}, blocked: false, blockedDrafts: [] });
 
-export function signalLog(): { log: EventLog; take: () => TurnSignals } {
+export function signalLog(): {
+  log: EventLog;
+  onBlockedDraft: (draft: BlockedDraft) => void;
+  take: () => TurnSignals;
+} {
   let current = empty();
   return {
     log: (fields, message) => {
@@ -26,6 +33,7 @@ export function signalLog(): { log: EventLog; take: () => TurnSignals } {
       for (const [key, n] of Object.entries(claims))
         current.claims[key] = (current.claims[key] ?? 0) + n;
     },
+    onBlockedDraft: (draft) => current.blockedDrafts.push(draft),
     take: () => {
       const taken = current;
       current = empty();
