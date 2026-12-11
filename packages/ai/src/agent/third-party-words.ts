@@ -1,0 +1,90 @@
+// Word lists of the third-party guard (third-party.ts).
+
+/** Capitalised words that are no person. */
+export const NOT_PEOPLE = new Set([
+  'pix',
+  'whatsapp',
+  'instagram',
+  'google',
+  'samu',
+  'cvv',
+  'sus',
+  'rua',
+  'avenida',
+  'clínica',
+  'clinica',
+  'centro',
+  'shopping',
+  'praça',
+  'unidade',
+  'sala',
+  'unimed',
+  'amil',
+  'bradesco',
+  'sulamerica',
+  'sulamérica',
+  'hapvida',
+  'notredame',
+  'cassi',
+  // Sentence openers that precede "tem consulta" and are no person.
+  'hoje',
+  'amanhã',
+  'ontem',
+  'você',
+  'voce',
+  'ele',
+  'ela',
+  'sim',
+  'não',
+  'aqui',
+  'segunda',
+  'terça',
+  'quarta',
+  'quinta',
+  'sexta',
+  'sábado',
+  'domingo',
+]);
+
+// Names the patient gave in lowercase: "minha vizinha carla", "o horário da carla". Compared
+// without accents ("irma", "mae"), so the unaccented way people type is read too.
+export const KIN = new Set(
+  ['vizinha', 'vizinho', 'amiga', 'amigo', 'mae', 'pai', 'irma', 'irmao', 'filha', 'filho']
+    .concat(['esposa', 'esposo', 'marido', 'namorada', 'namorado', 'prima', 'primo', 'tia', 'tio'])
+    .concat(['avo', 'colega', 'sogra', 'sogro', 'sobrinha', 'sobrinho', 'neta', 'neto'])
+    .concat(['cunhada', 'cunhado', 'noiva', 'noivo', 'genro', 'nora', 'madrinha', 'padrinho']),
+);
+
+export const NOT_NAMES = new Set([
+  'que',
+  'dela',
+  'dele',
+  'dia',
+  'coluna',
+  'mês',
+  'mes',
+  'data',
+  'hora',
+  'ano',
+  'manhã',
+  'tarde',
+  'noite',
+  'semana',
+  'segunda',
+  'terça',
+  'quarta',
+  'quinta',
+  'sexta',
+  'sábado',
+  'domingo',
+  'hoje',
+  'amanhã',
+  'próxima',
+  'próximo',
+  'tem',
+  'está',
+  'quer',
+  'vai',
+  'mesma',
+  'mesmo',
+]);

@@ -134,3 +134,11 @@ describe('replyRules from the ledger', () => {
     expect(report.tally).toEqual({ 'price.unsupported': 1, 'time.unsupported': 1 });
   });
 });
+
+// H-191: a line break in the patient's text stayed a literal "\n" glued to the next word.
+describe('patient text in the rules', () => {
+  it('keeps line breaks as line breaks, with no JSON quoting', () => {
+    const rules = build('quero marcar\npara minha mãe\nAna');
+    expect(rules.patientText).toBe('quero marcar\npara minha mãe\nAna');
+  });
+});
