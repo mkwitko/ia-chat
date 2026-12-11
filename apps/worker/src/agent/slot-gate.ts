@@ -1,4 +1,10 @@
-import { confirmedSlot, failure, wantedProfessional } from '@app/agent';
+import {
+  confirmedSlot,
+  failure,
+  NOT_OFFERED_REFUSAL,
+  ToolError,
+  wantedProfessional,
+} from '@app/agent';
 import { timesIn } from '@app/ai';
 import { toLocalIso } from '@app/core';
 import { latestOffers } from '@app/db';
@@ -14,7 +20,11 @@ import { joined, lastTurns, recentSaid, repliesBefore, turnMessages } from './tu
 export const confirmed = z
   .boolean()
   .describe('true só se o paciente já confirmou de forma explícita este horário');
-export const instant = z.iso.datetime({ offset: true });
+export const instant = z.iso
+  .datetime({ offset: true })
+  .describe(
+    'Copie o início exatamente como veio de consultar_horarios, com o fuso da clínica (ex.: 2027-01-07T15:00:00-03:00). Não converta para UTC nem troque o fuso.',
+  );
 
 export const UNSEEN_PICK = {
   erro: 'horario_nao_mostrado',
@@ -47,7 +57,11 @@ export async function gateOf(context: ToolContext, choice: SlotChoice) {
     confirmed: choice.confirmado,
     professionalId: wanted.id,
   });
-  if (!gate.ok) return { refusal: failure(gate.error) };
+  if (!gate.ok) {
+    return {
+      refusal: gate.error === ToolError.notOffered ? NOT_OFFERED_REFUSAL : failure(gate.error),
+    };
+  }
   const scene = await pickScene(context, choice.startsAt);
   if (scene && unseenPick(scene)) return { refusal: UNSEEN_PICK };
   if (scene && ambiguousPick(scene)) return { refusal: AMBIGUOUS_PICK };

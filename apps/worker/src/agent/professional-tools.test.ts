@@ -154,7 +154,7 @@ describe('agendar per professional', () => {
   it('refuses a professional the slot was not offered with', async () => {
     await offer();
     const out = await book(MONDAY_10, { profissional: 'Bruno' });
-    expect(out).toEqual({ erro: 'horario_nao_oferecido' });
+    expect(out).toMatchObject({ erro: 'horario_nao_oferecido' });
     expect(await bookedWith()).toEqual([]);
   });
 });
