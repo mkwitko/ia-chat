@@ -10,6 +10,7 @@ export {
   findService,
   professionalArg,
   serviceMissing,
+  NOT_OFFERED_REFUSAL,
   ToolError,
   wantedProfessional,
   type OfferContext,

@@ -46,9 +46,19 @@ const input = (patient: string): AgentInput =>
     personalNames: [],
   }) as unknown as AgentInput;
 
-const build = (patient: string, facts: ToolFacts = NO_FACTS, extra: Evidence[] = []) => {
-  const ledger = buildLedger(input(patient), { facts, conversationId: 'c1', now: NOW });
-  return replyRules(input(patient), { ...ledger, ledger: [...ledger.ledger, ...extra] });
+const asKnowledge = (answer: string) => ({ question: 'Preço', answer });
+
+interface Extras {
+  facts?: ToolFacts;
+  extra?: Evidence[];
+  knowledge?: string[];
+}
+
+const build = (patient: string, { facts = NO_FACTS, extra = [], knowledge = [] }: Extras = {}) => {
+  const base = input(patient);
+  const given = { ...base, profile: { ...base.profile, knowledge: knowledge.map(asKnowledge) } };
+  const ledger = buildLedger(given, { facts, conversationId: 'c1', now: NOW });
+  return replyRules(given, { ...ledger, ledger: [...ledger.ledger, ...extra] });
 };
 
 describe('buildLedger', () => {
@@ -89,7 +99,7 @@ describe('replyRules from the ledger', () => {
       value: ActionKind.paid,
       observedAt: NOW,
     };
-    const rules = build('Acho que o Pix caiu', NO_FACTS, [said]);
+    const rules = build('Acho que o Pix caiu', { extra: [said] });
     expect(rules.facts.actions).toEqual([]);
     expect(checkReply('Recebemos seu Pix!', rules).blocking).toEqual([
       Violation.unconfirmedPayment,
@@ -105,7 +115,7 @@ describe('replyRules from the ledger', () => {
       value: '16:00',
       observedAt: NOW,
     };
-    const rules = build('oi', NO_FACTS, [other, { ...other, scope: { conversationId: 'c9' } }]);
+    const rules = build('oi', { extra: [other, { ...other, scope: { conversationId: 'c9' } }] });
     expect(rules.bookedTimes).toEqual(['11:00']);
     expect(checkReply('Está marcada para sexta às 16h.', rules).blocking).toContain(
       Violation.unconfirmedAction,
@@ -122,7 +132,7 @@ describe('replyRules from the ledger', () => {
       observedAt: NOW,
       validUntil: new Date('2027-01-01T00:00:00Z'),
     };
-    const rules = build('quanto custa?', NO_FACTS, [stale]);
+    const rules = build('quanto custa?', { extra: [stale] });
     expect(checkReply('Fica R$ 150,00.', rules).blocking).toEqual([Violation.unknownPrice]);
     expect(checkReply('Fica R$ 180,00.', rules).blocking).toEqual([]);
   });
@@ -140,5 +150,14 @@ describe('patient text in the rules', () => {
   it('keeps line breaks as line breaks, with no JSON quoting', () => {
     const rules = build('quero marcar\npara minha mãe\nAna');
     expect(rules.patientText).toBe('quero marcar\npara minha mãe\nAna');
+  });
+});
+
+// H-198: a service's own price is unconditional, even when a knowledge sentence repeats it with a condition.
+describe('conditional price rules', () => {
+  it('lets a service price through when a conditional sentence has the same amount', () => {
+    const knowledge = ['Quem vem pelo site paga R$ 180'];
+    const rules = build('quanto custa a avaliação?', { knowledge });
+    expect(checkReply('A avaliação custa R$ 180,00.', rules).blocking).toEqual([]);
   });
 });
