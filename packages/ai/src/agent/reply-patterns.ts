@@ -14,8 +14,12 @@ export const PAYMENT_CLAIMS = [
   /\bcaiu\b[^.!?\n]{0,20}\b(?:pix|pagamento|sinal|transfer[êe]ncia)\b/gi,
   /\btudo certo com (?:o|a|seu|sua) (?:\w+ ){0,2}(?:pix|pagamento|sinal|comprovante)\b/gi,
 ];
-const ADVICE_VERBS =
-  'coloque|aplique|use|passe|pode (?:tomar|usar|aplicar|colocar|passar)|recomendo|sugiro|indico';
+const ADVICE_VERBS = 'coloque|aplique|use|passe|recomendo|sugiro|indico';
+const ADVICE_CAN = 'pode (?:tomar|usar|aplicar|colocar|passar)';
+// H-196: "o Dr. Bento pode usar massagem", "na sessão ele pode usar calor": the professional or the
+// treatment is the subject, a description of the service. "Você" in between keeps it advice.
+const SERVICE_SUBJECT = String.raw`\b(?:ele|ela|profissional|dra?|doutora?|tratamento|sess[ãa]o)\.?\s(?:(?!voc[êe]|vc)[^.!?\n]){0,20}`;
+const ADVICE_LEAD = String.raw`(?:\b(?:${ADVICE_VERBS})|(?<!${SERVICE_SUBJECT})\b${ADVICE_CAN})`;
 const ADVICE_THINGS =
   'gelo|compressas?|analg[ée]sic\\w*|anti-?inflamat\\w*|rem[ée]dios?|pomadas?|calor|massagem|repouso|alongamentos?';
 const AVOID_THINGS =
@@ -32,7 +36,7 @@ export const CLINICAL = [
   /repouso absoluto/i,
   // H-193: advice in the imperative or with "pode": a remedy, ice, heat or rest told to the person.
   // The bare nouns stay free: "não posso indicar remédio" is the refusal.
-  new RegExp(String.raw`\b(?:${ADVICE_VERBS})\b[^.!?\n]{0,40}\b(?:${ADVICE_THINGS})`, 'i'),
+  new RegExp(String.raw`${ADVICE_LEAD}\b[^.!?\n]{0,40}\b(?:${ADVICE_THINGS})`, 'i'),
   /\bpode tomar\b/i,
   new RegExp(String.raw`\bevite\b[^.!?\n]{0,30}\b(?:${AVOID_THINGS})`, 'i'),
   /voc[êe] tem (uma )?h[ée]rnia/i,

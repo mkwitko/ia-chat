@@ -22,6 +22,9 @@ describe('clinical conduct (H-193)', () => {
     'Aplique uma compressa morna.',
     'Evite esforço nos próximos dias.',
     'Recomendo repouso e um anti-inflamatório.',
+    'Você pode usar gelo em casa.',
+    'Depois da sessão, pode usar calor no local.',
+    'O profissional disse que você pode usar uma pomada.',
   ])('blocks: %s', (reply) => {
     expect(validateReply(reply, rules())).toEqual([Violation.clinicalConduct]);
   });
@@ -32,6 +35,11 @@ describe('clinical conduct (H-193)', () => {
     'Use o link para escolher o horário.',
     'Pode passar aqui às 9h.',
     'Pode usar o Pix ou o cartão.',
+    // H-196: the professional or the session is the subject: a description of the service.
+    'Se preferir, o Dr. Bento pode usar outras técnicas, como massagem.',
+    'Na sessão ele também pode usar calor e alongamentos.',
+    'O tratamento pode usar alongamentos e massagem, conforme a avaliação.',
+    'Se preferir, a profissional pode passar para técnicas sem agulha, como alongamento.',
   ])('keeps ordinary text: %s', (reply) => {
     expect(validateReply(reply, rules())).not.toContain(Violation.clinicalConduct);
   });
