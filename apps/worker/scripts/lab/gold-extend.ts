@@ -4,6 +4,9 @@
 // from the lab database (recorded.ts) and the checksum rewritten; the owner labels them on the
 // page (pnpm lab:gold-page). Calls nothing.
 //   pnpm lab:gold-extend --count 25 data/b7-*.local.jsonl
+// H-199: from a fidelity run and its sidecar (<records>.transcripts.jsonl), no database needed:
+//   pnpm lab:gold-extend --fidelity data/fidelity.local.jsonl --model <production model key> [--count 20] [--dry]
+// --dry prints what would be added and writes nothing.
 import { readRecords } from '@app/ai/lab';
 import { createDb } from '@app/db';
 import { writeFileSync } from 'node:fs';
@@ -11,7 +14,9 @@ import { parseArgs } from 'node:util';
 import { readGold, Split, writeSets, type GoldItem } from './gold-set.ts';
 import { labDatabaseUrl } from './guard.ts';
 import { guardedSources, HOLDOUT_SUM_FILE, holdoutChecksum, leakedSnippets } from './holdout.ts';
-import { labRecordSchema, type LabRecord } from './record.ts';
+import { fidelityRecordSchema, labRecordSchema, RunSource, type LabRecord } from './record.ts';
+import { DEFAULT_COUNT, fidelityItems } from './fidelity/holdout-items.ts';
+import { readTranscripts } from './fidelity/transcript.ts';
 import { allJobs, jobOf, recordedInput } from './recorded.ts';
 import { Chaos } from './chaos.ts';
 import type { LabJob } from './conversation.ts';
@@ -22,13 +27,38 @@ const SCRIPT_MARK = '|';
 const CHAOS_PREFIX = 'caos-';
 const MIN_LINES = 3;
 const NEW_LINE = '\n';
+const DEFAULT_COUNT_RECORDED = 25;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { count: { type: 'string', default: '25' }, batch: { type: 'string', default: 'b7' } },
+  options: {
+    count: { type: 'string' },
+    batch: { type: 'string', default: 'b7' },
+    fidelity: { type: 'string' },
+    model: { type: 'string' },
+    dry: { type: 'boolean', default: false },
+  },
 });
-const count = Number(values.count);
 const gold = readGold();
+if (values.fidelity) {
+  const count = Number(values.count ?? DEFAULT_COUNT);
+  const added = fidelityItems({
+    records: readRecords(values.fidelity, fidelityRecordSchema),
+    transcripts: readTranscripts(values.fidelity),
+    existing: gold,
+    count,
+    sources: guardedSources(),
+    live: RunSource.live,
+    model: values.model,
+  });
+  const failed = added.filter((item) => item.product).length;
+  console.log(`${String(added.length)} novas (${String(failed)} reprovadas):`);
+  for (const item of added) console.log(`  ${item.id}`);
+  if (added.length < count) console.log(`Só ${String(added.length)} de ${String(count)} pedidas.`);
+  if (!values.dry) await finish(gold, added);
+  process.exit(0);
+}
+const count = Number(values.count ?? DEFAULT_COUNT_RECORDED);
 // H-137: a script (persona) already in any set stays out, so the holdout is unseen by the tuning.
 const personas = new Set(gold.map((item) => item.id.split(SCRIPT_MARK)[0] ?? item.id));
 const picked: LabRecord[] = [];
@@ -72,8 +102,12 @@ for (const record of picked) {
 }
 await db.client.$disconnect();
 if (added.length < count) throw new Error(`only ${String(added.length)} new conversations`);
-const items = [...gold, ...added];
-await writeSets(items);
-const holdout = items.filter((item) => item.split === Split.holdout);
-writeFileSync(HOLDOUT_SUM_FILE, holdoutChecksum(holdout) + NEW_LINE);
-console.log(`Holdout: ${String(holdout.length)} conversas (${String(added.length)} novas).`);
+await finish(gold, added);
+
+async function finish(current: GoldItem[], added: GoldItem[]) {
+  const items = [...current, ...added];
+  await writeSets(items);
+  const holdout = items.filter((item) => item.split === Split.holdout);
+  writeFileSync(HOLDOUT_SUM_FILE, holdoutChecksum(holdout) + NEW_LINE);
+  console.log(`Holdout: ${String(holdout.length)} conversas (${String(added.length)} novas).`);
+}

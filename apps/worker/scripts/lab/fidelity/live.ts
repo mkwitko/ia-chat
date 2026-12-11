@@ -23,6 +23,7 @@ import type { EvalScenario } from '../scenario/schema.ts';
 import { BATTERY, recordId, runAndGrade, type RunContext } from './battery.ts';
 import type { BiasPair } from './bias.ts';
 import { blockedLines, saveFailure } from './failure-log.ts';
+import { saveTranscript } from './transcript.ts';
 import type { FidelityOptions, LiveResult } from './main.ts';
 
 // FID-05 (H-147): the authorized live run, only behind `--live --yes` and the estimate. Same
@@ -158,6 +159,7 @@ async function runOne(
     grades: [...record.grades, ...(judged ? judgeGrades(judged.output) : [])],
     run: { ...record.run, microUsd: String(microUsd) },
   };
+  saveTranscript(deps.out, { record: full, run, input });
   appendRecord(deps.out, full);
   return full;
 }
