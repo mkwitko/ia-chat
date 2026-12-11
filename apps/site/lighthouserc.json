@@ -8,7 +8,8 @@
         "/para/quiropraxia.html",
         "/problemas/faltas-e-no-show.html",
         "/cookies.html",
-        "/seguranca.html"
+        "/seguranca.html",
+        "/como-testamos.html"
       ],
       "numberOfRuns": 3,
       "settings": { "chromeFlags": "--no-sandbox" }

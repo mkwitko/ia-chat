@@ -7,14 +7,24 @@ import './landing-blocks.css';
 interface Props {
   cases?: readonly HardCase[];
   note?: string;
+  /** Section id, title and lead; the defaults are the home's "Tente fazer ela errar". */
+  id?: string;
+  heading?: string;
+  lead?: string;
 }
-const { cases = GENERIC_CASES, note = 'Clientes, negócio e valores fictícios.' } = Astro.props;
+const {
+  cases = GENERIC_CASES,
+  note = 'Clientes, negócio e valores fictícios.',
+  id = 'casos-dificeis',
+  heading = 'Tente fazer ela errar.',
+  lead = 'Os pedidos que mais complicam um atendimento, e o que ela faz em cada um.',
+} = Astro.props;
 ---
 
-<section class="lb-block wrap" id="casos-dificeis" aria-labelledby="casos">
+<section class="lb-block wrap" {id} aria-labelledby={`${id}-titulo`}>
   <header class="l-head">
-    <h2 id="casos">Tente fazer ela errar.</h2>
-    <p>Os pedidos que mais complicam um atendimento, e o que ela faz em cada um.</p>
+    <h2 id={`${id}-titulo`}>{heading}</h2>
+    <p>{lead}</p>
   </header>
   <ul class="lb-cards two three">
     {

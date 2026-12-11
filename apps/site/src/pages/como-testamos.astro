@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import HardCases from '../components/landing/HardCases.astro';
+import { CLINICAL_CASE, GUARD_CASES } from '../lib/guard-cases.ts';
+import {
+  CHANGELOG,
+  CRITICAL_SITUATIONS,
+  MEASURED_RUNS,
+  REPEATS_PER_SITUATION,
+  percentOf,
+} from '../lib/test-record.ts';
+
+// Trust page: how the assistant is checked and tested (owner decision, 11/12/2026). Every sentence
+// comes from docs/spec/01 and 04, README H-136, H-146, H-172..H-175, H-184, H-188..H-193,
+// docs/plan/AI-EXCELLENCE-ROADMAP.md and the merged PRs #313..#319. Numbers and the changelog live
+// in lib/test-record.ts, each with date and source. No certification, testimonial, "100% seguro",
+// "nunca erra", projection or invented number; tests use simulated conversations (no real client
+// data yet). Health-only limits sit in the labelled block at the end of the guards.
+---
+
+<Base
+  title="Como testamos o assistente"
+  description="As conferências antes de cada mensagem, como testamos com conversas simuladas, o que já medimos e o que já corrigimos."
+  path="/como-testamos"
+>
+  <section class="hero prose">
+    <p class="eyebrow">Como testamos o assistente</p>
+    <h1>Cada resposta passa por conferências antes de sair.</h1>
+    <p class="lede">
+      E quando ele não sabe, chama você. Aqui está o que ele faz, o que nunca faz, como conferimos
+      cada mensagem e o que já medimos. Inclusive o que ainda erra.
+    </p>
+  </section>
+
+  <section class="block prose" aria-labelledby="limites">
+    <h2 id="limites">O que ele faz e o que ele nunca faz</h2>
+    <h3>Faz</h3>
+    <ul>
+      <li>Responde na hora, a qualquer hora, e entende áudio.</li>
+      <li>Informa os serviços e os valores que você cadastrou.</li>
+      <li>Mostra horários livres e agenda, remarca e cancela, depois que o cliente confirma.</li>
+      <li>Manda o endereço e as instruções de chegada, confirma e lembra.</li>
+      <li>Chama você quando não sabe, quando o cliente pede ou quando há urgência.</li>
+    </ul>
+    <h3>Nunca faz</h3>
+    <ul>
+      <li>Inventar preço, horário nem política.</li>
+      <li>Negociar desconto nem prometer o que você não prometeu.</li>
+      <li>Passar dados de outra pessoa.</li>
+      <li>Dizer que é uma pessoa, se o cliente perguntar.</li>
+      <li>Mandar mensagem depois que você assumiu a conversa.</li>
+    </ul>
+  </section>
+
+  <section class="block prose" aria-labelledby="conferencias-intro">
+    <h2 id="conferencias-intro">As conferências antes de cada mensagem</h2>
+    <p>
+      Depois que o assistente escreve, o sistema confere a mensagem com o que você cadastrou e com o
+      que a agenda confirmou. Se algo não bate, aquela mensagem não sai: ele tenta de novo ou
+      manda uma resposta segura. Esta parte não depende de o modelo acertar.
+    </p>
+  </section>
+
+  <HardCases
+    id="conferencias"
+    heading="Cinco conferências, na prática."
+    lead="Cada uma com uma conversa de exemplo."
+    cases={GUARD_CASES}
+    note="Conversas de exemplo, com clientes, negócio e valores fictícios."
+  />
+
+  <section class="block prose health" aria-labelledby="saude">
+    <p class="eyebrow">Para negócios de saúde</p>
+    <h2 id="saude">Mais uma conferência, para quem atende pacientes</h2>
+    <p>
+      O assistente não diagnostica nem indica tratamento. Se o paciente pedir, ele passa para o
+      profissional. Veja os limites do segmento em
+      <a href="/quiropraxia-e-acupuntura">Para quiropraxia e acupuntura</a>.
+    </p>
+  </section>
+  <HardCases
+    id="conferencia-clinica"
+    heading="Orientação clínica."
+    lead="Só vale para negócios de saúde."
+    cases={[CLINICAL_CASE]}
+    note="Conversa de exemplo, com paciente fictício."
+  />
+
+  <section class="block prose" aria-labelledby="testes">
+    <h2 id="testes">Como testamos</h2>
+    <p>
+      Temos {CRITICAL_SITUATIONS} situações de teste, a maioria crítica: preço, horário, agendamento, dados de outra
+      pessoa, orientação clínica e urgência. Cada uma é repetida {REPEATS_PER_SITUATION} vezes. Uma
+      situação crítica só conta se passar nas {REPEATS_PER_SITUATION} vezes.
+    </p>
+    <p>Cada situação é testada também do jeito que o cliente escreve de verdade:</p>
+    <ul>
+      <li>mensagens picadas, uma atrás da outra;</li>
+      <li>erros de digitação e abreviações;</li>
+      <li>áudio transcrito;</li>
+      <li>quem muda de ideia no meio da conversa;</li>
+      <li>conversa longa, com mais de 30 mensagens.</li>
+    </ul>
+    <p>
+      Além das conversas, o código das conferências passa por revisão e testes automáticos. As
+      falhas que encontramos viram testes que rodam de novo a cada mudança.
+    </p>
+    <p class="note">
+      <strong>Importante:</strong> os testes usam conversas simuladas, com dados fictícios. Ainda
+      não há dados de clientes reais nos testes.
+    </p>
+  </section>
+
+  <section class="block prose" aria-labelledby="numeros">
+    <h2 id="numeros">O que já medimos</h2>
+    <p>
+      Só publicamos o que foi medido, com a data. Não publicamos meta nem previsão.
+    </p>
+    <ul class="record">
+      {
+        MEASURED_RUNS.map((run) => (
+          <li>
+            <strong>
+              {run.passed} de {run.total} ({percentOf(run)}%)
+            </strong>{' '}
+            {run.what}. <span class="muted small">Medido em {run.date}.</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p>
+      Das 25 conversas que não passaram, 20 vieram de duas causas, a lista de espera e o
+      preço com condição; as outras 5, de confusão entre pessoas e de um cancelamento. Corrigimos
+      todas depois. A lista de espera foi medida de novo e passou. O
+      resto ainda não foi medido de novo, e dizemos isso aqui quando medirmos.
+    </p>
+  </section>
+
+  <section class="block prose" aria-labelledby="corrigimos">
+    <h2 id="corrigimos">O que corrigimos</h2>
+    {
+      CHANGELOG.map((day) => (
+        <h3>
+          <time>{day.date}</time>
+        </h3>
+        <ul>
+          {day.fixes.map((fix) => (
+            <li>{fix}</li>
+          ))}
+        </ul>
+      ))
+    }
+    <p class="muted small">
+      As correções de 11/12/2026 foram conferidas por testes automáticos e ainda não por uma nova
+      rodada completa.
+    </p>
+  </section>
+
+  <section class="block prose end" aria-labelledby="fecho">
+    <h2 id="fecho">Quando ele não sabe, chama você.</h2>
+    <p>
+      Nenhum teste dá certeza de que tudo vai sair certo, e por isso você pode ver e aprovar cada
+      resposta antes de enviar, e assumir a conversa com um toque.
+    </p>
+    <p>
+      <a href="/seguranca">Segurança e privacidade</a> ·
+      <a href="/demonstracao">Veja conversas na demonstração</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .note {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--surface-2, rgb(0 0 0 / 4%));
+  }
+  .record {
+    padding-left: 20px;
+  }
+  .end {
+    padding-bottom: 64px;
+  }
+</style>

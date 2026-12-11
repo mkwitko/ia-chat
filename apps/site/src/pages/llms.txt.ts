@@ -28,6 +28,7 @@ Detalhes e implantação única: ${url('/precos')}
 ${pages.join('\n')}
 - [Planos e preços](${url('/precos')})
 - [Segurança e privacidade](${url('/seguranca')})
+- [Como testamos o assistente](${url('/como-testamos')}): conferências antes de cada mensagem, testes com conversas simuladas e o que já corrigimos
 - [Demonstração](${url('/demonstracao')})
 - [Calculadora de receita perdida](${url('/calculadora')})
 - [Diagnóstico gratuito pela conversa do WhatsApp (lido só no navegador)](${url('/diagnostico')})
