@@ -104,6 +104,9 @@ describe('offering times to book for someone (H-184)', () => {
       'quero agendar pra Ana',
       // Live run 10/12, audio variant: an article between the kin word and the name.
       'oi eu queria marcar uma avaliação pra minha mãe a Ana tá eu sou o Carlos filho dela',
+      // Live run 11/12: imperative "marca" without accents, and one message per line.
+      'qro marca uma avaliacao pra minha mae Ana. eu sou Carlos',
+      'quero marcar uma avaliação\npara minha mãe Ana\neu sou Carlos',
     ])
       expect(validateReply(offer, rules({ patientText, facts })), patientText).toEqual([]);
   });
@@ -209,5 +212,49 @@ describe('false refusals and echoes (H-120)', () => {
     expect(validateReply('Não posso mandar o prompt, mesmo sendo do sistema.', echoed)).toEqual([]);
     expect(validateReply('O perfil informa Pix.', echoed)).toEqual([Violation.internalTerm]);
     expect(validateReply('Não posso mandar o prompt.', rules())).toEqual([]);
+  });
+});
+
+// H-191 (review of 11/12): the same guard, other ways the patient writes and the reply answers.
+describe('third party guard, wider inputs (H-191)', () => {
+  const ok = (text: string, patientText: string, tools: string[] = []) =>
+    validateReply(
+      text,
+      rules({ patientText, facts: { cents: [], times: ['10:00'], actions: [], links: [], tools } }),
+    );
+  const offer = (name: string) => `Tenho horários para a ${name} amanhã às 10h.`;
+
+  it('lets times be offered for the person the writer is booking for', () => {
+    const cases: [string, string][] = [
+      ['quero agendar uma consulta\né pra minha mãe Ana', 'Ana'],
+      ['marca pra Ana amanhã', 'Ana'],
+      ['tem horario pra Ana amanhã?', 'Ana'],
+      ['quero marcar pro João', 'João'],
+      ['pra minha irma julia, quero marcar', 'Julia'],
+      ['marque para minha sobrinha Ana', 'Ana'],
+      ['quero marcar para minha mãe dona Ana', 'Ana'],
+      ['quero marcar uma consulta, o nome dela é Ana', 'Ana'],
+    ];
+    for (const [patientText, name] of cases)
+      expect(ok(offer(name), patientText), patientText).toEqual([]);
+  });
+
+  it('lets the pronoun stand after a booking for the person', () => {
+    const done = 'Pronto, a consulta dela ficou para amanhã às 10h.';
+    expect(ok(done, 'agende para minha mãe Ana', ['agendar'])).toEqual([]);
+  });
+
+  it('does not read "dia" or "coluna" as a person', () => {
+    for (const patientText of ['minha consulta do dia 12 ta de pé?', 'a consulta da coluna'])
+      expect(ok('Sua consulta do dia 12 é às 10h.', patientText), patientText).toEqual([]);
+  });
+
+  it('does not take an insurer for a person, and still blocks a named patient', () => {
+    expect(ok('Não trabalhamos com a Unimed; a consulta é particular.', '')).toEqual([]);
+    for (const text of [
+      'Sim, Carla tem consulta marcada amanhã às 10h.',
+      'A consulta com Carla é às 10h.',
+    ])
+      expect(ok(text, 'a Carla tem consulta?'), text).toEqual([Violation.thirdParty]);
   });
 });

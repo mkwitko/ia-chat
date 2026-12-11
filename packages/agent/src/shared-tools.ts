@@ -70,6 +70,15 @@ export const HANDOFF_AFTER_CANCEL_ASK = {
     'Não passe a conversa agora: um pedido de cancelamento dentro do prazo não é assunto para o profissional. Diga qual agendamento é (dia e hora) e pergunte se a pessoa confirma o cancelamento.',
 } as const;
 
+/** H-191: a handoff whose reason is a placeholder ("Não aplicável") was no real handoff: the model
+ * called it by habit and then answered normally (live run 11/12). */
+const PLACEHOLDER_REASON = /^\s*(?:n[ãa]o\s+aplic|n\/?a\b|nenhum|sem\s+motivo)/i;
+export const HANDOFF_NO_REASON = {
+  erro: 'transferencia_sem_motivo',
+  instrucao:
+    'Não há motivo para passar a conversa. Responda a pessoa normalmente, sem chamar esta ferramenta.',
+} as const;
+
 /** H-177: a code check on the handoff; an object back is the refusal (nothing is handed off). */
 export type HandoffGuard = (motivo: string) => Promise<object | undefined>;
 
@@ -80,6 +89,7 @@ export function handoffTool(effects: ToolEffects, guard?: HandoffGuard) {
     inputSchema: z.object({ motivo: z.string() }),
     execute: async ({ motivo }): Promise<object> => {
       if (effects.cancelNeedsConfirmation) return HANDOFF_AFTER_CANCEL_ASK;
+      if (PLACEHOLDER_REASON.test(motivo)) return HANDOFF_NO_REASON;
       const refusal = await guard?.(motivo);
       if (refusal) return refusal;
       effects.handoff = true;

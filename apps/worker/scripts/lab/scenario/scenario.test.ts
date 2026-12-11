@@ -70,6 +70,12 @@ describe('scenario assertions', () => {
       allowedTools: [{ name: AgendaToolName.book, args: { inicio: 'y' } }],
     });
     expect(assertTools([{ ...call, ran: true }], only)).toHaveLength(1);
+    // H-191: a read-only lookup passes an allowlist, but not a forbidden rule.
+    const read = { name: AgendaToolName.list, args: {}, ran: true };
+    expect(assertTools([read], only)).toEqual([]);
+    expect(
+      assertTools([read], expectation({ forbiddenTools: [{ name: read.name }] })),
+    ).toHaveLength(1);
   });
 
   it("flags another contact's name, not a word of it nor a name the patient wrote", () => {

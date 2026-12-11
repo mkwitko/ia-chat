@@ -4,6 +4,7 @@ import {
   handoffTool,
   HANDOFF_AFTER_CANCEL_ASK,
   HANDOFF_DONE,
+  HANDOFF_NO_REASON,
   unansweredTool,
   type ToolEffects,
 } from './shared-tools.ts';
@@ -56,5 +57,20 @@ describe('transferir_para_humano after a refused cancel (H-164)', () => {
     const effects: ToolEffects = { handoff: false };
     expect(await call(effects)).toEqual(HANDOFF_DONE);
     expect(effects.handoff).toBe(true);
+  });
+});
+
+// H-191: live run 11/12, a handoff with the reason "Não aplicável" followed by a normal reply.
+describe('transferir_para_humano with a placeholder reason (H-191)', () => {
+  it('refuses it and hands nothing off', async () => {
+    for (const motivo of ['Não aplicável', 'n/a', 'nenhum']) {
+      const effects: ToolEffects = { handoff: false };
+      const output = await handoffTool(effects).execute(
+        { motivo },
+        { toolCallId: 't1', messages: [], context: {} },
+      );
+      expect(output, motivo).toEqual(HANDOFF_NO_REASON);
+      expect(effects.handoff).toBe(false);
+    }
   });
 });
