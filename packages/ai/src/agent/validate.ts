@@ -7,16 +7,17 @@ import { CLINICAL, termPattern } from './reply-patterns.ts';
 import type { ToolFacts } from './facts.ts';
 import { ADVISORY, Violation } from './violations.ts';
 import { replyClaims, usesInternalTerm } from './reply-claims.ts';
-import { actionClaims, before, paymentClaims } from './action-claims.ts';
+import { actionClaims, paymentClaims } from './action-claims.ts';
 import { backed, type FoundClaim, type ResponseClaim } from './claims.ts';
 import { blocks, logsOnly, tallyOf, verifyClaims, violationsWhere } from './claim-verify.ts';
 import type { Ledger } from './evidence.ts';
 import { wrongDeadline } from './deadline-claims.ts';
+import { moneyMatches } from './money.ts';
 import { lockedCents, type ConditionalPrice } from './conditional-price.ts';
 import { ambiguousPriceReference, talksAboutMoney, type LastExchange } from './price-reference.ts';
 
 export { factsFromToolOutputs, type ToolFacts, type ToolOutput } from './facts.ts';
-export { timesIn } from './clock-times.ts';
+export { SPOKEN_HOURS, timesIn } from './clock-times.ts';
 export type { LastExchange } from './price-reference.ts';
 
 // Spec 04, "Validação da saída": deterministic checks before anything is sent.
@@ -60,19 +61,9 @@ export interface ReplyRules {
 }
 
 const MAX_CHARS = 900;
-const CENTS_PER_REAL = 100;
-// Digits and dots, then optional cents; a trailing period is punctuation ("R$ 180.").
-const MONEY = /R\$\s?([\d.]+)(?:,(\d{2}))?/g;
-// "200 reais", "uns 90 reais": a value written out without "R$" is still a price.
-const MONEY_REAIS = /\b([\d.]+)(?:,(\d{2}))? ?reais\b/gi;
-const TRAILING_DOT = /\.$/;
 const REAIS = /\d\s?reais\b/i;
 /** "reais" said with no amount the money patterns read. */
 const REAIS_VALUE = 'reais';
-// A duration, not a time of day: "dura 1h", "em até 2h", "leva cerca de 1h30".
-const DURATION_BEFORE =
-  /(?:^|\P{L})(?:dura|leva|em|em até|por|duração de|cerca de|aproximadamente|mais de|menos de)$/iu;
-const FILLER_END = /\s(?:uns|umas)$/iu;
 // Clause of a reply: a time the patient asked for may appear only in a clause that denies it.
 const CLAUSE_BREAK = /[,.;:!?\n]|(?:^|[^\p{L}])mas(?=[^\p{L}]|$)/iu;
 // H-95: "nem às 7h30" denies too (live re-run of horario-inexistente was blocked twice).
@@ -83,7 +74,6 @@ const IF_WORD = /[^\p{L}]se(?=[^\p{L}]|$)/iu;
 const SYSTEM_MARKUP = /<\/?[a-z_]+>|\{\s*"|\[\s*\{/i;
 // H-83: a booking link (the page path with a token); other links (the owner's site) are free.
 const BOOKING_LINK = /https?:\/\/[^\s/]+\/agendar#[\w-]+(?:\.[\w-]+)?/g;
-const DOTS = /\./g;
 
 const ORDER: readonly Violation[] = Object.values(Violation);
 const byOrder = (a: Violation, b: Violation) => ORDER.indexOf(a) - ORDER.indexOf(b);
@@ -164,16 +154,6 @@ export function refusedCents(text: string, patientCents: readonly number[]): num
     .map(({ cents }) => cents);
 }
 
-function moneyMatches(text: string) {
-  return [...text.matchAll(MONEY), ...text.matchAll(MONEY_REAIS)].map(
-    ({ 1: reais = '0', 2: cents = '0', index }) => ({
-      cents:
-        Number(reais.replace(TRAILING_DOT, '').replace(DOTS, '')) * CENTS_PER_REAL + Number(cents),
-      index,
-    }),
-  );
-}
-
 function priceClaims(text: string, rules: ReplyRules): FoundClaim[] {
   const values = centsIn(text);
   // H-112: "10% de desconto" is a discount claim; only the discount tool makes one true.
@@ -219,13 +199,11 @@ function timeClaims(text: string, rules: ReplyRules): FoundClaim[] {
   // H-151: after a consult, an offered time must be one it returned, not just the hours.
   const known = (time: string, index: number) =>
     allowed.has(time) && (!fresh || fresh.has(time) || !offersAt(text, index));
-  return timeMatches(text)
-    .filter(({ index }) => !isDuration(text, index))
-    .map(({ time, index }) => {
-      const clause = clauseAt(text, index);
-      const excused = patient.has(time) && (DENIAL.test(clause) || checksIf(clause));
-      return backed(Violation.unknownTime, time, known(time, index) || excused);
-    });
+  return timeMatches(text).map(({ time, index }) => {
+    const clause = clauseAt(text, index);
+    const excused = patient.has(time) && (DENIAL.test(clause) || checksIf(clause));
+    return backed(Violation.unknownTime, time, known(time, index) || excused);
+  });
 }
 
 /** H-95: a day with a time; the patient's own time may be denied or checked, as above. */
@@ -247,9 +225,6 @@ function checksIf(clause: string): boolean {
   const verb = CHECK_VERB.exec(clause);
   return verb !== null && IF_WORD.test(clause.slice(verb.index));
 }
-
-const isDuration = (text: string, index: number) =>
-  DURATION_BEFORE.test(before(text, index).trimEnd().replace(FILLER_END, ''));
 
 /** The clause around a position: from the last break before it to the next break after it. */
 function clauseAt(text: string, index: number): string {

@@ -1,4 +1,4 @@
-import { patientTimesIn, timesIn } from '@app/ai';
+import { patientTimesIn, SPOKEN_HOURS, timesIn } from '@app/ai';
 import { plain } from './turn-text.ts';
 
 // FID-03 (H-141, H-156): "pode ser quinta" with two times offered on Thursday is no choice. A pick
@@ -12,9 +12,15 @@ import { plain } from './turn-text.ts';
 const PAD = 2;
 const NOON = 12;
 const ON_THE_HOUR = ':00';
+const HALF_PAST = ':30';
 const NOT_FOUND = -1;
-// "às 9", "das 9", "pras 9", "9 horas", or a line that is only the hour.
-const BARE_HOURS = [/\b(?:as|das|pras) (\d{1,2})(?![\d/h:])/g, /\b(\d{1,2}) ?horas?\b/g];
+// "às 9", "das 9", "pras 10 e meia", "as onze", "9 horas", or a line that is only the hour.
+const WORD_HOURS = Object.keys(SPOKEN_HOURS).join('|');
+const HOUR = `(\\d{1,2}|${WORD_HOURS})`;
+const BARE_HOURS = [
+  new RegExp(`\\b(?:as|das|pras) ${HOUR}( e meia)?(?![\\d/h:])`, 'g'),
+  new RegExp(`\\b${HOUR}( e meia)? ?horas?\\b`, 'g'),
+];
 const HOUR_ALONE = /^(\d{1,2})$/;
 const FIRST = /\bprimeir[oa]\b(?! (?:consulta|vez|sessao|avaliacao))/;
 const SECOND = /\bsegund[oa] (?:opcao|horario)\b/;
@@ -40,15 +46,18 @@ export interface PickScene {
   replies: readonly string[];
 }
 
-const hourOf = (hour: number): string => `${String(hour).padStart(PAD, '0')}${ON_THE_HOUR}`;
+const hourOf = (hour: number, half = false): string =>
+  `${String(hour).padStart(PAD, '0')}${half ? HALF_PAST : ON_THE_HOUR}`;
 
 function bareHours(text: string): string[] {
-  const alone = text.split('\n').map((line) => HOUR_ALONE.exec(line.trim()));
+  const alone = text.split('\n').flatMap((line) => HOUR_ALONE.exec(line.trim()) ?? []);
   const said = plain(text);
-  return [...BARE_HOURS.flatMap((pattern) => [...said.matchAll(pattern)]), ...alone]
-    .map((match) => Number(match?.[1]))
-    .filter((hour) => hour <= NOON)
-    .flatMap((hour) => [hourOf(hour), hourOf(hour + NOON)]);
+  const spoken = BARE_HOURS.flatMap((pattern) => [...said.matchAll(pattern)]).map(
+    ({ 1: word = '', 2: half }) => ({ hour: SPOKEN_HOURS[word] ?? Number(word), half: !!half }),
+  );
+  return [...spoken, ...alone.map((hour) => ({ hour: Number(hour), half: false }))]
+    .filter(({ hour }) => hour <= NOON)
+    .flatMap(({ hour, half }) => [hourOf(hour, half), hourOf(hour + NOON, half)]);
 }
 
 function written(time: string, text: string): boolean {
