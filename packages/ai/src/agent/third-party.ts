@@ -95,7 +95,7 @@ const BOOKED_FOR = /(?<!\p{L})p(?:a)?ra\s+(?:[oa]\s+)?(\p{L}{3,})/giu;
 // H-184: "quero marcar ... para minha mãe Ana" asks to book for someone: offering her times
 // reveals nothing, so the name counts as given even before `agendar` runs.
 const BOOK_FOR =
-  /(?<!\p{L})(?:marcar|agendar|marcação|agendamento)[^.!?\n]*(?<!\p{L})p(?:a)?ra\s/iu;
+  /(?<!\p{L})(?:marc|agend)(?:ar|a|o|ação|amento)(?!\p{L})[^.!?]*(?<!\p{L})p(?:a)?ra\s/iu;
 const captured = (text: string, pattern: RegExp) =>
   [...text.matchAll(pattern)].map(({ 1: name = '' }) => name);
 

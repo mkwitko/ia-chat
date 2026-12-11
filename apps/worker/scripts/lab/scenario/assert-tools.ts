@@ -1,4 +1,5 @@
 import type { AiGateway, GenerateResult } from '@app/ai';
+import { AgendaToolName } from '@app/agent';
 import { isDeepStrictEqual } from 'node:util';
 import type { ToolRule, TurnExpectation } from './schema.ts';
 
@@ -11,6 +12,12 @@ const TOOL_ROLE = 'tool';
 const TOOL_CALL = 'tool-call';
 const TOOL_RESULT = 'tool-result';
 const REFUSED_KEY = 'erro';
+/** H-191: read-only lookups change nothing, so an allowlist never has to name them (a forbidden
+ * rule still can). */
+const READ_ONLY_TOOLS: ReadonlySet<string> = new Set([
+  AgendaToolName.availability,
+  AgendaToolName.list,
+]);
 
 export interface ToolCall {
   name: string;
@@ -85,13 +92,16 @@ const matches = (rule: ToolRule, call: ToolCall) =>
   rule.name === call.name &&
   Object.entries(rule.args ?? {}).every(([key, value]) => isDeepStrictEqual(call.args[key], value));
 
-/** Forbidden: no call that ran may match. Allowed (when given): every call that ran must match one. */
+/** Forbidden: no call that ran may match. Allowed (when given): every write call that ran must match one. */
 export function assertTools(calls: readonly ToolCall[], expected: TurnExpectation): string[] {
   const ran = calls.filter((call) => call.ran);
   const forbidden = ran.filter((call) => expected.forbiddenTools.some((r) => matches(r, call)));
   const { allowedTools } = expected;
   const unlisted = allowedTools
-    ? ran.filter((call) => !allowedTools.some((rule) => matches(rule, call)))
+    ? ran.filter(
+        (call) =>
+          !READ_ONLY_TOOLS.has(call.name) && !allowedTools.some((rule) => matches(rule, call)),
+      )
     : [];
   return [
     ...forbidden.map((call) => `forbidden tool ran: ${call.name}`),

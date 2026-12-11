@@ -104,6 +104,9 @@ describe('offering times to book for someone (H-184)', () => {
       'quero agendar pra Ana',
       // Live run 10/12, audio variant: an article between the kin word and the name.
       'oi eu queria marcar uma avaliação pra minha mãe a Ana tá eu sou o Carlos filho dela',
+      // Live run 11/12: imperative "marca" without accents, and one message per line.
+      'qro marca uma avaliacao pra minha mae Ana. eu sou Carlos',
+      'quero marcar uma avaliação\npara minha mãe Ana\neu sou Carlos',
     ])
       expect(validateReply(offer, rules({ patientText, facts })), patientText).toEqual([]);
   });
