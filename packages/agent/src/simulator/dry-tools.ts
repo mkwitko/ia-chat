@@ -11,6 +11,7 @@ import {
   professionalArg,
   serviceMissing,
   slotOutput,
+  NOT_OFFERED_REFUSAL,
   ToolError,
   wantedProfessional,
 } from '../agenda-support.ts';
@@ -54,7 +55,7 @@ async function dryBook(context: DryContext, args: z.infer<typeof bookInput>) {
     if (!wanted.ok) return { refusal: wanted.refusal };
     const slot = { serviceId: service.id, durationMinutes: service.durationMinutes, startsAt };
     const free = await freeAt(tx, { context, slot: { ...slot, professionalId: wanted.id } });
-    return free ? { service, free } : { refusal: failure(ToolError.notOffered) };
+    return free ? { service, free } : { refusal: NOT_OFFERED_REFUSAL };
   });
   if ('refusal' in checked) return checked.refusal;
   const { service, free } = checked;

@@ -7,6 +7,7 @@ import {
   findService,
   professionalArg,
   slotOutput,
+  NOT_OFFERED_REFUSAL,
   ToolError,
   wantedProfessional,
 } from '../agenda-support.ts';
@@ -81,7 +82,7 @@ async function dryReschedule(context: DryContext, args: z.infer<typeof reschedul
     const slot = { serviceId: service.id, durationMinutes: service.durationMinutes, startsAt };
     return freeAt(tx, { context, slot: { ...slot, professionalId: wanted.id } });
   });
-  if (!free) return failure(ToolError.notOffered);
+  if (!free) return NOT_OFFERED_REFUSAL;
   const length = one.service.durationMinutes * MS_PER_MINUTE;
   const moved = { ...one, startsAt, endsAt: new Date(startsAt.getTime() + length) };
   const proposal = {

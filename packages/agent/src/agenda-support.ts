@@ -20,6 +20,13 @@ export const ToolError = {
   notOffered: 'horario_nao_oferecido',
 } as const;
 
+/** The model sent a time that is not an offered slot (often UTC "Z" with the local hour): no auto-fix. */
+export const NOT_OFFERED_REFUSAL = {
+  erro: ToolError.notOffered,
+  instrucao:
+    'Nada foi agendado: copie o início exatamente como veio de consultar_horarios, com o fuso da clínica (ex.: -03:00). Não diga que o horário foi ocupado; tente de novo com o início copiado.',
+} as const;
+
 /** What the agenda tools need of a turn; the worker's ToolContext satisfies it. */
 export interface OfferContext {
   db: Db;

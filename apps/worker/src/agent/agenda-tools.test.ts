@@ -158,7 +158,8 @@ describe('confirmation rule (enforced by code)', () => {
 
   it('refuses a slot that was never offered', async () => {
     const out = await turn(NEXT_TURN).run(AgendaToolName.book, bookInput(MONDAY_9));
-    expect(out).toEqual({ erro: 'horario_nao_oferecido' });
+    expect(out).toMatchObject({ erro: 'horario_nao_oferecido' });
+    expect(out).toHaveProperty('instrucao', expect.stringContaining('consultar_horarios'));
     expect(await appointmentCount()).toBe(0);
   });
 
@@ -169,7 +170,7 @@ describe('confirmation rule (enforced by code)', () => {
       a_partir_de: '2027-01-01',
     });
     const out = await sameTurn.run(AgendaToolName.book, bookInput(MONDAY_9));
-    expect(out).toEqual({ erro: 'horario_nao_oferecido' });
+    expect(out).toMatchObject({ erro: 'horario_nao_oferecido' });
   });
 
   it('books a slot offered earlier and confirmed, and proves it in the facts', async () => {

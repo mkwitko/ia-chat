@@ -226,6 +226,8 @@ export function catalogCents(profile: CatalogProfile): number[] {
 
 /** H-190: package names with their prices and the knowledge texts, where a condition may be written. */
 const pricedTexts = (profile: CatalogProfile) => [
+  // H-198: a service's own price is unconditional, so it opens that amount even if a sentence conditions it.
+  ...profile.services.map((service) => ({ text: '', cents: service.priceCents })),
   ...(profile.business?.packages ?? []).map((item) => ({
     text: item.name,
     cents: item.priceCents,
