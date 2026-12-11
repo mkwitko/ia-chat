@@ -23,6 +23,8 @@ const HOLDOUT_ALLOWED = new Set([
   'gold-extend.ts',
   // H-136, H-147 (FID-05): the fidelity command's aggregate agreement per set and rubric check.
   'fidelity/calibration.ts',
+  // H-199: builds new holdout items from a fidelity run (aggregate; never tunes on them).
+  'fidelity/holdout-items.ts',
 ]);
 const PROTECTED = /holdout/i;
 const SKIPPED_DIRS = new Set(['fixtures', 'data', 'labels']);
