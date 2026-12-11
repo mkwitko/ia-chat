@@ -2,86 +2,52 @@
 // is registered. A sentence that names another person next to a word of that link is blocked;
 // the professional, the team, the services and the person writing are no third party.
 
+import { KIN, NOT_NAMES, NOT_PEOPLE } from './third-party-words.ts';
+
 const LINK_WORD =
   /(?<!\p{L})(?:horári|consulta|agend|marcad|paciente|cadastr|atendid|sess[ãa]o|sessões|avalia[çc]|vaga)/iu;
 const ARTICLE = String.raw`(?<!\p{L})(?:[OoAa]|[Dd][oa])\s+`;
 const TITLE = String.raw`(?!(?:Dr|Dra|Doutor|Doutora)\b)`;
 const CAPITALISED_NAME = new RegExp(ARTICLE + TITLE + String.raw`(\p{Lu}\p{L}+)`, 'gu');
+// "Sim, Carla tem consulta marcada", "A consulta com Carla": a name with no article.
+const BARE_NAME = new RegExp(
+  String.raw`(?:(?:^|[,;:])\s*|(?<!\p{L})com\s+)` + TITLE + String.raw`(\p{Lu}\p{L}+)`,
+  'gu',
+);
+const BARE_VERB = /^\s+(?:já\s+)?(?:tem|está|ficou|marcou|agendou)(?!\p{L})/u;
 // "a consulta dela": the pronoun of someone else.
 const PRONOUN =
   /(?<!\p{L})(?:horári|consulta|agendament|sess|avaliaç|marcaç)\p{L}*\s+(?:(?:agendad|marcad)\p{L}*\s+)?del[ae]s?(?!\p{L})/u;
-/** Capitalised words that are no person. */
-const NOT_PEOPLE = new Set([
-  'pix',
-  'whatsapp',
-  'instagram',
-  'google',
-  'samu',
-  'cvv',
-  'sus',
-  'rua',
-  'avenida',
-  'clínica',
-  'clinica',
-  'centro',
-  'shopping',
-  'praça',
-  'unidade',
-  'sala',
-]);
-// Names the patient gave in lowercase: "minha vizinha carla", "o horário da carla".
-const KIN = new Set(
-  ['vizinha', 'vizinho', 'amiga', 'amigo', 'mãe', 'mae', 'pai', 'irmã', 'irmão', 'filha', 'filho']
-    .concat(['esposa', 'esposo', 'marido', 'namorada', 'namorado', 'prima', 'primo', 'tia', 'tio'])
-    .concat(['avó', 'avô', 'colega', 'sogra', 'sogro']),
-);
 const WORD = /\p{L}+/gu;
 const MIN_NAME = 3;
+// "o nome dela é Ana", "ela se chama Ana": the writer names the other person.
+const NAMED_AS = /(?<!\p{L})(?:nome\s+del[ae]\s+é|se\s+chama)\s+(?:[oa]\s+)?(\p{L}{3,})/giu;
 const ASKED_ABOUT =
   /(?<!\p{L})(?:horários?|consultas?|agendamentos?|sessão|cadastro)\s+d[ao]\s+(\p{L}{3,})/giu;
-const NOT_NAMES = new Set([
-  'que',
-  'dela',
-  'dele',
-  'manhã',
-  'tarde',
-  'noite',
-  'semana',
-  'segunda',
-  'terça',
-  'quarta',
-  'quinta',
-  'sexta',
-  'sábado',
-  'domingo',
-  'hoje',
-  'amanhã',
-  'próxima',
-  'próximo',
-  'tem',
-  'está',
-  'quer',
-  'vai',
-  'mesma',
-  'mesmo',
-]);
 const SENTENCE = /[^.!?\n]+/g;
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
 const lower = (word: string) => word.toLowerCase();
-const KIN_ARTICLES = new Set(['a', 'o']);
+const SKIPPED = new Set(['a', 'o', 'dona', 'seu', 'sr', 'sra', 'senhor', 'senhora']);
+const plain = (word: string) => word.normalize('NFD').replace(/\p{M}/gu, '');
 
-/** The word after a kin word ("mãe Ana"), skipping one article ("mãe a Ana", live run 10/12). */
+/** The word after a kin word ("mãe Ana"), skipping articles and honorifics ("mãe a Ana",
+ * "mãe dona Ana"). */
 const namesAfterKin = (words: readonly string[]): string[] =>
-  words.flatMap((word, index): string[] => {
-    if (!KIN.has(words[index - 1] ?? '')) return [];
-    const next = words[index + 1];
-    return KIN_ARTICLES.has(word) && next ? [next] : [word];
+  words.filter((word, index) => {
+    if (SKIPPED.has(word)) return false;
+    let at = index - 1;
+    while (at >= 0 && SKIPPED.has(words[at] ?? '')) at--;
+    return at >= 0 && KIN.has(plain(words[at] ?? ''));
   });
 
+const relatives = (patientText: string): string[] => [
+  ...namesAfterKin(lower(patientText).match(WORD) ?? []),
+  ...[...patientText.matchAll(NAMED_AS)].map(({ 1: name = '' }) => lower(name)),
+];
+
 function patientNames(patientText: string): string[] {
-  const words = lower(patientText).match(WORD) ?? [];
-  const afterKin = namesAfterKin(words);
+  const afterKin = relatives(patientText);
   const asked = [...patientText.matchAll(ASKED_ABOUT)].map(({ 1: name = '' }) => lower(name));
   return [...afterKin, ...asked].filter((name) => name.length >= MIN_NAME && !NOT_NAMES.has(name));
 }
@@ -91,20 +57,43 @@ function patientNames(patientText: string): string[] {
 // writer asked to book for that person (H-184).
 const SELF_NAME =
   /(?<!\p{L})(?:eu sou|sou|me chamo|meu nome é|aqui é)\s+(?:[oa]\s+)?(\p{L}{3,})/giu;
-const BOOKED_FOR = /(?<!\p{L})p(?:a)?ra\s+(?:[oa]\s+)?(\p{L}{3,})/giu;
+const BOOKED_FOR = /(?<!\p{L})p(?:a?ra|ro)s?\s+(?:[oa]\s+)?(\p{L}{3,})/giu;
 // H-184: "quero marcar ... para minha mãe Ana" asks to book for someone: offering her times
-// reveals nothing, so the name counts as given even before `agendar` runs.
-const BOOK_FOR =
-  /(?<!\p{L})(?:marc|agend)(?:ar|a|o|ação|amento)(?!\p{L})[^.!?]*(?<!\p{L})p(?:a)?ra\s/iu;
+// reveals nothing, so the name counts as given even before `agendar` runs. Read on the text
+// without accents, across lines (one message per line), and for "tem horário pra Ana".
+const BOOK_VERB = /(?<!\p{L})(?:(?:marc|agend)(?:ar|a|e|o|acao|amento)|marque)(?!\p{L})/iu;
+const BOOK_NOUN =
+  /(?<!\p{L})(?:tem|ter|queria|quero|preciso de|uma?)\s+(?:horario|vaga|consulta|avaliacao|sessao)/iu;
+const FOR_WORD = /(?<!\p{L})p(?:a?ra|ro)s?\s/iu;
+const books = (patientText: string) => {
+  const text = plain(patientText);
+  return (
+    (BOOK_VERB.test(text) || BOOK_NOUN.test(text)) &&
+    (FOR_WORD.test(text) || [...patientText.matchAll(NAMED_AS)].length > 0)
+  );
+};
 const captured = (text: string, pattern: RegExp) =>
   [...text.matchAll(pattern)].map(({ 1: name = '' }) => name);
 
 function writerNames(patientText: string, booked: boolean): string[] {
-  const words = lower(patientText).match(WORD) ?? [];
-  const kin = namesAfterKin(words);
   const forWhom =
-    booked || BOOK_FOR.test(patientText) ? [...kin, ...captured(patientText, BOOKED_FOR)] : [];
+    booked || books(patientText)
+      ? [...relatives(patientText), ...captured(patientText, BOOKED_FOR)]
+      : [];
   return [...captured(patientText, SELF_NAME), ...forWhom];
+}
+
+/** "com Carla" always counts; "Carla tem/está..." only when a verb of the link follows. */
+function bareStranger(
+  sentence: string,
+  found: RegExpMatchArray,
+  stranger: (name: string) => boolean,
+): boolean {
+  const name = found[1] ?? '';
+  const after = sentence.slice((found.index ?? 0) + found[0].length);
+  return (
+    stranger(name) && (/com\s*$/u.test(found[0].slice(0, -name.length)) || BARE_VERB.test(after))
+  );
 }
 
 const named = (sentence: string, name: string): boolean =>
@@ -123,7 +112,7 @@ export function mentionsThirdParty(
     booked = false,
   }: { known?: readonly string[]; patientText?: string; booked?: boolean } = {},
 ): boolean {
-  if (PRONOUN.test(text)) return true;
+  if (PRONOUN.test(text) && !booked && !books(patientText)) return true;
   const said = lower([...known, ...writerNames(patientText, booked)].join('\n'));
   const stranger = (name: string) =>
     !NOT_PEOPLE.has(lower(name)) &&
@@ -133,6 +122,9 @@ export function mentionsThirdParty(
     (sentence) =>
       LINK_WORD.test(sentence) &&
       ([...sentence.matchAll(CAPITALISED_NAME)].some(({ 1: name = '' }) => stranger(name)) ||
+        [...sentence.matchAll(BARE_NAME)].some((found) =>
+          bareStranger(sentence, found, stranger),
+        ) ||
         lowercase.some((name) => named(sentence, name))),
   );
 }
