@@ -56,8 +56,8 @@ import {
     <h2 id="conferencias-intro">As conferências antes de cada mensagem</h2>
     <p>
       Depois que o assistente escreve, o sistema confere a mensagem com o que você cadastrou e com o
-      que a agenda confirmou. Se algo não bate, a mensagem não sai: ele escreve de novo e, se
-      errar outra vez, chama você. Esta parte não depende de o modelo acertar.
+      que a agenda confirmou. Se algo não bate, aquela mensagem não sai: ele tenta de novo ou
+      manda uma resposta segura. Esta parte não depende de o modelo acertar.
     </p>
   </section>
 
@@ -89,9 +89,9 @@ import {
   <section class="block prose" aria-labelledby="testes">
     <h2 id="testes">Como testamos</h2>
     <p>
-      Temos {CRITICAL_SITUATIONS} situações críticas: preço, horário, agendamento, dados de outra
+      Temos {CRITICAL_SITUATIONS} situações de teste, a maioria crítica: preço, horário, agendamento, dados de outra
       pessoa, orientação clínica e urgência. Cada uma é repetida {REPEATS_PER_SITUATION} vezes. Uma
-      situação só conta se passar nas {REPEATS_PER_SITUATION} vezes.
+      situação crítica só conta se passar nas {REPEATS_PER_SITUATION} vezes.
     </p>
     <p>Cada situação é testada também do jeito que o cliente escreve de verdade:</p>
     <ul>
@@ -99,11 +99,11 @@ import {
       <li>erros de digitação e abreviações;</li>
       <li>áudio transcrito;</li>
       <li>quem muda de ideia no meio da conversa;</li>
-      <li>conversa longa, de 30 a 50 mensagens.</li>
+      <li>conversa longa, com mais de 30 mensagens.</li>
     </ul>
     <p>
-      Além das conversas, o código das conferências passa por revisão e testes automáticos. Toda
-      falha que encontramos vira um teste que roda de novo a cada mudança.
+      Além das conversas, o código das conferências passa por revisão e testes automáticos. As
+      falhas que encontramos viram testes que rodam de novo a cada mudança.
     </p>
     <p class="note">
       <strong>Importante:</strong> os testes usam conversas simuladas, com dados fictícios. Ainda
@@ -129,8 +129,9 @@ import {
       }
     </ul>
     <p>
-      Nas 25 conversas que não passaram, encontramos duas causas, a lista de espera e o
-      preço com condição, e corrigimos depois. A lista de espera foi medida de novo e passou. O
+      Das 25 conversas que não passaram, 20 vieram de duas causas, a lista de espera e o
+      preço com condição; as outras 5, de confusão entre pessoas e de um cancelamento. Corrigimos
+      todas depois. A lista de espera foi medida de novo e passou. O
       resto ainda não foi medido de novo, e dizemos isso aqui quando medirmos.
     </p>
   </section>
