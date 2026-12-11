@@ -1,6 +1,6 @@
 import { Sensitivity } from '@app/core';
 import { describe, expect, it } from 'vitest';
-import { conditionalPrices } from './conditional-price.ts';
+import { conditionalPrices, lockedCents } from './conditional-price.ts';
 import { centsIn, validateReply, Violation, type ReplyRules } from './validate.ts';
 
 // H-190: a price written only with a condition is said only if the patient mentioned it.
@@ -57,5 +57,32 @@ describe('conditional price (H-190)', () => {
   it('keeps an amount also written without a condition', () => {
     const items = [{ text: 'Sessão', cents: SITE }, { text: 'quem vem pelo site paga R$ 790,00' }];
     expect(conditionalPrices(items, centsIn)).toEqual([]);
+  });
+
+  it.each([
+    ['Consulta R$ 200. Quem vem pelo site paga R$ 150.'],
+    ['Consulta R$ 200, quem chega pelo site, paga R$ 150'],
+    ['Consulta R$ 200! Clientes que vêm do site pagam R$ 150'],
+  ])('splits clauses on sentences and commas, so the open price stays open: %s', (text) => {
+    expect(conditionalPrices([{ text }], centsIn)).toEqual([{ cents: 15_000, keyword: SITE_WORD }]);
+  });
+
+  it('keeps thousands separators inside one amount', () => {
+    const text = 'Pacote R$ 1.200,00; quem vem pelo site paga R$ 1.000,00';
+    expect(conditionalPrices([{ text }], centsIn).map(({ cents }) => cents)).toEqual([100_000]);
+  });
+
+  it('skips possessives and articles: the keyword is the channel', () => {
+    const text = 'Quem chega pelo meu Instagram paga R$ 150; quem vem pelo nosso site paga R$ 140';
+    const found = conditionalPrices([{ text }], centsIn);
+    expect(found.map(({ keyword }) => keyword)).toEqual(['instagram', SITE_WORD]);
+    const said = 'meu amigo quer saber o valor';
+    expect(lockedCents(found, said).size).toBe(2);
+  });
+
+  it('matches whole words only', () => {
+    const found = [{ cents: 15_000, keyword: 'site' }];
+    expect(lockedCents(found, 'vi no website').size).toBe(1);
+    expect(lockedCents(found, 'vim pelo site').size).toBe(0);
   });
 });

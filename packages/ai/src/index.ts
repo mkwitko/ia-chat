@@ -56,6 +56,7 @@ export {
   centsIn,
   refusedCents,
   timesIn,
+  SPOKEN_HOURS,
   factsFromToolOutputs,
   validateReply,
   checkReply,

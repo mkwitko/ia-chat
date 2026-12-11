@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { patientTimesIn } from '@app/ai';
 import { ambiguousPick, type PickScene, unseenPick } from './slot-pick.ts';
 
 // FID-03 (H-141, H-156): a pick among two or more times of one day needs the person to say which.
@@ -116,5 +117,41 @@ describe('unseenPick (H-184)', () => {
     );
     expect(unseenPick(scene('9h', { replies: fixed, fromButton: true }))).toBe(false);
     expect(unseenPick(scene('9h', { replies: [] }))).toBe(false);
+  });
+});
+
+describe('half hours and hours in words (H-193)', () => {
+  const two = {
+    offered: [
+      { day: THU, time: '10:00' },
+      { day: THU, time: '10:30' },
+      { day: THU, time: '11:00' },
+    ],
+    lastReplyTimes: ['10:00', '10:30', '11:00'],
+    replies: ['Tenho às 10h, 10h30 e 11h.'],
+  };
+  const pick = (time: string, text: string) =>
+    ambiguousPick(scene(text, { ...two, pick: { day: THU, time } }));
+
+  it('reads "e meia" as :30, not as the hour', () => {
+    expect(pick('10:30', 'pode ser as 10 e meia')).toBe(false);
+    expect(pick('10:00', 'pode ser as 10 e meia')).toBe(true);
+    expect(pick('10:00', 'pode ser as 10')).toBe(false);
+  });
+
+  it('reads an hour in words, with or without accent', () => {
+    expect(pick('11:00', 'pode ser as onze')).toBe(false);
+    expect(pick('10:00', 'pode ser as onze')).toBe(true);
+    expect(pick('10:30', 'pode ser as dez e meia')).toBe(false);
+  });
+
+  it('reads "umas tres da tarde" and "15:30h" as the time the person wrote', () => {
+    expect(patientTimesIn('umas tres da tarde')).toEqual(['15:00']);
+    expect(pick('15:30', 'às 15:30h')).toBe(false);
+    expect(
+      unseenPick(
+        scene('às 15:30h', { pick: { day: THU, time: '15:30' }, replies: ['Tenho às 15h30.'] }),
+      ),
+    ).toBe(false);
   });
 });

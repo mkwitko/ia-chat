@@ -90,6 +90,15 @@ const MONEY_TALK = new RegExp(
     'reais',
     'pix',
     'cartao',
+    // H-193: "é muito caro?", "tem convênio?", "aceita plano?" talk about money without a price word.
+    'caros?',
+    '(?:muito|mais|bem|meio|e|eh|ta|esta) caras?',
+    'barat[ao]s?',
+    'em conta',
+    'conveni\\w*',
+    'planos?',
+    'gratis',
+    'gratuit[ao]s?',
     'parcel\\w*',
   ].join('|')})\\b`,
 );
