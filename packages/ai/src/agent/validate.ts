@@ -8,6 +8,7 @@ import type { ToolFacts } from './facts.ts';
 import { ADVISORY, Violation } from './violations.ts';
 import { replyClaims, usesInternalTerm } from './reply-claims.ts';
 import { actionClaims, paymentClaims } from './action-claims.ts';
+import { handoffClaims } from './handoff-claims.ts';
 import { backed, type FoundClaim, type ResponseClaim } from './claims.ts';
 import { blocks, logsOnly, tallyOf, verifyClaims, violationsWhere } from './claim-verify.ts';
 import type { Ledger } from './evidence.ts';
@@ -136,6 +137,7 @@ export function claimsOf(text: string, rules: ReplyRules): FoundClaim[] {
     ...slotClaims(text, rules),
     ...actionClaims(text, rules),
     ...paymentClaims(text),
+    ...handoffClaims(text, rules.facts),
     ...linkClaims(text, rules.facts),
     ...replyClaims(text, rules),
   ];

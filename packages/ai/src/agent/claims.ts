@@ -43,6 +43,7 @@ export const CATEGORY_OF = {
   [Violation.thirdPerson]: ClaimCategory.other,
   [Violation.unsentLink]: ClaimCategory.other,
   [Violation.unbackedRecord]: ClaimCategory.patientContext,
+  [Violation.unbackedHandoff]: ClaimCategory.action,
 } as const satisfies Partial<Record<Violation, ClaimCategory>>;
 export type ClaimViolation = keyof typeof CATEGORY_OF;
 
