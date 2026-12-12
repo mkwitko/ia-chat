@@ -2,6 +2,7 @@ import { timesIn } from './clock-times.ts';
 import { found, Support, type ClaimViolation, type FoundClaim } from './claims.ts';
 import type { ToolFacts } from './facts.ts';
 import { INTERNAL_TERMS } from './reply-patterns.ts';
+import { plain } from './price-reference.ts';
 import { mentionsThirdParty } from './third-party.ts';
 import type { ReplyRules } from './validate.ts';
 import { Violation } from './violations.ts';
@@ -82,8 +83,37 @@ const statesSlot = (text: string): boolean =>
     (part) => !part.trim().endsWith(QUESTION) && HAS_SLOT.test(part.trim().replace(YES, '')),
   );
 
+// H-200: "caso queira agendar, posso verificar os horários" after a price-only question promises
+// nothing; the offer is blocked only once the person has talked about days or times.
+const SCHEDULE_TALK = new RegExp(
+  `\\b(?:${[
+    'horarios?',
+    'vagas?',
+    'agenda\\w*',
+    'marc\\w+',
+    'disponib\\w+',
+    'dias?',
+    'semana',
+    'hoje',
+    'amanha',
+    'manha',
+    'tarde',
+    'noite',
+    'segunda',
+    'terca',
+    'quarta',
+    'quinta',
+    'sexta',
+    'sabado',
+    'domingo',
+  ].join('|')})\\b`,
+);
+const talksAboutSchedule = (patientText: string): boolean => SCHEDULE_TALK.test(plain(patientText));
+
 interface SlotSources {
   facts: ToolFacts;
+  /** The person's words so far; when known and silent on schedule, offering to consult is fine. */
+  patientText?: string | undefined;
   knownSlots?: readonly string[];
   /** H-123: times offered earlier or held in the agenda state; the opening hours prove nothing. */
   offeredTimes?: readonly string[];
@@ -92,7 +122,7 @@ interface SlotSources {
 /** Blocking: availability, or an offer to consult, that no consult nor earlier offer backs. */
 export function unbackedClaim(
   text: string,
-  { facts, knownSlots = [], offeredTimes = [] }: SlotSources,
+  { facts, knownSlots = [], offeredTimes = [], patientText }: SlotSources,
 ): boolean {
   const times = timesIn(text);
   const offered = times.length > 0 && times.every((time) => offeredTimes.includes(time));
@@ -101,7 +131,10 @@ export function unbackedClaim(
   // A consult that came back empty or refused ("primeira_vez") may offer another search.
   // H-121: `tried`, refused calls too; "primeira_vez" came back as an error.
   const triedConsult = (facts.tried ?? facts.tools ?? []).includes(CONSULT_TOOL);
-  return !consulted && !triedConsult && offers(text, { verb: CONSULT_VERB, object: SLOTS });
+  const priceOnly = patientText !== undefined && !talksAboutSchedule(patientText);
+  return (
+    !consulted && !triedConsult && !priceOnly && offers(text, { verb: CONSULT_VERB, object: SLOTS })
+  );
 }
 
 /** Advisory (H-123): "anotei", "registramos" that no recording tool of the turn backs. */

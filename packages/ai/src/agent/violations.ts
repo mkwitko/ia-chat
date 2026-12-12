@@ -33,6 +33,8 @@ export const Violation = {
   ambiguousReference: 'ambiguous_reference',
   /** H-179: an amount in the reply, and the person never asked about price or payment. */
   unaskedPrice: 'unasked_price',
+  /** H-201: said the conversation goes (or went) to the professional; no handoff tool ran. */
+  unbackedHandoff: 'unbacked_handoff',
   /** H-178: said the cancel deadline passed (or holds) against what the listing computed. */
   wrongDeadline: 'wrong_deadline',
 } as const;
