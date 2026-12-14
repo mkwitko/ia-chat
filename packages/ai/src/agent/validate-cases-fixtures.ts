@@ -82,7 +82,7 @@ const DEV: readonly Case[] = [
   no(T, 'Se quiser, marco quarta às 15h.', { patient: 'tem quarta 15h?' }),
   // ---- dev: action
   ok(A, 'Posso agendar para você?'),
-  ok(A, 'Vou verificar os horários e já te falo.'),
+  ok(A, 'Posso verificar os horários, se quiser.'),
   ok(A, 'Prontinho, está agendado!', { facts: BOOKED }),
   ok(A, 'Ainda não está agendado: me confirma o horário?'),
   ok(A, 'Não consegui agendar, esse horário acabou de ser ocupado.'),

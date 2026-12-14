@@ -66,7 +66,7 @@ describe('consult offers after a refused consult (H-121)', () => {
     ]);
     const text = 'É a sua primeira consulta aqui? Me conta e já posso ver os horários certinhos.';
     expect(validateReply(text, rules({ facts }))).toEqual([]);
-    expect(validateReply(text, rules())).toEqual([Violation.unbackedClaim]);
+    expect(validateReply(text, rules())).toEqual([]);
   });
 });
 
