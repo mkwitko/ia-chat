@@ -106,11 +106,11 @@ export const unseenPick = (scene: PickScene): boolean =>
 // H-203: the latest message decides whether "sim" is an acceptance of the offered time.
 // (a) A day restated with no time and no word tied to the offered time ("esse", "marca", "horário",
 // "mesmo", "confirmo") only confirms the day: ask which time. A bare "sim" next to a day is the
-// same. (b) An explicit waitlist request ("lista", "me avisa") wins over any "sim". Buttons exempt.
+// same. (b) An explicit waitlist request ("na lista", "lista de espera", "me avisa se abrir") wins over any "sim". Buttons exempt.
 const DAY_WORD =
   /\b(?:segunda|terca|quarta|q?u?inta|sexta|sabado|domingo|amanha|hoje|dia \d{1,2}|\d{1,2}\/\d{1,2})\b/;
 const TIED_TO_TIME = /\b(?:esse|este|essa|mesmo|horario|marca|marcar|agenda|agendar|confirmo)\b/;
-const WAITLIST = /\blista\b|\bme avis[ae]\b|\bavis(?:a|e|ar) (?:se|quando)\b/;
+const WAITLIST = /\blista de espera\b|\bna lista\b|\bavis(?:a|e|ar) (?:se|quando)\b/;
 
 export const wantsWaitlist = (scene: PickScene): boolean =>
   !scene.fromButton && WAITLIST.test(plain(scene.turnText));

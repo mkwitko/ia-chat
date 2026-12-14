@@ -199,7 +199,10 @@ describe('day-only reply and waitlist request (H-203)', () => {
     expect(wantsWaitlist(at8(text))).toBe(true);
   });
 
-  it.each(['sim', 'pode marcar', 'listo, pode marcar'])('no waitlist: %s', (text) => {
-    expect(wantsWaitlist(at8(text))).toBe(false);
-  });
+  it.each(['sim', 'pode marcar', 'listo, pode marcar', 'pode marcar e me avisa o endereço'])(
+    'no waitlist: %s',
+    (text) => {
+      expect(wantsWaitlist(at8(text))).toBe(false);
+    },
+  );
 });
