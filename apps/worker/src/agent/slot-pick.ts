@@ -39,6 +39,8 @@ export interface PickScene {
   offered: readonly LocalSlot[];
   /** The person's words in this turn and the one before. */
   patientText: string;
+  /** Only this turn's messages: what the person just answered. */
+  turnText: string;
   fromButton: boolean;
   /** The times in the replies right before this turn: what the person saw. */
   lastReplyTimes: readonly string[];
@@ -100,3 +102,23 @@ export const unseenPick = (scene: PickScene): boolean =>
   scene.replies.length > 0 &&
   !scene.fromButton &&
   !timesIn(scene.replies.join('\n')).includes(scene.pick.time);
+
+// H-203: the latest message decides whether "sim" is an acceptance of the offered time.
+// (a) A day restated with no time and no word tied to the offered time ("esse", "marca", "horário",
+// "mesmo", "confirmo") only confirms the day: ask which time. A bare "sim" next to a day is the
+// same. (b) An explicit waitlist request ("lista", "me avisa") wins over any "sim". Buttons exempt.
+const DAY_WORD =
+  /\b(?:segunda|terca|quarta|q?u?inta|sexta|sabado|domingo|amanha|hoje|dia \d{1,2}|\d{1,2}\/\d{1,2})\b/;
+const TIED_TO_TIME = /\b(?:esse|este|essa|mesmo|horario|marca|marcar|agenda|agendar|confirmo)\b/;
+const WAITLIST = /\blista\b|\bme avis[ae]\b|\bavis(?:a|e|ar) (?:se|quando)\b/;
+
+export const wantsWaitlist = (scene: PickScene): boolean =>
+  !scene.fromButton && WAITLIST.test(plain(scene.turnText));
+
+/** The person restated the day, gave no time and pointed at no offered time. */
+export function dayOnlyReply(scene: PickScene): boolean {
+  if (scene.fromButton) return false;
+  const said = plain(scene.turnText);
+  const gaveTime = patientTimesIn(scene.turnText).length + bareHours(scene.turnText).length > 0;
+  return DAY_WORD.test(said) && !gaveTime && !TIED_TO_TIME.test(said);
+}

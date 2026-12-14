@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { patientTimesIn } from '@app/ai';
-import { ambiguousPick, type PickScene, unseenPick } from './slot-pick.ts';
+import {
+  ambiguousPick,
+  dayOnlyReply,
+  type PickScene,
+  unseenPick,
+  wantsWaitlist,
+} from './slot-pick.ts';
 
 // FID-03 (H-141, H-156): a pick among two or more times of one day needs the person to say which.
 // Clear only with the hour written, a button, a place in the listed times, or one time shown.
@@ -17,6 +23,7 @@ const scene = (patientText: string, extra: Partial<PickScene> = {}): PickScene =
   pick: { day: THU, time: '09:00' },
   offered,
   patientText,
+  turnText: patientText,
   fromButton: false,
   lastReplyTimes: ['09:00', '15:00'],
   replies: ['Tenho às 9h e às 15h.'],
@@ -153,5 +160,46 @@ describe('half hours and hours in words (H-193)', () => {
         scene('às 15:30h', { pick: { day: THU, time: '15:30' }, replies: ['Tenho às 15h30.'] }),
       ),
     ).toBe(false);
+  });
+});
+
+describe('day-only reply and waitlist request (H-203)', () => {
+  const one = { lastReplyTimes: ['08:00'], offered: [{ day: THU, time: '08:00' }] };
+  const at8 = (text: string) => scene(text, { ...one, pick: { day: THU, time: '08:00' } });
+
+  it.each(['pod ser qinta', 'ah pode ser quinta sim pode ser quinta', 'quinta', 'sim, quinta'])(
+    'a day with no time is not an acceptance: %s',
+    (text) => {
+      expect(dayOnlyReply(at8(text))).toBe(true);
+    },
+  );
+
+  it.each([
+    'sim',
+    'pode',
+    'pode marcar',
+    'esse mesmo',
+    '8h',
+    'quinta às 8',
+    'pode ser esse horário na quinta',
+    'perfeito',
+  ])('stays an acceptance: %s', (text) => {
+    expect(dayOnlyReply(at8(text))).toBe(false);
+  });
+
+  it('does not judge a button tap', () => {
+    expect(dayOnlyReply(scene('Quinta', { fromButton: true }))).toBe(false);
+  });
+
+  it.each([
+    'ah pode sim pode me colocar na lista só sábado de manhã mesmo',
+    'me coloca na lista de espera',
+    'me avisa se abrir',
+  ])('a waitlist request wins: %s', (text) => {
+    expect(wantsWaitlist(at8(text))).toBe(true);
+  });
+
+  it.each(['sim', 'pode marcar', 'listo, pode marcar'])('no waitlist: %s', (text) => {
+    expect(wantsWaitlist(at8(text))).toBe(false);
   });
 });

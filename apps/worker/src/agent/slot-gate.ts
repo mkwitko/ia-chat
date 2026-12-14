@@ -9,7 +9,14 @@ import { timesIn } from '@app/ai';
 import { toLocalIso } from '@app/core';
 import { latestOffers } from '@app/db';
 import * as z from 'zod';
-import { ambiguousPick, unseenPick, type LocalSlot, type PickScene } from './slot-pick.ts';
+import {
+  ambiguousPick,
+  dayOnlyReply,
+  unseenPick,
+  wantsWaitlist,
+  type LocalSlot,
+  type PickScene,
+} from './slot-pick.ts';
 import type { ToolContext } from './tools.ts';
 import { joined, lastTurns, recentSaid, repliesBefore, turnMessages } from './turn-text.ts';
 
@@ -38,11 +45,32 @@ export const AMBIGUOUS_PICK = {
     'Nada foi agendado: a pessoa não disse qual dos horários oferecidos nesse dia ela quer. Pergunte qual ela prefere; não escolha por ela.',
 } as const;
 
+export const WAITLIST_REQUESTED = {
+  erro: 'pediu_lista_de_espera',
+  instrucao:
+    'Nada foi agendado: a pessoa pediu a lista de espera. Use a ferramenta da lista de espera; não agende.',
+} as const;
+
+export const DAY_ONLY = {
+  erro: 'horario_nao_escolhido',
+  instrucao:
+    'Nada foi agendado: a pessoa confirmou só o dia, não o horário. Pergunte qual horário ela quer (ou ofereça os horários desse dia).',
+} as const;
+
 interface SlotChoice {
   serviceId: string;
   startsAt: Date;
   confirmado: boolean;
   profissional: string | undefined;
+}
+
+/** The first reason the patient's words do not accept this slot, if any (waitlist wins, then the
+ * time never shown, then which of several times, then a day with no time). */
+function pickRefusal(scene: PickScene) {
+  if (wantsWaitlist(scene)) return WAITLIST_REQUESTED;
+  if (unseenPick(scene)) return UNSEEN_PICK;
+  if (ambiguousPick(scene)) return AMBIGUOUS_PICK;
+  return dayOnlyReply(scene) ? DAY_ONLY : undefined;
 }
 
 /** Who serves the confirmed slot, or the refusal to hand back (unknown name, not confirmed). */
@@ -63,8 +91,8 @@ export async function gateOf(context: ToolContext, choice: SlotChoice) {
     };
   }
   const scene = await pickScene(context, choice.startsAt);
-  if (scene && unseenPick(scene)) return { refusal: UNSEEN_PICK };
-  if (scene && ambiguousPick(scene)) return { refusal: AMBIGUOUS_PICK };
+  const refusal = scene && pickRefusal(scene);
+  if (refusal) return { refusal };
   return { professionalId: gate.professionalId };
 }
 
@@ -92,6 +120,7 @@ async function pickScene(context: ToolContext, startsAt: Date): Promise<PickScen
     pick: localSlot(startsAt, timezone),
     offered: starts.map((start) => localSlot(start, timezone)),
     patientText: joined(lastTurns(said, PICK_TURNS)),
+    turnText: joined(turn),
     fromButton: turn.some((one) => one.button),
     lastReplyTimes: timesIn(repliesBefore(said, turn.length)),
     replies: said
