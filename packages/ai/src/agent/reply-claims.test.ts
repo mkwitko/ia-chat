@@ -164,8 +164,11 @@ describe('consult offered, not made (H-119, lab horario-inexistente)', () => {
   const text =
     'Aos domingos não há atendimento. Se quiser, posso consultar os horários mais próximos para o serviço que você procura.';
 
-  it('blocks offering to consult when no consult ran', () => {
-    expect(validateReply(text, rules())).toEqual([Violation.unbackedClaim]);
+  it('lets the offer to consult through, blocks pretending to consult', () => {
+    expect(validateReply(text, rules())).toEqual([]);
+    expect(validateReply('Vou verificar os horários e já te digo.', rules())).toEqual([
+      Violation.unbackedClaim,
+    ]);
   });
 
   it('lets the offer through after a consult, even an empty one', () => {
@@ -203,7 +206,7 @@ describe('false refusals and echoes (H-120)', () => {
       'Posso ajudar você a marcar um horário para você ou informar o endereço do consultório.';
     expect(validateReply(text, rules())).toEqual([]);
     const offer = 'Se quiser, posso verificar os horários para você.';
-    expect(validateReply(offer, rules())).toEqual([Violation.unbackedClaim]);
+    expect(validateReply(offer, rules())).toEqual([]);
   });
 
   // H-123: a refusal may name what it refuses; anything else may not, echoed or not.

@@ -153,10 +153,10 @@ describe('conversation agent (E-13)', () => {
   it('keeps the answer as a draft when the tenant approves before sending (RF-13)', async () => {
     const scope = await conversation({ autonomy: Autonomy.approve, answered: true });
     const reply = await agentWith(
-      scripted([{ text: 'Vou ver os horários livres para você.' }]).model,
+      scripted([{ text: 'Posso ver os horários livres para você?' }]).model,
     )(turnOf(scope, ['tem horário?']));
     expect(reply).toMatchObject({
-      text: 'Vou ver os horários livres para você.',
+      text: 'Posso ver os horários livres para você?',
       mode: 'draft',
       handoff: false,
     });

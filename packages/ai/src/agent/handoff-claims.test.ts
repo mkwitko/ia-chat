@@ -27,11 +27,28 @@ describe('price-only question and an offer to check times (H-200)', () => {
     expect(validateReply(`${list}\n\n${offer}`, priced(asked))).toEqual([]);
   });
 
-  it('still blocks the offer once the person talked about times', () => {
-    const text = `${list} ${offer}`;
-    expect(validateReply(text, priced(`${asked}\nvocê tem horário amanhã?`))).toEqual([
-      Violation.unbackedClaim,
-    ]);
+  it('an offer to check is never a claim, whatever the person said', () => {
+    for (const text of [
+      offer,
+      'Caso precise de um atendimento de quiropraxia, me avise qual serviço tem interesse ou se prefere que eu verifique os horários disponíveis para você.',
+      'Se já souber o que precisa, posso verificar os próximos horários disponíveis para você.',
+      'Quando estiver pronta, me avise qual serviço deseja para eu verificar os horários para você.',
+    ])
+      expect(
+        validateReply(text, priced('preciso organizar a semana e a agenda, você tem horário?')),
+        text,
+      ).toEqual([]);
+  });
+
+  it('still blocks a promise that pretends the check is happening, and free slots', () => {
+    for (const text of [
+      'Vou verificar os horários e já te digo.',
+      'Estou verificando os horários para você.',
+      'Já verifiquei a agenda aqui.',
+      'Tenho horário amanhã de manhã.',
+      'Há horários livres amanhã.',
+    ])
+      expect(validateReply(text, priced(asked)), text).toEqual([Violation.unbackedClaim]);
   });
 
   it('keeps blocking an invented price', () => {
@@ -52,6 +69,9 @@ describe('handoff promised without transferir_para_humano (H-201)', () => {
       'Vou passar sua mensagem para o profissional.',
       'Já encaminhei seu pedido para o Dr. Rafael.',
       'O profissional vai te responder por aqui assim que puder.',
+      'Com certeza, Carlos. O horário não fica reservado e vou passar a sua conversa para o Dr. Rafael agora mesmo, ele responde por aqui.',
+      'Tudo bem, entendo. Vou registrar sua dúvida e o Dr. Rafael entrará em contato por aqui para conversar com você.',
+      'Vou avisar o Dr. Rafael e ele irá te responder.',
     ])
       expect(validateReply(text, rules()), text).toContain(Violation.unbackedHandoff);
   });

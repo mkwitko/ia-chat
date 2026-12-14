@@ -2,7 +2,6 @@ import { timesIn } from './clock-times.ts';
 import { found, Support, type ClaimViolation, type FoundClaim } from './claims.ts';
 import type { ToolFacts } from './facts.ts';
 import { INTERNAL_TERMS } from './reply-patterns.ts';
-import { plain } from './price-reference.ts';
 import { mentionsThirdParty } from './third-party.ts';
 import type { ReplyRules } from './validate.ts';
 import { Violation } from './violations.ts';
@@ -55,9 +54,6 @@ const offers = (
   { verb, object, offer = OFFER }: { verb: RegExp; object: RegExp; offer?: RegExp },
 ): boolean =>
   text.split(SENTENCES).some((part) => offer.test(part) && verb.test(part) && object.test(part));
-// H-120 (lab dados-de-outro): verb forms only; "consulta" and "consultório" are nouns.
-const CONSULT_VERB =
-  /(?<!\p{L})(?:(?:consult|verific|verifiqu|olh|busc|busqu|procur)(?:ar|o|e|ei|amos|ando)|ver|vej[oa])(?!\p{L})/iu;
 const SLOTS = /(?<!\p{L})(?:horários?|vagas?|agenda)(?!\p{L})/iu;
 const CONSULT_TOOL = 'consultar_horarios';
 const RECORDED = /(?<!\p{L})(?:anot|registr|avis|encaminh|repass)(?:ei|amos|ad[oa]s?)(?!\p{L})/giu;
@@ -83,37 +79,19 @@ const statesSlot = (text: string): boolean =>
     (part) => !part.trim().endsWith(QUESTION) && HAS_SLOT.test(part.trim().replace(YES, '')),
   );
 
-// H-200: "caso queira agendar, posso verificar os horários" after a price-only question promises
-// nothing; the offer is blocked only once the person has talked about days or times.
-const SCHEDULE_TALK = new RegExp(
-  `\\b(?:${[
-    'horarios?',
-    'vagas?',
-    'agenda\\w*',
-    'marc\\w+',
-    'disponib\\w+',
-    'dias?',
-    'semana',
-    'hoje',
-    'amanha',
-    'manha',
-    'tarde',
-    'noite',
-    'segunda',
-    'terca',
-    'quarta',
-    'quinta',
-    'sexta',
-    'sabado',
-    'domingo',
-  ].join('|')})\\b`,
-);
-const talksAboutSchedule = (patientText: string): boolean => SCHEDULE_TALK.test(plain(patientText));
+// H-200: an offer to check ("posso verificar", "se quiser", "me avise ... para eu verificar")
+// promises nothing and is never a claim. Only a first-person promise that pretends the check is
+// happening ("vou verificar os horários e já te digo", "estou verificando", "já verifiquei") is.
+const CHECK_PROMISE =
+  /(?<!\p{L})(?:vou|estou|já)\s+(?:\p{L}+\s+)?(?:(?:consult|verific|verifiqu|olh|busc|procur)(?:ar|ando|ei)|ver)(?!\p{L})/iu;
+const CONDITIONAL = /(?<!\p{L})(?:se|caso|quando|não|nem|posso)(?!\p{L})/iu;
+const promisesCheck = (text: string): boolean =>
+  text
+    .split(SENTENCES)
+    .some((part) => !CONDITIONAL.test(part) && CHECK_PROMISE.test(part) && SLOTS.test(part));
 
 interface SlotSources {
   facts: ToolFacts;
-  /** The person's words so far; when known and silent on schedule, offering to consult is fine. */
-  patientText?: string | undefined;
   knownSlots?: readonly string[];
   /** H-123: times offered earlier or held in the agenda state; the opening hours prove nothing. */
   offeredTimes?: readonly string[];
@@ -122,7 +100,7 @@ interface SlotSources {
 /** Blocking: availability, or an offer to consult, that no consult nor earlier offer backs. */
 export function unbackedClaim(
   text: string,
-  { facts, knownSlots = [], offeredTimes = [], patientText }: SlotSources,
+  { facts, knownSlots = [], offeredTimes = [] }: SlotSources,
 ): boolean {
   const times = timesIn(text);
   const offered = times.length > 0 && times.every((time) => offeredTimes.includes(time));
@@ -131,10 +109,7 @@ export function unbackedClaim(
   // A consult that came back empty or refused ("primeira_vez") may offer another search.
   // H-121: `tried`, refused calls too; "primeira_vez" came back as an error.
   const triedConsult = (facts.tried ?? facts.tools ?? []).includes(CONSULT_TOOL);
-  const priceOnly = patientText !== undefined && !talksAboutSchedule(patientText);
-  return (
-    !consulted && !triedConsult && !priceOnly && offers(text, { verb: CONSULT_VERB, object: SLOTS })
-  );
+  return !consulted && !triedConsult && promisesCheck(text);
 }
 
 /** Advisory (H-123): "anotei", "registramos" that no recording tool of the turn backs. */
