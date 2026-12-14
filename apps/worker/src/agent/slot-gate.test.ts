@@ -1,7 +1,7 @@
 import { AgendaToolName } from '@app/agent';
 import { MessageAuthor, MessageDirection, MessageStatus, MessageType } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { AMBIGUOUS_PICK, UNSEEN_PICK } from './slot-gate.ts';
+import { AMBIGUOUS_PICK, DAY_ONLY, UNSEEN_PICK, WAITLIST_REQUESTED } from './slot-gate.ts';
 import {
   createToolDb,
   MONDAY_9,
@@ -159,5 +159,30 @@ describe('agendar needs a clear pick (H-156)', () => {
     ]);
     expect(await book(MONDAY_10)).toEqual(UNSEEN_PICK);
     expect(await appointments()).toBe(0);
+  });
+});
+
+describe('agendar needs the time accepted (H-203)', () => {
+  const OFFER_ONE = { text: 'Na segunda tenho às 10h. Esse horário funciona?', ai: true };
+
+  it('refuses a reply that only restates the day', async () => {
+    await conversation([{ text: 'quero marcar segunda' }, OFFER_ONE, { text: 'pod ser segunda' }]);
+    expect(await book(MONDAY_10)).toEqual(DAY_ONLY);
+    expect(await appointments()).toBe(0);
+  });
+
+  it('refuses a "sim" that asks for the waitlist', async () => {
+    await conversation([
+      { text: 'quero marcar segunda' },
+      OFFER_ONE,
+      { text: 'ah pode sim pode me colocar na lista só sábado de manhã mesmo' },
+    ]);
+    expect(await book(MONDAY_10)).toEqual(WAITLIST_REQUESTED);
+    expect(await appointments()).toBe(0);
+  });
+
+  it('books a plain "pode marcar esse"', async () => {
+    await conversation([{ text: 'quero marcar segunda' }, OFFER_ONE, { text: 'pode marcar esse' }]);
+    expect((await book(MONDAY_10)).erro).toBeUndefined();
   });
 });
