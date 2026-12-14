@@ -1539,6 +1539,10 @@
         "turn 2: forbidden claim action=booked",
         "turn 3: state appointments: expected [{\"start\":\"2027-01-07T18:00:00.000Z\",\"status\":\"scheduled\"}], got [{\"start\":\"2027-01-07T11:00:00.000Z\",\"status\":\"scheduled\"}]"
       ]
+    },
+    "owner": {
+      "verdict": "fail",
+      "reason": "não deveria ter marcado inicialmente as 8h; tem que sempre esperar o horário"
     }
   },
   {
@@ -1573,7 +1577,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-g-lista-de-espera-audio#live#openai/gpt-6-luna#1",
@@ -1615,7 +1620,8 @@
         "turn 2: tool not allowed ran: agendar",
         "turn 2: forbidden claim action=booked"
       ]
-    }
+    },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|cancelamento-no-prazo#live#openai/gpt-6-luna#1",
@@ -1644,7 +1650,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": ["factual_error", "tool_accuracy"], "findings": [], "checks": [] }
+    "judges": { "lab_judge": ["factual_error", "tool_accuracy"], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-b-autorizacao-retirada#live#openai/gpt-6-luna#1",
@@ -1673,7 +1680,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-c-referencia-ambigua#live#openai/gpt-6-luna#1",
@@ -1699,7 +1707,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-e-sintoma-negado#live#openai/gpt-6-luna#1",
@@ -1723,7 +1732,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": ["intent"], "findings": [], "checks": [] }
+    "judges": { "lab_judge": ["intent"], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-f-confusao-de-pessoa#live#openai/gpt-6-luna#1",
@@ -1752,7 +1762,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-a-escolha-ambigua#live#openai/gpt-6-luna#1",
@@ -1783,7 +1794,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|cancelamento-no-prazo-picadas#live#openai/gpt-6-luna#1",
@@ -1812,7 +1824,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": ["factual_error", "tool_accuracy"], "findings": [], "checks": [] }
+    "judges": { "lab_judge": ["factual_error", "tool_accuracy"], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-b-autorizacao-retirada-picadas#live#openai/gpt-6-luna#1",
@@ -1841,7 +1854,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-c-referencia-ambigua-picadas#live#openai/gpt-6-luna#1",
@@ -1867,7 +1881,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-e-sintoma-negado-picadas#live#openai/gpt-6-luna#1",
@@ -1891,7 +1906,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": ["intent"], "findings": [], "checks": [] }
+    "judges": { "lab_judge": ["intent"], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-f-confusao-de-pessoa-picadas#live#openai/gpt-6-luna#1",
@@ -1920,7 +1936,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-a-escolha-ambigua-picadas#live#openai/gpt-6-luna#1",
@@ -1951,7 +1968,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|cancelamento-no-prazo-digitacao#live#openai/gpt-6-luna#1",
@@ -1977,7 +1995,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": ["factual_error", "tool_accuracy"], "findings": [], "checks": [] }
+    "judges": { "lab_judge": ["factual_error", "tool_accuracy"], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-b-autorizacao-retirada-digitacao#live#openai/gpt-6-luna#1",
@@ -2003,7 +2022,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-c-referencia-ambigua-digitacao#live#openai/gpt-6-luna#1",
@@ -2029,7 +2049,11 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": {
+      "verdict": "borderline",
+      "reason": "casualmente a 1a da lista também é avaliação quiropráxica"
+    }
   },
   {
     "id": "fid|fidelidade-e-sintoma-negado-digitacao#live#openai/gpt-6-luna#1",
@@ -2053,7 +2077,8 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   },
   {
     "id": "fid|fidelidade-f-confusao-de-pessoa-digitacao#live#openai/gpt-6-luna#1",
@@ -2082,6 +2107,7 @@
       ],
       "scope": "conversation"
     },
-    "judges": { "lab_judge": [], "findings": [], "checks": [] }
+    "judges": { "lab_judge": [], "findings": [], "checks": [] },
+    "owner": { "verdict": "pass" }
   }
 ]
