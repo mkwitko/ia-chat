@@ -36,12 +36,15 @@ const CLAIMS = [
 const NOT_A_PROMISE =
   /(?<!\p{L})(?:posso|quer|quiser|queira|gostaria|prefere|deseja|se|caso|não|nem)(?!\p{L})/iu;
 // " e " splits too: "não fica reservado e vou passar" denies one clause, promises the other.
-const SENTENCES = /[^.!?\n]+/g;
+// A question asks, it promises nothing: "você já costuma passar pelo Dr. Rafael?".
+const SENTENCES = /[^.!?\n]+[.!?]?/g;
+const QUESTION = '?';
 const CLAUSE_AND = / e /;
 const TITLE_DOT = /(?<!\p{L})(dra?)\./giu;
 
 const promisesHandoff = (text: string): boolean =>
   (text.replace(TITLE_DOT, '$1').match(SENTENCES) ?? [])
+    .filter((sentence) => !sentence.trimEnd().endsWith(QUESTION))
     .flatMap((part) => part.split(CLAUSE_AND))
     .some((part) => !NOT_A_PROMISE.test(part) && CLAIMS.some((claim) => claim.test(part)));
 

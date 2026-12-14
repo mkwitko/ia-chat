@@ -86,6 +86,7 @@ describe('handoff promised without transferir_para_humano (H-201)', () => {
       'Se precisar, o profissional responde por aqui.',
       'Não vou passar para o profissional sem você pedir.',
       'Vou te passar os valores: a avaliação custa R$ 180,00.',
+      'Qual seria o motivo do seu atendimento ou você já costuma passar pelo Dr. Rafael?',
     ])
       expect(validateReply(text, rules({ catalogCents: [18000] })), text).toEqual([]);
   });
