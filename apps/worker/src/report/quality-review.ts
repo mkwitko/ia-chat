@@ -10,16 +10,16 @@ import {
   type JudgeExample,
   type ReviewMessage,
 } from '@app/ai';
-import { MessageAuthor, type Db, type TimeRange, type Tx } from '@app/db';
-import { pastWeek } from './quality-week.ts';
+import { localDayRange, MessageAuthor, type Db, type TimeRange, type Tx } from '@app/db';
 
-// H-79: the weekly review of answers. For each tenant the operator turned on, up to N
-// conversations of last week are graded by the judge, under the caps of QUALITY_REVIEW_LIMITS.
+// H-79: the daily review of answers. For each tenant the operator turned on, up to N
+// conversations of the previous local day are graded by the judge, under the caps of QUALITY_REVIEW_LIMITS.
 // The model runs outside any transaction; each grade is stored in its own short one.
 
 const CANDIDATES = 200;
 const SHUFFLE_RANGE = 1_000_000;
 const NO_NEURONS = 0;
+const YESTERDAY = -1;
 
 export type ReviewLog = (fields: object, message: string) => void;
 const REVIEW_FAILED = 'quality_review.judge_failed';
@@ -28,15 +28,15 @@ const UNKNOWN = 'unknown';
 interface Plan {
   facts: string;
   names: string[];
-  weekStart: Date;
+  reviewDay: Date;
   spent: { reviews: number; neurons: number };
   conversations: { id: string; contactName: string | null; messages: ReviewMessage[] }[];
 }
 
-/** Conversations the assistant answered in the week and the judge has not graded yet. */
+/** Conversations the assistant answered in the day and the judge has not graded yet. */
 async function candidates(
   tx: Tx,
-  { range, weekStart, take }: { range: TimeRange; weekStart: Date; take: number },
+  { range, reviewDay, take }: { range: TimeRange; reviewDay: Date; take: number },
 ) {
   const rows = await tx.conversation.findMany({
     where: {
@@ -47,7 +47,7 @@ async function candidates(
           createdAt: { gte: range.start, lt: range.end },
         },
       },
-      qualityReviews: { none: { weekStart } },
+      qualityReviews: { none: { reviewDay } },
     },
     take: CANDIDATES,
     select: { id: true, contact: { select: { name: true } } },
@@ -81,15 +81,17 @@ async function planOf(tx: Tx, tenantId: string, now: Date): Promise<Plan> {
     where: { id: tenantId },
     select: { timezone: true },
   });
-  const { range, weekStart } = pastWeek(now, timezone);
+  const { day, start, end } = localDayRange(now, timezone, YESTERDAY);
+  const range = { start, end };
+  const reviewDay = new Date(`${day}T00:00:00Z`);
   const done = await tx.qualityReview.aggregate({
-    where: { weekStart },
+    where: { reviewDay },
     _count: true,
     _sum: { neurons: true },
   });
   const spent = { reviews: done._count, neurons: done._sum.neurons ?? NO_NEURONS };
-  const left = Math.max(0, QUALITY_REVIEW_LIMITS.conversationsPerWeek - spent.reviews);
-  const picked = await candidates(tx, { range, weekStart, take: left });
+  const left = Math.max(0, QUALITY_REVIEW_LIMITS.conversationsPerDay - spent.reviews);
+  const picked = await candidates(tx, { range, reviewDay, take: left });
   const conversations = [];
   for (const item of picked)
     conversations.push({ ...item, messages: await messagesOf(tx, item.id, range) });
@@ -97,7 +99,7 @@ async function planOf(tx: Tx, tenantId: string, now: Date): Promise<Plan> {
   return {
     facts: profileFacts(context.profile),
     names: context.personalNames,
-    weekStart,
+    reviewDay,
     spent,
     conversations,
   };
@@ -110,8 +112,8 @@ export interface ReviewDeps {
   examples?: readonly JudgeExample[];
 }
 
-/** Grades one tenant's past week; returns how many conversations were graded. */
-export async function reviewTenantWeek(
+/** Grades one tenant's previous local day; returns how many conversations were graded. */
+export async function reviewTenantDay(
   deps: ReviewDeps,
   { tenantId, now }: { tenantId: string; now: Date },
 ): Promise<number> {
@@ -129,7 +131,7 @@ export async function reviewTenantWeek(
       spent.neurons += result.neurons;
       await db.withTenant(tenantId, (tx) =>
         tx.qualityReview.create({
-          data: { tenantId, conversationId: conversation.id, weekStart: plan.weekStart, ...result },
+          data: { tenantId, conversationId: conversation.id, reviewDay: plan.reviewDay, ...result },
         }),
       );
       graded += 1;

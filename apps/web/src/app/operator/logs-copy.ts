@@ -8,7 +8,7 @@ export const TYPE_LABELS: Record<string, string> = {
   'operator.access_granted': 'Acesso liberado',
   'operator.access_ended': 'Acesso encerrado',
   'operator.tenant_read': 'Leitura de dados do cliente',
-  'operator.quality_review': 'Avaliação semanal ligada ou desligada',
+  'operator.quality_review': 'Avaliação diária ligada ou desligada',
   'operator.courtesy': 'Plano liberado',
   dead_letter: 'Tarefa esgotou as tentativas',
   delivery_failure: 'Falha na entrega de mensagem',

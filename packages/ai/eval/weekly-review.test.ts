@@ -58,10 +58,10 @@ describe('weekly quality review (H-79)', () => {
 
   it('stops at the conversation cap and at the Neuron cap', () => {
     expect(reviewFits({ reviews: 0, neurons: 0 })).toBe(true);
-    expect(reviewFits({ reviews: QUALITY_REVIEW_LIMITS.conversationsPerWeek, neurons: 0 })).toBe(
+    expect(reviewFits({ reviews: QUALITY_REVIEW_LIMITS.conversationsPerDay, neurons: 0 })).toBe(
       false,
     );
-    expect(reviewFits({ reviews: 1, neurons: QUALITY_REVIEW_LIMITS.neuronsPerWeek - 100 })).toBe(
+    expect(reviewFits({ reviews: 1, neurons: QUALITY_REVIEW_LIMITS.neuronsPerDay - 100 })).toBe(
       false,
     );
   });

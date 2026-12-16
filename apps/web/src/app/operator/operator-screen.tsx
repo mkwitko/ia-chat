@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { Route } from '@/routes';
 import { ListSkeleton } from '../inbox/query-states';
 import { Screen } from '../screens/screen';
@@ -15,10 +15,14 @@ import { PlanNotices } from './plan-notices';
 import { useClients, type ClientRow } from './operator-api';
 import { OperatorCopy as Copy } from './operator-copy';
 
+/** Query parameter the daily review e-mail uses to open one client. */
+const CLIENT_PARAM = 'cliente';
+
 /** Platform operator area (E-27): the API guard answers 403 to anyone else, who leaves here. */
 export function OperatorScreen() {
   const clients = useClients();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const [selectedId, setSelectedId] = useState<string | null>(params.get(CLIENT_PARAM));
   if (clients.isError) return <Navigate to={Route.more} replace />;
   // Read from the fresh list, so the header and the plan date follow a release at once.
   const selected = clients.data?.find((row) => row.id === selectedId) ?? null;

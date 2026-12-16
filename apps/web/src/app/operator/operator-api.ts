@@ -19,7 +19,7 @@ export interface ClientRow {
   failedTurns: number;
   discardedTurns: number;
   handoffs: number;
-  /** H-79: weekly review of answers by the judge (costs Neurons; off by default). */
+  /** H-79: daily review of answers by the judge (costs Neurons; off by default). */
   qualityReview: boolean;
   /** H-168: account e-mails, owner first. Operator-only account data; never logged. */
   ownerEmail: string | null;
@@ -47,9 +47,9 @@ export interface MetaOverview {
   top: { id: string; name: string; serviceUsed: number; estimatedCostCents: number }[];
 }
 
-/** H-113: the judge's weekly grades, an internal record (never shown to the professional). */
+/** H-113: the judge's daily grades, an internal record (never shown to the professional). */
 export interface ReviewRecord {
-  weeks: { weekStart: string; reviewed: number; passed: number }[];
+  days: { reviewDay: string; reviewed: number; passed: number }[];
   failed: { conversationId: string; failures: string[] }[];
 }
 
@@ -104,7 +104,7 @@ export const useMetaOverview = () =>
 export const useOwnerGrants = () =>
   useQuery({ queryKey: [OWNER_PATH], queryFn: () => api<OwnerGrant[]>(OWNER_PATH), retry: false });
 
-/** H-79: turns the weekly quality review of one client on or off, then refreshes the table. */
+/** H-79: turns the daily quality review of one client on or off, then refreshes the table. */
 export function useSetQualityReview() {
   const client = useQueryClient();
   return useMutation({

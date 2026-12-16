@@ -87,7 +87,7 @@ describe('GET /api/results/quality', () => {
     const conversationId = await newConversation(ctx, tenantId);
     await ctx.db.withTenant(tenantId, (tx) =>
       tx.qualityReview.create({
-        data: { tenantId, conversationId, weekStart: WEEK, passed: false, failures: ['too_long'] },
+        data: { tenantId, conversationId, reviewDay: WEEK, passed: false, failures: ['too_long'] },
       }),
     );
     expect(Object.keys((await get()).json<object>())).not.toContain('review');

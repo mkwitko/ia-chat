@@ -59,14 +59,14 @@ model AnswerRating {
   @@map("answer_ratings")
 }
 
-/// H-79: the judge's grade of one conversation in one week. No text, no note: pass or fail, the
-/// failure kinds and the Neurons it cost (the weekly cap reads them).
+/// H-79: the judge's grade of one conversation of one local day. No text, no note: pass or fail,
+/// the failure kinds and the Neurons it cost (the daily cap reads them).
 model QualityReview {
   id             String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
   tenantId       String        @map("tenant_id") @db.Uuid
   conversationId String        @map("conversation_id") @db.Uuid
-  /// First local day of the week (Monday), as in quality_weeks.
-  weekStart      DateTime      @map("week_start") @db.Date
+  /// The local day reviewed (the day before the run).
+  reviewDay      DateTime      @map("review_day") @db.Date
   passed         Boolean
   failures       FailureKind[] @default([])
   neurons        Int           @default(0)
@@ -75,6 +75,6 @@ model QualityReview {
   tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   conversation Conversation @relation("QualityReview_conversation", fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Restrict)
 
-  @@unique([tenantId, weekStart, conversationId])
+  @@unique([tenantId, reviewDay, conversationId])
   @@map("quality_reviews")
 }

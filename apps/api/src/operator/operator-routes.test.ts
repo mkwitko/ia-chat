@@ -82,7 +82,7 @@ describe('clients overview', () => {
         data: {
           tenantId,
           conversationId,
-          weekStart: new Date('2027-01-04T00:00:00Z'),
+          reviewDay: new Date('2027-01-04T00:00:00Z'),
           passed: false,
           failures: ['too_long'],
         },
@@ -122,7 +122,7 @@ describe('tenant access grant (RN-35)', () => {
     expect(read.json<{ costs: { costCents: number }[] }>().costs[0]?.costCents).toBe(COST_CENTS);
     // H-113: the judge's weekly review is kept here, as ids and kinds, with no names.
     expect(read.json<{ review: object }>().review).toEqual({
-      weeks: [{ weekStart: '2027-01-04', reviewed: 1, passed: 0 }],
+      days: [{ reviewDay: '2027-01-04', reviewed: 1, passed: 0 }],
       failed: [{ conversationId: reviewedId, failures: ['too_long'] }],
     });
     const rows = await ctx.db.withTenant(tenantId, (tx) =>
