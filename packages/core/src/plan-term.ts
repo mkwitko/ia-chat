@@ -9,6 +9,15 @@ const MS_PER_DAY = 86_400_000;
 
 export const planTermMonthsSchema = z.int().min(1).max(MAX_PLAN_MONTHS);
 
+/** Free days (owner, 16/12/2026): a courtesy can also be granted in days. */
+export const MAX_PLAN_DAYS = 365;
+export const planTermDaysSchema = z.int().min(1).max(MAX_PLAN_DAYS);
+
+/** Same time `days` later (UTC). */
+export function addDaysUtc(from: Date, days: number): Date {
+  return new Date(from.getTime() + days * MS_PER_DAY);
+}
+
 /** Same day and time `months` later (UTC); a day the month lacks becomes the month's last day. */
 export function addMonthsUtc(from: Date, months: number): Date {
   const target = new Date(from.getTime());

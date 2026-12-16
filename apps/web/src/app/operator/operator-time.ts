@@ -39,6 +39,13 @@ export function addMonths(from: Date, months: number): Date {
   return end;
 }
 
+/** The preview of a free-days end date. */
+export function addDays(from: Date, days: number): Date {
+  const end = new Date(from.getTime());
+  end.setDate(end.getDate() + days);
+  return end;
+}
+
 /** True in the 7 days before the plan ends. */
 export function planEndsSoon(endsAt: string | null, now: Date): boolean {
   const days = planDaysLeft(endsAt, now);

@@ -118,8 +118,9 @@ export interface CourtesyRequest {
   tenantId: string;
   plan: string;
   setupFee: string;
-  /** H-169: how many months the plan holds. */
-  months: number;
+  /** H-169: how long the plan holds, in months or in free days (exactly one). */
+  months?: number;
+  days?: number;
 }
 
 /** Owner, 09/12/2026: opens an account by hand (waiver or paid outside), then refreshes the table. */

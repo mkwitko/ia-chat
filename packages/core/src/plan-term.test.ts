@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonthsUtc, planEndingSoon, planTermMonthsSchema } from './plan-term.ts';
+import { addDaysUtc, addMonthsUtc, planEndingSoon, planTermDaysSchema, planTermMonthsSchema } from './plan-term.ts';
 
 describe('addMonthsUtc', () => {
   it('adds calendar months', () => {
@@ -38,5 +38,18 @@ describe('planTermMonthsSchema', () => {
     expect(planTermMonthsSchema.safeParse(0).success).toBe(false);
     expect(planTermMonthsSchema.safeParse(37).success).toBe(false);
     expect(planTermMonthsSchema.safeParse(1.5).success).toBe(false);
+  });
+});
+
+describe('free days', () => {
+  it('adds whole days', () => {
+    expect(addDaysUtc(new Date('2027-02-27T10:00:00Z'), 3).toISOString()).toBe(
+      '2027-03-02T10:00:00.000Z',
+    );
+  });
+  it('accepts 1 to 365 whole days', () => {
+    expect(planTermDaysSchema.safeParse(15).success).toBe(true);
+    expect(planTermDaysSchema.safeParse(0).success).toBe(false);
+    expect(planTermDaysSchema.safeParse(366).success).toBe(false);
   });
 });
