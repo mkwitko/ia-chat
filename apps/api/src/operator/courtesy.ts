@@ -1,4 +1,10 @@
-import { addMonthsUtc, planTermMonthsSchema, SELLABLE_PLANS } from '@app/core';
+import {
+  addDaysUtc,
+  addMonthsUtc,
+  planTermDaysSchema,
+  planTermMonthsSchema,
+  SELLABLE_PLANS,
+} from '@app/core';
 import { Plan, SetupFee, TenantStatus } from '@app/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
@@ -17,10 +23,12 @@ export const courtesySchema = z
   .object({
     plan: z.enum(SELLABLE_PLANS),
     setupFee: z.enum(MANUAL_FEES),
-    // H-169: how long the plan holds; the operator always chooses it.
-    months: planTermMonthsSchema,
+    // H-169: how long the plan holds; the operator always chooses it, in months or in free days.
+    months: planTermMonthsSchema.optional(),
+    days: planTermDaysSchema.optional(),
   })
-  .strict();
+  .strict()
+  .refine((input) => (input.months === undefined) !== (input.days === undefined));
 
 const paramsSchema = z.object({ tenantId: z.uuid() });
 
@@ -38,8 +46,9 @@ export async function grantCourtesy(request: FastifyRequest, reply: FastifyReply
   if (tenant.billingSubscriptionId) {
     return reply.code(HttpStatus.conflict).send({ error: ErrorCode.alreadySubscribed });
   }
-  const { plan, setupFee, months } = input.data;
-  const planEndsAt = addMonthsUtc(new Date(), months);
+  const { plan, setupFee, months, days } = input.data;
+  const now = new Date();
+  const planEndsAt = days ? addDaysUtc(now, days) : addMonthsUtc(now, months ?? 0);
   const operatorId = request.operator?.userId;
   if (!operatorId) throw new Error('operator guard missing');
   await db.client.tenant.update({
@@ -60,7 +69,7 @@ export async function grantCourtesy(request: FastifyRequest, reply: FastifyReply
       tenantId,
       operatorId,
       action: OperatorAction.courtesy,
-      details: { plan, setupFee, months, endsAt: planEndsAt.toISOString() },
+      details: { plan, setupFee, months, days, endsAt: planEndsAt.toISOString() },
     }),
   );
   return { plan, setupFee, status: TenantStatus.active, planEndsAt: planEndsAt.toISOString() };

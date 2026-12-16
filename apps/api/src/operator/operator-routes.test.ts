@@ -222,6 +222,15 @@ describe('courtesy account (owner, 09/12/2026)', () => {
     expect(audits).toHaveLength(1);
   });
 
+  it('grants free days instead of months; both or neither is refused', async () => {
+    const base = { plan: 'pro', setupFee: 'waived' };
+    expect((await grant({ ...base, months: 1, days: 5 })).statusCode).toBe(400);
+    const res = await grant({ ...base, days: 10 });
+    expect(res.statusCode).toBe(200);
+    const left = new Date(res.json<{ planEndsAt: string }>().planEndsAt).getTime() - Date.now();
+    expect(Math.round(left / 86_400_000)).toBe(10);
+  });
+
   it('H-183: granting again clears the end-of-plan notice markers', async () => {
     const stamp = new Date();
     await ctx.db.client.tenant.update({
