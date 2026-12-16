@@ -46,7 +46,7 @@ for _ in $(seq 1 30); do
 done
 
 cp "$ROOT/docker-compose.prod.yml" "$WORK/"
-printf '%s\n' 'PANEL_DOMAIN=x.test' 'SITE_DOMAIN=z.test' >"$WORK/.env"
+printf '%s\n' 'PANEL_DOMAIN=x.test' 'SITE_DOMAIN=z.test' 'WAHA_API_KEY=x' 'WAHA_WEBHOOK_SECRET=x' >"$WORK/.env"
 touch "$WORK/.env.tunnel"
 touch "$WORK/.env.app"
 # Compose requires the app env file to exist even though only postgres and backup start.
@@ -74,6 +74,13 @@ for _ in $(seq 1 90); do
 done
 dc exec -T backup pgbackrest info | grep -q 'full backup:' || { dc logs backup >&2; echo 'FAIL: no full backup' >&2; exit 1; }
 echo 'full backup taken'
+# The healthcheck must pass with a fresh backup and fail once the last one looks 27 hours old.
+for _ in $(seq 1 30); do dc exec -T backup test -s /tmp/pgbackrest/last-ok && break; sleep 1; done
+dc exec -T backup /usr/local/bin/wal-health.sh || { echo 'FAIL: healthcheck with a fresh backup' >&2; exit 1; }
+dc exec -T backup sh -c 'echo $(($(date -u +%s) - 97200)) >/tmp/pgbackrest/last-ok'
+if dc exec -T backup /usr/local/bin/wal-health.sh; then echo 'FAIL: stale backup passed' >&2; exit 1; fi
+dc exec -T backup sh -c 'date -u +%s >/tmp/pgbackrest/last-ok'
+echo 'backup healthcheck ok'
 
 sql -c 'create table drill_rows (id int primary key, note text)'
 sql -c "insert into drill_rows select g, 'before' from generate_series(1, 100) g"
