@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { addDaysUtc, addMonthsUtc, planEndingSoon, planTermDaysSchema, planTermMonthsSchema } from './plan-term.ts';
+import {
+  addDaysUtc,
+  addMonthsUtc,
+  planEndingSoon,
+  planTermDaysSchema,
+  planTermMonthsSchema,
+} from './plan-term.ts';
 
 describe('addMonthsUtc', () => {
   it('adds calendar months', () => {

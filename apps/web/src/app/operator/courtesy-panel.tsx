@@ -134,7 +134,9 @@ function MonthsField({ choice, custom, term, onChoice, onCustom }: Readonly<Mont
       {(choice === CUSTOM || choice === CUSTOM_DAYS) && (
         <TextField
           id="courtesy-months-custom"
-          label={choice === CUSTOM ? Copy.courtesy.monthsCustomLabel : Copy.courtesy.daysCustomLabel}
+          label={
+            choice === CUSTOM ? Copy.courtesy.monthsCustomLabel : Copy.courtesy.daysCustomLabel
+          }
           value={custom}
           onChange={onCustom}
           inputMode="numeric"
