@@ -5,20 +5,22 @@ import { Verdict, type FailureKind } from './taxonomy.ts';
 import { Speaker, type Line } from './transcript.ts';
 import { judgeLines, JudgeScope, type JudgeExample } from './verdict-judge.ts';
 
-// H-79: the weekly quality review. The same judge as the calibration grades real conversations
-// of the past week, on Cloudflare Workers AI, under hard caps per tenant per week. What is kept is
+// H-79: the daily quality review. The same judge as the calibration grades real conversations
+// of the past local day, on Cloudflare Workers AI, under hard caps per tenant per day. What is kept is
 // pass/fail, the failure kinds and the Neurons: never the text nor the judge's note.
 
 export const QUALITY_JUDGE_MODEL = DEFAULT_JUDGE;
 
 /**
- * Hard caps per tenant per week (spec 07, "Avaliação semanal"). A review starts only while the
+ * Hard caps per tenant per day (spec 07, "Avaliação diária"). A review starts only while the
  * Neurons spent plus `neuronsPerReview` (the worst case of one conversation cut to
- * `messagesPerConversation` × `charsPerMessage`) fit in `neuronsPerWeek`.
+ * `messagesPerConversation` × `charsPerMessage`) fit in `neuronsPerDay`.
+ * ponytail: per-tenant cap; the sum across tenants can pass the 10,000 free Neurons a day once
+ * more than 4 tenants are on. Add a global cap then.
  */
 export const QUALITY_REVIEW_LIMITS = {
-  conversationsPerWeek: 20,
-  neuronsPerWeek: 3_000,
+  conversationsPerDay: 15,
+  neuronsPerDay: 2_500,
   neuronsPerReview: 150,
   messagesPerConversation: 30,
   charsPerMessage: 500,
@@ -80,8 +82,8 @@ export function qualityJudge(env: NodeJS.ProcessEnv, fetcher = fetch): Chat | nu
   return parsed.success ? workersAiChat(parsed.data, QUALITY_JUDGE_MODEL, fetcher) : null;
 }
 
-/** Whether one more review fits in the week's caps. */
+/** Whether one more review fits in the day's caps. */
 export function reviewFits(spent: { reviews: number; neurons: number }): boolean {
-  const { conversationsPerWeek, neuronsPerWeek, neuronsPerReview } = QUALITY_REVIEW_LIMITS;
-  return spent.reviews < conversationsPerWeek && spent.neurons + neuronsPerReview <= neuronsPerWeek;
+  const { conversationsPerDay, neuronsPerDay, neuronsPerReview } = QUALITY_REVIEW_LIMITS;
+  return spent.reviews < conversationsPerDay && spent.neurons + neuronsPerReview <= neuronsPerDay;
 }

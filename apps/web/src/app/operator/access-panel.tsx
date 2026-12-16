@@ -38,8 +38,8 @@ function Detail({ data }: Readonly<{ data: TenantConversations }>) {
     <div className="grid gap-4 text-sm tabular-nums">
       <List
         title={Copy.detail.review}
-        lines={data.review.weeks.map((w) =>
-          Copy.detail.reviewWeek(w.weekStart, w.passed, w.reviewed),
+        lines={data.review.days.map((d) =>
+          Copy.detail.reviewDay(d.reviewDay, d.passed, d.reviewed),
         )}
       />
       <List

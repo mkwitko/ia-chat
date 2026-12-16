@@ -154,7 +154,7 @@ async function seedAnswerQuality(tx: Tx, ids: { tenantId: string; contactId: str
     data: {
       tenantId,
       conversationId,
-      weekStart: new Date('2027-01-04T00:00:00Z'),
+      reviewDay: new Date('2027-01-04T00:00:00Z'),
       passed: false,
       failures: [FailureKind.too_long],
       neurons: 90,

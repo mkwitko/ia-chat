@@ -20,7 +20,7 @@ export const OperatorCopy = defineMessages({
       'Custo de IA',
       'Margem',
       'Problemas',
-      'Avaliação semanal',
+      'Avaliação diária',
       'Ações',
     ],
     logsLink: 'Ver registros',
@@ -42,7 +42,7 @@ export const OperatorCopy = defineMessages({
     reviewOn: 'Ligada',
     reviewOff: 'Desligada',
     reviewHint: (name: string, on: boolean) =>
-      `${on ? 'Desligar' : 'Ligar'} a avaliação semanal das respostas de ${name} (até 20 conversas e 3.000 Neurons por semana)`,
+      `${on ? 'Desligar' : 'Ligar'} a avaliação diária das respostas de ${name} (até 15 conversas e 2.500 Neurons por dia)`,
     connected: 'Conectado',
     notConnected: 'Sem conexão',
     request: 'Abrir cliente',

@@ -11,7 +11,9 @@ import type { PgBoss } from 'pg-boss';
 import { tenantOf } from '../conversation/reminder-job.ts';
 import type { Deliver } from '../notify/push.ts';
 import { ownerEmail } from '../trial/owner-email.ts';
-import { reviewTenants, reviewTenantWeek, type ReviewLog } from './quality-review.ts';
+import { dailyReviewEmail, hasActivity } from './daily-text.ts';
+import { readDayDigest } from './daily-digest.ts';
+import { reviewTenants, reviewTenantDay, type ReviewLog } from './quality-review.ts';
 import { recordQualityWeek } from './quality-week.ts';
 import { readWeeklyReport } from './weekly-report.ts';
 import { weeklyEmail, weeklyNotice } from './weekly-text.ts';
@@ -64,32 +66,60 @@ export async function startWeeklyReport({ boss, db, email, deliver, panelUrl }: 
   });
 }
 
-/** H-79: Monday 10:00 (Brasília), after the weekly reports; one sweep for every tenant turned on. */
-export const QUALITY_REVIEW_CRON = '0 10 * * 1';
+/** H-79: every day 10:00 (Brasília), for the day before; one sweep for every tenant turned on. */
+export const QUALITY_REVIEW_CRON = '0 10 * * *';
 const QUALITY_REVIEW_TZ = 'America/Sao_Paulo';
 const REVIEWED = 'quality_review.done';
 
 export interface QualityReviewWiring {
   boss: PgBoss;
   db: Db;
-  source: NodeJS.ProcessEnv;
+  /** Defaults to `process.env`. */
+  source?: NodeJS.ProcessEnv;
   log: ReviewLog;
+  email: EmailSender;
+  panelUrl: string;
+}
+
+/** OPERATOR_EMAILS (the same variable the API reads): comma-separated, empty means nobody. */
+export function operatorEmailsOf(source: NodeJS.ProcessEnv): string[] {
+  return (source.OPERATOR_EMAILS ?? '')
+    .split(',')
+    .map((address) => address.trim())
+    .filter(Boolean);
+}
+
+/** One e-mail per operator address with the day of every tenant swept; none on a quiet day. */
+async function mailOperators(
+  { db, source = process.env, email, panelUrl }: QualityReviewWiring,
+  tenants: readonly string[],
+): Promise<void> {
+  const recipients = operatorEmailsOf(source);
+  if (recipients.length === 0 || tenants.length === 0) return;
+  const now = new Date();
+  const digests = await Promise.all(
+    tenants.map((tenantId) => readDayDigest(db, { tenantId, now })),
+  );
+  if (!hasActivity(digests)) return;
+  for (const to of recipients) await email.send(dailyReviewEmail({ to, digests, panelUrl }));
 }
 
 /** Without Workers AI credentials the sweep logs and grades nothing (no other provider is used). */
-export async function startQualityReview({ boss, db, source, log }: QualityReviewWiring) {
+export async function startQualityReview(wiring: QualityReviewWiring) {
+  const { boss, db, source = process.env, log } = wiring;
   await boss.schedule(QUALITY_REVIEW_QUEUE.name, QUALITY_REVIEW_CRON, null, {
     tz: QUALITY_REVIEW_TZ,
   });
   await boss.work(QUALITY_REVIEW_QUEUE.name, async () => {
     const chat = qualityJudge(source);
-    const tenants = chat ? await reviewTenants(db) : [];
+    const tenants = await reviewTenants(db);
     const examples = readExamples();
     let graded = 0;
     for (const tenantId of tenants) {
       if (!chat) break;
-      graded += await reviewTenantWeek({ db, chat, log, examples }, { tenantId, now: new Date() });
+      graded += await reviewTenantDay({ db, chat, log, examples }, { tenantId, now: new Date() });
     }
     log({ tenants: tenants.length, graded, judge: chat !== null }, REVIEWED);
+    await mailOperators(wiring, tenants);
   });
 }

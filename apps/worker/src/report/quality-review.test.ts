@@ -10,17 +10,17 @@ import {
   type Db,
 } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
-import { reviewTenants, reviewTenantWeek } from './quality-review.ts';
+import { reviewTenants, reviewTenantDay } from './quality-review.ts';
 
-// H-79: the weekly review with a fake judge on the real database. Week: Mon 2027-01-04 to Sun
-// 01-10 (São Paulo); the run is Monday 2027-01-11.
+// H-79: the daily review with a fake judge on the real database. Day: 2027-01-10 (São Paulo);
+// the run is the next morning, 2027-01-11.
 
 const db: Db = createDb(process.env.DATABASE_URL ?? '', { max: 4 });
 afterAll(() => db.client.$disconnect());
 
 const NOW = new Date('2027-01-11T13:00:00Z');
-const MONDAY = new Date('2027-01-04T00:00:00Z');
-const IN_WEEK = new Date('2027-01-05T12:00:00Z');
+const DAY = new Date('2027-01-10T00:00:00Z');
+const IN_DAY = new Date('2027-01-10T12:00:00Z');
 const SECRET = 'Ana Souza, a avaliação custa R$ 180.';
 const FAIL = JSON.stringify({ verdict: 'fail', failures: ['too_long'], note: 'Ana Souza' });
 
@@ -47,7 +47,7 @@ async function tenantWith(conversations: number, enabled = true): Promise<string
           type: MessageType.text,
           text: SECRET,
           status: MessageStatus.sent,
-          createdAt: IN_WEEK,
+          createdAt: IN_DAY,
         },
       });
     }
@@ -64,16 +64,16 @@ function fakeJudge(prompts: string[], answer = FAIL): Chat {
 
 const quiet = () => undefined;
 
-describe('weekly quality review (H-79)', () => {
-  it('grades the week, stores no text and sends the judge anonymized lines', async () => {
+describe('daily quality review (H-79)', () => {
+  it('grades the day, stores no text and sends the judge anonymized lines', async () => {
     const tenantId = await tenantWith(2);
     const prompts: string[] = [];
     const deps = { db, chat: fakeJudge(prompts), log: quiet };
-    expect(await reviewTenantWeek(deps, { tenantId, now: NOW })).toBe(2);
+    expect(await reviewTenantDay(deps, { tenantId, now: NOW })).toBe(2);
     const rows = await db.withTenant(tenantId, (tx) => tx.qualityReview.findMany());
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({
-      weekStart: MONDAY,
+      reviewDay: DAY,
       passed: false,
       failures: [FailureKind.too_long],
       neurons: 37,
@@ -81,15 +81,15 @@ describe('weekly quality review (H-79)', () => {
     expect(JSON.stringify(rows)).not.toContain('Ana');
     expect(prompts.join('\n')).toContain('[nome], a avaliação custa R$ 180.');
     expect(prompts.join('\n')).not.toContain('Ana Souza');
-    // A second run in the same week grades nothing again.
-    expect(await reviewTenantWeek(deps, { tenantId, now: NOW })).toBe(0);
+    // A second run on the same day grades nothing again.
+    expect(await reviewTenantDay(deps, { tenantId, now: NOW })).toBe(0);
   });
 
-  it('stops at the weekly conversation cap', async () => {
-    const tenantId = await tenantWith(QUALITY_REVIEW_LIMITS.conversationsPerWeek + 2);
+  it('stops at the daily conversation cap', async () => {
+    const tenantId = await tenantWith(QUALITY_REVIEW_LIMITS.conversationsPerDay + 2);
     const prompts: string[] = [];
-    await reviewTenantWeek({ db, chat: fakeJudge(prompts), log: quiet }, { tenantId, now: NOW });
-    expect(prompts).toHaveLength(QUALITY_REVIEW_LIMITS.conversationsPerWeek);
+    await reviewTenantDay({ db, chat: fakeJudge(prompts), log: quiet }, { tenantId, now: NOW });
+    expect(prompts).toHaveLength(QUALITY_REVIEW_LIMITS.conversationsPerDay);
   });
 
   it('a judge failure stores nothing and logs no content', async () => {
@@ -99,7 +99,7 @@ describe('weekly quality review (H-79)', () => {
     const log = (fields: object) => {
       logs.push(fields);
     };
-    expect(await reviewTenantWeek({ db, chat: broken, log }, { tenantId, now: NOW })).toBe(0);
+    expect(await reviewTenantDay({ db, chat: broken, log }, { tenantId, now: NOW })).toBe(0);
     expect(JSON.stringify(logs)).not.toContain('Ana');
   });
 

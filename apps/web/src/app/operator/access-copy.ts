@@ -60,10 +60,10 @@ export const AccessCopy = defineMessages({
       issues: 'Conversas com falha ou descarte',
       handoffs: 'Transferidas pelo assistente',
       none: 'Nada neste mês.',
-      review: 'Revisão semanal do juiz (registro interno, o cliente não vê)',
-      reviewWeek: (start: string, passed: number, reviewed: number) =>
-        `${start}: ${String(passed)} de ${String(reviewed)} sem erro`,
-      reviewFailed: 'Reprovadas na última semana avaliada',
+      review: 'Revisão diária do juiz, últimos 14 dias (registro interno, o cliente não vê)',
+      reviewDay: (day: string, passed: number, reviewed: number) =>
+        `${day}: ${String(passed)} de ${String(reviewed)} sem erro`,
+      reviewFailed: 'Reprovadas no último dia avaliado',
       reviewFailLine: (id: string, kinds: string[]) => `${shortId(id)}: ${kinds.join(', ')}`,
       expired: 'Sem acesso ativo. Peça de novo.',
       costLine: (id: string, cents: number) => `${shortId(id)}: ${formatCents(cents)}`,

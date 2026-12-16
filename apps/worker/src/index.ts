@@ -169,8 +169,9 @@ await startWeeklyReport({
   panelUrl: webOrigin,
 });
 
-// H-79: the judge grades last week's answers of the tenants the operator turned on (capped).
-await startQualityReview({ boss, db, source: process.env, log: appLog.info });
+// H-79: the judge grades yesterday's answers of the tenants the operator turned on (capped), then
+// the operators get one daily e-mail.
+await startQualityReview({ boss, db, log: appLog.info, email: trialEmail, panelUrl: webOrigin });
 
 // E-25: reconciliation with Asaas, overdue ladder and overage, once a day.
 await startBilling({ boss, db, alert, email: trialEmail, panelUrl: webOrigin, log: appLog.info });
