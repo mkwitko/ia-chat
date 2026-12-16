@@ -124,7 +124,7 @@ Reverter: no servidor, `IMAGE_TAG=<sha anterior>` no `.env` e `docker compose -f
 
 O que existe: pgBackRest (versão fixada na imagem) arquiva cada WAL no R2 (`archive_timeout` de 5 minutos), faz backup completo aos domingos e diferencial nos outros dias (às 06:00 UTC), mantém 4 completos (cerca de 28 dias de recuperação em ponto no tempo) e 7 diferenciais. Tudo cifrado com AES-256 antes de sair do servidor. Escolhemos pgBackRest em vez de WAL-G porque traz completo, diferencial, retenção e restauração em ponto no tempo no mesmo comando, e a verificação do arquivo (`check`).
 
-**Alerta de WAL atrasado (RN-13):** o healthcheck do serviço `backup` (`wal-health.sh`) fica `unhealthy` se o último WAL arquivado tiver mais de 15 minutos. Quem avisa é o `ops/health-alert.sh` (seção 6.1).
+**Alerta de WAL e de backup atrasados (RN-13):** o healthcheck do serviço `backup` (`wal-health.sh`) fica `unhealthy` se o último WAL arquivado tiver mais de 15 minutos ou se o último backup (completo ou diferencial) tiver terminado há mais de 26 horas. O `backup-loop.sh` grava a hora do último backup em `/tmp/pgbackrest/last-ok` e, ao reiniciar, a lê do repositório (`pgbackrest info`). O ensaio local (`scripts/test-backup-drill.sh`) confere os dois casos. Quem avisa é o `ops/health-alert.sh` (seção 6.1).
 
 ### 6.1 Alertas por e-mail e monitor externo (30/11/2026)
 
@@ -135,7 +135,7 @@ sudo install -m 755 ops/health-alert.sh /usr/local/bin/health-alert.sh
 echo '*/10 * * * * ubuntu /usr/local/bin/health-alert.sh >>/var/tmp/health-alert.log 2>&1' | sudo tee /etc/cron.d/health-alert
 ```
 
-Para testar: `DISK_THRESHOLD=1 /usr/local/bin/health-alert.sh` (depois rode sem a variável para limpar o estado). Alerta de conexões do banco (RN-15) ainda por fazer.
+Para testar: `DISK_THRESHOLD=1 /usr/local/bin/health-alert.sh` (depois rode sem a variável para limpar o estado). Também avisa quando as conexões do banco passam de 80% de `max_connections` (RN-15, `CONN_THRESHOLD`; teste com `CONN_THRESHOLD=1`). Depois de mudar o script, instale de novo com os dois comandos acima.
 
 **Monitor externo (GitHub Actions, grátis):** o dono quer só serviços grátis (30/11/2026), e o único monitor de uptime grátis do Sentry já é usado por outro projeto da organização; o monitor `Consultório Aberto /health` (id 11110685) ficou desativado no Sentry. No lugar, `.github/workflows/uptime.yml` roda a cada 10 minutos fora do servidor (o repositório é público, então as Actions não custam nada), faz `GET https://app.consultorioaberto.com.br/health` com 3 tentativas de 30 s e falha se nenhuma responder 200. Falha de execução agendada vira e-mail do GitHub para o dono (Settings > Notifications > Actions, "Send notifications for failed workflows only"). O GitHub pode atrasar execuções agendadas em alguns minutos e pausa agendamentos de repositório sem atividade por 60 dias.
 

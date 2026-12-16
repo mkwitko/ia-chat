@@ -39,19 +39,19 @@ Não é código. Quem faz é você; começa já.
 - [x] Combinar com ele qual conexão de WhatsApp usar no piloto, com o risco explicado (Cloud API oficial; o número do dono está conectado)
 
 ### E-00b Meta
-- [ ] Criar conta Business e aplicativo; iniciar a verificação do negócio (exige CNPJ)
-- [ ] Pedir as permissões `whatsapp_business_management` e `whatsapp_business_messaging`
-- [ ] Obter número de teste e enviar e receber uma mensagem por webhook
+- [ ] Criar conta Business e aplicativo; iniciar a verificação do negócio (exige CNPJ) (revisto em 15/12/2026: o aplicativo existe e o Embedded Signup está no código; falta confirmar a verificação do negócio)
+- [ ] Pedir as permissões `whatsapp_business_management` e `whatsapp_business_messaging` (pedido pelo App Review; respostas em `docs/ops/meta-app-review.md`)
+- [x] Obter número de teste e enviar e receber uma mensagem por webhook (número de teste da Meta no ar desde a semana de 30/11/2026)
 - [ ] Confirmar se a coexistência está disponível para a conta
 
 ### E-00c Google
-- [ ] Criar projeto, tela de consentimento e credenciais OAuth
+- [x] Criar projeto, tela de consentimento e credenciais OAuth (em produção; ver `docs/ops/google-verificacao.md`)
 - [ ] Definir o menor escopo de calendário que atende e enviar o pedido de verificação
 
 ### E-00d Pagamentos
 - [x] Abrir conta Asaas com CNPJ e ativar o ambiente de testes (ativa em produção, relato do dono; Fase 0 fechada em 30/11/2026)
-- [ ] Criar aplicativo no Mercado Pago para OAuth
-- [ ] Olhar a reputação dos dois no Reclame Aqui e falar com o comercial (bloqueio de saldo, suporte)
+- [x] ~~Criar aplicativo no Mercado Pago para OAuth~~ Descartado: não recebemos dinheiro de paciente (H-154)
+- [x] ~~Olhar a reputação dos dois no Reclame Aqui~~ Descartado com o Mercado Pago (H-154); o Asaas fica só para a nossa assinatura
 
 ### E-00e Jurídico
 - [x] Minutas: termos de uso, aviso de privacidade, contrato de operador, lista de suboperadores (versão 1.0 aprovada pelo dono em 25/11/2026, sem advogado)
@@ -66,10 +66,10 @@ Não é código. Quem faz é você; começa já.
 
 ### E-00g Chaves e acessos para desenvolver
 Necessárias a partir de E-06. Vão num `.env` local, nunca no repositório.
-- [ ] Chaves de API dos provedores de IA candidatos (dois de conversa, o de juízo, o de transcrição)
+- [x] Chaves de API dos provedores de IA candidatos (dois de conversa, o de juízo, o de transcrição) (pelo Vercel AI Gateway, `VERCEL_API_KEY`; Jev com `TYPESAFE_API_KEY`)
 - [x] Conta Cloudflare com R2; chave do Vercel AI Gateway (em uso em produção: backup no R2, gateway de IA)
-- [ ] Langfuse e Sentry
-- [ ] Assinatura do Mobbin por um trimestre, para E-08
+- [x] Langfuse e Sentry (chaves no `.env` local; produção: conferir `SENTRY_DSN` e `AXIOM_*` no `.env` do servidor, E-26)
+- [x] ~~Assinatura do Mobbin por um trimestre, para E-08~~ Dispensada: E-08 concluída sem ela
 
 ---
 
@@ -178,7 +178,7 @@ Spec: `03-whatsapp-e-conversa.md` (duas formas de conexão, motor).
 - [x] A mesma suíte de contrato do E-09 passa neste adaptador
 - [x] Aviso de falha em massa (RF-29b): alerta `channel_mass_failure` ao operador, que publica o aviso em `status.json`
 - [x] Sessão cifrada em repouso (RF-29): WAHA Core só grava em arquivo; coberto pela cifra AES-256 em repouso que a Oracle aplica a todo boot volume (01/12/2026) (docs/ops/producao.md, seção 9)
-- [ ] Depois de 06/12/2026: remover `cross-spawn@7.1.2` de `minimumReleaseAgeExclude` em `pnpm-workspace.yaml` (exceção do #175)
+- [x] Depois de 06/12/2026: remover `cross-spawn@7.1.2` de `minimumReleaseAgeExclude` em `pnpm-workspace.yaml` (exceção do #175) (removido em 15/12/2026)
 - [x] "Visto" e "digitando" pelo canal real nos dois adaptadores, ligado no worker (`createChannelTyping`)
 
 ### E-10 Mídia e áudio
@@ -356,7 +356,7 @@ Spec: `02-arquitetura.md` (RN-10 a RN-16), `06-seguranca-e-lgpd.md`.
 - [x] Script de restauração em ponto no tempo num servidor descartável, executado com sucesso (`scripts/restore-pitr.sh`; ensaio completo contra MinIO local em `scripts/test-backup-drill.sh`, passou em 25/11/2026). Contra o bucket real do R2 no primeiro deploy (26/11/2026): `OK: restored to 'latest' in 226s, 37 tables`, contagens iguais
 - [x] Alertas: WAL atrasado, disco, fila parada, canal desconectado, falha de entrega, erro de webhook Feito: #147 (alerta por e-mail), #149 (monitor externo), #154 (canal em massa)
   - Feito no código: `alert(evento, contexto)` (log, Sentry e "Erros recentes" em `/operador`) para tarefa esgotada, falha de entrega, erro de webhook, turno abortado, erro de fila e rotina com falha; `GET /health` e `GET /ready` na API, `GET /ready` no worker (`WORKER_HEALTH_PORT`).
-  - Falta (precisa de conta ou servidor): regras de alerta no Sentry/Axiom, monitor externo em `/ready`, e os alertas de WAL, disco e canal desconectado.
+  - Revisto em 15/12/2026: disco, contêiner parado ou `unhealthy`, `/health` pelo edge, WAL atrasado (15 min), último backup com mais de 26 h e conexões do banco acima de 80% (RN-15) avisam por e-mail (`ops/health-alert.sh`, `wal-health.sh`); monitor externo pelo GitHub Actions (`uptime.yml`); canal em massa no #154. Falta: regras de alerta no Sentry/Axiom (depende das contas em produção).
 - [ ] Segredos em cofre; Sentry e Axiom sem conteúdo de mensagem
   - Feito no código: lista única de redação nos logs e `beforeSend` do Sentry (API, worker e painel), com testes. Falta: o cofre de segredos e criar as contas (`SENTRY_DSN`, `VITE_SENTRY_DSN`, `AXIOM_TOKEN`, `AXIOM_DATASET`).
 - [x] Retenção de `messages.text` (H-34, M-03): rotina que apaga o texto após `MESSAGE_TEXT_RETENTION_DAYS` (90) da última mensagem da conversa, mantendo os metadados, e exclusão sob pedido do titular; teste com relógio falso. Prazo final depende do parecer jurídico (E-00e)

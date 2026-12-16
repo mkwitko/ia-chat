@@ -1,12 +1,14 @@
 #!/bin/sh
 # Every 10 minutes on the server (/etc/cron.d/health-alert): e-mails the operator when the root disk is
-# nearly full, a container of this compose project is unhealthy or down, or the API health route fails
+# nearly full, the database is near max_connections, a container of this compose project is unhealthy
+# or down (the backup service turns unhealthy on a stale WAL or backup), or the API health route fails
 # behind the edge. One e-mail per distinct problem per 6 hours, one "resolvido" when it clears.
 # Secrets are read from .env at runtime (never sourced: values with $ are single-quoted there).
-# Overrides for tests: DISK_THRESHOLD, DEPLOY_PATH, STATE_DIR.
+# Overrides for tests: DISK_THRESHOLD, CONN_THRESHOLD, DEPLOY_PATH, STATE_DIR.
 DEPLOY_PATH=${DEPLOY_PATH:-/opt/consultorio-aberto}
 STATE_DIR=${STATE_DIR:-/var/tmp/health-alert}
 DISK_THRESHOLD=${DISK_THRESHOLD:-85}
+CONN_THRESHOLD=${CONN_THRESHOLD:-80}
 PROJECT=${COMPOSE_PROJECT:-consultorio-aberto}
 PANEL_HOST=${PANEL_HOST:-app.consultorioaberto.com.br}
 REPEAT_SECONDS=21600
@@ -52,6 +54,13 @@ done >> "$problems"
 docker compose -p "$PROJECT" -f "$DEPLOY_PATH/docker-compose.prod.yml" exec -T edge \
   curl -fsS -o /dev/null --max-time 10 -H "Host: $PANEL_HOST" http://127.0.0.1:80/health >/dev/null 2>&1 ||
   add_problem api-health "A rota /health da API não responde pelo edge."
+
+# RN-15: connections in use near max_connections (one is reserved for this check's own session).
+conn=$(docker compose -p "$PROJECT" -f "$DEPLOY_PATH/docker-compose.prod.yml" exec -T postgres \
+  psql -U postgres -d app -Atc \
+  "select (100 * count(*) / current_setting('max_connections')::int) from pg_stat_activity" 2>/dev/null)
+[ -n "$conn" ] && [ "$conn" -ge "$CONN_THRESHOLD" ] &&
+  add_problem db-connections "O banco está com ${conn}% das conexões em uso (limite ${CONN_THRESHOLD}%)."
 
 # New or stale problems: send, then record the time.
 while IFS='|' read -r key msg; do
