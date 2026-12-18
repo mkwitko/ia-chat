@@ -11,6 +11,7 @@ import { useProfessionals } from '../profile/profile-api';
 import { PROFESSIONAL_PARAM } from './professional-api';
 import { ProfessionalFilter } from './professional-controls';
 import { ProfessionalCopy } from './professional-copy';
+import { ExceptionsCopy } from './exceptions-copy';
 
 const BACK = { to: Route.clinic, label: ClinicCopy.back };
 
@@ -42,13 +43,18 @@ function subPagesOf(chooser: ReturnType<typeof useChosenProfessional>): MoreRow[
     hint: EditorCopy.timeOffRow,
     to: withChosen(Route.clinicTimeOff, chooser),
   };
-  if (chooser.team.length <= 1) return [timeOff];
+  const special = {
+    label: ExceptionsCopy.title,
+    hint: ExceptionsCopy.row,
+    to: withChosen(Route.clinicExceptions, chooser),
+  };
+  if (chooser.team.length <= 1) return [special, timeOff];
   const services = {
     label: EditorCopy.proServices,
     hint: EditorCopy.proServicesRow,
     to: withChosen(Route.clinicProServices, chooser),
   };
-  return [timeOff, services];
+  return [special, timeOff, services];
 }
 
 /** Clínica: whose hours or days off this page edits. */

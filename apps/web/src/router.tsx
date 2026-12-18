@@ -5,6 +5,7 @@ import { InvitePage } from './app/account/invite-page';
 import { SignUpPage } from './app/account/signup-page';
 import { StartPage } from './app/account/start-page';
 import { AgendaScreen } from './app/agenda/agenda-screen';
+import { ExceptionsEditor } from './app/agenda/exceptions-editor';
 import { HoursEditor } from './app/agenda/hours-editor';
 import { ProServicesEditor, TimeOffEditor } from './app/agenda/hours-pages';
 import { AccountScreen } from './app/account-settings/account-screen';
@@ -109,6 +110,7 @@ export const router = createBrowserRouter([
           { path: Route.clinicServices, element: <ServicesEditor /> },
           { path: Route.clinicHours, element: <HoursEditor /> },
           { path: Route.clinicTimeOff, element: <TimeOffEditor /> },
+          { path: Route.clinicExceptions, element: <ExceptionsEditor /> },
           { path: Route.clinicProServices, element: <ProServicesEditor /> },
           { path: Route.clinicPackages, element: <PackagesEditor /> },
           { path: Route.clinicDiscounts, element: <DiscountsEditor /> },
