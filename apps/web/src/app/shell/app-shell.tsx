@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import * as m from 'motion/react-m';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { authClient } from '@/lib/auth-client';
@@ -45,14 +46,26 @@ export function AppShell() {
   return <Frame />;
 }
 
+const screenKeyOf = (pathname: string) => (inThread(pathname) ? Route.conversations : pathname);
+
+/** Each screen opens at its top, not at the scroll position the previous one had. */
+function useScrollTop(screenKey: string) {
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    main.current?.scrollTo({ top: 0 });
+  }, [screenKey]);
+  return main;
+}
+
 function Frame() {
   const { connected } = useInboxEvents();
-  const conversations = useConversations();
   const [alert = null] = useServiceAlerts();
-  // Início shows the same alert inside its status card: one status area per screen.
   const { pathname } = useLocation();
+  // Início shows the same alert inside its status card: one status area per screen.
   const onHome = pathname === Route.home;
-  const pending = usePendingCount(conversations.data?.filter(needsYou).length);
+  const screenKey = screenKeyOf(pathname);
+  const main = useScrollTop(screenKey);
+  const pending = usePendingCount(useConversations().data?.filter(needsYou).length);
   return (
     <div className="flex h-full flex-col">
       {/* Only what stops the service; the way back to the setup lives in Início and Mais. */}
@@ -65,6 +78,7 @@ function Frame() {
       <div className="flex min-h-0 flex-1">
         <Navigation pending={pending} />
         <main
+          ref={main}
           // A column, so the setup guide's footer sits at the bottom even on a short page.
           className={cn(
             'flex min-w-0 flex-1 flex-col overflow-y-auto md:pb-0',
@@ -73,7 +87,7 @@ function Frame() {
         >
           {/* Each screen rises in softly; a thread keeps its list (same key under Conversas). */}
           <m.div
-            key={inThread(pathname) ? Route.conversations : pathname}
+            key={screenKey}
             className="shrink-0 grow"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
