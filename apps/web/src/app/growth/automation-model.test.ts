@@ -32,6 +32,7 @@ const base: HubData = {
     reviewLink: null,
     defaultDelayHours: 3,
   },
+  returnAlert: { feature: state(FeatureKey.returnAlert, false), days: 30, defaultDays: 30 },
   reminders: { offsetsMinutes: [DAY], preview: { confirmation: 'C', first: 'F', near: 'N' } },
 };
 

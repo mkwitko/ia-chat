@@ -7,6 +7,7 @@ import type { FeatureState } from '../features/features-api';
 export const GrowthPath = {
   leadFollowUp: '/api/growth/lead-follow-up',
   reviewRequest: '/api/growth/review-request',
+  returnAlert: '/api/growth/return-alert',
 } as const;
 const PUT = 'PUT';
 
@@ -60,5 +61,26 @@ export function useSaveReviewRequest() {
     mutationFn: (body: ReviewRequestInput) =>
       api<ReviewRequestView>(GrowthPath.reviewRequest, { method: PUT, body }),
     onSuccess: (data) => client.setQueryData([GrowthPath.reviewRequest], data),
+  });
+}
+
+export interface ReturnAlertView {
+  feature: FeatureState;
+  days: number;
+  defaultDays: number;
+}
+
+export const useReturnAlert = () =>
+  useQuery({
+    queryKey: [GrowthPath.returnAlert],
+    queryFn: () => api<ReturnAlertView>(GrowthPath.returnAlert),
+  });
+
+export function useSaveReturnAlert() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Pick<ReturnAlertView, 'days'>) =>
+      api<ReturnAlertView>(GrowthPath.returnAlert, { method: PUT, body }),
+    onSuccess: (data) => client.setQueryData([GrowthPath.returnAlert], data),
   });
 }

@@ -111,8 +111,8 @@ function client({ daysSinceVisit = 31, marketing = true, windowOpen = false, kin
   });
 }
 
-const setReturnAfter = (returnAfterDays: number | null) =>
-  inTenant((tx) => tx.service.update({ where: { id: serviceId }, data: { returnAfterDays } }));
+const setReturnAfter = (returnAfterDays: number) =>
+  db.client.tenant.update({ where: { id: tenantId }, data: { returnAfterDays } });
 
 beforeEach(async () => {
   sent = [];
@@ -129,7 +129,6 @@ beforeEach(async () => {
         name: 'Sessão',
         durationMinutes: 60,
         priceCents: 18_000,
-        returnAfterDays: AFTER_DAYS,
       },
     });
     return { serviceId: service.id, professionalId: professional.id };
@@ -203,9 +202,9 @@ describe('return alert (H-104)', () => {
     expect((await ledger())[0]?.appointmentId).not.toBe(old.appointmentId);
   });
 
-  it('does nothing for a service without N days or with the switch off', async () => {
+  it('waits for the business interval and does nothing with the switch off', async () => {
     await client();
-    await setReturnAfter(null);
+    await setReturnAfter(AFTER_DAYS * 2);
     expect(await sweep()).toBe(0);
     await setReturnAfter(AFTER_DAYS);
     await inTenant((tx) =>
@@ -218,7 +217,6 @@ describe('return alert (H-104)', () => {
   });
 
   it('H-135: the package interval counts from the last session of a finished package', async () => {
-    await setReturnAfter(null);
     const PACKAGE_DAYS = 14;
     const finished = await client({ daysSinceVisit: PACKAGE_DAYS + 1, windowOpen: true });
     const open = await client({ daysSinceVisit: PACKAGE_DAYS + 1, windowOpen: true });

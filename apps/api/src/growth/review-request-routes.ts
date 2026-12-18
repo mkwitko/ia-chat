@@ -12,6 +12,7 @@ import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
+import { registerReturnAlertRoutes } from './return-alert-routes.ts';
 
 // M-12: the delay of the review request after "Compareceu". Nothing goes out without the Google
 // review link of the business profile (M-04). On/off is the feature review_request in Recursos
@@ -50,6 +51,8 @@ async function viewIn(tx: Tx, tenantId: string) {
 export function registerReviewRequestRoutes(app: FastifyInstance): void {
   app.get(PATH, { preHandler: requireTenant(Permission.assistantRead) }, read);
   app.put(PATH, { preHandler: requireTenant(Permission.assistantManage) }, save);
+  // Its sibling card in Mensagens automáticas (H-104).
+  registerReturnAlertRoutes(app);
 }
 
 async function read(request: FastifyRequest) {
