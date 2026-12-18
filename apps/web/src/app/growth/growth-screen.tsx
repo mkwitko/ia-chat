@@ -3,7 +3,8 @@ import { Route } from '@/routes';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { RemindersCard } from '../account-settings/reminders-card';
 import { useReminders } from '../account-settings/reminders-api';
-import { useFeatures } from '../features/features-api';
+import { FeatureSwitch } from '../features/feature-switch';
+import { FeatureKey, useFeatures } from '../features/features-api';
 import { LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { CommonCopy } from '../setup/setup-copy';
@@ -39,6 +40,7 @@ export function GrowthScreen() {
       <div className="grid gap-6">
         <Rules />
         <Hub />
+        <FeatureSwitch feature={FeatureKey.satisfactionSurvey} />
       </div>
     </EditorScreen>
   );

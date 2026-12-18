@@ -1,5 +1,7 @@
 import { AlarmClock, Check, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { FeatureSwitches } from '../features/feature-switch';
+import { FeatureKey } from '../features/features-api';
 import { MessagePreview, NoticeCard } from './notice-card';
 import { NotificationsCopy as Copy } from './notifications-copy';
 import { MAX_REMINDERS, offsetLabel, reminderChoices, toggleOffset } from './reminder-presets';
@@ -9,6 +11,8 @@ const CHIP =
   'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
 const ON = 'border-transparent bg-primary text-primary-foreground';
 const OFF = 'border-input bg-card hover:bg-muted';
+
+const EXTRA_REMINDERS = [FeatureKey.noShowRiskReminder, FeatureKey.reminderButtons] as const;
 
 function countHint(count: number): string {
   if (count === 0) return Copy.reminders.none;
@@ -49,11 +53,20 @@ export function RemindersCard({ view, index }: Readonly<{ view: RemindersView; i
         {countHint(offsets.length)}
       </p>
       {offsets.length > 0 && <Previews view={view} several={offsets.length > 1} />}
+      <Extras />
+    </NoticeCard>
+  );
+}
+
+function Extras() {
+  return (
+    <>
+      <FeatureSwitches features={EXTRA_REMINDERS} />
       <p className="flex gap-2 rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {Copy.reminders.cost}
       </p>
-    </NoticeCard>
+    </>
   );
 }
 

@@ -34,6 +34,7 @@ import { usePlaybook } from './playbook-api';
 import { useAnamnesis } from './anamnesis-api';
 import { PreregCopy } from './prereg-copy';
 import { usePreregistration } from './prereg-api';
+import { FeatureSwitches } from '../features/feature-switch';
 import { FeatureKey, useFeatures } from '../features/features-api';
 import { useAssistantSettings } from './settings-api';
 
@@ -156,7 +157,37 @@ export function AssistantScreen() {
         </header>
         <Group title={Copy.howHeading} items={how} />
         <Group title={Copy.whatHeading} items={what} />
+        <Switches />
       </div>
+    </section>
+  );
+}
+
+const ABILITIES = [
+  FeatureKey.audioTranscription,
+  FeatureKey.ocrIdCard,
+  FeatureKey.ocrMedicalRequest,
+] as const;
+/** Rarely changed: kept behind one line so the screen stays short. */
+const ADVANCED = [
+  FeatureKey.packageBalance,
+  FeatureKey.recoveredReport,
+  FeatureKey.qualityReport,
+  FeatureKey.crm,
+] as const;
+
+/** The feature switches that have no screen of their own (the Recursos screen is gone, H-56). */
+function Switches() {
+  return (
+    <section className="grid gap-4 px-4 md:px-0">
+      <h2 className="text-lg">{Copy.abilitiesHeading}</h2>
+      <FeatureSwitches features={ABILITIES} />
+      <details className="grid gap-4">
+        <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">
+          {Copy.advancedSummary}
+        </summary>
+        <FeatureSwitches features={ADVANCED} />
+      </details>
     </section>
   );
 }

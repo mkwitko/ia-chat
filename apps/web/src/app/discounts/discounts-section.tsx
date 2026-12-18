@@ -19,6 +19,8 @@ import {
   useUpdateDiscount,
   type Discount,
 } from './discounts-api';
+import { FeatureSwitch } from '../features/feature-switch';
+import { FeatureKey } from '../features/features-api';
 import { DiscountsCopy as Copy } from './discounts-copy';
 
 type Editing = ReturnType<typeof useEditing>;
@@ -30,6 +32,15 @@ const titleOf = (item: Discount) =>
 
 /** H-112: one card per discount rule, edited in place; adding is the last card. */
 export function DiscountsSection() {
+  return (
+    <div className="grid gap-5">
+      <FeatureSwitch feature={FeatureKey.serviceDiscounts} />
+      <DiscountsBody />
+    </div>
+  );
+}
+
+function DiscountsBody() {
   const discounts = useDiscounts();
   const services = useServices().data?.services ?? [];
   const edit = useEditing();

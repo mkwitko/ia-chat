@@ -12,7 +12,6 @@ import { AccountScreen } from './app/account-settings/account-screen';
 import { NotificationsScreen } from './app/account-settings/notifications-screen';
 import { BusinessEditor } from './app/clinic/business-editor';
 import { AreaEditor, FindEditor } from './app/clinic/area-editor';
-import { FeaturesScreen } from './app/features/features-screen';
 import { ReactivationScreen } from './app/reactivation/reactivation-screen';
 import { ClinicScreen } from './app/clinic/clinic-screen';
 import { legacyRoutes } from './app/clinic/legacy-redirect';
@@ -121,7 +120,6 @@ export const router = createBrowserRouter([
           { path: Route.clinicWhatsapp, element: <WhatsappEditor /> },
           { path: Route.account, element: <AccountScreen /> },
           { path: Route.accountNotifications, element: <NotificationsScreen /> },
-          { path: Route.accountFeatures, element: <FeaturesScreen /> },
           { path: Route.configText, element: <ConfigTextScreen /> },
           { path: Route.importReview, element: <ReviewScreen /> },
           { path: Route.usage, element: <UsageScreen /> },

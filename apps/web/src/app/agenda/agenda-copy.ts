@@ -150,8 +150,6 @@ export const AvailabilityCopy = defineMessages({
     dailyHeading: 'Resumo do dia de manhã',
     dailyIntro:
       'Toda manhã você recebe um aviso com os atendimentos de hoje, conversas esperando você e atendimentos de ontem para marcar. Só números, sem nomes.',
-    dailyOff: 'Desligado. Ligue em Recursos para receber o aviso toda manhã.',
-    dailyTurnOn: 'Abrir Recursos',
     offHeading: 'Bloqueios e férias',
     offIntro:
       'Feriados, compromissos e viagens. O assistente não oferece horários nesses períodos.',

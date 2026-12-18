@@ -4,12 +4,12 @@ import { Label } from '@/components/ui/label';
 import { feedback } from '../setup/feedback';
 import { AreaField } from '../setup/fields';
 import { useSaveLeadFollowUp, type LeadFollowUpView } from './growth-api';
-import { FeatureStatus } from '../features/feature-status';
+import { FeatureSwitch } from '../features/feature-switch';
 import { FOLLOW_UP_DAY_OPTIONS, GrowthCopy, MAX_FOLLOW_UP_TEXT } from './growth-copy';
 
 const Copy = GrowthCopy.followUp;
 
-/** M-10: wait and the text the owner approves (saving is the approval); on/off is in Recursos. */
+/** M-10: wait and the text the owner approves (saving is the approval); on/off is the switch on this screen. */
 export function LeadFollowUpSection({ view }: Readonly<{ view: LeadFollowUpView }>) {
   const save = useSaveLeadFollowUp();
   const [days, setDays] = useState(view.days);
@@ -26,7 +26,7 @@ export function LeadFollowUpSection({ view }: Readonly<{ view: LeadFollowUpView 
       }}
     >
       <p className="text-sm text-muted-foreground">{Copy.toggleHint}</p>
-      <FeatureStatus state={view.feature} />
+      <FeatureSwitch feature={view.feature.feature} />
       <DaysSelect value={days} onChange={setDays} />
       <ApprovedText view={view} text={text} onChange={setText} approved={approved} />
       <Button
