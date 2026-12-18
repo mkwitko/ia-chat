@@ -1,20 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyQuick, applyToDays, commonWindow, startingRules, validWindows } from './rules-model';
-
-describe('commonWindow', () => {
-  it('finds the window most days share', () => {
-    const rules = [1, 2, 3].map((weekday) => ({ weekday, start: '08:00', end: '12:00' }));
-    rules.push({ weekday: 6, start: '09:00', end: '11:00' });
-    expect(commonWindow(rules)).toEqual({
-      window: { start: '08:00', end: '12:00' },
-      days: [1, 2, 3],
-    });
-  });
-
-  it('is null without hours', () => {
-    expect(commonWindow([])).toBeNull();
-  });
-});
+import { applyToDays, copyDay, startingRules, validWindows } from './rules-model';
 
 describe('the same hours on several days', () => {
   it('replaces only the chosen days', () => {
@@ -52,21 +37,26 @@ describe('weekly windows', () => {
   });
 });
 
-describe('applyQuick', () => {
-  const window = { start: '08:00', end: '18:00' };
-  it('closes a day just unticked and keeps the untouched ones', () => {
-    const rules = [
-      { weekday: 1, start: '08:00', end: '18:00' },
-      { weekday: 2, start: '08:00', end: '18:00' },
-      { weekday: 6, start: '09:00', end: '12:00' },
-    ];
-    const next = applyQuick(rules, { before: [1, 2], after: [1] }, window);
-    expect(next.map((rule) => rule.weekday).toSorted((a, b) => a - b)).toEqual([1, 6]);
+describe('copyDay', () => {
+  const rules = [
+    { weekday: 1, start: '08:00', end: '12:00' },
+    { weekday: 1, start: '14:00', end: '18:00' },
+    { weekday: 2, start: '09:00', end: '10:00' },
+    { weekday: 6, start: '08:00', end: '11:00' },
+  ];
+
+  it('gives the target days all the windows of the source day, replacing theirs', () => {
+    const next = copyDay(rules, 1, [2, 3]);
+    expect(next.filter((rule) => rule.weekday === 2)).toEqual([
+      { weekday: 2, start: '08:00', end: '12:00' },
+      { weekday: 2, start: '14:00', end: '18:00' },
+    ]);
+    expect(next.filter((rule) => rule.weekday === 3)).toHaveLength(2);
+    expect(next.filter((rule) => rule.weekday === 6)).toHaveLength(1);
   });
 
-  it('gives a new day the window', () => {
-    const next = applyQuick([], { before: [], after: [3] }, window);
-    expect(next).toEqual([{ weekday: 3, ...window }]);
+  it('closes the target days when the source day is closed', () => {
+    expect(copyDay(rules, 4, [1]).some((rule) => rule.weekday === 1)).toBe(false);
   });
 });
 

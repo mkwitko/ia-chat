@@ -14,10 +14,10 @@ export const WEEK_ORDER = [
 ];
 
 export const NEW_WINDOW = { start: '09:00', end: '12:00' } as const;
-/** The hours "the same on several days" starts with when nothing is saved yet. */
+/** The hours a new account starts with. */
 export const DEFAULT_WINDOW = { start: '08:00', end: '18:00' } as const;
 
-/** Monday to Friday, the default of "the same hours on several days". */
+/** Monday to Friday, the default of a new account. */
 export const WORKWEEK: readonly number[] = [
   Weekday.mon,
   Weekday.tue,
@@ -37,18 +37,19 @@ export function applyToDays(
   return [...kept, ...days.map((weekday) => ({ weekday, ...window }))];
 }
 
-/**
- * "Same hours on several days", applied as the owner taps (round 3: no separate "apply" button):
- * the chosen days get the window, a day just unticked closes, the other days stay as they were.
- */
-export function applyQuick(
+/** The windows of `from` replace those of each day in `to`; the other days stay as they were. */
+export function copyDay(
   rules: readonly RuleWindow[],
-  change: { before: readonly number[]; after: readonly number[] },
-  window: { start: string; end: string },
+  from: number,
+  to: readonly number[],
 ): RuleWindow[] {
-  const unticked = new Set(change.before.filter((day) => !change.after.includes(day)));
-  const open = rules.filter((rule) => !unticked.has(rule.weekday));
-  return applyToDays(open, change.after, window);
+  const source = rules.filter((rule) => rule.weekday === from);
+  const targets = new Set(to.filter((day) => day !== from));
+  const kept = rules.filter((rule) => !targets.has(rule.weekday));
+  return [
+    ...kept,
+    ...[...targets].flatMap((weekday) => source.map((rule) => ({ ...rule, weekday }))),
+  ];
 }
 
 /** Mirrors the API: each window ends after it starts and those of one day do not overlap. */
@@ -64,24 +65,9 @@ export function validWindows(rules: readonly RuleWindow[]): boolean {
   });
 }
 
-/** The window most days share (with those days), or null when there are no hours yet. */
-export function commonWindow(
-  rules: readonly RuleWindow[],
-): { window: { start: string; end: string }; days: number[] } | null {
-  const byWindow = new Map<string, number[]>();
-  for (const rule of rules) {
-    const key = `${rule.start}-${rule.end}`;
-    byWindow.set(key, [...(byWindow.get(key) ?? []), rule.weekday]);
-  }
-  const [best] = [...byWindow.entries()].toSorted((a, b) => b[1].length - a[1].length);
-  if (!best) return null;
-  const [start = '', end = ''] = best[0].split('-');
-  return { window: { start, end }, days: best[1] };
-}
-
 /**
- * What the editor starts with: the saved hours, or, with none yet, the same Monday-to-Friday
- * window the quick chips show, so the chips, the week chart and "Salvar" all agree from the start.
+ * What the editor starts with: the saved hours, or, with none yet, the Monday-to-Friday
+ * window, so the week chart and "Salvar" agree from the start.
  */
 export function startingRules(saved: readonly RuleWindow[]): RuleWindow[] {
   return saved.length > 0 ? [...saved] : applyToDays([], WORKWEEK, DEFAULT_WINDOW);
