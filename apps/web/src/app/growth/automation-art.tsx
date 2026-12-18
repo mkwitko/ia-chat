@@ -32,6 +32,13 @@ const DRAWINGS: Record<Automation, ReactNode> = {
       <circle cx="100" cy="20" r="6" className={SUN} />
     </>
   ),
+  [Automation.returnAlert]: (
+    <>
+      {CALENDAR}
+      <path d="M72 62a12 12 0 1 1-4-9M70 46v8h-8" className={LINE} />
+      <circle cx="100" cy="22" r="6" className={SUN} />
+    </>
+  ),
   [Automation.followUp]: (
     <>
       <path

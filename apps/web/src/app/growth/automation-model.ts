@@ -3,7 +3,7 @@ import { offsetLabel } from '../account-settings/reminder-presets';
 import type { RemindersView } from '../account-settings/reminders-api';
 import { FeatureKey, type FeatureState } from '../features/features-api';
 import { AutomationCopy as Copy } from './automation-copy';
-import type { LeadFollowUpView, ReviewRequestView } from './growth-api';
+import type { LeadFollowUpView, ReturnAlertView, ReviewRequestView } from './growth-api';
 
 /** Which detail the hub opens in place (`?editar=`), for the two configured here. */
 export const EDIT_PARAM = 'editar';
@@ -11,6 +11,7 @@ export const EditTarget = {
   followUp: 'retomar',
   review: 'avaliacao',
   reminders: 'lembretes',
+  returnAlert: 'voltar',
 } as const;
 export type EditTarget = (typeof EditTarget)[keyof typeof EditTarget];
 
@@ -19,6 +20,7 @@ export const Automation = {
   reminders: 'reminders',
   followUp: 'followUp',
   noShow: 'noShow',
+  returnAlert: 'returnAlert',
   review: 'review',
   waitlist: 'waitlist',
   reactivation: 'reactivation',
@@ -53,6 +55,7 @@ export interface HubData {
   features: readonly FeatureState[];
   followUp: LeadFollowUpView;
   review: ReviewRequestView;
+  returnAlert: ReturnAlertView;
   reminders: RemindersView;
 }
 
@@ -91,7 +94,7 @@ function appointmentCards({ reminders }: HubData): AutomationCard[] {
   ];
 }
 
-function growthCards({ followUp, review }: HubData, feature: Find): AutomationCard[] {
+function growthCards({ followUp, review, returnAlert }: HubData, feature: Find): AutomationCard[] {
   return [
     {
       key: Automation.followUp,
@@ -108,6 +111,14 @@ function growthCards({ followUp, review }: HubData, feature: Find): AutomationCa
       when: items.noShow.when,
       preview: Copy.preview.noShow,
       control: featureControl(feature(FeatureKey.noShowFollowUp)),
+    },
+    {
+      key: Automation.returnAlert,
+      title: items.returnAlert.title,
+      when: items.returnAlert.when(returnAlert.days),
+      preview: Copy.preview.returnAlert,
+      control: featureControl(feature(FeatureKey.returnAlert)),
+      edit: editHere(EditTarget.returnAlert),
     },
     {
       key: Automation.review,

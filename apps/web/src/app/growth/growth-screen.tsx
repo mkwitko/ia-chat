@@ -10,9 +10,10 @@ import { CommonCopy } from '../setup/setup-copy';
 import { AutomationCard } from './automation-card';
 import { AutomationCopy } from './automation-copy';
 import { automationCards, EDIT_PARAM, EditTarget } from './automation-model';
-import { useLeadFollowUp, useReviewRequest } from './growth-api';
+import { useLeadFollowUp, useReturnAlert, useReviewRequest } from './growth-api';
 import { GrowthCopy as Copy } from './growth-copy';
 import { LeadFollowUpSection } from './lead-follow-up-section';
+import { ReturnAlertSection } from './return-alert-section';
 import { ReviewRequestSection } from './review-request-section';
 import { useRecovery } from './recovery-api';
 import { RecoverySection } from './recovery-section';
@@ -27,6 +28,7 @@ export function GrowthScreen() {
   if (editing === EditTarget.reminders) return <RemindersScreen />;
   if (editing === EditTarget.followUp || editing === EditTarget.review)
     return <EditScreen target={editing} />;
+  if (editing === EditTarget.returnAlert) return <ReturnAlertScreen />;
   return (
     <EditorScreen
       title={Copy.title}
@@ -43,8 +45,14 @@ export function GrowthScreen() {
 }
 
 function Hub() {
-  const queries = [useFeatures(), useLeadFollowUp(), useReviewRequest(), useReminders()] as const;
-  const [features, followUp, review, reminders] = queries;
+  const queries = [
+    useFeatures(),
+    useLeadFollowUp(),
+    useReviewRequest(),
+    useReminders(),
+    useReturnAlert(),
+  ] as const;
+  const [features, followUp, review, reminders, returnAlert] = queries;
   if (queries.some((query) => query.isError))
     return (
       <LoadError
@@ -54,12 +62,14 @@ function Hub() {
         }}
       />
     );
-  if (!features.data || !followUp.data || !review.data || !reminders.data) return <CardSkeleton />;
+  if (!features.data || !followUp.data || !review.data || !reminders.data || !returnAlert.data)
+    return <CardSkeleton />;
   const cards = automationCards({
     features: features.data.features,
     followUp: followUp.data,
     review: review.data,
     reminders: reminders.data,
+    returnAlert: returnAlert.data,
   });
   return (
     <ul className="grid auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -125,6 +135,22 @@ function RemindersScreen() {
         <LoadError message={Copy.loadFailed} onRetry={() => void reminders.refetch()} />
       )}
       {reminders.data && <RemindersCard view={reminders.data} index={0} />}
+    </EditorScreen>
+  );
+}
+
+/** The return alert: how many days after the last visit, on its own page. */
+function ReturnAlertScreen() {
+  const view = useReturnAlert();
+  return (
+    <EditorScreen
+      title={AutomationCopy.items.returnAlert.title}
+      back={{ to: Route.growth, label: AutomationCopy.back }}
+      bare
+    >
+      {view.isPending && <CardSkeleton />}
+      {view.isError && <LoadError message={Copy.loadFailed} onRetry={() => void view.refetch()} />}
+      {view.data && <ReturnAlertSection view={view.data} />}
     </EditorScreen>
   );
 }

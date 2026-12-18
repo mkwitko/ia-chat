@@ -23,7 +23,7 @@ import { forEachTenantWith } from '../waitlist/tenants.ts';
 // H-104 (spec 03, "Alerta de retorno"): N days after the last attended appointment of a service
 // the client gets ONE invitation to book again. A service reminder, not marketing (owner decision,
 // 07/12/2026): only the opt-out gate and AI control, any channel; inside the 24 h window as text,
-// outside as the approved UTILITY template. H-135: a finished package uses its own interval. The ledger row (kind return_alert, on the appointment) keeps it to one per
+// outside as the approved UTILITY template. H-135: a finished package uses its own interval, else the business one (tenants.return_after_days). The ledger row (kind return_alert, on the appointment) keeps it to one per
 // cycle: a client who booked meanwhile is never a candidate, and a new visit starts a new cycle.
 
 /** Appointments handled per tenant in one run: never a bulk send. */
@@ -72,7 +72,7 @@ const packageInterval = Prisma.sql`
   limit 1`;
 
 /**
- * Attended at least N days ago (N from the finished package, else from the service) (not more than the lookback beyond that), and the last attended
+ * Attended at least N days ago (N from the finished package, else from the business) (not more than the lookback beyond that), and the last attended
  * visit of that service; no live future appointment; no opt-out; not alerted yet.
  */
 function dueAlerts(tx: Tx, now: Date): Promise<Due[]> {
@@ -82,8 +82,9 @@ function dueAlerts(tx: Tx, now: Date): Promise<Due[]> {
     from appointments a
     join services s on s.id = a.service_id
     join contacts c on c.id = a.contact_id
+    join tenants t on t.id = a.tenant_id
     left join lateral (${packageInterval}) p on true
-    cross join lateral (select coalesce(p.days, s.return_after_days) as days) r
+    cross join lateral (select coalesce(p.days, t.return_after_days) as days) r
     where a.status = 'completed' and r.days is not null
       and a.starts_at <= ${now}::timestamptz - make_interval(days => r.days)
       and a.starts_at >= ${now}::timestamptz - make_interval(days => r.days + ${RETURN_LOOKBACK_DAYS})

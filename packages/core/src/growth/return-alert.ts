@@ -8,11 +8,12 @@ import { REACTIVATION_GREETING_FALLBACK } from './reactivation.ts';
 
 export const RETURN_MIN_DAYS = 7;
 export const RETURN_MAX_DAYS = 365;
+export const RETURN_DEFAULT_DAYS = 30;
 /** An attendance more than this many days past its due date never triggers (turning it on does not reach back). */
 export const RETURN_LOOKBACK_DAYS = 30;
 
-/** Empty (null) = off for that service. */
-export const returnAfterDaysSchema = z.int().min(RETURN_MIN_DAYS).max(RETURN_MAX_DAYS).nullable();
+/** One interval for the whole business (owner, 19/12/2026); on/off is the feature return_alert. */
+export const returnAfterDaysSchema = z.int().min(RETURN_MIN_DAYS).max(RETURN_MAX_DAYS);
 
 /** The UTILITY template, created at signup. {{1}} first name, {{2}} service, {{3}} business. */
 export const ReturnAlertTemplate = {

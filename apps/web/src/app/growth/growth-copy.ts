@@ -31,6 +31,13 @@ export const GrowthCopy = defineMessages({
       linkLabel: 'Link que será enviado',
       save: 'Salvar',
     },
+    returnAlert: {
+      heading: 'Lembrar de voltar',
+      hint: 'Uma única mensagem convidando a marcar de novo, só para quem não tem horário marcado e não pediu para parar. Vale para todos os atendimentos.',
+      label: 'Enviar depois do último atendimento',
+      days: (count: number) => `${String(count)} dias`,
+      save: 'Salvar',
+    },
     loadFailed: 'Não conseguimos carregar. Tente de novo.',
   },
   [Locale.enUS]: {},

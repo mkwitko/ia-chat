@@ -1,9 +1,4 @@
-import {
-  definedDetails,
-  parsePolicy,
-  returnAfterDaysSchema,
-  serviceDetailsSchema,
-} from '@app/core';
+import { definedDetails, parsePolicy, serviceDetailsSchema } from '@app/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -27,8 +22,6 @@ const SELECT = {
   durationMinutes: true,
   priceCents: true,
   visibleToPatient: true,
-  // H-104: days until the return alert; null = off.
-  returnAfterDays: true,
   // H-80: short logistics per service; absent in a request leaves them as they are.
   whatToBring: true,
   preparation: true,
@@ -42,8 +35,6 @@ const bodySchema = z
     durationMinutes: z.int().positive().max(MAX_MINUTES),
     priceCents: z.int().nonnegative(),
     visibleToPatient: z.boolean(),
-    // Absent leaves it as it is; null turns the alert off for this service.
-    returnAfterDays: returnAfterDaysSchema.optional(),
     ...serviceDetailsSchema.shape,
   })
   .strict();
@@ -51,9 +42,7 @@ const paramsSchema = z.object({ id: z.uuid() });
 
 const serviceData = (body: z.infer<typeof bodySchema>) => {
   const { name, durationMinutes, priceCents, visibleToPatient } = body;
-  const { returnAfterDays } = body;
-  const alert = returnAfterDays === undefined ? {} : { returnAfterDays };
-  return { name, durationMinutes, priceCents, visibleToPatient, ...alert, ...definedDetails(body) };
+  return { name, durationMinutes, priceCents, visibleToPatient, ...definedDetails(body) };
 };
 
 export function registerServiceRoutes(app: FastifyInstance): void {

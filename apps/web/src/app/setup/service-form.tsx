@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { centsToInput, maskReais, parseReais } from '@/lib/money';
 import { FormActions, MaskedField, TextField } from './fields';
-import { ReturnAfterField } from './return-after-field';
 import type { ServiceInput } from './setup-api';
 import { ServicesCopy as Copy } from './setup-copy';
 
@@ -41,7 +40,6 @@ export function ServiceForm(props: Readonly<ServiceFormProps>) {
         maxLength={80}
       />
       <ServiceNumbers form={form} />
-      <ReturnAfterField value={form.returnAfter} onChange={form.setReturnAfter} />
       <VisibleCheckbox checked={form.visible} onChange={form.setVisible} />
       <FormActions
         pending={pending}
@@ -58,16 +56,14 @@ function useServiceForm(initial: ServiceInput | undefined) {
   const [minutes, setMinutes] = useState(String(initial?.durationMinutes ?? DEFAULT_MINUTES));
   const [price, setPrice] = useState(initial ? centsToInput(initial.priceCents) : NO_PRICE);
   const [visible, setVisible] = useState(initial?.visibleToPatient ?? true);
-  const [returnAfter, setReturnAfter] = useState<number | null>(initial?.returnAfterDays ?? null);
   const input = (): ServiceInput | null => {
     const priceCents = parseReais(price);
     if (priceCents === null || !name.trim()) return null;
-    const base = { name, durationMinutes: Number(minutes), priceCents, visibleToPatient: visible };
-    return { ...base, returnAfterDays: returnAfter };
+    return { name, durationMinutes: Number(minutes), priceCents, visibleToPatient: visible };
   };
   return {
     ...{ name, setName, minutes, setMinutes, price, setPrice },
-    ...{ visible, setVisible, input, returnAfter, setReturnAfter },
+    ...{ visible, setVisible, input },
   };
 }
 
