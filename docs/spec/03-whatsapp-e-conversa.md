@@ -259,7 +259,7 @@ Ordem: `new_contact`, `interest`, `service_clarified`, `slots_offered`, `booking
 | Lembrete de consulta | Utility | 24 horas antes, configurável |
 | Pedido de avaliação | Utility ou marketing | Módulo Pro |
 | Reativação | Marketing | Módulo Pro, com opt-in registrado |
-| Alerta de retorno (H-104) | Utility | Pro, N dias depois do último atendimento do serviço, ou da última sessão do pacote com prazo próprio (H-135), sem opt-out (lembrete de serviço, decisão do dono, 07/12/2026); dentro da janela, texto comum |
+| Alerta de retorno (H-104) | Utility | Essencial, N dias depois do último atendimento do serviço, ou da última sessão do pacote com prazo próprio (H-135), sem opt-out (lembrete de serviço, decisão do dono, 07/12/2026); dentro da janela, texto comum |
 | Pesquisa de satisfação (H-134) | Marketing (rascunho) | Pro, 3 h depois de "Compareceu"; só dentro da janela de 24 h. `pesquisa_satisfacao` é rascunho: não é cadastrado nem enviado à Meta; fora da janela a pergunta não sai |
 | Lembrete reforçado (H-105) | Utility | 48 h antes, só para agendamento em risco de falta |
 | Lembretes com botões (H-106) | Utility | Mesmos momentos do lembrete, com botões de resposta rápida Confirmar e Remarcar |

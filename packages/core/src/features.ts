@@ -45,7 +45,7 @@ export const FEATURE_PLAN = {
   [Feature.reactivation]: PlanId.pro,
   [Feature.crm]: PlanId.pro,
   [Feature.qualityReport]: PlanId.pro,
-  [Feature.returnAlert]: PlanId.pro,
+  [Feature.returnAlert]: PlanId.essencial,
   [Feature.noShowRiskReminder]: PlanId.agenda,
   [Feature.reminderButtons]: PlanId.agenda,
   [Feature.patientPreregistration]: PlanId.agenda,
