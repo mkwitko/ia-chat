@@ -2,6 +2,8 @@
 
 Console: https://console.cloud.google.com/auth/overview (projeto do OAuth usado em `GOOGLE_CLIENT_ID`).
 
+**Status (18/12/2026):** o Google pediu a lista de provedores de IA (Limited Use) e o dono respondeu ao e-mail; aguardando o retorno da verificação. Resposta enviada: único contrato de IA é o Vercel AI Gateway (ZDR e Disallow Prompt Training ligados; OpenAI, Anthropic, Mistral só transcrição), mais TypeSafe (Jev) direto; só os horários livres derivados do freebusy chegam ao modelo, nunca títulos de eventos; Gemini free e Groq só em lab/dev com dados fictícios. A política de privacidade (5.4) diz o mesmo.
+
 Escopos pedidos (`packages/core/src/calendar/oauth.ts`):
 
 | Escopo | Tipo | Para quê |
