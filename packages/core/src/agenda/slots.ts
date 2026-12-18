@@ -1,3 +1,4 @@
+import { isOnRequest, overrideFor, type DayOverride, type OnRequest } from './day-rules.ts';
 import {
   MS_PER_DAY,
   MS_PER_MINUTE,
@@ -40,7 +41,15 @@ export interface SlotQuery {
   to: Date;
   now: Date;
   timezone: string;
+  /** Hours of single dates, instead of the weekly ones (spec 05). */
+  dayOverrides?: readonly DayOverride[];
+  /** Weekdays or dates with no automatic slots (spec 05). */
+  onRequest?: OnRequest;
 }
+
+/** Notice and advance of a date's own hours come from the weekly rule; these apply with none. */
+const DEFAULT_NOTICE_MINUTES = 120;
+const DEFAULT_ADVANCE_DAYS = 60;
 
 export function availableSlots(query: SlotQuery): Interval[] {
   const busy = [...query.timeOffs, ...query.appointments, ...query.externalBusy];
@@ -72,10 +81,22 @@ function localDays({ from, to, timezone }: SlotQuery): LocalDate[] {
 }
 
 function daySlots(query: SlotQuery, day: LocalDate): Interval[] {
+  if (isOnRequest(query.onRequest, day)) return [];
+  return rulesOf(query, day).flatMap((rule) => ruleSlots(query, { rule, day }));
+}
+
+function rulesOf(query: SlotQuery, day: LocalDate): AvailabilityRule[] {
   const weekday = weekdayOf(day);
-  return query.rules
-    .filter((rule) => rule.weekday === weekday)
-    .flatMap((rule) => ruleSlots(query, { rule, day }));
+  const override = overrideFor(query.dayOverrides, day);
+  if (!override) return query.rules.filter((rule) => rule.weekday === weekday);
+  const base = query.rules[0];
+  return override.windows.map((window) => ({
+    weekday,
+    ...window,
+    slotIntervalMinutes: base?.slotIntervalMinutes ?? 0,
+    minNoticeMinutes: base?.minNoticeMinutes ?? DEFAULT_NOTICE_MINUTES,
+    maxAdvanceDays: base?.maxAdvanceDays ?? DEFAULT_ADVANCE_DAYS,
+  }));
 }
 
 /**
