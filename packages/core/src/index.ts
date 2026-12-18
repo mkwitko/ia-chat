@@ -27,6 +27,7 @@ export {
   addDays,
   localParts,
   toLocalIso,
+  weekdayOf,
   zonedToUtc,
   MS_PER_DAY,
   MS_PER_MINUTE,

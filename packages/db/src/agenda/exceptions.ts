@@ -1,4 +1,4 @@
-import type { DayOverride, OnRequest } from '@app/core';
+import { weekdayOf, type DayOverride, type LocalDate, type OnRequest } from '@app/core';
 import { AvailabilityExceptionKind } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 
@@ -80,4 +80,29 @@ export async function loadExceptions(
     },
   });
   return toExceptions(rows);
+}
+
+/**
+ * True when the local day is on request for every professional who could take it (the named one,
+ * or all of them): there the assistant offers no slot and says the professional arranges it.
+ */
+export async function dayOnRequest(
+  tx: Tx,
+  { professionalId, date }: { professionalId: string | undefined; date: LocalDate },
+): Promise<boolean> {
+  const weekday = weekdayOf(date);
+  const onDate = new Date(Date.UTC(date.year, date.month - 1, date.day));
+  const [professionals, rows] = await Promise.all([
+    tx.professional.findMany({ where: professionalId ? { id: professionalId } : {} }),
+    tx.availabilityException.findMany({
+      where: {
+        kind: AvailabilityExceptionKind.on_request,
+        OR: [{ weekday }, { onDate }],
+        ...(professionalId ? { professionalId } : {}),
+      },
+      select: { professionalId: true },
+    }),
+  ]);
+  const flagged = new Set(rows.map((row) => row.professionalId));
+  return professionals.length > 0 && professionals.every((one) => flagged.has(one.id));
 }

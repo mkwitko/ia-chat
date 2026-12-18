@@ -10,6 +10,7 @@ import {
 } from '@app/core';
 import {
   AgendaFailure,
+  dayOnRequest,
   loadScope,
   performersOf,
   recordOffers,
@@ -47,7 +48,7 @@ const ONE_DAY = 1;
 export function availabilityTool(context: OfferContext, record = true) {
   return tool({
     description:
-      'Consulta horários livres de um serviço (até 6 opções, espalhadas por até 14 dias: um dia pode ter mais horários livres que os que vieram). Para ver os horários de um dia só (a pessoa quer aquele dia, ou pede outro horário nele), use apenas_esse_dia; só diga que um dia não tem outro horário livre depois dessa consulta. Cada opção traz o `profissional`: diga o nome junto do horário (se você fala como o próprio profissional, não: "tenho às 9h"). Não reserva nada: proponha ao paciente e espere ele escolher. Se vier `ferias`, o profissional está de férias: diga ao paciente a data de retorno exatamente como veio.',
+      'Consulta horários livres de um serviço (até 6 opções, espalhadas por até 14 dias: um dia pode ter mais horários livres que os que vieram). Para ver os horários de um dia só (a pessoa quer aquele dia, ou pede outro horário nele), use apenas_esse_dia; só diga que um dia não tem outro horário livre depois dessa consulta. Cada opção traz o `profissional`: diga o nome junto do horário (se você fala como o próprio profissional, não: "tenho às 9h"). Não reserva nada: proponha ao paciente e espere ele escolher. Se vier `sob_consulta` ou a instrução disser que o profissional combina o dia, não invente horário. Se vier `ferias`, o profissional está de férias: diga ao paciente a data de retorno exatamente como veio.',
     inputSchema: z.object({
       servico: z.string().min(1),
       a_partir_de: z.iso.date().describe('AAAA-MM-DD, no fuso do consultório'),
@@ -113,11 +114,25 @@ interface AvailabilityQuery {
 const DAY_FULL =
   'O dia pedido não tem horário livre. Diga isso e ofereça estas opções dos próximos dias, sem perguntar o serviço de novo.';
 
+/** Spec 05: a day the professional arranges case by case offers no slot and is never invented. */
+const ON_REQUEST =
+  'O profissional combina esse dia caso a caso, por isso não há horário para oferecer. Diga isso, sem inventar horário. Se a pessoa quiser esse dia mesmo assim, use transferir_para_humano; senão ofereça estas opções de outros dias.';
+
 async function offerSlots(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
   const found = await offerSlotsOnce(tx, run, query);
   if (!query.apenas_esse_dia || !('opcoes' in found) || found.opcoes.length > 0) return found;
+  const onRequest = await asksOnRequestDay(tx, query);
   const next = await offerSlotsOnce(tx, run, { ...query, apenas_esse_dia: false });
-  return 'opcoes' in next && next.opcoes.length > 0 ? { ...next, instrucao: DAY_FULL } : found;
+  const note = onRequest ? ON_REQUEST : DAY_FULL;
+  if ('opcoes' in next && next.opcoes.length > 0) return { ...next, instrucao: note };
+  return onRequest ? { ...found, sob_consulta: true, instrucao: ON_REQUEST } : found;
+}
+
+async function asksOnRequestDay(tx: Tx, query: AvailabilityQuery): Promise<boolean> {
+  const wanted = await wantedProfessional(tx, query.profissional);
+  if (!wanted.ok) return false;
+  const [year = 0, month = 0, day = 0] = query.a_partir_de.split('-').map(Number);
+  return dayOnRequest(tx, { professionalId: wanted.id, date: { year, month, day } });
 }
 
 async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
