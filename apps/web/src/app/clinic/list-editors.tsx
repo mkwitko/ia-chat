@@ -39,22 +39,24 @@ export function ServicesEditor() {
         <ServiceList
           services={services.data.services}
           pricesForbidden={services.data.pricesForbidden}
+          footer={
+            <SubPages
+              rows={[
+                {
+                  label: EditorCopy.packagesHeading,
+                  hint: packages ? ClinicCopy.packageCount(packages) : EditorCopy.noPackages,
+                  to: Route.clinicPackages,
+                },
+                {
+                  label: DiscountsCopy.heading,
+                  hint: discountsHint(discounts, discountsOn),
+                  to: Route.clinicDiscounts,
+                },
+              ]}
+            />
+          }
         />
       )}
-      <SubPages
-        rows={[
-          {
-            label: EditorCopy.packagesHeading,
-            hint: packages ? ClinicCopy.packageCount(packages) : EditorCopy.noPackages,
-            to: Route.clinicPackages,
-          },
-          {
-            label: DiscountsCopy.heading,
-            hint: discountsHint(discounts, discountsOn),
-            to: Route.clinicDiscounts,
-          },
-        ]}
-      />
     </EditorScreen>
   );
 }

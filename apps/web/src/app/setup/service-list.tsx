@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ClipboardList, Clock, Stethoscope } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { Button } from '@/components/ui/button';
@@ -21,41 +22,51 @@ type Editing = ReturnType<typeof useEditing>;
 export function ServiceList({
   services,
   pricesForbidden,
-}: Readonly<{ services: Service[]; pricesForbidden: boolean }>) {
+  footer,
+}: Readonly<{ services: Service[]; pricesForbidden: boolean; footer?: ReactNode }>) {
   const edit = useEditing();
-  const adding = edit.editing === NEW_ITEM;
-  const add = () => {
-    edit.open(NEW_ITEM);
-  };
   return (
     <div className="grid gap-4">
       {pricesForbidden && (
         <p className="rounded-xl bg-attention-soft px-4 py-3 text-sm">{Copy.pricesForbidden}</p>
       )}
-      {services.length === 0 && !adding ? (
-        <EmptyState
-          art={EmptyArt.services}
-          title={Copy.emptyTitle}
-          body={Copy.empty}
-          action={
-            <Button size="lg" onClick={add}>
-              {Copy.add}
-            </Button>
-          }
-        />
-      ) : (
-        <ul className={CARD_GRID}>
-          <AnimatePresence initial={false}>
-            {services.map((service, index) => (
-              <ServiceItem key={service.id} service={service} index={index} edit={edit} />
-            ))}
-            <RiseItem key={NEW_ITEM} index={services.length} className={adding ? FULL_ROW : ''}>
-              {adding ? <NewService edit={edit} /> : <AddCard label={Copy.add} onClick={add} />}
-            </RiseItem>
-          </AnimatePresence>
-        </ul>
-      )}
+      <ServiceCards services={services} edit={edit} />
+      {/* Hidden while a form is open, so "Pacotes" is not read as the next step before "Salvar". */}
+      {edit.editing === null && footer}
     </div>
+  );
+}
+
+function ServiceCards({ services, edit }: Readonly<{ services: Service[]; edit: Editing }>) {
+  const adding = edit.editing === NEW_ITEM;
+  const add = () => {
+    edit.open(NEW_ITEM);
+  };
+  if (services.length === 0 && !adding) {
+    return (
+      <EmptyState
+        art={EmptyArt.services}
+        title={Copy.emptyTitle}
+        body={Copy.empty}
+        action={
+          <Button size="lg" onClick={add}>
+            {Copy.add}
+          </Button>
+        }
+      />
+    );
+  }
+  return (
+    <ul className={CARD_GRID}>
+      <AnimatePresence initial={false}>
+        {services.map((service, index) => (
+          <ServiceItem key={service.id} service={service} index={index} edit={edit} />
+        ))}
+        <RiseItem key={NEW_ITEM} index={services.length} className={adding ? FULL_ROW : ''}>
+          {adding ? <NewService edit={edit} /> : <AddCard label={Copy.add} onClick={add} />}
+        </RiseItem>
+      </AnimatePresence>
+    </ul>
   );
 }
 
