@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
-// Mirrors apps/api/src/features/feature-routes.ts (contract in spec 10, "Recursos").
+// Mirrors apps/api/src/features/feature-routes.ts (contract in spec 10, "Recursos", now on each topic screen).
 
 export const FEATURES_PATH = '/api/features';
 const PUT = 'PUT';

@@ -12,7 +12,7 @@ export const GrowthPath = {
 const PUT = 'PUT';
 
 export interface LeadFollowUpView {
-  /** On/off lives in Recursos (H-56); shown here. */
+  /** On/off is the feature switch (H-56); shown here. */
   feature: FeatureState;
   days: number;
   /** Null until the owner approves a text. */
@@ -39,7 +39,7 @@ export function useSaveLeadFollowUp() {
 }
 
 export interface ReviewRequestView {
-  /** On/off lives in Recursos (H-56); shown here. */
+  /** On/off is the feature switch (H-56); shown here. */
   feature: FeatureState;
   delayHours: number;
   /** From the business profile; null means nothing goes out. */

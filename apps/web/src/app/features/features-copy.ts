@@ -1,4 +1,4 @@
-// Panel copy in pt-BR for Conta › Recursos (H-51): each feature in plain words, for the owner.
+// Panel copy in pt-BR for each feature switch (H-51, H-56), in plain words, for the owner.
 
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
@@ -6,19 +6,8 @@ import { FeatureKey } from './features-api';
 
 export const FeaturesCopy = defineMessages({
   [Locale.ptBR]: {
-    title: 'Recursos',
-    hint: 'O que o assistente faz por você',
-    intro: 'Ligue ou desligue o que o assistente faz. Desligar não apaga nada.',
-    loadFailed: 'Não conseguimos carregar os recursos. Confira a conexão e tente de novo.',
-    inPlan: (plan: string) => `Disponível no plano ${plan}`,
     planTag: (plan: string) => `Plano ${plan}`,
-    yours: 'No seu plano',
-    others: 'Em outros planos',
     seePlans: 'Ver planos',
-    status: { on: 'Ligado.', off: 'Desligado.', change: 'Ligar ou desligar em Recursos' },
-    configure: 'Configurar',
-    configureServices: 'Escolher os dias em Serviços',
-    open: 'Abrir relatório',
     items: {
       [FeatureKey.audioTranscription]: {
         label: 'Entender áudios',
@@ -70,7 +59,7 @@ export const FeaturesCopy = defineMessages({
       },
       [FeatureKey.returnAlert]: {
         label: 'Lembrar o cliente de voltar',
-        hint: 'Passados os dias que você escolher em cada serviço, o cliente que não tem horário marcado recebe uma única mensagem convidando a voltar. Não vai a quem pediu para parar de receber mensagens.',
+        hint: 'Passados os dias que você escolher em Mensagens automáticas, o cliente que não tem horário marcado recebe uma única mensagem convidando a voltar. Não vai a quem pediu para parar de receber mensagens.',
       },
       [FeatureKey.noShowRiskReminder]: {
         label: 'Lembrete extra para quem costuma faltar',

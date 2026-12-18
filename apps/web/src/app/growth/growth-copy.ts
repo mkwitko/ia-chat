@@ -5,7 +5,7 @@ export const GrowthCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Mensagens automáticas',
     intro:
-      'Mensagens que o assistente manda por conta própria, uma só vez, e só se você ligar em Recursos. Aqui você decide quando e o que ele diz.',
+      'Mensagens que o assistente manda por conta própria, uma só vez, e só se você ligar. Cada uma tem o seu interruptor. Aqui você decide quando e o que ele diz.',
     followUp: {
       heading: 'Retomar quem não marcou',
       toggleHint:

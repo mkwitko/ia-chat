@@ -50,7 +50,6 @@ export const Route = {
   importReview: '/mais/consultorio/whatsapp/revisar-importacao',
   account: '/mais/conta',
   accountNotifications: '/mais/conta/avisos',
-  accountFeatures: '/mais/conta/recursos',
   configText: '/mais/conta/falar',
   referral: '/mais/conta/indique-e-ganhe',
   usage: '/mais/conta/plano-e-uso',

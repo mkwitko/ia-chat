@@ -13,6 +13,8 @@ export const AssistantSummaryCopy = defineMessages({
     intro: 'Como o assistente conversa com os pacientes e o que ele sabe responder.',
     howHeading: 'Como ele responde',
     whatHeading: 'O que ele sabe e envia',
+    abilitiesHeading: 'O que ele entende',
+    advancedSummary: 'Avançado',
     autonomy: 'Quanto o assistente faz sozinho',
     identity: 'Como ele se apresenta',
     playbook: 'Roteiro de atendimento',

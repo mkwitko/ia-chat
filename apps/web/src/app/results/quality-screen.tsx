@@ -12,7 +12,7 @@ import { QualityCopy as Copy } from './quality-copy';
 import { ResultsCopy } from './results-copy';
 import { durationOf, rateOf } from './results-model';
 
-/** Spec 10, "Resultados › Qualidade da semana": only when the Pro feature is on (Recursos). */
+/** Spec 10, "Resultados › Qualidade da semana": only when the Pro feature is on (feature switch). */
 export function QualityLink() {
   if (!useFeatureOn(FeatureKey.qualityReport)) return null;
   return (

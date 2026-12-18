@@ -10,7 +10,7 @@ export const DiscountsCopy = defineMessages({
       'O assistente só fala de desconto que estiver aqui, com o valor já calculado. Pedido de outro desconto continua indo para você.',
     rowEmpty: 'Nenhum ainda. Opcional.',
     count: (count: number) => (count === 1 ? '1 desconto' : `${String(count)} descontos`),
-    off: 'Desligado em Recursos: o assistente ainda não oferece',
+    off: 'Desligado: o assistente ainda não oferece',
     emptyTitle: 'Ofereça descontos com regra',
     empty:
       'Cadastre um desconto, por exemplo 10% à vista. O assistente só o oferece a quem perguntar e se encaixar na condição.',

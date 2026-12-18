@@ -6,11 +6,11 @@ import { Route } from '@/routes';
 import { feedback } from '../setup/feedback';
 import { useSaveReviewRequest, type ReviewRequestView } from './growth-api';
 import { GrowthCopy, REVIEW_HOUR_OPTIONS } from './growth-copy';
-import { FeatureStatus } from '../features/feature-status';
+import { FeatureSwitch } from '../features/feature-switch';
 
 const Copy = GrowthCopy.review;
 
-/** M-12: the delay; the link comes from the business profile; on/off is in Recursos (H-56). */
+/** M-12: the delay; the link comes from the business profile; on/off is the switch on this screen (H-56). */
 export function ReviewRequestSection({ view }: Readonly<{ view: ReviewRequestView }>) {
   const save = useSaveReviewRequest();
   const [hours, setHours] = useState(view.delayHours);
@@ -26,7 +26,7 @@ export function ReviewRequestSection({ view }: Readonly<{ view: ReviewRequestVie
     >
       <LinkStatus link={view.reviewLink} />
       <p className="text-sm text-muted-foreground">{Copy.toggleHint}</p>
-      <FeatureStatus state={view.feature} />
+      <FeatureSwitch feature={view.feature.feature} />
       <HoursSelect value={hours} onChange={setHours} />
       <Button
         type="submit"

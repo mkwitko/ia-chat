@@ -246,6 +246,8 @@ Visual (decisão do dono, 03/12/2026, "melhorar todas telas do assistente"): o r
 
 ### Recursos
 
+**Decisão do dono, 19/12/2026 (H-207): a tela `/mais/conta/recursos` deixou de existir.** O catálogo e a API abaixo seguem; cada interruptor mora na tela do seu assunto: cartões de Mensagens automáticas (o do "Perguntar como foi" logo abaixo deles), lembretes extras e botões no cartão de lembretes, "Resumo do dia" em Avisos, descontos em Descontos, e em Assistente "O que ele entende" (áudio, documento, pedido médico) e "Avançado" (saldo de pacotes, dinheiro recuperado, relatório de qualidade, etiquetas). Recurso fora do plano aparece com o plano que o tem. Ler o texto abaixo como descrição do catálogo, não de uma tela.
+
 `/mais/conta/recursos` (H-51, decisão do dono de 26/11/2026). Só o dono vê a linha em Conta e a tela. Uma lista com um interruptor por recurso do catálogo ([01](01-produto-e-planos.md), "Recursos"), nome e uma frase em palavras simples. Recurso fora do plano aparece desligado e travado, com "Disponível no plano X"; sem botão de compra nem aviso repetido. Cada toque salva na hora. Abaixo do interruptor, quando o recurso tem o que configurar, um link leva à tela dele ("Retomar quem não marcou" e "Pedir avaliação": "Configurar", que abre Mensagens automáticas). Decisão do dono de 30/11/2026 (H-56): é o único lugar que liga e desliga; as telas que configuram um recurso só mostram o estado e apontam para cá. Com "Saldo de pacotes" desligado, a ficha do cliente não mostra Pacotes e o Início não lista pacotes acabando; com "Dinheiro recuperado" desligado, Resultados não mostra o bloco nem o detalhe por semana.
 
 Contrato da API (estável; o assistente de configuração também usa):
