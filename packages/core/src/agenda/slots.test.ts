@@ -143,3 +143,36 @@ describe('toLocalIso', () => {
     );
   });
 });
+
+describe('days on request and hours of one date', () => {
+  const MONDAY_4 = { year: 2027, month: 1, day: 4 };
+
+  it('offers nothing on a weekday on request', () => {
+    expect(starts(query({ onRequest: { weekdays: [MONDAY], dates: [] } }))).toEqual([]);
+  });
+
+  it('offers nothing on a date on request, and keeps the other Mondays', () => {
+    const wide = { to: new Date('2027-01-15T12:00:00Z') };
+    const slots = starts(query({ ...wide, onRequest: { weekdays: [], dates: [MONDAY_4] } }));
+    expect(slots[0]).toBe('2027-01-11T12:00:00.000Z');
+    expect(slots.some((slot) => slot.startsWith('2027-01-04'))).toBe(false);
+  });
+
+  it('uses the hours of a date instead of the weekly ones', () => {
+    const dayOverrides = [
+      { date: MONDAY_4, windows: [{ startMinute: 14 * 60, endMinute: 16 * 60 }] },
+    ];
+    expect(starts(query({ dayOverrides }))).toEqual([
+      '2027-01-04T17:00:00.000Z',
+      '2027-01-04T18:00:00.000Z',
+    ]);
+  });
+
+  it('opens a date even when the weekday has no weekly window', () => {
+    const tuesday = { year: 2027, month: 1, day: 5 };
+    const dayOverrides = [
+      { date: tuesday, windows: [{ startMinute: 9 * 60, endMinute: 10 * 60 }] },
+    ];
+    expect(starts(query({ dayOverrides }))).toContain('2027-01-05T12:00:00.000Z');
+  });
+});

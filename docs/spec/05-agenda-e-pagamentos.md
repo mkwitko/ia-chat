@@ -44,6 +44,15 @@ Implementado em 26/11/2026 (H-45; substitui a transferência de H-38).
 - Google Agenda por profissional (H-45, implementado em 01/12/2026): cada profissional conecta o próprio Google (uma linha de `calendar_integrations` por profissional, chave única `(tenant_id, professional_id)`, chave estrangeira composta com o profissional e `ON DELETE CASCADE`). A ocupação lida e o evento gravado são os do profissional do agendamento; quem não conectou usa só as regras do painel. Remarcar apaga o evento no Google do profissional antigo e grava no do novo. Token revogado de um profissional marca só a conexão dele (`needs_reconnect`); os outros continuam. A migração deu a conexão que já existia ao primeiro profissional, que era quem ela atendia.
 - Quantidade por plano: Essencial, Consultório e Pro, um profissional; Clínica inclui dois e aceita extras (R$ 147 cada, `EXTRA_PROFESSIONAL`). Criar além do limite devolve 409 `plan_limit`. Cobrança do extra: ver "Assinatura do SaaS" (H-67).
 
+### Dias sob consulta e horários por data (decisão do dono, 19/12/2026)
+
+Pedido do piloto: dias que o profissional combina caso a caso e horários que mudam de semana em semana, sem duplicar a configuração dos dias.
+
+- **Sob consulta:** vale por dia da semana (toda segunda) ou por data. O dia não gera horários; o assistente diz que esse dia o profissional combina e passa a conversa a ele (mesma regra de `transferir_para_humano`), sem inventar horário. Não confunde com folga: folga bloqueia e avisa que não atende.
+- **Horários por data:** uma data pode ter janelas próprias, que **substituem** as semanais só naquela data. Sem janela própria vale a semana. A antecedência e o intervalo entre horários vêm da regra semanal.
+- Função pura `availableSlots` ganha `dayOverrides` e `onRequest` (`packages/core/src/agenda/day-rules.ts`), com testes. Ainda não há tabela, API nem tela; vêm em PRs seguintes (`availability_overrides` e `availability_on_request`, com `tenant_id` e RLS).
+- Padrão conservador: um dia sob consulta nunca vira horário oferecido por engano; na dúvida, o assistente transfere.
+
 ### Cálculo de disponibilidade
 
 Função pura `availableSlots(rules, timeOff, appointments, externalBusy, service, range, now)`:
