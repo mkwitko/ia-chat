@@ -7,7 +7,7 @@ import { FormActions } from '../setup/fields';
 import { AvailabilityCopy as Copy } from './agenda-copy';
 import { useSaveRules, type RuleWindow } from './agenda-api';
 import { hoursSummary } from '../clinic/clinic-model';
-import { QuickHours } from './quick-hours';
+import { CopyDay } from './copy-day';
 import { WeekPreview } from './week-preview';
 import { NEW_WINDOW, startingRules, WEEK_ORDER, validWindows } from './rules-model';
 
@@ -42,7 +42,6 @@ export function RulesEditor(props: Readonly<EditorProps>) {
       }}
     >
       <WeekPreview rules={rules} />
-      <QuickHours rules={rules} onChange={setRules} />
       <WeekList rules={rules} onChange={setRules} />
       {!valid && (
         <p role="alert" className="text-sm text-danger">
@@ -117,13 +116,16 @@ function WeekdayRow({ weekday, rules, onChange }: Readonly<RowProps>) {
           />
         ))}
       </div>
-      <AddWindow
-        name={name}
-        label={mine.length === 0 ? Copy.openDay : Copy.addBreak}
-        onAdd={() => {
-          onChange([...rules, { weekday, ...NEW_WINDOW }]);
-        }}
-      />
+      <div className="flex flex-wrap gap-1">
+        <AddWindow
+          name={name}
+          label={mine.length === 0 ? Copy.openDay : Copy.addBreak}
+          onAdd={() => {
+            onChange([...rules, { weekday, ...NEW_WINDOW }]);
+          }}
+        />
+        <CopyDay weekday={weekday} rules={rules} onChange={onChange} />
+      </div>
     </li>
   );
 }
