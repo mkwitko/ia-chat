@@ -1,23 +1,24 @@
 // What the professional configures: services, hours, places, knowledge.
 
 model Professional {
-  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId         String   @map("tenant_id") @db.Uuid
-  name             String
-  toneOfVoice      String?  @map("tone_of_voice")
-  messageExamples  String[] @default([]) @map("message_examples")
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  name            String
+  toneOfVoice     String?  @map("tone_of_voice")
+  messageExamples String[] @default([]) @map("message_examples")
   /// The four tone questions as answered in the panel; tone_of_voice is derived from them.
-  toneAnswers      Json     @default("{}") @map("tone_answers")
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  toneAnswers     Json     @default("{}") @map("tone_answers")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
-  availabilityRules AvailabilityRule[]    @relation("AvailabilityRule_professional")
-  timeOffs          TimeOff[]             @relation("TimeOff_professional")
-  appointments      Appointment[]         @relation("Appointment_professional")
-  services          ProfessionalService[] @relation("ProfessionalService_professional")
-  calendar          CalendarIntegration[] @relation("CalendarIntegration_professional")
+  availabilityRules AvailabilityRule[]      @relation("AvailabilityRule_professional")
+  timeOffs          TimeOff[]               @relation("TimeOff_professional")
+  exceptions        AvailabilityException[] @relation("AvailabilityException_professional")
+  appointments      Appointment[]           @relation("Appointment_professional")
+  services          ProfessionalService[]   @relation("ProfessionalService_professional")
+  calendar          CalendarIntegration[]   @relation("CalendarIntegration_professional")
 
   @@unique([tenantId, id])
   @@map("professionals")
@@ -105,23 +106,23 @@ enum ChannelStatus {
 }
 
 model Service {
-  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId         String   @map("tenant_id") @db.Uuid
-  name             String
-  durationMinutes  Int      @map("duration_minutes")
-  priceCents       Int      @map("price_cents")
+  id                 String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId           String   @map("tenant_id") @db.Uuid
+  name               String
+  durationMinutes    Int      @map("duration_minutes")
+  priceCents         Int      @map("price_cents")
   /// H-80: short logistics the assistant may quote; never clinical guidance. Null = not filled.
-  whatToBring        String? @map("what_to_bring")
+  whatToBring        String?  @map("what_to_bring")
   preparation        String?
   attire             String?
   /// H-80: this service's own rule; null falls back to the clinic-wide one in business_profile.
-  cancellationPolicy String? @map("cancellation_policy")
+  cancellationPolicy String?  @map("cancellation_policy")
   /// H-104: invite the client back this many days after the last attended visit; null = off.
-  returnAfterDays  Int?     @map("return_after_days")
-  visibleToPatient Boolean  @default(true) @map("visible_to_patient")
-  active           Boolean  @default(true)
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  returnAfterDays    Int?     @map("return_after_days")
+  visibleToPatient   Boolean  @default(true) @map("visible_to_patient")
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
@@ -191,6 +192,31 @@ model TimeOff {
   @@map("time_off")
 }
 
+/// Spec 05, "Dias sob consulta e horários por data": `on_request` is a weekday or a date the
+/// professional arranges case by case; `hours` is one window of a single date that replaces the weekly ones.
+model AvailabilityException {
+  id             String                    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId       String                    @map("tenant_id") @db.Uuid
+  professionalId String                    @map("professional_id") @db.Uuid
+  kind           AvailabilityExceptionKind
+  weekday        Int?                      @db.SmallInt
+  onDate         DateTime?                 @map("on_date") @db.Date
+  startTime      DateTime?                 @map("start_time") @db.Time(0)
+  endTime        DateTime?                 @map("end_time") @db.Time(0)
+  createdAt      DateTime                  @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  professional Professional @relation("AvailabilityException_professional", fields: [tenantId, professionalId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, professionalId, onDate])
+  @@map("availability_exceptions")
+}
+
+enum AvailabilityExceptionKind {
+  on_request
+  hours
+}
+
 enum TimeOffKind {
   block
   vacation
@@ -214,11 +240,11 @@ model Location {
 }
 
 model KnowledgeItem {
-  id        String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId  String          @map("tenant_id") @db.Uuid
-  question  String
-  answer    String?
-  source    KnowledgeSource @default(manual)
+  id         String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId   String          @map("tenant_id") @db.Uuid
+  question   String
+  answer     String?
+  source     KnowledgeSource @default(manual)
   active     Boolean         @default(true)
   /// H-78: the material an approved draft came from; cleared when that material is removed.
   /// The API checks the id under RLS before linking.

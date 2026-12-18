@@ -50,7 +50,7 @@ Pedido do piloto: dias que o profissional combina caso a caso e horários que mu
 
 - **Sob consulta:** vale por dia da semana (toda segunda) ou por data. O dia não gera horários; o assistente diz que esse dia o profissional combina e passa a conversa a ele (mesma regra de `transferir_para_humano`), sem inventar horário. Não confunde com folga: folga bloqueia e avisa que não atende.
 - **Horários por data:** uma data pode ter janelas próprias, que **substituem** as semanais só naquela data. Sem janela própria vale a semana. A antecedência e o intervalo entre horários vêm da regra semanal.
-- Função pura `availableSlots` ganha `dayOverrides` e `onRequest` (`packages/core/src/agenda/day-rules.ts`), com testes. Ainda não há tabela, API nem tela; vêm em PRs seguintes (`availability_overrides` e `availability_on_request`, com `tenant_id` e RLS).
+- Função pura `availableSlots` ganha `dayOverrides` e `onRequest` (`packages/core/src/agenda/day-rules.ts`), com testes. Tabela `availability_exceptions` (`kind` `on_request` ou `hours`; `on_request` é um dia da semana OU uma data, `hours` é uma janela de uma data; com `tenant_id`, RLS e checagem de formato). API `GET`/`PUT /api/availability/exceptions` (o conjunto é salvo inteiro, como os horários semanais; só dono e profissional alteram, auditado); `slotsIn` lê as exceções do profissional. Assistente e tela vêm em PRs seguintes.
 - Padrão conservador: um dia sob consulta nunca vira horário oferecido por engano; na dúvida, o assistente transfere.
 
 ### Cálculo de disponibilidade

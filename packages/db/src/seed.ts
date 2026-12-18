@@ -75,6 +75,9 @@ async function seedSetup(tx: Tx, tenantId: string): Promise<Ids> {
     data: { tenantId, professionalId, serviceId: service.id },
   });
   await tx.timeOff.create({ data: { tenantId, professionalId, ...FIXTURE.timeOff } });
+  await tx.availabilityException.create({
+    data: { tenantId, professionalId, ...FIXTURE.availabilityException },
+  });
   await tx.knowledgeItem.create({ data: { tenantId, ...FIXTURE.knowledge } });
   const contact = await tx.contact.create({
     data: { tenantId, bsuid: `BR.${tenantId}`, ...FIXTURE.contact },

@@ -10,6 +10,7 @@ import type { Tx } from '../index.ts';
 import { externalBusyOf, type Calendars } from '../calendar/link.ts';
 import { AgendaFailure, AgendaError } from './types.ts';
 import { heldSlots } from './holds.ts';
+import { loadExceptions } from './exceptions.ts';
 
 const MINUTES_PER_HOUR = 60;
 const NOT_CANCELLED = { not: AppointmentStatus.cancelled };
@@ -58,7 +59,7 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
   const { professionalId, from, to, calendar, forContactId, ...query } = window;
   const longest = window.durationMinutes * MS_PER_MINUTE;
   const end = new Date(to.getTime() + longest);
-  const [rules, timeOffs, booked, externalBusy, held] = await Promise.all([
+  const [rules, timeOffs, booked, externalBusy, held, exceptions] = await Promise.all([
     tx.availabilityRule.findMany({ where: { professionalId } }),
     tx.timeOff.findMany({ where: { professionalId, startsAt: { lt: to }, endsAt: { gt: from } } }),
     tx.appointment.findMany({
@@ -73,6 +74,7 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
     forContactId
       ? heldSlots(tx, { from, to: end, now: window.now, exceptContactId: forContactId })
       : [],
+    loadExceptions(tx, { professionalId, from, to }),
   ]);
   return availableSlots({
     rules: rules.map(toRule),
@@ -82,6 +84,7 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
       ...held.map(({ start, end: until }) => ({ start, end: until })),
     ],
     externalBusy,
+    ...exceptions,
     from,
     to,
     ...query,

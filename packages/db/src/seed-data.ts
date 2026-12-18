@@ -21,6 +21,7 @@ export const FIXTURE = {
     endsAt: new Date('2027-01-02T00:00:00Z'),
     reason: 'Feriado',
   },
+  availabilityException: { kind: 'on_request' as const, weekday: 6 },
   knowledge: { question: 'Tem estacionamento?', answer: 'Sim, conveniado na rua.' },
   contact: { phoneE164: '+5511900000001', phoneKey: '+551100000001', name: 'Paciente Fictício' },
   message: { text: 'Oi, quanto custa a sessão?' },
