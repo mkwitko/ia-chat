@@ -24,7 +24,6 @@ export const Route = {
   more: '/mais',
   assistant: '/mais/assistente',
   assistantAutonomy: '/mais/assistente/autonomia',
-  assistantIdentity: '/mais/assistente/apresentacao',
   assistantPlaybook: '/mais/assistente/roteiro',
   assistantAnamnesis: '/mais/assistente/anamnese',
   assistantPrereg: '/mais/assistente/cadastro',
