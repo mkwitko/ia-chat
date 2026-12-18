@@ -7,7 +7,11 @@ import type { LeadFollowUpView, ReviewRequestView } from './growth-api';
 
 /** Which detail the hub opens in place (`?editar=`), for the two configured here. */
 export const EDIT_PARAM = 'editar';
-export const EditTarget = { followUp: 'retomar', review: 'avaliacao' } as const;
+export const EditTarget = {
+  followUp: 'retomar',
+  review: 'avaliacao',
+  reminders: 'lembretes',
+} as const;
 export type EditTarget = (typeof EditTarget)[keyof typeof EditTarget];
 
 export const Automation = {
@@ -21,7 +25,7 @@ export const Automation = {
 } as const;
 export type Automation = (typeof Automation)[keyof typeof Automation];
 
-/** How the card is on: always, a state (switched in Recursos, H-56, or set elsewhere), or not in the plan. */
+/** How the card is on: always, a state (switched on the card, or set elsewhere), or not in the plan. */
 export const ControlKind = {
   always: 'always',
   status: 'status',
@@ -30,7 +34,7 @@ export const ControlKind = {
 
 export type Control =
   | { kind: typeof ControlKind.always }
-  | { kind: typeof ControlKind.status; on: boolean; inRecursos: boolean }
+  | { kind: typeof ControlKind.status; on: boolean; feature: FeatureKey | null }
   | { kind: typeof ControlKind.locked; plan: string };
 
 export interface AutomationCard {
@@ -54,10 +58,10 @@ export interface HubData {
 
 const editHere = (target: EditTarget) => `?${new URLSearchParams({ [EDIT_PARAM]: target })}`;
 
-/** A plan feature: locked outside the plan, else its state; on/off lives only in Recursos (H-56). */
+/** A plan feature: locked outside the plan, else its state, switched on the card itself. */
 function featureControl(state: FeatureState | undefined): Control {
   if (!state?.included) return { kind: ControlKind.locked, plan: state?.plan ?? '' };
-  return { kind: ControlKind.status, on: state.enabled, inRecursos: true };
+  return { kind: ControlKind.status, on: state.enabled, feature: state.feature };
 }
 
 type Find = (key: FeatureKey) => FeatureState | undefined;
@@ -71,7 +75,6 @@ function appointmentCards({ reminders }: HubData): AutomationCard[] {
       when: items.confirmation.when,
       preview: reminders.preview.confirmation,
       control: { kind: ControlKind.always },
-      edit: Route.accountNotifications,
     },
     {
       key: Automation.reminders,
@@ -81,9 +84,9 @@ function appointmentCards({ reminders }: HubData): AutomationCard[] {
       control: {
         kind: ControlKind.status,
         on: reminders.offsetsMinutes.length > 0,
-        inRecursos: false,
+        feature: null,
       },
-      edit: Route.accountNotifications,
+      edit: editHere(EditTarget.reminders),
     },
   ];
 }
