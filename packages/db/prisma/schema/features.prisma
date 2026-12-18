@@ -3,10 +3,10 @@
 
 /// One owner choice. Never turns on a feature outside the plan (the API refuses, the readers ignore).
 model FeatureSetting {
-  tenantId  String   @map("tenant_id") @db.Uuid
+  tenantId  String     @map("tenant_id") @db.Uuid
   feature   FeatureKey
   enabled   Boolean
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  updatedAt DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 

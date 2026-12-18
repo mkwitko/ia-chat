@@ -4,18 +4,18 @@
 /// One package a client bought, as the owner recorded it. Name, sessions and price are copied from
 /// the business profile at the time, so a later profile edit does not change the client's balance.
 model ClientPackage {
-  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId    String   @map("tenant_id") @db.Uuid
-  contactId   String   @map("contact_id") @db.Uuid
-  name        String
-  sessions    Int
-  priceCents  Int      @map("price_cents")
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  contactId       String   @map("contact_id") @db.Uuid
+  name            String
+  sessions        Int
+  priceCents      Int      @map("price_cents")
   /// Local date of the purchase, as the owner typed it.
-  purchasedOn DateTime @map("purchased_on") @db.Date
-  paid        Boolean  @default(false)
+  purchasedOn     DateTime @map("purchased_on") @db.Date
+  paid            Boolean  @default(false)
   /// H-135: copied from the profile package; N days after the last session the return alert goes.
-  returnAfterDays Int? @map("return_after_days")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  returnAfterDays Int?     @map("return_after_days")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   contact Contact        @relation("ClientPackage_contact", fields: [tenantId, contactId], references: [tenantId, id], onDelete: Restrict)

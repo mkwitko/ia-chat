@@ -35,10 +35,10 @@ model Appointment {
   rescheduledFrom Appointment? @relation("Appointment_rescheduled", fields: [tenantId, rescheduledFromId], references: [tenantId, id], onDelete: Restrict)
   rescheduledTo   Appointment? @relation("Appointment_rescheduled")
 
-  scheduledMessages ScheduledMessage[] @relation("ScheduledMessage_appointment")
-  packageEntries    PackageEntry[]     @relation("PackageEntry_appointment")
-  anamnesisForms    AnamnesisForm[]    @relation("AnamnesisForm_appointment")
-  bookingLinks      BookingLink[]      @relation("BookingLink_appointment")
+  scheduledMessages ScheduledMessage[]     @relation("ScheduledMessage_appointment")
+  packageEntries    PackageEntry[]         @relation("PackageEntry_appointment")
+  anamnesisForms    AnamnesisForm[]        @relation("AnamnesisForm_appointment")
+  bookingLinks      BookingLink[]          @relation("BookingLink_appointment")
   satisfaction      SatisfactionResponse[] @relation("SatisfactionResponse_appointment")
 
   @@unique([tenantId, id])
