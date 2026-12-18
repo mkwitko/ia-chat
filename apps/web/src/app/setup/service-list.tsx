@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ClipboardList, Clock, Stethoscope } from 'lucide-react';
+import { Clock, Stethoscope } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { confirmRemove } from '@/components/ui/confirm-dialog';
@@ -9,8 +9,6 @@ import { EmptyState } from '../screens/empty-state';
 import { AddCard, CARD_GRID, FULL_ROW, PriceCard } from '../screens/price-card';
 import { RiseItem } from '../screens/rise';
 import { feedback } from './feedback';
-import { DETAIL_KEYS, filledCount } from './service-details';
-import { ServiceDetailsCopy } from './service-details-copy';
 import { ServiceForm } from './service-form';
 import { useArchiveService, useCreateService, useUpdateService, type Service } from './setup-api';
 import { ServicesCopy as Copy } from './setup-copy';
@@ -125,11 +123,7 @@ function ServiceItem({ service, index, edit }: Readonly<ItemProps>) {
   );
 }
 
-/** Duration and how many of the four details are filled (H-80). */
+/** Duration of the service. */
 const chipsOf = (service: Service) => [
   { icon: Clock, label: Copy.minutes(service.durationMinutes) },
-  {
-    icon: ClipboardList,
-    label: ServiceDetailsCopy.detailsCount(filledCount(service), DETAIL_KEYS.length),
-  },
 ];

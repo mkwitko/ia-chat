@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { centsToInput, maskReais, parseReais } from '@/lib/money';
 import { FormActions, MaskedField, TextField } from './fields';
-import { detailsOf, type DetailKey } from './service-details';
-import { ServiceDetailsFields } from './service-details-fields';
 import { ReturnAfterField } from './return-after-field';
 import type { ServiceInput } from './setup-api';
 import { ServicesCopy as Copy } from './setup-copy';
@@ -45,7 +43,6 @@ export function ServiceForm(props: Readonly<ServiceFormProps>) {
       <ServiceNumbers form={form} />
       <ReturnAfterField value={form.returnAfter} onChange={form.setReturnAfter} />
       <VisibleCheckbox checked={form.visible} onChange={form.setVisible} />
-      <ServiceDetailsFields details={form.details} onChange={form.setDetail} />
       <FormActions
         pending={pending}
         disabled={form.input() === null}
@@ -62,19 +59,15 @@ function useServiceForm(initial: ServiceInput | undefined) {
   const [price, setPrice] = useState(initial ? centsToInput(initial.priceCents) : NO_PRICE);
   const [visible, setVisible] = useState(initial?.visibleToPatient ?? true);
   const [returnAfter, setReturnAfter] = useState<number | null>(initial?.returnAfterDays ?? null);
-  const [details, setDetails] = useState(detailsOf(initial));
-  const setDetail = (key: DetailKey, value: string) => {
-    setDetails({ ...details, [key]: value });
-  };
   const input = (): ServiceInput | null => {
     const priceCents = parseReais(price);
     if (priceCents === null || !name.trim()) return null;
     const base = { name, durationMinutes: Number(minutes), priceCents, visibleToPatient: visible };
-    return { ...base, returnAfterDays: returnAfter, ...details };
+    return { ...base, returnAfterDays: returnAfter };
   };
   return {
     ...{ name, setName, minutes, setMinutes, price, setPrice },
-    ...{ visible, setVisible, details, setDetail, input, returnAfter, setReturnAfter },
+    ...{ visible, setVisible, input, returnAfter, setReturnAfter },
   };
 }
 
