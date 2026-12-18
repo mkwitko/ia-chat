@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { Route } from '@/routes';
 import { CardSkeleton } from '@/components/ui/skeleton';
+import { RemindersCard } from '../account-settings/reminders-card';
 import { useReminders } from '../account-settings/reminders-api';
 import { useFeatures } from '../features/features-api';
 import { LoadError } from '../inbox/query-states';
@@ -23,6 +24,7 @@ import { RecoverySection } from './recovery-section';
 export function GrowthScreen() {
   const [params] = useSearchParams();
   const editing = params.get(EDIT_PARAM);
+  if (editing === EditTarget.reminders) return <RemindersScreen />;
   if (editing === EditTarget.followUp || editing === EditTarget.review)
     return <EditScreen target={editing} />;
   return (
@@ -105,6 +107,24 @@ function EditScreen({ target }: Readonly<{ target: EditTarget }>) {
         </div>
       )}
       {target === EditTarget.review && review.data && <ReviewRequestSection view={review.data} />}
+    </EditorScreen>
+  );
+}
+
+/** The reminders before the appointment: which ones go out, on their own page. */
+function RemindersScreen() {
+  const reminders = useReminders();
+  return (
+    <EditorScreen
+      title={AutomationCopy.items.reminders.title}
+      back={{ to: Route.growth, label: AutomationCopy.back }}
+      bare
+    >
+      {reminders.isPending && <CardSkeleton />}
+      {reminders.isError && (
+        <LoadError message={Copy.loadFailed} onRetry={() => void reminders.refetch()} />
+      )}
+      {reminders.data && <RemindersCard view={reminders.data} index={0} />}
     </EditorScreen>
   );
 }

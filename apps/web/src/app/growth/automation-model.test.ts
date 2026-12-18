@@ -54,10 +54,14 @@ describe('automationCards', () => {
     expect(card(base, Automation.reactivation).control.kind).toBe('locked');
   });
 
-  it('shows the state of a feature in the plan, switched only in Recursos (H-56)', () => {
-    const on = { kind: ControlKind.status, on: true, inRecursos: true };
+  it('shows the state of a feature in the plan, with the feature to switch', () => {
+    const on = { kind: ControlKind.status, on: true, feature: FeatureKey.leadFollowUp };
     expect(card(base, Automation.followUp).control).toEqual(on);
-    expect(card(base, Automation.noShow).control).toEqual({ ...on, on: false });
+    expect(card(base, Automation.noShow).control).toEqual({
+      kind: ControlKind.status,
+      on: false,
+      feature: FeatureKey.noShowFollowUp,
+    });
   });
 
   it('warns while the follow-up text is not approved and previews the suggestion', () => {
@@ -74,7 +78,7 @@ describe('automationCards', () => {
     expect(card(none, Automation.reminders).control).toEqual({
       kind: ControlKind.status,
       on: false,
-      inRecursos: false,
+      feature: null,
     });
   });
 

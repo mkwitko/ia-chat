@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils';
 import { Route } from '@/routes';
 import { MessagePreview } from '../account-settings/notice-card';
 import { PLAN_LABEL } from '../billing/billing-copy';
-import { FeaturesCopy } from '../features/features-copy';
+import { useSaveFeature, type FeatureKey } from '../features/features-api';
+import { notifySaveError } from '../setup/feedback';
 import { RiseItem } from '../screens/rise';
 import { AutomationArt } from './automation-art';
 import { AutomationCopy as Copy } from './automation-copy';
@@ -40,10 +41,8 @@ function Heading({ card }: Readonly<{ card: Card }>) {
         <StatePill control={control} />
       </h3>
       <p className="text-sm text-muted-foreground">{card.when}</p>
-      {control.kind === ControlKind.status && control.inRecursos && (
-        <Link to={Route.accountFeatures} className="text-sm underline underline-offset-4">
-          {FeaturesCopy.status.change}
-        </Link>
+      {control.kind === ControlKind.status && control.feature && (
+        <FeatureSwitch feature={control.feature} on={control.on} title={card.title} />
       )}
     </div>
   );
@@ -83,5 +82,30 @@ function Footer({ card }: Readonly<{ card: Card }>) {
     <Button asChild variant="outline" className="justify-self-start">
       <Link to={to}>{card.control.kind === ControlKind.locked ? Copy.seePlans : Copy.edit}</Link>
     </Button>
+  );
+}
+
+/** On or off in place: no trip to another screen to switch a message. */
+function FeatureSwitch({
+  feature,
+  on,
+  title,
+}: Readonly<{ feature: FeatureKey; on: boolean; title: string }>) {
+  const save = useSaveFeature();
+  return (
+    <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+      <input
+        type="checkbox"
+        role="switch"
+        className="size-5 accent-primary"
+        aria-label={title}
+        checked={on}
+        disabled={save.isPending}
+        onChange={(event) => {
+          save.mutate({ feature, enabled: event.target.checked }, { onError: notifySaveError });
+        }}
+      />
+      {on ? Copy.on : Copy.off}
+    </label>
   );
 }
