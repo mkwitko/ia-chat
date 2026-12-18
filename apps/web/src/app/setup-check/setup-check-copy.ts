@@ -17,6 +17,7 @@ export const SetupCheckCopy = defineMessages({
     blocker: 'Impede ligar',
     warning: 'Vale conferir',
     fix: 'Corrigir',
+    more: (count: number) => `Ver ${plural(count, 'outro ponto', 'outros pontos')}`,
   },
   [Locale.enUS]: {},
 });

@@ -36,14 +36,35 @@ export function SetupCheckCard({
           </p>
         </div>
       </div>
-      <ul className="grid gap-1">
-        {issues.map((issue) => (
-          <li key={`${issue.code}-${issue.text}`}>
-            <IssueRow issue={issue} />
-          </li>
-        ))}
-      </ul>
+      <IssueList issues={issues} />
     </section>
+  );
+}
+
+/** One notice at a time: the first (blockers come first), the rest behind "Ver outros pontos". */
+function IssueList({ issues }: Readonly<{ issues: SetupIssue[] }>) {
+  const [first, ...rest] = issues.toSorted(
+    (a, b) => Number(b.severity === Severity.blocker) - Number(a.severity === Severity.blocker),
+  );
+  if (!first) return null;
+  return (
+    <div className="grid gap-1">
+      <IssueRow issue={first} />
+      {rest.length > 0 && (
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer items-center rounded-2xl px-3 text-sm font-semibold text-primary hover:bg-muted">
+            {Copy.more(rest.length)}
+          </summary>
+          <ul className="grid gap-1">
+            {rest.map((issue) => (
+              <li key={`${issue.code}-${issue.text}`}>
+                <IssueRow issue={issue} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
 
