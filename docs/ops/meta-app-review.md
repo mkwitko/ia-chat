@@ -1,5 +1,7 @@
 # Análise do app na Meta (App Review): respostas para colar
 
+**Status: aprovado em 18/12/2026** (`whatsapp_business_messaging`, `whatsapp_business_management`, `public_profile`). Verificação de Uso de Dados concluída. Falta só conferir o app em modo Live.
+
 App 1166085052489644. Página: https://developers.facebook.com/apps/1166085052489644/app-review/requests/
 
 As respostas abaixo estão em inglês: os analistas da Meta trabalham em inglês e aceitam respostas em inglês em formulários em português. Cada bloco vai no campo de mesmo nome. Antes de enviar, confira que os textos batem com o que o vídeo mostra.

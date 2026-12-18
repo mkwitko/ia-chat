@@ -52,7 +52,7 @@ b) **visitantes do site** e quem entra na lista de espera.
 
 5.3. Não vendemos dados pessoais.
 
-5.4. **Dados do Google Agenda.** Quando você conecta o Google Agenda, acessamos só o que o atendimento precisa: a lista das suas agendas (para você escolher uma), os horários ocupados da agenda escolhida e os eventos que o Consultório Aberto cria nela. Usamos esses dados apenas para mostrar horários livres e criar, mudar ou cancelar os atendimentos marcados pelo painel ou pelo assistente. O uso e a transferência, para qualquer outro aplicativo, de informações recebidas das APIs do Google seguem a [Política de Dados do Usuário dos Serviços de API do Google](https://developers.google.com/terms/api-services-user-data-policy), incluindo os requisitos de Uso Limitado. Não usamos dados do Google para publicidade, não os vendemos, não os usamos para treinar modelos de IA e nenhuma pessoa os lê, salvo com o seu consentimento, para segurança ou por exigência legal. Você pode desconectar a qualquer momento no painel ou em https://myaccount.google.com/permissions; ao desconectar, apagamos os tokens de acesso.
+5.4. **Dados do Google Agenda.** Quando você conecta o Google Agenda, acessamos só o que o atendimento precisa: a lista das suas agendas (para você escolher uma), os horários ocupados da agenda escolhida e os eventos que o Consultório Aberto cria nela. Usamos esses dados apenas para mostrar horários livres e criar, mudar ou cancelar os atendimentos marcados pelo painel ou pelo assistente. O uso e a transferência, para qualquer outro aplicativo, de informações recebidas das APIs do Google seguem a [Política de Dados do Usuário dos Serviços de API do Google](https://developers.google.com/terms/api-services-user-data-policy), incluindo os requisitos de Uso Limitado. Não usamos dados do Google para publicidade, não os vendemos, não os usamos para treinar modelos de IA e nenhuma pessoa os lê, salvo com o seu consentimento, para segurança ou por exigência legal. Os títulos dos eventos do Google aparecem só para você, no painel, e nunca vão a modelo de IA. A única informação derivada do Google que um modelo de IA recebe é a lista de horários livres calculada a partir dos horários ocupados, para o assistente oferecer horários ao paciente; ela passa pelo Vercel AI Gateway (OpenAI e Anthropic) com retenção zero (zero data retention) e sem treino, e esses provedores não podem usá-la para treinar modelos. Você pode desconectar a qualquer momento no painel ou em https://myaccount.google.com/permissions; ao desconectar, apagamos os tokens de acesso.
 
 ## 6. Transferência internacional
 
@@ -84,9 +84,11 @@ b) **visitantes do site** e quem entra na lista de espera.
 
 10.1. Você pode pedir, pelo e-mail do encarregado: confirmação de tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade, informação sobre compartilhamento, revogação de consentimento e revisão de decisão automatizada (LGPD, arts. 18 e 20).
 
-10.2. Respondemos em até 15 dias. Podemos pedir confirmação de identidade.
+10.2. **Como pedir a exclusão dos seus dados (inclusive os recebidos pelo aplicativo na Meta ou no Google):** escreva para privacidade@consultorioaberto.com.br com o assunto "Exclusão de dados", do e-mail da sua conta ou informando o telefone usado no WhatsApp. Apagamos os dados em até 15 dias, salvo os que a lei manda guardar, e confirmamos por e-mail.
 
-10.3. Você também pode reclamar à ANPD (www.gov.br/anpd).
+10.3. Respondemos em até 15 dias. Podemos pedir confirmação de identidade.
+
+10.4. Você também pode reclamar à ANPD (www.gov.br/anpd).
 
 ## 11. Mudanças
 

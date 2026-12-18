@@ -24,7 +24,7 @@ Lista pública e versionada. Para cada fornecedor no exterior, o mecanismo de tr
 | Serviço | Finalidade | Dados | Local |
 | --- | --- | --- | --- |
 | Meta Platforms (WhatsApp Business Platform, Cloud API) | Envio e recebimento das mensagens | Telefone, nome do perfil, mensagens e mídia | Exterior (provedor global) |
-| Google (Google Agenda) | Espelho da agenda, quando o Cliente conecta | Eventos de agendamento (horário e serviço) | Exterior (provedor global) |
+| Google (Google Agenda) | Espelho da agenda, quando o Cliente conecta | Eventos de agendamento (horário e serviço); horários ocupados lidos (freebusy). Os títulos dos eventos do Google nunca vão a modelo de IA; só os horários livres derivados vão ao assistente (via Vercel AI Gateway, ZDR, sem treino) | Exterior (provedor global) |
 
 ## Prestadores que tratam só dados dos nossos clientes (não de pacientes)
 

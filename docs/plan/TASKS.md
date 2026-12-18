@@ -40,7 +40,7 @@ Não é código. Quem faz é você; começa já.
 
 ### E-00b Meta
 - [ ] Criar conta Business e aplicativo; iniciar a verificação do negócio (exige CNPJ) (revisto em 15/12/2026: o aplicativo existe e o Embedded Signup está no código; falta confirmar a verificação do negócio)
-- [ ] Pedir as permissões `whatsapp_business_management` e `whatsapp_business_messaging` (pedido pelo App Review; respostas em `docs/ops/meta-app-review.md`)
+- [x] Pedir as permissões `whatsapp_business_management` e `whatsapp_business_messaging` (aprovadas em 18/12/2026; pedido pelo App Review; respostas em `docs/ops/meta-app-review.md`)
 - [x] Obter número de teste e enviar e receber uma mensagem por webhook (número de teste da Meta no ar desde a semana de 30/11/2026)
 - [ ] Confirmar se a coexistência está disponível para a conta
 
