@@ -25,8 +25,7 @@ const BACK = { to: Route.assistant, label: AssistantSummaryCopy.title };
 
 export const EditorIntro = defineMessages({
   [Locale.ptBR]: {
-    autonomy: 'Você pode mudar quando quiser.',
-    identity: 'O que o paciente lê na primeira mensagem.',
+    autonomy: 'Quanto ele faz sozinho e como se apresenta. Você pode mudar quando quiser.',
   },
   [Locale.enUS]: {},
 });
@@ -100,38 +99,28 @@ function SettingsForm({
   );
 }
 
-const AutonomyFields: Fields = ({ draft, onChange }) => (
-  <ChoiceList
-    name="autonomy"
-    legend={Copy.autonomyLegend}
-    choices={Copy.autonomy}
-    value={draft.autonomy}
-    onChange={(autonomy) => {
-      onChange({ autonomy });
-    }}
-  />
-);
-
-const IdentityEditorFields: Fields = ({ draft, view, onChange }) => (
-  <IdentityFields draft={draft} professional={view.professionalName} onChange={onChange} />
+/** Autonomy and the introduction on one screen (owner, 19/12/2026: usability audit). */
+const AutonomyFields: Fields = ({ draft, view, onChange }) => (
+  <>
+    <ChoiceList
+      name="autonomy"
+      legend={Copy.autonomyLegend}
+      choices={Copy.autonomy}
+      value={draft.autonomy}
+      onChange={(autonomy) => {
+        onChange({ autonomy });
+      }}
+    />
+    <IdentityFields draft={draft} professional={view.professionalName} onChange={onChange} />
+  </>
 );
 
 export function AutonomyEditor() {
   return (
     <SettingsEditor
-      title={AssistantSummaryCopy.autonomy}
+      title={AssistantSummaryCopy.autonomyAndIdentity}
       intro={EditorIntro.autonomy}
       fields={AutonomyFields}
-    />
-  );
-}
-
-export function IdentityEditor() {
-  return (
-    <SettingsEditor
-      title={AssistantSummaryCopy.identity}
-      intro={EditorIntro.identity}
-      fields={IdentityEditorFields}
     />
   );
 }

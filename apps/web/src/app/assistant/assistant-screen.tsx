@@ -7,7 +7,6 @@ import {
   PenLine,
   UserRoundPen,
   Send,
-  UserRound,
 } from 'lucide-react';
 import { MoreCopy } from '@/copy';
 import { Route } from '@/routes';
@@ -45,16 +44,13 @@ function useHowItems(): SummaryItem[] {
   const playbook = usePlaybook();
   return [
     {
-      label: Copy.autonomy,
+      label: Copy.autonomyAndIdentity,
       to: Route.assistantAutonomy,
       icon: Gauge,
-      summary: summaryOf(settings, (data) => autonomySummary(data.autonomy)),
-    },
-    {
-      label: Copy.identity,
-      to: Route.assistantIdentity,
-      icon: UserRound,
-      summary: summaryOf(settings, (data) => identitySummary(data.identityMode)),
+      summary: summaryOf(settings, (data) => ({
+        ...autonomySummary(data.autonomy),
+        value: `${autonomySummary(data.autonomy).value} · ${identitySummary(data.identityMode).value}`,
+      })),
     },
     {
       label: Copy.playbook,

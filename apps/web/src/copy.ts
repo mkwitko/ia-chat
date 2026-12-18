@@ -71,7 +71,7 @@ export const MoreCopy = defineMessages({
         to: Route.clinic,
       },
       { label: 'Assistente', hint: 'Como ele responde e o que ele sabe', to: Route.assistant },
-      { label: 'Equipe', hint: 'Quem mais usa o painel', to: Route.team },
+      { label: 'Quem acessa o painel', hint: 'Convidar e tirar acessos', to: Route.team },
       { label: 'Conta', hint: 'Plano, assinatura e avisos', to: Route.account },
       { label: 'Ajuda', hint: 'Dúvidas e conversa com a gente', to: Route.support },
     ],

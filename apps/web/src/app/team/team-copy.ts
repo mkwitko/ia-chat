@@ -18,7 +18,7 @@ export const ROLE_LABEL: Readonly<Record<string, string>> = {
 
 export const TeamCopy = defineMessages({
   [Locale.ptBR]: {
-    title: 'Equipe',
+    title: 'Quem acessa o painel',
     intro:
       'Quem mais acessa o painel. A recepção vê agenda e conversas, mas não mexe em cobrança nem em conexões.',
     membersHeading: 'Na equipe',

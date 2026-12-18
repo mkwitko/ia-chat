@@ -17,6 +17,7 @@ export const AssistantSummaryCopy = defineMessages({
     advancedSummary: 'Avançado',
     autonomy: 'Quanto o assistente faz sozinho',
     identity: 'Como ele se apresenta',
+    autonomyAndIdentity: 'Como ele atende',
     playbook: 'Roteiro de atendimento',
     playbookReady: 'Ainda no roteiro pronto da sua área',
     playbookSteps: (count: number) =>
