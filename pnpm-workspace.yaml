@@ -22,7 +22,7 @@ allowBuilds:
 savePrefix: ''
 # Patched transitive deps of the Prisma 7.9.1 CLI (pnpm audit). Remove when Prisma ships them.
 overrides:
-  mysql2: 3.24.6
+  mysql2: 3.25.0
   effect: 3.22.1
   deepmerge-ts: 8.0.2
   # Lint-only path (pnpm audit).

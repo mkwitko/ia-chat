@@ -82,6 +82,10 @@ jobs:
           persist-credentials: false
       - id: prefix
         run: echo "value=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      # The database image is also tagged by its folder's content, so a deploy that does not change
+      # docker/postgres keeps the running database (a new tag each commit restarted it on every deploy).
+      - id: pgtag
+        run: echo "value=tree-$(git rev-parse --short=12 HEAD:docker/postgres)" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -97,6 +101,7 @@ jobs:
           tags: |
             ${{ steps.prefix.outputs.value }}/${{ matrix.name }}:${{ github.event.workflow_run.head_sha || github.sha }}
             ${{ steps.prefix.outputs.value }}/${{ matrix.name }}:latest
+            ${{ matrix.name == 'postgres' && format('{0}/postgres:{1}', steps.prefix.outputs.value, steps.pgtag.outputs.value) || '' }}
           build-args: |
             APP=${{ matrix.app }}
             VITE_HELP_URL=${{ vars.VITE_HELP_URL }}
@@ -146,6 +151,7 @@ jobs:
           GHCR_USER: ${{ github.actor }}
         run: |
           prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          pg_tag="tree-$(git rev-parse --short=12 HEAD:docker/postgres)"
           target="$DEPLOY_USER@$HOST"
           ssh_opts=(-i ~/.ssh/deploy_key -o BatchMode=yes)
           scp "${ssh_opts[@]}" docker-compose.prod.yml "$target:$DEPLOY_PATH/docker-compose.prod.yml"
@@ -156,8 +162,8 @@ jobs:
           set -euo pipefail
           cd '$DEPLOY_PATH'
           export DOCKER_CONFIG='$DEPLOY_PATH/.docker'
-          sed -i '/^IMAGE_PREFIX=/d;/^IMAGE_TAG=/d' .env
-          printf 'IMAGE_PREFIX=%s\nIMAGE_TAG=%s\n' '$prefix' '$SHA' >> .env
+          sed -i '/^IMAGE_PREFIX=/d;/^IMAGE_TAG=/d;/^POSTGRES_TAG=/d' .env
+          printf 'IMAGE_PREFIX=%s\nIMAGE_TAG=%s\nPOSTGRES_TAG=%s\n' '$prefix' '$SHA' '$pg_tag' >> .env
           # H-210: the key that encrypts each sub-account's Asaas key is made on the server once and never leaves it.
           grep -q '^PAYMENTS_TOKEN_KEY=' .env || printf 'PAYMENTS_TOKEN_KEY=%s\n' "\$(head -c 32 /dev/urandom | base64)" >> .env
           docker compose -f docker-compose.prod.yml pull
