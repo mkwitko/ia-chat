@@ -12,13 +12,22 @@ export const SETTINGS_PATH = '/api/assistant/settings';
 const AUDIT_ENTITY = 'assistant_settings';
 const AUDIT_ACTION = 'update';
 const MAX_NAME = 40;
-const FIELDS = { autonomy: true, identityMode: true, assistantName: true } as const;
+const FIELDS = {
+  autonomy: true,
+  identityMode: true,
+  assistantName: true,
+  resumeAfterMinutes: true,
+} as const;
+/** H-211: 15 min to 7 days; null = only the panel button gives the conversation back. */
+const MIN_RESUME = 15;
+const MAX_RESUME = 10_080;
 
 const bodySchema = z
   .object({
     autonomy: z.enum(Autonomy),
     identityMode: z.enum(IdentityMode),
     assistantName: z.string().trim().min(1).max(MAX_NAME),
+    resumeAfterMinutes: z.int().min(MIN_RESUME).max(MAX_RESUME).nullable().optional(),
   })
   .strict();
 
@@ -52,7 +61,10 @@ async function saveSettings(request: FastifyRequest, reply: FastifyReply) {
   return tenant.withTenant(async (tx) => {
     const where = { id: tenant.tenantId };
     const before = await tx.tenant.findUniqueOrThrow({ where, select: FIELDS });
-    const after = await tx.tenant.update({ where, data: body.data, select: FIELDS });
+    // The panel before H-211 did not send the resume time: keep the stored one.
+    const { resumeAfterMinutes, ...rest } = body.data;
+    const data = resumeAfterMinutes === undefined ? rest : { ...rest, resumeAfterMinutes };
+    const after = await tx.tenant.update({ where, data, select: FIELDS });
     await tx.auditLog.create({
       data: {
         tenantId: tenant.tenantId,

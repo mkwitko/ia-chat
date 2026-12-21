@@ -42,14 +42,20 @@ export interface ControlChange {
  */
 export async function setControl(tx: Tx, change: ControlChange): Promise<boolean> {
   const current = await tx.conversation.findUniqueOrThrow({ where: { id: change.conversationId } });
-  if (current.control === change.to) return false;
+  const pauseExpiresAt = await pauseUntil(tx, change);
+  if (current.control === change.to) {
+    // H-211: the professional wrote again; the quiet time counts from this message.
+    if (PROFESSIONAL_ACTIVITY.has(change.reason) && current.controlReason !== ControlReason.safety)
+      await tx.conversation.update({ where: { id: current.id }, data: { pauseExpiresAt } });
+    return false;
+  }
   await tx.conversation.update({
     where: { id: change.conversationId },
     data: {
       control: change.to,
       controlReason: change.reason,
       controlChangedAt: new Date(),
-      pauseExpiresAt: null,
+      pauseExpiresAt,
       // A-06: back with the assistant, nothing old is pending; only the next message counts.
       pendingSince: null,
       turnVersion: { increment: 1 },
@@ -69,6 +75,27 @@ export async function setControl(tx: Tx, change: ControlChange): Promise<boolean
     },
   });
   return true;
+}
+
+const MS_PER_MINUTE = 60_000;
+/** The professional writing (phone or panel): each message restarts the quiet time. */
+const PROFESSIONAL_ACTIVITY = new Set<string>([ControlReason.ownerEcho, ControlReason.dashboard]);
+
+/**
+ * H-211 (owner, 21/12/2026): under human control the assistant answers again after the tenant's
+ * resume_after_minutes without a professional message (checked at the next patient message).
+ * Never for an urgent handoff, nor when the tenant turned it off (null).
+ */
+async function pauseUntil(tx: Tx, change: ControlChange): Promise<Date | null> {
+  if (change.to !== ConversationControl.human || change.reason === ControlReason.safety)
+    return null;
+  const { resumeAfterMinutes } = await tx.tenant.findUniqueOrThrow({
+    where: { id: change.tenantId },
+    select: { resumeAfterMinutes: true },
+  });
+  return resumeAfterMinutes === null
+    ? null
+    : new Date(Date.now() + resumeAfterMinutes * MS_PER_MINUTE);
 }
 
 /** RF-31: in human control, follow-ups of the conversation stop; appointment reminders go on. */

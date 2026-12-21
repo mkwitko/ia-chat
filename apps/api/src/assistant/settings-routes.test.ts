@@ -35,17 +35,29 @@ describe('assistant settings', () => {
       identityMode: 'assistant',
       assistantName: 'Assistente virtual',
       professionalName: 'Pessoa Teste',
+      resumeAfterMinutes: 180,
     });
   });
 
   it('owner changes them and the change is audited', async () => {
     const response = await put(owner, CHANGE);
-    expect(response.json()).toEqual(CHANGE);
-    expect((await get(owner)).json()).toMatchObject(CHANGE);
+    const saved = { ...CHANGE, resumeAfterMinutes: 180 };
+    expect(response.json()).toEqual(saved);
+    expect((await get(owner)).json()).toMatchObject(saved);
     const audit = await ctx.db.withTenant(tenantId, (tx) =>
       tx.auditLog.findMany({ where: { entity: 'assistant_settings' } }),
     );
-    expect(audit.map((entry) => entry.after)).toEqual([CHANGE]);
+    expect(audit.map((entry) => entry.after)).toEqual([saved]);
+  });
+
+  it('H-211: saves the resume time, including only by the button (null)', async () => {
+    expect((await put(owner, { ...CHANGE, resumeAfterMinutes: 60 })).json()).toMatchObject({
+      resumeAfterMinutes: 60,
+    });
+    expect((await put(owner, { ...CHANGE, resumeAfterMinutes: null })).json()).toMatchObject({
+      resumeAfterMinutes: null,
+    });
+    expect((await put(owner, { ...CHANGE, resumeAfterMinutes: 5 })).statusCode).toBe(400);
   });
 
   it('refuses invalid values and a blank name', async () => {
