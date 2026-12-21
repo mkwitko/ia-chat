@@ -9,7 +9,14 @@ import {
   type MediaInfo,
   type MediaStore,
 } from '@app/core';
-import { MessageAuthor, MessageType, featureEnabled, type Db, type Prisma } from '@app/db';
+import {
+  ConversationControl,
+  MessageAuthor,
+  MessageType,
+  featureEnabled,
+  type Db,
+  type Prisma,
+} from '@app/db';
 import { onPatientMessage, type TurnRequest } from '../conversation/schedule.ts';
 import { cutAudio, trimTranscript } from './audio-cut.ts';
 import { readPatientImage, type ReadDeps } from './read-image.ts';
@@ -48,6 +55,8 @@ interface Loaded {
   conversationId: string;
   type: MessageType;
   fromPatient: boolean;
+  /** H-215: with the professional, no model call is made on the media. */
+  withHuman: boolean;
   text: string | null;
   info: MediaInfo;
 }
@@ -65,7 +74,10 @@ export async function processMedia(deps: MediaDeps, target: Target): Promise<voi
 
 async function load(db: Db, { tenantId, messageId }: Target): Promise<Loaded | null> {
   const row = await db.withTenant(tenantId, (tx) =>
-    tx.message.findUnique({ where: { id: messageId } }),
+    tx.message.findUnique({
+      where: { id: messageId },
+      include: { conversation: { select: { control: true } } },
+    }),
   );
   const info = readMediaInfo(row?.media);
   if (!row || info?.state !== MediaState.pending) return null;
@@ -74,6 +86,7 @@ async function load(db: Db, { tenantId, messageId }: Target): Promise<Loaded | n
     conversationId: row.conversationId,
     type: row.type,
     fromPatient: row.author === MessageAuthor.patient,
+    withHuman: row.conversation.control === ConversationControl.human,
     text: row.text,
     info,
   };
@@ -90,13 +103,15 @@ async function fetchAndStore(
   const { bytes, mime } = await download(loaded.info.mediaId);
   const key = mediaKey({ tenantId, messageId, mime });
   await deps.store.put(key, { bytes, mime });
-  // Only the patient's audio is worth a transcription; the owner's own audio is not.
+  // Only the patient's media is worth a model call, and not while the professional has the
+  // conversation (H-215): the file stays stored and playable, the panel just shows it.
+  const spend = loaded.fromPatient && !loaded.withHuman;
   const heard =
-    loaded.type === MessageType.audio && loaded.fromPatient
+    loaded.type === MessageType.audio && spend
       ? await transcribe(deps, { tenantId, loaded, bytes })
       : undefined;
   const reading =
-    loaded.type === MessageType.image && loaded.fromPatient
+    loaded.type === MessageType.image && spend
       ? await readPatientImage(deps, {
           tenantId,
           messageId,
@@ -112,6 +127,7 @@ async function fetchAndStore(
     state: MediaState.stored,
     ...(heard?.truncated ? { truncated: true } : {}),
     ...(reading ? { reading } : {}),
+    ...(loaded.withHuman && loaded.fromPatient ? { skipped: true } : {}),
   };
   await save(deps, { target, loaded, info, text: heard?.text ?? loaded.text });
 }

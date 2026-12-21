@@ -1,19 +1,29 @@
-import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { feedback } from '../setup/feedback';
 import { FormActions } from '../setup/fields';
 import { AvailabilityCopy as Copy } from './agenda-copy';
 import { useSaveRules, type RuleWindow } from './agenda-api';
 import { hoursSummary } from '../clinic/clinic-model';
-import { CopyDay } from './copy-day';
-import { WeekPreview } from './week-preview';
-import { NEW_WINDOW, startingRules, WEEK_ORDER, validWindows } from './rules-model';
+import { useSaveExceptions } from './exceptions-api';
+import type { Exceptions } from './exceptions-model';
+import {
+  dayState,
+  DayState,
+  mondayToWorkdays,
+  startingRules,
+  WEEK_ORDER,
+  validWindows,
+  Weekday,
+  type Week,
+} from './rules-model';
+import { WeekDayRow } from './week-day-row';
 
-/** RF-40: weekly windows, more than one per day. Saved all at once; the API replaces the set. */
+/** RF-40: the weekly hours, one row per day. Saved all at once; the API replaces the set. */
 interface EditorProps {
   initial: RuleWindow[];
+  /** Where given, a day can also be "Sob consulta" (the weekdays of the exceptions, spec 05). */
+  exceptions?: Exceptions | undefined;
   /** The guided setup confirms and advances with one tap. */
   onSaved?: () => void;
   saveLabel?: string;
@@ -21,55 +31,100 @@ interface EditorProps {
   professionalId?: string | undefined;
 }
 
+const sameDays = (a: readonly number[], b: readonly number[]) =>
+  a.length === b.length && a.every((day) => b.includes(day));
+
+/** Hours first, then (only if the sob-consulta days changed) the weekdays of the exceptions. */
+function useSaveWeek({ professionalId, exceptions, onSaved }: Readonly<EditorProps>) {
+  const saveRules = useSaveRules(professionalId);
+  const saveExceptions = useSaveExceptions(professionalId);
+  const done = {
+    onSuccess: () => {
+      feedback.onSuccess();
+      onSaved?.();
+    },
+    onError: feedback.onError,
+  };
+  const save = (week: Week) => {
+    saveRules.mutate(week.rules, {
+      ...done,
+      onSuccess: () => {
+        if (!exceptions || sameDays(week.onRequest, exceptions.weekdays)) {
+          done.onSuccess();
+          return;
+        }
+        saveExceptions.mutate({ ...exceptions, weekdays: week.onRequest }, done);
+      },
+    });
+  };
+  return { save, pending: saveRules.isPending || saveExceptions.isPending };
+}
+
 export function RulesEditor(props: Readonly<EditorProps>) {
-  const { onSaved, saveLabel } = props;
-  const [rules, setRules] = useState(() => startingRules(props.initial));
-  const save = useSaveRules(props.professionalId);
-  const valid = validWindows(rules);
-  const changed = JSON.stringify(rules) !== JSON.stringify(props.initial);
+  const { onSaved, saveLabel, exceptions } = props;
+  const [week, setWeek] = useState<Week>(() => ({
+    rules: startingRules(props.initial),
+    onRequest: exceptions?.weekdays ?? [],
+  }));
+  const { save, pending } = useSaveWeek(props);
+  const valid = validWindows(week.rules);
+  const savedRules = props.initial.length > 0 ? startingRules(props.initial) : props.initial;
+  const changed =
+    JSON.stringify(week.rules) !== JSON.stringify(savedRules) ||
+    !sameDays(week.onRequest, exceptions?.weekdays ?? []);
   return (
     <form
       className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        save.mutate(rules, {
-          onSuccess: () => {
-            feedback.onSuccess();
-            onSaved?.();
-          },
-          onError: feedback.onError,
-        });
+        save(week);
       }}
     >
-      <WeekPreview rules={rules} />
-      <WeekList rules={rules} onChange={setRules} />
+      <WeekList week={week} onChange={setWeek} canBeOnRequest={exceptions !== undefined} />
       {!valid && (
         <p role="alert" className="text-sm text-danger">
           {Copy.invalidWindows}
         </p>
       )}
-      {changed && <Draft rules={rules} />}
+      {changed && <Draft rules={week.rules} />}
       <FormActions
-        pending={save.isPending}
-        disabled={!valid || (onSaved !== undefined && rules.length === 0)}
+        pending={pending}
+        disabled={!valid || (onSaved !== undefined && week.rules.length === 0)}
         {...(saveLabel ? { saveLabel } : {})}
       />
     </form>
   );
 }
 
-/**
- * Exceptions (lunch break, Saturday morning) under their own heading, always open (owner,
- * 02/12/2026: the folding bar "Ajustar dia a dia" did not look right).
- */
-function WeekList({ rules, onChange }: Readonly<Omit<RowProps, 'weekday'>>) {
+function WeekList({
+  week,
+  onChange,
+  canBeOnRequest,
+}: Readonly<{ week: Week; onChange: (week: Week) => void; canBeOnRequest: boolean }>) {
   return (
     <section className="grid gap-2 pt-2">
       <h2 className="font-semibold">{Copy.dayByDayTitle}</h2>
-      <p className="text-sm text-muted-foreground">{Copy.dayByDayHint}</p>
+      {dayState(week, Weekday.mon) === DayState.open && (
+        <Button
+          type="button"
+          variant="secondary"
+          className="justify-self-start"
+          onClick={() => {
+            onChange(mondayToWorkdays(week));
+          }}
+        >
+          {Copy.mondayToWorkdays}
+        </Button>
+      )}
       <ul className="divide-y overflow-hidden rounded-xl bg-card shadow-card">
         {WEEK_ORDER.map((weekday) => (
-          <WeekdayRow key={weekday} weekday={weekday} rules={rules} onChange={onChange} />
+          <WeekDayRow
+            key={weekday}
+            weekday={weekday}
+            week={week}
+            onChange={onChange}
+            canBeOnRequest={canBeOnRequest}
+          />
         ))}
       </ul>
     </section>
@@ -82,134 +137,5 @@ function Draft({ rules }: Readonly<{ rules: RuleWindow[] }>) {
     <p className="text-sm font-medium text-attention">
       {Copy.afterSave(hoursSummary(rules).value)}
     </p>
-  );
-}
-
-interface RowProps {
-  weekday: number;
-  rules: RuleWindow[];
-  onChange: (rules: RuleWindow[]) => void;
-}
-
-function WeekdayRow({ weekday, rules, onChange }: Readonly<RowProps>) {
-  const name = Copy.weekdays[weekday] ?? '';
-  const mine = rules.filter((rule) => rule.weekday === weekday);
-  const patch = (rule: RuleWindow, change: Partial<RuleWindow>) => {
-    onChange(rules.map((item) => (item === rule ? { ...item, ...change } : item)));
-  };
-  return (
-    <li className="grid gap-2 p-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-center">
-      <p className="font-semibold">{name}</p>
-      <div className="grid gap-2">
-        {mine.length === 0 && <p className="text-sm text-muted-foreground">{Copy.closed}</p>}
-        {mine.map((rule, index) => (
-          <WindowRow
-            key={`${String(index)}-${rule.start}`}
-            name={name}
-            rule={rule}
-            onPatch={(change) => {
-              patch(rule, change);
-            }}
-            onRemove={() => {
-              onChange(rules.filter((item) => item !== rule));
-            }}
-          />
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-1">
-        <AddWindow
-          name={name}
-          label={mine.length === 0 ? Copy.openDay : Copy.addBreak}
-          onAdd={() => {
-            onChange([...rules, { weekday, ...NEW_WINDOW }]);
-          }}
-        />
-        <CopyDay weekday={weekday} rules={rules} onChange={onChange} />
-      </div>
-    </li>
-  );
-}
-
-/** "Intervalo" adds a second window; on a closed day it reads "Atender". */
-function AddWindow({
-  name,
-  label,
-  onAdd,
-}: Readonly<{ name: string; label: string; onAdd: () => void }>) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      className="justify-self-start"
-      aria-label={`${name}: ${Copy.addWindow}`}
-      onClick={onAdd}
-    >
-      <Plus aria-hidden="true" />
-      {label}
-    </Button>
-  );
-}
-
-function TimeInput({
-  label,
-  value,
-  onChange,
-}: Readonly<{ label: string; value: string; onChange: (value: string) => void }>) {
-  return (
-    <Input
-      type="time"
-      aria-label={label}
-      value={value}
-      required
-      className="w-32"
-      onChange={(event) => {
-        onChange(event.target.value);
-      }}
-    />
-  );
-}
-
-interface WindowProps {
-  name: string;
-  rule: RuleWindow;
-  onPatch: (change: Partial<RuleWindow>) => void;
-  onRemove: () => void;
-}
-
-function WindowRow({ name, rule, onPatch, onRemove }: Readonly<WindowProps>) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-muted-foreground" aria-hidden="true">
-        {Copy.from}
-      </span>
-      <TimeInput
-        label={`${name}: ${Copy.from}`}
-        value={rule.start}
-        onChange={(start) => {
-          onPatch({ start });
-        }}
-      />
-      <span className="text-sm text-muted-foreground" aria-hidden="true">
-        {Copy.toShort}
-      </span>
-      <TimeInput
-        label={`${name}: ${Copy.to}`}
-        value={rule.end}
-        onChange={(end) => {
-          onPatch({ end });
-        }}
-      />
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="text-muted-foreground hover:text-danger"
-        aria-label={`${name}: ${Copy.removeWindow}`}
-        title={Copy.removeWindow}
-        onClick={onRemove}
-      >
-        <Trash2 aria-hidden="true" />
-      </Button>
-    </div>
   );
 }

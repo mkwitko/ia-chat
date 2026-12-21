@@ -10,7 +10,7 @@ import {
   updateSignals,
   type AgentInput as TenantAgentInput,
 } from '@app/agent';
-import type { PreregField } from '@app/core';
+import { readMediaInfo, type PreregField } from '@app/core';
 import { MessageAuthor, MessageType, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
 import { configuredFields, fieldsToAsk, PREREG_WORD } from './preregistration.ts';
@@ -33,6 +33,8 @@ const PLACEHOLDER: Partial<Record<MessageType, string>> = {
   [MessageType.unsupported]: '[mensagem que não deu para abrir]',
 };
 // The transcript enters the turn as the patient's words, marked as audio (spec 03).
+/** H-215: media that arrived while the professional had the conversation, never transcribed. */
+const NOT_TRANSCRIBED = '[áudio não transcrito]';
 const AUDIO_PREFIX = '[áudio transcrito] ';
 const PROFESSIONAL_PREFIX = '[o profissional respondeu] ';
 const ASSISTANT_ROLE = 'assistant';
@@ -187,7 +189,9 @@ async function loadHistory(
   return { history, firstMessage: answered === 0 };
 }
 
-function placeholder(message: { type: MessageType }): string {
+function placeholder(message: { type: MessageType; media: unknown }): string {
+  if (message.type === MessageType.audio && readMediaInfo(message.media)?.skipped)
+    return NOT_TRANSCRIBED;
   return PLACEHOLDER[message.type] ?? '';
 }
 

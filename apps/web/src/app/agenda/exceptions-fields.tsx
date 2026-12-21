@@ -3,31 +3,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ExceptionsCopy as Copy } from './exceptions-copy';
-import { dayTitle as dayLabel } from './agenda-dates';
 
 const NO_DATE = '';
-
-export function DateList({
-  dates,
-  onRemove,
-}: Readonly<{ dates: readonly string[]; onRemove: (date: string) => void }>) {
-  if (dates.length === 0) return <p className="text-sm text-muted-foreground">{Copy.noDates}</p>;
-  return (
-    <ul className="grid gap-1">
-      {dates.map((date) => (
-        <li key={date} className="flex items-center justify-between gap-2">
-          <span>{dayLabel(date)}</span>
-          <RemoveButton
-            label={`${Copy.remove}: ${dayLabel(date)}`}
-            onClick={() => {
-              onRemove(date);
-            }}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export function RemoveButton({ label, onClick }: Readonly<{ label: string; onClick: () => void }>) {
   return (
@@ -67,7 +44,7 @@ export function AddDate({ onAdd }: Readonly<{ onAdd: (date: string) => void }>) 
           setDate(NO_DATE);
         }}
       >
-        {Copy.addDate}
+        {Copy.save}
       </Button>
     </div>
   );
@@ -106,7 +83,7 @@ export function AddHours({ onAdd }: Readonly<{ onAdd: (hours: Hours) => void }>)
           setDate(NO_DATE);
         }}
       >
-        {Copy.addHours}
+        {Copy.save}
       </Button>
       {date !== NO_DATE && range.start >= range.end && (
         <p className="text-sm text-danger">{Copy.invalid}</p>
