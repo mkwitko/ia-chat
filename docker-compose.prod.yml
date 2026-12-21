@@ -42,7 +42,7 @@ x-pgbackrest: &pgbackrest
 
 services:
   postgres:
-    image: ${IMAGE_PREFIX:-consultorio}/postgres:${IMAGE_TAG:-local}
+    image: ${IMAGE_PREFIX:-consultorio}/postgres:${POSTGRES_TAG:-${IMAGE_TAG:-local}}
     build: { context: docker/postgres }
     # No published port (RN-14): only the services on the private network reach it.
     env_file: .env.db
@@ -88,7 +88,7 @@ services:
     networks: [private]
 
   backup:
-    image: ${IMAGE_PREFIX:-consultorio}/postgres:${IMAGE_TAG:-local}
+    image: ${IMAGE_PREFIX:-consultorio}/postgres:${POSTGRES_TAG:-${IMAGE_TAG:-local}}
     user: postgres
     command: ['/usr/local/bin/backup-loop.sh']
     mem_limit: 256m
