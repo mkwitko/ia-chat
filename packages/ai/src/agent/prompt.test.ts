@@ -2,6 +2,7 @@ import { Sensitivity } from '@app/core';
 import { describe, expect, it } from 'vitest';
 import { WELCOME_VERBATIM_MAX, welcomeText, type AgentBusiness } from './business.ts';
 import { conversationBlocks, Identity, type AgentProfile, type AgentState } from './prompt.ts';
+import { PLATFORM_RULES } from './rules.ts';
 
 const profile = (
   identity: Identity,
@@ -292,5 +293,14 @@ describe('latest offer in the state (lab batch 2)', () => {
     expect(rules).toContain('Nunca traga valor por conta própria');
     expect(rules).toContain('Nunca calcule o prazo por conta própria');
     expect(rules).toContain('dentro_do_prazo_de_cancelamento');
+  });
+});
+
+describe('H-216: bookings made outside the system', () => {
+  it('forbids denying a booking and sends reschedule and payment messages to the professional', () => {
+    expect(PLATFORM_RULES).toContain('Nunca negue que existe um agendamento');
+    expect(PLATFORM_RULES).toContain('não ofereça horários como se fosse um agendamento novo');
+    expect(PLATFORM_RULES).toContain('vou avisar o profissional');
+    expect(PLATFORM_RULES).toContain('nunca confirme nem negue o pagamento');
   });
 });

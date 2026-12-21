@@ -84,7 +84,7 @@ function Frame({ actAs }: Readonly<{ actAs?: ActAs }>) {
   const main = useScrollTop(screenKey);
   const pending = usePendingCount(useConversations().data?.filter(needsYou).length);
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-dvh flex-col">
       {actAs && <ActAsBar actAs={actAs} />}
       {/* Only what stops the service; the way back to the setup lives in Início and Mais. */}
       {!onHome && alert && <AlertBar alert={alert} />}
@@ -95,14 +95,15 @@ function Frame({ actAs }: Readonly<{ actAs?: ActAs }>) {
           ref={main}
           // A column, so the setup guide's footer sits at the bottom even on a short page.
           className={cn(
-            'flex min-w-0 flex-1 flex-col overflow-y-auto md:pb-0',
-            !inThread(pathname) && 'pb-20',
+            'flex min-h-0 min-w-0 flex-1 flex-col md:pb-0',
+            // An open thread gives the screen a fixed height: only its message list scrolls.
+            inThread(pathname) ? 'overflow-hidden' : 'overflow-y-auto pb-20',
           )}
         >
           {/* Each screen rises in softly; a thread keeps its list (same key under Conversas). */}
           <m.div
             key={screenKey}
-            className="shrink-0 grow"
+            className={cn('grow', inThread(pathname) ? 'flex min-h-0 flex-col' : 'shrink-0')}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
           >

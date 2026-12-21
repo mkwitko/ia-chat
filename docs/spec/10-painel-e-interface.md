@@ -59,6 +59,7 @@ Faixa de alerta no topo, acima de tudo, quando algo impede o atendimento (no má
 - Ordem: primeiro as que precisam do profissional.
 - Vazio: "Nenhuma conversa ainda" com o link para testar no simulador.
 
+- Conversa aberta (21/12/2026): o quadro do painel ocupa a altura da tela e só a lista de mensagens rola; menu, lista de conversas, cabeçalho e campo de resposta ficam parados. Áudio guardado sem transcrição (conversa com o profissional, H-215) aparece como "Áudio. Sem transcrição." com o player; mídia que o profissional enviou do celular é rotulada "enviada por você".
 - Redesenho de 26/11/2026: filtros em pílulas com a contagem ("Para você (2)"; em Conversas as pílulas são compactas e cabem numa linha na coluna da lista) que quebram linha em vez de rolar de lado; "?" de ajuda e dica de primeira visita.
 
 ### Conversa

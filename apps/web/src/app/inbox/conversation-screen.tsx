@@ -28,7 +28,7 @@ export function ConversationScreen() {
   const notFound =
     conversation.error instanceof ApiError && conversation.error.status === NOT_FOUND;
   return (
-    <section className="flex h-full w-full flex-col bg-background">
+    <section className="flex h-full min-h-0 w-full flex-col bg-background">
       <Header detail={conversation.data} />
       {conversation.isPending && <ThreadSkeleton />}
       {conversation.isError && (

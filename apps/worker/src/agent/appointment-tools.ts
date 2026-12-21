@@ -112,6 +112,9 @@ export function confirmTool(context: ToolContext) {
   });
 }
 
+const NO_BOOKING_NOTE =
+  'Nenhum agendamento no sistema. Pode ter sido combinado direto com o profissional antes do assistente: não diga que não existe, que não está marcado nem que não há atendimento nesse dia; se a pessoa quer trocar, remarcar, cancelar ou confirmar, não ofereça horários novos: diga que vai confirmar com o profissional e chame transferir_para_humano.';
+
 /** H-125: a read tool; every query it runs is read-only. */
 export function listTool({ db: writer, tenantId, contactId, now, timezone }: ToolContext) {
   const db = readOnly(writer);
@@ -120,12 +123,14 @@ export function listTool({ db: writer, tenantId, contactId, now, timezone }: Too
     inputSchema: z.object({}),
     execute: async () => {
       const upcoming = await listUpcoming(db, { tenantId, contactId, now });
-      return {
-        agendamentos: upcoming.map((one) => ({
-          ...appointmentOutput(one, timezone),
-          ...deadlineOutput(one.cancelUntil, { now, timezone }),
-        })),
-      };
+      const agendamentos = upcoming.map((one) => ({
+        ...appointmentOutput(one, timezone),
+        ...deadlineOutput(one.cancelUntil, { now, timezone }),
+      }));
+      // H-216: an empty list is not "there is no booking": it may predate the assistant.
+      return agendamentos.length > 0
+        ? { agendamentos }
+        : { agendamentos, observacao: NO_BOOKING_NOTE };
     },
   });
 }
