@@ -1,3 +1,4 @@
+import { readActAs } from '@/lib/act-as';
 import { useActiveRole } from '@/lib/active-role';
 import { MoreCopy } from '@/copy';
 import { Route } from '@/routes';
@@ -18,6 +19,8 @@ export function useSettingsRows(): MoreRow[] {
   const rows: MoreRow[] = (MoreCopy.items as readonly MoreRow[])
     .filter((row) => row.to !== Route.team || role === TeamRole.owner)
     .map((row) => (row.to === Route.assistant ? { ...row, badge: unanswered } : row));
-  if (operator) rows.push({ label: OperatorCopy.title, hint: '', to: Route.operator });
+  // Inside a client's panel (H-209) the operator area is reached by leaving it, not from here.
+  if (operator && !readActAs())
+    rows.push({ label: OperatorCopy.title, hint: '', to: Route.operator });
   return rows;
 }
