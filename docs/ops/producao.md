@@ -96,7 +96,7 @@ Os valores de `VITE_*` e `PUBLIC_*` são lidos no **build** da imagem `edge` (va
 | Onde | Valor |
 |---|---|
 | Meta, webhook do WhatsApp (URL de retorno) | `https://PAINEL/webhooks/whatsapp`, token de verificação igual a `META_VERIFY_TOKEN` |
-| Meta, campos assinados | `messages`, `account_update`, `history`, `smb_app_state_sync`, `smb_message_echoes` |
+| Meta, campos assinados | `messages`, `account_update`, `history`, `smb_app_state_sync`, `smb_message_echoes`, `message_template_status_update` (H-214: aprovação dos modelos editados; sem ele o worker confere a cada 15 min) |
 | Meta, domínios do Embedded Signup | `PAINEL` nos domínios permitidos do Facebook Login |
 | Asaas, webhook | `https://PAINEL/webhooks/asaas`, "Token de autenticação" igual a `ASAAS_WEBHOOK_TOKEN` |
 | Google, URIs de redirecionamento autorizados | `https://PAINEL/api/auth/callback/google` e `https://PAINEL/api/calendar/google/callback` |

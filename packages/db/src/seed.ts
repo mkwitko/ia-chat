@@ -131,6 +131,9 @@ async function seedConversation(tx: Tx, ids: Ids): Promise<void> {
   await tx.metaMessageUsage.create({
     data: { tenantId, channelId, providerMessageId: `wamid.out.${tenantId}`, ...FIXTURE.metaUsage },
   });
+  await tx.messageTemplateVersion.create({
+    data: { tenantId, ...FIXTURE.templateVersion, params: [...FIXTURE.templateVersion.params] },
+  });
   const user = await tx.user.create({
     data: { name: FIXTURE.userName, email: `seed-${randomUUID()}@exemplo.test` },
   });

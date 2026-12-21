@@ -42,6 +42,7 @@ import { startCalendarReconcile } from './calendar/reconcile.ts';
 import { startCalendarAudit } from './calendar/audit-wiring.ts';
 import { startDiagnosis } from './diagnosis/wiring.ts';
 import { startPaidNotice } from './payments/paid-notice.ts';
+import { startTemplateSync } from './templates/wiring.ts';
 
 const WORKER_READY = 'worker ready';
 const RECONCILE_CODE = 'no_status_after_1h';
@@ -192,6 +193,8 @@ await startReminderSweep({
   log: appLog.info,
   anamnesis: { webOrigin, keySet: Boolean(process.env.HEALTH_DATA_KEY) },
 });
+// H-214: the clients' Meta templates: status every 15 minutes, default sync daily.
+await startTemplateSync({ boss, db, alert, source: process.env, log: appLog.info });
 // JOR-01 (H-124): failed Google writes tried again every 15 minutes, 3 times at most.
 await startCalendarReconcile({ boss, db, alert, deliver, source: process.env, log: appLog.info });
 // H-176: our future appointments against the Google events, every hour (no AI, never auto-fixes).

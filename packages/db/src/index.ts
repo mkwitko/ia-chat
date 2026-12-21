@@ -38,6 +38,7 @@ export function createDb(connectionString: string, pool: PoolOptions = {}): Db {
 }
 
 export * from './queue/definitions.ts';
+export * from './templates/index.ts';
 export {
   sendTenantJob,
   watchDeadLetters,

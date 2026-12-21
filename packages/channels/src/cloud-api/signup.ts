@@ -11,6 +11,7 @@ const BODY = 'body';
 // ponytail: one page of templates; a fresh WABA has a handful. Follow `paging.next` if it grows.
 const TEMPLATE_PAGE = 200;
 const KEY_SEPARATOR = ':';
+const DELETE = 'DELETE';
 
 const tokenSchema = z.object({ access_token: z.string().min(1) });
 const phonesSchema = z.object({
@@ -18,6 +19,22 @@ const phonesSchema = z.object({
 });
 const templatesSchema = z.object({
   data: z.array(z.object({ name: z.string(), language: z.string() })),
+});
+const createdSchema = z.object({ id: z.coerce.string(), status: z.string().default('PENDING') });
+const componentsSchema = z.object({
+  data: z.array(
+    z.object({
+      id: z.coerce.string(),
+      name: z.string(),
+      language: z.string(),
+      status: z.string(),
+      components: z.array(z.object({ type: z.string(), text: z.string().optional() })).default([]),
+    }),
+  ),
+});
+const infoSchema = z.object({
+  status: z.string(),
+  rejected_reason: z.string().optional(),
 });
 
 export interface SignupTemplate {
@@ -89,6 +106,34 @@ export function createBusinessClient(config: {
     },
     createTemplate: (wabaId: string, template: SignupTemplate) =>
       createTemplate(call, wabaId, template),
+    ...templateReview(call),
+  };
+}
+
+/** H-214: reading, checking and removing the versions we create. */
+function templateReview(call: GraphCall) {
+  return {
+    /** H-214: every template of the WABA with its status and body, to compare with our default. */
+    async templates(wabaId: string) {
+      const fields = 'fields=name,language,status,components';
+      const path = `${wabaId}/message_templates?${fields}&limit=${String(TEMPLATE_PAGE)}`;
+      return componentsSchema.parse(await call(path)).data.map((one) => ({
+        id: one.id,
+        name: one.name,
+        language: one.language,
+        status: one.status,
+        body: one.components.find((part) => part.type.toLowerCase() === BODY)?.text ?? '',
+      }));
+    },
+    /** H-214: status of one template; `rejected_reason` only when Meta rejected it. */
+    async templateInfo(templateId: string) {
+      const info = infoSchema.parse(await call(`${templateId}?fields=status,rejected_reason`));
+      return { status: info.status, reason: info.rejected_reason };
+    },
+    /** H-214: removes the template by name (every language); only a version we created. */
+    async deleteTemplate(wabaId: string, name: string): Promise<void> {
+      await call(`${wabaId}/message_templates?name=${encodeURIComponent(name)}`, undefined, DELETE);
+    },
   };
 }
 
@@ -96,8 +141,8 @@ async function createTemplate(
   call: GraphCall,
   wabaId: string,
   template: SignupTemplate,
-): Promise<void> {
-  await call(`${wabaId}/message_templates`, {
+): Promise<{ id: string; status: string }> {
+  const created = await call(`${wabaId}/message_templates`, {
     name: template.name,
     language: template.language,
     category: CATEGORY,
@@ -107,6 +152,7 @@ async function createTemplate(
       ...buttonsComponent(template.buttons),
     ],
   });
+  return createdSchema.parse(created);
 }
 
 function buttonsComponent(buttons: readonly string[] | undefined) {

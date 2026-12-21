@@ -2,6 +2,7 @@ import { parseCloudWebhook, verifySignature, type InboundBatch } from '@app/chan
 import { AlertEvent, type Alert } from '@app/observability';
 import type { FastifyInstance } from 'fastify';
 import { HttpStatus } from '../http.ts';
+import { applyTemplateStatusWebhook } from './template-status.ts';
 import { storeBatch, StoreOutcome, type EnqueueInbound } from './store.ts';
 
 export const WHATSAPP_WEBHOOK_PATH = '/webhooks/whatsapp';
@@ -56,6 +57,7 @@ export function registerWhatsappWebhook(app: FastifyInstance, deps: WhatsappWebh
         if (outcome === StoreOutcome.unknownAccount)
           request.log.warn({ accountId: batch.accountId }, LOG_UNKNOWN);
       }
+      await applyTemplateStatusWebhook(app.db, body);
       return reply.code(HttpStatus.ok).send();
     });
     done();

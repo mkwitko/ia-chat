@@ -10,7 +10,7 @@ import {
   templateFor,
   templateParams,
 } from '@app/core';
-import { ScheduledMessageKind, type Tx } from '@app/db';
+import { ScheduledMessageKind, resolveTemplate, type Tx } from '@app/db';
 import type { Message } from './deliver.ts';
 
 type Appointment = NonNullable<Message['appointment']>;
@@ -65,18 +65,22 @@ export async function compose(tx: Tx, input: ComposeInput) {
   const choice = templateFor(planned, message.sequence, templateButtons);
   const kind = AUTO_KIND[planned](message.sequence);
   const buttons = official && ASKS_ANSWER.has(kind);
+  const values = valuesOf({ params, contactName: contact.name, business: tenant.name });
   const windowText = renderAutoMessage({
     kind,
     custom: readAutoMessages(tenant.autoMessages)[kind],
-    values: valuesOf({ params, contactName: contact.name, business: tenant.name }),
+    values,
     buttons,
   });
+  // H-214: outside the window, the tenant's approved version of the template (else the default).
+  const sent = await resolveTemplate(tx, { template: choice.template, params, values });
   return {
     ...choice,
-    params,
+    template: sent.template,
+    params: sent.params,
     windowText,
     windowButtons: buttons ? ANSWER_BUTTONS : undefined,
-    templateText: renderTemplate(choice.template, params),
+    templateText: renderTemplate(sent.template, sent.params),
   };
 }
 
