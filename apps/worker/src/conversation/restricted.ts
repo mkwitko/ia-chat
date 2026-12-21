@@ -1,5 +1,6 @@
 import { monthOf, PlanId, trialCapReached, usageStatus } from '@app/core';
-import { MessageAuthor, TenantStatus, type Tx } from '@app/db';
+import { TenantStatus, type Tx } from '@app/db';
+import { fixedSentRecently } from './recent-fixed.ts';
 import { DeliveryMode, type TurnReply } from './turn-types.ts';
 
 /** Spec 01: past the owner's overage cap the assistant only tells the patient to wait. */
@@ -8,9 +9,6 @@ export const RESTRICTED_MESSAGE =
 
 /** The assistant is off for these; the waiting message is not sent before the first payment (H-217). */
 const OFF: ReadonlySet<TenantStatus> = new Set([TenantStatus.restricted, TenantStatus.cancelled]);
-
-/** H-217: the waiting message goes out at most once per conversation in this window. */
-const WAITING_WINDOW_MS = 86_400_000;
 
 /** none: model runs. silent: before the first payment, nothing is sent. waiting: fixed message. */
 export const Restriction = { none: 'none', silent: 'silent', waiting: 'waiting' } as const;
@@ -47,20 +45,6 @@ export async function restrictionOf(tx: Tx, tenantId: string): Promise<Restricti
   return capped ? Restriction.waiting : Restriction.none;
 }
 
-/** H-217: true when the waiting message already went to this conversation in the last 24 h. */
-export async function waitingAlreadySent(tx: Tx, conversationId: string): Promise<boolean> {
-  const sent = await tx.message.findFirst({
-    where: {
-      conversationId,
-      author: MessageAuthor.ai,
-      text: RESTRICTED_MESSAGE,
-      createdAt: { gte: new Date(Date.now() - WAITING_WINDOW_MS) },
-    },
-    select: { id: true },
-  });
-  return sent !== null;
-}
-
 /** No model call; the patient is told to wait. Control never changes (H-217). */
 export const restrictedReply = (): TurnReply => ({
   text: RESTRICTED_MESSAGE,
@@ -69,3 +53,7 @@ export const restrictedReply = (): TurnReply => ({
   mode: DeliveryMode.send,
   handoff: false,
 });
+
+/** H-217: true when the waiting message already went to this conversation in the last 24 h. */
+export const waitingAlreadySent = (tx: Tx, conversationId: string) =>
+  fixedSentRecently(tx, { conversationId, text: RESTRICTED_MESSAGE });
