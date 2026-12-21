@@ -77,12 +77,14 @@ export const tenantPath = (tenantId: string, leaf: string) =>
   `/api/operator/tenants/${tenantId}/${leaf}`;
 
 /** True only for platform operators; everyone else gets `operator: false` and never sees the area. */
-export const useIsOperator = () =>
+export const useOperatorProbe = () =>
   useQuery({
     queryKey: [ME_PATH],
     queryFn: () => api<{ operator: boolean }>(ME_PATH),
     retry: false,
-  }).data?.operator === true;
+  });
+
+export const useIsOperator = () => useOperatorProbe().data?.operator === true;
 
 export const useClients = () =>
   useQuery({

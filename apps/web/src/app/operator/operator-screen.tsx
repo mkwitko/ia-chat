@@ -1,6 +1,5 @@
-import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { Route } from '@/routes';
 import { ListSkeleton } from '../inbox/query-states';
 import { Screen } from '../screens/screen';
@@ -23,11 +22,11 @@ export function OperatorScreen() {
   const clients = useClients();
   const [params] = useSearchParams();
   const [selectedId, setSelectedId] = useState<string | null>(params.get(CLIENT_PARAM));
-  if (clients.isError) return <Navigate to={Route.more} replace />;
+  if (clients.isError) return <Navigate to={Route.home} replace />;
   // Read from the fresh list, so the header and the plan date follow a release at once.
   const selected = clients.data?.find((row) => row.id === selectedId) ?? null;
   return (
-    <Screen back={{ to: Route.more, label: Copy.more }} title={Copy.title}>
+    <Screen title={Copy.title}>
       {clients.isPending && <ListSkeleton />}
       {clients.data?.length === 0 && (
         <p className="mx-4 rounded-2xl bg-card p-6 text-center text-sm shadow-card md:mx-0">
@@ -35,7 +34,6 @@ export function OperatorScreen() {
         </p>
       )}
       <div className="grid gap-6 px-4 pb-10 md:px-0">
-        <LogsLink />
         {clients.data && <PlanNotices rows={clients.data} />}
         <InvitesPanel />
         <MetaPanel />
@@ -58,20 +56,5 @@ function ClientActions({ client }: Readonly<{ client: ClientRow }>) {
       <CourtesyPanel client={client} />
       <AccessPanel client={client} />
     </div>
-  );
-}
-
-function LogsLink() {
-  return (
-    <Link
-      to={Route.operatorLogs}
-      className="flex min-h-16 items-center gap-3 rounded-2xl bg-card px-5 shadow-card hover:bg-muted"
-    >
-      <span className="grid flex-1 gap-0.5">
-        <span className="font-semibold">{Copy.logsLink}</span>
-        <span className="text-sm text-muted-foreground">{Copy.logsLinkHint}</span>
-      </span>
-      <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
-    </Link>
   );
 }

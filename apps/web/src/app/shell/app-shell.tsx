@@ -6,6 +6,7 @@ import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import { inThread, Route } from '@/routes';
 import { useConversations } from '../inbox/inbox-api';
+import { useOperatorProbe } from '../operator/operator-api';
 import { InboxCopy } from '../inbox/inbox-copy';
 import { needsYou } from '../inbox/conversations-screen';
 import { useInboxEvents } from '../inbox/use-inbox-events';
@@ -41,10 +42,14 @@ export function AppShell() {
   const session = authClient.useSession();
   // Subscribed here so the organization request starts with the session's, not after it.
   authClient.useActiveOrganization();
+  const operator = useOperatorProbe();
   if (session.isPending) return <AppBootSkeleton />;
   if (!session.data) return <Navigate to={Route.login} replace />;
   const actAs = readActAs();
   if (actAs) return <ActAsFrame actAs={actAs} />;
+  // Owner, 21/12/2026: an operator account lands on its own panel, never a consultório's.
+  if (operator.isPending) return <AppBootSkeleton />;
+  if (operator.data?.operator === true) return <Navigate to={Route.operator} replace />;
   // Signed in but no consultório yet (new account): create it first.
   if (!session.data.session.activeOrganizationId) return <Navigate to={Route.start} replace />;
   return <Frame />;

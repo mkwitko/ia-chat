@@ -9,7 +9,9 @@ const daysLeft = (days: number) => (days === 1 ? 'falta 1 dia' : `faltam ${Strin
 export const OperatorCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Operador',
-    more: 'Mais',
+    panelName: 'Painel do operador',
+    navClients: 'Clientes',
+    navLogs: 'Registros',
     empty: 'Nenhum cliente ainda.',
     columns: [
       'Cliente',
