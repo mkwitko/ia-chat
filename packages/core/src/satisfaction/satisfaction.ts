@@ -1,3 +1,5 @@
+import { firstName } from '../agenda/attended.ts';
+import { AutoMessageKind, renderAutoMessage } from '../reminders/auto-messages.ts';
 import { TEMPLATE_LANGUAGE, type MessageTemplate } from '../reminders/templates.ts';
 
 // JOR-07 (H-134, spec 03 "Pesquisa de satisfação"): after "Compareceu", one question with three
@@ -59,14 +61,23 @@ const OPT_OUT = 'Se preferir não receber mensagens como esta, responda PARAR.';
 export function surveyText({
   businessName,
   buttons,
+  contactName,
+  custom,
 }: {
   businessName: string;
   buttons: boolean;
+  contactName?: string | null;
+  /** H-212: the business's own question; the options and the opt-out stay the system's. */
+  custom?: string | null | undefined;
 }): string {
-  const question = `Oi! Como foi o seu atendimento hoje no ${businessName}?`;
-  if (buttons) return `${question} Toque em uma opção. ${OPT_OUT}`;
+  const intro = renderAutoMessage({
+    kind: AutoMessageKind.satisfaction,
+    custom,
+    values: { nome: contactName ? firstName(contactName) : null, consultorio: businessName },
+  });
+  if (buttons) return `${intro}\n\nToque em uma opção.\n\n${OPT_OUT}`;
   const options = SATISFACTION_BUTTONS.map((title, index) => `${String(index + 1)} ${title}`);
-  return `${question} Responda com o número: ${options.join(', ')}. ${OPT_OUT}`;
+  return `${intro}\n\nResponda com o número:\n${options.join('\n')}\n\n${OPT_OUT}`;
 }
 
 const THANKS = 'Obrigado por responder! Até a próxima.';

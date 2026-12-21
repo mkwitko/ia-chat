@@ -12,14 +12,8 @@ import {
   recordOutbound,
   type Tx,
 } from '@app/db';
-import {
-  Feature,
-  firstName,
-  PlannedKind,
-  renderTemplate,
-  templateFor,
-  templateParams,
-} from '@app/core';
+import { Feature } from '@app/core';
+import { compose } from './compose.ts';
 
 // RF-46 and RF-47: sends one scheduled confirmation or reminder. Every proactive message
 // passes the gate first (M-01, A-15); the conversation row is locked like any other send
@@ -49,7 +43,7 @@ export interface DeliverRequest {
   channel: ReminderChannel;
 }
 
-type Message = NonNullable<Awaited<ReturnType<typeof hold>>>;
+export type Message = NonNullable<Awaited<ReturnType<typeof hold>>>;
 
 export async function deliverScheduled(tx: Tx, request: DeliverRequest): Promise<DeliveryOutcome> {
   const { messageId, now, channel } = request;
@@ -68,23 +62,46 @@ export async function deliverScheduled(tx: Tx, request: DeliverRequest): Promise
   if (!conversation) return close(ScheduledMessageState.failed, DeliveryOutcome.noConversation);
   await lockConversation(tx, conversation.id);
   const buttons = await buttonsOn(tx, { tenantId: message.tenantId, conversation });
-  const content = await compose(tx, { message, appointment: message.appointment, buttons });
+  const official = conversation.channel.kind === ChannelKind.cloud_api;
+  const content = await compose(tx, {
+    message,
+    appointment: message.appointment,
+    templateButtons: buttons,
+    official,
+  });
   const windowOpen = conversation.windowExpiresAt !== null && conversation.windowExpiresAt > now;
   if (!windowOpen && !content.templateAllowed)
     return close(ScheduledMessageState.cancelled, DeliveryOutcome.windowClosed);
-  const { template, params, text } = content;
-  const conversationId = conversation.id;
+  await dispatch(tx, { channel, tenantId: message.tenantId, conversation, windowOpen, content });
+  return close(ScheduledMessageState.sent, DeliveryOutcome.sent);
+}
+
+interface Dispatch {
+  channel: ReminderChannel;
+  tenantId: string;
+  conversation: { id: string };
+  windowOpen: boolean;
+  content: Awaited<ReturnType<typeof compose>>;
+}
+
+/** Inside the window the free text (H-212), outside it the approved template; both are recorded. */
+async function dispatch(
+  tx: Tx,
+  { channel, tenantId, conversation, windowOpen, content }: Dispatch,
+) {
+  const { id: conversationId } = conversation;
+  const { template, params } = content;
+  const text = windowOpen ? content.windowText : content.templateText;
   const { providerMessageId } = windowOpen
-    ? await channel.send(tx, { conversationId, text, buttons: template.buttons })
+    ? await channel.send(tx, { conversationId, text, buttons: content.windowButtons })
     : await channel.sendTemplate(tx, { conversationId, template, vars: params });
   await recordOutbound(tx, {
-    tenantId: message.tenantId,
+    tenantId,
     conversationId,
     author: MessageAuthor.system,
     text,
     providerMessageId,
   });
-  return close(ScheduledMessageState.sent, DeliveryOutcome.sent);
 }
 
 /** Takes the row lock (skipping one another sweep holds) while it is still scheduled. */
@@ -125,44 +142,6 @@ function findConversation(tx: Tx, message: Message) {
     orderBy: { lastMessageAt: { sort: 'desc', nulls: 'last' } },
   });
 }
-
-type Appointment = NonNullable<Message['appointment']>;
-
-/** The template and the variables, read now so a changed address or time is never stale. */
-async function compose(
-  tx: Tx,
-  input: { message: Message; appointment: Appointment; buttons: boolean },
-) {
-  const { message, appointment, buttons } = input;
-  const { timezone } = await tx.tenant.findUniqueOrThrow({
-    where: { id: message.tenantId },
-    select: { timezone: true },
-  });
-  const { location } = appointment;
-  const params = templateParams({
-    serviceName: serviceLabel(appointment),
-    startsAt: appointment.startsAt,
-    timezone,
-    address:
-      location && [location.address, location.arrivalInstructions].filter(Boolean).join('. '),
-  });
-  const choice = templateFor(
-    PLANNED_KIND[message.kind] ?? PlannedKind.reminder,
-    message.sequence,
-    buttons,
-  );
-  return { ...choice, params, text: renderTemplate(choice.template, params) };
-}
-
-/** H-155: "Avaliação (para Ana)" when the appointment is for someone else; the template is unchanged. */
-function serviceLabel({ service, attendeeName }: Appointment): string {
-  return attendeeName ? `${service.name} (para ${firstName(attendeeName)})` : service.name;
-}
-
-const PLANNED_KIND: Partial<Record<ScheduledMessageKind, PlannedKind>> = {
-  [ScheduledMessageKind.confirmation]: PlannedKind.confirmation,
-  [ScheduledMessageKind.risk_reminder]: PlannedKind.riskReminder,
-};
 
 async function settle(
   tx: Tx,

@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
+import { registerAutoMessageRoutes } from './auto-message-routes.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
 
@@ -29,6 +30,7 @@ async function viewIn(tx: Tx, tenantId: string) {
 }
 
 export function registerReminderRoutes(app: FastifyInstance): void {
+  registerAutoMessageRoutes(app);
   app.get(PATH, { preHandler: requireTenant(Permission.assistantRead) }, read);
   app.put(PATH, { preHandler: requireTenant(Permission.assistantManage) }, save);
 }

@@ -30,7 +30,7 @@ export const MessageTemplates = {
   confirmation: {
     name: 'agendamento_confirmado',
     language: TEMPLATE_LANGUAGE,
-    body: 'Agendamento confirmado: {{1}} em {{2}} às {{3}}. Local: {{4}}. Se precisar remarcar, é só responder aqui.',
+    body: 'Agendamento confirmado: {{1}} em {{2}} às {{3}}. Local: {{4}}. Qualquer dúvida, estou à disposição.',
   },
   reminder: {
     name: 'lembrete_agendamento',

@@ -147,6 +147,18 @@ describe('return alert (H-104)', () => {
     expect((await ledger()).map((row) => row.state)).toEqual([ScheduledMessageState.sent]);
   });
 
+  it('H-212: sends the own text inside the window, with the opt-out line added by the system', async () => {
+    await db.client.tenant.update({
+      where: { id: tenantId },
+      data: { autoMessages: { returnAlert: 'Oi {nome}, que tal voltar para {servico}?' } },
+    });
+    await client({ windowOpen: true });
+    await sweep();
+    expect(sent[0]?.body).toBe(
+      'Oi Joana, que tal voltar para Sessão?\n\nPara não receber mais avisos como este, responda PARAR.',
+    );
+  });
+
   it('goes as the approved template outside the window', async () => {
     await client();
     await sweep();

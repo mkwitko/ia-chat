@@ -15,6 +15,14 @@ const CALENDAR = (
   </>
 );
 
+const STAR = (
+  <>
+    <path d="M60 18l11 22 24 3-17 17 4 24-22-12-22 12 4-24-17-17 24-3z" className={JADE} />
+    <path d="M52 52h16" className={LINE} />
+    <circle cx="102" cy="22" r="6" className={SUN} />
+  </>
+);
+
 const DRAWINGS: Record<Automation, ReactNode> = {
   [Automation.confirmation]: (
     <>
@@ -59,13 +67,8 @@ const DRAWINGS: Record<Automation, ReactNode> = {
       <circle cx="100" cy="22" r="6" className={SUN} />
     </>
   ),
-  [Automation.review]: (
-    <>
-      <path d="M60 18l11 22 24 3-17 17 4 24-22-12-22 12 4-24-17-17 24-3z" className={JADE} />
-      <path d="M52 52h16" className={LINE} />
-      <circle cx="102" cy="22" r="6" className={SUN} />
-    </>
-  ),
+  [Automation.review]: STAR,
+  [Automation.satisfaction]: STAR,
   [Automation.waitlist]: (
     <>
       <rect x="28" y="20" width="64" height="62" rx="8" className={CARD} />

@@ -56,6 +56,7 @@ export const AutomationCopy = defineMessages({
         title: 'Pedir avaliação',
         when: (count: number) => `${hours(count)} depois do “Compareceu”`,
       },
+      satisfaction: { title: 'Pesquisa de satisfação', when: 'Depois do “Compareceu”' },
       returnAlert: {
         title: 'Lembrar de voltar',
         when: (count: number) => `${days(count)} depois do último atendimento`,
@@ -72,7 +73,6 @@ export const AutomationCopy = defineMessages({
       review: (link: string) =>
         `Oi! Foi um prazer te atender. Se puder, deixe uma avaliação rápida para ajudar outras pessoas a nos encontrar: ${link} Obrigado! Se preferir não receber mais mensagens, é só avisar.`,
       reviewLink: 'g.page/r/seu-link',
-      returnAlert: `Olá, ${EXAMPLE.firstName}! Já faz um tempo desde o seu último atendimento de ${EXAMPLE.service} no ${EXAMPLE.business}. Que tal deixar o próximo combinado? É só responder esta mensagem. Para não receber mais avisos como este, responda PARAR.`,
       waitlist: `Abriu um horário que você pediu: ${EXAMPLE.service} em ${EXAMPLE.date} às ${EXAMPLE.time}. Quer ficar com ele? Responda SIM em até ${String(EXAMPLE.minutes)} minutos. Ele fica com quem confirmar primeiro.`,
       reactivation: `Olá, ${EXAMPLE.firstName}! Aqui é do ${EXAMPLE.business}. Faz um tempo que não nos vemos. Se quiser voltar a agendar, é só responder esta mensagem. Para não receber mais avisos como este, responda PARAR.`,
     },

@@ -26,6 +26,8 @@ export const ErrorCode = {
   featureOff: 'feature_off',
   authFailure: 'auth_failure',
   invalidRequest: 'invalid_request',
+  /** H-212: an automatic message text with an unknown placeholder, a link, or a bad length. */
+  invalidText: 'invalid_text',
   notFound: 'not_found',
   staleDraft: 'stale_draft',
   sendFailed: 'send_failed',
