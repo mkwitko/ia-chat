@@ -4,6 +4,7 @@ import {
   ChannelKind,
   ChannelStatus,
   SubmitOutcome,
+  TEMPLATE_TX,
   TemplateSource,
   cancelPendingTemplate,
   submitTemplateText,
@@ -88,8 +89,9 @@ async function submit(request: FastifyRequest, reply: FastifyReply, deps: Whatsa
       kind: body.kind,
     });
   try {
-    const result = await tenant.withTenant((tx) =>
-      submitIn(tx, { tenant, deps, kind: body.kind, text, reset }),
+    const result = await tenant.withTenant(
+      (tx) => submitIn(tx, { tenant, deps, kind: body.kind, text, reset }),
+      TEMPLATE_TX,
     );
     if ('refusal' in result) return await reply.code(result.refusal).send({ error: result.error });
     return result;

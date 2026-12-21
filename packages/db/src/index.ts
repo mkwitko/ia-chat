@@ -14,9 +14,18 @@ export interface Db {
    * set_config(..., true) is local to the transaction, so a pooled connection never carries the
    * tenant into the next request.
    */
-  withTenant<T>(tenantId: string, fn: (tx: Tx) => Promise<T>): Promise<T>;
+  withTenant<T>(
+    tenantId: string,
+    fn: (tx: Tx) => Promise<T>,
+    options?: TenantTxOptions,
+  ): Promise<T>;
   /** Unscoped client: only for tables without tenant_id. RLS still blocks tenant tables. */
   client: PrismaClient;
+}
+
+/** A job that calls an outside API inside the transaction needs more than Prisma's 5 s. */
+export interface TenantTxOptions {
+  timeoutMs?: number;
 }
 
 export interface PoolOptions {
@@ -27,12 +36,15 @@ export function createDb(connectionString: string, pool: PoolOptions = {}): Db {
   const client = new PrismaClient({ adapter: new PrismaPg({ connectionString, ...pool }) });
   return {
     client,
-    async withTenant(tenantId, fn) {
+    async withTenant(tenantId, fn, options) {
       if (!isUuid(tenantId)) throw new Error(INVALID_TENANT_ID);
-      return client.$transaction(async (tx) => {
-        await tx.$queryRaw`select set_config(${TENANT_SETTING}, ${tenantId}, true)`;
-        return fn(tx);
-      });
+      return client.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`select set_config(${TENANT_SETTING}, ${tenantId}, true)`;
+          return fn(tx);
+        },
+        options?.timeoutMs ? { timeout: options.timeoutMs } : undefined,
+      );
     },
   };
 }

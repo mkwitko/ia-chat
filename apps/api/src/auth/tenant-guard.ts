@@ -1,4 +1,4 @@
-import { ActorType, type Tx } from '@app/db';
+import { ActorType, type TenantTxOptions, type Tx } from '@app/db';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { FastifyReply, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
 import { ErrorCode, HttpStatus } from '../http.ts';
@@ -16,7 +16,7 @@ export interface TenantContext {
   /** Who acts, for the audit log: the member (user) or the operator (H-209). */
   actorType: ActorType;
   /** Runs fn inside withTenant for this request's tenant (RN-01). */
-  withTenant<T>(fn: (tx: Tx) => Promise<T>): Promise<T>;
+  withTenant<T>(fn: (tx: Tx) => Promise<T>, options?: TenantTxOptions): Promise<T>;
 }
 
 declare module 'fastify' {
@@ -82,7 +82,7 @@ function contextOf(
   base: Omit<TenantContext, 'withTenant'>,
 ): TenantContext {
   const { db } = request.server;
-  return { ...base, withTenant: (fn) => db.withTenant(base.tenantId, fn) };
+  return { ...base, withTenant: (fn, options) => db.withTenant(base.tenantId, fn, options) };
 }
 
 function deny(reply: FastifyReply, status: number, error: ErrorCode): FastifyReply {
