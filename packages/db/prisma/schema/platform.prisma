@@ -134,6 +134,10 @@ model Tenant {
   appointments           Appointment[]
   scheduledMessages      ScheduledMessage[]
   slotWaitlistEntries    SlotWaitlistEntry[]
+  paymentAccount         PaymentAccount?
+  paymentCustomers       PaymentCustomer[]
+  patientCharges         PatientCharge[]
+  paymentEvents          PaymentEvent[]
   slotOffers             SlotOffer[]
   contactFacts           ContactFact[]
   aiUsages               AiUsage[]

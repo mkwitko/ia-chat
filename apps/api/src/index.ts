@@ -5,6 +5,7 @@ import {
   HANDOFF_REMINDER_DELAY_MS,
   HANDOFF_REMINDER_QUEUE,
   INBOUND_QUEUE,
+  PATIENT_PAID_QUEUE,
   QUEUE_SCHEMA,
   sendTenantJob,
 } from '@app/db';
@@ -44,6 +45,10 @@ const enqueueInbound = async (tenantId: string, inboundEventId: string) => {
   });
 };
 
+const notifyPatientPaid = async (tenantId: string) => {
+  await sendTenantJob({ boss, queue: PATIENT_PAID_QUEUE.name, job: { tenantId, data: {} } });
+};
+
 const remindHandoff: RemindHandoff = async ({ tenantId, conversationId, turnId }) => {
   await sendTenantJob({
     boss,
@@ -69,6 +74,7 @@ const app = buildApp({
   db,
   enqueueInbound,
   remindHandoff,
+  notifyPatientPaid,
   ...(resendKey ? { email: resendEmailSender(resendKey) } : {}),
   ...(env.ASAAS_API_KEY
     ? { billing: new AsaasClient({ apiKey: env.ASAAS_API_KEY, baseUrl: env.ASAAS_BASE_URL }) }
