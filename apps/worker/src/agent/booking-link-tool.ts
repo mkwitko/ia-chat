@@ -40,7 +40,7 @@ export function bookingLinkTool(context: ToolContext, config: BookingLinkConfig)
 export const bookingLinkTools = (context: ToolContext, config: BookingLinkConfig | undefined) =>
   config ? { [AgendaToolName.bookingLink]: bookingLinkTool(context, config) } : {};
 
-/** The link always reaches the client, even if the reply forgot it. */
+/** The link always reaches (the payment link too, H-210) the client, even if the reply forgot it. */
 export function withBookingLink(text: string, url: string | undefined): string {
   return url && !text.includes(url) ? `${text}\n\n${url}` : text;
 }

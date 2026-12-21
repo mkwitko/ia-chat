@@ -39,6 +39,8 @@ const PROFESSIONAL_KEY = 'profissional';
 const PROPOSAL_KEY = 'proposta';
 /** H-83: the booking link enviar_link_agendamento made; the only one the reply may carry. */
 export const BOOKING_LINK_KEY = 'link_agendamento';
+/** H-210 (E): the Asaas payment link enviar_link_pagamento returned; the only one the reply may carry. */
+export const PAYMENT_LINK_KEY = 'link_pagamento';
 const ISO_TIME = /T(\d{2}:\d{2})/;
 
 export interface ToolFacts {
@@ -117,7 +119,7 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
     collectTime(String(item), facts);
     return;
   }
-  if (key === BOOKING_LINK_KEY) {
+  if (key === BOOKING_LINK_KEY || key === PAYMENT_LINK_KEY) {
     facts.links.push(String(item));
     return;
   }

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { Feature, PreregField } from '@app/core';
+import { encryptToken, Feature, PreregField, type NewPatientCharge } from '@app/core';
 import { createDb, Plan, type Db } from '@app/db';
+import type { PaymentLinkConfig } from './payment-link-tool.ts';
 import { conversationTools, type ToolContext } from './tools.ts';
 
 // Test fixture of the tool tests (JOR-01): one fictitious tenant with an agenda, every tool on,
@@ -14,6 +15,36 @@ export const MONDAY_10 = '2027-01-04T10:00:00-03:00';
 const TIMEZONE = 'America/Sao_Paulo';
 const WEB_ORIGIN = 'https://painel.exemplo.test';
 
+export const PAYMENTS_KEY = 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=';
+export const FAKE_INVOICE = 'https://sandbox.asaas.com/i/ficticio';
+
+/** An Asaas stand-in that records what was asked of it; nothing leaves the process. */
+export function fakeAsaas() {
+  const created: NewPatientCharge[] = [];
+  const cancelled: string[] = [];
+  const client: PaymentLinkConfig['client'] = {
+    createCharge: (_key, input) => {
+      created.push(input);
+      return Promise.resolve({
+        id: `pay_${randomUUID()}`,
+        status: 'PENDING',
+        invoiceUrl: FAKE_INVOICE,
+      });
+    },
+    cancelCharge: (_key, id) => {
+      cancelled.push(id);
+      return Promise.resolve();
+    },
+  };
+  return { client, created, cancelled };
+}
+
+export const FAKE_PAYMENT_LINK: PaymentLinkConfig = {
+  client: fakeAsaas().client,
+  tokenKey: PAYMENTS_KEY,
+  apiKeyEnc: encryptToken('chave-ficticia', PAYMENTS_KEY),
+};
+
 const at = (time: string) => new Date(`1970-01-01T${time}:00Z`);
 
 /** Every feature the tool set reads, so every tool is offered. */
@@ -23,6 +54,14 @@ export const ALL_TOOL_FEATURES: ReadonlySet<Feature> = new Set([
   Feature.serviceDiscounts,
   Feature.patientPreregistration,
 ]);
+
+/** What every tool needs besides the tenant: the plan's Recursos, the links, the pre-registration. */
+const TOOL_EXTRAS = {
+  features: ALL_TOOL_FEATURES,
+  bookingLink: { webOrigin: WEB_ORIGIN, key: undefined },
+  paymentLink: FAKE_PAYMENT_LINK,
+  preregistration: [PreregField.birthDate],
+};
 
 export type ToolBase = Omit<ToolContext, 'now' | 'turnId' | 'effects'>;
 
@@ -63,9 +102,7 @@ export async function toolTenant(db: Db): Promise<ToolBase> {
       turnVersion: 0,
       timezone: TIMEZONE,
       health: () => Promise.resolve(false),
-      features: ALL_TOOL_FEATURES,
-      bookingLink: { webOrigin: WEB_ORIGIN, key: undefined },
-      preregistration: [PreregField.birthDate],
+      ...TOOL_EXTRAS,
     };
   });
 }

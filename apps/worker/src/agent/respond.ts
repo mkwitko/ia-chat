@@ -9,7 +9,6 @@ import {
   AgentCopy,
   generateChecked,
   type BlockedDraft,
-  identified,
   introducedAfter,
   blockedText,
   urgencyClass,
@@ -25,7 +24,9 @@ import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
 import { judgedUrgency } from './judged-urgency.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
-import { withBookingLink, type BookingLinkConfig } from './booking-link-tool.ts';
+import type { BookingLinkConfig } from './booking-link-tool.ts';
+import { replyText } from './reply-text.ts';
+import { paymentLinkConfig, type PaymentsSetup } from './payment-link-tool.ts';
 
 // Spec 04, "Fluxo de um turno": pre-filters, context, one model call with tools, limits.
 
@@ -48,6 +49,8 @@ export interface AgentDeps {
   log?: EventLog | undefined;
   /** H-83: the web origin and key of the booking link; absent, the tool is not offered. */
   bookingLink?: BookingLinkConfig | undefined;
+  /** H-210 (E): Asaas and the key of the sub-accounts; absent, enviar_link_pagamento is not offered. */
+  payments?: PaymentsSetup | undefined;
   /** Lab only (H-197): sees the text of a draft the checks blocked. Production wiring never sets it. */
   onBlockedDraft?: ((draft: BlockedDraft) => void) | undefined;
 }
@@ -137,9 +140,8 @@ async function generate(
     if (checked.advisory.length)
       (deps.log ?? NO_LOG)({ violations: checked.advisory }, VALIDATION_ADVISORY);
     const mode = input.autonomy === Autonomy.approve ? DeliveryMode.draft : DeliveryMode.send;
-    const text = replyText(checked.result.text, { input, turn, link: effects.bookingLink });
     return {
-      text,
+      text: replyText(checked.result.text, { input, turn, effects }),
       model: modelKey(checked.result.model),
       promptVersion: PROMPT_VERSION,
       costMicroUsd: checked.result.costMicroUsd,
@@ -177,6 +179,10 @@ async function turnTools(
       health: healthGuard({ gateway: deps.gateway, log: deps.log ?? NO_LOG, scope: turn }),
       calendar: deps.calendar,
       bookingLink: deps.bookingLink,
+      paymentLink: await paymentLinkConfig(deps.db, {
+        tenantId: turn.tenantId,
+        setup: deps.payments,
+      }),
       features: await tenantFeatures(deps.db, turn.tenantId),
       preregistration: input.preregistration,
       // H-84: a draft waits for the professional; effect tools only propose, the approval acts.
@@ -184,21 +190,6 @@ async function turnTools(
     },
     { plan: input.plan, nextDayOnly: input.state.nextDayOnly === true },
   );
-}
-
-/** The model's text with the persona, the audio notice and the booking link (H-83) in code. */
-function replyText(
-  text: string,
-  { input, turn, link }: { input: AgentInput; turn: RespondInput; link: string | undefined },
-): string {
-  return withBookingLink(audioNotice(identified(text, input), turn), link);
-}
-
-/** Spec 03: an audio cut at three minutes is always said, whatever the model wrote. */
-function audioNotice(text: string, turn: RespondInput): string {
-  return turn.messages.some((message) => message.audioTruncated)
-    ? `${text}\n\n${AgentCopy.audioTruncated}`
-    : text;
 }
 
 /** Fixed answers keep their message first (SAMU before anything) and introduce after. */

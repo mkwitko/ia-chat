@@ -24,7 +24,7 @@ export const PROPOSAL_TOOLS = [
   AgendaToolName.waitlist,
 ] as const;
 
-/** Contact records, the unanswered question and the booking link: guarded, not proposed. */
+/** Contact records, the unanswered question, the booking link and the payment link: guarded, not proposed. */
 const RECORD_TOOLS = [
   ToolName.rename,
   ToolName.email,
@@ -32,6 +32,7 @@ const RECORD_TOOLS = [
   ToolName.preregistration,
   ToolName.unanswered,
   AgendaToolName.bookingLink,
+  ToolName.paymentLink,
 ] as const;
 
 export const EFFECT_TOOLS: readonly string[] = [...PROPOSAL_TOOLS, ...RECORD_TOOLS];

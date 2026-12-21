@@ -2,8 +2,10 @@ import { aiConfigured, aiEnvSchema, createEnvGateway, startTracing } from '@app/
 import { pushEnvSchema, vapidFrom } from '../notify/push.ts';
 import { createChannelSender, createChannelTyping, wahaConfig, wahaEnvSchema } from '@app/channels';
 import {
+  billingEnvSchema,
   NodeEnv,
   channelTokenReader,
+  PatientPaymentsClient,
   googleCalendarConfig,
   googleCalendarEnvSchema,
 } from '@app/core';
@@ -40,7 +42,8 @@ const workerEnvSchema = aiEnvSchema
   })
   .extend(pushEnvSchema.shape)
   .extend(googleCalendarEnvSchema.shape)
-  .extend(wahaEnvSchema.shape);
+  .extend(wahaEnvSchema.shape)
+  .extend(billingEnvSchema.shape);
 
 interface TurnWiring {
   boss: PgBoss;
@@ -115,6 +118,7 @@ function turnDeps({ db, boss, notifier, alert, env, nodeEnv, log }: DepsSources)
       ...(env.WEB_ORIGIN && {
         bookingLink: { webOrigin: env.WEB_ORIGIN.replace(/\/$/, ''), key: env.META_TOKEN_KEY },
       }),
+      ...paymentsDeps(env),
       ...calendarDeps({ db, env, alert }),
     }),
     alert,
@@ -131,6 +135,13 @@ function turnDeps({ db, boss, notifier, alert, env, nodeEnv, log }: DepsSources)
     send: createChannelSender(senderConfig),
     typing: createChannelTyping(db, senderConfig),
   };
+}
+
+/** H-210 (E): the payment link tool needs Asaas and the key of the sub-accounts, else it stays off. */
+function paymentsDeps(env: z.infer<typeof workerEnvSchema>) {
+  const { ASAAS_API_KEY: apiKey, PAYMENTS_TOKEN_KEY: tokenKey, ASAAS_BASE_URL: baseUrl } = env;
+  if (!apiKey || !tokenKey) return {};
+  return { payments: { client: new PatientPaymentsClient({ apiKey, baseUrl }), tokenKey } };
 }
 
 /** E-21: the tenant's Google Calendar, only when the credentials and the token key are set. */

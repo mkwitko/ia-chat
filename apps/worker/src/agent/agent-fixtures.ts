@@ -11,6 +11,7 @@ import {
   Plan,
 } from '@app/db';
 import { MockLanguageModelV3 } from 'ai/test';
+import type { PaymentsSetup } from './payment-link-tool.ts';
 import { createConversationAgent } from './respond.ts';
 import type { BlockedDraft } from '@app/agent';
 
@@ -71,6 +72,7 @@ export function agentWith(
     pushEnabled = false,
     log,
     bookingLink,
+    payments,
     onBlockedDraft,
   }: {
     caps?: typeof OPEN_CAPS;
@@ -78,6 +80,7 @@ export function agentWith(
     pushEnabled?: boolean;
     log?: (fields: object, message: string) => void;
     bookingLink?: { webOrigin: string; key: string | undefined };
+    payments?: PaymentsSetup;
     onBlockedDraft?: (draft: BlockedDraft) => void;
   } = {},
 ) {
@@ -119,6 +122,7 @@ export function agentWith(
     pushEnabled,
     log,
     bookingLink,
+    payments,
     onBlockedDraft,
     now: () => new Date('2027-01-04T12:00:00Z'),
   });

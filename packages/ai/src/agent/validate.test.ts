@@ -194,6 +194,29 @@ describe('payment claims (H-154: the assistant never says a payment was received
   });
 });
 
+describe("payment link (H-210 E: only the tool's link)", () => {
+  const link = 'https://www.asaas.com/i/abc123';
+  const facts = factsFromToolOutputs([
+    { tool: 'enviar_link_pagamento', output: { link_pagamento: link, valor_centavos: 18_000 } },
+  ]);
+
+  it('accepts the link the tool returned, even before punctuation', () => {
+    expect(validateReply(`Pague por aqui: ${link}.`, rules({ facts }))).toEqual([]);
+  });
+
+  it('blocks a payment link that did not come from the tool', () => {
+    const made = 'Pague aqui: https://www.asaas.com/i/inventado';
+    expect(validateReply(made, rules({ facts }))).toEqual([Violation.unbackedPaymentLink]);
+    expect(validateReply(`Pague aqui: ${link}`, rules())).toEqual([Violation.unbackedPaymentLink]);
+  });
+
+  it('still blocks saying a payment was received', () => {
+    expect(validateReply('Recebi seu pagamento, obrigada!', rules({ facts }))).toContain(
+      Violation.unconfirmedPayment,
+    );
+  });
+});
+
 describe("booking link (H-83: only the tool's link)", () => {
   const link = 'https://app.example/agendar#tenant.segredo-ficticio';
   const facts = factsFromToolOutputs([
