@@ -30,6 +30,7 @@ const TEST_ENV = {
   AXIOM_TOKEN: undefined,
   ASAAS_API_KEY: undefined,
   ASAAS_WEBHOOK_TOKEN: undefined,
+  PAYMENTS_TOKEN_KEY: undefined,
   META_APP_ID: undefined,
   META_ES_CONFIG_ID: undefined,
   META_TOKEN_KEY: undefined,
@@ -56,6 +57,8 @@ export interface TestAppOptions {
   simulatorGateway?: AiGateway;
   checkQueue?: () => Promise<unknown>;
   calendarFetch?: typeof fetch;
+  paymentsFetch?: typeof fetch;
+  notifyPatientPaid?: (tenantId: string) => Promise<void>;
   metaFetch?: typeof fetch;
   billing?: BillingProvider;
   prefillFetch?: PageFetcher;

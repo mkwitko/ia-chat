@@ -16,6 +16,7 @@ import {
   ToolOutcome,
   type Tx,
 } from './index.ts';
+import { seedPayments } from './seed-payments.ts';
 
 /** Fixture rows of the Recursos tables (H-51): one owner choice. */
 async function seedFeatures(tx: Tx, tenantId: string): Promise<void> {
@@ -165,6 +166,7 @@ async function seedAnswerQuality(tx: Tx, ids: { tenantId: string; contactId: str
 /** Rows of the Recursos, image reading, reactivation, referral, roteiro, material, quality, anamnesis and booking link tables for the isolation test. */
 export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: string }) {
   await seedFeatures(tx, ids.tenantId);
+  await seedPayments(tx, ids);
   await seedReading(tx, ids);
   await seedReactivation(tx, ids);
   await seedPlaybook(tx, ids.tenantId);

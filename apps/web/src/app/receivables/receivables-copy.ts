@@ -1,0 +1,80 @@
+// H-210: panel copy of "Recebimentos" (the professional receives from the patient through their own
+// Asaas account). Written for someone who never opened a bank account online.
+
+import { Locale } from '@/i18n/locale';
+import { defineMessages } from '@/i18n/messages';
+import { formatCents } from '@/lib/money';
+
+export const ReceivablesCopy = defineMessages({
+  [Locale.ptBR]: {
+    title: 'Recebimentos',
+    intro:
+      'Cobre o cliente por Pix, boleto ou cartão. O dinheiro cai na sua conta Asaas, sem desconto nosso.',
+    summaryOff: 'Ainda não ativado',
+    summaryStatus: {
+      awaiting_documents: 'Falta enviar documentos',
+      in_review: 'Em análise',
+      approved: 'Pronto para receber',
+      rejected: 'Recusada',
+    },
+    unavailable: 'Os recebimentos ainda não estão disponíveis nesta conta.',
+    ownerOnly: 'Só quem é dono do consultório abre a conta de recebimentos.',
+    statusTitle: 'Sua conta de recebimentos',
+    statusHint: {
+      awaiting_documents: 'O Asaas precisa dos seus documentos para liberar a conta.',
+      in_review: 'O Asaas está analisando. Avisamos quando ficar pronta.',
+      approved: 'Já dá para cobrar seus clientes.',
+      rejected: 'O Asaas recusou a conta. Abra o envio de documentos para ver o motivo.',
+    },
+    sendDocuments: 'Enviar documentos',
+    docsNotReady: 'O Asaas ainda está preparando o envio. Tente de novo em um minuto.',
+    openTitle: 'Ativar recebimentos',
+    openIntro: 'Preencha uma vez. Depois o Asaas pede seus documentos.',
+    name: 'Nome ou razão social',
+    email: 'E-mail',
+    document: 'CPF ou CNPJ',
+    birthDate: 'Data de nascimento',
+    companyType: 'Tipo de empresa',
+    companyTypes: {
+      MEI: 'MEI',
+      LIMITED: 'Sociedade limitada',
+      INDIVIDUAL: 'Empresário individual',
+    },
+    income: 'Faturamento mensal (aproximado)',
+    phone: 'Celular',
+    cep: 'CEP',
+    street: 'Rua',
+    number: 'Número',
+    province: 'Bairro',
+    activate: 'Criar conta de recebimentos',
+    activated: 'Conta criada. Agora envie os documentos.',
+    activateFailed: 'Não conseguimos criar a conta. Confira os dados e tente de novo.',
+    chargesTitle: 'Cobranças',
+    noCharges: 'Nenhuma cobrança ainda. Toque em "Cobrar" no atendimento ou na ficha do cliente.',
+    chargeStatus: { pending: 'Pendente', paid: 'Paga', overdue: 'Vencida', cancelled: 'Cancelada' },
+    chargeLine: (cents: number, due: string) => `${formatCents(cents)} · vence ${due}`,
+    cancelCharge: 'Cancelar cobrança',
+    cancelled: 'Cobrança cancelada.',
+    copy: 'Copiar link',
+    chargeBack: 'Recebimentos',
+    chargeTitle: 'Cobrar',
+    chargeFor: (name: string) => `Cobrança para ${name}`,
+    amount: 'Valor',
+    description: 'Descrição',
+    dueDate: 'Vence em',
+    patientDocument: 'CPF do cliente',
+    patientDocumentHint: 'Só o Asaas recebe. Nós não guardamos.',
+    createCharge: 'Gerar link de pagamento',
+    chargeReady: 'Link pronto',
+    chargeReadyHint: 'Copie e cole no WhatsApp do cliente.',
+    copied: 'Texto copiado. Cole no WhatsApp do cliente.',
+    copyFailed: 'Não deu para copiar. Copie o link abaixo.',
+    chargeFailed: 'Não conseguimos gerar a cobrança. Confira os dados e tente de novo.',
+    notReady: 'A conta de recebimentos ainda não está pronta para cobrar.',
+    charge: 'Cobrar',
+    message: (description: string, url: string) =>
+      `Olá! Segue o link para pagar ${description}. Pode escolher Pix, boleto ou cartão: ${url}`,
+    loadFailed: 'Não conseguimos carregar agora.',
+  },
+  [Locale.enUS]: {},
+});

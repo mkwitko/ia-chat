@@ -38,6 +38,11 @@ export const ErrorCode = {
   calendarOff: 'calendar_off',
   calendarNeedsReconnect: 'calendar_needs_reconnect',
   billingOff: 'billing_off',
+  /** H-210: no Asaas key or no key to encrypt the sub-account keys. */
+  paymentsOff: 'payments_off',
+  /** H-210: the sub-account is not approved yet. */
+  paymentsNotReady: 'payments_not_ready',
+  paymentsAccountExists: 'payments_account_exists',
   documentRequired: 'document_required',
   hoursRequired: 'hours_required',
   /** Activation (H-128): no active service the patient can see. */
