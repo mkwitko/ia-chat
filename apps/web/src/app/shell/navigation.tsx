@@ -1,6 +1,7 @@
 import { Lock } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 import { NavCopy } from '@/copy';
+import { readActAs } from '@/lib/act-as';
 import { cn } from '@/lib/utils';
 import { inThread, Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
@@ -30,7 +31,11 @@ export const hiddenClass = (to: string, canSeeResults: boolean) =>
     to === Route.more && 'md:hidden',
     to === Route.results && (canSeeResults ? PHONE_HIDDEN : 'hidden'),
     to === Route.clinic && PHONE_HIDDEN,
+    // H-209: the operator inside a client's panel sees only the settings screens.
+    readActAs() && !ACT_AS_ROUTES.has(to) && 'hidden',
   );
+
+const ACT_AS_ROUTES = new Set<string>([Route.agenda, Route.clinic, Route.more]);
 
 /** Bottom bar on the phone, sidebar from md up (spec 10, "Navegação"); the sidebar folds to a rail. */
 export function Navigation({ pending }: Readonly<{ pending: number }>) {

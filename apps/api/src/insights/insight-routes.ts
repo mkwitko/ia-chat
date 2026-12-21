@@ -3,8 +3,8 @@ import { MS_PER_DAY } from '@app/core';
 import { isInsightQuery, readDigest, runInsight, type InsightQuery, type Tx } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
-import { Permission, roles } from '../auth/access.ts';
-import { requireTenant, type TenantContext } from '../auth/tenant-guard.ts';
+import { Permission } from '../auth/access.ts';
+import { can, requireTenant, type TenantContext } from '../auth/tenant-guard.ts';
 import { requireAi } from '../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { Period, periodRange } from '../period.ts';
@@ -31,8 +31,7 @@ const periodQuery = z.object({ period: z.enum(Period).default(Period.month) });
 const askSchema = z.object({ text: z.string().trim().min(1).max(MAX_QUESTION) }).strict();
 
 /** H-133: names only for a member who may read customers. */
-const seesNames = (tenant: TenantContext) =>
-  roles[tenant.role].authorize(Permission.customersRead).success;
+const seesNames = (tenant: TenantContext) => can(tenant, Permission.customersRead);
 
 /** Runs one catalog question for the request's tenant and period. */
 export function answerFor(tenant: TenantContext, queryId: InsightQuery, period: Period) {

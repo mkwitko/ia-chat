@@ -28,7 +28,7 @@ const bodySchema = z
 
 export function registerFeatureRoutes(app: FastifyInstance): void {
   // Everyone of the account reads (screens hide what is off); only the owner changes.
-  app.get(FEATURES_PATH, { preHandler: requireTenant() }, read);
+  app.get(FEATURES_PATH, { preHandler: requireTenant(Permission.assistantRead) }, read);
   app.put(FEATURES_PATH, { preHandler: requireTenant(Permission.featuresManage) }, save);
 }
 

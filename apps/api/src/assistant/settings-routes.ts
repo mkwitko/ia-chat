@@ -1,4 +1,4 @@
-import { ActorType, Autonomy, IdentityMode } from '@app/db';
+import { Autonomy, IdentityMode } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -56,7 +56,7 @@ async function saveSettings(request: FastifyRequest, reply: FastifyReply) {
     await tx.auditLog.create({
       data: {
         tenantId: tenant.tenantId,
-        actorType: ActorType.user,
+        actorType: tenant.actorType,
         actorId: tenant.userId,
         action: AUDIT_ACTION,
         entity: AUDIT_ENTITY,

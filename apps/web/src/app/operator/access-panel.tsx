@@ -3,6 +3,7 @@ import { AccessCopy as Copy } from './access-copy';
 import { AccessForm } from './access-form';
 import { AccessHistory } from './access-history';
 import { ActiveGrant } from './access-status';
+import { OpenClientPanel } from './open-panel';
 import type { ClientRow, TenantConversations } from './operator-api';
 
 /** RN-35: reason and deadline first; the per-conversation data only loads under an active grant. */
@@ -16,7 +17,10 @@ export function AccessPanel({ client }: Readonly<{ client: ClientRow }>) {
       <p className="text-sm text-muted-foreground">{Copy.intro}</p>
       {state.data &&
         (active ? (
-          <ActiveGrant tenantId={client.id} grant={active} />
+          <>
+            <ActiveGrant tenantId={client.id} grant={active} />
+            <OpenClientPanel tenantId={client.id} name={client.name} />
+          </>
         ) : (
           <>
             <p role="status" className="font-semibold">
