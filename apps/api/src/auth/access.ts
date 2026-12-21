@@ -69,6 +69,19 @@ export const roles = {
   }),
 };
 
+/**
+ * H-209: the platform operator inside a client's panel (active grant, RN-35). Settings only: the
+ * assistant, hours and services, feature switches, reading integrations and the plan. Never
+ * conversations, customers, results, booking, the WhatsApp number or billing changes.
+ */
+export const operatorRole = ac.newRole({
+  integrations: [Action.read],
+  assistant: [Action.read, Action.manage],
+  agenda: [Action.read, Action.manage],
+  features: [Action.manage],
+  billing: [Action.read],
+});
+
 export type PermissionRequest = Parameters<(typeof roles)[Role]['authorize']>[0];
 
 export const Permission = {

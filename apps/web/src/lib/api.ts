@@ -1,3 +1,5 @@
+import { ACT_AS_HEADER, readActAs } from './act-as';
+
 /** JSON call to our API (same origin; the session cookie goes along). Throws ApiError when not ok. */
 export class ApiError extends Error {
   readonly status: number;
@@ -20,9 +22,12 @@ export async function api<T>(
   path: string,
   init: { method?: string; body?: unknown } = {},
 ): Promise<T> {
-  const request: RequestInit = { method: init.method ?? GET, credentials: 'same-origin' };
+  const headers: Record<string, string> = {};
+  const actAs = readActAs();
+  if (actAs) headers[ACT_AS_HEADER] = actAs.tenantId;
+  const request: RequestInit = { method: init.method ?? GET, credentials: 'same-origin', headers };
   if (init.body !== undefined) {
-    request.headers = JSON_HEADERS;
+    Object.assign(headers, JSON_HEADERS);
     request.body = JSON.stringify(init.body);
   }
   const response = await fetch(path, request);

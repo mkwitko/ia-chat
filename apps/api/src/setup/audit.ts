@@ -1,4 +1,4 @@
-import { ActorType, type Prisma, type Tx } from '@app/db';
+import type { Prisma, Tx } from '@app/db';
 import type { TenantContext } from '../auth/tenant-guard.ts';
 
 export const AuditAction = {
@@ -27,7 +27,7 @@ export function audit(tx: Tx, tenant: TenantContext, entry: AuditEntry) {
   return tx.auditLog.create({
     data: {
       tenantId: tenant.tenantId,
-      actorType: ActorType.user,
+      actorType: tenant.actorType,
       actorId: tenant.userId,
       ...entry,
     },

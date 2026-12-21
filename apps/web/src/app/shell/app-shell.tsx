@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as m from 'motion/react-m';
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { readActAs, type ActAs } from '@/lib/act-as';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import { inThread, Route } from '@/routes';
@@ -8,6 +9,7 @@ import { useConversations } from '../inbox/inbox-api';
 import { InboxCopy } from '../inbox/inbox-copy';
 import { needsYou } from '../inbox/conversations-screen';
 import { useInboxEvents } from '../inbox/use-inbox-events';
+import { ActAsBar } from './act-as-bar';
 import { AlertBar } from './alert-bar';
 import { AppBootSkeleton } from './boot-skeleton';
 import { Navigation } from './navigation';
@@ -41,6 +43,8 @@ export function AppShell() {
   authClient.useActiveOrganization();
   if (session.isPending) return <AppBootSkeleton />;
   if (!session.data) return <Navigate to={Route.login} replace />;
+  const actAs = readActAs();
+  if (actAs) return <ActAsFrame actAs={actAs} />;
   // Signed in but no consultório yet (new account): create it first.
   if (!session.data.session.activeOrganizationId) return <Navigate to={Route.start} replace />;
   return <Frame />;
@@ -99,3 +103,30 @@ function Frame() {
     </div>
   );
 }
+
+/**
+ * H-209: the operator inside a client's panel. No conversations nor live events (the API refuses
+ * them to the operator); the bar says whose panel it is and leads back to the operator screen.
+ */
+function ActAsFrame({ actAs }: Readonly<{ actAs: ActAs }>) {
+  const { pathname } = useLocation();
+  const main = useScrollTop(pathname);
+  if (!ACT_AS_OPEN.some((prefix) => pathname.startsWith(prefix))) {
+    return <Navigate to={Route.clinic} replace />;
+  }
+  return (
+    <div className="flex h-full flex-col">
+      <ActAsBar actAs={actAs} />
+      <div className="flex min-h-0 flex-1">
+        <Navigation pending={0} />
+        <main ref={main} className="flex min-w-0 flex-1 flex-col overflow-y-auto pb-20 md:pb-0">
+          <div className="shrink-0 grow">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+const ACT_AS_OPEN = [Route.agenda, Route.more];
