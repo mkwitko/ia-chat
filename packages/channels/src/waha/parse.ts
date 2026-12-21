@@ -99,10 +99,14 @@ function stateEvent(status: string): InboundEvent[] {
   return state ? [{ kind: InboundKind.channelState, state, at: new Date() }] : [];
 }
 
-/** A reaction or a delete/edit notice: nothing for the assistant to read or answer. */
+/** A reaction, a delete/edit notice or a poll vote: nothing for the assistant to answer. */
 function isSilent(message: WahaMessage): boolean {
   const inner = message._data?.Message;
-  return inner?.reactionMessage !== undefined || inner?.protocolMessage !== undefined;
+  return (
+    inner?.reactionMessage !== undefined ||
+    inner?.protocolMessage !== undefined ||
+    inner?.pollUpdateMessage !== undefined
+  );
 }
 
 const digitsOf = (jid: string) => jid.slice(0, jid.indexOf('@'));
@@ -127,6 +131,9 @@ function contentOf(message: WahaMessage): MessageContent {
   const mime = message.media?.mimetype;
   if (message.hasMedia && url && mime) return { ...mediaType(mime), mediaId: url, mime, caption };
   if (message.body) return { type: ContentType.text, text: message.body };
+  const place = message._data?.Message?.locationMessage;
+  if (place)
+    return { type: ContentType.location, lat: place.degreesLatitude, lng: place.degreesLongitude };
   return { type: ContentType.unsupported, raw: message.hasMedia ? (mime ?? '') : '' };
 }
 

@@ -7,6 +7,7 @@ const MEDIA_TYPES: readonly MediaType[] = [
   ContentType.document,
   ContentType.sticker,
 ];
+const VIDEO = 'video';
 const INTERACTIVE = 'interactive';
 const BUTTON = 'button';
 
@@ -29,9 +30,17 @@ export function toContent(message: InboundMessage): MessageContent {
 }
 
 function mediaOf(message: InboundMessage): MessageContent | null {
+  // A video is never watched: like a document, the professional looks (spec 03).
+  if (message.type === VIDEO && message.video) return asMedia(ContentType.document, message.video);
   const type = MEDIA_TYPES.find((candidate) => candidate === message.type);
   const media = type ? message[type] : undefined;
-  if (!type || !media) return null;
+  return type && media ? asMedia(type, media) : null;
+}
+
+function asMedia(
+  type: MediaType,
+  media: { id: string; mime_type: string; caption?: string | undefined },
+): MessageContent {
   return { type, mediaId: media.id, mime: media.mime_type, caption: media.caption };
 }
 

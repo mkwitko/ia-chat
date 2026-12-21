@@ -27,9 +27,15 @@ const engineData = z
         RecipientAlt: z.string().optional(),
       })
       .optional(),
-    // Messages with nothing to answer: a reaction, or a delete/edit notice.
+    // whatsmeow's Message: a reaction, a delete/edit notice or a poll vote has nothing to
+    // answer; a location carries its coordinates only here.
     Message: z
-      .object({ reactionMessage: z.unknown(), protocolMessage: z.unknown() })
+      .object({
+        reactionMessage: z.unknown(),
+        protocolMessage: z.unknown(),
+        pollUpdateMessage: z.unknown(),
+        locationMessage: z.object({ degreesLatitude: z.number(), degreesLongitude: z.number() }),
+      })
       .partial()
       .optional(),
   })

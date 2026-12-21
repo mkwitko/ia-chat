@@ -16,6 +16,7 @@ export const inboundMessageSchema = z.looseObject({
   image: media.optional(),
   document: media.optional(),
   sticker: media.optional(),
+  video: media.optional(),
   location: z.object({ latitude: z.number(), longitude: z.number() }).optional(),
   interactive: z
     .object({

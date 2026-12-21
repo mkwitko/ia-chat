@@ -89,6 +89,33 @@ export const mediaMessages = wrap('messages', {
       type: 'reaction',
       reaction: { message_id: 'wamid.X', emoji: '👍' },
     },
+    {
+      from: '5541999990001',
+      id: 'wamid.VIDEO1',
+      timestamp: '1798981305',
+      type: 'video',
+      video: { id: 'media-video-1', mime_type: 'video/mp4' },
+    },
+    {
+      from: '5541999990001',
+      id: 'wamid.SYSTEM1',
+      timestamp: '1798981306',
+      type: 'system',
+      system: { body: 'User changed number', type: 'user_changed_number' },
+    },
+    {
+      from: '5541999990001',
+      id: 'wamid.WELCOME1',
+      timestamp: '1798981307',
+      type: 'request_welcome',
+    },
+    {
+      from: '5541999990001',
+      id: 'wamid.CONTACTS1',
+      timestamp: '1798981308',
+      type: 'contacts',
+      contacts: [{ name: { formatted_name: 'Fulano Exemplo' } }],
+    },
   ],
 });
 
