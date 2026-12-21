@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { applyToDays, copyDay, startingRules, validWindows } from './rules-model';
+import {
+  applyToDays,
+  copyDay,
+  dayState,
+  DayState,
+  mondayToWorkdays,
+  startingRules,
+  validWindows,
+  withDayState,
+} from './rules-model';
 
 describe('the same hours on several days', () => {
   it('replaces only the chosen days', () => {
@@ -72,5 +81,44 @@ describe('startingRules', () => {
     expect(new Set(rules.map(({ start, end }) => `${start}-${end}`))).toEqual(
       new Set(['08:00-18:00']),
     );
+  });
+});
+
+describe('day state and the Monday shortcut', () => {
+  const week = {
+    rules: [
+      { weekday: 1, start: '08:00', end: '12:00' },
+      { weekday: 1, start: '13:00', end: '18:00' },
+      { weekday: 2, start: '09:00', end: '10:00' },
+    ],
+    onRequest: [3, 6],
+  };
+
+  it('reads open, on request and closed', () => {
+    expect(dayState(week, 1)).toBe(DayState.open);
+    expect(dayState(week, 3)).toBe(DayState.onRequest);
+    expect(dayState(week, 4)).toBe(DayState.closed);
+  });
+
+  it('opening a closed day gives it the default hours; closing drops its windows', () => {
+    const opened = withDayState(week, 4, DayState.open);
+    expect(opened.rules).toContainEqual({ weekday: 4, start: '08:00', end: '18:00' });
+    expect(withDayState(week, 3, DayState.open).onRequest).toEqual([6]);
+    expect(withDayState(week, 1, DayState.closed).rules.some((r) => r.weekday === 1)).toBe(false);
+    expect(withDayState(week, 2, DayState.onRequest).onRequest).toEqual([3, 6, 2]);
+  });
+
+  it('copies Monday, pause included, to Tuesday-Friday and clears their on-request', () => {
+    const next = mondayToWorkdays(week);
+    expect(next.rules.filter((r) => r.weekday === 5)).toEqual([
+      { weekday: 5, start: '08:00', end: '12:00' },
+      { weekday: 5, start: '13:00', end: '18:00' },
+    ]);
+    expect(next.onRequest).toEqual([6]);
+  });
+
+  it('does nothing when Monday is not open', () => {
+    const closed = withDayState(week, 1, DayState.closed);
+    expect(mondayToWorkdays(closed)).toBe(closed);
   });
 });

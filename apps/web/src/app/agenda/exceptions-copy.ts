@@ -1,29 +1,41 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 
-// Panel copy in pt-BR for "Dias especiais" (spec 05, "Dias sob consulta e horários por data").
+// Panel copy in pt-BR for "Datas diferentes" (spec 05, "Dias sob consulta e horários por data";
+// H-213 merged "Dias especiais" and "Folgas e férias").
+
+const ON_REQUEST = 'Sob consulta';
 
 export const ExceptionsCopy = defineMessages({
   [Locale.ptBR]: {
-    title: 'Dias especiais',
-    row: 'Dias sob consulta e horário diferente numa data',
-    intro: 'Para o dia em que você combina caso a caso, ou uma semana com horário diferente.',
-    onRequestTitle: 'Sob consulta',
-    onRequestHint:
-      'Nesses dias o assistente não oferece horário: diz que você combina e passa a conversa para você.',
-    weekdaysTitle: 'Todo(a)',
-    datesTitle: 'Só numa data',
-    addDate: 'Adicionar data',
+    title: 'Datas diferentes',
+    row: 'Folgas, férias, feriados e dias com horário diferente',
+    intro: 'Dias em que a sua semana normal não vale. O assistente segue o que está aqui.',
+    empty: 'Nenhuma data à vista. Sua semana vale todos os dias.',
+    add: 'Adicionar data',
+    whatKind: 'O que muda nessa data?',
+    kindOff: 'Não vou atender',
+    kindOffHint: 'Folga, feriado, viagem ou férias, num dia ou num período.',
+    kindHours: 'Horário diferente neste dia',
+    kindHoursHint: 'Vale só naquela data e troca o horário da semana.',
+    kindOnRequest: ON_REQUEST,
+    kindOnRequestHint: 'O assistente não oferece horário: diz que você combina e passa para você.',
+    off: 'Não atende',
+    vacation: 'Férias',
+    onRequest: ON_REQUEST,
+    hours: (start: string, end: string) => `Horário diferente: ${start}–${end}`,
+    range: (from: string, to: string) => (from === to ? from : `${from} a ${to}`),
+    atTimes: (start: string, end: string) => `das ${start} às ${end}`,
     dateLabel: 'Data',
-    noDates: 'Nenhuma data.',
-    hoursTitle: 'Horário diferente numa data',
-    hoursHint: 'Vale só naquela data e troca o horário da semana.',
     from: 'Das',
     to: 'Às',
-    addHours: 'Adicionar horário',
-    noHours: 'Nenhuma data com horário diferente.',
+    save: 'Adicionar',
+    cancel: 'Cancelar',
+    back: 'Voltar',
     remove: 'Remover',
+    removed: 'Data removida. A semana normal volta a valer.',
     invalid: 'Escolha a data e confira se o fim vem depois do início.',
+    weeklyNote: 'Sob consulta toda semana fica em Horários, em cada dia da semana.',
   },
   [Locale.enUS]: {},
 });
