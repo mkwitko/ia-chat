@@ -1,17 +1,18 @@
 import { monthOf, PlanId, trialCapReached, usageStatus } from '@app/core';
 import { TenantStatus, type Tx } from '@app/db';
+import { fixedSentRecently } from './recent-fixed.ts';
 import { DeliveryMode, type TurnReply } from './turn-types.ts';
 
 /** Spec 01: past the owner's overage cap the assistant only tells the patient to wait. */
 export const RESTRICTED_MESSAGE =
   'Recebi a sua mensagem. O profissional vai te responder em breve.';
 
-/** The assistant is off: before the first payment (setup), the overdue ladder, a cancellation. */
-const SILENT: ReadonlySet<TenantStatus> = new Set([
-  TenantStatus.setup,
-  TenantStatus.restricted,
-  TenantStatus.cancelled,
-]);
+/** The assistant is off for these; the waiting message is not sent before the first payment (H-217). */
+const OFF: ReadonlySet<TenantStatus> = new Set([TenantStatus.restricted, TenantStatus.cancelled]);
+
+/** none: model runs. silent: before the first payment, nothing is sent. waiting: fixed message. */
+export const Restriction = { none: 'none', silent: 'silent', waiting: 'waiting' } as const;
+export type Restriction = (typeof Restriction)[keyof typeof Restriction];
 
 /**
  * True when no model call may be made (E-18): the tenant is not paying (no setup fee and first
@@ -19,30 +20,40 @@ const SILENT: ReadonlySet<TenantStatus> = new Set([
  * reached its conversation cap (RF-81).
  */
 export async function isRestricted(tx: Tx, tenantId: string): Promise<boolean> {
+  return (await restrictionOf(tx, tenantId)) !== Restriction.none;
+}
+
+export async function restrictionOf(tx: Tx, tenantId: string): Promise<Restriction> {
   const tenant = await tx.tenant.findUniqueOrThrow({
     where: { id: tenantId },
     select: { plan: true, overageCapCents: true, status: true },
   });
-  if (SILENT.has(tenant.status)) return true;
+  if (tenant.status === TenantStatus.setup) return Restriction.silent;
+  if (OFF.has(tenant.status)) return Restriction.waiting;
   const counter = await tx.usageCounter.findUnique({
     where: { tenantId_month: { tenantId, month: monthOf(new Date()) } },
   });
   const conversations = counter?.conversations ?? 0;
-  if (trialCapReached({ status: tenant.status, conversations })) return true;
-  if (tenant.overageCapCents === null) return false;
-  return usageStatus({
+  if (trialCapReached({ status: tenant.status, conversations })) return Restriction.waiting;
+  if (tenant.overageCapCents === null) return Restriction.none;
+  const capped = usageStatus({
     plan: PlanId[tenant.plan],
     conversations,
     capCents: tenant.overageCapCents,
     professionals: await tx.professional.count(),
   }).restricted;
+  return capped ? Restriction.waiting : Restriction.none;
 }
 
-/** No model call; the patient is told to wait and the conversation goes to the professional. */
+/** No model call; the patient is told to wait. Control never changes (H-217). */
 export const restrictedReply = (): TurnReply => ({
   text: RESTRICTED_MESSAGE,
   model: 'none',
   costMicroUsd: 0n,
   mode: DeliveryMode.send,
-  handoff: true,
+  handoff: false,
 });
+
+/** H-217: true when the waiting message already went to this conversation in the last 24 h. */
+export const waitingAlreadySent = (tx: Tx, conversationId: string) =>
+  fixedSentRecently(tx, { conversationId, text: RESTRICTED_MESSAGE });

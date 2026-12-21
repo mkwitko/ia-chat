@@ -18,6 +18,7 @@ import {
 } from '@app/agent';
 import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
+import { PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { recordConsentWords } from './client-consent.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
@@ -78,7 +79,10 @@ export function createConversationAgent(
       prefiltered === undefined && !off
         ? await judgedUrgency(deps.gateway, turn, urgent)
         : prefiltered;
-    if (filtered !== undefined) return filtered && introducedReply(filtered, input);
+    if (filtered !== undefined)
+      return (
+        filtered && (PLAIN_FIXED.has(filtered.text) ? filtered : introducedReply(filtered, input))
+      );
     if (off) return awayReply(input, (away) => introducedReply(fixed(away, false), input));
     await refreshSummary({ db: deps.db, gateway: deps.gateway, log: deps.log ?? NO_LOG }, turn);
     input = await deps.db.withTenant(turn.tenantId, (tx) =>
@@ -103,14 +107,21 @@ async function applyPrefilter(
   const { kind } = prefilter(turn.messages, input.urgencyTerms);
   if (kind === PrefilterKind.urgency) return urgent;
   if (kind === PrefilterKind.ignore) return null;
-  if (kind === PrefilterKind.unsupported) return fixed(AgentCopy.unsupported, false);
-  if (kind === PrefilterKind.mediaUnavailable) return fixed(AgentCopy.mediaUnavailable, false);
+  if (kind === PrefilterKind.unsupported) return oncePerDay(db, turn, AgentCopy.unsupported);
+  if (kind === PrefilterKind.mediaUnavailable)
+    return oncePerDay(db, turn, AgentCopy.mediaUnavailable);
   // Image or document alone: nothing is read (RN-22); the professional is told and takes over.
   if (kind === PrefilterKind.media) return fixed(AgentCopy.mediaReceived, true);
   if (recorded === ConsentKind.opt_out) return fixed(AgentCopy.optOutConfirmation, false);
   // Only the client brings consent back, and only after an opt-out; otherwise it is just a word.
   if (recorded === ConsentKind.opt_in) return fixed(AgentCopy.optInConfirmation, false);
   return undefined;
+}
+
+/** H-219: the second time inside 24 h nothing is sent (null: nothing to answer). */
+async function oncePerDay(db: Db, turn: RespondInput, text: string): Promise<TurnReply | null> {
+  const { tenantId, conversationId } = turn;
+  return (await sentToday(db, { tenantId, conversationId, text })) ? null : fixed(text, false);
 }
 
 async function generate(

@@ -3,6 +3,7 @@ import type { MessageType, Tx } from '@app/db';
 import type { Alert } from '@app/observability';
 import type { NotifyReason } from '../notify/reasons.ts';
 import type { Clock } from './clock.ts';
+import type { Restriction } from './restricted.ts';
 
 /** Spec 03: sent when generation passes 45 s; the professional is notified. */
 export const BUSY_MESSAGE = 'Só um instante, já te respondo.';
@@ -101,7 +102,9 @@ export interface Claimed {
   turnId: string;
   messages: TurnMessage[];
   lastProviderMessageId: string | null;
-  /** E-18: the owner's overage cap was reached; the model must not be called. */
-  restricted: boolean;
+  /** E-18: the model must not be called; H-217: `silent` also sends nothing. */
+  restriction: Restriction;
+  /** H-217: the waiting message already went out in the last 24 h. */
+  waitingSent: boolean;
   contactId: string;
 }

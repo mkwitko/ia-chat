@@ -201,7 +201,7 @@ Campos: `control`, `control_reason` (owner_echo, dashboard, agent_handoff, safet
 
 | ID | Requisito |
 |---|---|
-| RF-30 | Evento `owner_echo` muda a conversa para `human` na mesma transação em que a mensagem é gravada |
+| RF-30 | Evento `owner_echo` muda a conversa para `human` na mesma transação em que a mensagem é gravada, exceto o eco automático (saudação ou ausência do app Business: até 15 s da mensagem do paciente e texto já visto como eco em outra conversa do consultório em 30 dias; H-218) |
 | RF-31 | Em `human`: nenhum turno é gerado; jobs de follow-up e recuperação da conversa são suspensos. Lembrete de consulta já agendada continua, porque é transacional e independe da conversa |
 | RF-32 | Retomada: botão "devolver ao assistente" no painel. Expiração automática por tenant, **ligada por padrão em 3 h** (H-211, 21/12/2026), conta a partir da última mensagem do profissional ou da transferência comum; urgência não expira; o profissional muda ou desliga em "Como ele atende" |
 | RF-33 | Ao voltar para `ai`, o assistente não responde ao histórico. Só reage à próxima mensagem do paciente |
