@@ -147,3 +147,32 @@ export const wahaOtherSession = event(
   { ...wahaText.payload, id: `false_${PATIENT}_3EB0OTHER1` },
   OTHER_SESSION,
 );
+
+/** GOWS sends a reaction (👍) as a `message.any` with no body: whatsmeow's reactionMessage. */
+export const wahaReaction = event('message.any', {
+  id: `false_${PATIENT}_3EB0REACT1`,
+  timestamp: 1798981230,
+  from: PATIENT,
+  fromMe: false,
+  source: 'app',
+  to: OWNER,
+  body: '',
+  hasMedia: false,
+  _data: {
+    Info: { PushName: 'Joana Exemplo' },
+    Message: { reactionMessage: { key: { ID: '3EB0OUT1' }, text: '👍' } },
+  },
+});
+
+/** A deleted message ("apagar para todos") also arrives without a body. */
+export const wahaRevoke = event('message.any', {
+  id: `false_${PATIENT}_3EB0REVOKE1`,
+  timestamp: 1798981240,
+  from: PATIENT,
+  fromMe: false,
+  source: 'app',
+  to: OWNER,
+  body: '',
+  hasMedia: false,
+  _data: { Message: { protocolMessage: { type: 0, key: { ID: '3EB0TEXT1' } } } },
+});

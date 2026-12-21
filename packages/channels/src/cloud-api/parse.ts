@@ -27,6 +27,9 @@ export const WebhookField = {
 } as const;
 
 const MS_PER_SECOND = 1000;
+/** A reaction (👍 on our message) has nothing to answer; dropping it avoids "não consegui abrir". */
+const REACTION = 'reaction';
+const isAnswerable = (message: InboundMessage) => message.type !== REACTION;
 const DELIVERY = new Set<string>(Object.values(DeliveryStatus));
 // account_update events that block sending (nv: names from research 01, confirm with real payloads).
 const RESTRICTING_EVENTS = new Set(['ACCOUNT_RESTRICTION', 'ACCOUNT_VIOLATION', 'DISABLED_UPDATE']);
@@ -59,12 +62,13 @@ export function parseCloudChanges(raw: unknown): InboundEvent[] {
 
 function eventsOf(field: string, value: WebhookValue): InboundEvent[] {
   if (field === WebhookField.messages) {
-    const messages = (value.messages ?? []).map((message) =>
-      patientMessage(message, value.contacts ?? []),
-    );
+    const messages = (value.messages ?? [])
+      .filter(isAnswerable)
+      .map((message) => patientMessage(message, value.contacts ?? []));
     return [...messages, ...(value.statuses ?? []).flatMap(statusEvent)];
   }
-  if (field === WebhookField.echoes) return (value.message_echoes ?? []).map(ownerEcho);
+  if (field === WebhookField.echoes)
+    return (value.message_echoes ?? []).filter(isAnswerable).map(ownerEcho);
   if (field === WebhookField.accountUpdate) return channelState(value);
   if (field === WebhookField.history) return historyEvents(value);
   if (field === WebhookField.stateSync) return stateSyncEvents(value);

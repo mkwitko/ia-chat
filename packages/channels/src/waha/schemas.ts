@@ -27,6 +27,11 @@ const engineData = z
         RecipientAlt: z.string().optional(),
       })
       .optional(),
+    // Messages with nothing to answer: a reaction, or a delete/edit notice.
+    Message: z
+      .object({ reactionMessage: z.unknown(), protocolMessage: z.unknown() })
+      .partial()
+      .optional(),
   })
   .optional();
 

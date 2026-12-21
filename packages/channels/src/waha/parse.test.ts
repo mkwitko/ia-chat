@@ -59,6 +59,11 @@ describe('WAHA webhook parsing (E-09b, "primeiro dia")', () => {
     });
   });
 
+  it('ignores reactions and deleted messages: nothing for the assistant to answer', () => {
+    expect(eventsOf(fx.wahaReaction)).toEqual([]);
+    expect(eventsOf(fx.wahaRevoke)).toEqual([]);
+  });
+
   it('acks become delivery statuses', () => {
     expect(eventsOf(fx.wahaDelivered)[0]).toMatchObject({
       kind: InboundKind.status,
