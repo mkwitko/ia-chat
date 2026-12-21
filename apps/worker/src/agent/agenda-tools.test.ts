@@ -259,7 +259,10 @@ describe('reschedule and cancel', () => {
       ActionKind.cancelled,
     ]);
     expect(done).toHaveProperty('proximo_passo'); // M-09: offer to rebook
-    expect(await turn(NEXT_TURN).run(AgendaToolName.list, {})).toEqual({ agendamentos: [] });
+    // H-216: empty is not "not booked": the output tells the model to confirm with the owner.
+    const empty = await turn(NEXT_TURN).run(AgendaToolName.list, {});
+    expect(empty).toHaveProperty('agendamentos', []);
+    expect(JSON.stringify(empty)).toContain('antes do assistente');
   });
 });
 
