@@ -33,7 +33,7 @@ export const TOPIC_ICONS: Readonly<Record<string, LucideIcon>> = {
   [Route.clinicPackages]: Package,
   [Route.clinicDiscounts]: BadgePercent,
   [Route.clinicHours]: Clock,
-  [Route.clinicTimeOff]: CalendarOff,
+  [Route.clinicDates]: CalendarOff,
   [Route.clinicProServices]: Clock,
   [Route.clinicAddress]: MapPin,
   [Route.clinicTeam]: Users,

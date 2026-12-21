@@ -6,6 +6,7 @@ import type { MoreRow } from '../screens/more-item-link';
 import { ClinicCopy, EditorCopy } from '../clinic/clinic-copy';
 import { CommonCopy } from '../setup/setup-copy';
 import { useAvailability } from './agenda-api';
+import { useExceptions } from './exceptions-api';
 import { RulesEditor } from './rules-editor';
 import { useProfessionals } from '../profile/profile-api';
 import { PROFESSIONAL_PARAM } from './professional-api';
@@ -36,25 +37,20 @@ function withChosen(path: string, { team, chosen }: ReturnType<typeof useChosenP
   return `${path}?${new URLSearchParams({ [PROFESSIONAL_PARAM]: chosen.id }).toString()}`;
 }
 
-/** Folgas e férias; with a team, also who does each service. */
+/** Datas diferentes; with a team, also who does each service. */
 function subPagesOf(chooser: ReturnType<typeof useChosenProfessional>): MoreRow[] {
-  const timeOff = {
-    label: EditorCopy.timeOff,
-    hint: EditorCopy.timeOffRow,
-    to: withChosen(Route.clinicTimeOff, chooser),
-  };
-  const special = {
+  const dates = {
     label: ExceptionsCopy.title,
     hint: ExceptionsCopy.row,
-    to: withChosen(Route.clinicExceptions, chooser),
+    to: withChosen(Route.clinicDates, chooser),
   };
-  if (chooser.team.length <= 1) return [special, timeOff];
+  if (chooser.team.length <= 1) return [dates];
   const services = {
     label: EditorCopy.proServices,
     hint: EditorCopy.proServicesRow,
     to: withChosen(Route.clinicProServices, chooser),
   };
-  return [special, timeOff, services];
+  return [dates, services];
 }
 
 /** Clínica: whose hours or days off this page edits. */
@@ -71,23 +67,30 @@ export function TeamSwitch({
 }
 
 /**
- * Meu consultório › Horários: the week and one "Salvar" (round 3: one task per editor). Days off
- * open on their own page; the nightly summary time moved to Conta › Avisos. With more than one
+ * Meu consultório › Horários: the week (Atende / Sob consulta / Fechado per day, with an optional
+ * lunch pause) and one "Salvar" (H-213). Dates that differ open on their own page; the nightly summary time moved to Conta › Avisos. With more than one
  * professional (Clínica), each has their own hours and services (spec 05).
  */
 export function HoursEditor() {
   const chooser = useChosenProfessional();
   const { chosen } = chooser;
   const availability = useAvailability(chosen?.id);
+  const exceptions = useExceptions(chosen?.id);
+  const queries = [availability, exceptions];
   const several = chooser.team.length > 1;
   return (
     <EditorScreen title={ClinicCopy.hours} intro={EditorCopy.hoursIntro} back={BACK}>
       <TeamSwitch chooser={chooser} />
-      {availability.isPending && <ListSkeleton />}
-      {availability.isError && (
-        <LoadError message={CommonCopy.loadFailed} onRetry={() => void availability.refetch()} />
+      {queries.some((one) => one.isPending) && <ListSkeleton />}
+      {queries.some((one) => one.isError) && (
+        <LoadError
+          message={CommonCopy.loadFailed}
+          onRetry={() => {
+            queries.forEach((one) => void one.refetch());
+          }}
+        />
       )}
-      {availability.data && (
+      {availability.data && exceptions.data && (
         <section className="grid gap-3">
           {several && chosen && (
             <h2 className="text-lg">{ProfessionalCopy.hoursFor(chosen.name)}</h2>
@@ -95,6 +98,7 @@ export function HoursEditor() {
           <RulesEditor
             key={chosen?.id}
             initial={availability.data.rules}
+            exceptions={exceptions.data}
             professionalId={chosen?.id}
           />
         </section>
