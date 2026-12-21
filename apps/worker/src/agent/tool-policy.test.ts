@@ -103,6 +103,7 @@ const effectInputs = (): Record<string, object> => ({
     confirmado: true,
   },
   [AgendaToolName.bookingLink]: {},
+  [ToolName.paymentLink]: {},
   [ToolName.rename]: { nome: OTHER_NAME },
   [ToolName.email]: { email: 'paciente@exemplo.test' },
   [ToolName.preference]: { servico: 'Sessão' },

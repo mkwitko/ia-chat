@@ -38,6 +38,7 @@ export const CATEGORY_OF = {
   [Violation.unconfirmedAction]: ClaimCategory.action,
   [Violation.unconfirmedPayment]: ClaimCategory.payment,
   [Violation.unknownLink]: ClaimCategory.link,
+  [Violation.unbackedPaymentLink]: ClaimCategory.link,
   [Violation.unbackedClaim]: ClaimCategory.availability,
   [Violation.thirdParty]: ClaimCategory.privacy,
   [Violation.thirdPerson]: ClaimCategory.other,

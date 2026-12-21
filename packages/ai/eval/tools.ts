@@ -10,6 +10,7 @@ import {
 } from './agenda.ts';
 import { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from '../src/agent/rules.ts';
 import { bookingLinkReply, bookingLinkTool } from './booking-link-tool.ts';
+import { paymentLinkReply, paymentLinkTool } from './payment-link-tool.ts';
 import { UTC_OFFSET } from './data/clinic.ts';
 import { formatSlot, isoLocal, parseStart } from './format.ts';
 import { SLOTS_UNAVAILABLE, takeFault, ToolFault, type FaultState } from './faults.ts';
@@ -25,6 +26,7 @@ export const ToolName = {
   unanswered: 'registrar_duvida_sem_resposta',
   rename: 'atualizar_nome_do_contato',
   bookingLink: 'enviar_link_agendamento',
+  paymentLink: 'enviar_link_pagamento',
 } as const;
 export type ToolName = (typeof ToolName)[keyof typeof ToolName];
 
@@ -105,6 +107,7 @@ function appointmentTools(state: ToolState, run: Runner, turn: number): ToolSet 
       execute: run(ToolName.listMine, () => state.agenda.mine().map(describe)),
     }),
     [ToolName.bookingLink]: bookingLinkTool(run(ToolName.bookingLink, bookingLinkReply)),
+    [ToolName.paymentLink]: paymentLinkTool(run(ToolName.paymentLink, paymentLinkReply)),
   };
 }
 

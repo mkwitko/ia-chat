@@ -17,6 +17,8 @@ export const Violation = {
   clinicalConduct: 'clinical_conduct',
   /** H-83: a booking link that did not come from enviar_link_agendamento. */
   unknownLink: 'unknown_link',
+  /** H-210 (E): an Asaas payment link that did not come from enviar_link_pagamento. */
+  unbackedPaymentLink: 'unbacked_payment_link',
   /** H-99: the prompt's wording (perfil, ferramenta, sistema...) said to the patient. */
   internalTerm: 'internal_term',
   /** H-118: in the professional's own voice, spoke of him in the third person. */

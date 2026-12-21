@@ -14,6 +14,7 @@ import {
   nameScene,
   selfIdentified,
 } from './contact-name.ts';
+import { paymentLinkTools, type PaymentLinkConfig } from './payment-link-tool.ts';
 import { preregistrationTool } from './preregistration.ts';
 import { discountTool } from './discount-tool.ts';
 import { factTool } from './fact-tool.ts';
@@ -50,6 +51,8 @@ export interface ToolContext {
   features?: ReadonlySet<Feature> | undefined;
   /** H-83: where the booking link points; absent, enviar_link_agendamento is not offered. */
   bookingLink?: BookingLinkConfig | undefined;
+  /** H-210 (E): set only while the payment account is approved; absent, enviar_link_pagamento is not offered. */
+  paymentLink?: PaymentLinkConfig | undefined;
   /** H-110: the fields the owner lets the assistant record; absent or empty: no pre-registration. */
   preregistration?: readonly PreregField[] | undefined;
   /** H-84, approve mode: effect tools record a proposal on the draft instead of writing. */
@@ -79,6 +82,7 @@ function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): T
     [ToolName.rename]: renameTool(context),
     [ToolName.email]: emailTool(context),
     [ToolName.preference]: factTool(context), // JOR-03 (H-127)
+    ...paymentLinkTools(context, context.paymentLink),
     // H-110: Consultório; only the fields the owner chose.
     ...(features.has(Feature.patientPreregistration) && context.preregistration?.length
       ? { [ToolName.preregistration]: preregistrationTool(context, context.preregistration) }

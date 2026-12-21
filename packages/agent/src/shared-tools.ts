@@ -18,6 +18,8 @@ export const ToolName = {
   preregistration: 'registrar_cadastro_do_contato',
   /** JOR-03 (H-127): period, weekdays or service the patient said about himself; enumerated values. */
   preference: 'registrar_preferencia_do_paciente',
+  /** H-210 (E): the Asaas payment link of the contact's charge; only with an approved account. */
+  paymentLink: 'enviar_link_pagamento',
 } as const;
 
 export const AgendaToolName = {
@@ -52,6 +54,8 @@ export interface ToolEffects {
   handoff: boolean;
   /** H-83: the booking link the tool made; the turn makes sure the reply carries it. */
   bookingLink?: string;
+  /** H-210 (E): the payment link the tool returned; the turn makes sure the reply carries it. */
+  paymentLink?: string;
   /** H-84, approve mode: what the effect tool would do; runs when the professional approves. */
   proposal?: Proposal;
   /**

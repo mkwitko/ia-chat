@@ -5,7 +5,7 @@ import {
   ChargeState,
   PaymentAccountState,
 } from '@app/core';
-import type { Tx } from '@app/db';
+import { recordCharge, type Tx } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -156,18 +156,16 @@ async function saveCharge(
     await tx.paymentCustomer.create({
       data: { tenantId, contactId: body.contactId, asaasCustomerId: newCustomer },
     });
-  const saved = await tx.patientCharge.create({
-    data: {
-      tenantId,
-      contactId: body.contactId,
-      appointmentId: body.appointmentId ?? null,
-      asaasPaymentId: created.id,
-      amountCents: body.amountCents,
-      description: body.description,
-      dueDate: new Date(body.dueDate),
-      invoiceUrl: created.invoiceUrl,
-      createdBy: tenant.userId,
-    },
+  const saved = await recordCharge(tx, {
+    tenantId,
+    contactId: body.contactId,
+    appointmentId: body.appointmentId ?? null,
+    asaasPaymentId: created.id,
+    amountCents: body.amountCents,
+    description: body.description,
+    dueDate: body.dueDate,
+    invoiceUrl: created.invoiceUrl,
+    createdBy: tenant.userId,
   });
   await audit(tx, tenant, { entity: ENTITY, entityId: saved.id, action: AuditAction.create });
   return saved;

@@ -5,6 +5,7 @@ import { createConversationAgent, type AgentDeps } from '../../src/agent/respond
 import { runTurn, type TurnDeps, type TurnJob } from '../../src/conversation/turn.ts';
 import type { LabCell } from './cell.ts';
 import { clinicOf } from './clinic.ts';
+import { LAB_LINK_DEPS } from './fake-payments.ts';
 import {
   armMidTurn,
   Chaos,
@@ -37,9 +38,6 @@ type LabTurnDeps = TurnDeps & { approve: (scope: Scope) => Promise<void> };
 const MINUTES_BETWEEN_MESSAGES = 3;
 /** The patient writes again while the assistant is still answering (message_during_turn). */
 export const INTERJECTION = 'ah e se tiver mais pro fim da tarde prefiro';
-// H-83 as in production (worker wiring): Agenda and Pro offer enviar_link_agendamento.
-const BOOKING_LINK = { webOrigin: 'https://lab.example', key: undefined };
-
 export type PatientTurn = (
   patient: EvalCase,
   lines: readonly Line[],
@@ -142,7 +140,7 @@ function labTurnDeps(input: {
       now: clock.now,
       log: deps.log,
       onBlockedDraft: deps.onBlockedDraft,
-      bookingLink: BOOKING_LINK,
+      ...LAB_LINK_DEPS,
       ...(calendar && { calendar }),
     }),
     send,

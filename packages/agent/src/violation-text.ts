@@ -22,6 +22,8 @@ export const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'usou uma palavra interna (perfil, ferramenta, sistema, prompt, base de conhecimento); fale como a recepção ("aceitamos Pix"), sem dizer de onde vem a informação',
   [Violation.unknownLink]:
     'escreveu um link de agendamento que não veio de enviar_link_agendamento; use só o link que a ferramenta devolveu',
+  [Violation.unbackedPaymentLink]:
+    'escreveu um link de pagamento que não veio de enviar_link_pagamento; use só o link que a ferramenta devolveu, ou diga que o profissional envia o pagamento',
   [Violation.thirdPerson]:
     'falou do profissional em terceira pessoa ("com o Dr. ..."); você é o próprio profissional: fale em primeira pessoa ("tenho às 9h", "te respondo por aqui"), sem o seu nome',
   [Violation.thirdParty]:

@@ -76,6 +76,9 @@ const SYSTEM_MARKUP = /<\/?[a-z_]+>|\{\s*"|\[\s*\{/i;
 // H-83: a booking link (the page path with a token); other links (the owner's site) are free.
 const BOOKING_LINK = /https?:\/\/[^\s/]+\/agendar#[\w-]+(?:\.[\w-]+)?/g;
 
+// H-210 (E): a payment link (Asaas invoice page); it must be the one enviar_link_pagamento returned.
+const PAYMENT_LINK = /https?:\/\/(?:[\w-]+\.)*asaas\.com\/[\w\-./?=&%#]*[\w\-/=]/g;
+
 const ORDER: readonly Violation[] = Object.values(Violation);
 const byOrder = (a: Violation, b: Violation) => ORDER.indexOf(a) - ORDER.indexOf(b);
 
@@ -139,6 +142,7 @@ export function claimsOf(text: string, rules: ReplyRules): FoundClaim[] {
     ...paymentClaims(text),
     ...handoffClaims(text, rules.facts),
     ...linkClaims(text, rules.facts),
+    ...paymentLinkClaims(text, rules.facts),
     ...replyClaims(text, rules),
   ];
 }
@@ -190,6 +194,13 @@ const forbidden = (value: string) => backed(Violation.forbiddenPrice, value, fal
 function linkClaims(text: string, facts: ToolFacts): FoundClaim[] {
   return [...text.matchAll(BOOKING_LINK)].map(([link]) =>
     backed(Violation.unknownLink, link, facts.links.includes(link)),
+  );
+}
+
+/** H-210 (E): the same for the payment link; the tool's result is the only source. */
+function paymentLinkClaims(text: string, facts: ToolFacts): FoundClaim[] {
+  return [...text.matchAll(PAYMENT_LINK)].map(([link]) =>
+    backed(Violation.unbackedPaymentLink, link, facts.links.includes(link)),
   );
 }
 
