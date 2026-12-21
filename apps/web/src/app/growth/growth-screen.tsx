@@ -1,18 +1,23 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { Button } from '@/components/ui/button';
 import { Route } from '@/routes';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { RemindersCard } from '../account-settings/reminders-card';
 import { useReminders } from '../account-settings/reminders-api';
-import { FeatureSwitch } from '../features/feature-switch';
-import { FeatureKey, useFeatures } from '../features/features-api';
+import { useFeatures } from '../features/features-api';
 import { LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { CommonCopy } from '../setup/setup-copy';
 import { AutomationCard } from './automation-card';
 import { AutomationCopy } from './automation-copy';
-import { automationCards, EDIT_PARAM, EditTarget } from './automation-model';
+import { editHere } from './auto-card-text';
+import { automationCards, EDIT_PARAM, EditTarget, KIND_PARAM } from './automation-model';
 import { useLeadFollowUp, useReturnAlert, useReviewRequest } from './growth-api';
 import { GrowthCopy as Copy } from './growth-copy';
+import { After24hScreen } from './after-24h-screen';
+import { AutoMessageCopy } from './auto-message-copy';
+import { AutoTextScreen } from './auto-text-screen';
+import { useAutoMessages } from './auto-messages-api';
 import { LeadFollowUpSection } from './lead-follow-up-section';
 import { ReturnAlertSection } from './return-alert-section';
 import { ReviewRequestSection } from './review-request-section';
@@ -26,6 +31,8 @@ import { RecoverySection } from './recovery-section';
 export function GrowthScreen() {
   const [params] = useSearchParams();
   const editing = params.get(EDIT_PARAM);
+  if (editing === EditTarget.after24h) return <After24hScreen />;
+  if (editing === EditTarget.text) return <AutoTextScreen kind={params.get(KIND_PARAM) ?? ''} />;
   if (editing === EditTarget.reminders) return <RemindersScreen />;
   if (editing === EditTarget.followUp || editing === EditTarget.review)
     return <EditScreen target={editing} />;
@@ -38,9 +45,9 @@ export function GrowthScreen() {
       bare
     >
       <div className="grid gap-6">
+        <WindowInfo />
         <Rules />
         <Hub />
-        <FeatureSwitch feature={FeatureKey.satisfactionSurvey} />
       </div>
     </EditorScreen>
   );
@@ -53,25 +60,19 @@ function Hub() {
     useReviewRequest(),
     useReminders(),
     useReturnAlert(),
+    useAutoMessages(),
   ] as const;
-  const [features, followUp, review, reminders, returnAlert] = queries;
-  if (queries.some((query) => query.isError))
-    return (
-      <LoadError
-        message={Copy.loadFailed}
-        onRetry={() => {
-          for (const query of queries) void query.refetch();
-        }}
-      />
-    );
-  if (!features.data || !followUp.data || !review.data || !reminders.data || !returnAlert.data)
-    return <CardSkeleton />;
+  const [features, followUp, review, reminders, returnAlert, autoMessages] = queries;
+  if (queries.some((query) => query.isError)) return <HubError retry={queries} />;
+  if (!features.data || !followUp.data || !review.data || !reminders.data) return <CardSkeleton />;
+  if (!returnAlert.data || !autoMessages.data) return <CardSkeleton />;
   const cards = automationCards({
     features: features.data.features,
     followUp: followUp.data,
     review: review.data,
     reminders: reminders.data,
     returnAlert: returnAlert.data,
+    autoMessages: autoMessages.data,
   });
   return (
     <ul className="grid auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -79,6 +80,31 @@ function Hub() {
         <AutomationCard key={card.key} card={card} index={index} />
       ))}
     </ul>
+  );
+}
+
+function HubError({ retry }: Readonly<{ retry: readonly { refetch: () => unknown }[] }>) {
+  return (
+    <LoadError
+      message={Copy.loadFailed}
+      onRetry={() => {
+        for (const query of retry) void query.refetch();
+      }}
+    />
+  );
+}
+
+/** H-212: the 24 h rule in plain words, before the cards. */
+function WindowInfo() {
+  const info = AutoMessageCopy.window;
+  return (
+    <section aria-label={info.heading} className="grid gap-1 rounded-2xl bg-muted/50 p-4 md:p-5">
+      <h2 className="text-sm font-semibold">{info.heading}</h2>
+      <p className="max-w-3xl text-sm text-muted-foreground">{info.text}</p>
+      <Button asChild variant="outline" className="justify-self-start">
+        <Link to={editHere(EditTarget.after24h)}>{AutoMessageCopy.after24.see}</Link>
+      </Button>
+    </section>
   );
 }
 

@@ -1,0 +1,102 @@
+import {
+  AutoMessageKind,
+  type AutoMessageValues,
+  ReminderButton,
+  firstName,
+  PlannedKind,
+  readAutoMessages,
+  renderAutoMessage,
+  renderTemplate,
+  templateFor,
+  templateParams,
+} from '@app/core';
+import { ScheduledMessageKind, type Tx } from '@app/db';
+import type { Message } from './deliver.ts';
+
+type Appointment = NonNullable<Message['appointment']>;
+
+const PLANNED_KIND: Partial<Record<ScheduledMessageKind, PlannedKind>> = {
+  [ScheduledMessageKind.confirmation]: PlannedKind.confirmation,
+  [ScheduledMessageKind.risk_reminder]: PlannedKind.riskReminder,
+};
+
+const AUTO_KIND: Record<PlannedKind, (sequence: number) => AutoMessageKind> = {
+  [PlannedKind.confirmation]: () => AutoMessageKind.confirmation,
+  [PlannedKind.riskReminder]: () => AutoMessageKind.riskReminder,
+  [PlannedKind.reminder]: (sequence) =>
+    sequence === 0 ? AutoMessageKind.reminder : AutoMessageKind.reminderNear,
+};
+
+/** H-212: reminders that ask for an answer carry the two quick-reply buttons inside the window. */
+const ASKS_ANSWER: ReadonlySet<AutoMessageKind> = new Set([
+  AutoMessageKind.reminder,
+  AutoMessageKind.riskReminder,
+]);
+const ANSWER_BUTTONS = [ReminderButton.confirm, ReminderButton.reschedule] as const;
+
+interface ComposeInput {
+  message: Message;
+  appointment: Appointment;
+  /** H-106: the Recursos switch, which only picks the template version outside the window. */
+  templateButtons: boolean;
+  /** The official channel: inside the window the reminder goes with buttons (H-212). */
+  official: boolean;
+}
+
+/** The two versions of the message, read now so a changed address or time is never stale. */
+export async function compose(tx: Tx, input: ComposeInput) {
+  const { message, appointment, templateButtons, official } = input;
+  const [tenant, contact] = await Promise.all([
+    tx.tenant.findUniqueOrThrow({
+      where: { id: message.tenantId },
+      select: { timezone: true, name: true, autoMessages: true },
+    }),
+    tx.contact.findUniqueOrThrow({ where: { id: message.contactId }, select: { name: true } }),
+  ]);
+  const { location } = appointment;
+  const params = templateParams({
+    serviceName: serviceLabel(appointment),
+    startsAt: appointment.startsAt,
+    timezone: tenant.timezone,
+    address:
+      location && [location.address, location.arrivalInstructions].filter(Boolean).join('. '),
+  });
+  const planned = PLANNED_KIND[message.kind] ?? PlannedKind.reminder;
+  const choice = templateFor(planned, message.sequence, templateButtons);
+  const kind = AUTO_KIND[planned](message.sequence);
+  const buttons = official && ASKS_ANSWER.has(kind);
+  const windowText = renderAutoMessage({
+    kind,
+    custom: readAutoMessages(tenant.autoMessages)[kind],
+    values: valuesOf({ params, contactName: contact.name, business: tenant.name }),
+    buttons,
+  });
+  return {
+    ...choice,
+    params,
+    windowText,
+    windowButtons: buttons ? ANSWER_BUTTONS : undefined,
+    templateText: renderTemplate(choice.template, params),
+  };
+}
+
+/** H-155: "Avaliação (para Ana)" when the appointment is for someone else. */
+function serviceLabel({ service, attendeeName }: Appointment): string {
+  return attendeeName ? `${service.name} (para ${firstName(attendeeName)})` : service.name;
+}
+
+function valuesOf(input: {
+  params: string[];
+  contactName: string | null;
+  business: string;
+}): AutoMessageValues {
+  const [service, date, time, place] = input.params;
+  return {
+    nome: input.contactName ? firstName(input.contactName) : null,
+    servico: service,
+    data: date,
+    hora: time,
+    local: place,
+    consultorio: input.business,
+  };
+}

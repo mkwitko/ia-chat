@@ -1,8 +1,10 @@
 import {
+  AutoMessageKind,
   Feature,
   RETURN_LOOKBACK_DAYS,
   ReturnAlertTemplate,
-  renderTemplate,
+  readAutoMessages,
+  renderAutoMessage,
   returnAlertParams,
 } from '@app/core';
 import {
@@ -44,13 +46,14 @@ export async function sweepReturnAlerts(deps: ReturnAlertDeps): Promise<number> 
   let sent = 0;
   await forEachTenantWith(deps, Feature.returnAlert, async (tenantId) => {
     const due = await deps.db.withTenant(tenantId, (tx) => dueAlerts(tx, deps.now));
-    const { name } = await deps.db.client.tenant.findUniqueOrThrow({
+    const { name, autoMessages } = await deps.db.client.tenant.findUniqueOrThrow({
       where: { id: tenantId },
-      select: { name: true },
+      select: { name: true, autoMessages: true },
     });
+    const custom = readAutoMessages(autoMessages).returnAlert;
     for (const item of due) {
       const outcome = await deps.db.withTenant(tenantId, (tx) =>
-        alert(tx, { deps, tenantId, businessName: name, item }),
+        alert(tx, { deps, tenantId, business: { name, custom }, item }),
       );
       if (outcome === ProactiveOutcome.sent) sent += 1;
     }
@@ -104,11 +107,12 @@ function dueAlerts(tx: Tx, now: Date): Promise<Due[]> {
 interface Ask {
   deps: ReturnAlertDeps;
   tenantId: string;
-  businessName: string;
+  /** H-212: the business name and its own text for the message inside the 24 h window. */
+  business: { name: string; custom: string | undefined };
   item: Due;
 }
 
-async function alert(tx: Tx, { deps, tenantId, businessName, item }: Ask) {
+async function alert(tx: Tx, { deps, tenantId, business, item }: Ask) {
   const { appointmentId, contactId } = item;
   await tx.$queryRaw(
     Prisma.sql`select id from appointments where id = ${appointmentId}::uuid for update`,
@@ -118,9 +122,14 @@ async function alert(tx: Tx, { deps, tenantId, businessName, item }: Ask) {
     where: { appointmentId, kind: ScheduledMessageKind.return_alert },
   });
   if (already > 0) return null;
-  const params = returnAlertParams({ ...item, businessName });
+  const params = returnAlertParams({ ...item, businessName: business.name });
   const template = { template: ReturnAlertTemplate, params };
-  const text = renderTemplate(ReturnAlertTemplate, params);
+  const [firstName] = params;
+  const text = renderAutoMessage({
+    kind: AutoMessageKind.returnAlert,
+    custom: business.custom,
+    values: { nome: firstName, servico: item.serviceName, consultorio: business.name },
+  });
   const result = await sendProactive(tx, {
     message: { tenantId, contactId, text, now: deps.now, template },
     channel: deps.channel,

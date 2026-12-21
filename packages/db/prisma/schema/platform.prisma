@@ -38,6 +38,8 @@ model Tenant {
   /// JOR-05 (H-130): the approved text per RecoveryReason ({ "asked_price": "..." }); a reason
   /// without a text sends nothing. Saving is approving.
   recoveryTexts           Json           @default("{}") @map("recovery_texts")
+  /// H-212: own texts of the automatic messages inside the 24 h window, by kind; absent = default.
+  autoMessages            Json           @default("{}") @map("auto_messages")
   /// M-12: delay of the review request after "Compareceu"; on/off is Feature review_request (H-56).
   reviewRequestDelayHours Int            @default(3) @map("review_request_delay_hours")
   /// H-57: days without an attended visit before a client is offered for reactivation; on/off is Feature reactivation.
