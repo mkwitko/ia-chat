@@ -43,6 +43,8 @@ const fakeGraph: typeof fetch = (url, init) => {
   if (target.includes('?fields=primary_funding_id'))
     return Promise.resolve(json({ primary_funding_id: '9' }));
   if (target.includes('/message_templates?')) return Promise.resolve(json({ data: [] }));
+  if (target.endsWith('/message_templates'))
+    return Promise.resolve(json({ id: '1', status: 'PENDING' }));
   return Promise.resolve(json({ success: true }));
 };
 

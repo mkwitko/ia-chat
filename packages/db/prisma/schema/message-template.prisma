@@ -1,0 +1,50 @@
+// H-214: the Meta templates of each client's own WABA, one row per submitted version.
+
+enum TemplateStatus {
+  pending
+  approved
+  rejected
+  paused
+  disabled
+}
+
+enum TemplateSource {
+  /// Written by the professional in the panel.
+  user
+  /// The system's own text: the default sync, or "Voltar ao padrão".
+  system
+}
+
+/// A version never edits the approved one: each edit is a new template named `<base>_v<n>`.
+/// No row for a base name means the signup template (the default) is the one in use. At most one
+/// active row per tenant and base name (partial unique index in the migration).
+model MessageTemplateVersion {
+  id              String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId        String         @map("tenant_id") @db.Uuid
+  /// The template name created at signup, e.g. agendamento_confirmado.
+  baseName        String         @map("base_name")
+  version         Int
+  /// Name at Meta: the base name for version 1, `<base>_v<n>` after.
+  name            String
+  language        String
+  /// Meta body with {{1}}..{{n}}.
+  body            String
+  /// The value behind each {{n}}, in order (nome, servico, data, hora, local, consultorio).
+  params          String[]
+  buttons         String[]       @default([])
+  source          TemplateSource
+  metaTemplateId  String?        @map("meta_template_id")
+  status          TemplateStatus @default(pending)
+  rejectionReason String?        @map("rejection_reason")
+  active          Boolean        @default(false)
+  submittedAt     DateTime       @default(now()) @map("submitted_at") @db.Timestamptz
+  decidedAt       DateTime?      @map("decided_at") @db.Timestamptz
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, baseName, version])
+  @@index([tenantId, status])
+  @@map("message_template_versions")
+}

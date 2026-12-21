@@ -81,7 +81,7 @@ async function downloadMedia(
   return { bytes: Buffer.from(await response.arrayBuffer()), mime: info.mime_type };
 }
 
-export type GraphCall = (path: string, body?: object) => Promise<unknown>;
+export type GraphCall = (path: string, body?: object, method?: string) => Promise<unknown>;
 
 /** The id that comes back with the tap; the title is what the patient reads and what we store. */
 const replyOf = (title: string) => ({ id: title.toLowerCase(), title });
@@ -104,14 +104,14 @@ function templateBody(template: TemplateRef, vars: readonly string[]) {
 }
 
 export function graphCaller(config: Pick<CloudClientConfig, 'accessToken' | 'fetch'>): GraphCall {
-  return async (path: string, body?: object): Promise<unknown> => {
+  return async (path: string, body?: object, method?: string): Promise<unknown> => {
     const init: RequestInit = body
       ? {
           method: POST,
           headers: { ...auth(config), 'content-type': JSON_TYPE },
           body: JSON.stringify(body),
         }
-      : { headers: auth(config) };
+      : { headers: auth(config), ...(method ? { method } : {}) };
     const response = await (config.fetch ?? fetch)(
       `${GRAPH_ORIGIN}/${GRAPH_VERSION}/${path}`,
       init,

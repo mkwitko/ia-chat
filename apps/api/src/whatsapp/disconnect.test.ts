@@ -35,6 +35,8 @@ const fakeGraph: typeof fetch = (url) => {
   if (target.includes('/oauth/')) return Promise.resolve(json({ access_token: 'secret-token' }));
   if (target.includes('/phone_numbers'))
     return Promise.resolve(json({ data: [{ id: phoneNumberId, display_phone_number: '+5511' }] }));
+  if (target.endsWith('/message_templates'))
+    return Promise.resolve(json({ id: '1', status: 'PENDING' }));
   return Promise.resolve(json({ success: true, data: [] }));
 };
 

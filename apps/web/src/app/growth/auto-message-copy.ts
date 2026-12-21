@@ -39,7 +39,7 @@ export const AutoMessageCopy = defineMessages({
     after24: {
       title: 'Mensagens depois de 24 horas',
       intro:
-        'Estas são as versões que o WhatsApp envia quando já passaram 24 horas da última mensagem do cliente. São modelos aprovados e não dá para editar o texto.',
+        'Estas são as versões que o WhatsApp envia quando já passaram 24 horas da última mensagem do cliente. São modelos que o WhatsApp precisa aprovar. Você pode mudar o texto: ele vai para análise e, enquanto isso, continua saindo a versão aprovada.',
       see: 'Ver a versão de depois de 24 h',
       example: 'Como o cliente recebe',
       buttonsNote: (titles: readonly string[]) =>

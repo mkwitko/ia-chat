@@ -57,6 +57,8 @@ const fakeGraph: typeof fetch = (url, init) => {
       json(subscribeStatus === 200 ? { success: true } : PAYMENT_ERROR, subscribeStatus),
     );
   if (target.includes('/message_templates?')) return Promise.resolve(json({ data: [] }));
+  if (target.endsWith('/message_templates'))
+    return Promise.resolve(json({ id: '1', status: 'PENDING' }));
   return Promise.resolve(json({ success: true }));
 };
 

@@ -126,7 +126,7 @@ export interface AutoMessageInput {
 }
 
 /** An empty or blank value uses the fallback; a name this message does not know becomes nothing. */
-function valueOf(key: string, values: AutoMessageValues): string {
+export function autoMessageValue(key: string, values: AutoMessageValues): string {
   if (!(key in FALLBACK)) return '';
   const name = key as AutoPlaceholder;
   const value = values[name]?.trim() ?? '';
@@ -138,7 +138,7 @@ export function renderAutoMessage(input: AutoMessageInput): string {
   const { kind, values } = input;
   const own = input.custom?.trim() ?? '';
   const template = own.length === 0 ? AUTO_MESSAGE_DEFAULTS[kind] : own;
-  const body = template.replace(BRACES, (_, key: string) => valueOf(key, values));
+  const body = template.replace(BRACES, (_, key: string) => autoMessageValue(key, values));
   const tail: string[] = [];
   if (WITH_ANSWER_LINE.has(kind) && !input.buttons) tail.push(ANSWER_LINE);
   if (WITH_OPT_OUT.has(kind)) tail.push(OPT_OUT_LINE);

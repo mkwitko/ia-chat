@@ -12,6 +12,7 @@ import {
   JourneyEventKind,
   JourneySource,
   Prisma,
+  resolveTemplate,
   ScheduledMessageKind,
   ScheduledMessageState,
   type Tx,
@@ -123,12 +124,13 @@ async function alert(tx: Tx, { deps, tenantId, business, item }: Ask) {
   });
   if (already > 0) return null;
   const params = returnAlertParams({ ...item, businessName: business.name });
-  const template = { template: ReturnAlertTemplate, params };
-  const [firstName] = params;
+  const values = { nome: params[0], servico: item.serviceName, consultorio: business.name };
+  // H-214: the approved version the business wrote, else the signup template.
+  const template = await resolveTemplate(tx, { template: ReturnAlertTemplate, params, values });
   const text = renderAutoMessage({
     kind: AutoMessageKind.returnAlert,
     custom: business.custom,
-    values: { nome: firstName, servico: item.serviceName, consultorio: business.name },
+    values,
   });
   const result = await sendProactive(tx, {
     message: { tenantId, contactId, text, now: deps.now, template },
@@ -144,7 +146,7 @@ async function alert(tx: Tx, { deps, tenantId, business, item }: Ask) {
       appointmentId,
       conversationId: result?.conversationId ?? null,
       kind: ScheduledMessageKind.return_alert,
-      templateName: ReturnAlertTemplate.name,
+      templateName: template.template.name,
       sendAt: deps.now,
       state: ledgerState(result?.outcome),
     },

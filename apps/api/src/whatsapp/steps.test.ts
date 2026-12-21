@@ -1,7 +1,7 @@
-import { CloudApiError, type BusinessClient } from '@app/channels';
+import { CloudApiError } from '@app/channels';
 import { MessageTemplates, SIGNUP_TEMPLATES } from '@app/core';
 import { describe, expect, it } from 'vitest';
-import { SetupStep, isReady, runSetup, type StepContext } from './steps.ts';
+import { SetupStep, isReady, runSetup, type SignupClient, type StepContext } from './steps.ts';
 
 // E-24: the setup steps after Embedded Signup are idempotent and resume where they stopped.
 
@@ -24,13 +24,13 @@ function fakeClient(failSubscribe = false) {
     templateKeys: () => Promise.resolve(new Set([`${MessageTemplates.confirmation.name}:pt_BR`])),
     createTemplate: (_waba: string, template: { name: string }) => {
       calls.push(`template:${template.name}`);
-      return Promise.resolve();
+      return Promise.resolve({ id: 'template-id', status: 'PENDING' });
     },
-  } satisfies BusinessClient;
+  } satisfies SignupClient;
   return { client, calls };
 }
 
-const context = (client: BusinessClient, extra: Partial<StepContext> = {}): StepContext => ({
+const context = (client: SignupClient, extra: Partial<StepContext> = {}): StepContext => ({
   client,
   wabaId: '111',
   phoneNumberId: '222',
