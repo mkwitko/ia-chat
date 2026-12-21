@@ -1,9 +1,18 @@
 import { ContentType, type MessageContent } from '@app/channels';
-import { MessageDirection, type Tx } from '@app/db';
+import {
+  ActorType,
+  ControlReason,
+  ConversationControl,
+  MessageDirection,
+  setControl,
+  type Tx,
+} from '@app/db';
 
 /** H-218: an echo this close to the patient's message, with a greeting seen elsewhere, is automatic. */
 const AUTOMATIC_WINDOW_MS = 15_000;
-const LOOKBACK_MS = 30 * 86_400_000;
+const LOOKBACK_DAYS = 30;
+const DAY_MS = 86_400_000;
+const LOOKBACK_MS = LOOKBACK_DAYS * DAY_MS;
 const MAX_CANDIDATES = 500;
 
 const normalise = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -22,7 +31,7 @@ interface EchoCheck {
  * in the last 30 days. A first-time greeting still takes control (conservative).
  * ponytail: compares up to 500 recent echo texts in memory; add a stored text hash if that grows.
  */
-export async function isAutomaticEcho(tx: Tx, echo: EchoCheck): Promise<boolean> {
+async function isAutomaticEcho(tx: Tx, echo: EchoCheck): Promise<boolean> {
   if (echo.content.type !== ContentType.text) return false;
   const lastPatient = await tx.message.findFirst({
     where: { conversationId: echo.conversationId, direction: MessageDirection.inbound },
@@ -46,4 +55,16 @@ export async function isAutomaticEcho(tx: Tx, echo: EchoCheck): Promise<boolean>
     take: MAX_CANDIDATES,
   });
   return others.some((other) => normalise(other.text ?? '') === text);
+}
+
+/** RF-30: the owner answered from the phone, unless it was the app's automatic message (H-218). */
+export async function takeOverOnEcho(tx: Tx, echo: EchoCheck): Promise<void> {
+  if (await isAutomaticEcho(tx, echo)) return;
+  await setControl(tx, {
+    tenantId: echo.tenantId,
+    conversationId: echo.conversationId,
+    to: ConversationControl.human,
+    reason: ControlReason.ownerEcho,
+    actor: { type: ActorType.user },
+  });
 }

@@ -16,12 +16,7 @@ import { realClock } from './clock.ts';
 import { pacedDelayMs } from './pacing.ts';
 import { mediaPending, turnMessage, unansweredMessages } from './turn-media.ts';
 import { recordConsentWords } from '../agent/client-consent.ts';
-import {
-  Restriction,
-  restrictedReply,
-  restrictionOf,
-  waitingAlreadySent,
-} from './restricted.ts';
+import { Restriction, restrictedReply, restrictionOf, waitingAlreadySent } from './restricted.ts';
 import { generateInTime } from './timing.ts';
 import {
   BUSY_MESSAGE,

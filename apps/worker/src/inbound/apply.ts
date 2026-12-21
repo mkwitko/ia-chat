@@ -1,15 +1,5 @@
 import { InboundKind, resolveContact, type ChannelState, type InboundEvent } from '@app/channels';
-import {
-  ActorType,
-  ControlReason,
-  ConversationControl,
-  MessageAuthor,
-  MessageDirection,
-  MessageStatus,
-  setControl,
-  syncStage,
-  type Tx,
-} from '@app/db';
+import { MessageAuthor, MessageDirection, MessageStatus, syncStage, type Tx } from '@app/db';
 import type { TurnRequest } from '../conversation/schedule.ts';
 import { applyChannelState } from './channel-state.ts';
 import { applyHistoryEvents, isHistoryEvent, type HistoryEvent } from './history-apply.ts';
@@ -17,7 +7,7 @@ import { countMessage, MessageCategory, type UsageNotice } from '../usage/counte
 import { contentColumns } from './message-row.ts';
 import { mediaToFetch } from './media-request.ts';
 import { recordMetaUsage } from './meta-usage.ts';
-import { isAutomaticEcho } from './automatic-echo.ts';
+import { takeOverOnEcho } from './automatic-echo.ts';
 import { patientTurn } from './journey.ts';
 
 type LiveEvent = Exclude<InboundEvent, HistoryEvent>;
@@ -162,21 +152,11 @@ async function storeMessage(tx: Tx, { tenantId, channelId, event }: StoreMessage
     const said = { tenantId, conversation: updated, content: event.content, now };
     return { contactId: contact.id, turn: await patientTurn(tx, said), usage, media };
   }
-  // H-218: the Business app's own greeting is not the professional typing.
-  const automatic = await isAutomaticEcho(tx, {
+  await takeOverOnEcho(tx, {
     tenantId,
     conversationId: conversation.id,
     content: event.content,
     at: event.at,
-  });
-  if (automatic) return { contactId: contact.id, turn: null, usage, media };
-  // RF-30: the owner answered from the phone; same transaction as the message.
-  await setControl(tx, {
-    tenantId,
-    conversationId: conversation.id,
-    to: ConversationControl.human,
-    reason: ControlReason.ownerEcho,
-    actor: { type: ActorType.user },
   });
   return { contactId: contact.id, turn: null, usage, media };
 }

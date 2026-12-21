@@ -18,7 +18,7 @@ import {
 } from '@app/agent';
 import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
-import { fixedSentRecently } from '../conversation/recent-fixed.ts';
+import { PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { recordConsentWords } from './client-consent.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
@@ -37,11 +37,6 @@ export const VALIDATION_BLOCKED = 'agent.validation_blocked';
 const VALIDATION_ADVISORY = 'agent.validation_advisory';
 export const CLAIMS_CHECKED = 'agent.claims';
 const NO_COST = 0n;
-/** H-219: these fixed answers go once per 24 h and never carry the introduction. */
-const PLAIN_FIXED: ReadonlySet<string> = new Set([
-  AgentCopy.unsupported,
-  AgentCopy.mediaUnavailable,
-]);
 
 export interface AgentDeps {
   db: Db;
@@ -125,10 +120,8 @@ async function applyPrefilter(
 
 /** H-219: the second time inside 24 h nothing is sent (null: nothing to answer). */
 async function oncePerDay(db: Db, turn: RespondInput, text: string): Promise<TurnReply | null> {
-  const repeated = await db.withTenant(turn.tenantId, (tx) =>
-    fixedSentRecently(tx, { conversationId: turn.conversationId, text }),
-  );
-  return repeated ? null : fixed(text, false);
+  const { tenantId, conversationId } = turn;
+  return (await sentToday(db, { tenantId, conversationId, text })) ? null : fixed(text, false);
 }
 
 async function generate(
