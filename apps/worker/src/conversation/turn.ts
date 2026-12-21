@@ -16,7 +16,12 @@ import { realClock } from './clock.ts';
 import { pacedDelayMs } from './pacing.ts';
 import { mediaPending, turnMessage, unansweredMessages } from './turn-media.ts';
 import { recordConsentWords } from '../agent/client-consent.ts';
-import { isRestricted, restrictedReply } from './restricted.ts';
+import {
+  Restriction,
+  restrictedReply,
+  restrictionOf,
+  waitingAlreadySent,
+} from './restricted.ts';
 import { generateInTime } from './timing.ts';
 import {
   BUSY_MESSAGE,
@@ -43,14 +48,15 @@ export async function runTurn(db: Db, job: TurnJob, deps: TurnDeps): Promise<Tur
   const started = clock.now();
   try {
     // Consent words count even when no model runs (restricted tenant): "PARAR" is always honoured.
-    if (claimed.restricted)
+    const restricted = claimed.restriction !== Restriction.none;
+    if (restricted)
       await recordConsentWords(db, {
         tenantId: job.tenantId,
         contactId: claimed.contactId,
         messages: claimed.messages,
       });
-    const generated = claimed.restricted
-      ? { aborted: false as const, reply: restrictedReply() }
+    const generated = restricted
+      ? { aborted: false as const, reply: restrictedAnswer(claimed) }
       : await generateInTime(deps, { ...job, ...claimed });
     if (generated.aborted) return await abortTurn(db, { job, turnId: claimed.turnId, deps });
     const { reply } = generated;
@@ -69,6 +75,10 @@ export async function runTurn(db: Db, job: TurnJob, deps: TurnDeps): Promise<Tur
     throw error;
   }
 }
+
+/** H-217: nothing before the first payment; the waiting message at most once per 24 h. */
+const restrictedAnswer = ({ restriction, waitingSent }: Claimed): TurnReply | null =>
+  restriction === Restriction.silent || waitingSent ? null : restrictedReply();
 
 /** Past 45 s: tell the patient to hold on, notify the professional, keep the turn as failed. */
 async function abortTurn(
@@ -129,7 +139,8 @@ async function claim(tx: Tx, job: TurnJob): Promise<Claimed | null> {
     turnId: turn.id,
     messages: messages.map(turnMessage),
     lastProviderMessageId: messages.at(-1)?.providerMessageId ?? null,
-    restricted: await isRestricted(tx, job.tenantId),
+    restriction: await restrictionOf(tx, job.tenantId),
+    waitingSent: await waitingAlreadySent(tx, job.conversationId),
     contactId: conversation.contactId,
   };
 }

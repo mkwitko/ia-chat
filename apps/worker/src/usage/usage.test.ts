@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { ContentType, InboundKind, type InboundEvent } from '@app/channels';
 import { monthOf } from '@app/core';
-import { createDb, MessageAuthor, TurnState } from '@app/db';
+import { ConversationControl, createDb, MessageAuthor, TurnState } from '@app/db';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { runTurn, DeliveryMode, TurnOutcome, type TurnDeps } from '../conversation/turn.ts';
 import { RESTRICTED_MESSAGE } from '../conversation/restricted.ts';
@@ -131,15 +131,44 @@ describe('restricted mode', () => {
     expect(run.outcome).toBe(TurnOutcome.sent);
     expect(run.respond).not.toHaveBeenCalled();
     expect(run.sent).toEqual([RESTRICTED_MESSAGE]);
-    expect(run.notify).toHaveBeenCalledWith(
+    expect(run.notify).not.toHaveBeenCalledWith(
       expect.objectContaining({ reason: NotifyReason.handoff }),
     );
+    const conversation = await db.withTenant(run.tenantId, (tx) =>
+      tx.conversation.findFirstOrThrow(),
+    );
+    expect(conversation.control).toBe(ConversationControl.ai); // H-217: never a handoff
     const turn = await db.withTenant(run.tenantId, (tx) => tx.turn.findFirstOrThrow());
     expect(turn.state).toBe(TurnState.sent);
     const ai = await db.withTenant(run.tenantId, (tx) =>
       tx.message.count({ where: { author: MessageAuthor.ai } }),
     );
     expect(ai).toBe(1);
+  });
+
+  it('sends the waiting message at most once per conversation in 24 h (H-217)', async () => {
+    const { tenantId, patient, seed } = await setup(2000);
+    await seed(FRANCHISE + 50);
+    const spy = spyDeps();
+    for (let i = 0; i < 2; i++) {
+      const [request] = (await patient('BR.W', tick())).turns;
+      if (!request) throw new Error('expected a turn request');
+      await runTurn(db, { tenantId, ...request }, spy.deps);
+    }
+    expect(spy.sent).toEqual([RESTRICTED_MESSAGE]);
+  });
+
+  it('stays silent and keeps control with the assistant before the first payment (H-217)', async () => {
+    const { tenantId, patient } = await setup(null);
+    await db.client.tenant.update({ where: { id: tenantId }, data: { status: 'setup' } });
+    const [request] = (await patient('BR.S', tick())).turns;
+    if (!request) throw new Error('expected a turn request');
+    const spy = spyDeps();
+    await runTurn(db, { tenantId, ...request }, spy.deps);
+    expect(spy.respond).not.toHaveBeenCalled();
+    expect(spy.sent).toEqual([]);
+    const conversation = await db.withTenant(tenantId, (tx) => tx.conversation.findFirstOrThrow());
+    expect(conversation.control).toBe(ConversationControl.ai);
   });
 
   it.each([
