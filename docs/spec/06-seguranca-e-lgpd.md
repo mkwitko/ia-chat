@@ -108,7 +108,7 @@ O prazo de guarda de prontuário não se aplica aqui: o sistema não é prontuá
 | ID | Requisito |
 |---|---|
 | RN-30 | Isolamento por RLS conforme [02](02-arquitetura.md), com teste automatizado por tabela |
-| RN-31 | Tokens de terceiros (Meta, Google, Asaas) cifrados em repouso com chave fora do banco; nunca em log |
+| RN-31 | Tokens de terceiros (Meta, Google, Asaas) cifrados em repouso com chave fora do banco; nunca em log; a chave da subconta Asaas de cada consultório (H-210) usa `PAYMENTS_TOKEN_KEY` (AES-256-GCM como o token do Google) e o token do webhook dela fica só como hash (sha256) |
 | RN-32 | Webhooks: validação de assinatura, limite de taxa na borda, idempotência |
 | RN-33 | Painel: sessão com cookie seguro, segundo fator opcional no início e obrigatório para o plano Clínica, bloqueio após tentativas |
 | RN-34 | Papéis: dono, profissional, recepcionista. Recepcionista não vê cobrança nem altera integrações |

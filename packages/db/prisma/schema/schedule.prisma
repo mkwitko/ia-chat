@@ -39,6 +39,7 @@ model Appointment {
   packageEntries    PackageEntry[]         @relation("PackageEntry_appointment")
   anamnesisForms    AnamnesisForm[]        @relation("AnamnesisForm_appointment")
   bookingLinks      BookingLink[]          @relation("BookingLink_appointment")
+  patientCharges    PatientCharge[]        @relation("PatientCharge_appointment")
   satisfaction      SatisfactionResponse[] @relation("SatisfactionResponse_appointment")
 
   @@unique([tenantId, id])

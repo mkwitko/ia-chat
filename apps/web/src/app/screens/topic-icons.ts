@@ -1,4 +1,5 @@
 import {
+  Banknote,
   BadgePercent,
   Bell,
   CreditCard,
@@ -37,6 +38,8 @@ export const TOPIC_ICONS: Readonly<Record<string, LucideIcon>> = {
   [Route.clinicAddress]: MapPin,
   [Route.clinicTeam]: Users,
   [Route.clinicPayments]: Wallet,
+  [Route.clinicReceivables]: Banknote,
+  [Route.clinicCharge]: Banknote,
   [Route.clinicCalendar]: CalendarDays,
   [Route.clinicWhatsapp]: MessageCircle,
   [Route.usage]: Gauge,

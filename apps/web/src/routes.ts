@@ -44,6 +44,8 @@ export const Route = {
   clinicAddress: '/mais/consultorio/endereco',
   clinicTeam: '/mais/consultorio/quem-atende',
   clinicPayments: '/mais/consultorio/pagamentos',
+  clinicReceivables: '/mais/consultorio/recebimentos',
+  clinicCharge: '/mais/consultorio/recebimentos/cobrar',
   clinicCalendar: '/mais/consultorio/google-agenda',
   clinicWhatsapp: '/mais/consultorio/whatsapp',
   importReview: '/mais/consultorio/whatsapp/revisar-importacao',

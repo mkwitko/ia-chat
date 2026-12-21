@@ -62,8 +62,7 @@ import { registerServiceRoutes } from './setup/services-routes.ts';
 import { registerSimulatorRoutes } from './simulator/simulator-routes.ts';
 import { registerToneRoutes } from './setup/tone-routes.ts';
 import { registerToneLearnRoutes } from './setup/tone-learn/learn-routes.ts';
-import { registerBillingRoutes } from './billing/billing-routes.ts';
-import { registerBillingWebhook } from './billing/webhook.ts';
+import { registerMoney } from './billing/register.ts';
 import { registerUsageRoutes } from './usage/usage-routes.ts';
 import type { ApiEnv } from './env.ts';
 import type { EnqueueInbound } from './webhooks/store.ts';
@@ -108,6 +107,10 @@ export interface AppDeps extends HealthDeps {
   alert?: Alert;
   /** Test seam: the R2 media store; defaults to the one in the env. */
   mediaStore?: ReturnType<typeof mediaStoreOf>;
+  /** Test seam: the `fetch` used for the Asaas sub-account calls (H-210). */
+  paymentsFetch?: typeof fetch;
+  /** H-210: pushes "Pagamento recebido" to the professional; absent in tests. */
+  notifyPatientPaid?: (tenantId: string) => Promise<void>;
   /** Test seam: the `fetch` used for Google (OAuth and Calendar). */
   calendarFetch?: typeof fetch;
   /** Test seam: the `fetch` used for the Graph API in Embedded Signup (E-24). */
@@ -149,8 +152,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.addHook('onClose', () => hub.close());
   registerWhatsappWebhooks(app, deps);
   registerQrRoutes(app, { waha: deps.waha ?? wahaConfig(env) });
-  registerBillingWebhook(app, env.ASAAS_WEBHOOK_TOKEN);
-  registerBillingRoutes(app, deps.billing);
+  registerMoney(app, deps);
   registerSupportRoutes(app, { whatsapp: env.SUPPORT_WHATSAPP, email: env.SUPPORT_EMAIL });
   registerWhatsappSignupRoutes(app, {
     config: whatsappSignupConfig(env),

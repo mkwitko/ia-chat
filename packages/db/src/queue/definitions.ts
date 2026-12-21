@@ -87,6 +87,9 @@ export const DIAGNOSIS_QUEUE: QueueDefinition = { name: 'diagnosis.sweep' };
 /** H-176: every hour, our future appointments are compared with the Google events (no AI). */
 export const CALENDAR_AUDIT_QUEUE: QueueDefinition = { name: 'calendar.audit' };
 
+/** H-210: a patient paid a charge; the professional gets one push. */
+export const PATIENT_PAID_QUEUE: QueueDefinition = { name: 'payments.patient_paid' };
+
 /** Every queue the app uses, created by `pnpm db:migrate` with our retry defaults. Stages add theirs here. */
 export const QUEUES: readonly QueueDefinition[] = [
   INBOUND_QUEUE,
@@ -110,4 +113,5 @@ export const QUEUES: readonly QueueDefinition[] = [
   CALENDAR_RECONCILE_QUEUE,
   DIAGNOSIS_QUEUE,
   CALENDAR_AUDIT_QUEUE,
+  PATIENT_PAID_QUEUE,
 ];

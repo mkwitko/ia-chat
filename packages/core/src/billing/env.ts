@@ -17,4 +17,6 @@ export const billingEnvSchema = z.object({
   ASAAS_BASE_URL: optionalText.transform((value) => value ?? SANDBOX_URL).pipe(z.url()),
   /** Token we set on the Asaas webhook; it comes back in the `asaas-access-token` header. */
   ASAAS_WEBHOOK_TOKEN: optionalText,
+  /** H-210: 32 random bytes in base64 (`openssl rand -base64 32`): encrypts the sub-account keys. */
+  PAYMENTS_TOKEN_KEY: optionalText,
 });

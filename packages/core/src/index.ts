@@ -114,3 +114,4 @@ export * from './satisfaction/satisfaction.ts';
 export * from './diagnostic/parse-export.ts';
 export * from './diagnostic/metrics.ts';
 export * from './diagnostic/estimate.ts';
+export * from './patient-payments/index.ts';

@@ -41,6 +41,7 @@ import { startTenantDeletion } from './retention/wiring.ts';
 import { startCalendarReconcile } from './calendar/reconcile.ts';
 import { startCalendarAudit } from './calendar/audit-wiring.ts';
 import { startDiagnosis } from './diagnosis/wiring.ts';
+import { startPaidNotice } from './payments/paid-notice.ts';
 
 const WORKER_READY = 'worker ready';
 const RECONCILE_CODE = 'no_status_after_1h';
@@ -197,15 +198,11 @@ await startCalendarReconcile({ boss, db, alert, deliver, source: process.env, lo
 await startCalendarAudit({ boss, db, alert, deliver, source: process.env, log: appLog.info });
 // H-175: each tenant's last 24 hours against its own previous week, every hour (no AI).
 await startDiagnosis({ boss, db, alert, deliver, log: appLog.info });
+// H-210: "Pagamento recebido" when a patient pays a charge.
+await startPaidNotice({ boss, db, deliver });
 // E-09b (RF-29): QR code sessions checked every 5 minutes.
 await startSessionHealth({ boss, db, alert, deliver, source: process.env, log: appLog.info });
-await startMediaWorker({
-  boss,
-  db,
-  nodeEnv: env.NODE_ENV,
-  source: process.env,
-  log: appLog,
-});
+await startMediaWorker({ boss, db, nodeEnv: env.NODE_ENV, source: process.env, log: appLog });
 const turns = await startTurnWorker({
   boss,
   db,
