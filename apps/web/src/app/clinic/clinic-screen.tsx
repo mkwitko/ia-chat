@@ -8,6 +8,7 @@ import {
   Store,
   Users,
   Wallet,
+  Banknote,
 } from 'lucide-react';
 import { Route } from '@/routes';
 import { useAvailability } from '../agenda/agenda-api';
@@ -24,6 +25,9 @@ import { useQrStatus } from '../whatsapp/qr-api';
 import { useWhatsappStatus } from '../whatsapp/whatsapp-api';
 import { ActivateCard } from './activate-card';
 import { ClinicCopy as Copy } from './clinic-copy';
+import { usePayments } from '../receivables/receivables-api';
+import { ReceivablesCopy } from '../receivables/receivables-copy';
+import { receivablesSummary } from '../receivables/receivables-model';
 import {
   addressSummary,
   areaSummary,
@@ -94,12 +98,24 @@ function useAboutItems(): SummaryItem[] {
   ];
 }
 
+/** The "Recebimentos" row: optional, it never blocks the guide. */
+function useReceivablesItem(): SummaryItem {
+  const payments = usePayments();
+  return {
+    label: ReceivablesCopy.title,
+    to: Route.clinicReceivables,
+    icon: Banknote,
+    summary: summaryOf(payments, receivablesSummary),
+  };
+}
+
 /** Who serves, how they are paid, and the WhatsApp and Google Agenda connections. */
 function useRunningItems(): SummaryItem[] {
   const profile = useProfile();
   const team = useProfessionals();
   const calendar = useCalendarStatus();
   const whatsapp = useWhatsappStatus();
+  const receivables = useReceivablesItem();
   const qr = useQrStatus().data?.channel ?? null;
   return [
     {
@@ -118,6 +134,7 @@ function useRunningItems(): SummaryItem[] {
         paymentsSummary(data.profile.paymentMethods, data.cancelNoticeMinutes),
       ),
     },
+    receivables,
     {
       label: Copy.whatsapp,
       to: Route.clinicWhatsapp,

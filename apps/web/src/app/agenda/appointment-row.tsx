@@ -14,6 +14,7 @@ import { AgendaCopy as Copy } from './agenda-copy';
 import { dayOf, timeLabel } from './agenda-dates';
 import { CalendarSync, CreatedBy, useCancel, type AppointmentItem } from './agenda-api';
 import type { BookingTarget } from './booking-form';
+import { ChargeButton } from '../receivables/charge-button';
 import { ProfessionalTag } from './professional-controls';
 
 const Status = { scheduled: 'scheduled', confirmed: 'confirmed' } as const;
@@ -133,6 +134,7 @@ function RowActions({
       >
         {Copy.reschedule}
       </Button>
+      <ChargeButton contactId={item.contactId} appointmentId={item.id} serviceId={item.serviceId} />
       <Button
         variant="destructive"
         pending={cancel.isPending}

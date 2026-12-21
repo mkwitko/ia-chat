@@ -31,6 +31,11 @@ const ERASERS: readonly Eraser[] = [
   (tx, tenantId) => tx.contactFact.deleteMany({ where: { tenantId } }),
   // JOR-07 (H-134): the satisfaction scores go with the appointments.
   (tx, tenantId) => tx.satisfactionResponse.deleteMany({ where: { tenantId } }),
+  // H-210: charges point to contacts and appointments; the sub-account key goes with the account.
+  (tx, tenantId) => tx.patientCharge.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.paymentCustomer.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.paymentEvent.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.paymentAccount.deleteMany({ where: { tenantId } }),
   // The remarcação link points inside the same table: cut it first (Restrict).
   (tx, tenantId) =>
     tx.appointment.updateMany({ where: { tenantId }, data: { rescheduledFromId: null } }),

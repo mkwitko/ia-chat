@@ -25,6 +25,8 @@ import {
   WhatsappEditor,
 } from './app/clinic/list-editors';
 import { PaymentsEditor } from './app/clinic/payments-editor';
+import { ChargeEditor } from './app/receivables/charge-editor';
+import { ReceivablesEditor } from './app/receivables/receivables-editor';
 import { AssistantScreen } from './app/assistant/assistant-screen';
 import { AutonomyEditor } from './app/assistant/assistant-editors';
 import { LoginPage } from './app/login/login-page';
@@ -115,6 +117,8 @@ export const router = createBrowserRouter([
           { path: Route.clinicAddress, element: <AddressEditor /> },
           { path: Route.clinicTeam, element: <TeamEditor /> },
           { path: Route.clinicPayments, element: <PaymentsEditor /> },
+          { path: Route.clinicReceivables, element: <ReceivablesEditor /> },
+          { path: Route.clinicCharge, element: <ChargeEditor /> },
           { path: Route.clinicCalendar, element: <CalendarEditor /> },
           { path: Route.clinicWhatsapp, element: <WhatsappEditor /> },
           { path: Route.account, element: <AccountScreen /> },

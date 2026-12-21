@@ -202,13 +202,7 @@ await startDiagnosis({ boss, db, alert, deliver, log: appLog.info });
 await startPaidNotice({ boss, db, deliver });
 // E-09b (RF-29): QR code sessions checked every 5 minutes.
 await startSessionHealth({ boss, db, alert, deliver, source: process.env, log: appLog.info });
-await startMediaWorker({
-  boss,
-  db,
-  nodeEnv: env.NODE_ENV,
-  source: process.env,
-  log: appLog,
-});
+await startMediaWorker({ boss, db, nodeEnv: env.NODE_ENV, source: process.env, log: appLog });
 const turns = await startTurnWorker({
   boss,
   db,
