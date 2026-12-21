@@ -14,7 +14,6 @@ import { OperatorAction } from './grants.ts';
 // H-168 (logs screen, access flow, e-mails) and H-169 (plan months).
 
 const operatorEmail = uniqueEmail();
-const REASON = 'Chamado de suporte 456: cliente sem resposta';
 const MS_PER_DAY = 86_400_000;
 const MONTHS = 3;
 
@@ -46,49 +45,15 @@ const call = (method: 'GET' | 'POST' | 'PUT', url: string, options: CallOptions 
   });
 const base = () => `/api/operator/tenants/${tenantId}`;
 
-describe('ending a grant early', () => {
-  it('shows no active grant, then the grant, then ends it and blocks the read', async () => {
-    const none = await call('GET', `${base()}/access`);
-    expect(none.json()).toMatchObject({ active: null, recent: [] });
-    await call('POST', `${base()}/access`, { payload: { reason: REASON, hours: 4 } });
-    const open = (await call('GET', `${base()}/access`)).json<{
-      active: { reason: string; expiresAt: string } | null;
-      recent: { operatorEmail: string; endedAt: string | null }[];
-    }>();
-    expect(open.active?.reason).toBe(REASON);
-    expect(open.recent[0]).toMatchObject({ operatorEmail, endedAt: null });
-    expect((await call('GET', `${base()}/conversations`)).statusCode).toBe(200);
-
-    expect((await call('POST', `${base()}/access/end`)).statusCode).toBe(200);
-    expect((await call('GET', `${base()}/conversations`)).statusCode).toBe(403);
-    const closed = (await call('GET', `${base()}/access`)).json<{
-      active: unknown;
-      recent: { endedAt: string | null }[];
-    }>();
-    expect(closed.active).toBeNull();
-    expect(closed.recent[0]?.endedAt).not.toBeNull();
-  });
-
-  it('refuses to end when there is no active grant, and refuses non-operators', async () => {
-    expect((await call('POST', `${base()}/access/end`)).statusCode).toBe(409);
-    expect((await call('POST', `${base()}/access/end`, { cookie: ownerCookie })).statusCode).toBe(
-      403,
-    );
-    expect((await call('GET', `${base()}/access`, { cookie: ownerCookie })).statusCode).toBe(403);
-  });
-
-  it('is append-only: the end is a new audit row and the grant row stays', async () => {
+describe('opening a client panel (H-209, no grant)', () => {
+  it('audits each opening with the operator as actor; owners and unknown tenants are refused', async () => {
+    expect((await call('POST', `${base()}/open`)).json()).toEqual({ opened: true });
+    expect((await call('POST', `${base()}/open`, { cookie: ownerCookie })).statusCode).toBe(403);
+    expect((await call('POST', `/api/operator/tenants/${randomUUID()}/open`)).statusCode).toBe(404);
     const rows = await ctx.db.withTenant(tenantId, (tx) =>
       tx.auditLog.findMany({ select: { action: true }, where: { actorType: 'operator' } }),
     );
-    const actions = rows.map((r) => r.action);
-    expect(actions).toContain(OperatorAction.accessGranted);
-    expect(actions).toContain(OperatorAction.accessEnded);
-  });
-
-  it('lets a new grant open after the end', async () => {
-    await call('POST', `${base()}/access`, { payload: { reason: REASON, hours: 1 } });
-    expect((await call('GET', `${base()}/conversations`)).statusCode).toBe(200);
+    expect(rows.map((r) => r.action)).toEqual([OperatorAction.tenantRead]);
   });
 });
 
@@ -155,7 +120,7 @@ describe('operator logs', () => {
 
   it('lists operator actions of a client, newest first, with the operator e-mail', async () => {
     const result = await logs(`tenantId=${tenantId}`);
-    expect(result.items.length).toBeGreaterThanOrEqual(4);
+    expect(result.items.length).toBeGreaterThanOrEqual(2);
     expect(result.items.every((i) => i.tenantId === tenantId)).toBe(true);
     expect(result.items[0]?.actorEmail).toBe(operatorEmail);
   });

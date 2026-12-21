@@ -70,17 +70,10 @@ export const roles = {
 };
 
 /**
- * H-209: the platform operator inside a client's panel (active grant, RN-35). Settings only: the
- * assistant, hours and services, feature switches, reading integrations and the plan. Never
- * conversations, customers, results, booking, the WhatsApp number or billing changes.
+ * H-209 (revised by the owner, 21/12/2026): the platform operator inside a client's panel is a
+ * debugging view with the owner's full permissions. No grant, no restriction.
  */
-export const operatorRole = ac.newRole({
-  integrations: [Action.read],
-  assistant: [Action.read, Action.manage],
-  agenda: [Action.read, Action.manage],
-  features: [Action.manage],
-  billing: [Action.read],
-});
+export const operatorRole = roles[Role.owner];
 
 export type PermissionRequest = Parameters<(typeof roles)[Role]['authorize']>[0];
 

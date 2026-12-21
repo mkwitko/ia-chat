@@ -1,7 +1,9 @@
 import { Button } from '@/components/ui/button';
+import { ChannelCell, FactCells } from './client-cells';
 import { CopyEmail } from './copy-email';
+import { OpenClientPanel } from './open-panel';
 import { planUntil } from './plan-label';
-import { useSetQualityReview, type ClientRow } from './operator-api';
+import type { ClientRow } from './operator-api';
 import { OperatorCopy as Copy } from './operator-copy';
 
 interface Props {
@@ -9,7 +11,7 @@ interface Props {
   onRequest: (row: ClientRow) => void;
 }
 
-/** Clients with plan, channel, month usage, real AI cost and margin (spec 07). */
+/** Clients with the operational numbers the operator needs to debug (H-209). */
 export function ClientsTable({ rows, onRequest }: Readonly<Props>) {
   return (
     <div className="overflow-x-auto rounded-xl bg-card shadow-card">
@@ -40,29 +42,21 @@ function ClientLine({
   return (
     <tr>
       <IdentityCells row={row} />
-      <td className="px-3 py-2">{row.channelConnected ? Copy.connected : Copy.notConnected}</td>
-      <td className="px-3 py-2">{Copy.usageLine(row.conversations, row.franchise)}</td>
-      <td className="px-3 py-2">{Copy.money(row.revenueCents)}</td>
-      <td className="px-3 py-2">{Copy.money(row.costCents)}</td>
-      <td className={row.marginCents < 0 ? 'px-3 py-2 text-destructive' : 'px-3 py-2'}>
-        {Copy.money(row.marginCents)}
-      </td>
-      <td className="px-3 py-2">
-        {Copy.problemsLine(row.failedTurns, row.discardedTurns, row.handoffs)}
-      </td>
-      <td className="px-3 py-2">
-        <ReviewToggle row={row} />
-      </td>
-      <td className="px-3 py-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            onRequest(row);
-          }}
-        >
-          {Copy.request}
-        </Button>
+      <ChannelCell row={row} />
+      <FactCells row={row} />
+      <td className="px-3 py-2 align-top">
+        <div className="flex gap-2">
+          <OpenClientPanel tenantId={row.id} name={row.name} />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              onRequest(row);
+            }}
+          >
+            {Copy.request}
+          </Button>
+        </div>
       </td>
     </tr>
   );
@@ -82,24 +76,5 @@ function IdentityCells({ row }: Readonly<{ row: ClientRow }>) {
         <span className="block text-xs text-muted-foreground">{planUntil(row.planEndsAt)}</span>
       </td>
     </>
-  );
-}
-
-/** H-79: the weekly review costs Neurons, so it is the operator's switch, off by default. */
-function ReviewToggle({ row }: Readonly<{ row: ClientRow }>) {
-  const toggle = useSetQualityReview();
-  return (
-    <Button
-      variant={row.qualityReview ? 'default' : 'outline'}
-      size="sm"
-      aria-pressed={row.qualityReview}
-      aria-label={Copy.reviewHint(row.name, row.qualityReview)}
-      disabled={toggle.isPending}
-      onClick={() => {
-        toggle.mutate({ tenantId: row.id, enabled: !row.qualityReview });
-      }}
-    >
-      {row.qualityReview ? Copy.reviewOn : Copy.reviewOff}
-    </Button>
   );
 }

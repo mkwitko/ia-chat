@@ -1,5 +1,5 @@
+import { useActiveRole } from '@/lib/active-role';
 import { Bell, CreditCard, Gauge, Gift, MessageSquareText } from 'lucide-react';
-import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
 import { useBilling, type Billing } from '../billing/billing-api';
 import { StatusCopy } from '../clinic/clinic-copy';
@@ -67,7 +67,7 @@ export function billingSummary(billing: BillingFacts): TopicSummary {
 export function AccountScreen() {
   const usage = useUsage();
   const billing = useBilling();
-  const owner = authClient.useActiveMember().data?.role === TeamRole.owner;
+  const owner = useActiveRole() === TeamRole.owner;
   const items: SummaryItem[] = [
     {
       label: Copy.usage,

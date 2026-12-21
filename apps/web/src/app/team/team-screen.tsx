@@ -1,9 +1,9 @@
+import { useActiveRole } from '@/lib/active-role';
 import { Lock, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
-import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
@@ -16,7 +16,7 @@ import { TeamCopy as Copy, TeamRole } from './team-copy';
 
 /** Spec 10, "Mais > Equipe": the owner invites, resends, revokes, changes roles and removes. */
 export function TeamScreen() {
-  const role = authClient.useActiveMember().data?.role;
+  const role = useActiveRole();
   return (
     <EditorScreen
       title={Copy.title}

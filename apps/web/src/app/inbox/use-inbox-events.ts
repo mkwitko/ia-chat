@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { ACT_AS_QUERY, readActAs } from '@/lib/act-as';
 import { LIST_KEY } from './inbox-api';
 
 const EVENTS_URL = '/api/events';
@@ -14,7 +15,9 @@ export function useInboxEvents(): { connected: boolean } {
   const client = useQueryClient();
   const [connected, setConnected] = useState(true);
   useEffect(() => {
-    const source = new EventSource(EVENTS_URL);
+    const actAs = readActAs();
+    const query = actAs ? `?${ACT_AS_QUERY}=${actAs.tenantId}` : '';
+    const source = new EventSource(`${EVENTS_URL}${query}`);
     source.onopen = () => {
       setConnected(true);
     };

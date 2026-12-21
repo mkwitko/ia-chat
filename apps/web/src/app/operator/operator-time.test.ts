@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonths, countdown, planDaysLeft, planEndsSoon } from './operator-time';
+import { addMonths, planDaysLeft, planEndsSoon } from './operator-time';
 
 describe('addMonths', () => {
   it('adds months and clamps to the last day', () => {
@@ -9,17 +9,6 @@ describe('addMonths', () => {
 });
 
 const NOW = new Date('2027-01-10T12:00:00Z');
-
-describe('countdown', () => {
-  it('gives hours and minutes left, rounded up', () => {
-    expect(countdown('2027-01-10T13:20:00Z', NOW)).toEqual({ hours: 1, minutes: 20 });
-    expect(countdown('2027-01-10T12:00:10Z', NOW)).toEqual({ hours: 0, minutes: 1 });
-  });
-  it('is null once it passed', () => {
-    expect(countdown('2027-01-10T12:00:00Z', NOW)).toBeNull();
-    expect(countdown('2027-01-09T12:00:00Z', NOW)).toBeNull();
-  });
-});
 
 describe('plan end', () => {
   it('counts whole days left, rounded up', () => {
