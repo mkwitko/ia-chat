@@ -34,6 +34,41 @@ const base: HubData = {
   },
   returnAlert: { feature: state(FeatureKey.returnAlert, false), days: 30, defaultDays: 30 },
   reminders: { offsetsMinutes: [DAY], preview: { confirmation: 'C', first: 'F', near: 'N' } },
+  autoMessages: {
+    examples: { nome: 'Ana' },
+    messages: [
+      {
+        kind: 'reminder',
+        custom: 'Oi {nome}!',
+        defaultText: 'Lembrete',
+        placeholders: ['nome'],
+        outsideText: 'Modelo',
+        buttons: ['Confirmar', 'Remarcar'],
+        answerLine: 'Responda CONFIRMAR',
+        optOutLine: null,
+      },
+      {
+        kind: 'riskReminder',
+        custom: null,
+        defaultText: 'Reforço',
+        placeholders: [],
+        outsideText: 'Modelo reforço',
+        buttons: null,
+        answerLine: null,
+        optOutLine: null,
+      },
+      {
+        kind: 'reminderNear',
+        custom: null,
+        defaultText: 'Chegando',
+        placeholders: [],
+        outsideText: null,
+        buttons: null,
+        answerLine: null,
+        optOutLine: null,
+      },
+    ],
+  },
 };
 
 const card = (data: HubData, key: Automation) => {
@@ -85,5 +120,19 @@ describe('automationCards', () => {
 
   it('opens the forms of this screen in place', () => {
     expect(card(base, Automation.review).edit).toBe('?editar=avaliacao');
+  });
+
+  it('previews the own text with example values and lists which version goes when (H-212)', () => {
+    const reminders = card(base, Automation.reminders);
+    expect(reminders.preview).toBe('Oi Ana!');
+    expect(reminders.own).toBe(true);
+    expect(reminders.outside).toBe('Modelo');
+    expect(reminders.buttons).toEqual(['Confirmar', 'Remarcar']);
+    expect(reminders.texts?.map((item) => item.kind)).toEqual([
+      'reminder',
+      'riskReminder',
+      'reminderNear',
+    ]);
+    expect(reminders.texts?.[0]?.to).toBe('?editar=texto&tipo=reminder');
   });
 });

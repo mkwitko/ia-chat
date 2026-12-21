@@ -8,6 +8,9 @@ import { useSaveFeature, type FeatureKey } from '../features/features-api';
 import { notifySaveError } from '../setup/feedback';
 import { RiseItem } from '../screens/rise';
 import { AutomationArt } from './automation-art';
+import { editHere } from './auto-card-text';
+import { EditTarget } from './edit-target';
+import { AutoMessageCopy as TextCopy } from './auto-message-copy';
 import { AutomationCopy as Copy } from './automation-copy';
 import { ControlKind, type AutomationCard as Card, type Control } from './automation-model';
 
@@ -26,6 +29,7 @@ export function AutomationCard({ card, index }: Readonly<{ card: Card; index: nu
       <div className={cn('grid content-start gap-3', locked && 'opacity-60')}>
         {card.warning && !locked && <p className="text-sm font-medium">{card.warning}</p>}
         <MessagePreview label={Copy.example} text={card.preview} />
+        <WhenSent card={card} />
       </div>
       <Footer card={card} />
     </RiseItem>
@@ -75,13 +79,53 @@ function StatePill({ control }: Readonly<{ control: Control }>) {
   }
 }
 
-function Footer({ card }: Readonly<{ card: Card }>) {
-  const to = card.control.kind === ControlKind.locked ? Route.billing : card.edit;
-  if (!to) return null;
+/** H-212: which version goes when, so the 24 h rule is visible on every message that has a text. */
+function WhenSent({ card }: Readonly<{ card: Card }>) {
+  if (!card.texts?.length) return null;
   return (
-    <Button asChild variant="outline" className="justify-self-start">
-      <Link to={to}>{card.control.kind === ControlKind.locked ? Copy.seePlans : Copy.edit}</Link>
-    </Button>
+    <ul className="grid gap-1 text-sm text-muted-foreground">
+      <li>
+        <strong className="font-medium text-foreground">{TextCopy.inside}:</strong>{' '}
+        {card.own ? TextCopy.insideOwn : TextCopy.insideDefault}
+        {card.buttons && `. ${TextCopy.buttons(card.buttons)}`}
+      </li>
+      <li>
+        <strong className="font-medium text-foreground">{TextCopy.outside}:</strong>{' '}
+        {card.outside === null ? TextCopy.outsideNone : TextCopy.outsideStandard}
+      </li>
+    </ul>
+  );
+}
+
+function Footer({ card }: Readonly<{ card: Card }>) {
+  if (card.control.kind === ControlKind.locked)
+    return (
+      <Button asChild variant="outline" className="justify-self-start">
+        <Link to={Route.billing}>{Copy.seePlans}</Link>
+      </Button>
+    );
+  const texts = card.texts ?? [];
+  if (!card.edit && texts.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {texts.map(({ kind, to }) => (
+        <Button key={kind} asChild variant="outline" className="justify-self-start">
+          <Link to={to}>
+            {texts.length === 1 ? TextCopy.editText : TextCopy.editTextOf(TextCopy.labels[kind])}
+          </Link>
+        </Button>
+      ))}
+      {card.texts?.length ? (
+        <Button asChild variant="ghost" className="justify-self-start">
+          <Link to={editHere(EditTarget.after24h)}>{TextCopy.after24.see}</Link>
+        </Button>
+      ) : null}
+      {card.edit && (
+        <Button asChild variant="outline" className="justify-self-start">
+          <Link to={card.edit}>{Copy.edit}</Link>
+        </Button>
+      )}
+    </div>
   );
 }
 

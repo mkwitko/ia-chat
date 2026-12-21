@@ -13,7 +13,7 @@ describe('templates', () => {
   it('fills the variables in the zone of the business', () => {
     expect(templateParams(facts)).toEqual(['Sessão', '04/01/2027', '09:00', 'Rua Exemplo, 100']);
     expect(renderTemplate(MessageTemplates.confirmation, templateParams(facts))).toBe(
-      'Agendamento confirmado: Sessão em 04/01/2027 às 09:00. Local: Rua Exemplo, 100. Se precisar remarcar, é só responder aqui.',
+      'Agendamento confirmado: Sessão em 04/01/2027 às 09:00. Local: Rua Exemplo, 100. Qualquer dúvida, estou à disposição.',
     );
   });
 

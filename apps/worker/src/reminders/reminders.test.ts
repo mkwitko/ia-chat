@@ -110,7 +110,7 @@ describe('reminder sweep', () => {
     expect(sent).toEqual([
       {
         via: 'text',
-        body: 'Agendamento confirmado: Sessão em 04/01/2027 às 09:00. Local: Rua Exemplo, 100. Se precisar remarcar, é só responder aqui.',
+        body: '✅ *Agendamento confirmado*\n\nSessão\n04/01/2027 às 09:00\n📍 Rua Exemplo, 100\n\nQualquer dúvida, estou à disposição.',
       },
     ]);
     expect(await stateOf(id)).toBe(ScheduledMessageState.sent);
@@ -243,8 +243,41 @@ describe('extra reminder and buttons (H-105, H-106)', () => {
     await schedule(ScheduledMessageKind.reminder);
     await sweep();
     expect(sent[1]?.via).toBe('text');
-    expect(sent[1]?.body).toContain('Toque em um botão');
+    expect(sent[1]?.body).toContain('Lembrete do seu horário');
     expect(buttonsSent[1]).toEqual(['Confirmar', 'Remarcar']);
+  });
+
+  it('inside the window the reminder always has buttons on the official channel, switch or not', async () => {
+    await openWindow();
+    await schedule(ScheduledMessageKind.reminder);
+    await sweep();
+    expect(buttonsSent[0]).toEqual(['Confirmar', 'Remarcar']);
+    expect(sent[0]?.body).not.toContain('CONFIRMAR');
+  });
+
+  it('sends the own text of the business inside the window, never outside it (H-212)', async () => {
+    await db.client.tenant.update({
+      where: { id: tenantId },
+      data: { autoMessages: { reminder: 'Oi {nome}! {servico} às {hora} em {consultorio}.' } },
+    });
+    await schedule(ScheduledMessageKind.reminder);
+    await sweep();
+    expect(sent[0]?.body).toMatch(/^lembrete_agendamento:/);
+    await openWindow();
+    await schedule(ScheduledMessageKind.reminder);
+    await sweep();
+    expect(sent[1]?.body).toBe('Oi tudo bem! Sessão às 09:00 em Lembretes (fictício).');
+  });
+
+  it('spells out CONFIRMAR and REMARCAR on the QR code channel, without buttons', async () => {
+    await openWindow();
+    await db.withTenant(tenantId, (tx) =>
+      tx.channel.updateMany({ where: { tenantId }, data: { kind: 'qr_gateway' } }),
+    );
+    await schedule(ScheduledMessageKind.reminder);
+    await sweep();
+    expect(sent[0]?.body).toContain('Responda *CONFIRMAR* para confirmar ou *REMARCAR*');
+    expect(buttonsSent[0]).toBeUndefined();
   });
 
   it('keeps the typed instructions without the switch and on the QR code channel', async () => {

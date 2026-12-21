@@ -5,6 +5,7 @@ import {
   SURVEY_ANSWER_HOURS,
   SURVEY_DELAY_HOURS,
   SURVEY_LOOKBACK_DAYS,
+  readAutoMessages,
   surveyText,
 } from '@app/core';
 import {
@@ -46,15 +47,16 @@ export async function sweepSatisfaction(deps: SatisfactionDeps): Promise<Satisfa
 }
 
 async function askTenant(deps: SatisfactionDeps, tenantId: string): Promise<number> {
-  const { name } = await deps.db.client.tenant.findUniqueOrThrow({
+  const { name, autoMessages } = await deps.db.client.tenant.findUniqueOrThrow({
     where: { id: tenantId },
-    select: { name: true },
+    select: { name: true, autoMessages: true },
   });
+  const custom = readAutoMessages(autoMessages).satisfaction;
   const due = await deps.db.withTenant(tenantId, (tx) => attended(tx, deps.now));
   let asked = 0;
   for (const appointment of due) {
     const outcome = await deps.db.withTenant(tenantId, (tx) =>
-      ask(tx, { deps, tenantId, appointment, businessName: name }),
+      ask(tx, { deps, tenantId, appointment, text: { businessName: name, custom } }),
     );
     if (outcome === ProactiveOutcome.sent) asked += 1;
   }
@@ -91,10 +93,10 @@ interface Ask {
   deps: SatisfactionDeps;
   tenantId: string;
   appointment: { id: string; contactId: string };
-  businessName: string;
+  text: { businessName: string; custom: string | undefined };
 }
 
-async function ask(tx: Tx, { deps, tenantId, appointment, businessName }: Ask) {
+async function ask(tx: Tx, { deps, tenantId, appointment, text }: Ask) {
   const { id: appointmentId, contactId } = appointment;
   await tx.$queryRaw(
     Prisma.sql`select id from appointments where id = ${appointmentId}::uuid for update`,
@@ -109,27 +111,46 @@ async function ask(tx: Tx, { deps, tenantId, appointment, businessName }: Ask) {
     },
   });
   if (already > 0) return null;
+  const { name: contactName } = await tx.contact.findUniqueOrThrow({
+    where: { id: contactId },
+    select: { name: true },
+  });
+  const shown = { ...text, contactName };
   const result = await sendProactive(tx, {
     message: {
       tenantId,
       contactId,
       now: deps.now,
-      text: surveyText({ businessName, buttons: false }),
-      buttons: { titles: SATISFACTION_BUTTONS, text: surveyText({ businessName, buttons: true }) },
+      text: surveyText({ ...shown, buttons: false }),
+      buttons: { titles: SATISFACTION_BUTTONS, text: surveyText({ ...shown, buttons: true }) },
     },
     channel: deps.channel,
   });
+  await record(tx, { tenantId, appointment, result, now: deps.now });
+  return result.outcome;
+}
+
+/** The ledger row: one question per appointment, sent or refused. */
+async function record(
+  tx: Tx,
+  input: {
+    tenantId: string;
+    appointment: { id: string; contactId: string };
+    result: { outcome: ProactiveOutcome; conversationId: string | null };
+    now: Date;
+  },
+) {
+  const { tenantId, appointment, result, now } = input;
   const sent = result.outcome === ProactiveOutcome.sent;
   await tx.scheduledMessage.create({
     data: {
       tenantId,
-      contactId,
-      appointmentId,
+      contactId: appointment.contactId,
+      appointmentId: appointment.id,
       conversationId: result.conversationId,
       kind: ScheduledMessageKind.satisfaction_survey,
-      sendAt: deps.now,
+      sendAt: now,
       state: sent ? ScheduledMessageState.sent : ScheduledMessageState.cancelled,
     },
   });
-  return result.outcome;
 }
