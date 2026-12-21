@@ -27,9 +27,12 @@ export const WebhookField = {
 } as const;
 
 const MS_PER_SECOND = 1000;
-/** A reaction (👍 on our message) has nothing to answer; dropping it avoids "não consegui abrir". */
-const REACTION = 'reaction';
-const isAnswerable = (message: InboundMessage) => message.type !== REACTION;
+/**
+ * Nothing to answer: a reaction (👍 on our message), a system notice (number changed) or the
+ * patient opening the chat for the first time. Dropping them avoids "não consegui abrir".
+ */
+const SILENT_TYPES = new Set(['reaction', 'system', 'request_welcome']);
+const isAnswerable = (message: InboundMessage) => !SILENT_TYPES.has(message.type);
 const DELIVERY = new Set<string>(Object.values(DeliveryStatus));
 // account_update events that block sending (nv: names from research 01, confirm with real payloads).
 const RESTRICTING_EVENTS = new Set(['ACCOUNT_RESTRICTION', 'ACCOUNT_VIOLATION', 'DISABLED_UPDATE']);

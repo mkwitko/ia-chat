@@ -176,3 +176,42 @@ export const wahaRevoke = event('message.any', {
   hasMedia: false,
   _data: { Message: { protocolMessage: { type: 0, key: { ID: '3EB0TEXT1' } } } },
 });
+
+/** GOWS location: no body; the coordinates only in whatsmeow's locationMessage. */
+export const wahaLocation = event('message.any', {
+  id: `false_${PATIENT}_3EB0LOC1`,
+  timestamp: 1798981250,
+  from: PATIENT,
+  fromMe: false,
+  source: 'app',
+  to: OWNER,
+  body: '',
+  hasMedia: false,
+  _data: { Message: { locationMessage: { degreesLatitude: -25.43, degreesLongitude: -49.27 } } },
+});
+
+/** A vote on a poll: no body, nothing to answer. */
+export const wahaPollVote = event('message.any', {
+  id: `false_${PATIENT}_3EB0POLL1`,
+  timestamp: 1798981260,
+  from: PATIENT,
+  fromMe: false,
+  source: 'app',
+  to: OWNER,
+  body: '',
+  hasMedia: false,
+  _data: { Message: { pollUpdateMessage: { vote: {} } } },
+});
+
+/** A video: WAHA downloads it like any other file. */
+export const wahaVideo = event('message.any', {
+  id: `false_${PATIENT}_3EB0VIDEO1`,
+  timestamp: 1798981270,
+  from: PATIENT,
+  fromMe: false,
+  source: 'app',
+  to: OWNER,
+  body: '',
+  hasMedia: true,
+  media: { url: `${WAHA_BASE_URL}/api/files/video1.mp4`, mimetype: 'video/mp4' },
+});

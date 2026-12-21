@@ -152,10 +152,11 @@ Tratamento por tipo de conteúdo:
 |---|---|
 | Texto | Entra no turno |
 | Áudio | Transcreve; a transcrição entra no turno marcada como áudio. Acima de 3 minutos: transcreve os 3 primeiros e avisa |
-| Imagem, documento | Não interpreta. Responde que recebeu e que o profissional verá; notifica o profissional. Evita processar exame ou laudo |
+| Imagem, documento, vídeo | Não interpreta. Responde que recebeu e que o profissional verá; notifica o profissional. Evita processar exame ou laudo. Vídeo entra como documento |
 | Figurinha | Ignora se vier junto de texto; sozinha, não gera turno |
-| Localização | Registra; não gera resposta própria |
-| Não suportado | Pede que o paciente escreva |
+| Localização | Registra; não gera resposta própria. No WAHA (GOWS) as coordenadas vêm de `_data.Message.locationMessage` |
+| Reação, mensagem apagada ou editada, voto em enquete, aviso do sistema (troca de número), abertura da conversa (`request_welcome`) | Descartada no adaptador: não é registrada nem gera turno (21/12/2026: um 👍 recebia "Não consegui abrir essa mensagem") |
+| Não suportado (cartão de contato, enquete criada pelo paciente, pedido de compra, tipo que a Meta marca como `unsupported`) | Pede que o paciente escreva |
 
 ## Entrega natural (`NaturalResponseDelivery`)
 

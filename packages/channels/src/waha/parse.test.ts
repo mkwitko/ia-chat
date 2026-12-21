@@ -62,6 +62,16 @@ describe('WAHA webhook parsing (E-09b, "primeiro dia")', () => {
   it('ignores reactions and deleted messages: nothing for the assistant to answer', () => {
     expect(eventsOf(fx.wahaReaction)).toEqual([]);
     expect(eventsOf(fx.wahaRevoke)).toEqual([]);
+    expect(eventsOf(fx.wahaPollVote)).toEqual([]);
+  });
+
+  it('location comes from the engine data; a video goes as a document', () => {
+    expect(eventsOf(fx.wahaLocation)[0]).toMatchObject({
+      content: { type: 'location', lat: -25.43, lng: -49.27 },
+    });
+    expect(eventsOf(fx.wahaVideo)[0]).toMatchObject({
+      content: { type: 'document', mime: 'video/mp4' },
+    });
   });
 
   it('acks become delivery statuses', () => {
