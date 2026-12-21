@@ -19,7 +19,7 @@ export function InboxLayout() {
   const empty = !id && conversations?.length === 0;
   if (empty) return <ConversationsScreen />;
   return (
-    <div className="h-full lg:grid lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)] lg:gap-3 lg:p-3">
+    <div className="h-full min-h-0 flex-1 lg:grid lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:p-3">
       <div
         className={cn(
           'lg:h-full lg:overflow-y-auto lg:rounded-xl lg:bg-card lg:shadow-card',
