@@ -2,6 +2,7 @@ import { createBusinessClient } from '@app/channels';
 import {
   ChannelKind,
   ChannelStatus,
+  TEMPLATE_TX,
   TenantStatus,
   sweepPendingTemplates,
   syncDefaultTemplates,
@@ -52,20 +53,24 @@ export async function sweepTemplates(deps: TemplateSweepDeps): Promise<number> {
 }
 
 function sweepTenant(deps: TemplateSweepDeps, tenantId: string): Promise<number> {
-  return deps.db.withTenant(tenantId, async (tx) => {
-    const channel = await tx.channel.findFirst({
-      where: {
-        kind: ChannelKind.cloud_api,
-        wabaId: { not: null },
-        status: { not: ChannelStatus.removed },
-      },
-      orderBy: { updatedAt: 'desc' },
-    });
-    const graph = deps.graphFor(channel?.accessTokenEnc ?? null);
-    if (!channel?.wabaId || !graph) return 0;
-    const input = { tenantId, wabaId: channel.wabaId, graph, now: deps.now };
-    return deps.job === TemplateJob.status
-      ? sweepPendingTemplates(tx, input)
-      : syncDefaultTemplates(tx, input);
-  });
+  return deps.db.withTenant(
+    tenantId,
+    async (tx) => {
+      const channel = await tx.channel.findFirst({
+        where: {
+          kind: ChannelKind.cloud_api,
+          wabaId: { not: null },
+          status: { not: ChannelStatus.removed },
+        },
+        orderBy: { updatedAt: 'desc' },
+      });
+      const graph = deps.graphFor(channel?.accessTokenEnc ?? null);
+      if (!channel?.wabaId || !graph) return 0;
+      const input = { tenantId, wabaId: channel.wabaId, graph, now: deps.now };
+      return deps.job === TemplateJob.status
+        ? sweepPendingTemplates(tx, input)
+        : syncDefaultTemplates(tx, input);
+    },
+    TEMPLATE_TX,
+  );
 }

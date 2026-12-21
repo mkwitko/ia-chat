@@ -95,6 +95,18 @@ describe('submitting a text', () => {
     expect(row?.body).toBe('Tudo certo: {{1}} em {{2}}, até logo.');
   });
 
+  it('adopts a version a failed earlier run left at Meta instead of sending it again', async () => {
+    const name = `${CONFIRMATION}_v2`;
+    graph.remote = [{ id: 'meta-old', name, language: 'pt_BR', status: 'PENDING', body: OLD_BODY }];
+    await submit('Tudo certo: {servico} em {data}, até logo.');
+    expect(graph.created).toEqual([]);
+    expect((await rows())[0]).toMatchObject({
+      name,
+      metaTemplateId: 'meta-old',
+      status: 'pending',
+    });
+  });
+
   it('creates both variants of a reminder', async () => {
     await submit('Lembrete de {servico} em {data}, esperamos você.', NOW, 'reminder');
     expect(graph.created).toEqual(['lembrete_agendamento_v2', 'lembrete_agendamento_botoes_v2']);

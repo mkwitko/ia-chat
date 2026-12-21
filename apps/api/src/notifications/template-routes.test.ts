@@ -17,12 +17,17 @@ const KEY = randomBytes(32).toString('base64');
 const GOOD = 'Tudo certo: {servico} em {data}, até logo.';
 const calls: { method: string; url: string }[] = [];
 
+const GET = 'GET';
+const TEMPLATES_EDGE = '/message_templates';
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const fakeMeta: typeof fetch = (url, init) => {
   calls.push({
     method: init?.method ?? 'GET',
     url: url instanceof Request ? url.url : url.toString(),
   });
+  // Listing the WABA's templates (submit adopts a name already at Meta): none yet.
+  if ((init?.method ?? GET) === GET && calls.at(-1)?.url.includes(TEMPLATES_EDGE))
+    return Promise.resolve(json({ data: [] }));
   return Promise.resolve(json({ id: String(calls.length), status: 'PENDING', success: true }));
 };
 
