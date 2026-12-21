@@ -25,6 +25,8 @@ export const inboundMessageSchema = z.looseObject({
     })
     .optional(),
   button: z.object({ payload: z.string(), text: z.string() }).optional(),
+  unsupported: z.object({ raw_type: z.string().optional() }).optional(),
+  errors: z.array(z.object({ code: z.number() })).optional(),
 });
 export type InboundMessage = z.infer<typeof inboundMessageSchema>;
 

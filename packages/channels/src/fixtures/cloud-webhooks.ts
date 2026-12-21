@@ -116,6 +116,31 @@ export const mediaMessages = wrap('messages', {
       type: 'contacts',
       contacts: [{ name: { formatted_name: 'Fulano Exemplo' } }],
     },
+    // Shapes captured in production (21/12/2026), content-free.
+    {
+      from: '5541999990001',
+      id: 'wamid.UNAVAILABLE1',
+      timestamp: '1798981309',
+      type: 'unsupported',
+      unsupported: { type: 'unknown', raw_type: 'unknown' },
+      errors: [{ code: 131060, title: 'This message is unavailable.' }],
+    },
+    {
+      from: '5541999990002',
+      id: 'wamid.BUTTONS1',
+      timestamp: '1798981310',
+      type: 'unsupported',
+      unsupported: { type: 'unknown', raw_type: 'buttons' },
+      errors: [{ code: 131051, title: 'Message type unknown' }],
+    },
+    {
+      from: '5541999990001',
+      id: 'wamid.UNKNOWN1',
+      timestamp: '1798981311',
+      type: 'unsupported',
+      unsupported: { type: 'unknown', raw_type: 'unknown' },
+      errors: [{ code: 131051, title: 'Message type unknown' }],
+    },
   ],
 });
 

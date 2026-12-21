@@ -32,7 +32,16 @@ const MS_PER_SECOND = 1000;
  * patient opening the chat for the first time. Dropping them avoids "não consegui abrir".
  */
 const SILENT_TYPES = new Set(['reaction', 'system', 'request_welcome']);
-const isAnswerable = (message: InboundMessage) => !SILENT_TYPES.has(message.type);
+/** "This message is unavailable": a placeholder; the real message follows (seen in production). */
+const UNAVAILABLE_CODE = 131060;
+/** Buttons only come from another business's bot: answering them starts a bot-to-bot loop. */
+const BOT_RAW_TYPES = new Set(['buttons', 'interactive']);
+
+function isAnswerable(message: InboundMessage): boolean {
+  if (SILENT_TYPES.has(message.type)) return false;
+  if (message.errors?.some((error) => error.code === UNAVAILABLE_CODE)) return false;
+  return !BOT_RAW_TYPES.has(message.unsupported?.raw_type ?? '');
+}
 const DELIVERY = new Set<string>(Object.values(DeliveryStatus));
 // account_update events that block sending (nv: names from research 01, confirm with real payloads).
 const RESTRICTING_EVENTS = new Set(['ACCOUNT_RESTRICTION', 'ACCOUNT_VIOLATION', 'DISABLED_UPDATE']);

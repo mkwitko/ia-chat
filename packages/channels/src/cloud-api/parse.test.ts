@@ -44,7 +44,7 @@ describe('Cloud API webhook normalization', () => {
     });
   });
 
-  it('maps media, location and button replies; video goes as a document; drops reactions and notices', () => {
+  it('maps media, location and button replies; video goes as a document; drops reactions, notices, the Meta unavailable placeholder and bot buttons', () => {
     expect(
       eventsOf(mediaMessages).map((event) =>
         event.kind === InboundKind.message ? event.content : null,
@@ -61,6 +61,7 @@ describe('Cloud API webhook normalization', () => {
       { type: 'interactive_reply', id: 'confirmar', title: 'Confirmar' },
       { type: 'document', mediaId: 'media-video-1', mime: 'video/mp4', caption: undefined },
       { type: 'unsupported', raw: 'contacts' },
+      { type: 'unsupported', raw: 'unsupported' },
     ]);
   });
 
