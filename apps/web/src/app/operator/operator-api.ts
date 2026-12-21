@@ -11,6 +11,21 @@ export interface ClientRow {
   status: string;
   setupFee: string;
   channelConnected: boolean;
+  /** H-209 operational numbers; mirrors apps/api/src/operator/client-ops.ts. */
+  channelStatus: string | null;
+  lastInboundAt: string | null;
+  lastActivityAt: string | null;
+  conversations7d: number;
+  conversationsTotal: number;
+  humanTotal: number;
+  humanOwnerEcho: number;
+  humanHandoff: number;
+  handoffs7d: number;
+  failedTurns24h: number;
+  diagnosisFindings: number;
+  calendarConnected: boolean;
+  paymentAccount: string | null;
+  setupIssues: number;
   conversations: number;
   franchise: number;
   revenueCents: number;
@@ -60,19 +75,10 @@ export interface TenantConversations {
   handoffs: { conversationId: string; reason: string | null }[];
 }
 
-export interface OwnerGrant {
-  operatorEmail: string | null;
-  reason: string;
-  grantedAt: string;
-  expiresAt: string;
-  endedAt: string | null;
-}
-
 const ME_PATH = '/api/operator/me';
 export const CLIENTS_PATH = '/api/operator/clients';
 const FUNNEL_PATH = '/api/operator/funnel';
 const META_PATH = '/api/operator/meta-usage';
-const OWNER_PATH = '/api/operator-access';
 export const tenantPath = (tenantId: string, leaf: string) =>
   `/api/operator/tenants/${tenantId}/${leaf}`;
 
@@ -93,6 +99,14 @@ export const useClients = () =>
     retry: false,
   });
 
+/** Per-conversation debug data of one client (ids and numbers only); loads when a client is chosen. */
+export const useTenantConversations = (tenantId: string) =>
+  useQuery({
+    queryKey: [CLIENTS_PATH, tenantId, 'conversations'],
+    queryFn: () => api<TenantConversations>(tenantPath(tenantId, 'conversations')),
+    retry: false,
+  });
+
 export const useFunnel = () =>
   useQuery({ queryKey: [FUNNEL_PATH], queryFn: () => api<Funnel>(FUNNEL_PATH), retry: false });
 
@@ -102,9 +116,6 @@ export const useMetaOverview = () =>
     queryFn: () => api<MetaOverview>(META_PATH),
     retry: false,
   });
-
-export const useOwnerGrants = () =>
-  useQuery({ queryKey: [OWNER_PATH], queryFn: () => api<OwnerGrant[]>(OWNER_PATH), retry: false });
 
 /** H-79: turns the daily quality review of one client on or off, then refreshes the table. */
 export function useSetQualityReview() {

@@ -4,6 +4,41 @@ import { formatCents } from '@/lib/money';
 
 // Panel copy in pt-BR for the platform operator (E-27).
 
+const FACT = {
+  channel: 'WhatsApp',
+  conversations: 'Conversas (7 dias)',
+  human: 'Com humano agora',
+  handoffs: 'Transferências (7 dias)',
+  diagnosis: 'Diagnóstico',
+  calendar: 'Google Agenda',
+  payment: 'Pagamentos',
+  setup: 'Pendências',
+  failed: 'Falhas em 24 h',
+  cost: 'Custo de IA no mês',
+} as const;
+const NONE = 'none';
+const CHANNEL_LABELS: Record<string, string> = {
+  [NONE]: 'Sem WhatsApp',
+  pending: 'Pendente',
+  connected: 'Conectado',
+  disconnected: 'Desconectado',
+  restricted: 'Restrito',
+  removed: 'Removido',
+};
+const PAYMENT_LABELS: Record<string, string> = {
+  [NONE]: 'Sem conta',
+  awaiting_documents: 'Aguardando documentos',
+  in_review: 'Em análise',
+  approved: 'Aprovada',
+  rejected: 'Rejeitada',
+};
+const MINUTES_PER_HOUR = 60;
+const HOURS_PER_DAY = 24;
+const PERCENT = 100;
+const SHORT_ID = 8;
+const STATE_LABELS: Record<string, string> = { failed: 'falhou', discarded: 'descartado' };
+const shortId = (id: string) => id.slice(0, SHORT_ID);
+
 const daysLeft = (days: number) => (days === 1 ? 'falta 1 dia' : `faltam ${String(days)} dias`);
 
 export const OperatorCopy = defineMessages({
@@ -16,13 +51,16 @@ export const OperatorCopy = defineMessages({
     columns: [
       'Cliente',
       'Plano',
-      'WhatsApp',
-      'Conversas',
-      'Receita',
+      FACT.channel,
+      FACT.conversations,
+      FACT.human,
+      FACT.handoffs,
+      FACT.diagnosis,
+      FACT.calendar,
+      FACT.payment,
+      FACT.setup,
+      'Última atividade',
       'Custo de IA',
-      'Margem',
-      'Problemas',
-      'Avaliação diária',
       'Ações',
     ],
     logsLink: 'Ver registros',
@@ -41,19 +79,66 @@ export const OperatorCopy = defineMessages({
       line: (name: string, date: string, days: number) =>
         `${name}: termina em ${date} (${daysLeft(days)})`,
     },
+    reviewLabel: 'Avaliação diária',
     reviewOn: 'Ligada',
     reviewOff: 'Desligada',
     reviewHint: (name: string, on: boolean) =>
       `${on ? 'Desligar' : 'Ligar'} a avaliação diária das respostas de ${name} (até 15 conversas e 2.500 Neurons por dia)`,
     connected: 'Conectado',
     notConnected: 'Sem conexão',
-    request: 'Abrir cliente',
+    request: 'Detalhes',
+    openPanel: 'Abrir painel',
+    opening: 'Abrindo...',
     select: 'Escolher',
     selected: 'Cliente escolhido',
     usageLine: (used: number, franchise: number) => `${String(used)} de ${String(franchise)}`,
     problemsLine: (failed: number, discarded: number, handoffs: number) =>
       `${String(failed)} falhas, ${String(discarded)} descartes, ${String(handoffs)} transferências`,
     money: formatCents,
+    fact: FACT,
+    summary: {
+      clients: 'Clientes',
+      active: 'Ativos',
+      disconnected: 'WhatsApp desconectado',
+      human: 'Conversas com humano',
+      failed: FACT.failed,
+      cost: FACT.cost,
+    },
+    channel: (status: string | null) => CHANNEL_LABELS[status ?? NONE] ?? '',
+    payment: (status: string | null) => PAYMENT_LABELS[status ?? NONE] ?? '',
+    lastInbound: (age: string) => `Mensagem recebida ${age}`,
+    never: 'nunca',
+    ago: (minutes: number) => {
+      if (minutes < MINUTES_PER_HOUR) return `há ${String(minutes)} min`;
+      const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+      if (hours < HOURS_PER_DAY) return `há ${String(hours)} h`;
+      return `há ${String(Math.floor(hours / HOURS_PER_DAY))} dias`;
+    },
+    humanLine: (total: number, all: number) =>
+      all === 0
+        ? '0'
+        : `${String(total)} de ${String(all)} (${String(Math.round((total / all) * PERCENT))}%)`,
+    humanReasons: (echo: number, handoff: number) =>
+      `${String(echo)} pelo celular, ${String(handoff)} pela IA`,
+    diagnosis: (count: number) => (count === 0 ? 'Sem alertas' : `${String(count)} alertas`),
+    calendar: (on: boolean) => (on ? 'Conectada' : 'Não conectada'),
+    setup: (count: number) => (count === 0 ? 'Completo' : `${String(count)} pendências`),
+    detail: {
+      heading: 'Dados de depuração',
+      costs: 'Custo por conversa neste mês',
+      issues: 'Conversas com falha ou descarte',
+      handoffs: 'Transferidas pelo assistente',
+      none: 'Nada neste mês.',
+      review: 'Revisão diária do juiz, últimos 14 dias (registro interno, o cliente não vê)',
+      reviewDay: (day: string, passed: number, reviewed: number) =>
+        `${day}: ${String(passed)} de ${String(reviewed)} sem erro`,
+      reviewFailed: 'Reprovadas no último dia avaliado',
+      reviewFailLine: (id: string, kinds: string[]) => `${shortId(id)}: ${kinds.join(', ')}`,
+      costLine: (id: string, cents: number) => `${shortId(id)}: ${formatCents(cents)}`,
+      issueLine: (id: string, state: string, turns: number) =>
+        `${shortId(id)}: ${STATE_LABELS[state] ?? state} (${String(turns)})`,
+      handoffLine: (id: string, reason: string | null) => `${shortId(id)}: ${reason ?? '-'}`,
+    },
     courtesy: {
       heading: (name: string) => `Plano e implantação de ${name}`,
       hint: 'Para abonar ou para quem pagou por fora. A conta fica ativa, sem cobrança nem fatura.',
@@ -92,11 +177,6 @@ export const OperatorCopy = defineMessages({
       signups: (total: number) => `${String(total)} cadastros`,
       line: (count: number, total: number) => `${String(count)} de ${String(total)}`,
       goal: 'Meta inicial: metade de quem chega ao simulador ativa o assistente.',
-    },
-    ownerNotice: {
-      heading: 'Acessos da equipe da plataforma',
-      line: (email: string | null, reason: string, until: string) =>
-        `${email ?? 'Operador'} pediu acesso (${reason}) até ${until}.`,
     },
   },
   [Locale.enUS]: {},

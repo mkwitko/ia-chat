@@ -1,24 +1,17 @@
-import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Role } from '../auth/access.ts';
 import {
   createTenant,
-  joinAs,
   newConversation,
   signUpVerified,
   startTestApp,
   uniqueEmail,
   type TestContext,
 } from '../test-support.ts';
-import { auditOperator, OperatorAction } from './grants.ts';
+import { OperatorAction } from './grants.ts';
 
 // E-27: operator guard, client overview and the RN-35 grant.
 
 const operatorEmail = uniqueEmail();
-const HOURS = 2;
-const TOO_MANY_HOURS = 25;
-const MS_PER_HOUR = 3_600_000;
-const REASON = 'Chamado de suporte 123: mensagem não saiu';
 const MICRO_USD = 10_000n; // US$ 0,01 -> R$ 0,055 -> 5 cents (truncated)
 const COST_CENTS = 5;
 const ESSENCIAL_CENTS = 19_700;
@@ -30,6 +23,7 @@ interface ClientRow {
   costCents: number;
   marginCents: number;
   revenueCents: number;
+  setupIssues: number;
 }
 
 let ctx: TestContext;
@@ -49,13 +43,6 @@ afterAll(() => ctx.app.close());
 
 const get = (url: string, cookie = operator) =>
   ctx.app.inject({ method: 'GET', url, headers: { cookie } });
-const requestAccess = (payload: object, cookie = operator) =>
-  ctx.app.inject({
-    method: 'POST',
-    url: `/api/operator/tenants/${tenantId}/access`,
-    headers: { cookie },
-    payload,
-  });
 const conversationsUrl = (id = tenantId) => `/api/operator/tenants/${id}/conversations`;
 
 describe('operator guard', () => {
@@ -64,7 +51,6 @@ describe('operator guard', () => {
     expect(anonymous.statusCode).toBe(401);
     expect((await get('/api/operator/clients', owner)).statusCode).toBe(403);
     expect((await get('/api/operator/me', owner)).json()).toEqual({ operator: false });
-    expect((await requestAccess({ reason: REASON, hours: HOURS }, owner)).statusCode).toBe(403);
     expect((await get(conversationsUrl(), owner)).statusCode).toBe(403);
   });
 
@@ -109,14 +95,33 @@ describe('clients overview', () => {
       marginCents: ESSENCIAL_CENTS - COST_CENTS,
     });
   });
+
+  it('adds the operational numbers (H-209)', async () => {
+    await ctx.db.withTenant(tenantId, (tx) =>
+      tx.conversation.update({
+        where: { tenantId_id: { tenantId, id: reviewedId } },
+        data: { control: 'human', controlReason: 'owner_echo', lastMessageAt: new Date() },
+      }),
+    );
+    const [row] = (await get(`/api/operator/clients?tenantId=${tenantId}`)).json<ClientRow[]>();
+    expect(row).toMatchObject({
+      channelStatus: 'pending',
+      conversationsTotal: 1,
+      conversations7d: 1,
+      humanTotal: 1,
+      humanOwnerEcho: 1,
+      humanHandoff: 0,
+      diagnosisFindings: 0,
+      calendarConnected: false,
+      paymentAccount: null,
+      lastInboundAt: null,
+    });
+    expect(row?.setupIssues).toBeGreaterThan(0);
+  });
 });
 
-describe('tenant access grant (RN-35)', () => {
-  it('refuses a read without a grant, then allows it with one and audits both', async () => {
-    const denied = await get(conversationsUrl());
-    expect(denied.statusCode).toBe(403);
-    expect(denied.json()).toEqual({ error: 'no_active_grant' });
-    expect((await requestAccess({ reason: REASON, hours: HOURS })).statusCode).toBe(200);
+describe('per-conversation debug data (no grant)', () => {
+  it('reads without a grant, audits the read, and shows the judge record', async () => {
     const read = await get(conversationsUrl());
     expect(read.statusCode).toBe(200);
     expect(read.json<{ costs: { costCents: number }[] }>().costs[0]?.costCents).toBe(COST_CENTS);
@@ -128,47 +133,7 @@ describe('tenant access grant (RN-35)', () => {
     const rows = await ctx.db.withTenant(tenantId, (tx) =>
       tx.auditLog.findMany({ where: { actorType: 'operator' }, select: { action: true } }),
     );
-    expect(rows.map((a) => a.action).sort((a, b) => a.localeCompare(b))).toEqual([
-      OperatorAction.accessGranted,
-      OperatorAction.tenantRead,
-    ]);
-  });
-
-  it('shows the grant to the tenant owner, not to a receptionist', async () => {
-    const view = await get('/api/operator-access', owner);
-    expect(view.json<{ reason: string; operatorEmail: string }[]>()[0]).toMatchObject({
-      reason: REASON,
-      operatorEmail,
-    });
-    const reception = await joinAs(ctx, { ownerCookie: owner, tenantId, role: Role.receptionist });
-    expect((await get('/api/operator-access', reception)).statusCode).toBe(403);
-  });
-
-  it('refuses an expired grant', async () => {
-    const fresh = await createTenant(ctx, await signUpVerified(ctx));
-    const user = await ctx.db.client.user.findUniqueOrThrow({ where: { email: operatorEmail } });
-    const expiresAt = new Date(Date.now() - MS_PER_HOUR).toISOString();
-    await ctx.db.withTenant(fresh, (tx) =>
-      auditOperator(tx, {
-        tenantId: fresh,
-        operatorId: user.id,
-        action: OperatorAction.accessGranted,
-        details: { reason: REASON, expiresAt },
-      }),
-    );
-    expect((await get(conversationsUrl(fresh))).statusCode).toBe(403);
-  });
-
-  it('rejects a grant above 24 h, a short reason and an unknown tenant', async () => {
-    expect((await requestAccess({ reason: REASON, hours: TOO_MANY_HOURS })).statusCode).toBe(400);
-    expect((await requestAccess({ reason: 'curto', hours: 1 })).statusCode).toBe(400);
-    const unknown = await ctx.app.inject({
-      method: 'POST',
-      url: `/api/operator/tenants/${randomUUID()}/access`,
-      headers: { cookie: operator },
-      payload: { reason: REASON, hours: 1 },
-    });
-    expect(unknown.statusCode).toBe(404);
+    expect(rows.map((a) => a.action)).toEqual([OperatorAction.tenantRead]);
   });
 });
 

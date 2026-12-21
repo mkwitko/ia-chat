@@ -1,26 +1,8 @@
 // Pure time helpers of the operator area (H-168, H-169). The web does not import server code, so the
 // 7-day warning mirrors PLAN_END_WARNING_DAYS of packages/core/src/plan-term.ts.
 
-const MS_PER_MINUTE = 60_000;
-const MINUTES_PER_HOUR = 60;
 const PLAN_END_WARNING_DAYS = 7;
 const MS_PER_DAY = 86_400_000;
-
-export interface Countdown {
-  hours: number;
-  minutes: number;
-}
-
-/** Time left until `endsAt`, rounded up to the minute; null when it already passed. */
-export function countdown(endsAt: string, now: Date): Countdown | null {
-  const left = new Date(endsAt).getTime() - now.getTime();
-  if (left <= 0) return null;
-  const totalMinutes = Math.ceil(left / MS_PER_MINUTE);
-  return {
-    hours: Math.floor(totalMinutes / MINUTES_PER_HOUR),
-    minutes: totalMinutes % MINUTES_PER_HOUR,
-  };
-}
 
 /** Whole days until the plan ends (rounded up), or null when there is no end date or it passed. */
 export function planDaysLeft(endsAt: string | null, now: Date): number | null {
@@ -50,4 +32,12 @@ export function addDays(from: Date, days: number): Date {
 export function planEndsSoon(endsAt: string | null, now: Date): boolean {
   const days = planDaysLeft(endsAt, now);
   return days !== null && days <= PLAN_END_WARNING_DAYS;
+}
+
+const MS_PER_MINUTE = 60_000;
+
+/** Minutes since `iso`, never negative; null when there is no date. */
+export function minutesSince(iso: string | null, now: Date): number | null {
+  if (!iso) return null;
+  return Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / MS_PER_MINUTE));
 }

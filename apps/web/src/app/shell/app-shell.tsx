@@ -46,7 +46,7 @@ export function AppShell() {
   if (session.isPending) return <AppBootSkeleton />;
   if (!session.data) return <Navigate to={Route.login} replace />;
   const actAs = readActAs();
-  if (actAs) return <ActAsFrame actAs={actAs} />;
+  if (actAs) return <Frame actAs={actAs} />;
   // Owner, 21/12/2026: an operator account lands on its own panel, never a consultório's.
   if (operator.isPending) return <AppBootSkeleton />;
   if (operator.data?.operator === true) return <Navigate to={Route.operator} replace />;
@@ -66,7 +66,15 @@ function useScrollTop(screenKey: string) {
   return main;
 }
 
-function Frame() {
+function ReconnectingNotice() {
+  return (
+    <p role="status" className="bg-muted px-4 py-1 text-center text-xs text-muted-foreground">
+      {InboxCopy.reconnecting}
+    </p>
+  );
+}
+
+function Frame({ actAs }: Readonly<{ actAs?: ActAs }>) {
   const { connected } = useInboxEvents();
   const [alert = null] = useServiceAlerts();
   const { pathname } = useLocation();
@@ -77,13 +85,10 @@ function Frame() {
   const pending = usePendingCount(useConversations().data?.filter(needsYou).length);
   return (
     <div className="flex h-full flex-col">
+      {actAs && <ActAsBar actAs={actAs} />}
       {/* Only what stops the service; the way back to the setup lives in Início and Mais. */}
       {!onHome && alert && <AlertBar alert={alert} />}
-      {!connected && (
-        <p role="status" className="bg-muted px-4 py-1 text-center text-xs text-muted-foreground">
-          {InboxCopy.reconnecting}
-        </p>
-      )}
+      {!connected && <ReconnectingNotice />}
       <div className="flex min-h-0 flex-1">
         <Navigation pending={pending} />
         <main
@@ -108,30 +113,3 @@ function Frame() {
     </div>
   );
 }
-
-/**
- * H-209: the operator inside a client's panel. No conversations nor live events (the API refuses
- * them to the operator); the bar says whose panel it is and leads back to the operator screen.
- */
-function ActAsFrame({ actAs }: Readonly<{ actAs: ActAs }>) {
-  const { pathname } = useLocation();
-  const main = useScrollTop(pathname);
-  if (!ACT_AS_OPEN.some((prefix) => pathname.startsWith(prefix))) {
-    return <Navigate to={Route.clinic} replace />;
-  }
-  return (
-    <div className="flex h-full flex-col">
-      <ActAsBar actAs={actAs} />
-      <div className="flex min-h-0 flex-1">
-        <Navigation pending={0} />
-        <main ref={main} className="flex min-w-0 flex-1 flex-col overflow-y-auto pb-20 md:pb-0">
-          <div className="shrink-0 grow">
-            <Outlet />
-          </div>
-        </main>
-      </div>
-    </div>
-  );
-}
-
-const ACT_AS_OPEN = [Route.agenda, Route.more];

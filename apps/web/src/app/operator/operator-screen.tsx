@@ -3,7 +3,8 @@ import { Navigate, useSearchParams } from 'react-router';
 import { Route } from '@/routes';
 import { ListSkeleton } from '../inbox/query-states';
 import { Screen } from '../screens/screen';
-import { AccessPanel } from './access-panel';
+import { ClientDebug } from './client-debug';
+import { OperatorSummary } from './operator-summary';
 import { ClientHeader } from './client-header';
 import { CourtesyPanel } from './courtesy-panel';
 import { ClientsTable } from './clients-table';
@@ -34,12 +35,13 @@ export function OperatorScreen() {
         </p>
       )}
       <div className="grid gap-6 px-4 pb-10 md:px-0">
+        {clients.data && <OperatorSummary rows={clients.data} />}
         {clients.data && <PlanNotices rows={clients.data} />}
+        {clients.data && <ClientsTable rows={clients.data} onRequest={pick(setSelectedId)} />}
+        {selected && <ClientActions key={selected.id} client={selected} />}
         <InvitesPanel />
         <MetaPanel />
         <FunnelPanel />
-        {clients.data && <ClientsTable rows={clients.data} onRequest={pick(setSelectedId)} />}
-        {selected && <ClientActions key={selected.id} client={selected} />}
       </div>
     </Screen>
   );
@@ -54,7 +56,7 @@ function ClientActions({ client }: Readonly<{ client: ClientRow }>) {
     <div className="grid gap-4">
       <ClientHeader client={client} />
       <CourtesyPanel client={client} />
-      <AccessPanel client={client} />
+      <ClientDebug tenantId={client.id} />
     </div>
   );
 }
