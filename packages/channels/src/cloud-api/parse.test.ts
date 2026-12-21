@@ -44,7 +44,7 @@ describe('Cloud API webhook normalization', () => {
     });
   });
 
-  it('maps media, location and button replies; anything else is unsupported', () => {
+  it('maps media, location and button replies; drops reactions', () => {
     expect(
       eventsOf(mediaMessages).map((event) =>
         event.kind === InboundKind.message ? event.content : null,
@@ -59,7 +59,6 @@ describe('Cloud API webhook normalization', () => {
       { type: 'image', mediaId: 'media-image-1', mime: 'image/jpeg', caption: 'meu exame' },
       { type: 'location', lat: -25.43, lng: -49.27 },
       { type: 'interactive_reply', id: 'confirmar', title: 'Confirmar' },
-      { type: 'unsupported', raw: 'reaction' },
     ]);
   });
 

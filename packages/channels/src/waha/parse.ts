@@ -73,6 +73,7 @@ function eventsOf(body: WahaBody): InboundEvent[] {
 
 function messageEvent(message: WahaMessage): InboundEvent[] {
   if (message.fromMe && message.source === API_SOURCE) return []; // ours, already stored
+  if (isSilent(message)) return [];
   const info = message._data?.Info;
   const contact = message.fromMe
     ? contactOf(message.to ?? '', info?.RecipientAlt, undefined)
@@ -96,6 +97,12 @@ export const wahaSessionState = (status: string): ChannelState | undefined => SE
 function stateEvent(status: string): InboundEvent[] {
   const state = wahaSessionState(status);
   return state ? [{ kind: InboundKind.channelState, state, at: new Date() }] : [];
+}
+
+/** A reaction or a delete/edit notice: nothing for the assistant to read or answer. */
+function isSilent(message: WahaMessage): boolean {
+  const inner = message._data?.Message;
+  return inner?.reactionMessage !== undefined || inner?.protocolMessage !== undefined;
 }
 
 const digitsOf = (jid: string) => jid.slice(0, jid.indexOf('@'));
