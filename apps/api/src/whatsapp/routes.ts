@@ -15,6 +15,7 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
 import { errorCodeOf, isReady, runSetup } from './steps.ts';
 import { registerHistoryReviewRoutes } from './history-review-routes.ts';
+import { registerTemplateRoutes } from '../notifications/template-routes.ts';
 import { registerHistoryRoutes } from './history-routes.ts';
 import { disconnect } from './disconnect.ts';
 import { channelView, saveChannel, signupChannel } from './store.ts';
@@ -71,6 +72,7 @@ export function registerWhatsappSignupRoutes(app: FastifyInstance, deps: Whatsap
     }),
   );
   registerHistoryRoutes(app, deps);
+  registerTemplateRoutes(app, deps);
   registerHistoryReviewRoutes(app);
 }
 
@@ -105,6 +107,11 @@ async function connect(request: FastifyRequest, reply: FastifyReply, deps: Ready
     await db.client.channelRoute.create({
       data: { accountId: signup.id, tenantId: tenant.tenantId, channelId: channel.id },
     });
+  // H-214: the WABA routes the template status webhook, which names no phone number.
+  await db.client.channelRoute.createMany({
+    data: [{ accountId: signup.wabaId, tenantId: tenant.tenantId, channelId: channel.id }],
+    skipDuplicates: true,
+  });
   return finish(request, channel.id, deps);
 }
 

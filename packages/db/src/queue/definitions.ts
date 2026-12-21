@@ -90,6 +90,12 @@ export const CALENDAR_AUDIT_QUEUE: QueueDefinition = { name: 'calendar.audit' };
 /** H-210: a patient paid a charge; the professional gets one push. */
 export const PATIENT_PAID_QUEUE: QueueDefinition = { name: 'payments.patient_paid' };
 
+/** H-214: every 15 minutes, asks Meta about the templates still in review (the webhook may be off). */
+export const TEMPLATE_STATUS_QUEUE: QueueDefinition = { name: 'templates.status' };
+
+/** H-214: daily (and at worker start), submits a new default to the tenants that are behind it. */
+export const TEMPLATE_DEFAULTS_QUEUE: QueueDefinition = { name: 'templates.defaults' };
+
 /** Every queue the app uses, created by `pnpm db:migrate` with our retry defaults. Stages add theirs here. */
 export const QUEUES: readonly QueueDefinition[] = [
   INBOUND_QUEUE,
@@ -113,5 +119,7 @@ export const QUEUES: readonly QueueDefinition[] = [
   CALENDAR_RECONCILE_QUEUE,
   DIAGNOSIS_QUEUE,
   CALENDAR_AUDIT_QUEUE,
+  TEMPLATE_STATUS_QUEUE,
+  TEMPLATE_DEFAULTS_QUEUE,
   PATIENT_PAID_QUEUE,
 ];

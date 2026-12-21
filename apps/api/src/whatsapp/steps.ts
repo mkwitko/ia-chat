@@ -13,8 +13,11 @@ export type SetupStep = (typeof SetupStep)[keyof typeof SetupStep];
 
 const UNKNOWN_ERROR = 'unknown';
 
+/** What signup needs of the Meta client (template review is H-214's, not this file's). */
+export type SignupClient = Omit<BusinessClient, 'templates' | 'templateInfo' | 'deleteTemplate'>;
+
 export interface StepContext {
-  client: BusinessClient;
+  client: SignupClient;
   wabaId: string;
   phoneNumberId: string;
   coexistence: boolean;

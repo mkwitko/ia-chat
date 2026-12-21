@@ -146,6 +146,7 @@ model Tenant {
   contactFacts           ContactFact[]
   aiUsages               AiUsage[]
   metaUsages             MetaMessageUsage[]
+  templateVersions       MessageTemplateVersion[]
   usageCounters          UsageCounter[]
   auditLogs              AuditLog[]
   contactStageEvents     ContactStageEvent[]
