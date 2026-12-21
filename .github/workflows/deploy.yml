@@ -139,6 +139,8 @@ jobs:
           export DOCKER_CONFIG='$DEPLOY_PATH/.docker'
           sed -i '/^IMAGE_PREFIX=/d;/^IMAGE_TAG=/d' .env
           printf 'IMAGE_PREFIX=%s\nIMAGE_TAG=%s\n' '$prefix' '$SHA' >> .env
+          # H-210: the key that encrypts each sub-account's Asaas key is made on the server once and never leaves it.
+          grep -q '^PAYMENTS_TOKEN_KEY=' .env || printf 'PAYMENTS_TOKEN_KEY=%s\n' "\$(head -c 32 /dev/urandom | base64)" >> .env
           docker compose -f docker-compose.prod.yml pull
           docker compose -f docker-compose.prod.yml up -d --remove-orphans
           # Fail the job if the API does not answer through the edge within ~3 minutes.
