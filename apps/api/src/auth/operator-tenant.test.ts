@@ -11,16 +11,14 @@ import { Permission } from './access.ts';
 import { ACT_AS_HEADER } from './operator-tenant.ts';
 import { requireTenant } from './tenant-guard.ts';
 
-// H-209: the operator opens the client's panel (owner, 21/12/2026). Only inside an active grant
-// (RN-35), only settings permissions (never conversations, customers or billing changes), and
-// every change is audited with the operator as actor.
+// H-209 (revised 21/12/2026): the operator opens a client's panel as a debugging view, with the
+// owner's permissions and no grant. Only the verified operator account; every change is audited
+// with the operator as actor.
 
 const SETTINGS = '/test/act-as/settings';
 const OPEN = '/test/act-as/open';
 const CUSTOMERS = '/test/act-as/customers';
 const operatorEmail = uniqueEmail();
-const REASON = 'Ajudar a configurar os horários do consultório';
-const GRANT_HOURS = 1;
 
 let ctx: TestContext;
 let owner: string;
@@ -63,35 +61,28 @@ const call = ({ method, url, cookie = operator, payload = {} }: Call) =>
     headers: { cookie, [ACT_AS_HEADER]: tenantId },
   });
 
-const grant = () =>
-  ctx.app.inject({
-    method: 'POST',
-    url: `/api/operator/tenants/${tenantId}/access`,
-    headers: { cookie: operator },
-    payload: { reason: REASON, hours: GRANT_HOURS },
-  });
-
 describe('operator acting as a client', () => {
-  it('needs an active grant', async () => {
-    const response = await call({ method: PUT, url: SETTINGS });
-    expect(response.statusCode).toBe(403);
-    expect(response.json()).toEqual({ error: 'no_active_grant' });
-  });
-
   it('is refused to a tenant owner who is not an operator', async () => {
     expect((await call({ method: PUT, url: SETTINGS, cookie: owner })).statusCode).toBe(403);
   });
 
-  it('opens settings inside the grant, with the operator role', async () => {
-    expect((await grant()).statusCode).toBe(200);
+  it('opens settings with no grant, with the operator role', async () => {
     const response = await call({ method: PUT, url: SETTINGS });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ tenantId, role: 'operator' });
   });
 
-  it('never opens routes without a settings permission (conversations, customers)', async () => {
-    expect((await call({ method: GET, url: OPEN })).statusCode).toBe(403);
-    expect((await call({ method: GET, url: CUSTOMERS })).statusCode).toBe(403);
+  it('opens conversations and customers too: the owner view', async () => {
+    expect((await call({ method: GET, url: OPEN })).statusCode).toBe(200);
+    expect((await call({ method: GET, url: CUSTOMERS })).statusCode).toBe(200);
+  });
+
+  it('accepts the tenant in the query for the event stream, and still refuses a non-operator', async () => {
+    const url = `${OPEN}?actAs=${tenantId}`;
+    const plain = { method: GET, url, headers: { cookie: operator } } as const;
+    expect((await ctx.app.inject({ ...plain, method: 'GET' })).statusCode).toBe(200);
+    const other = await ctx.app.inject({ method: 'GET', url, headers: { cookie: owner } });
+    expect(other.statusCode).toBe(403);
   });
 
   it('audits a change with the operator as actor', async () => {

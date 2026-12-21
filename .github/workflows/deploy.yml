@@ -27,7 +27,23 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       enabled: ${{ steps.check.outputs.enabled }}
+      current: ${{ steps.current.outputs.current }}
     steps:
+      # Each CI run on main starts one deploy, and CI runs can finish out of order: a deploy of an
+      # older commit finishing last put an older image tag on the server (21/12/2026). Only the
+      # commit that is still the head of main deploys; a newer one has its own CI and deploy.
+      - id: current
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" -q .sha)
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$SHA" = "$latest" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped: $SHA is no longer the head of main ($latest); that commit deploys."
+          fi
       - id: check
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}
@@ -42,7 +58,10 @@ jobs:
           fi
 
   images:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    needs: gate
+    if: >-
+      needs.gate.outputs.current == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     # Native ARM runner (free for public repositories): no QEMU emulation.
     runs-on: ubuntu-24.04-arm
     permissions:

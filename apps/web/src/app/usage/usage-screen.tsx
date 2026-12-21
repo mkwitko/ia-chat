@@ -5,7 +5,6 @@ import { StatSkeleton } from '@/components/ui/skeleton';
 import { Route } from '@/routes';
 import { AccountCopy } from '../account-settings/account-copy';
 import { LoadError } from '../inbox/query-states';
-import { OperatorAccessNotice } from '../operator/operator-notices';
 import { EditorScreen } from '../screens/editor-screen';
 import { CapForm } from './cap-form';
 import { MetaBlock } from './meta-block';
@@ -45,7 +44,6 @@ function UsageContent({ usage }: Readonly<{ usage: Usage }>) {
       <div className={`${CARD} lg:col-span-3`}>
         <MetaBlock />
       </div>
-      <OperatorAccessNotice />
     </div>
   );
 }

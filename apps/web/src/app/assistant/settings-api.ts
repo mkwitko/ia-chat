@@ -16,6 +16,8 @@ export interface AssistantSettings {
   autonomy: Autonomy;
   identityMode: IdentityMode;
   assistantName: string;
+  /** H-211: minutes without you before the assistant answers again; null = only the button. */
+  resumeAfterMinutes: number | null;
 }
 
 export interface AssistantSettingsView extends AssistantSettings {

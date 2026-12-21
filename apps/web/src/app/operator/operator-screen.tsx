@@ -1,10 +1,10 @@
-import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { Route } from '@/routes';
 import { ListSkeleton } from '../inbox/query-states';
 import { Screen } from '../screens/screen';
-import { AccessPanel } from './access-panel';
+import { ClientDebug } from './client-debug';
+import { OperatorSummary } from './operator-summary';
 import { ClientHeader } from './client-header';
 import { CourtesyPanel } from './courtesy-panel';
 import { ClientsTable } from './clients-table';
@@ -23,11 +23,11 @@ export function OperatorScreen() {
   const clients = useClients();
   const [params] = useSearchParams();
   const [selectedId, setSelectedId] = useState<string | null>(params.get(CLIENT_PARAM));
-  if (clients.isError) return <Navigate to={Route.more} replace />;
+  if (clients.isError) return <Navigate to={Route.home} replace />;
   // Read from the fresh list, so the header and the plan date follow a release at once.
   const selected = clients.data?.find((row) => row.id === selectedId) ?? null;
   return (
-    <Screen back={{ to: Route.more, label: Copy.more }} title={Copy.title}>
+    <Screen title={Copy.title}>
       {clients.isPending && <ListSkeleton />}
       {clients.data?.length === 0 && (
         <p className="mx-4 rounded-2xl bg-card p-6 text-center text-sm shadow-card md:mx-0">
@@ -35,13 +35,13 @@ export function OperatorScreen() {
         </p>
       )}
       <div className="grid gap-6 px-4 pb-10 md:px-0">
-        <LogsLink />
+        {clients.data && <OperatorSummary rows={clients.data} />}
         {clients.data && <PlanNotices rows={clients.data} />}
+        {clients.data && <ClientsTable rows={clients.data} onRequest={pick(setSelectedId)} />}
+        {selected && <ClientActions key={selected.id} client={selected} />}
         <InvitesPanel />
         <MetaPanel />
         <FunnelPanel />
-        {clients.data && <ClientsTable rows={clients.data} onRequest={pick(setSelectedId)} />}
-        {selected && <ClientActions key={selected.id} client={selected} />}
       </div>
     </Screen>
   );
@@ -56,22 +56,7 @@ function ClientActions({ client }: Readonly<{ client: ClientRow }>) {
     <div className="grid gap-4">
       <ClientHeader client={client} />
       <CourtesyPanel client={client} />
-      <AccessPanel client={client} />
+      <ClientDebug tenantId={client.id} />
     </div>
-  );
-}
-
-function LogsLink() {
-  return (
-    <Link
-      to={Route.operatorLogs}
-      className="flex min-h-16 items-center gap-3 rounded-2xl bg-card px-5 shadow-card hover:bg-muted"
-    >
-      <span className="grid flex-1 gap-0.5">
-        <span className="font-semibold">{Copy.logsLink}</span>
-        <span className="text-sm text-muted-foreground">{Copy.logsLinkHint}</span>
-      </span>
-      <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
-    </Link>
   );
 }

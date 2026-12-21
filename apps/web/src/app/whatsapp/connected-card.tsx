@@ -1,10 +1,10 @@
+import { useActiveRole } from '@/lib/active-role';
 import { MessageCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { formatPhone } from '@/lib/phone';
 import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { ApiError } from '@/lib/api';
-import { authClient } from '@/lib/auth-client';
 import { notifyError } from '@/lib/notify';
 import { TeamRole } from '../team/team-copy';
 import { ConnectedCopy as Copy } from './connected-copy';
@@ -30,7 +30,7 @@ interface Props {
 
 /** One card for the way in use: which one, the number, the state and (owner) "Desconectar". */
 export function ConnectedCard({ way, status, displayPhone, children }: Readonly<Props>) {
-  const owner = authClient.useActiveMember().data?.role === TeamRole.owner;
+  const owner = useActiveRole() === TeamRole.owner;
   return (
     <section className="grid gap-4">
       <div className="flex flex-wrap items-start gap-3">

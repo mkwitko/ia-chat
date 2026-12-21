@@ -1,9 +1,11 @@
-// H-209: the operator inside a client's panel. The choice lives in this tab only (sessionStorage):
-// closing the tab or pressing "Sair do painel do cliente" ends it. The API checks the grant on
-// every call; this is only which client the panel asks for.
+// H-209 (revised 21/12/2026): the operator inside a client's panel, as a debugging view. The choice
+// lives in this tab only (sessionStorage): closing the tab or pressing "Sair do painel do cliente"
+// ends it. The API checks the operator account on every call; this is only which client to ask for.
 
 const KEY = 'ca-act-as';
 export const ACT_AS_HEADER = 'x-act-as-tenant';
+/** The event stream (EventSource) cannot send headers, so it carries the tenant in the query. */
+export const ACT_AS_QUERY = 'actAs';
 
 export interface ActAs {
   tenantId: string;

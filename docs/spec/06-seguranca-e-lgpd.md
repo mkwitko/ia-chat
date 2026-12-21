@@ -112,7 +112,7 @@ O prazo de guarda de prontuário não se aplica aqui: o sistema não é prontuá
 | RN-32 | Webhooks: validação de assinatura, limite de taxa na borda, idempotência |
 | RN-33 | Painel: sessão com cookie seguro, segundo fator opcional no início e obrigatório para o plano Clínica, bloqueio após tentativas |
 | RN-34 | Papéis: dono, profissional, recepcionista. Recepcionista não vê cobrança nem altera integrações |
-| RN-35 | Acesso do operador da plataforma a um tenant exige motivo, é temporário e gera auditoria visível ao cliente |
+| RN-35 | Acesso do operador da plataforma a um tenant exige motivo, é temporário e gera auditoria visível ao cliente. **Dispensada pelo dono em 21/12/2026 para a visão de depuração do operador (H-209):** sem motivo nem prazo, painel completo como o dono; resta uma linha de auditoria por abertura (`operator.tenant_read`) |
 | RN-36 | Mídia no R2 em caminho por tenant, acesso só por URL assinada de curta duração |
 | RN-37 | Backups diários e recuperação em ponto no tempo; teste de restauração a cada trimestre |
 | RN-38 | Logs sem conteúdo de mensagem. Conteúdo fica só no banco. A verificação por afirmação (FID-04) registra só contagens por categoria e suporte (`agent.claims`) e nomes de violação; o livro de evidências fica em memória |

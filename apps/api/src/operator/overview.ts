@@ -1,6 +1,7 @@
 import { monthOf, PlanId, subscriptionCents, usageStatus } from '@app/core';
 import { ChannelStatus, ControlReason, TurnState, type Db, type Prisma, type Tx } from '@app/db';
 import { Role } from '../auth/access.ts';
+import { readOps, type ClientOps } from './client-ops.ts';
 import { memberEmails, type Member } from './members.ts';
 
 // Spec 07: real AI cost (ai_usage) against plan revenue. Aggregates only; no message content (RN-38).
@@ -17,7 +18,7 @@ export function monthRange(at: Date): { from: Date; to: Date } {
   return { from, to: new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1)) };
 }
 
-export interface ClientRow {
+export interface ClientRow extends ClientOps {
   id: string;
   name: string;
   plan: string;
@@ -82,12 +83,13 @@ function readMonth(tx: Tx, tenantId: string, now: Date) {
     tx.conversation.count({ where: handoffsIn(inMonth) }),
     tx.professional.count(),
     tx.membership.findMany({ where: { tenantId }, select: { userId: true, role: true } }),
+    readOps(tx, tenantId, now),
   ]);
 }
 
 async function clientRow(db: Db, tenant: TenantRow, now: Date): Promise<ClientRow> {
   const planId = PlanId[tenant.plan];
-  const [channels, counter, usage, turns, handoffs, professionals, memberships] =
+  const [channels, counter, usage, turns, handoffs, professionals, memberships, ops] =
     await db.withTenant(tenant.id, (tx) => readMonth(tx, tenant.id, now));
   const members = await memberEmails(db, memberships);
   const conversations = counter?.conversations ?? 0;
@@ -97,6 +99,7 @@ async function clientRow(db: Db, tenant: TenantRow, now: Date): Promise<ClientRo
   const costCents = microUsdToCents(usage._sum.costMicroUsd ?? NO_COST);
   const count = (state: TurnState) => turns.find((t) => t.state === state)?._count ?? 0;
   return {
+    ...ops,
     id: tenant.id,
     name: tenant.name,
     plan: tenant.plan,

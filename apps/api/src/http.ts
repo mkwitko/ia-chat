@@ -33,7 +33,6 @@ export const ErrorCode = {
   sendFailed: 'send_failed',
   rateLimited: 'rate_limited',
   simulatorOff: 'simulator_off',
-  noGrant: 'no_active_grant',
   documentTaken: 'document_taken',
   inviteClosed: 'invite_closed',
   whatsappNotConnected: 'whatsapp_not_connected',

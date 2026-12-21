@@ -1,5 +1,6 @@
 import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { MoreCopy, NavCopy, PRODUCT_NAME } from '@/copy';
+import { readActAs } from '@/lib/act-as';
 import { authClient } from '@/lib/auth-client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BrandMark } from '../brand-mark';
@@ -15,7 +16,8 @@ interface FoldProps {
 /** The clinic's name (a bar while it loads, so nothing below moves when it arrives). */
 export function TenantHeader({ fold }: Readonly<{ fold?: FoldProps }>) {
   const organization = authClient.useActiveOrganization();
-  const name = organization.data?.name;
+  // H-209: inside a client's panel the header names the client, not the operator's own account.
+  const name = readActAs()?.name ?? organization.data?.name;
   return (
     <div className="hidden items-center gap-2.5 pl-2 md:flex rail:flex-col rail:pl-0">
       <BrandMark size={28} />

@@ -52,6 +52,7 @@ import { ToneScreen } from './app/setup/tone-screen';
 import { SimulatorScreen } from './app/simulator/simulator-screen';
 import { LogsScreen } from './app/operator/logs-screen';
 import { OperatorScreen } from './app/operator/operator-screen';
+import { OperatorShell } from './app/operator/operator-shell';
 import { UsageScreen } from './app/usage/usage-screen';
 import { TeamInvitePage } from './app/team/team-invite-page';
 import { SupportScreen } from './app/support/support-screen';
@@ -136,6 +137,12 @@ export const router = createBrowserRouter([
       ...legacyRoutes(),
       // The guided setup went away (owner, 03/12/2026): old links land on Meu consultório.
       { path: Route.onboarding, element: <Navigate to={Route.clinic} replace /> },
+    ],
+  },
+  {
+    // Owner, 21/12/2026: the operator's own panel, outside any consultório's frame.
+    element: <OperatorShell />,
+    children: [
       { path: Route.operator, element: <OperatorScreen /> },
       { path: Route.operatorLogs, element: <LogsScreen /> },
     ],

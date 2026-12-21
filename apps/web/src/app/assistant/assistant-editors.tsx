@@ -13,6 +13,7 @@ import { AssistantCopy as Copy, DEFAULT_ASSISTANT_NAME } from './assistant-copy'
 import { AssistantSummaryCopy } from './assistant-model';
 import { ChoiceList } from './choice-list';
 import { IdentityFields } from './identity-fields';
+import { ResumeFields } from './resume-fields';
 import {
   useAssistantSettings,
   useSaveAssistantSettings,
@@ -61,13 +62,24 @@ function SettingsEditor({
   );
 }
 
+const editable = ({
+  autonomy,
+  identityMode,
+  assistantName,
+  resumeAfterMinutes,
+}: AssistantSettingsView) => ({
+  autonomy,
+  identityMode,
+  assistantName,
+  resumeAfterMinutes,
+});
+
+/** Only the editable fields: the API refuses anything else. */
 function SettingsForm({
   view,
   fields: Fields,
 }: Readonly<{ view: AssistantSettingsView; fields: Fields }>) {
-  // Only the editable fields: the API refuses anything else.
-  const { autonomy, identityMode, assistantName } = view;
-  const [draft, setDraft] = useState<AssistantSettings>({ autonomy, identityMode, assistantName });
+  const [draft, setDraft] = useState<AssistantSettings>(() => editable(view));
   const save = useSaveAssistantSettings();
   const navigate = useNavigate();
   return (
@@ -109,6 +121,12 @@ const AutonomyFields: Fields = ({ draft, view, onChange }) => (
       value={draft.autonomy}
       onChange={(autonomy) => {
         onChange({ autonomy });
+      }}
+    />
+    <ResumeFields
+      value={draft.resumeAfterMinutes}
+      onChange={(resumeAfterMinutes) => {
+        onChange({ resumeAfterMinutes });
       }}
     />
     <IdentityFields draft={draft} professional={view.professionalName} onChange={onChange} />
