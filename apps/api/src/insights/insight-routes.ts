@@ -31,8 +31,7 @@ const periodQuery = z.object({ period: z.enum(Period).default(Period.month) });
 const askSchema = z.object({ text: z.string().trim().min(1).max(MAX_QUESTION) }).strict();
 
 /** H-133: names only for a member who may read customers. */
-const seesNames = (tenant: TenantContext) =>
-  can(tenant, Permission.customersRead);
+const seesNames = (tenant: TenantContext) => can(tenant, Permission.customersRead);
 
 /** Runs one catalog question for the request's tenant and period. */
 export function answerFor(tenant: TenantContext, queryId: InsightQuery, period: Period) {
