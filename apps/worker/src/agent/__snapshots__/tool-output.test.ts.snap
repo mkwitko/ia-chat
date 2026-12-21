@@ -63,6 +63,7 @@ exports[`tool outputs (what the model reads) > a full booking journey reads as b
   },
   "listEmpty": {
     "agendamentos": [],
+    "observacao": "Nenhum agendamento no sistema. Pode ter sido combinado direto com o profissional antes do assistente: não diga que não existe, que não está marcado nem que não há atendimento nesse dia; se a pessoa quer trocar, remarcar, cancelar ou confirmar, não ofereça horários novos: diga que vai confirmar com o profissional e chame transferir_para_humano.",
   },
   "move": {
     "agendamento": {
