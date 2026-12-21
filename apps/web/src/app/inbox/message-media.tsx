@@ -1,3 +1,4 @@
+import { withActAs } from '@/lib/act-as';
 import { ConversationCopy as Copy } from './inbox-copy';
 import { Author, MediaState, type MessageView } from './inbox-api';
 
@@ -14,21 +15,22 @@ export function MessageMedia({ message }: Readonly<{ message: MessageView }>) {
     return <p className={NOTE}>{Copy.mediaUnavailable}</p>;
   if (media.state === MediaState.pending || !media.url)
     return <p className={NOTE}>{Copy.mediaPending}</p>;
+  const url = withActAs(media.url);
   if (media.mime.startsWith('audio/'))
     return (
       <audio
         controls
         preload="none"
-        src={media.url}
+        src={url}
         aria-label={own ? Copy.audioPlayerOwn : Copy.audioPlayer}
         className="my-1 w-full"
       />
     );
   if (media.mime.startsWith('image/'))
     return (
-      <a href={media.url} target="_blank" rel="noreferrer">
+      <a href={url} target="_blank" rel="noreferrer">
         <img
-          src={media.url}
+          src={url}
           alt={own ? Copy.imageAltOwn : Copy.imageAlt}
           loading="lazy"
           className="my-1 max-h-64 rounded-lg"
@@ -36,7 +38,7 @@ export function MessageMedia({ message }: Readonly<{ message: MessageView }>) {
       </a>
     );
   return (
-    <a href={media.url} target="_blank" rel="noreferrer" className="text-sm underline">
+    <a href={url} target="_blank" rel="noreferrer" className="text-sm underline">
       {Copy.openDocument}
     </a>
   );

@@ -30,6 +30,14 @@ function isActAs(value: unknown): value is ActAs {
   return typeof tenantId === 'string' && typeof name === 'string';
 }
 
+/** A link the browser opens itself (`<img>`, `<audio>`, a new tab), with the tenant when acting. */
+export function withActAs(url: string): string {
+  const actAs = readActAs();
+  if (!actAs) return url;
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}${ACT_AS_QUERY}=${encodeURIComponent(actAs.tenantId)}`;
+}
+
 /** Opens the client's panel in this tab (a full load, so no query of the operator's survives). */
 export function enterActAs(value: ActAs, landing: string): void {
   sessionStorage.setItem(KEY, JSON.stringify(value));
