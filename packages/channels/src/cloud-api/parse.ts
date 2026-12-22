@@ -30,8 +30,9 @@ const MS_PER_SECOND = 1000;
 /**
  * Nothing to answer: a reaction (👍 on our message), a system notice (number changed) or the
  * patient opening the chat for the first time. Dropping them avoids "não consegui abrir".
+ * H-231 (pilot, 22/12/2026): "revoke" is the person deleting a message she had sent.
  */
-const SILENT_TYPES = new Set(['reaction', 'system', 'request_welcome']);
+const SILENT_TYPES = new Set(['reaction', 'system', 'request_welcome', 'revoke']);
 /** "This message is unavailable": a placeholder; the real message follows (seen in production). */
 const UNAVAILABLE_CODE = 131060;
 /** Buttons only come from another business's bot: answering them starts a bot-to-bot loop. */
