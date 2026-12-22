@@ -303,6 +303,9 @@ describe('H-216: bookings made outside the system', () => {
       'siga o fluxo normal de agendamento, sem confirmar o horário antigo',
     );
     expect(PLATFORM_RULES).toContain('[o profissional respondeu]" que combine o dia e a hora');
+    expect(PLATFORM_RULES).toContain(
+      'perguntar se pode vir num dia ou horário é pedido de agendamento',
+    );
     expect(PLATFORM_RULES).toContain('vou avisar o profissional');
     expect(PLATFORM_RULES).toContain('nunca confirme nem negue o pagamento');
   });
