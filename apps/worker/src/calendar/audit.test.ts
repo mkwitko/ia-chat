@@ -5,13 +5,12 @@ import {
   bookAppointment,
   cancelAppointment,
   createDb,
-  DiagnosisKind,
+  ScheduledMessageState,
   TenantStatus,
   type CalendarLink,
   type CalendarResolver,
 } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { noticeOf } from '../diagnosis/notice.ts';
 import { auditCalendars } from './audit.ts';
 
 // H-176 with the database and the fake Google: each divergence is stored (and pushed once), a bad
@@ -108,6 +107,8 @@ beforeEach(async () => {
   clinic = await makeClinic();
 });
 
+const PAST = new Date(Date.UTC(2020, 0, 1));
+
 describe('calendar audit: divergences', () => {
   it('finds nothing when our agenda and Google agree', async () => {
     await book(clinic, MONDAY_9);
@@ -115,31 +116,27 @@ describe('calendar audit: divergences', () => {
     expect(await findings()).toEqual([]);
   });
 
-  it('time moved in Google: reported, nothing fixed, pushed once', async () => {
+  it('time moved in Google (H-225): the appointment and its reminders follow, no notice', async () => {
     const id = await book(clinic, MONDAY_9);
     const event = clinic.google.events.get(eventIdFor(id));
     if (!event) throw new Error('no event');
-    clinic.google.events.set(event.id, {
-      ...event,
-      startsAt: MONDAY_10,
-      endsAt: new Date(MONDAY_10.getTime() + HOUR_MS),
-    });
-    await audit();
-    expect(await codes()).toEqual(['time_moved']);
-    expect(clinic.google.events.get(event.id)?.startsAt).toEqual(MONDAY_10);
+    const endsAt = new Date(MONDAY_10.getTime() + HOUR_MS);
+    clinic.google.events.set(event.id, { ...event, startsAt: MONDAY_10, endsAt });
+    expect(await audit()).toMatchObject({ divergences: 0, repaired: 1 });
     const row = await db.withTenant(clinic.tenantId, (tx) =>
       tx.appointment.findUniqueOrThrow({ where: { id } }),
     );
-    expect(row.startsAt).toEqual(MONDAY_9);
-    expect(deliver).toHaveBeenCalledTimes(1);
-    expect(deliver).toHaveBeenCalledWith(
-      clinic.tenantId,
-      noticeOf(DiagnosisKind.calendar_divergence),
-      expect.anything(),
+    expect(row).toMatchObject({ startsAt: MONDAY_10, endsAt });
+    const waiting = await db.withTenant(clinic.tenantId, (tx) =>
+      tx.scheduledMessage.findMany({
+        where: { appointmentId: id, state: ScheduledMessageState.scheduled },
+      }),
     );
-    await audit();
-    expect(await findings()).toHaveLength(1);
-    expect(deliver).toHaveBeenCalledTimes(1);
+    expect(waiting.length).toBeGreaterThan(0);
+    expect(waiting.every((one) => one.sendAt <= MONDAY_10)).toBe(true);
+    expect((await findings())[0]).toMatchObject({ detail: { action: 'followed_google' } });
+    expect(deliver).not.toHaveBeenCalled();
+    expect(await audit()).toMatchObject({ divergences: 0, repaired: 0 });
   });
 
   it('our cancelled appointment still in Google: reported, never deleted by the audit', async () => {
@@ -166,7 +163,8 @@ describe('calendar audit: divergences', () => {
     const id = await book(clinic, MONDAY_9);
     const event = clinic.google.events.get(eventIdFor(id));
     if (!event) throw new Error('no event');
-    clinic.google.events.set(event.id, { ...event, startsAt: MONDAY_10 });
+    // A move into the past is never followed: it stays a divergence to report.
+    clinic.google.events.set(event.id, { ...event, startsAt: PAST });
     await audit();
     clinic.google.events.set(event.id, event);
     await audit();
