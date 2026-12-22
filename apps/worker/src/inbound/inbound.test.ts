@@ -222,7 +222,6 @@ describe('inbound.process job', () => {
 });
 
 const ECHO_ID = 'wamid.ECHO';
-const STALE_IDS = ['wamid.OLD', 'wamid.NEW', ECHO_ID, 'wamid.ANCIENT'];
 
 describe('daily reconciliation (RF-26)', () => {
   it('lists outbound messages without a delivery status after an hour, never phone echoes', async () => {
@@ -239,7 +238,14 @@ describe('daily reconciliation (RF-26)', () => {
     const twoDaysAgo = new Date(Date.now() - 172_800_000);
     await db.withTenant(tenantId, (tx) =>
       tx.message.createMany({
-        data: STALE_IDS.map((id, index) => ({
+        data: (
+          [
+            ['wamid.OLD', twoHoursAgo],
+            ['wamid.NEW', new Date()],
+            [ECHO_ID, twoHoursAgo],
+            ['wamid.ANCIENT', twoDaysAgo],
+          ] as const
+        ).map(([id, createdAt]) => ({
           tenantId,
           channelId,
           conversationId: conversation.id,
@@ -251,7 +257,7 @@ describe('daily reconciliation (RF-26)', () => {
           status: MessageStatus.sent,
           // H-223: an echo of the owner's phone often never gets a status; a day-old one is past.
           sentFromPhone: id === ECHO_ID,
-          createdAt: [twoHoursAgo, new Date(), twoHoursAgo, twoDaysAgo][index],
+          createdAt,
         })),
       }),
     );
