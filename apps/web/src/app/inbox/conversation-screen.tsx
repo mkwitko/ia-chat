@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/api';
 import { Route } from '@/routes';
 import { ReplySlot } from './composer';
 import { ControlBar, ControlHint } from './control-bar';
+import { PersonalButton } from './personal-contact';
 import { displayName } from './conversation-row';
 import { HandoffBanner } from './handoff-banner';
 import { JourneyHint } from './journey-hint';
@@ -61,7 +62,7 @@ function Header({ detail }: Readonly<{ detail: ConversationDetail | undefined }>
           <div className="grid min-w-0 flex-1">
             <h1 className="truncate text-lg">{displayName(detail)}</h1>
             <div className="flex min-w-0 flex-wrap gap-x-3">
-              <ControlHint control={detail.control} />
+              <ControlHint control={detail.control} personal={detail.personal} />
               <JourneyHint stage={detail.journeyStage} />
             </div>
           </div>
@@ -71,6 +72,7 @@ function Header({ detail }: Readonly<{ detail: ConversationDetail | undefined }>
             </span>
           )}
           <BookingLinkButton contactId={detail.contactId} compact />
+          {!detail.personal && <PersonalButton conversationId={detail.id} />}
           <ControlBar conversationId={detail.id} control={detail.control} />
         </>
       )}

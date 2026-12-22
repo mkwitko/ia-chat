@@ -16,6 +16,7 @@ import { LearnDialog } from './learn-dialog';
 import { LearnCopy } from './learn-copy';
 import type { LearnTarget } from './learn-api';
 import { MessageMedia } from './message-media';
+import { PersonalCopy } from './personal-contact';
 import { AuthorCopy, ConversationCopy as Copy, TypePreview } from './inbox-copy';
 
 // Spec 10, "Conversa": authorship by label and position, never by color alone (RN-55).
@@ -25,6 +26,7 @@ const Reason = {
   agentHandoff: 'agent_handoff',
   safety: 'safety',
   system: 'system',
+  personal: 'personal',
 } as const;
 const AUDIO = 'audio';
 const Kind = { message: 'message', event: 'event' } as const;
@@ -47,6 +49,7 @@ function eventText({ to, reason }: ControlEvent): string {
   if (reason === Reason.agentHandoff) return Copy.handoff;
   if (reason === Reason.safety) return Copy.safety;
   if (reason === Reason.system) return Copy.botLoop;
+  if (reason === Reason.personal) return PersonalCopy.event;
   return Copy.tookOver;
 }
 

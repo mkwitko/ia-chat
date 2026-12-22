@@ -96,6 +96,8 @@ export interface PendingDraft {
 
 export interface ConversationDetail extends Omit<ConversationSummary, 'lastMessage'> {
   contactId: string;
+  /** H-221: the professional marked the contact personal; the assistant never answers it. */
+  personal: boolean;
   /** JOR-02: null before the first event. */
   journeyStage: JourneyStage | null;
   draft: PendingDraft | null;
@@ -155,6 +157,16 @@ export function useSetControl(id: string) {
   const refresh = useRefreshAfter(id);
   return useMutation({
     mutationFn: (to: Control) => api(`${BASE}/${id}/control`, { method: POST, body: { to } }),
+    onSuccess: refresh,
+  });
+}
+
+/** H-221: with the professional for good; "Devolver" unmarks it. */
+export function useMarkPersonal(id: string) {
+  const refresh = useRefreshAfter(id);
+  return useMutation({
+    mutationFn: () =>
+      api(`${BASE}/${id}/control`, { method: POST, body: { to: Control.human, personal: true } }),
     onSuccess: refresh,
   });
 }

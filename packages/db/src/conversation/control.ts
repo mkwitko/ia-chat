@@ -14,6 +14,8 @@ export const ControlReason = {
   safety: 'safety',
   system: 'system',
   pauseExpired: 'pause_expired',
+  /** H-221: the professional marked the contact as personal. */
+  personal: 'personal',
 } as const;
 export type ControlReason = (typeof ControlReason)[keyof typeof ControlReason];
 
@@ -81,8 +83,12 @@ const MS_PER_MINUTE = 60_000;
 /** The professional writing (phone or panel): each message restarts the quiet time. */
 const PROFESSIONAL_ACTIVITY = new Set<string>([ControlReason.ownerEcho, ControlReason.dashboard]);
 
-/** Urgent handoff, and H-220's bot loop (a bot would just loop again after the pause). */
-const NO_RESUME = new Set<string>([ControlReason.safety, ControlReason.system]);
+/** Urgent handoff, H-220's bot loop (it would loop again) and H-221's personal contact. */
+const NO_RESUME = new Set<string>([
+  ControlReason.safety,
+  ControlReason.system,
+  ControlReason.personal,
+]);
 
 /**
  * H-211 (owner, 21/12/2026): under human control the assistant answers again after the tenant's
