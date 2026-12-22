@@ -44,7 +44,7 @@ describe('Cloud API webhook normalization', () => {
     });
   });
 
-  it('maps media, location and button replies; video goes as a document; drops reactions, notices, the Meta unavailable placeholder and bot buttons', () => {
+  it('maps media, location and button replies; video goes as a document; drops reactions, deleted messages, notices, the Meta unavailable placeholder and bot buttons', () => {
     expect(
       eventsOf(mediaMessages).map((event) =>
         event.kind === InboundKind.message ? event.content : null,

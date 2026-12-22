@@ -91,6 +91,12 @@ export const mediaMessages = wrap('messages', {
     },
     {
       from: '5541999990001',
+      id: 'wamid.REVOKE1',
+      timestamp: '1798981304',
+      type: 'revoke',
+    },
+    {
+      from: '5541999990001',
       id: 'wamid.VIDEO1',
       timestamp: '1798981305',
       type: 'video',

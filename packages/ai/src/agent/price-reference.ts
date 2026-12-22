@@ -30,7 +30,7 @@ export const plain = (text: string): string =>
     .replace(SPACES, ' ');
 
 // "quanto", "qnto", "custa", "preço", "valor"; typos and audio transcripts included.
-const ASKS_PRICE = /\b(?:q(?:ua)?nto|qto|cust[ao]s?|preco|valor|cobra)\b/;
+const ASKS_PRICE = /\b(?:q(?:ua)?nt[ao]s?|qt[ao]s?|cust[ao]s?|preco|valor|cobra)\b/;
 // "primeira", "primera", "segunda", "essa", "a outra", "a mais cara", "a de cima".
 const ORDINAL = 'prim[ei]*r[ao]s?|segund[ao]s?|terceir[ao]s?|ultim[ao]s?';
 const REFERENCE = new RegExp(
@@ -75,8 +75,9 @@ export function ambiguousPriceReference({ assistant, patient, before, services }
 // needs the person to have talked about money somewhere in the conversation.
 const MONEY_TALK = new RegExp(
   `\\b(?:${[
-    'q(?:ua)?nto',
-    'qto',
+    // H-231: "qtos", "quantos", "qnta" too ("Está qtos a consulta?" was refused, pilot 22/12).
+    'q(?:ua)?nt[ao]s?',
+    'qt[ao]s?',
     'cust[ao]s?',
     'precos?',
     'valor(?:es)?',

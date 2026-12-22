@@ -132,6 +132,10 @@ describe('a price nobody asked for (H-179)', () => {
       'qnto custa a primera?',
       'quero saber o preço',
       'quais atendimentos\nvalores?',
+      // H-231 (pilot): plural and short forms.
+      'Está qtos a consulta?',
+      'quantos reais fica?',
+      'qnta é a sessão?',
     ])
       expect(validateReply(WITH_PRICES, asked(said))).not.toContain(Violation.unaskedPrice);
   });
