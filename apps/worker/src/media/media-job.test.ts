@@ -100,7 +100,7 @@ const audio = { type: ContentType.audio, mediaId: 'media-1', mime: 'audio/ogg' }
 const image = { type: ContentType.image, mediaId: 'media-2', mime: 'image/jpeg' } as const;
 
 describe('media job (E-10, RF-24)', () => {
-  it('H-215: with the professional in control the audio is stored but not transcribed', async () => {
+  it('H-232: with the professional in control the patient audio is still transcribed', async () => {
     const scope = await setup();
     const fake = fakes();
     const { messageId } = await scope.receive(audio);
@@ -113,10 +113,10 @@ describe('media job (E-10, RF-24)', () => {
     );
     await processMedia(fake.deps, { tenantId: scope.tenantId, messageId });
     const after = await scope.message(messageId);
-    expect(fake.deps.transcribe).not.toHaveBeenCalled();
+    expect(fake.deps.transcribe).toHaveBeenCalled();
     expect(fake.puts).toHaveLength(1);
-    expect(after.text).toBeNull();
-    expect(readMediaInfo(after.media)).toMatchObject({ state: MediaState.stored, skipped: true });
+    expect(after.text).not.toBeNull();
+    expect(readMediaInfo(after.media)).not.toHaveProperty('skipped');
   });
 
   it("H-222: the professional's own audio is transcribed even with them in control", async () => {
