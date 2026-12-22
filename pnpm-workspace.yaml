@@ -31,3 +31,5 @@ overrides:
   cross-spawn: 7.1.2
   # Site build only: astro > svgo > css-select/css-what (pnpm audit, GHSA-2xp8-p559-r942 and two more).
   css-what: 8.1.0
+  # Site build only: astro > svgo > css-select > domutils (pnpm audit, GHSA-42h4-gpjh-8xhf and two more).
+  domutils: 4.1.2
