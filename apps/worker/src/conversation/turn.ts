@@ -18,6 +18,7 @@ import { mediaPending, turnMessage, unansweredMessages } from './turn-media.ts';
 import { recordConsentWords } from '../agent/client-consent.ts';
 import { Restriction, restrictedReply, restrictionOf, waitingAlreadySent } from './restricted.ts';
 import { generateInTime } from './timing.ts';
+import { botLoopDetected, stopBotLoop } from './bot-loop.ts';
 import {
   BUSY_MESSAGE,
   DeliveryMode,
@@ -121,6 +122,10 @@ async function claim(tx: Tx, job: TurnJob): Promise<Claimed | null> {
   const messages = await unansweredMessages(tx, job.conversationId, conversation.pendingSince);
   // E-10: the media job asks for a new turn when the transcript (or the failure) is in.
   if (mediaPending(messages, new Date())) return null;
+  if (await botLoopDetected(tx, job.conversationId)) {
+    await stopBotLoop(tx, { tenantId: job.tenantId, conversationId: job.conversationId });
+    return null;
+  }
   const turn = await tx.turn.create({
     data: {
       tenantId: job.tenantId,

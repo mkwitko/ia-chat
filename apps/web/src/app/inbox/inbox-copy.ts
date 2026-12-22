@@ -128,6 +128,7 @@ export const ConversationCopy = defineMessages({
     gaveBack: 'Você devolveu a conversa ao assistente',
     handoff: 'O assistente passou a conversa para você',
     safety: 'A conversa foi passada para você por segurança',
+    botLoop: 'O assistente parou de responder: parecia um robô respondendo',
     ownerEcho: 'Você respondeu pelo celular e assumiu a conversa',
     composerLabel: 'Responder ao paciente',
     composerPlaceholder: 'Escreva sua resposta',

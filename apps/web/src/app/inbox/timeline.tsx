@@ -24,6 +24,7 @@ const Reason = {
   ownerEcho: 'owner_echo',
   agentHandoff: 'agent_handoff',
   safety: 'safety',
+  system: 'system',
 } as const;
 const AUDIO = 'audio';
 const Kind = { message: 'message', event: 'event' } as const;
@@ -45,6 +46,7 @@ function eventText({ to, reason }: ControlEvent): string {
   if (reason === Reason.ownerEcho) return Copy.ownerEcho;
   if (reason === Reason.agentHandoff) return Copy.handoff;
   if (reason === Reason.safety) return Copy.safety;
+  if (reason === Reason.system) return Copy.botLoop;
   return Copy.tookOver;
 }
 
