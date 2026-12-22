@@ -19,7 +19,7 @@ export type BookingTarget =
   | { kind: typeof BookingKind.new; day: string; professionalId?: string }
   | { kind: typeof BookingKind.move; appointment: AppointmentItem; day: string };
 
-function errorText(error: Error): string {
+export function errorText(error: Error): string {
   const known =
     error instanceof ApiError && error.code ? labelOf(AgendaCopy.errors, error.code) : undefined;
   return known ?? AgendaCopy.failed;

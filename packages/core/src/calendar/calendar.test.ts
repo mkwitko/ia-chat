@@ -77,18 +77,21 @@ describe('GoogleCalendar', () => {
       reply(200, {
         items: [
           {
+            id: 'ev1',
             summary: 'Dentista',
             colorId: '5',
             start: { dateTime: '2027-01-04T12:00:00Z' },
             end: { dateTime: '2027-01-04T13:00:00Z' },
           },
           {
+            id: 'ev2',
             summary: 'Lembrete',
             transparency: 'transparent',
             start: { dateTime: '2027-01-04T14:00:00Z' },
             end: { dateTime: '2027-01-04T15:00:00Z' },
           },
           {
+            id: 'ev3',
             start: { dateTime: '2027-01-04T16:00:00Z' },
             end: { dateTime: '2027-01-04T17:00:00Z' },
           },
@@ -101,7 +104,7 @@ describe('GoogleCalendar', () => {
       to: new Date('2027-01-05T00:00:00Z'),
     });
     expect(titled).toEqual([
-      { start: event.startsAt, end: event.endsAt, title: 'Dentista', color: '5' },
+      { id: 'ev1', start: event.startsAt, end: event.endsAt, title: 'Dentista', color: '5' },
     ]);
     expect(calls[0]?.url).toContain('/calendars/cal/events?');
     expect(calls[0]?.init.method).toBe('GET');

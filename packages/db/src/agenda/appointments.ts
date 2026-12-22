@@ -150,7 +150,7 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
 }
 
 /** The reminders and the journey event (JOR-02), in the booking's transaction. */
-async function afterBook(tx: Tx, req: BookRequest, created: Appointment) {
+export async function afterBook(tx: Tx, req: BookRequest, created: Appointment) {
   await scheduleMessages(tx, { tenantId: req.tenantId, appointment: created, now: req.now });
   await emitJourneyEvent(tx, agendaEvent(req, JourneyEventKind.booked, created));
 }

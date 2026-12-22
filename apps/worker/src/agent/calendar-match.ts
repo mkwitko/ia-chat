@@ -1,5 +1,5 @@
 import { whenLabel } from '@app/agent';
-import type { TitledInterval } from '@app/core';
+import { namesClient, words, type TitledInterval } from '@app/core';
 import { readOnly, type CalendarLink } from '@app/db';
 import type { ToolContext } from './tools.ts';
 
@@ -10,36 +10,6 @@ import type { ToolContext } from './tools.ts';
 const LOOKAHEAD_MS = 5_184_000_000; // 60 days
 const LOOKBACK_MS = 7_200_000; // 2 hours: "cheguei" for a visit that just started
 const DEADLINE_MS = 3_000;
-const MIN_NAME_LENGTH = 3;
-const WORD = /[a-z]+/g;
-
-/** Lowercase words without accents: "Consulta João 19h" gives ["consulta", "joao", "h"]. */
-export function words(text: string): string[] {
-  return (
-    text
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .toLowerCase()
-      .match(WORD) ?? []
-  );
-}
-
-/**
- * The title names the client: the first name is a word of it, and so is the last name when the
- * title has it or another client shares the first name. "pedro 19h" matches Pedro Silva, unless
- * there is also a Pedro Souza; then only "Pedro Silva" does.
- */
-export function namesClient(
-  title: string,
-  client: { name: string; firstNameShared: boolean },
-): boolean {
-  const [first, ...rest] = words(client.name);
-  if (!first || first.length < MIN_NAME_LENGTH) return false;
-  const inTitle = new Set(words(title));
-  if (!inTitle.has(first)) return false;
-  const last = rest.at(-1);
-  return !client.firstNameShared || (last !== undefined && inTitle.has(last));
-}
 
 /** Day and time of the professional's events that name this client; none on any failure. */
 export async function calendarMentions(context: ToolContext): Promise<string[]> {

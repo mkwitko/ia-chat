@@ -22,6 +22,8 @@ export interface AuditAppointment {
   endsAt: Date;
   status: AppointmentStatus;
   calendarSync: CalendarSyncState;
+  /** H-224: an adopted Google event keeps its own id; ours is derived from the appointment. */
+  googleEventId: string | null;
 }
 
 export interface Found {
@@ -31,6 +33,10 @@ export interface Found {
 
 const LIVE: AppointmentStatus[] = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
 const same = (a: Date, b: Date): boolean => a.getTime() === b.getTime();
+
+/** The Google event that belongs to the appointment: the stored id, else the derived one. */
+export const eventIdOf = (appointment: Pick<AuditAppointment, 'id' | 'googleEventId'>): string =>
+  appointment.googleEventId ?? eventIdFor(appointment.id);
 
 function ownDivergences(
   appointment: AuditAppointment,
@@ -57,12 +63,12 @@ export function findDivergences(input: {
 }): Found[] {
   const { appointments, events } = input;
   const byId = new Map(events.map((event) => [event.id, event]));
-  const ours = new Set(appointments.map((one) => eventIdFor(one.id)));
+  const ours = new Set(appointments.map(eventIdOf));
   const others = events.filter(
     (event) => !ours.has(event.id) && !event.cancelled && !event.transparent,
   );
   return appointments.flatMap((appointment) => {
-    const codes = ownDivergences(appointment, byId.get(eventIdFor(appointment.id)));
+    const codes = ownDivergences(appointment, byId.get(eventIdOf(appointment)));
     const busy =
       LIVE.includes(appointment.status) &&
       others.some((other) =>

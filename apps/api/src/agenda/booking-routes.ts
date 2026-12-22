@@ -70,7 +70,7 @@ function failure(reply: FastifyReply, error: AgendaError) {
     : reply.code(HttpStatus.conflict).send({ error });
 }
 
-function respond(reply: FastifyReply, result: AgendaResult<unknown>, status: number) {
+export function respond(reply: FastifyReply, result: AgendaResult<unknown>, status: number) {
   return result.ok ? reply.code(status).send(result.value) : failure(reply, result.error);
 }
 
@@ -175,6 +175,6 @@ function liveAppointment(tenant: TenantContext, id: string) {
 }
 
 /** Who did what to which appointment; no patient data in the entry (RN-38). */
-function record(tenant: TenantContext, entityId: string, action: AuditAction) {
+export function record(tenant: TenantContext, entityId: string, action: AuditAction) {
   return tenant.withTenant((tx) => audit(tx, tenant, { entity: ENTITY, entityId, action }));
 }

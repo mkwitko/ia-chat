@@ -19,6 +19,8 @@ export interface CalendarRange {
 }
 
 export interface TitledInterval extends Interval {
+  /** Google's event id: H-224 links the event to a patient by it. */
+  id: string;
   title: string;
   /** Google's event colour id ("1" to "11"); null when the event uses the calendar's colour. */
   color: string | null;

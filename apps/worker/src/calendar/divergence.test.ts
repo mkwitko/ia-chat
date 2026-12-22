@@ -15,6 +15,7 @@ const appointment = (id: string, over: Partial<AuditAppointment> = {}): AuditApp
   endsAt: at(1),
   status: AppointmentStatus.scheduled,
   calendarSync: CalendarSyncState.synced,
+  googleEventId: null,
   ...over,
 });
 const event = (id: string, over: Partial<ListedEvent> = {}): ListedEvent => ({
@@ -32,6 +33,11 @@ const run = (appointments: AuditAppointment[], events: ListedEvent[]) =>
 describe('findDivergences', () => {
   it('finds nothing when both sides agree', () => {
     expect(run([appointment(A)], [event(A)])).toEqual([]);
+  });
+
+  it("H-224: an adopted event is found by its stored id, never as someone else's", () => {
+    const adopted = appointment(A, { googleEventId: 'pedro19h' });
+    expect(run([adopted], [{ ...event(A), id: 'pedro19h' }])).toEqual([]);
   });
 
   it('event missing: never listed, or deleted in Google', () => {

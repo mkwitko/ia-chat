@@ -6,6 +6,7 @@ import {
   type CalendarProvider,
   type CalendarRange,
   type ListedEvent,
+  type TitledInterval,
 } from './types.ts';
 
 export const FakeFailure = { auth: 'auth', down: 'down' } as const;
@@ -21,6 +22,8 @@ export class FakeCalendar implements CalendarProvider {
   readonly events = new Map<string, CalendarEvent>();
   /** Intervals other calendar users have busy (outside our own events). */
   externalBusy: Interval[] = [];
+  /** Titled events the professional created in Google (H-224 links them to a patient). */
+  titled: TitledInterval[] = [];
   /** Ids deleted in Google: they still list as cancelled, like `showDeleted` does. */
   readonly cancelledIds = new Set<string>();
   /** `insert` calls that reached the provider, including repeats of the same id. */
@@ -38,6 +41,13 @@ export class FakeCalendar implements CalendarProvider {
       const own = [...this.events.values()].map((e) => ({ start: e.startsAt, end: e.endsAt }));
       const range = { start: from, end: to };
       return [...own, ...this.externalBusy].filter((busy) => overlaps(busy, range));
+    });
+  }
+
+  eventTitles({ from, to }: CalendarRange): Promise<TitledInterval[]> {
+    return Promise.resolve().then(() => {
+      this.check();
+      return this.titled.filter((event) => overlaps(event, { start: from, end: to }));
     });
   }
 
