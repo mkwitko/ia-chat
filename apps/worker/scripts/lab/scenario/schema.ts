@@ -119,6 +119,8 @@ export const expectedStateSchema = z.strictObject({
 export type ExpectedState = z.infer<typeof expectedStateSchema>;
 
 const turnSchema = z.strictObject({
+  /** H-228: before this turn the professional hands the conversation back to the assistant. */
+  handBack: z.boolean().default(false),
   patientMessages: z.array(z.string().min(1)).min(1),
   expected: z.strictObject({
     intent: z.enum(Intent),

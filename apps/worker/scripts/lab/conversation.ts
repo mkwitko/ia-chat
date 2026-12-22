@@ -73,6 +73,8 @@ export interface ConversationDeps {
   /** FID-05: the agent's event log (claim counts, blocks: names and counts, never text). */
   log?: ((fields: object, message: string) => void) | undefined;
   onBlockedDraft?: AgentDeps['onBlockedDraft'];
+  /** H-228: a scripted scenario goes on after a handoff (its next turn may hand back). */
+  resumeAfterHandoff?: boolean;
 }
 
 export const FailureSource = {
@@ -149,13 +151,18 @@ function labTurnDeps(input: {
   };
 }
 
+const chaosScope = (db: Db, run: LabConversation) => ({
+  db,
+  tenantId: run.seeded.tenantId,
+  conversationId: run.conversationId,
+});
+
 /** The armed mid-turn event, fired just before the model call: a new message or a takeover. */
 async function midTurn({ db, port }: ConversationDeps, run: LabConversation): Promise<void> {
   if (!port.armed) return;
   port.armed = false;
   port.fired = true;
-  const scope = { db, tenantId: run.seeded.tenantId, conversationId: run.conversationId };
-  if (port.chaos === Chaos.takeoverMidTurn) return takeOver(scope);
+  if (port.chaos === Chaos.takeoverMidTurn) return takeOver(chaosScope(db, run));
   run.lines.push({ speaker: Speaker.patient, text: INTERJECTION });
   run.queued.push(
     ...(await deliver(db, run.seeded, [eventsOf(run.seeded, INTERJECTION, new Date())])),
@@ -176,15 +183,10 @@ async function talk({ deps, job, run, turnDeps, advance }: Talk): Promise<EndRea
   for (let turn = 0; turn < maxTurns && message !== null; turn += 1) {
     stopIfOverBudget(deps, run);
     advance(deps.gapMinutes?.(turn) ?? MINUTES_BETWEEN_MESSAGES);
-    const scope = {
-      db: deps.db,
-      tenantId: run.seeded.tenantId,
-      conversationId: run.conversationId,
-    };
-    await takeOfferedSlots(deps.port, scope);
+    await takeOfferedSlots(deps.port, chaosScope(deps.db, run));
     armMidTurn(deps.port, turn);
     await exchange(deps, { run, text: message, turnDeps });
-    if (await handedOff(deps.db, run)) return EndReason.handoff;
+    if (!deps.resumeAfterHandoff && (await handedOff(deps.db, run))) return EndReason.handoff;
     if (turn + 1 === maxTurns) break;
     message = await patientTurn(deps, job, run);
   }

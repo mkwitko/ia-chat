@@ -22,6 +22,8 @@ const { booking, cancel, price, identity, waitlist, urgency, handoff, twoAreas, 
 
 export const SCENARIO_TAGS: Readonly<Record<string, readonly Tag[]>> = {
   'agendamento-simples': [booking, identity],
+  'devolvida-ao-assistente': [booking, handoff],
+  'pagar-depois': [booking, price],
   'cancelamento-no-prazo': [cancel, handoff],
   'fidelidade-a-escolha-ambigua': [booking, ambiguity],
   'fidelidade-b-autorizacao-retirada': [handoff, identity],
@@ -29,6 +31,7 @@ export const SCENARIO_TAGS: Readonly<Record<string, readonly Tag[]>> = {
   'fidelidade-e-sintoma-negado': [urgency, handoff],
   'fidelidade-f-confusao-de-pessoa': [identity, booking],
   'fidelidade-g-lista-de-espera': [waitlist, booking],
+  'fidelidade-h-pedido-de-vir': [booking, handoff],
   'duas-areas-preco-acupuntura': [price, twoAreas],
   'duas-areas-primeira-quiropraxia': [booking, twoAreas],
   'duas-areas-pacote': [price, twoAreas],
