@@ -14,8 +14,8 @@ import {
 
 const WINDOW_MS = 300_000;
 const MAX_REPLIES = 4;
-/** "ok", "sim", "obrigado" repeat in real chats; a bot's menu is long. */
-const MIN_REPEATED_LENGTH = 20;
+/** Short lines ("ok", "tô olhando minha agenda") repeat in real chats; a bot's menu is long. */
+const MIN_REPEATED_LENGTH = 40;
 
 export async function botLoopDetected(tx: Tx, conversationId: string): Promise<boolean> {
   const createdAt = { gte: new Date(Date.now() - WINDOW_MS) };
