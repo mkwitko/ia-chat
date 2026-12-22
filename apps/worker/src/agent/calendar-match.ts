@@ -11,13 +11,20 @@ const LOOKAHEAD_MS = 5_184_000_000; // 60 days
 const LOOKBACK_MS = 7_200_000; // 2 hours: "cheguei" for a visit that just started
 const DEADLINE_MS = 3_000;
 
-/** Day and time of the professional's events that name this client; none on any failure. */
-export async function calendarMentions(context: ToolContext): Promise<string[]> {
-  const { tenantId, contactId, now, timezone } = context;
+/** One of the professional's events whose title names this client (the title stays here). */
+export interface Mention {
+  eventId: string;
+  professionalId: string;
+  start: Date;
+  end: Date;
+}
+
+/** The professional's events that name this client, in time order; none on any failure. */
+export async function calendarMentions(context: ToolContext): Promise<Mention[]> {
+  const { tenantId, contactId, now } = context;
   const calendars = await context.calendar?.(tenantId);
   if (!calendars) return [];
-  const db = readOnly(context.db);
-  const client = await db.withTenant(tenantId, async (tx) => {
+  const client = await readOnly(context.db).withTenant(tenantId, async (tx) => {
     const contact = await tx.contact.findUnique({ where: { id: contactId } });
     const first = contact?.name ? words(contact.name)[0] : undefined;
     if (!contact?.name || !first) return null;
@@ -32,13 +39,26 @@ export async function calendarMentions(context: ToolContext): Promise<string[]> 
     from: new Date(now.getTime() - LOOKBACK_MS),
     to: new Date(now.getTime() + LOOKAHEAD_MS),
   };
-  const links = client.professionals.flatMap(({ id }) => calendars(id) ?? []);
-  const events = (await Promise.all(links.map((link) => titlesOf(link, range)))).flat();
-  return events
-    .filter((event) => namesClient(event.title, client))
+  const linked = client.professionals.flatMap(({ id }) => {
+    const link = calendars(id);
+    return link ? [{ id, link }] : [];
+  });
+  const found = await Promise.all(
+    linked.map(async ({ id, link }) =>
+      (await titlesOf(link, range))
+        .filter((event) => namesClient(event.title, client))
+        .map((event) => ({ eventId: event.id, professionalId: id, ...event })),
+    ),
+  );
+  return found
+    .flat()
     .sort((a, b) => a.start.getTime() - b.start.getTime())
-    .map((event) => whenLabel(event.start, timezone));
+    .map(({ eventId, professionalId, start, end }) => ({ eventId, professionalId, start, end }));
 }
+
+/** Day and time labels of the mentions, for the model. */
+export const mentionLabels = (mentions: readonly Mention[], timezone: string): string[] =>
+  mentions.map((mention) => whenLabel(mention.start, timezone));
 
 function titlesOf(link: CalendarLink, range: { from: Date; to: Date }): Promise<TitledInterval[]> {
   const call = link.provider.eventTitles?.({ calendarId: link.calendarId, ...range });
