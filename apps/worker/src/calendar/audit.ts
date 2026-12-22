@@ -16,11 +16,13 @@ import { AlertEvent, type Alert } from '@app/observability';
 import { notifyOpened } from '../diagnosis/notice.ts';
 import { MS_PER_HOUR } from '../diagnosis/thresholds.ts';
 import type { Deliver } from '../notify/push.ts';
+import { FOLLOWED, followMove } from './follow-move.ts';
 import { Divergence, eventIdOf, findDivergences, type AuditAppointment } from './divergence.ts';
 
 // H-176: every hour, the future appointments of each tenant with Google on are compared with the
 // events we created (E-21). A divergence is stored for the professional to see and fix: a booking
-// is never changed here. The only repair is putting back an event that disappeared, when the
+// is never changed here, except when the professional moved our event in Google (H-225): the
+// appointment follows. The other repair is putting back an event that disappeared, when the
 // appointment is ours, still live and its time is still free, and only once per appointment.
 
 export const AUDIT_HORIZON_DAYS = 30;
@@ -167,9 +169,12 @@ async function reconcile(
   let repaired = 0;
   for (const found of divergent) {
     const finding = findingOf(found, now);
-    if (await repair(deps, found, { tenantId, now, busy })) {
+    const action = (await followMove(db, found, { tenantId, now }))
+      ? FOLLOWED
+      : (await repair(deps, found, { tenantId, now, busy })) && RECREATED;
+    if (action) {
       repaired += 1;
-      const stored = { ...finding, detail: { ...finding.detail, action: RECREATED } };
+      const stored = { ...finding, detail: { ...finding.detail, action } };
       await db.withTenant(tenantId, (tx) => recordResolved(tx, { tenantId, finding: stored, now }));
     } else open.push(finding);
   }
