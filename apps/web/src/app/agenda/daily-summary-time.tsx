@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { FeatureSwitch } from '../features/feature-switch';
 import { FeatureKey, useFeatureOn } from '../features/features-api';
@@ -7,7 +8,15 @@ import { TextField } from '../setup/fields';
 import { CommonCopy } from '../setup/setup-copy';
 import { AvailabilityCopy as Copy } from './agenda-copy';
 import { minuteToTime, timeToMinute } from './agenda-dates';
-import { useAvailability, useSaveDailySummaryTime } from './agenda-api';
+import { Path, useAvailability, useWrite } from './agenda-api';
+
+const DAILY_PATH = '/api/agenda/daily-summary-time';
+const PUT = 'PUT';
+
+const useSaveDailySummaryTime = () =>
+  useWrite([Path.availability], (minute: number) =>
+    api(DAILY_PATH, { method: PUT, body: { minute } }),
+  );
 
 /** H-108: the time of the morning "Seu dia" notification (Conta › Avisos); the on/off switch is here too. */
 export function DailySummary() {
