@@ -12,7 +12,8 @@ import {
   isDone,
   ToolError,
 } from '@app/agent';
-import { calendarMentions } from './calendar-match.ts';
+import { adoptMentions } from './calendar-adopt.ts';
+import { calendarMentions, mentionLabels } from './calendar-match.ts';
 import { proposeOn } from './propose.ts';
 import type { ToolContext } from './tools.ts';
 import { turnOf } from './turn-guard.ts';
@@ -124,14 +125,18 @@ export function listTool(context: ToolContext) {
     description: 'Lista os agendamentos futuros do paciente desta conversa.',
     inputSchema: z.object({}),
     execute: async () => {
-      const upcoming = await listUpcoming(db, { tenantId, contactId, now });
-      const agendamentos = upcoming.map((one) => ({
-        ...appointmentOutput(one, timezone),
-        ...deadlineOutput(one.cancelUntil, { now, timezone }),
-      }));
+      const listed = async () =>
+        (await listUpcoming(db, { tenantId, contactId, now })).map((one) => ({
+          ...appointmentOutput(one, timezone),
+          ...deadlineOutput(one.cancelUntil, { now, timezone }),
+        }));
+      const agendamentos = await listed();
       // H-216: an empty list is not "there is no booking": it may predate the assistant.
       if (agendamentos.length > 0) return { agendamentos };
-      const naAgenda = await calendarMentions(context);
+      const mentions = await calendarMentions(context);
+      // H-230: her future events in Google become her appointments.
+      if (await adoptMentions(context, mentions)) return { agendamentos: await listed() };
+      const naAgenda = mentionLabels(mentions, timezone);
       return {
         agendamentos,
         ...(naAgenda.length > 0 ? { na_agenda_do_profissional: naAgenda } : {}),
