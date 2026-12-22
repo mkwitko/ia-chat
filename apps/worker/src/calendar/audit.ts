@@ -16,7 +16,7 @@ import { AlertEvent, type Alert } from '@app/observability';
 import { notifyOpened } from '../diagnosis/notice.ts';
 import { MS_PER_HOUR } from '../diagnosis/thresholds.ts';
 import type { Deliver } from '../notify/push.ts';
-import { Divergence, findDivergences, type AuditAppointment } from './divergence.ts';
+import { Divergence, eventIdOf, findDivergences, type AuditAppointment } from './divergence.ts';
 
 // H-176: every hour, the future appointments of each tenant with Google on are compared with the
 // events we created (E-21). A divergence is stored for the professional to see and fix: a booking
@@ -49,7 +49,6 @@ export interface CalendarAuditResult {
 
 interface Row extends AuditAppointment {
   professionalId: string;
-  googleEventId: string | null;
 }
 
 interface Divergent {
@@ -112,7 +111,7 @@ function divergencesOf(rows: Row[], events: Map<string, ListedEvent[]>): Diverge
     return findDivergences({ appointments: own, events: listed }).flatMap(
       ({ code, appointmentId }) => {
         const row = own.find((one) => one.id === appointmentId);
-        const event = listed.find((one) => one.id === eventIdFor(appointmentId));
+        const event = row && listed.find((one) => one.id === eventIdOf(row));
         return row ? [{ code, row, event }] : [];
       },
     );

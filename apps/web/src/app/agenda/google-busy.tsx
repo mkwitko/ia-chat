@@ -1,8 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { AgendaCopy as Copy } from './agenda-copy';
 import { timeLabel } from './agenda-dates';
 import { Path, type AgendaView, type GoogleBusyItem } from './agenda-api';
+import { LinkCopy } from './link-copy';
+import { LinkEventSheet } from './link-event-sheet';
 import { ProfessionalTag } from './professional-controls';
 
 // Spec 10, "Agenda": what the professional booked in Google shows with the event's title
@@ -36,8 +40,9 @@ interface BusyRowProps {
   professional?: string | undefined;
 }
 
-/** Muted and not clickable: the time is taken in Google, with what took it. */
+/** Muted: the time is taken in Google, with what took it; a titled event can be linked (H-224). */
 export function GoogleBusyRow({ item, timezone, professional }: Readonly<BusyRowProps>) {
+  const [linking, setLinking] = useState(false);
   return (
     <li className="flex min-h-[48px] items-center gap-3 bg-muted/50 px-4 py-2 text-sm text-muted-foreground">
       <span className="w-14 shrink-0 tabular-nums">{timeLabel(item.startsAt, timezone)}</span>
@@ -48,6 +53,20 @@ export function GoogleBusyRow({ item, timezone, professional }: Readonly<BusyRow
         </span>
         {professional && <ProfessionalTag name={professional} />}
       </span>
+      {item.eventId && (
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setLinking(true);
+            }}
+          >
+            {LinkCopy.action}
+          </Button>
+          <LinkEventSheet item={item} open={linking} onOpenChange={setLinking} />
+        </>
+      )}
     </li>
   );
 }

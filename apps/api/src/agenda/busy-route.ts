@@ -1,9 +1,17 @@
-import { busyBlocks, busyOutsideOwn, type Interval, type TitledInterval } from '@app/core';
+import {
+  busyBlocks,
+  busyOutsideOwn,
+  suggestContact,
+  type Interval,
+  type NamedContact,
+  type TitledInterval,
+} from '@app/core';
 import { AppointmentStatus, type CalendarLink } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
+import type { TenantContext } from '../auth/tenant-guard.ts';
 import { tenantOf } from '../setup/guarded.ts';
 import { rangeQuery, viewRange } from './view-routes.ts';
 
@@ -13,6 +21,8 @@ import { rangeQuery, viewRange } from './view-routes.ts';
 // freeBusy still decides what is busy; without titles the block stays "Ocupado". A separate call so a slow Google never holds the agenda: any
 // failure or a reply past the deadline just leaves the blocks out; a dead token is marked for
 // reconnecting by the link, and the screen's banner says so.
+// H-224: a titled block carries its Google event id and the one patient its title names, if any,
+// so the professional links it to that patient in one tap.
 
 const BUSY_PATH = '/api/agenda/google-busy';
 /** Above the Google client's own 4 s, so a token refresh plus the query still fit. */
@@ -53,7 +63,30 @@ async function googleBusy(request: FastifyRequest, reply: FastifyReply) {
   });
   const window = { from: range.start, to: range.end };
   const lists = await Promise.all(owners.map((owner) => blocksOf(owner, window, own)));
-  return { busy: lists.flat() };
+  const blocks = lists.flat();
+  const contacts = blocks.some((block) => block.title) ? await namedContacts(tenant) : [];
+  return {
+    busy: blocks.map((block) => ({
+      ...block,
+      suggestion: block.title ? suggestionOf(block.title, contacts) : null,
+    })),
+  };
+}
+
+/** ponytail: every named contact per call; a name index when a tenant has thousands. */
+async function namedContacts(tenant: TenantContext): Promise<NamedContact[]> {
+  const rows = await tenant.withTenant((tx) =>
+    tx.contact.findMany({
+      where: { name: { not: null }, personal: false },
+      select: { id: true, name: true },
+    }),
+  );
+  return rows.flatMap(({ id, name }) => (name ? [{ id, name }] : []));
+}
+
+function suggestionOf(title: string, contacts: readonly NamedContact[]) {
+  const found = suggestContact(title, contacts);
+  return found ? { contactId: found.id, name: found.name } : null;
 }
 
 interface OwnRow {
@@ -75,6 +108,7 @@ async function blocksOf(owner: Owner, window: { from: Date; to: Date }, own: Own
       startsAt: block.start,
       endsAt: block.end,
       title: block.title,
+      eventId: block.eventId,
       color: block.color,
     }));
 }

@@ -47,6 +47,10 @@ export interface GoogleBusyItem {
   title?: string | null;
   /** Google's event colour id ("1" to "11"); null for the calendar's colour. */
   color?: string | null;
+  /** H-224: the Google event behind a titled block, to link it to a patient. */
+  eventId?: string | null;
+  /** H-224: the one patient the title names, preselected when linking. */
+  suggestion?: { contactId: string; name: string } | null;
 }
 export interface ProfessionalRef {
   id: string;

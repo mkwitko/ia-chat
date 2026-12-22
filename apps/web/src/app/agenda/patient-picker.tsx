@@ -10,24 +10,32 @@ interface PickerProps {
   onChange: (choice: PatientChoice | null) => void;
 }
 
-/** Existing patient (search by name or phone) or a new one; reports the choice or null. */
-export function PatientPicker({ onChange }: Readonly<PickerProps>) {
+/**
+ * Existing patient (search by name or phone) or a new one; reports the choice or null.
+ * `existingOnly` (H-224, linking a Google event) hides the new-patient form.
+ */
+export function PatientPicker({
+  onChange,
+  existingOnly = false,
+}: Readonly<PickerProps & { existingOnly?: boolean }>) {
   const [creating, setCreating] = useState(false);
   return (
     <fieldset className="grid gap-3">
       <legend className="mb-2 text-sm font-semibold">{Copy.patient}</legend>
       {creating ? <NewPatient onChange={onChange} /> : <FindPatient onChange={onChange} />}
-      <Button
-        type="button"
-        variant="ghost"
-        className="justify-self-start"
-        onClick={() => {
-          onChange(null);
-          setCreating(!creating);
-        }}
-      >
-        {creating ? Copy.existingPatient : Copy.newPatient}
-      </Button>
+      {!existingOnly && (
+        <Button
+          type="button"
+          variant="ghost"
+          className="justify-self-start"
+          onClick={() => {
+            onChange(null);
+            setCreating(!creating);
+          }}
+        >
+          {creating ? Copy.existingPatient : Copy.newPatient}
+        </Button>
+      )}
     </fieldset>
   );
 }

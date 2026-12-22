@@ -23,6 +23,7 @@ export {
 } from './agenda/preference.ts';
 export { fitsWaitlist, rankWaitlist, type WaitlistFilter } from './agenda/waitlist-fit.ts';
 export { busyBlocks, busyOutsideOwn, type BusyBlock } from './agenda/external-busy.ts';
+export { namesClient, suggestContact, words, type NamedContact } from './agenda/name-match.ts';
 export {
   addDays,
   localParts,
