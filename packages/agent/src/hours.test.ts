@@ -35,7 +35,7 @@ describe('hoursLines', () => {
       'Segunda: 09:00 às 12:00 e 14:00 às 18:00',
       'Quarta: 09:00 às 12:00',
       'Sábado: 08:00 às 12:00',
-      'Nos outros dias não há atendimento.',
+      'Nos outros dias não há horários para marcar.',
     ]);
   });
 
@@ -93,7 +93,7 @@ describe('todayLine (H-99)', () => {
     const open = todayLine(tuesday, new Date('2027-01-05T11:30:00Z'), zone);
     expect(open).toMatch(/^Hoje \(terça\) há atendimento das 07:00 às 20:00\./);
     expect(todayLine(tuesday, new Date('2027-01-05T02:30:00Z'), zone)).toBe(
-      'Hoje (segunda) não há atendimento.',
+      'Hoje (segunda) não há horários para marcar.',
     );
     expect(todayLine([], new Date('2027-01-05T11:30:00Z'), zone)).toBeUndefined();
   });

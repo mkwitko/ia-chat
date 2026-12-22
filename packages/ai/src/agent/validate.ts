@@ -120,9 +120,17 @@ function formViolations(text: string, rules: ReplyRules): Violation[] {
     asksWhichItem(text, rules) ? Violation.ambiguousReference : null,
     unasked(text, rules) ? Violation.unaskedPrice : null,
     wrongDeadline(text, rules.facts) ? Violation.wrongDeadline : null,
+    DENIES_DAY.test(text) ? Violation.deniedDay : null,
   ];
   return found.filter((violation) => violation !== null);
 }
+
+/**
+ * H-233 (pilot, 21/12/2026): "PIX CONSULTA" on a Monday got "hoje não há atendimento", but the
+ * professional had seen that patient that day. Never deny that a day has visits.
+ */
+const DENIES_DAY =
+  /\b(?:n[ãa]o\s+(?:h[áa]|tem|teremos|temos|haver[áa])|sem)\s+atendimentos?\b(?!\s+(?:de|sobre|por)\b)/i;
 
 /** H-179: an amount in a reply to a person who never talked about price or payment. */
 const unasked = (text: string, { patientText }: ReplyRules): boolean =>

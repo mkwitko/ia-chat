@@ -13,7 +13,8 @@ const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', '
 // Monday first: how people in Brazil read a week of business hours.
 const SUNDAY = 0;
 const WEEK_ORDER = [...WEEKDAYS.keys()].filter((day) => day !== SUNDAY).concat(SUNDAY);
-const CLOSED_OTHERWISE = 'Nos outros dias não há atendimento.';
+// H-233: "não há atendimento" is never said (the professional books outside the hours too).
+const CLOSED_OTHERWISE = 'Nos outros dias não há horários para marcar.';
 const RANGE_JOIN = ' e ';
 const TIME_LENGTH = 5; // "HH:MM" from an ISO time
 const TIME_START = 11; // index of HH in "1970-01-01THH:MM:SS.sssZ"
@@ -56,7 +57,7 @@ export function todayLine(
   const windows = windowsOf(rules, weekday);
   return windows
     ? `Hoje (${day}) há atendimento das ${windows}. ${TODAY_OPEN}`
-    : `Hoje (${day}) não há atendimento.`;
+    : `Hoje (${day}) não há horários para marcar.`;
 }
 
 const TODAY_OPEN =

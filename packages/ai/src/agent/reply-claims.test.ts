@@ -162,7 +162,7 @@ describe('claims no tool backs (H-118, E)', () => {
 
 describe('consult offered, not made (H-119, lab horario-inexistente)', () => {
   const text =
-    'Aos domingos não há atendimento. Se quiser, posso consultar os horários mais próximos para o serviço que você procura.';
+    'Aos domingos não tenho horário livre. Se quiser, posso consultar os horários mais próximos para o serviço que você procura.';
 
   it('lets the offer to consult through, blocks pretending to consult', () => {
     expect(validateReply(text, rules())).toEqual([]);

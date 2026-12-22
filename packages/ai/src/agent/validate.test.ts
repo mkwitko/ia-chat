@@ -236,4 +236,18 @@ describe("booking link (H-83: only the tool's link)", () => {
   it('leaves other links alone', () => {
     expect(validateReply('Nosso site: https://consultorio.example', rules())).toEqual([]);
   });
+
+  it('H-233: never says a day has no visits', () => {
+    for (const reply of [
+      'Aceitamos Pix, mas hoje não há atendimento.',
+      'Na segunda não tem atendimento.',
+      'Amanhã estamos sem atendimento.',
+    ])
+      expect(validateReply(reply, rules())).toContain(Violation.deniedDay);
+    for (const reply of [
+      'Nesse dia não tenho horário livre para marcar; tenho quarta às 8h.',
+      'Não há atendimento de convênio, só particular.',
+    ])
+      expect(validateReply(reply, rules())).not.toContain(Violation.deniedDay);
+  });
 });
