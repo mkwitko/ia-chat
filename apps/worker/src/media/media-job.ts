@@ -106,12 +106,12 @@ async function fetchAndStore(
   const { bytes, mime } = await download(loaded.info.mediaId);
   const key = mediaKey({ tenantId, messageId, mime });
   await deps.store.put(key, { bytes, mime });
-  // Only the patient's media is worth a model call, and not while the professional has the
-  // conversation (H-215): the file stays stored and playable, the panel just shows it. The
-  // professional's own audio is transcribed always (H-222): it is where bookings get agreed.
+  // Images: only the patient's, and not while the professional has the conversation (H-215).
+  // Audio: always transcribed, the patient's (owner, 22/12/2026, H-232: a reply by audio while the
+  // professional had the chat could not be read) and the professional's (H-222).
   const spend = loaded.fromPatient && !loaded.withHuman;
   const heard =
-    loaded.type === MessageType.audio && (spend || loaded.fromProfessional)
+    loaded.type === MessageType.audio && (loaded.fromPatient || loaded.fromProfessional)
       ? await transcribe(deps, { tenantId, loaded, bytes })
       : undefined;
   const reading =
@@ -131,7 +131,9 @@ async function fetchAndStore(
     state: MediaState.stored,
     ...(heard?.truncated ? { truncated: true } : {}),
     ...(reading ? { reading } : {}),
-    ...(loaded.withHuman && loaded.fromPatient ? { skipped: true } : {}),
+    ...(loaded.type === MessageType.image && loaded.withHuman && loaded.fromPatient
+      ? { skipped: true }
+      : {}),
   };
   await save(deps, { target, loaded, info, text: heard?.text ?? loaded.text });
 }
