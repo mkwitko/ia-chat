@@ -81,14 +81,16 @@ const MS_PER_MINUTE = 60_000;
 /** The professional writing (phone or panel): each message restarts the quiet time. */
 const PROFESSIONAL_ACTIVITY = new Set<string>([ControlReason.ownerEcho, ControlReason.dashboard]);
 
+/** Urgent handoff, and H-220's bot loop (a bot would just loop again after the pause). */
+const NO_RESUME = new Set<string>([ControlReason.safety, ControlReason.system]);
+
 /**
  * H-211 (owner, 21/12/2026): under human control the assistant answers again after the tenant's
  * resume_after_minutes without a professional message (checked at the next patient message).
  * Never for an urgent handoff, nor when the tenant turned it off (null).
  */
 async function pauseUntil(tx: Tx, change: ControlChange): Promise<Date | null> {
-  if (change.to !== ConversationControl.human || change.reason === ControlReason.safety)
-    return null;
+  if (change.to !== ConversationControl.human || NO_RESUME.has(change.reason)) return null;
   const { resumeAfterMinutes } = await tx.tenant.findUniqueOrThrow({
     where: { id: change.tenantId },
     select: { resumeAfterMinutes: true },
