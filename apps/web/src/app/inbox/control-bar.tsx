@@ -6,6 +6,7 @@ import { UNDO_WINDOW_MS, UndoCopy } from '@/components/ui/undo';
 import { Control, useSetControl } from './inbox-api';
 import { ConversationCopy as Copy } from './inbox-copy';
 import { ensureOnline } from './online';
+import { PersonalCopy } from './personal-contact';
 
 const other = (to: Control) => (to === Control.human ? Control.ai : Control.human);
 
@@ -78,10 +79,18 @@ export function ControlBar({
 }
 
 /** Who answers, in one sentence; read with the button, shown under the name from md. */
-export function ControlHint({ control }: Readonly<{ control: Control }>) {
+export function ControlHint({
+  control,
+  personal = false,
+}: Readonly<{ control: Control; personal?: boolean }>) {
   return (
     <p id={HINT_ID} className="truncate text-sm text-muted-foreground max-md:sr-only">
-      {control === Control.human ? Copy.handBackHint : Copy.takeOverHint}
+      {hintOf(control, personal)}
     </p>
   );
+}
+
+function hintOf(control: Control, personal: boolean): string {
+  if (control !== Control.human) return Copy.takeOverHint;
+  return personal ? PersonalCopy.marked : Copy.handBackHint;
 }

@@ -169,6 +169,7 @@ export async function readConversation(tx: Tx, conversationId: string) {
     contactId: row.contactId,
     name: row.contact.name,
     phone: row.contact.phoneE164,
+    personal: row.contact.personal,
     control: row.control,
     state,
     handoffReason: handoffReasonOf({ ...row, needsYou: state === InboxState.needsYou }),

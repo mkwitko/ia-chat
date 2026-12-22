@@ -36,6 +36,8 @@ model Contact {
   preferredPeriod   DayPeriod?     @map("preferred_period")
   /// 0 = Sunday, like availability_rules.weekday.
   preferredWeekdays Int[]          @default([]) @map("preferred_weekdays") @db.SmallInt
+  /// H-221: the professional marked it personal; the assistant never answers it.
+  personal          Boolean        @default(false)
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 

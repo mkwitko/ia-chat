@@ -1,6 +1,15 @@
 import type { MessageContent } from '@app/channels';
 import { asksPrice } from '@app/core';
-import { emitJourneyEvent, JourneyEventKind, JourneySource, type Tx } from '@app/db';
+import {
+  ActorType,
+  ControlReason,
+  ConversationControl,
+  emitJourneyEvent,
+  JourneyEventKind,
+  JourneySource,
+  setControl,
+  type Tx,
+} from '@app/db';
 import { onPatientMessage, type ConversationState } from '../conversation/schedule.ts';
 import { contentColumns } from './message-row.ts';
 import { recordSurveyAnswer } from './satisfaction.ts';
@@ -24,7 +33,32 @@ export async function patientTurn(tx: Tx, said: PatientSaid & { conversation: Co
   const { tenantId, conversation, content, now } = said;
   const answer = { tenantId, contactId: conversation.contactId, content, now };
   if (await recordSurveyAnswer(tx, answer)) return null;
+  if (await keptPersonal(tx, { tenantId, conversation })) return null;
   return onPatientMessage(tx, conversation, now);
+}
+
+/** H-221: a personal contact never gets a turn; a new conversation of it starts with the professional. */
+async function keptPersonal(
+  tx: Tx,
+  {
+    tenantId,
+    conversation,
+  }: { tenantId: string; conversation: ConversationState & { contactId: string } },
+): Promise<boolean> {
+  const contact = await tx.contact.findUniqueOrThrow({
+    where: { id: conversation.contactId },
+    select: { personal: true },
+  });
+  if (!contact.personal) return false;
+  if (conversation.control === ConversationControl.ai)
+    await setControl(tx, {
+      tenantId,
+      conversationId: conversation.id,
+      to: ConversationControl.human,
+      reason: ControlReason.personal,
+      actor: { type: ActorType.system },
+    });
+  return true;
 }
 
 export function patientJourney(tx: Tx, { tenantId, conversation, content, now }: PatientSaid) {

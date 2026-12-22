@@ -69,4 +69,26 @@ describe('conversation control from the panel', () => {
     expect((await control(id, 'robot')).statusCode).toBe(400);
     expect((await control(id, ConversationControl.human, '')).statusCode).toBe(401);
   });
+
+  it('marks a contact personal with no auto-resume, and handing back unmarks it (H-221)', async () => {
+    const id = await newConversation(tenantId);
+    const mark = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/conversations/${id}/control`,
+      payload: { to: ConversationControl.human, personal: true },
+      headers: { cookie },
+    });
+    expect(mark.json()).toEqual({ control: 'human', changed: true });
+    const state = () =>
+      ctx.db.withTenant(tenantId, (tx) =>
+        tx.conversation.findUniqueOrThrow({ where: { id }, include: { contact: true } }),
+      );
+    expect(await state()).toMatchObject({
+      controlReason: 'personal',
+      pauseExpiresAt: null,
+      contact: { personal: true },
+    });
+    await control(id, ConversationControl.ai);
+    expect((await state()).contact.personal).toBe(false);
+  });
 });
