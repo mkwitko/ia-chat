@@ -55,6 +55,8 @@ interface Loaded {
   conversationId: string;
   type: MessageType;
   fromPatient: boolean;
+  /** H-222: the professional's own audio, transcribed so the assistant can read what was agreed. */
+  fromProfessional: boolean;
   /** H-215: with the professional, no model call is made on the media. */
   withHuman: boolean;
   text: string | null;
@@ -86,6 +88,7 @@ async function load(db: Db, { tenantId, messageId }: Target): Promise<Loaded | n
     conversationId: row.conversationId,
     type: row.type,
     fromPatient: row.author === MessageAuthor.patient,
+    fromProfessional: row.author === MessageAuthor.human,
     withHuman: row.conversation.control === ConversationControl.human,
     text: row.text,
     info,
@@ -104,10 +107,11 @@ async function fetchAndStore(
   const key = mediaKey({ tenantId, messageId, mime });
   await deps.store.put(key, { bytes, mime });
   // Only the patient's media is worth a model call, and not while the professional has the
-  // conversation (H-215): the file stays stored and playable, the panel just shows it.
+  // conversation (H-215): the file stays stored and playable, the panel just shows it. The
+  // professional's own audio is transcribed always (H-222): it is where bookings get agreed.
   const spend = loaded.fromPatient && !loaded.withHuman;
   const heard =
-    loaded.type === MessageType.audio && spend
+    loaded.type === MessageType.audio && (spend || loaded.fromProfessional)
       ? await transcribe(deps, { tenantId, loaded, bytes })
       : undefined;
   const reading =
