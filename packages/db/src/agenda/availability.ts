@@ -59,7 +59,7 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
   const { professionalId, from, to, calendar, forContactId, ...query } = window;
   const longest = window.durationMinutes * MS_PER_MINUTE;
   const end = new Date(to.getTime() + longest);
-  const [rules, timeOffs, booked, externalBusy, held, exceptions] = await Promise.all([
+  const [rules, timeOffs, booked, externalBusy, held, exceptions, step] = await Promise.all([
     tx.availabilityRule.findMany({ where: { professionalId } }),
     tx.timeOff.findMany({ where: { professionalId, startsAt: { lt: to }, endsAt: { gt: from } } }),
     tx.appointment.findMany({
@@ -75,6 +75,7 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
       ? heldSlots(tx, { from, to: end, now: window.now, exceptContactId: forContactId })
       : [],
     loadExceptions(tx, { professionalId, from, to }),
+    startStepOf(tx, professionalId),
   ]);
   return availableSlots({
     rules: rules.map(toRule),
@@ -85,10 +86,20 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
     ],
     externalBusy,
     ...exceptions,
+    startStepMinutes: step,
     from,
     to,
     ...query,
   });
+}
+
+/** H-226: the tenant's start step (0 = follow the service duration). */
+async function startStepOf(tx: Tx, professionalId: string): Promise<number> {
+  const found = await tx.professional.findUnique({
+    where: { id: professionalId },
+    select: { tenant: { select: { slotStartStepMinutes: true } } },
+  });
+  return found?.tenant.slotStartStepMinutes ?? 0;
 }
 
 function toRule(rule: {

@@ -36,6 +36,8 @@ export interface SlotQuery {
   /** Read-only input from the Google sync (E-21). */
   externalBusy: readonly Interval[];
   durationMinutes: number;
+  /** H-226: starts every N minutes from the window start; 0/absent = follow the service duration. */
+  startStepMinutes?: number;
   /** Slots start inside [from, to). */
   from: Date;
   to: Date;
@@ -100,7 +102,7 @@ function rulesOf(query: SlotQuery, day: LocalDate): AvailabilityRule[] {
 }
 
 /**
- * Slots sit on a grid from the window start (duration + interval apart).
+ * Slots sit on a grid from the window start: `startStepMinutes` apart (H-226), else duration + interval.
  * ponytail: a booking off the grid blocks the slots it touches but does not shift the grid.
  */
 function ruleSlots(query: SlotQuery, { rule, day }: { rule: AvailabilityRule; day: LocalDate }) {
@@ -109,7 +111,9 @@ function ruleSlots(query: SlotQuery, { rule, day }: { rule: AvailabilityRule; da
   const earliest = now.getTime() + rule.minNoticeMinutes * MS_PER_MINUTE;
   const latest = now.getTime() + rule.maxAdvanceDays * MS_PER_DAY;
   const windowEnd = zonedToUtc(day, rule.endMinute, timezone).getTime();
-  const step = length + rule.slotIntervalMinutes * MS_PER_MINUTE;
+  const step = query.startStepMinutes
+    ? query.startStepMinutes * MS_PER_MINUTE
+    : length + rule.slotIntervalMinutes * MS_PER_MINUTE;
   const slots: Interval[] = [];
   for (
     let start = zonedToUtc(day, rule.startMinute, timezone).getTime();

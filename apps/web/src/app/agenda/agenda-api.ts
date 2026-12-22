@@ -6,7 +6,6 @@ import { api } from '@/lib/api';
 
 export const TimeOffKind = { block: 'block', vacation: 'vacation' } as const;
 export type TimeOffKind = (typeof TimeOffKind)[keyof typeof TimeOffKind];
-
 export const CreatedBy = { ai: 'ai', human: 'human', link: 'link' } as const;
 export const CalendarSync = { failed: 'failed' } as const;
 
@@ -87,6 +86,7 @@ export interface AvailabilityView {
   timezone: string;
   nightlySummaryMinute: number;
   dailySummaryMinute: number;
+  slotStartStepMinutes: number;
   professionalId: string | null;
   rules: RuleWindow[];
 }
@@ -115,7 +115,6 @@ export const Path = {
   slots: '/api/agenda/slots',
   appointments: '/api/agenda/appointments',
   summary: '/api/agenda/summary-time',
-  dailySummary: '/api/agenda/daily-summary-time',
   patients: '/api/patients',
   availability: '/api/availability',
   timeOffs: '/api/time-offs',
@@ -168,7 +167,7 @@ export const useTimeOffs = (professionalId?: string) =>
   });
 
 /** One mutation per action; every query under the same base is reloaded after. */
-function useWrite<T>(bases: string[], call: (input: T) => Promise<unknown>) {
+export function useWrite<T>(bases: string[], call: (input: T) => Promise<unknown>) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: call,
@@ -209,10 +208,6 @@ export const useSaveRules = (professionalId?: string) =>
 export const useSaveSummaryTime = () =>
   useWrite([Path.availability], (minute: number) =>
     api(Path.summary, { method: Method.put, body: { minute } }),
-  );
-export const useSaveDailySummaryTime = () =>
-  useWrite([Path.availability], (minute: number) =>
-    api(Path.dailySummary, { method: Method.put, body: { minute } }),
   );
 export const useCreateTimeOff = (professionalId?: string) =>
   useWrite([Path.timeOffs, Path.agenda], (body: TimeOffInput) =>

@@ -7,6 +7,7 @@ import { ClinicCopy, EditorCopy } from '../clinic/clinic-copy';
 import { CommonCopy } from '../setup/setup-copy';
 import { useAvailability } from './agenda-api';
 import { useExceptions } from './exceptions-api';
+import { SlotStep } from './slot-step';
 import { RulesEditor } from './rules-editor';
 import { useProfessionals } from '../profile/profile-api';
 import { PROFESSIONAL_PARAM } from './professional-api';
@@ -103,6 +104,7 @@ export function HoursEditor() {
           />
         </section>
       )}
+      {availability.data && <SlotStep />}
       <SubPages rows={subPagesOf(chooser)} />
     </EditorScreen>
   );

@@ -93,6 +93,17 @@ describe('availability rules', () => {
     const forbidden = await call('PUT', '/api/agenda/summary-time', { minute: 600 }, receptionist);
     expect(forbidden.statusCode).toBe(403);
   });
+
+  it('saves the slot start step for the owner and refuses odd values (H-226)', async () => {
+    expect((await call('PUT', '/api/agenda/slot-step', { minutes: 30 })).statusCode).toBe(200);
+    expect((await call('GET', '/api/availability')).json()).toMatchObject({
+      slotStartStepMinutes: 30,
+    });
+    expect((await call('PUT', '/api/agenda/slot-step', { minutes: 25 })).statusCode).toBe(400);
+    const forbidden = await call('PUT', '/api/agenda/slot-step', { minutes: 15 }, receptionist);
+    expect(forbidden.statusCode).toBe(403);
+    await call('PUT', '/api/agenda/slot-step', { minutes: 0 });
+  });
 });
 
 describe('manual booking (RF-48)', () => {

@@ -99,6 +99,31 @@ describe('availableSlots', () => {
     expect(starts(q).slice(0, 2)).toEqual(['2027-01-04T12:00:00.000Z', '2027-01-04T12:45:00.000Z']);
   });
 
+  it('starts every step minutes from the window start (H-226)', () => {
+    const q = query({ durationMinutes: 40, startStepMinutes: 30 });
+    expect(starts(q).slice(0, 3)).toEqual([
+      '2027-01-04T12:00:00.000Z',
+      '2027-01-04T12:30:00.000Z',
+      '2027-01-04T13:00:00.000Z',
+    ]);
+  });
+
+  it('a 40-min booking at 9:00 hides 9:30 and leaves 10:00', () => {
+    const start = new Date('2027-01-04T12:00:00Z');
+    const booked = { start, end: new Date(start.getTime() + 40 * 60_000) };
+    const q = query({ durationMinutes: 40, startStepMinutes: 30, appointments: [booked] });
+    expect(starts(q).slice(0, 2)).toEqual(['2027-01-04T13:00:00.000Z', '2027-01-04T13:30:00.000Z']);
+  });
+
+  it('keeps every slot inside the window with a step', () => {
+    const q = query({
+      durationMinutes: 40,
+      startStepMinutes: 30,
+      rules: [rule({ endMinute: 10 * 60 + 30 })],
+    });
+    expect(starts(q).at(-1)).toBe('2027-01-04T12:30:00.000Z');
+  });
+
   it('merges several windows of the same weekday', () => {
     const afternoon = rule({ startMinute: 14 * 60, endMinute: 15 * 60 });
     expect(starts(query({ rules: [rule(), afternoon] })).at(-1)).toBe('2027-01-04T17:00:00.000Z');
