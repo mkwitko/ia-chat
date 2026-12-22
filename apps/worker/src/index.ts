@@ -43,6 +43,7 @@ import { startCalendarAudit } from './calendar/audit-wiring.ts';
 import { startDiagnosis } from './diagnosis/wiring.ts';
 import { startPaidNotice } from './payments/paid-notice.ts';
 import { startTemplateSync } from './templates/wiring.ts';
+import { startChatReschedule } from './reschedule/wiring.ts';
 
 const WORKER_READY = 'worker ready';
 const RECONCILE_CODE = 'no_status_after_1h';
@@ -87,10 +88,7 @@ for (const queue of QUEUES) {
   });
 }
 
-const appLog = {
-  warn: log.warn.bind(log),
-  info: log.info.bind(log),
-};
+const appLog = { warn: log.warn.bind(log), info: log.info.bind(log) };
 const notifier = startNotifier({ db, nodeEnv: env.NODE_ENV, source: process.env, log: appLog });
 const notifySetup = { db, nodeEnv: env.NODE_ENV, source: process.env, log: appLog };
 const deliver = startDelivery(notifySetup);
@@ -100,6 +98,8 @@ const remind = (tenantId: string, reason: NotifyReason) => (conversationId: stri
   });
 };
 
+// H-227: the professional rescheduled in the chat: the appointment follows ("Desfazer").
+const armReschedule = await startChatReschedule({ ...notifySetup, boss, alert });
 await workTenantQueue({
   boss,
   db,
@@ -109,6 +109,7 @@ await workTenantQueue({
       alert,
       scheduleTurn: turnScheduler(boss),
       scheduleMedia: mediaScheduler(boss),
+      armReschedule,
       notifyUsage: (tenantId, { reason, conversationId }) => {
         remind(tenantId, reason)(conversationId);
       },

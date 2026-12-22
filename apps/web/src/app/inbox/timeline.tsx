@@ -16,6 +16,7 @@ import { LearnDialog } from './learn-dialog';
 import { LearnCopy } from './learn-copy';
 import type { LearnTarget } from './learn-api';
 import { MessageMedia } from './message-media';
+import { RescheduleNotice, type ChatRescheduleView } from './chat-reschedule';
 import { PersonalCopy } from './personal-contact';
 import { AuthorCopy, ConversationCopy as Copy, TypePreview } from './inbox-copy';
 
@@ -29,18 +30,27 @@ const Reason = {
   personal: 'personal',
 } as const;
 const AUDIO = 'audio';
-const Kind = { message: 'message', event: 'event' } as const;
+const Kind = { message: 'message', event: 'event', move: 'move' } as const;
 
 type Entry =
   | { kind: typeof Kind.message; at: string; message: MessageView }
-  | { kind: typeof Kind.event; at: string; event: ControlEvent };
+  | { kind: typeof Kind.event; at: string; event: ControlEvent }
+  | { kind: typeof Kind.move; at: string; move: ChatRescheduleView };
 
-function entriesOf({ messages, events }: Pick<ConversationDetail, 'messages' | 'events'>): Entry[] {
+type Sources = Pick<ConversationDetail, 'messages' | 'events' | 'reschedules'>;
+
+function entriesOf({ messages, events, reschedules }: Sources): Entry[] {
   const all: Entry[] = [
     ...messages.map((message): Entry => ({ kind: Kind.message, at: message.at, message })),
     ...events.map((event): Entry => ({ kind: Kind.event, at: event.at, event })),
+    ...reschedules.map((move): Entry => ({ kind: Kind.move, at: move.at, move })),
   ];
   return all.sort((a, b) => a.at.localeCompare(b.at));
+}
+
+function keyOf(entry: Entry): string {
+  if (entry.kind === Kind.message) return entry.message.id;
+  return entry.kind === Kind.move ? entry.move.id : `event-${entry.at}`;
 }
 
 function eventText({ to, reason }: ControlEvent): string {
@@ -64,7 +74,7 @@ function EmptyTimeline() {
   );
 }
 
-type TimelineProps = Pick<ConversationDetail, 'id' | 'messages' | 'events'>;
+type TimelineProps = Sources & { id: string; name: string };
 
 export function Timeline(props: Readonly<TimelineProps>) {
   const entries = entriesOf(props);
@@ -78,16 +88,15 @@ export function Timeline(props: Readonly<TimelineProps>) {
       {/* initial={false}: the history shows at once, only messages that arrive slide in. */}
       <AnimatePresence initial={false}>
         {entries.map((entry) => (
-          <RiseItem
-            key={entry.kind === Kind.message ? entry.message.id : `event-${entry.at}`}
-            className="grid"
-          >
-            {entry.kind === Kind.message ? (
-              <Bubble message={entry.message} onLearn={learn} />
-            ) : (
+          <RiseItem key={keyOf(entry)} className="grid">
+            {entry.kind === Kind.message && <Bubble message={entry.message} onLearn={learn} />}
+            {entry.kind === Kind.event && (
               <p className="justify-self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground">
                 {eventText(entry.event)} às {shortTime(entry.at)}
               </p>
+            )}
+            {entry.kind === Kind.move && (
+              <RescheduleNotice conversationId={props.id} name={props.name} item={entry.move} />
             )}
           </RiseItem>
         ))}

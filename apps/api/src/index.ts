@@ -1,6 +1,7 @@
 import { aiConfigured, createEnvGateway, dbUsageStore, markedStore } from '@app/ai';
 import { AsaasClient, NodeEnv, resendEmailSender, resendKeyFor } from '@app/core';
 import {
+  chatRescheduleArmer,
   createDb,
   HANDOFF_REMINDER_DELAY_MS,
   HANDOFF_REMINDER_QUEUE,
@@ -74,6 +75,7 @@ const app = buildApp({
   db,
   enqueueInbound,
   remindHandoff,
+  armReschedule: chatRescheduleArmer(boss),
   notifyPatientPaid,
   ...(resendKey ? { email: resendEmailSender(resendKey) } : {}),
   ...(env.ASAAS_API_KEY

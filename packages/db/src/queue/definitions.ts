@@ -96,6 +96,9 @@ export const TEMPLATE_STATUS_QUEUE: QueueDefinition = { name: 'templates.status'
 /** H-214: daily (and at worker start), submits a new default to the tenants that are behind it. */
 export const TEMPLATE_DEFAULTS_QUEUE: QueueDefinition = { name: 'templates.defaults' };
 
+/** H-227: after the professional writes, a quiet wait, then "did they agree a new time?". */
+export const CHAT_RESCHEDULE_QUEUE: QueueDefinition = { name: 'agenda.chat_reschedule' };
+
 /** Every queue the app uses, created by `pnpm db:migrate` with our retry defaults. Stages add theirs here. */
 export const QUEUES: readonly QueueDefinition[] = [
   INBOUND_QUEUE,
@@ -122,4 +125,5 @@ export const QUEUES: readonly QueueDefinition[] = [
   TEMPLATE_STATUS_QUEUE,
   TEMPLATE_DEFAULTS_QUEUE,
   PATIENT_PAID_QUEUE,
+  CHAT_RESCHEDULE_QUEUE,
 ];

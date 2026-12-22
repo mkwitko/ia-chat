@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import type { ChatRescheduleView } from './chat-reschedule';
 
 // Mirrors the API (apps/api/src/conversations/view.ts); the web does not import server code.
 
@@ -103,6 +104,8 @@ export interface ConversationDetail extends Omit<ConversationSummary, 'lastMessa
   draft: PendingDraft | null;
   messages: MessageView[];
   events: ControlEvent[];
+  /** H-227: moves the professional's chat made (oldest first). */
+  reschedules: ChatRescheduleView[];
 }
 
 export const JourneyStage = {
@@ -121,7 +124,7 @@ export type JourneyStage = (typeof JourneyStage)[keyof typeof JourneyStage];
 const BASE = '/api/conversations';
 const POST = 'POST';
 export const LIST_KEY = ['conversations'];
-const detailKey = (id: string) => ['conversation', id];
+export const detailKey = (id: string) => ['conversation', id];
 
 export function useConversations() {
   return useQuery({ queryKey: LIST_KEY, queryFn: () => api<ConversationSummary[]>(BASE) });

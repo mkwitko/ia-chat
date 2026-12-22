@@ -8,7 +8,7 @@ import {
   type WahaConfig,
 } from '@app/channels';
 import { NodeEnv, channelTokenReader, whatsappSignupConfig, type BillingProvider } from '@app/core';
-import type { Db } from '@app/db';
+import type { ChatRescheduleArmer, Db } from '@app/db';
 import type { Alert } from '@app/observability';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAssistantSettingsRoutes } from './assistant/settings-routes.ts';
@@ -95,6 +95,8 @@ export interface AppDeps extends HealthDeps {
   send?: ChannelSend;
   /** RF-36: queues the handoff reminder after an approved draft hands off; absent in tests. */
   remindHandoff?: RemindHandoff;
+  /** H-227: arms the chat reschedule check after the professional writes; absent in tests. */
+  armReschedule?: ChatRescheduleArmer | undefined;
   /** Sends approved templates (reactivation, H-57). Defaults like `send`. */
   sendTemplate?: ChannelSendTemplate;
   /** Model access of the simulator (spec 10); without it the simulator answers 503. */
@@ -163,16 +165,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 }
 
 /** The inbox: thread, drafts, sending as the professional, and the patient's media (E-10). */
-function registerInbox(
-  app: FastifyInstance,
-  {
-    env,
-    send,
-    sendTemplate,
-    mediaStore,
-    remindHandoff,
-  }: Pick<AppDeps, 'env' | 'send' | 'sendTemplate' | 'mediaStore' | 'remindHandoff'>,
-): void {
+function registerInbox(app: FastifyInstance, deps: AppDeps): void {
+  const { env, send, sendTemplate, mediaStore, remindHandoff, armReschedule } = deps;
   const config = {
     accessToken: env.META_ACCESS_TOKEN,
     readChannelToken: channelTokenReader(env.META_TOKEN_KEY),
@@ -182,7 +176,8 @@ function registerInbox(
       app.log.info(fields, message);
     },
   };
-  registerInboxRoutes(app, { send: send ?? createChannelSender(config), remindHandoff });
+  const inbox = { send: send ?? createChannelSender(config), remindHandoff, armReschedule };
+  registerInboxRoutes(app, inbox);
   registerReactivationRoutes(app, { sendTemplate: sendTemplate ?? createTemplateSender(config) });
   const store = mediaStore ?? mediaStoreOf(env);
   registerMediaRoute(app, store);

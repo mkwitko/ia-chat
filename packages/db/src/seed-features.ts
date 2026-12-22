@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  ChatRescheduleOutcome,
   ContactFactKind,
   DayPeriod,
   DiagnosisKind,
@@ -192,4 +193,29 @@ export async function seedExtras(tx: Tx, ids: { tenantId: string; contactId: str
   await tx.satisfactionResponse.create({
     data: { tenantId: ids.tenantId, contactId: ids.contactId, appointmentId: visit.id, score: 3 },
   });
+  await seedChatReschedule(tx, { ...ids, visit });
+}
+
+/** H-227: one move the professional's chat made. */
+async function seedChatReschedule(
+  tx: Tx,
+  { tenantId, contactId, visit }: { tenantId: string; contactId: string; visit: Visit },
+) {
+  const conversation = await tx.conversation.findFirstOrThrow({ where: { contactId } });
+  await tx.chatReschedule.create({
+    data: {
+      tenantId,
+      contactId,
+      conversationId: conversation.id,
+      fromAppointmentId: visit.id,
+      fromStartsAt: visit.startsAt,
+      toStartsAt: visit.startsAt,
+      outcome: ChatRescheduleOutcome.failed,
+    },
+  });
+}
+
+interface Visit {
+  id: string;
+  startsAt: Date;
 }

@@ -78,6 +78,9 @@ export { findPendingDraft, type PendingDraft } from './conversation/draft.ts';
 export * from './agenda/appointments.ts';
 export { adoptCalendarEvent, type AdoptRequest } from './agenda/adopt.ts';
 export { followCalendarTime, type FollowRequest } from './agenda/follow-calendar.ts';
+export { moveFromChat, type ChatMoveRequest } from './agenda/chat-reschedule.ts';
+export * from './agenda/chat-reschedule-undo.ts';
+export * from './queue/chat-reschedule-arm.ts';
 export {
   calendarAccessToken,
   createCalendarResolver,
