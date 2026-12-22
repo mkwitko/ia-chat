@@ -7,7 +7,7 @@ import {
   type MessageContent,
 } from '@app/channels';
 import { MAX_MEDIA_ATTEMPTS, MediaState, readMediaInfo } from '@app/core';
-import { ConversationControl, FeatureKey, createDb } from '@app/db';
+import { ConversationControl, FeatureKey, MessageAuthor, createDb } from '@app/db';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { applyInboundEvents } from '../inbound/apply.ts';
 import type { TurnRequest } from '../conversation/schedule.ts';
@@ -117,6 +117,26 @@ describe('media job (E-10, RF-24)', () => {
     expect(fake.puts).toHaveLength(1);
     expect(after.text).toBeNull();
     expect(readMediaInfo(after.media)).toMatchObject({ state: MediaState.stored, skipped: true });
+  });
+
+  it("H-222: the professional's own audio is transcribed even with them in control", async () => {
+    const scope = await setup();
+    const fake = fakes();
+    const { messageId } = await scope.receive(audio);
+    const row = await scope.message(messageId);
+    await db.withTenant(scope.tenantId, async (tx) => {
+      await tx.message.update({ where: { id: messageId }, data: { author: MessageAuthor.human } });
+      await tx.conversation.update({
+        where: { id: row.conversationId },
+        data: { control: ConversationControl.human },
+      });
+    });
+    await processMedia(fake.deps, { tenantId: scope.tenantId, messageId });
+    const after = await scope.message(messageId);
+    expect(fake.deps.transcribe).toHaveBeenCalledOnce();
+    expect(after.text).toBe('quero marcar uma avaliação');
+    expect(readMediaInfo(after.media)).not.toHaveProperty('skipped');
+    expect(fake.turns).toHaveLength(0);
   });
 
   it('stores audio under the tenant prefix and puts the transcript in the message text', async () => {

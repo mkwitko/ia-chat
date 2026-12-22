@@ -12,6 +12,7 @@ import {
   isDone,
   ToolError,
 } from '@app/agent';
+import { calendarMentions } from './calendar-match.ts';
 import { proposeOn } from './propose.ts';
 import type { ToolContext } from './tools.ts';
 import { turnOf } from './turn-guard.ts';
@@ -113,10 +114,11 @@ export function confirmTool(context: ToolContext) {
 }
 
 const NO_BOOKING_NOTE =
-  'Nenhum agendamento no sistema. Pode ter sido combinado direto com o profissional antes do assistente: não diga que não existe, que não está marcado nem que não há atendimento nesse dia; se a pessoa quer marcar, trocar ou remarcar, siga o fluxo normal: ofereça os horários livres no dia ou período que ela pediu (consultar_horarios) e agende o que ela escolher; se só pergunta se está marcado ou quer confirmar, procure no histórico uma mensagem "[o profissional respondeu]" com o dia e a hora e responda com base nela; sem isso, ou para cancelar, diga que vai confirmar com o profissional e chame transferir_para_humano.';
+  'Nenhum agendamento no sistema. Pode ter sido combinado direto com o profissional antes do assistente: não diga que não existe, que não está marcado nem que não há atendimento nesse dia; se a pessoa quer marcar, trocar ou remarcar, siga o fluxo normal: ofereça os horários livres no dia ou período que ela pediu (consultar_horarios) e agende o que ela escolher; se só pergunta se está marcado ou quer confirmar e na_agenda_do_profissional trouxer dia e hora, diga que está na agenda nesse dia e hora (sem chamar confirmar_presenca nem cancelar); senão, procure no histórico uma mensagem "[o profissional respondeu]" com o dia e a hora e responda com base nela; sem isso, ou para cancelar, diga que vai confirmar com o profissional e chame transferir_para_humano.';
 
 /** H-125: a read tool; every query it runs is read-only. */
-export function listTool({ db: writer, tenantId, contactId, now, timezone }: ToolContext) {
+export function listTool(context: ToolContext) {
+  const { db: writer, tenantId, contactId, now, timezone } = context;
   const db = readOnly(writer);
   return tool({
     description: 'Lista os agendamentos futuros do paciente desta conversa.',
@@ -128,9 +130,13 @@ export function listTool({ db: writer, tenantId, contactId, now, timezone }: Too
         ...deadlineOutput(one.cancelUntil, { now, timezone }),
       }));
       // H-216: an empty list is not "there is no booking": it may predate the assistant.
-      return agendamentos.length > 0
-        ? { agendamentos }
-        : { agendamentos, observacao: NO_BOOKING_NOTE };
+      if (agendamentos.length > 0) return { agendamentos };
+      const naAgenda = await calendarMentions(context);
+      return {
+        agendamentos,
+        ...(naAgenda.length > 0 ? { na_agenda_do_profissional: naAgenda } : {}),
+        observacao: NO_BOOKING_NOTE,
+      };
     },
   });
 }
