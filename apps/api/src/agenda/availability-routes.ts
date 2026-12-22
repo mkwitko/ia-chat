@@ -21,6 +21,7 @@ import {
 const PATH = '/api/availability';
 const SUMMARY_PATH = '/api/agenda/summary-time';
 const DAILY_PATH = '/api/agenda/daily-summary-time';
+const STEP_PATH = '/api/agenda/slot-step';
 const ENTITY = 'availability';
 const TENANT_ENTITY = 'tenant_agenda';
 const LAST_WEEKDAY = 6;
@@ -49,6 +50,15 @@ const putSchema = z
   .object({ rules: z.array(ruleSchema).max(MAX_RULES), professionalId: z.uuid().optional() })
   .strict()
   .refine((body) => validWindows(body.rules));
+/** H-226: 0 = follow the service duration; otherwise offered starts every N minutes. */
+const QUARTER = 15;
+const THIRD = 20;
+const HALF = 30;
+const HOUR = 60;
+const SLOT_STEPS = [0, QUARTER, THIRD, HALF, HOUR] as const;
+const stepSchema = z
+  .object({ minutes: z.union(SLOT_STEPS.map((step) => z.literal(step))) })
+  .strict();
 const summarySchema = z
   .object({
     minute: z
@@ -64,6 +74,7 @@ export function registerAvailabilityRoutes(app: FastifyInstance): void {
   app.put(PATH, manage, replaceRules);
   app.put(SUMMARY_PATH, manage, saveSummaryTime);
   app.put(DAILY_PATH, manage, saveDailyTime);
+  app.put(STEP_PATH, manage, saveSlotStep);
 }
 
 const at = (minute: number) => new Date(minute * MS_PER_MINUTE);
@@ -78,7 +89,12 @@ function readAvailability(request: FastifyRequest, reply: FastifyReply) {
     const [tenant, rules] = await Promise.all([
       tx.tenant.findUniqueOrThrow({
         where: { id: tenantId },
-        select: { timezone: true, nightlySummaryMinute: true, dailySummaryMinute: true },
+        select: {
+          timezone: true,
+          nightlySummaryMinute: true,
+          dailySummaryMinute: true,
+          slotStartStepMinutes: true,
+        },
       }),
       professional
         ? tx.availabilityRule.findMany({
@@ -91,6 +107,7 @@ function readAvailability(request: FastifyRequest, reply: FastifyReply) {
       timezone: tenant.timezone,
       nightlySummaryMinute: tenant.nightlySummaryMinute,
       dailySummaryMinute: tenant.dailySummaryMinute,
+      slotStartStepMinutes: tenant.slotStartStepMinutes,
       professionalId: professional?.id ?? null,
       rules: rules.map((rule) => ({
         weekday: rule.weekday,
@@ -172,5 +189,25 @@ async function saveDailyTime(request: FastifyRequest, reply: FastifyReply) {
       after: { dailySummaryMinute: body.minute },
     });
     return { dailySummaryMinute: body.minute };
+  });
+}
+
+/** H-226: how often a start is offered (a tenant-wide setting, read by every slot search). */
+async function saveSlotStep(request: FastifyRequest, reply: FastifyReply) {
+  const input = parsed(request, reply, stepSchema);
+  if (!input) return reply;
+  const { tenant, body } = input;
+  return tenant.withTenant(async (tx) => {
+    await tx.tenant.update({
+      where: { id: tenant.tenantId },
+      data: { slotStartStepMinutes: body.minutes },
+    });
+    await audit(tx, tenant, {
+      entity: TENANT_ENTITY,
+      entityId: tenant.tenantId,
+      action: AuditAction.update,
+      after: { slotStartStepMinutes: body.minutes },
+    });
+    return { slotStartStepMinutes: body.minutes };
   });
 }
