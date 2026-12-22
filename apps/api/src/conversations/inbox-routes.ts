@@ -1,4 +1,5 @@
 import type { ChannelSend } from '@app/channels';
+import { listChatReschedules, type ChatRescheduleArmer } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { requireTenant } from '../auth/tenant-guard.ts';
@@ -35,6 +36,7 @@ export type RemindHandoff = (scope: {
 interface InboxDeps {
   send: ChannelSend;
   remindHandoff?: RemindHandoff | undefined;
+  armReschedule?: ChatRescheduleArmer | undefined;
 }
 
 /** Inbox for the panel (spec 10, "Conversas"): list, detail, send, draft decisions. Any member. */
@@ -45,7 +47,7 @@ export function registerInboxRoutes(app: FastifyInstance, deps: InboxDeps): void
   );
   app.get(CONVERSATION_PATH, guard, detail);
   app.post(READ_PATH, guard, markRead);
-  app.post(MESSAGES_PATH, guard, (request, reply) => outbound(request, reply, deps.send));
+  app.post(MESSAGES_PATH, guard, (request, reply) => outbound(request, reply, deps));
   app.post(DRAFT_PATH, guard, (request, reply) => draft(request, reply, deps));
   // H-79: the professional's reply as an answer, and "Resposta errada" (assistant managers only).
   registerLearningRoutes(app);
@@ -61,7 +63,13 @@ async function detail(request: FastifyRequest, reply: FastifyReply) {
   const tenant = request.tenant;
   if (!params.success || !tenant) return invalid(reply);
   // RLS: another tenant's conversation is simply not found.
-  const found = await tenant.withTenant((tx) => readConversation(tx, params.data.id));
+  const conversationId = params.data.id;
+  const found = await tenant.withTenant(async (tx) => {
+    const read = await readConversation(tx, conversationId);
+    // H-227: the moves the professional's chat made, with "Desfazer".
+    const now = new Date();
+    return read && { ...read, reschedules: await listChatReschedules(tx, { conversationId, now }) };
+  });
   return found ?? notFound(reply);
 }
 
@@ -75,16 +83,18 @@ async function markRead(request: FastifyRequest, reply: FastifyReply) {
   return count === 0 ? notFound(reply) : { read: true };
 }
 
-async function outbound(request: FastifyRequest, reply: FastifyReply, send: ChannelSend) {
+async function outbound(request: FastifyRequest, reply: FastifyReply, deps: InboxDeps) {
   const params = paramsSchema.safeParse(request.params);
   const body = messageSchema.safeParse(request.body);
   const tenant = request.tenant;
   if (!params.success || !body.success || !tenant) return invalid(reply);
   const who = { tenantId: tenant.tenantId, userId: tenant.userId, conversationId: params.data.id };
   const result = await attempt(reply, () =>
-    tenant.withTenant((tx) => sendFromPanel(tx, { who, text: body.data.text, send })),
+    tenant.withTenant((tx) => sendFromPanel(tx, { who, text: body.data.text, send: deps.send })),
   );
-  return result === undefined ? reply : answer(reply, result);
+  if (result === undefined) return reply;
+  if (result === OutboundResult.sent) await deps.armReschedule?.({ ...who, at: new Date() });
+  return answer(reply, result);
 }
 
 async function draft(request: FastifyRequest, reply: FastifyReply, deps: InboxDeps) {

@@ -173,6 +173,7 @@ model Tenant {
   serviceDiscounts       ServiceDiscount[]
   imageReadings          ImageReading[]
   referralCredits        ReferralCredit[]
+  chatReschedules        ChatReschedule[]
 
   @@index([referredByTenantId])
   @@map("tenants")

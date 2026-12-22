@@ -6,9 +6,9 @@ import {
   resolveContact,
   type InboundEvent,
 } from '@app/channels';
-import { asBody, textMessage } from '@app/channels/fixtures';
+import { asBody, ownerEcho, textMessage } from '@app/channels/fixtures';
 import { createDb, MessageAuthor, MessageDirection, MessageStatus } from '@app/db';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { applyInboundEvents } from './apply.ts';
 import { processInboundEvent } from './job.ts';
 import { findStaleMessages } from './reconcile.ts';
@@ -218,6 +218,32 @@ describe('inbound.process job', () => {
         (await tx.inboundEvent.findUniqueOrThrow({ where: { id: stored.id } })).processedAt,
       ).not.toBeNull();
     });
+  });
+
+  it("H-227: the professional's phone message arms the chat reschedule check", async () => {
+    const { tenantId, channelId } = await newChannel();
+    const [batch] = parseCloudWebhook(asBody(ownerEcho));
+    const stored = await db.withTenant(tenantId, (tx) =>
+      tx.inboundEvent.create({
+        data: {
+          tenantId,
+          channelId,
+          provider: 'whatsapp_cloud',
+          payload: batch?.raw as never,
+          payloadHash: randomUUID(),
+        },
+      }),
+    );
+    const armReschedule = vi.fn(() => Promise.resolve());
+    const deps = { alert: vi.fn(), scheduleTurn: vi.fn(), armReschedule };
+    const after = await db.withTenant(tenantId, (tx) =>
+      processInboundEvent(tx, { inboundEventId: stored.id }, deps),
+    );
+    await after?.();
+    const conversation = await db.withTenant(tenantId, (tx) => tx.conversation.findFirstOrThrow());
+    expect(armReschedule).toHaveBeenCalledWith(
+      expect.objectContaining({ tenantId, conversationId: conversation.id }),
+    );
   });
 });
 

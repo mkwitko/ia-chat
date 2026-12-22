@@ -96,7 +96,7 @@ function Body({ detail }: Readonly<{ detail: ConversationDetail }>) {
     <>
       {detail.handoffReason && <HandoffBanner reason={detail.handoffReason} phone={detail.phone} />}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <Timeline id={detail.id} messages={detail.messages} events={detail.events} />
+        <Timeline {...detail} name={displayName(detail)} />
         <div ref={end} />
       </div>
       <AnimatePresence initial={false}>

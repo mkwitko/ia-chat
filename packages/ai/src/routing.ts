@@ -20,6 +20,8 @@ export const Task = {
   configText: 'config_text',
   /** H-133: the owner's question about the business mapped to one catalog id and a period. */
   insightQuestion: 'insight_question',
+  /** H-227: did the professional and the patient agree a new time in the chat? */
+  chatReschedule: 'chat_reschedule',
 } as const;
 
 export type Task = (typeof Task)[keyof typeof Task];
@@ -58,6 +60,9 @@ export const DEFAULT_ROUTES: RouteTable = {
   config_text: { primary: LUNA, fallback: HAIKU },
   // H-133: picks one id of a closed list and a period; the numbers come from SQL, never the model.
   insight_question: { primary: LUNA, fallback: HAIKU },
+  // H-227: a short structured read of the recent chat; the code checks the id and the time and
+  // the professional can undo. No Claude on this route (owner's instruction for H-227).
+  chat_reschedule: { primary: LUNA, fallback: TERRA },
 };
 
 // AI_DEV_PROVIDER=groq: free models to try the whole flow locally. Not for choosing models
@@ -77,6 +82,7 @@ export const GROQ_DEV_ROUTES: RouteTable = {
   lab_judge: { primary: GROQ_LARGE },
   config_text: { primary: GROQ_LARGE },
   insight_question: { primary: GROQ_SMALL },
+  chat_reschedule: { primary: GROQ_LARGE },
 };
 
 /** Lab only (`--free-gemini`): the whole table on one Gemini free-tier model; not a candidate. */
@@ -95,6 +101,7 @@ export function geminiFreeRoutes(model: string): RouteTable {
     lab_judge: route,
     config_text: route,
     insight_question: route,
+    chat_reschedule: route,
   };
 }
 

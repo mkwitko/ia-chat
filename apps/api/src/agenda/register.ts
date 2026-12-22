@@ -4,6 +4,7 @@ import { registerAvailabilityRoutes } from './availability-routes.ts';
 import { registerAttendanceRoute } from './attendance-route.ts';
 import { registerBookingRoutes } from './booking-routes.ts';
 import { registerLinkEventRoute } from './link-event-route.ts';
+import { registerChatRescheduleRoute } from './chat-reschedule-route.ts';
 import { registerExceptionRoutes } from './exception-routes.ts';
 import { registerTimeOffRoutes } from './time-off-routes.ts';
 import { registerAgendaViewRoutes } from './view-routes.ts';
@@ -15,6 +16,7 @@ export function registerAgendaRoutes(app: FastifyInstance): void {
   registerBusyRoute(app);
   registerBookingRoutes(app);
   registerLinkEventRoute(app);
+  registerChatRescheduleRoute(app);
   registerAttendanceRoute(app);
   registerAvailabilityRoutes(app);
   registerExceptionRoutes(app);
