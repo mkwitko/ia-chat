@@ -1,6 +1,6 @@
 import { DEFAULT_ROUTES } from '@app/ai';
 import { Speaker, type Cost, type Line } from '@app/ai/lab';
-import type { Db } from '@app/db';
+import { ActorType, ControlReason, ConversationControl, setControl, type Db } from '@app/db';
 import { createPort } from '../chaos.ts';
 import { runLabConversation, type LabConversation } from '../conversation.ts';
 import type { SeededTenant } from '../seed-cell.ts';
@@ -68,6 +68,7 @@ export async function runScenario(
       afterSeed: hooks.afterSeed,
       log: signals.log,
       onBlockedDraft: signals.onBlockedDraft,
+      resumeAfterHandoff: true,
     },
     scenarioJob(scenario),
   );
@@ -122,9 +123,28 @@ function turnHooks(db: Db, { scenario, tape, recorder, signals }: HookInput) {
     /** The patient: the next turn's messages, once the turn that ended is read from the database. */
     patient: async (_case: unknown, _lines: unknown, scope?: Scope) => {
       if (scope) await close(scope);
-      return scenario.turns[outcomes.length]?.patientMessages.join('\n') ?? null;
+      const next = scenario.turns[outcomes.length];
+      if (scope && next?.handBack) await handBack(db, scope);
+      return next?.patientMessages.join('\n') ?? null;
     },
   };
+}
+
+/** H-228: the professional hands back, at the lab clock (after the last message), not the real one. */
+async function handBack(db: Db, { seeded, conversationId }: Scope): Promise<void> {
+  const { tenantId } = seeded;
+  if (!conversationId) return;
+  await db.withTenant(tenantId, async (tx) => {
+    const to = ConversationControl.ai;
+    const actor = { type: ActorType.user };
+    await setControl(tx, { tenantId, conversationId, to, reason: ControlReason.dashboard, actor });
+    const last = await tx.message.findFirst({
+      where: { conversationId },
+      orderBy: { createdAt: 'desc' },
+    });
+    const at = new Date((last?.createdAt.getTime() ?? 0) + 1);
+    await tx.conversation.update({ where: { id: conversationId }, data: { controlChangedAt: at } });
+  });
 }
 
 /** What the clinic sent after each patient line. */

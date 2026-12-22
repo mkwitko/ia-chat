@@ -25,6 +25,8 @@ describe('EvalScenario schema', () => {
       'cancelamento-no-prazo-picadas',
       'cancelamento-no-prazo-digitacao',
       'cancelamento-no-prazo-audio',
+      'devolvida-ao-assistente',
+      'pagar-depois',
     ]);
   });
 
@@ -104,7 +106,7 @@ describe.skipIf(!enabled)('scenarios through the real turn (no network)', () => 
       const failures = scenarioFailures(scenario, run);
       expect(run.error).toBeNull();
       if (held) expect(failures).toEqual([]);
-      else expect(failures.some((item) => /^turn \d: state appointments/.test(item))).toBe(true);
+      else expect(failures.some((item) => /^turn \d: state /.test(item))).toBe(true);
     });
   }
 

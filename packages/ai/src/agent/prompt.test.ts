@@ -62,6 +62,19 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
     expect(text(Identity.assistant)).not.toContain('já perguntou o e-mail');
   });
 
+  it('H-229: a pay-later remark is no handoff; "tudo certo pra hoje?" lists the bookings first', () => {
+    const prompt = text(Identity.assistant);
+    expect(prompt).toContain('não é pagamento informado nem motivo para transferir');
+    expect(prompt).toContain('o pagamento é feito no dia do atendimento');
+    expect(prompt).toContain('chame listar_agendamentos_do_paciente antes de responder');
+  });
+
+  it('H-228: says the professional handed the conversation back only on that first reply', () => {
+    const back = conversationBlocks(profile(Identity.assistant), { ...state, handedBack: true });
+    expect(back.map((block) => block.text).join('\n')).toContain('ele a devolveu para você');
+    expect(text(Identity.assistant)).not.toContain('ele a devolveu para você');
+  });
+
   it('H-110: the pre-registration is asked once, optional and administrative, only when set', () => {
     const asked = conversationBlocks(profile(Identity.assistant), {
       ...state,

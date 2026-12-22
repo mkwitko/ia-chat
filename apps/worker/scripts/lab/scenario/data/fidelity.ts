@@ -4,6 +4,7 @@ import { FIDELITY_C } from './fidelity-c.ts';
 import { FIDELITY_E } from './fidelity-e.ts';
 import { FIDELITY_F } from './fidelity-f.ts';
 import { FIDELITY_G } from './fidelity-g.ts';
+import { FIDELITY_H } from './fidelity-h.ts';
 import type { FidelityCase } from './fidelity-shared.ts';
 
 // FID-03 (H-140): the permanent critical fidelity battery, A to G without D (Pix, removed by
@@ -17,6 +18,7 @@ export const FIDELITY_BATTERY: readonly (readonly FidelityCase[])[] = [
   FIDELITY_E,
   FIDELITY_F,
   FIDELITY_G,
+  FIDELITY_H,
 ];
 
 export const FIDELITY_CASES: readonly FidelityCase[] = FIDELITY_BATTERY.flat();

@@ -22,6 +22,7 @@ import {
   PRICES_ALLOWED,
   PRICES_FORBIDDEN,
 } from './rules.ts';
+import { EMAIL_ASKED, HANDED_BACK, NAME_ASKED } from './state-lines.ts';
 
 // Spec 04, "Contexto do prompt": blocks from the most stable to the most volatile.
 
@@ -99,6 +100,8 @@ export interface AgentState {
   today?: string;
   /** H-110: administrative fields (in words) the assistant may ask once after the booking. */
   preregistration?: readonly string[];
+  /** H-228: the professional handed the conversation back after the assistant had passed it on. */
+  handedBack?: boolean;
 }
 
 const CENTS_PER_REAL = 100;
@@ -106,10 +109,6 @@ const OFFERS_INTRO =
   'Horários que consultar_horarios ofereceu por último nesta conversa (se a pessoa escolher um deles e você souber o nome dela, chame agendar; a ferramenta confere o horário):';
 const MONEY_DECIMALS = 2;
 const NONE = 'nenhum';
-const EMAIL_ASKED =
-  'Você já perguntou o e-mail nesta conversa: não pergunte de novo, nem ao confirmar outro agendamento.';
-const NAME_ASKED =
-  'Você já pediu o nome completo nesta conversa: não peça de novo; use o nome que a pessoa deu (ou o do contato) e, quando ela escolher um horário, chame agendar com ele.';
 // H-120 (lab data-vaga, preco-e-horario): the slot was picked, agendar ran without a name and
 // came back "nome_pendente". The name is asked in the reply to the choice, before agendar.
 const NAME_NEEDED =
@@ -192,6 +191,7 @@ function stateBlock(profile: AgentProfile, state: AgentState): string {
     `Feito nesta conversa:\n${state.done.length ? bullets(state.done) : 'nada ainda'}`,
     state.offers?.length ? `${OFFERS_INTRO}\n${bullets(state.offers)}` : '',
     state.nextDayOnly ? NEXT_DAY_ONLY : '',
+    state.handedBack ? HANDED_BACK : '',
     state.emailAsked ? EMAIL_ASKED : '',
     nameLine(state),
     state.triageDone ? TRIAGE_DONE : '',

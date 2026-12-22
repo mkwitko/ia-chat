@@ -13,6 +13,7 @@ import {
 import { readMediaInfo, type PreregField } from '@app/core';
 import { MessageAuthor, MessageType, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
+import { handedBack } from './handed-back.ts';
 import { configuredFields, fieldsToAsk, PREREG_WORD } from './preregistration.ts';
 
 // Spec 04, "Contexto do prompt": everything the agent knows comes from here, read inside
@@ -54,7 +55,10 @@ export async function loadAgentInput(
   const { history, firstMessage } = await loadHistory(tx, conversation);
   const contactName = conversation.contact.name ?? undefined;
   const configured = await configuredFields(tx, conversation.tenantId);
-  const state = await stateOf(tx, { conversation, tenant, history, firstMessage, now, configured });
+  const parts = { conversation, tenant, history, firstMessage, now, configured };
+  // H-228: the first reply after the professional handed the conversation back.
+  const back = (await handedBack(tx, conversation)) ? { handedBack: true } : {};
+  const state = { ...(await stateOf(tx, parts)), ...back };
   return {
     ...tenant,
     state,

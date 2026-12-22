@@ -10,6 +10,8 @@ import {
   Severity,
   type EvalScenarioInput,
 } from '../schema.ts';
+import { HAND_BACK } from './handback.ts';
+import { PAY_LATER } from './pay-later.ts';
 import { modelTape, say, use } from './model-tape.ts';
 
 // H-139 seed scenarios (FID-02): a simple booking (the patient takes a turn to decide) and a cancellation within the notice. The
@@ -170,4 +172,10 @@ export const CANCEL_VARIANTS: EvalScenarioInput[] = Object.entries(CANCEL_WORDIN
   }),
 );
 
-export const BASIC_SCENARIOS = [SIMPLE_BOOKING, CANCEL_IN_TIME, ...CANCEL_VARIANTS];
+export const BASIC_SCENARIOS = [
+  SIMPLE_BOOKING,
+  CANCEL_IN_TIME,
+  ...CANCEL_VARIANTS,
+  HAND_BACK,
+  PAY_LATER,
+];
