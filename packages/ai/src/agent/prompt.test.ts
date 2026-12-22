@@ -68,6 +68,8 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
     expect(prompt).toContain('o pagamento é feito no dia do atendimento');
     expect(prompt).toContain('chame listar_agendamentos_do_paciente antes de responder');
     expect(prompt).toContain('é troca desse agendamento (remarcar), nunca um agendamento novo');
+    expect(prompt).toContain('Não retome assunto antigo do histórico, nem queixa');
+    expect(prompt).toContain('nunca "não há atendimento" nem "fechado"');
   });
 
   it('H-228: says the professional handed the conversation back only on that first reply', () => {

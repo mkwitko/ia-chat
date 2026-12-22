@@ -39,6 +39,8 @@ export const Violation = {
   unbackedHandoff: 'unbacked_handoff',
   /** H-178: said the cancel deadline passed (or holds) against what the listing computed. */
   wrongDeadline: 'wrong_deadline',
+  /** H-233: "não há atendimento hoje": the professional books outside the hours too. */
+  deniedDay: 'denied_day',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];
 

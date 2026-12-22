@@ -40,5 +40,7 @@ export const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'disse que o prazo de cancelamento passou (ou que vale) contra o que a listagem de agendamentos calculou (`dentro_do_prazo_de_cancelamento`); não conte horas nem datas: se está dentro do prazo, pergunte se confirma o cancelamento; se está fora, diga que o profissional responde',
   [Violation.unbackedHandoff]:
     'disse que o profissional vai responder (ou que passou a conversa) sem chamar transferir_para_humano; se a pessoa pediu para falar com o profissional, chame transferir_para_humano nesta resposta, senão não prometa isso',
+  [Violation.deniedDay]:
+    'disse que não há atendimento num dia; o profissional pode ter combinado direto, fora dos horários: nunca diga isso. Para marcar, diga só que não há horário livre para marcar nesse dia e ofereça outros; para pagamento ou chegada, siga a regra dela',
   [Violation.unbackedRecord]: 'disse que anotou ou registrou algo que nenhuma ferramenta registrou',
 };
