@@ -263,7 +263,7 @@ describe('reschedule and cancel', () => {
     const empty = await turn(NEXT_TURN).run(AgendaToolName.list, {});
     expect(empty).toHaveProperty('agendamentos', []);
     expect(JSON.stringify(empty)).toContain('antes do assistente');
-    expect(JSON.stringify(empty)).toContain('não ofereça horários novos');
+    expect(JSON.stringify(empty)).toContain('ofereça os horários livres');
     expect(JSON.stringify(empty)).toContain('não há atendimento nesse dia');
   });
 });

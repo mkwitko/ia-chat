@@ -297,9 +297,12 @@ describe('latest offer in the state (lab batch 2)', () => {
 });
 
 describe('H-216: bookings made outside the system', () => {
-  it('forbids denying a booking and sends reschedule and payment messages to the professional', () => {
+  it('forbids denying a booking, books a move normally (H-222) and sends payment messages to the professional', () => {
     expect(PLATFORM_RULES).toContain('Nunca negue que existe um agendamento');
-    expect(PLATFORM_RULES).toContain('não ofereça horários como se fosse um agendamento novo');
+    expect(PLATFORM_RULES).toContain(
+      'siga o fluxo normal de agendamento, sem confirmar o horário antigo',
+    );
+    expect(PLATFORM_RULES).toContain('[o profissional respondeu]" que combine o dia e a hora');
     expect(PLATFORM_RULES).toContain('vou avisar o profissional');
     expect(PLATFORM_RULES).toContain('nunca confirme nem negue o pagamento');
   });
