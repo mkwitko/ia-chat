@@ -156,11 +156,11 @@ describe('care rules in every area (H-69)', () => {
     expect(prompt).not.toContain('Chame quem é atendido');
   });
 
-  it('asks for the name when booking (the first name is enough, H-180) and for an optional e-mail, never blocking (H-82)', () => {
+  it('asks for the name when booking (the first name is enough, H-180) and never asks for the e-mail (H-235)', () => {
     const prompt = text(Identity.assistant);
     expect(prompt).toContain('peça o nome uma vez antes de confirmar');
     expect(prompt).toContain('registrar_email_do_contato');
-    expect(prompt).toContain('O e-mail é opcional e nunca vem antes do agendamento');
+    expect(prompt).toContain('Não peça o e-mail da pessoa');
   });
 });
 
