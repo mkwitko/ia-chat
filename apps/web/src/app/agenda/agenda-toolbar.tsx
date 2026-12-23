@@ -1,12 +1,10 @@
-import { useIsFetching, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, RefreshCw, Settings2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { ChevronLeft, ChevronRight, Settings2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Route } from '@/routes';
-import { Path } from './agenda-api';
 import { AgendaCopy as Copy } from './agenda-copy';
 import { addDaysIso, compactDayTitle, dayTitle, shortDay } from './agenda-dates';
+import { RefreshButton } from './google-sync';
 
 export const DAY_PARAM = 'dia';
 export const VIEW_PARAM = 'visao';
@@ -44,26 +42,6 @@ export function AgendaToolbar({ day, view, onChange }: Readonly<ToolbarProps>) {
         <ViewSwitch view={view} onChange={onChange} />
       </div>
     </div>
-  );
-}
-
-/** Reloads the agenda and Google's events now (owner, 02/12/2026), spinning while it does. */
-function RefreshButton() {
-  const client = useQueryClient();
-  const busy = useIsFetching({ queryKey: [Path.agenda] }) > 0;
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={Copy.refresh}
-      title={Copy.refresh}
-      onClick={() => void client.invalidateQueries({ queryKey: [Path.agenda] })}
-    >
-      <RefreshCw
-        className={cn(busy && 'animate-spin motion-reduce:animate-none')}
-        aria-hidden="true"
-      />
-    </Button>
   );
 }
 
