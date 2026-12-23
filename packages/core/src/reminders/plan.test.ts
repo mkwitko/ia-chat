@@ -61,4 +61,26 @@ describe('planMessages', () => {
     });
     expect(near.some((message) => message.kind === PlannedKind.riskReminder)).toBe(false);
   });
+
+  it('skips the confirmation the chat already gave and any reminder on the booking day (H-234)', () => {
+    const tz = 'America/Sao_Paulo';
+    const sameDay = planMessages({
+      startsAt: new Date('2027-01-01T19:00:00Z'),
+      now: NOW,
+      offsetsMinutes: DEFAULT_REMINDER_OFFSETS_MINUTES,
+      confirm: false,
+      timezone: tz,
+    });
+    expect(sameDay).toEqual([]);
+    const nextDay = planMessages({
+      startsAt: new Date('2027-01-02T15:00:00Z'),
+      now: NOW,
+      offsetsMinutes: DEFAULT_REMINDER_OFFSETS_MINUTES,
+      timezone: tz,
+    });
+    expect(nextDay).toEqual([
+      { kind: PlannedKind.confirmation, sequence: 0, sendAt: NOW },
+      { kind: PlannedKind.reminder, sequence: 0, sendAt: new Date('2027-01-02T13:00:00Z') },
+    ]);
+  });
 });

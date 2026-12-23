@@ -84,7 +84,7 @@ async function relocateIn(tx: Tx, req: ChatMove, record: Record): Promise<Reloca
     include: { service: true },
   });
   const booking = { ...req, serviceId: old.serviceId, key: `${KEY_PREFIX}${created.id}` };
-  await afterBook(tx, { ...booking, createdBy: AppointmentCreator.human }, created);
+  await afterBook(tx, { ...booking, createdBy: AppointmentCreator.human, inChat: true }, created);
   await record(tx, { old, created });
   return { ok: true, old, created };
 }

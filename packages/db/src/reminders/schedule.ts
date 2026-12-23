@@ -10,13 +10,15 @@ export interface ScheduleInput {
   tenantId: string;
   appointment: { id: string; contactId: string; startsAt: Date };
   now: Date;
+  /** H-234: false when the chat already confirmed it (assistant booking, adoption, chat move). */
+  confirm?: boolean | undefined;
 }
 
 export async function scheduleMessages(tx: Tx, input: ScheduleInput): Promise<void> {
   const { tenantId, appointment, now } = input;
   const tenant = await tx.tenant.findUniqueOrThrow({
     where: { id: tenantId },
-    select: { reminderOffsetsMinutes: true },
+    select: { reminderOffsetsMinutes: true, timezone: true },
   });
   const conversation = await tx.conversation.findFirst({
     where: { contactId: appointment.contactId },
@@ -27,6 +29,8 @@ export async function scheduleMessages(tx: Tx, input: ScheduleInput): Promise<vo
     startsAt: appointment.startsAt,
     now,
     offsetsMinutes: tenant.reminderOffsetsMinutes,
+    confirm: input.confirm,
+    timezone: tenant.timezone,
     riskOffsetMinutes: (await atRisk(tx, input)) ? RISK_REMINDER_MINUTES : undefined,
   });
   await tx.scheduledMessage.createMany({
