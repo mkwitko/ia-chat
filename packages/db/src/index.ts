@@ -50,6 +50,7 @@ export function createDb(connectionString: string, pool: PoolOptions = {}): Db {
 }
 
 export * from './queue/definitions.ts';
+export * from './queue/calendar-audit-now.ts';
 export * from './templates/index.ts';
 export {
   sendTenantJob,

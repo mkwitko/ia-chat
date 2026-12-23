@@ -59,6 +59,7 @@ export interface TestAppOptions {
   calendarFetch?: typeof fetch;
   paymentsFetch?: typeof fetch;
   notifyPatientPaid?: (tenantId: string) => Promise<void>;
+  auditCalendarNow?: NonNullable<AppDeps['auditCalendarNow']>;
   metaFetch?: typeof fetch;
   billing?: BillingProvider;
   prefillFetch?: PageFetcher;
