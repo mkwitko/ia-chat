@@ -19,6 +19,8 @@ export const HttpStatus = {
 
 export const ErrorCode = {
   noSession: 'no_session',
+  /** Google could not be read whole, so nothing was compared (H-237). */
+  calendarUnreadable: 'calendar_unreadable',
   noActiveTenant: 'no_active_tenant',
   notAMember: 'not_a_member',
   forbidden: 'forbidden',

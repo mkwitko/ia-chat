@@ -8,13 +8,14 @@ import {
   type WahaConfig,
 } from '@app/channels';
 import { NodeEnv, channelTokenReader, whatsappSignupConfig, type BillingProvider } from '@app/core';
-import type { ChatRescheduleArmer, Db } from '@app/db';
+import type { AuditCalendarNow, ChatRescheduleArmer, Db } from '@app/db';
 import type { Alert } from '@app/observability';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAssistantSettingsRoutes } from './assistant/settings-routes.ts';
 import { registerAnamnesis } from './anamnesis/register.ts';
 import { registerBookingLink } from './booking-link/register.ts';
 import { createAuth, type Auth } from './auth/auth.ts';
+import { registerGoogleSyncRoute } from './agenda/google-sync-route.ts';
 import { registerAgendaRoutes } from './agenda/register.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { registerCalendarRoutes } from './calendar/routes.ts';
@@ -97,6 +98,8 @@ export interface AppDeps extends HealthDeps {
   remindHandoff?: RemindHandoff;
   /** H-227: arms the chat reschedule check after the professional writes; absent in tests. */
   armReschedule?: ChatRescheduleArmer | undefined;
+  /** H-237: runs one tenant's calendar audit now; absent in tests. */
+  auditCalendarNow?: AuditCalendarNow;
   /** Sends approved templates (reactivation, H-57). Defaults like `send`. */
   sendTemplate?: ChannelSendTemplate;
   /** Model access of the simulator (spec 10); without it the simulator answers 503. */
@@ -143,6 +146,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerControlRoutes(app);
   registerModelRoutes(app, deps);
   registerSettingsRoutes(app, deps.billing);
+  registerGoogleSyncRoute(app, deps.auditCalendarNow);
   registerWaitlistIfConfigured(app, deps);
   registerReferralRoutes(app, { siteOrigin: env.SITE_ORIGIN });
   registerAnamnesis(app, env);
