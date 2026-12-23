@@ -156,6 +156,12 @@ describe('care rules in every area (H-69)', () => {
     expect(prompt).not.toContain('Chame quem é atendido');
   });
 
+  it('gives the address in the reply that confirms a new booking (H-238)', () => {
+    expect(text(Identity.assistant)).toContain(
+      'Na mensagem que confirma um agendamento novo, inclua o endereço',
+    );
+  });
+
   it('asks for the name when booking (the first name is enough, H-180) and never asks for the e-mail (H-235)', () => {
     const prompt = text(Identity.assistant);
     expect(prompt).toContain('peça o nome uma vez antes de confirmar');
