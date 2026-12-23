@@ -139,6 +139,29 @@ describe('calendar audit: divergences', () => {
     expect(await audit()).toMatchObject({ divergences: 0, repaired: 0 });
   });
 
+  it.each([
+    ['collides with another appointment', MONDAY_10],
+    ['already passed', new Date(NOW.getTime() - 2 * HOUR_MS)],
+  ])('moved in Google to a time that %s: old reminders never go out (H-236)', async (_, to) => {
+    const id = await book(clinic, MONDAY_9);
+    await book(clinic, MONDAY_10);
+    const event = clinic.google.events.get(eventIdFor(id));
+    if (!event) throw new Error('no event');
+    const endsAt = new Date(to.getTime() + HOUR_MS);
+    clinic.google.events.set(event.id, { ...event, startsAt: to, endsAt });
+    const waiting = () =>
+      db.withTenant(clinic.tenantId, (tx) =>
+        tx.scheduledMessage.count({
+          where: { appointmentId: id, state: ScheduledMessageState.scheduled },
+        }),
+      );
+    expect(await waiting()).toBeGreaterThan(0);
+    expect(await audit()).toMatchObject({ divergences: 1, repaired: 0 });
+    expect(await codes()).toEqual(['time_moved']);
+    expect(await waiting()).toBe(0);
+    expect(clinic.google.events.get(event.id)).toMatchObject({ startsAt: to });
+  });
+
   it('our cancelled appointment still in Google: reported, never deleted by the audit', async () => {
     const id = await book(clinic, MONDAY_9);
     await cancelAppointment(db, {
