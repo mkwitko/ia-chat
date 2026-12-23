@@ -26,6 +26,8 @@ import { Divergence, eventIdOf, findDivergences, type AuditAppointment } from '.
 // appointment is ours, still live and its time is still free, and only once per appointment.
 
 export const AUDIT_HORIZON_DAYS = 30;
+/** H-236: an event moved to a time that already passed is still there, not missing. */
+const EVENT_LOOKBACK_DAYS = 7;
 /** More than this in one tenant's horizon is read in part, never in a rush. */
 export const MAX_AUDITED = 500;
 /** A divergence on an appointment starting within this many hours is critical. */
@@ -97,7 +99,8 @@ async function readEvents(
     if (!link) continue;
     if (!link.provider.listEvents) return null;
     try {
-      const range = { calendarId: link.calendarId, from: now, to: horizonEnd(now) };
+      const from = new Date(now.getTime() - EVENT_LOOKBACK_DAYS * MS_PER_DAY);
+      const range = { calendarId: link.calendarId, from, to: horizonEnd(now) };
       events.set(professionalId, await link.provider.listEvents(range));
     } catch (error) {
       await link.onFailure(error);
