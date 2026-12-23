@@ -48,6 +48,8 @@ export interface BookRequest {
   attendeeName?: string | undefined;
   /** H-131: the panel books over a waitlist offer's hold, after the warning. */
   overrideHold?: boolean | undefined;
+  /** H-234: booked inside a chat turn that already tells the patient; no confirmation message. */
+  inChat?: boolean | undefined;
 }
 
 export interface MoveRequest extends Omit<BookRequest, 'serviceId'> {
@@ -151,7 +153,13 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
 
 /** The reminders and the journey event (JOR-02), in the booking's transaction. */
 export async function afterBook(tx: Tx, req: BookRequest, created: Appointment) {
-  await scheduleMessages(tx, { tenantId: req.tenantId, appointment: created, now: req.now });
+  const confirm = req.createdBy !== AppointmentCreator.ai && !req.inChat;
+  await scheduleMessages(tx, {
+    tenantId: req.tenantId,
+    appointment: created,
+    now: req.now,
+    confirm,
+  });
   await emitJourneyEvent(tx, agendaEvent(req, JourneyEventKind.booked, created));
 }
 

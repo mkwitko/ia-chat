@@ -84,6 +84,6 @@ async function adoptIn(tx: Tx, req: AdoptRequest): Promise<AppointmentView> {
     include,
   });
   const booking = { ...req, key: `${LOCK_PREFIX}${req.eventId}` };
-  await afterBook(tx, { ...booking, createdBy: AppointmentCreator.human }, created);
+  await afterBook(tx, { ...booking, createdBy: AppointmentCreator.human, inChat: true }, created);
   return toView(created);
 }

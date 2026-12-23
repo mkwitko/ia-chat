@@ -1,4 +1,4 @@
-import { MS_PER_MINUTE } from '../agenda/zoned.ts';
+import { MS_PER_MINUTE, localParts } from '../agenda/zoned.ts';
 
 // RF-46 and RF-47: what to schedule when an appointment is booked.
 
@@ -28,22 +28,36 @@ export interface PlanInput {
   offsetsMinutes: readonly number[];
   /** H-105: when set, one extra reminder this many minutes before (skipped if already past). */
   riskOffsetMinutes?: number | undefined;
+  /** H-234: false when the chat already confirmed the booking; no second confirmation. */
+  confirm?: boolean | undefined;
+  /** H-234: given, no reminder goes out on the booking's own local day. */
+  timezone?: string | undefined;
 }
 
-/** The confirmation goes now; each reminder whose time has not passed yet, earliest first. */
+const dayKey = (instant: Date, timezone: string) => {
+  const { year, month, day } = localParts(instant, timezone);
+  return `${String(year)}-${String(month)}-${String(day)}`;
+};
+
+/** The confirmation goes now (unless the chat gave it); each reminder still ahead, earliest first. */
 export function planMessages(input: PlanInput): PlannedMessage[] {
   const { startsAt, now, offsetsMinutes, riskOffsetMinutes } = input;
   const reminders = [...offsetsMinutes]
     .sort((a, b) => b - a)
     .map((offset) => new Date(startsAt.getTime() - offset * MS_PER_MINUTE))
-    .filter((sendAt) => sendAt.getTime() > now.getTime());
+    .filter((sendAt) => sendAt.getTime() > now.getTime())
+    .filter(
+      (sendAt) => !input.timezone || dayKey(sendAt, input.timezone) !== dayKey(now, input.timezone),
+    );
   const risk = riskOffsetMinutes
     ? [new Date(startsAt.getTime() - riskOffsetMinutes * MS_PER_MINUTE)].filter(
         (sendAt) => sendAt.getTime() > now.getTime(),
       )
     : [];
+  const confirmation =
+    input.confirm === false ? [] : [{ kind: PlannedKind.confirmation, sequence: 0, sendAt: now }];
   return [
-    { kind: PlannedKind.confirmation, sequence: 0, sendAt: now },
+    ...confirmation,
     ...risk.map((sendAt) => ({ kind: PlannedKind.riskReminder, sequence: 0, sendAt })),
     ...reminders.map((sendAt, sequence) => ({ kind: PlannedKind.reminder, sequence, sendAt })),
   ];
