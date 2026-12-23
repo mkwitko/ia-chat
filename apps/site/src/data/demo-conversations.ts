@@ -40,7 +40,7 @@ export const DEMO_CONVERSATIONS: readonly DemoConversation[] = [
       { from: P, text: 'tchê, posso ir terça às 11h? sou Paulo Teste' },
       {
         from: A,
-        text: 'Prontinho, Paulo, sua avaliação ficou agendada para terça, 5 de janeiro, às 11h com o Dr. Rafael. Quer informar seu e-mail para receber a confirmação?',
+        text: 'Prontinho, Paulo, sua avaliação ficou agendada para terça, 5 de janeiro, às 11h com o Dr. Rafael.',
       },
     ],
   },
