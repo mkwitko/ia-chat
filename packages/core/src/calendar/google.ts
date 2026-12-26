@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import type { Interval } from '../agenda/slots.ts';
 import { zonedToUtc } from '../agenda/zoned.ts';
+import { isDayOff, mergeIntervals } from './day-off.ts';
 import { listAllEvents } from './list-events.ts';
 import {
   CalendarAuthError,
@@ -54,7 +55,9 @@ const eventsReply = z.object({
 });
 const TRANSPARENT = 'transparent';
 const CONFIRMED = 'confirmed';
-const MAX_EVENTS = '250';
+/** Google's largest page. */
+// ponytail: one page; past 2500 events in the range a day off could be missed.
+const MAX_EVENTS = '2500';
 const EVENT_FIELDS = 'timeZone,items(id,summary,colorId,transparency,start,end)';
 
 function instantOf(at: z.infer<typeof EVENT_TIME>, timeZone: string): Date | null {
@@ -84,7 +87,14 @@ export class GoogleCalendar implements CalendarProvider {
     this.options = options;
   }
 
-  async freeBusy({ calendarId, from, to }: CalendarRange): Promise<Interval[]> {
+  /** Google's busy times plus the days off it calls free (H-267). Either read failing is a failure. */
+  async freeBusy(range: CalendarRange): Promise<Interval[]> {
+    const [busy, events] = await Promise.all([this.busyTimes(range), this.events(range)]);
+    const off = events.filter((one) => one.dayOff).map(({ start, end }) => ({ start, end }));
+    return off.length > 0 ? mergeIntervals([...busy, ...off]) : busy;
+  }
+
+  private async busyTimes({ calendarId, from, to }: CalendarRange): Promise<Interval[]> {
     const body = {
       timeMin: from.toISOString(),
       timeMax: to.toISOString(),
@@ -99,7 +109,15 @@ export class GoogleCalendar implements CalendarProvider {
     return entry.busy.map((one) => ({ start: new Date(one.start), end: new Date(one.end) }));
   }
 
-  async eventTitles({ calendarId, from, to }: CalendarRange): Promise<TitledInterval[]> {
+  async eventTitles(range: CalendarRange): Promise<TitledInterval[]> {
+    // A free ("transparent") event never shows as busy, so it labels nothing; a day off does.
+    return (await this.events(range))
+      .filter((one) => !one.free || one.dayOff)
+      .map(({ id, start, end, title, color }) => ({ id, start, end, title, color }));
+  }
+
+  /** The titled events in the range. `dayOff`: a whole day named as time off, free or not. */
+  private async events({ calendarId, from, to }: CalendarRange) {
     const params = new URLSearchParams({
       timeMin: from.toISOString(),
       timeMax: to.toISOString(),
@@ -111,14 +129,15 @@ export class GoogleCalendar implements CalendarProvider {
     const reply = await this.call({ method: 'GET', path });
     const parsed = eventsReply.safeParse(await reply.json());
     if (!parsed.success) throw new CalendarError(BAD_REPLY);
-    // A free ("transparent") event never shows as busy, so it labels nothing.
     const { items, timeZone } = parsed.data;
     return items.flatMap((item) => {
       const start = instantOf(item.start, timeZone);
       const end = instantOf(item.end, timeZone);
-      if (!item.summary || item.transparency === TRANSPARENT || !start || !end) return [];
-      const color = item.colorId ?? null;
-      return [{ id: item.id, start, end, title: item.summary, color }];
+      const title = item.summary;
+      if (!title || !start || !end) return [];
+      const free = item.transparency === TRANSPARENT;
+      const dayOff = !item.start.dateTime && isDayOff(title);
+      return [{ id: item.id, start, end, title, color: item.colorId ?? null, free, dayOff }];
     });
   }
 

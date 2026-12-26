@@ -61,6 +61,7 @@ describe('GoogleCalendar', () => {
         calendars: {
           cal: { busy: [{ start: '2027-01-04T12:00:00Z', end: '2027-01-04T13:00:00Z' }] },
         },
+        items: [],
       }),
     );
     const busy = await google.freeBusy({
@@ -122,6 +123,50 @@ describe('GoogleCalendar', () => {
     const [found] = await google.eventTitles({ calendarId: 'cal', ...range });
     expect(found?.start.toISOString()).toBe('2027-01-05T03:00:00.000Z');
     expect(found?.end.toISOString()).toBe('2027-01-06T03:00:00.000Z');
+  });
+
+  describe('days off marked free in Google (H-267)', () => {
+    const day = { start: { date: '2027-01-05' }, end: { date: '2027-01-06' } };
+    const free = { transparency: 'transparent' };
+    const range = {
+      calendarId: 'cal',
+      from: new Date('2027-01-04T00:00:00Z'),
+      to: new Date('2027-01-07T00:00:00Z'),
+    };
+    const busy = [{ start: '2027-01-05T12:00:00Z', end: '2027-01-05T13:00:00Z' }];
+    const withEvents = (items: object[]) =>
+      provider(() =>
+        reply(200, { calendars: { cal: { busy } }, timeZone: 'America/Sao_Paulo', items }),
+      ).google;
+    const wholeDay = {
+      start: new Date('2027-01-05T03:00:00Z'),
+      end: new Date('2027-01-06T03:00:00Z'),
+    };
+    const meeting = { start: new Date(busy[0]?.start ?? ''), end: new Date(busy[0]?.end ?? '') };
+
+    it.each(['Férias', 'FOLGA', 'Viagem SP', 'Feriado municipal', 'Recesso de fim de ano'])(
+      '"%s" blocks the whole day',
+      async (summary) => {
+        const google = withEvents([{ id: 'ev1', summary, ...free, ...day }]);
+        expect(await google.freeBusy(range)).toEqual([wholeDay]);
+        expect((await google.eventTitles(range))[0]?.title).toBe(summary);
+      },
+    );
+
+    it.each(['Aniversário da Bia', 'Pagar aluguel'])('"%s" blocks nothing', async (summary) => {
+      const google = withEvents([{ id: 'ev1', summary, ...free, ...day }]);
+      expect(await google.freeBusy(range)).toEqual([meeting]);
+      expect(await google.eventTitles(range)).toEqual([]);
+    });
+
+    it('an event with a clock time keeps what Google says', async () => {
+      const at = {
+        start: { dateTime: '2027-01-05T15:00:00Z' },
+        end: { dateTime: '2027-01-05T16:00:00Z' },
+      };
+      const google = withEvents([{ id: 'ev1', summary: 'Ver férias', ...free, ...at }]);
+      expect(await google.freeBusy(range)).toEqual([meeting]);
+    });
   });
 
   it('never treats an unreadable calendar as free', async () => {

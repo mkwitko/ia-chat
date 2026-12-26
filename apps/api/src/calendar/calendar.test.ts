@@ -43,6 +43,7 @@ const fakeGoogle: typeof fetch = async (url, init) => {
   if (target.endsWith('/freeBusy'))
     return Promise.resolve(json({ calendars: { 'cal-1': { busy } } }));
   if (target.endsWith('/events')) return Promise.resolve(json({}, insertStatus));
+  if (target.includes('/events?')) return Promise.resolve(json({ items: [] }));
   return Promise.resolve(json({}));
 };
 
