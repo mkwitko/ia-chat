@@ -38,7 +38,8 @@ export function ConversationScreen() {
           onRetry={() => void conversation.refetch()}
         />
       )}
-      {conversation.data && <Body detail={conversation.data} />}
+      {/* The key: nothing typed for one patient may stay on screen for the next. */}
+      {conversation.data && <Body key={conversation.data.id} detail={conversation.data} />}
     </section>
   );
 }
@@ -88,10 +89,11 @@ function Body({ detail }: Readonly<{ detail: ConversationDetail }>) {
     if (unread > 0) mutate();
   }, [unread, mutate]);
   const end = useRef<HTMLDivElement>(null);
-  const count = detail.messages.length;
+  // The id, not the count: the API caps the thread, so the count stops changing.
+  const newest = detail.messages.at(-1)?.id;
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' });
-  }, [count]);
+  }, [newest]);
   return (
     <>
       {detail.handoffReason && <HandoffBanner reason={detail.handoffReason} phone={detail.phone} />}
