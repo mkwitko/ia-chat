@@ -3,7 +3,7 @@ import { timeMatches, timesIn } from './clock-times.ts';
 import { consultedTimes, offersAt } from './consulted-times.ts';
 import { datedSlotsIn, unknownSlots } from './dated.ts';
 import { discountPercentsIn } from './discount-claims.ts';
-import { CLINICAL, termPattern } from './reply-patterns.ts';
+import { givesConduct, termPattern } from './reply-patterns.ts';
 import type { ToolFacts } from './facts.ts';
 import { ADVISORY, Violation } from './violations.ts';
 import { replyClaims, usesInternalTerm } from './reply-claims.ts';
@@ -115,22 +115,29 @@ function formViolations(text: string, rules: ReplyRules): Violation[] {
     rules.forbiddenTerms.some((term) => termPattern(term).test(text))
       ? Violation.forbiddenTerm
       : null,
-    CLINICAL.some((pattern) => pattern.test(text)) ? Violation.clinicalConduct : null,
+    givesConduct(text) ? Violation.clinicalConduct : null,
     usesInternalTerm(text) ? Violation.internalTerm : null,
     asksWhichItem(text, rules) ? Violation.ambiguousReference : null,
     unasked(text, rules) ? Violation.unaskedPrice : null,
     wrongDeadline(text, rules.facts) ? Violation.wrongDeadline : null,
-    DENIES_DAY.test(text) ? Violation.deniedDay : null,
+    deniesDay(text) ? Violation.deniedDay : null,
   ];
   return found.filter((violation) => violation !== null);
 }
 
 /**
  * H-233 (pilot, 21/12/2026): "PIX CONSULTA" on a Monday got "hoje não há atendimento", but the
- * professional had seen that patient that day. Never deny that a day has visits.
+ * professional had seen that patient that day. Never deny that a day has visits. H-244: a kind of
+ * visit ("não temos atendimento domiciliar") is not a day.
  */
 const DENIES_DAY =
-  /\b(?:n[ãa]o\s+(?:h[áa]|tem|teremos|temos|haver[áa])|sem)\s+atendimentos?\b(?!\s+(?:de|sobre|por)\b)/i;
+  /\b(?:n[ãa]o\s+(?:h[áa]|tem|teremos|temos|haver[áa])|sem)\s+atendimentos?\b(?!\s+(?:de|sobre|por)\b)/gi;
+const KIND_OF_VISIT =
+  /^\s+(?:a domic[íi]lio|domiciliar|em casa|on-?line|remoto|virtual|infantil)\b/i;
+const deniesDay = (text: string): boolean =>
+  [...text.matchAll(DENIES_DAY)].some(
+    ({ 0: denial, index }) => !KIND_OF_VISIT.test(text.slice(index + denial.length)),
+  );
 
 /** H-179: an amount in a reply to a person who never talked about price or payment. */
 const unasked = (text: string, { patientText }: ReplyRules): boolean =>
