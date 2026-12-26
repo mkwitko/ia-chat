@@ -36,7 +36,7 @@ const SILENT_TYPES = new Set(['reaction', 'system', 'request_welcome', 'revoke']
 /** "This message is unavailable": a placeholder; the real message follows (seen in production). */
 const UNAVAILABLE_CODE = 131060;
 /** Buttons only come from another business's bot: answering them starts a bot-to-bot loop. */
-const BOT_RAW_TYPES = new Set(['buttons', 'interactive']);
+const BOT_RAW_TYPES = new Set(['buttons', 'interactive', 'list']);
 
 function isAnswerable(message: InboundMessage): boolean {
   if (SILENT_TYPES.has(message.type)) return false;

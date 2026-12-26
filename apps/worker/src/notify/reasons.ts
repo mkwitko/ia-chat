@@ -7,6 +7,8 @@ export const NotifyReason = {
   handoffReminder: 'handoff_reminder',
   draftPending: 'draft_pending',
   draftReminder: 'draft_reminder',
+  /** H-251: tapped "Remarcar" while the professional has the conversation. */
+  reminderMove: 'reminder_move',
   usageWarning: 'usage_warning',
   usageFull: 'usage_full',
   waitlistSlot: 'waitlist_slot',
@@ -53,6 +55,10 @@ const COPY: Record<NotifyReason, Copy> = {
   handoff_reminder: {
     title: 'Paciente ainda espera por você',
     body: 'Uma conversa que o assistente passou para você segue sem resposta.',
+  },
+  reminder_move: {
+    title: 'Paciente quer remarcar',
+    body: 'Ele respondeu ao lembrete pedindo outro horário. A conversa está com você.',
   },
   draft_pending: {
     title: 'Rascunho para aprovar',

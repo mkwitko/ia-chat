@@ -9,12 +9,14 @@ import type { ToolContext } from './tools.ts';
 
 const STOP = [
   /\bnao (?:marca|marque|marcar|agenda|agende|agendar|confirma|confirme|cancela|cancele|remarca|remarque)\b/g,
-  // "espera", "espere", but not "fico na espera".
-  /(?<!\b(?:na|a|da|em) )\besper[ae]\b/g,
+  // "espera", "espere", but not "fico na espera" nor "lista de espera" (H-244).
+  /(?<!\b(?:na|a|da|em|de) )\besper[ae]\b/g,
   /\bpera(?:i| ai| la)\b/g,
-  /\bainda nao\b/g,
+  // H-244: "ainda não recebi o endereço" is news, not a stop.
+  /\bainda nao\b(?! (?:recebi|tenho|fui|fiz|paguei|conheco|chegou|veio)\b)/g,
   /\bfalar com (?:o |a )?(?:profissional|doutor|doutora|dr|dra|quiropraxista|atendente|humano|alguem|uma pessoa)\b/g,
-  /\b(?:vou|deixa eu|deixe eu|preciso) (?:ver|pensar|confirmar com)\b/g,
+  // H-244: "vou ver com meu marido quem me leva" is logistics.
+  /\b(?:vou|deixa eu|deixe eu|preciso) (?:ver|pensar|confirmar com)\b(?![^.,!?\n]* (?:quem|como) )/g,
   /\bte aviso\b/g,
   /\bdepois (?:eu )?(?:vejo|confirmo|falo|marco)\b/g,
 ];

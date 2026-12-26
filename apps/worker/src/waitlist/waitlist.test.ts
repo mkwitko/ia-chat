@@ -214,7 +214,15 @@ describe('waitlist sweep', () => {
 describe('no-show message', () => {
   const realNow = () => new Date();
   const past = () => new Date(Date.now() - 2 * HOUR_MS);
-  const enable = () => turnOnFeature(db, tenantId, Feature.noShowFollowUp);
+  /** The marks carry the real clock, so the tenant lives where it is noon now. */
+  const noonZone = () => {
+    const ahead = new Date().getUTCHours() - 12;
+    return `Etc/GMT${ahead < 0 ? '' : '+'}${String(ahead)}`;
+  };
+  const enable = async () => {
+    await db.client.tenant.update({ where: { id: tenantId }, data: { timezone: noonZone() } });
+    await turnOnFeature(db, tenantId, Feature.noShowFollowUp);
+  };
   const noShows = () =>
     sweepNoShows({ db, channel, notify, alert, now: realNow(), onlyTenantId: tenantId });
   const open = () => setConversation(0, { windowExpiresAt: new Date(Date.now() + HOUR_MS) });
@@ -241,6 +249,14 @@ describe('no-show message', () => {
     await open();
     await appointment(0, AppointmentStatus.no_show, new Date(Date.now() - 10 * 24 * HOUR_MS));
     await appointment(0, AppointmentStatus.no_show, past());
+    await noShows();
+    expect(sent).toEqual([]);
+  });
+
+  it('a visit marked weeks later is no news: nothing goes out (H-250)', async () => {
+    await enable();
+    await open();
+    await appointment(0, AppointmentStatus.no_show, new Date(Date.now() - 20 * 24 * HOUR_MS));
     await noShows();
     expect(sent).toEqual([]);
   });

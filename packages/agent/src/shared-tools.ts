@@ -63,6 +63,8 @@ export interface ToolEffects {
    * H-122: a promise, set before the first await, so parallel calls cannot both book.
    */
   booking?: Promise<object | undefined>;
+  /** H-248: what this turn wrote in the agenda, said in code; sent when the reply is blocked. */
+  done?: string | undefined;
   /** H-164: `cancelar` was refused this turn for lack of a confirmation; the handoff waits for it. */
   cancelNeedsConfirmation?: boolean;
 }

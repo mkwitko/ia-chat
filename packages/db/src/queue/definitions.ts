@@ -35,12 +35,16 @@ export const RECONCILE_QUEUE: QueueDefinition = { name: 'messages.reconcile' };
 export const TURN_QUEUE: QueueDefinition = { name: 'conversation.turn' };
 
 /** H-245: every minute, conversations still waiting for the assistant get a new turn. */
+/** H-249: the operators' hourly e-mail with the alerts and the access requests. */
+export const OPERATOR_DIGEST_QUEUE: QueueDefinition = { name: 'ops.operator-digest' };
 export const UNANSWERED_QUEUE: QueueDefinition = { name: 'conversation.unanswered' };
 
 /** E-12 (RF-36): reminds the professional of a handoff nobody answered. */
 export const HANDOFF_REMINDER_QUEUE: QueueDefinition = { name: 'conversation.handoff_reminder' };
 /** RF-36 default: 2 hours. ponytail: wall-clock time; business hours come with E-16 settings. */
 export const HANDOFF_REMINDER_DELAY_MS = 7_200_000;
+/** H-251: half of the pilot's handoffs were never answered; the first reminder comes early. */
+export const HANDOFF_FIRST_REMINDER_MS = 900_000;
 
 /** E-18b (RF-13): a draft nobody approved; the professional is reminded, nothing is sent. */
 export const DRAFT_REMINDER_QUEUE: QueueDefinition = { name: 'conversation.draft_reminder' };
@@ -108,6 +112,7 @@ export const QUEUES: readonly QueueDefinition[] = [
   RECONCILE_QUEUE,
   TURN_QUEUE,
   UNANSWERED_QUEUE,
+  OPERATOR_DIGEST_QUEUE,
   HANDOFF_REMINDER_QUEUE,
   DRAFT_REMINDER_QUEUE,
   SUMMARY_QUEUE,

@@ -1,16 +1,9 @@
-import {
-  BudgetExceededError,
-  modelKey,
-  PROMPT_VERSION,
-  type AiGateway,
-  type Violation,
-} from '@app/ai';
+import { BudgetExceededError, modelKey, PROMPT_VERSION, type AiGateway } from '@app/ai';
 import {
   AgentCopy,
   generateChecked,
   type BlockedDraft,
   introducedAfter,
-  blockedText,
   urgencyClass,
   prefilter,
   PrefilterKind,
@@ -21,6 +14,7 @@ import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation
 import { PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { recordConsentWords } from './client-consent.ts';
+import { blockedReply, fixed, handedOver } from './fixed-reply.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
 import { judgedUrgency } from './judged-urgency.ts';
@@ -31,12 +25,10 @@ import { paymentLinkConfig, type PaymentsSetup } from './payment-link-tool.ts';
 
 // Spec 04, "Fluxo de um turno": pre-filters, context, one model call with tools, limits.
 
-const NO_MODEL = 'none';
 /** Violation names only, never the text (CLAUDE.md: logs carry no message content). */
 export const VALIDATION_BLOCKED = 'agent.validation_blocked';
 const VALIDATION_ADVISORY = 'agent.validation_advisory';
 export const CLAIMS_CHECKED = 'agent.claims';
-const NO_COST = 0n;
 
 export interface AgentDeps {
   db: Db;
@@ -144,7 +136,7 @@ async function generate(
     // Spec 04: failed the checks twice; the professional answers instead.
     if (!checked.ok) {
       (deps.log ?? NO_LOG)({ violations: checked.violations }, VALIDATION_BLOCKED);
-      const blocked = blockedReply(input, { turn, violations: checked.violations });
+      const blocked = blockedReply(input, { turn, violations: checked.violations, effects });
       return introducedReply(blocked, input);
     }
     // H-123: advisory checks, names only (no message content).
@@ -163,7 +155,7 @@ async function generate(
   } catch (error) {
     // Spec 04: a turn or conversation over its cost cap goes to the professional.
     if (error instanceof BudgetExceededError)
-      return introducedReply(fixed(AgentCopy.handoffNotice(input.profile), true), input);
+      return introducedReply(handedOver(input, effects), input);
     throw error;
   }
 }
@@ -218,22 +210,4 @@ async function canWarn(deps: AgentDeps, tenantId: string): Promise<boolean> {
   if (!deps.pushEnabled) return false;
   const devices = await deps.db.withTenant(tenantId, (tx) => tx.pushSubscription.count());
   return devices > 0;
-}
-
-/** H-59: failed the checks twice; the professional answers, and the quality report counts it. */
-/** H-123: a check that is not about safety gets its fixed answer (`blockedText`), no handoff. */
-function blockedReply(
-  input: AgentInput,
-  { turn, violations }: { turn: RespondInput; violations: Violation[] },
-): TurnReply {
-  const said = turn.messages.map((message) => message.text ?? '').join('\n');
-  const text = blockedText(violations, said);
-  if (!text)
-    return { ...fixed(AgentCopy.handoffNotice(input.profile), true), validationBlocked: true };
-  return { ...fixed(text, false), validationBlocked: true };
-}
-
-/** Deterministic answers skip approval: an emergency message must not wait for a draft. */
-function fixed(text: string, handoff: boolean): TurnReply {
-  return { text, model: NO_MODEL, costMicroUsd: NO_COST, mode: DeliveryMode.send, handoff };
 }

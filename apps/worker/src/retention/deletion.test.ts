@@ -187,6 +187,40 @@ describe('deletion of closed accounts', () => {
     expect((await counts(tenantId)).contacts).toBe(0);
   });
 
+  it('erases a clinic with special hours and discounts, and its files before the rows', async () => {
+    const { tenantId } = await seedTenant({ status: TenantStatus.cancelled, cancelledAt: CLOSED });
+    await db.withTenant(tenantId, async (tx) => {
+      const professional = await tx.professional.findFirstOrThrow();
+      const service = await tx.service.findFirstOrThrow();
+      await tx.availabilityException.create({
+        data: { tenantId, professionalId: professional.id, kind: 'on_request', weekday: 1 },
+      });
+      await tx.serviceDiscount.create({
+        data: { tenantId, serviceId: service.id, kind: 'percent', value: 10 },
+      });
+      await tx.message.updateMany({
+        data: {
+          media: { mediaId: 'm1', mime: 'image/jpeg', state: 'stored', key: 'tenants/x/media/1' },
+        },
+      });
+    });
+    const now = after(DATA_RETENTION_DAYS);
+    const refused = { delete: () => Promise.reject(new Error('r2 down')) };
+    const alert = vi.fn();
+    const run = { db, now, alert, onlyTenantId: tenantId };
+    expect(await sweepTenantDeletion({ ...run, store: refused })).toEqual({ erased: 0 });
+    expect((await counts(tenantId)).messages).toBe(1);
+    const gone: string[] = [];
+    const store = {
+      delete: (key: string) => {
+        gone.push(key);
+        return Promise.resolve();
+      },
+    };
+    expect(await sweepTenantDeletion({ ...run, store })).toEqual({ erased: 1 });
+    expect(gone).toEqual(['tenants/x/media/1']);
+  });
+
   it('runs once: the second pass finds nothing to do', async () => {
     const { tenantId } = await seedTenant({ status: TenantStatus.cancelled, cancelledAt: CLOSED });
     const now = after(DATA_RETENTION_DAYS);

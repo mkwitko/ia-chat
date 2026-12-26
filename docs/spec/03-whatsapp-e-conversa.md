@@ -207,7 +207,11 @@ Campos: `control`, `control_reason` (owner_echo, dashboard, agent_handoff, safet
 | RF-33 | Ao voltar para `ai`, o assistente não responde ao histórico. Só reage à próxima mensagem do paciente |
 | RF-34 | Toda mudança de controle gera `audit_log` e evento no inbox |
 | RF-35 | Transferência pedida pelo assistente envia ao paciente uma mensagem dizendo que o profissional responderá, e notifica o profissional (push no painel e, se configurado, mensagem em número pessoal) |
-| RF-36 | Se a transferência não é atendida em tempo configurável (padrão 2 horas em horário comercial), o profissional recebe novo aviso. O assistente não reassume sozinho |
+| RF-36 | Se a transferência não é atendida em tempo configurável (padrão 2 horas em horário comercial), o profissional recebe novo aviso; um primeiro aviso sai já em 15 minutos (H-251). O assistente não reassume sozinho |
+
+**Botões do lembrete com a conversa no profissional (H-251):** "Confirmar" confirma o agendamento do último lembrete, sem mensagem de volta; "Remarcar" avisa o profissional. Nos dois casos o assistente não responde, porque a conversa não é dele.
+
+**Robô que varia o texto (H-251):** se a outra parte só manda mensagens longas (40 caracteres ou mais) e responde duas vezes em menos de 10 segundos depois do assistente, ele para sem avisar, como no robô que repete o texto (H-220).
 
 ### Trava de envio
 
@@ -261,6 +265,8 @@ Ordem: `new_contact`, `interest`, `service_clarified`, `slots_offered`, `booking
 | Lembrete de consulta | Utility | 24 horas antes, configurável |
 | Pedido de avaliação | Utility ou marketing | Módulo Pro |
 | Reativação | Marketing | Módulo Pro, com opt-in registrado |
+**Mensagens que ninguém pediu (H-250):** pesquisa, avaliação, falta, retomada de lead e alerta de retorno só saem das 8h às 21h no fuso do consultório; o que vence à noite espera a manhã. Visita marcada semanas depois não gera mensagem. Uma falha com um cliente não segura os próximos: recusa definitiva do WhatsApp encerra o item, o resto tenta de novo na varredura seguinte. Lembrete, vaga da lista de espera e o agradecimento a quem respondeu a pesquisa não esperam.
+
 | Alerta de retorno (H-104) | Utility | Essencial, N dias depois do último atendimento do serviço, ou da última sessão do pacote com prazo próprio (H-135), sem opt-out (lembrete de serviço, decisão do dono, 07/12/2026); dentro da janela, texto comum |
 | Pesquisa de satisfação (H-134) | Marketing (rascunho) | Pro, 3 h depois de "Compareceu"; só dentro da janela de 24 h. `pesquisa_satisfacao` é rascunho: não é cadastrado nem enviado à Meta; fora da janela a pergunta não sai |
 | Lembrete reforçado (H-105) | Utility | 48 h antes, só para agendamento em risco de falta |

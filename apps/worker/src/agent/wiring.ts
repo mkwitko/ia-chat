@@ -22,7 +22,7 @@ import { AlertEvent, withLogContext, type Alert } from '@app/observability';
 import type { PgBoss } from 'pg-boss';
 import * as z from 'zod';
 import { DRAFT_REMINDER_DELAY_MS } from '../conversation/reminder-job.ts';
-import { HANDOFF_REMINDER_DELAY_MS } from '../conversation/handoff.ts';
+import { HANDOFF_FIRST_REMINDER_MS, HANDOFF_REMINDER_DELAY_MS } from '../conversation/handoff.ts';
 import { ReminderKind, runTurn, type TurnDeps } from '../conversation/turn.ts';
 import { turnScheduler } from '../conversation/turn-scheduler.ts';
 import { sweepUnanswered } from '../conversation/unanswered.ts';
@@ -31,6 +31,7 @@ import { createConversationAgent } from './respond.ts';
 import { HEALTH_JUDGE_DOWN, type EventLog } from './health-guard.ts';
 
 const TURNS_AT_ONCE = 4;
+const HANDOFF_REMINDERS_MS = [HANDOFF_FIRST_REMINDER_MS, HANDOFF_REMINDER_DELAY_MS];
 const EVERY_MINUTE = '* * * * *';
 const UNANSWERED_SWEPT = 'unanswered conversations swept';
 const NOTIFY_FAILED = 'push notification failed';
@@ -175,13 +176,17 @@ function calendarDeps({ db, env, alert }: Pick<DepsSources, 'db' | 'env' | 'aler
 function reminderScheduler(boss: PgBoss): NonNullable<TurnDeps['scheduleReminder']> {
   return async ({ tenantId, conversationId, turnId, kind }) => {
     const draft = kind === ReminderKind.draft;
-    const delayMs = draft ? DRAFT_REMINDER_DELAY_MS : HANDOFF_REMINDER_DELAY_MS;
-    await sendTenantJob({
-      boss,
-      queue: draft ? DRAFT_REMINDER_QUEUE.name : HANDOFF_REMINDER_QUEUE.name,
-      job: { tenantId, data: { conversationId, turnId } },
-      options: { startAfter: new Date(Date.now() + delayMs), singletonKey: turnId },
-    });
+    const delays = draft ? [DRAFT_REMINDER_DELAY_MS] : HANDOFF_REMINDERS_MS;
+    for (const delayMs of delays)
+      await sendTenantJob({
+        boss,
+        queue: draft ? DRAFT_REMINDER_QUEUE.name : HANDOFF_REMINDER_QUEUE.name,
+        job: { tenantId, data: { conversationId, turnId } },
+        options: {
+          startAfter: new Date(Date.now() + delayMs),
+          singletonKey: `${turnId}:${String(delayMs)}`,
+        },
+      });
   };
 }
 

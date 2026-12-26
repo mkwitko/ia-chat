@@ -21,6 +21,16 @@ const MONEY_MIL = /(R\$\s?)?\b(\d+)(?:,(\d))?\s?mil\b(\s+reais\b)?/gi;
 // "sai por 180,00": two decimals are money, unless a unit or a percent follows.
 const MONEY_PLAIN = /(?<![\d.,]|R\$\s?)((?:\d{1,3}\.)*\d+),(\d{2})(?![\d%])/gi;
 const UNIT_AFTER = /^\s?(?:h|min|km|kg|m\b)/i;
+// H-244: "a sessão custa 250", "sai por duzentos": no currency, but the words before say it is one.
+const PRICE_LEAD =
+  /(?<!\p{L})(?:cust(?:a|am|ou)|sai|saem|ficam?|valor|preço|cobramos)(?: (?:é|de|em|por|só))* $/iu;
+const BARE_NUMBER = /(?<![\d.,:/$])\d{2,4}(?![\d:/%ºª]|[.,]\d)/g;
+const WORD_AFTER = /^\s*(\p{L}+)/u;
+const OTHER_UNITS = ['h', 'hs', 'hora', 'horas', 'min', 'mins', 'minuto', 'minutos', 'dia', 'dias'];
+const OTHER_UNIT: ReadonlySet<string> = new Set([
+  ...OTHER_UNITS,
+  ...['m', 'km', 'metros', 'x', 'vezes', 'sessão', 'sessões', 'reais', 'mil'],
+]);
 const TRAILING_DOT = /\.$/;
 const DOTS = /\./g;
 
@@ -101,11 +111,24 @@ function inWords(text: string): MoneyMatch[] {
       .split(/\s+/)
       .filter((word) => word in UNITS || word === MIL);
     const value = wordsValue(words);
-    const bare = value >= MIN_WORDS_ONLY && words.length >= MIN_WORDS_COUNT;
+    const several = words.length >= MIN_WORDS_COUNT || PRICE_LEAD.test(text.slice(0, index));
+    const bare = value >= MIN_WORDS_ONLY && several;
     const per =
       PER_CENT.test(text.slice(index + whole.length)) || AFTER_DIGIT.test(text.slice(0, index));
     return (reais || bare) && !per && value > 0 ? [{ cents: value * CENTS_PER_REAL, index }] : [];
   });
+}
+
+function afterPriceWord(text: string): MoneyMatch[] {
+  return [...text.matchAll(BARE_NUMBER)]
+    .filter(
+      ({ 0: digits, index }) =>
+        PRICE_LEAD.test(text.slice(0, index)) &&
+        !OTHER_UNIT.has(
+          WORD_AFTER.exec(text.slice(index + digits.length))?.[1]?.toLowerCase() ?? '',
+        ),
+    )
+    .map(({ 0: digits, index }) => ({ cents: Number(digits) * CENTS_PER_REAL, index }));
 }
 
 function thousands(text: string): MoneyMatch[] {
@@ -132,6 +155,7 @@ export function moneyMatches(text: string): MoneyMatch[] {
       index,
     })),
     ...thousands(text),
+    ...afterPriceWord(text),
     ...inWords(text),
   ];
 }

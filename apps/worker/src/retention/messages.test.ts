@@ -66,6 +66,9 @@ async function seed(idleDays: number) {
         media: { mediaId: 'm', mime: 'audio/ogg', state: 'stored', key: KEY(tenantId, audio.id) },
       },
     });
+    await tx.turn.create({
+      data: { tenantId, conversationId: conversation.id, version: 1, draftText: SECRET },
+    });
     return { text: text.id, audio: audio.id };
   });
   return { tenantId, ...messageIds };
@@ -98,6 +101,8 @@ describe('message text retention (H-34)', () => {
       tx.conversation.findFirstOrThrow(),
     );
     expect(conversation.summary).toBeNull();
+    const turn = await db.withTenant(a.tenantId, (tx) => tx.turn.findFirstOrThrow());
+    expect(turn.draftText).toBeNull();
   });
 
   it('keeps a conversation whose last message is inside the period, even its old messages', async () => {
@@ -113,6 +118,27 @@ describe('message text retention (H-34)', () => {
     expect(result).toEqual({ messages: 0, media: 0, summaries: 0 });
     expect(store.delete).not.toHaveBeenCalled();
     expect((await rows(a.tenantId)).map((row) => row.text)).toEqual([SECRET, SECRET]);
+  });
+
+  it('drops the raw webhooks after 14 days: they hold the message text too (H-246)', async () => {
+    const a = await seed(1);
+    const stored = (days: number) =>
+      db.withTenant(a.tenantId, (tx) =>
+        tx.inboundEvent.create({
+          data: {
+            tenantId: a.tenantId,
+            provider: 'whatsapp_cloud',
+            payload: { text: SECRET },
+            payloadHash: randomUUID(),
+            receivedAt: ago(days),
+          },
+        }),
+      );
+    await stored(15);
+    const recent = await stored(13);
+    await sweepMessageRetention({ db, now: NOW, alert, onlyTenantIds: [a.tenantId] });
+    const left = await db.withTenant(a.tenantId, (tx) => tx.inboundEvent.findMany());
+    expect(left.map((row) => row.id)).toEqual([recent.id]);
   });
 
   it('is idempotent: a second run touches nothing and deletes nothing again', async () => {

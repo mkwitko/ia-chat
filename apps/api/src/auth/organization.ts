@@ -27,6 +27,8 @@ export function tenantPlugin({ env, email }: TenantPluginDeps) {
     creatorRole: Role.owner,
     // Invite-only (H-37): a consultório is opened only by an onboarding invite, never by a user.
     allowUserToCreateOrganization: false,
+    // Closing an account goes through billing and the retention job, never through this endpoint.
+    disableOrganizationDeletion: true,
     schema: TENANT_SCHEMA,
     sendInvitationEmail: (data) =>
       email.send(

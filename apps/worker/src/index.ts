@@ -15,7 +15,6 @@ import {
   RECONCILE_QUEUE,
   HANDOFF_REMINDER_QUEUE,
   DRAFT_REMINDER_QUEUE,
-  TRIAL_SWEEP_QUEUE,
   createDb,
   recordOpsEvent,
   watchDeadLetters,
@@ -33,11 +32,13 @@ import { channelDownNotifier, startSessionHealth } from './channel/wiring.ts';
 import { processInboundEvent } from './inbound/job.ts';
 import { findStaleMessages } from './inbound/reconcile.ts';
 import { workerEmailSender } from './trial/log-sender.ts';
-import { runPlanEnds } from './trial/plan-end-notice.ts';
-import { sweepTrials } from './trial/sweep.ts';
+import { startTrialSweep } from './trial/wiring.ts';
 import { startReminderSweep } from './reminders/wiring.ts';
 import { startBilling } from './billing/wiring.ts';
 import { startTenantDeletion } from './retention/wiring.ts';
+import { withCalendarNotice } from './calendar/disconnected-notice.ts';
+import { emailFallback } from './notify/email-fallback.ts';
+import { startOperatorDigest } from './ops-digest.ts';
 import { startCalendarReconcile } from './calendar/reconcile.ts';
 import { startCalendarAudit } from './calendar/audit-wiring.ts';
 import { startDiagnosis } from './diagnosis/wiring.ts';
@@ -47,14 +48,11 @@ import { startChatReschedule } from './reschedule/wiring.ts';
 
 const WORKER_READY = 'worker ready';
 const RECONCILE_CODE = 'no_status_after_1h';
-const TRIAL_SWEPT = 'trial sweep done';
 const REMINDER_FAILED = 'reminder push failed';
 // RF-26: every morning, in the clinics' time zone.
 const RECONCILE_CRON = '0 7 * * *';
 const RECONCILE_TZ = 'America/Sao_Paulo';
-const TRIAL_SWEEP_CRON = '0 * * * *';
 const DEFAULT_WEB_ORIGIN = 'http://localhost:5173';
-const RESUME_PATH = '/configuracao';
 
 const env = parseEnv(process.env);
 const log = createLogger({ service: 'worker', ...env, level: env.LOG_LEVEL });
@@ -89,9 +87,15 @@ for (const queue of QUEUES) {
 }
 
 const appLog = { warn: log.warn.bind(log), info: log.info.bind(log) };
-const notifier = startNotifier({ db, nodeEnv: env.NODE_ENV, source: process.env, log: appLog });
-const notifySetup = { db, nodeEnv: env.NODE_ENV, source: process.env, log: appLog };
+const webOrigin = process.env.WEB_ORIGIN ?? DEFAULT_WEB_ORIGIN;
+const email = workerEmailSender(env, (fields, message) => {
+  log.info(fields, message);
+});
+const fallback = emailFallback({ db, email, panelUrl: webOrigin });
+const notifySetup = { db, nodeEnv: env.NODE_ENV, source: process.env, log: appLog, fallback };
+const notifier = startNotifier(notifySetup);
 const deliver = startDelivery(notifySetup);
+const calendarAlert = withCalendarNotice(alert, deliver);
 const remind = (tenantId: string, reason: NotifyReason) => (conversationId: string) => {
   notifier({ tenantId, conversationId, reason }).catch((error: unknown) => {
     log.error({ tenantId, error: String(error) }, REMINDER_FAILED);
@@ -99,7 +103,7 @@ const remind = (tenantId: string, reason: NotifyReason) => (conversationId: stri
 };
 
 // H-227: the professional rescheduled in the chat: the appointment follows ("Desfazer").
-const armReschedule = await startChatReschedule({ ...notifySetup, boss, alert });
+const armReschedule = await startChatReschedule({ ...notifySetup, boss, alert: calendarAlert });
 await workTenantQueue({
   boss,
   db,
@@ -144,40 +148,20 @@ await boss.work(RECONCILE_QUEUE.name, async () => {
 await startNightlySummary({ boss, setup: notifySetup });
 
 // S-05 (RF-84, RF-88): abandonment reminders and the end of the trial, once each, every hour.
-const webOrigin = process.env.WEB_ORIGIN ?? DEFAULT_WEB_ORIGIN;
-const trialEmail = workerEmailSender(env, (fields, message) => {
-  log.info(fields, message);
-});
-await boss.schedule(TRIAL_SWEEP_QUEUE.name, TRIAL_SWEEP_CRON);
-await boss.work(TRIAL_SWEEP_QUEUE.name, async () => {
-  const result = await sweepTrials({
-    db,
-    email: trialEmail,
-    now: new Date(),
-    urls: { resume: `${webOrigin}${RESUME_PATH}`, panel: webOrigin },
-    alert,
-  });
-  log.info(result, TRIAL_SWEPT);
-  // H-169, H-183: courtesy plans past their end date fall back to restricted; the owner is told.
-  const planEnds = await runPlanEnds({ db, email: trialEmail, deliver, now: new Date(), alert });
-  log.info(planEnds, TRIAL_SWEPT);
-});
+await startTrialSweep({ boss, db, email, deliver, alert, webOrigin, log: appLog.info });
 
 // Research 09 #2: the owner's Monday report (e-mail and push), scheduled with the summaries.
-await startWeeklyReport({
-  boss,
-  db,
-  email: trialEmail,
-  deliver,
-  panelUrl: webOrigin,
-});
+await startWeeklyReport({ boss, db, email, deliver, panelUrl: webOrigin });
 
 // H-79: the judge grades yesterday's answers of the tenants the operator turned on (capped), then
 // the operators get one daily e-mail.
-await startQualityReview({ boss, db, log: appLog.info, email: trialEmail, panelUrl: webOrigin });
+await startQualityReview({ boss, db, log: appLog.info, email, panelUrl: webOrigin });
+
+// H-249: alerts and access requests reach the operators, at most one e-mail an hour.
+await startOperatorDigest({ boss, db, email, panelUrl: webOrigin, source: process.env });
 
 // E-25: reconciliation with Asaas, overdue ladder and overage, once a day.
-await startBilling({ boss, db, alert, email: trialEmail, panelUrl: webOrigin, log: appLog.info });
+await startBilling({ boss, db, alert, email, panelUrl: webOrigin, log: appLog.info });
 
 // E-26 (RF-63): accounts closed for 30 days are erased, once a day.
 await startTenantDeletion({ boss, db, alert, source: process.env, log: appLog.info });
@@ -197,9 +181,23 @@ await startReminderSweep({
 // H-214: the clients' Meta templates: status every 15 minutes, default sync daily.
 await startTemplateSync({ boss, db, alert, source: process.env, log: appLog.info });
 // JOR-01 (H-124): failed Google writes tried again every 15 minutes, 3 times at most.
-await startCalendarReconcile({ boss, db, alert, deliver, source: process.env, log: appLog.info });
+await startCalendarReconcile({
+  boss,
+  db,
+  alert: calendarAlert,
+  deliver,
+  source: process.env,
+  log: appLog.info,
+});
 // H-176: our future appointments against the Google events, every hour (no AI, never auto-fixes).
-await startCalendarAudit({ boss, db, alert, deliver, source: process.env, log: appLog.info });
+await startCalendarAudit({
+  boss,
+  db,
+  alert: calendarAlert,
+  deliver,
+  source: process.env,
+  log: appLog.info,
+});
 // H-175: each tenant's last 24 hours against its own previous week, every hour (no AI).
 await startDiagnosis({ boss, db, alert, deliver, log: appLog.info });
 // H-210: "Pagamento recebido" when a patient pays a charge.
@@ -211,7 +209,7 @@ const turns = await startTurnWorker({
   boss,
   db,
   notifier,
-  alert,
+  alert: calendarAlert,
   nodeEnv: env.NODE_ENV,
   source: process.env,
   log: appLog,

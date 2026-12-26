@@ -18,7 +18,13 @@ const FIRST_PERSON_CLAIM = /\b(?:agendei|marquei|cancelei|desmarquei|remarquei)\
 const RESCHEDULE_STEM = 'remar';
 const CANCEL_STEMS = ['cancel', 'desmar'];
 const STATE_CLAIM =
-  /\b(?:está|esta|ficou|foi|estão|ficaram|foram) (?:agendad|marcad|cancelad|desmarcad|remarcad|confirmad)/gi;
+  /\b(?:está|esta|ficou|foi|estão|ficaram|foram) (?:agendad|marcad|cancelad|desmarcad|remarcad|confirmad|reservad)/gi;
+// H-244: "Prontinho, consulta marcada para quinta!", "Deixei agendado": the same claim without a
+// verb of state. Only at the start of a clause: "atendemos com horário marcado" claims nothing.
+const NOUN_CLAIM =
+  /\b(?:consulta|hor[áa]rio|sess[ãa]o|avalia[çc][ãa]o|retorno) (?:agendad|marcad|cancelad|desmarcad|remarcad|confirmad|reservad)/gi;
+const CLAUSE_START = /(?:^|[.!?,:\n]) ?(?:(?:sua|seu) )?$/i;
+const LEFT_CLAIM = /\bdeixei (?:\p{L}+ ){0,3}?(?:agendad|marcad|reservad)/giu;
 
 export const before = (text: string, index: number) =>
   text.slice(Math.max(0, index - LOOKBEHIND), index);
@@ -43,8 +49,11 @@ export interface ActionSources {
 }
 
 export function actionClaims(text: string, rules: ActionSources): FoundClaim[] {
-  const states = claimMatches(text, [STATE_CLAIM]);
-  return [...claimMatches(text, [FIRST_PERSON_CLAIM]), ...states].map((match) => {
+  const nouns = claimMatches(text, [NOUN_CLAIM]).filter((match) =>
+    CLAUSE_START.test(before(text, match.index)),
+  );
+  const states = [...claimMatches(text, [STATE_CLAIM]), ...nouns];
+  return [...claimMatches(text, [FIRST_PERSON_CLAIM, LEFT_CLAIM]), ...states].map((match) => {
     const action = actionOf(match[0].toLowerCase());
     const ok =
       rules.facts.actions.includes(action) ||

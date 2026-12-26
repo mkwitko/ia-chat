@@ -9,6 +9,7 @@ import { Prisma, featureEnabledIn, type Tx } from '@app/db';
 import { NotifyReason } from '../notify/index.ts';
 import { sendProactive } from '../waitlist/proactive.ts';
 import { askForReview } from './review-request.ts';
+import { isolated } from '../waitlist/tenants.ts';
 import type { SatisfactionDeps } from './satisfaction.ts';
 
 // JOR-07 (H-134, H-189): the reply to an answer, written by code. Every answer gets thanks plus the
@@ -38,8 +39,10 @@ export async function actOnAnswers(deps: SatisfactionDeps, tenantId: string): Pr
   }));
   let handled = 0;
   for (const response of pending) {
-    const done = await deps.db.withTenant(tenantId, (tx) =>
-      handle(tx, { deps, tenantId, response, link }),
+    const done = await isolated(
+      deps,
+      tenantId,
+      deps.db.withTenant(tenantId, (tx) => handle(tx, { deps, tenantId, response, link })),
     );
     if (!done) continue;
     handled += 1;

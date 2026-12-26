@@ -3,6 +3,10 @@ import { ContentType, InboundKind, type InboundEvent, type MessageContent } from
 import { MS_PER_DAY, SatisfactionScore } from '@app/core';
 import {
   AppointmentStatus,
+  MessageAuthor,
+  MessageDirection,
+  MessageStatus,
+  MessageType,
   ScheduledMessageKind,
   ScheduledMessageState,
   createDb,
@@ -117,6 +121,30 @@ describe('survey answer on the inbound path (H-134)', () => {
   it('free text, a clinical doubt included, is a normal message for the assistant (H-117)', async () => {
     await asked();
     expect(await says(text('foi bom, mas ainda dói, posso tomar remédio?'))).toEqual({ turns: 1 });
+    expect(await scores()).toEqual([]);
+  });
+
+  it('a digit after the assistant spoke again answers that, not the survey (H-250)', async () => {
+    await asked();
+    await inTenant(async (tx) => {
+      const contact = await tx.contact.findFirstOrThrow();
+      const conversation = await tx.conversation.create({
+        data: { tenantId, channelId, contactId: contact.id },
+      });
+      await tx.message.create({
+        data: {
+          tenantId,
+          channelId,
+          conversationId: conversation.id,
+          direction: MessageDirection.outbound,
+          author: MessageAuthor.ai,
+          type: MessageType.text,
+          status: MessageStatus.sent,
+          text: 'Tenho 1) terça às 9h ou 2) quarta às 10h.',
+        },
+      });
+    });
+    expect(await says(text('2'))).toEqual({ turns: 1 });
     expect(await scores()).toEqual([]);
   });
 
