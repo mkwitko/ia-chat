@@ -6,8 +6,19 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 export const PUSH_CONFIG_PATH = '/api/push/config';
 export const PUSH_SUBSCRIPTIONS_PATH = '/api/push/subscriptions';
 
+/** The push services browsers use: our server never posts to any other address a member sends. */
+const PUSH_HOSTS =
+  /^(?:fcm\.googleapis\.com|[\w-]+(?:\.[\w-]+)*\.(?:push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com))$/;
+const HTTPS = 'https:';
+function isPushService(value: string): boolean {
+  if (!URL.canParse(value)) return false;
+  const { protocol, host } = new URL(value);
+  // `host` carries a port that is not the default: one never matches.
+  return protocol === HTTPS && PUSH_HOSTS.test(host);
+}
+
 const subscribeSchema = z.object({
-  endpoint: z.url(),
+  endpoint: z.url().refine(isPushService),
   keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
 });
 const unsubscribeSchema = z.object({ endpoint: z.url() });

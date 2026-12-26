@@ -43,6 +43,21 @@ describe('media store (E-10)', () => {
     expect(store.signedUrl('tenants/t1/media/m1.ogg')).toContain('X-Amz-Expires=300');
   });
 
+  it('a type the sender made up is only ever downloaded, never opened', async () => {
+    const fake = vi.fn(() => Promise.resolve(new Response(null, { status: 200 })));
+    const store = createMediaStore(CONFIG, { fetch: fake, now: NOW });
+    const sent = async (mime: string) => {
+      await store.put('tenants/t1/media/m1.bin', { bytes: new Uint8Array([1]), mime });
+      const [, init] = fake.mock.calls.at(-1) as unknown as [string, RequestInit];
+      return init.headers;
+    };
+    expect(await sent('text/html')).toEqual({ 'content-type': 'application/octet-stream' });
+    expect(await sent('image/svg+xml')).toEqual({ 'content-type': 'application/octet-stream' });
+    expect(await sent('audio/ogg; codecs=opus')).toEqual({
+      'content-type': 'audio/ogg; codecs=opus',
+    });
+  });
+
   it('fails the upload when R2 refuses it', async () => {
     const store = createMediaStore(CONFIG, {
       fetch: () => Promise.resolve(new Response(null, { status: 403 })),

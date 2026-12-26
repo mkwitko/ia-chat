@@ -139,7 +139,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.decorate('operatorEmails', env.OPERATOR_EMAILS);
   const sender = email ?? devEmailSender(app.log);
   app.decorate('auth', createAuth({ env, db, email: sender }));
-  registerAuthRoutes(app);
+  registerAuthRoutes(app, env.WEB_ORIGIN);
   registerInviteRoutes(app, env, sender);
   registerTeamInviteRoutes(app);
   registerOperatorRoutes(app);

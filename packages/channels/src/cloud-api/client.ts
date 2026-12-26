@@ -1,4 +1,5 @@
 import { HttpTimeout } from '../http-timeout.ts';
+import { readMedia } from '../read-media.ts';
 import type { ContactRef, SendResult, TemplateRef } from '../types.ts';
 
 // Graph API calls for one phone number (research 01, verified 24/11/2026). v27.0 is the
@@ -82,7 +83,7 @@ async function downloadMedia(
     signal: AbortSignal.timeout(HttpTimeout.mediaMs),
   });
   if (!response.ok) throw new CloudApiError(response.status, undefined, 'media download failed');
-  return { bytes: Buffer.from(await response.arrayBuffer()), mime: info.mime_type };
+  return { bytes: await readMedia(response), mime: info.mime_type };
 }
 
 export type GraphCall = (path: string, body?: object, method?: string) => Promise<unknown>;

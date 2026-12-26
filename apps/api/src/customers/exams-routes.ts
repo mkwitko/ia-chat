@@ -31,12 +31,18 @@ export function registerExamRoutes(app: FastifyInstance): void {
 async function list(request: FastifyRequest, reply: FastifyReply) {
   const id = params.safeParse(request.params);
   if (!id.success) return notFound(reply);
-  const rows = await tenantOf(request).withTenant((tx) =>
-    tx.imageReading.findMany({
-      where: { contactId: id.data.id, kind: ReadingKind.medical_request },
+  const tenant = tenantOf(request);
+  const contactId = id.data.id;
+  const rows = await tenant.withTenant(async (tx) => {
+    const found = await tx.imageReading.findMany({
+      where: { contactId, kind: ReadingKind.medical_request },
       orderBy: { createdAt: 'desc' },
-    }),
-  );
+    });
+    // Health data: who opened it and when, as the anamnesis does (H-81); never the content.
+    if (found.length > 0)
+      await audit(tx, tenant, { entity: ENTITY, entityId: contactId, action: AuditAction.read });
+    return found;
+  });
   const exams = rows.flatMap((row) => {
     const data = dataSchema.safeParse(row.data);
     return data.success

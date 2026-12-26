@@ -2,11 +2,13 @@ import { fromNodeHeaders } from 'better-auth/node';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { AUTH_BASE_PATH } from './auth.ts';
+import { requireSameOrigin } from './same-origin.ts';
 
 const AUTH_METHODS = ['GET', 'POST'];
 
-/** Forwards /api/auth/* to Better Auth as a Fetch request. */
-export function registerAuthRoutes(app: FastifyInstance): void {
+/** Only the panel writes with a session; forwards /api/auth/* to Better Auth as a Fetch request. */
+export function registerAuthRoutes(app: FastifyInstance, webOrigin: string): void {
+  requireSameOrigin(app, webOrigin);
   app.route({
     method: AUTH_METHODS,
     url: `${AUTH_BASE_PATH}/*`,

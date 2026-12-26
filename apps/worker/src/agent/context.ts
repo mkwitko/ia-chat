@@ -38,7 +38,8 @@ const PLACEHOLDER: Partial<Record<MessageType, string>> = {
 /** H-215: media that arrived while the professional had the conversation, never transcribed. */
 const NOT_TRANSCRIBED = '[áudio não transcrito]';
 const AUDIO_PREFIX = '[áudio transcrito] ';
-const PROFESSIONAL_PREFIX = '[o profissional respondeu] ';
+const PROFESSIONAL_MARK = '[o profissional respondeu]';
+const PROFESSIONAL_PREFIX = `${PROFESSIONAL_MARK} `;
 const ASSISTANT_ROLE = 'assistant';
 export interface AgentInput extends TenantAgentInput {
   contactId: string;
@@ -210,7 +211,9 @@ function toModelMessage(message: {
   const text = spoken + (message.text ?? placeholder(message));
   // H-245: "já te respondo" is not an answer; the retry must see the question as the last line.
   if (message.author === MessageAuthor.system || !text || text === BUSY_MESSAGE) return null;
-  if (message.author === MessageAuthor.patient) return { role: 'user', content: text };
+  // Only the professional's own replies carry this mark; the rules trust what follows it.
+  if (message.author === MessageAuthor.patient)
+    return { role: 'user', content: text.replaceAll(PROFESSIONAL_MARK, '') };
   return {
     role: 'assistant',
     content: message.author === MessageAuthor.human ? PROFESSIONAL_PREFIX + text : text,
