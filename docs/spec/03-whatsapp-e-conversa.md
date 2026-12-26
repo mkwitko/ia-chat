@@ -207,7 +207,11 @@ Campos: `control`, `control_reason` (owner_echo, dashboard, agent_handoff, safet
 | RF-33 | Ao voltar para `ai`, o assistente não responde ao histórico. Só reage à próxima mensagem do paciente |
 | RF-34 | Toda mudança de controle gera `audit_log` e evento no inbox |
 | RF-35 | Transferência pedida pelo assistente envia ao paciente uma mensagem dizendo que o profissional responderá, e notifica o profissional (push no painel e, se configurado, mensagem em número pessoal) |
-| RF-36 | Se a transferência não é atendida em tempo configurável (padrão 2 horas em horário comercial), o profissional recebe novo aviso. O assistente não reassume sozinho |
+| RF-36 | Se a transferência não é atendida em tempo configurável (padrão 2 horas em horário comercial), o profissional recebe novo aviso; um primeiro aviso sai já em 15 minutos (H-251). O assistente não reassume sozinho |
+
+**Botões do lembrete com a conversa no profissional (H-251):** "Confirmar" confirma o agendamento do último lembrete, sem mensagem de volta; "Remarcar" avisa o profissional. Nos dois casos o assistente não responde, porque a conversa não é dele.
+
+**Robô que varia o texto (H-251):** se a outra parte só manda mensagens longas (40 caracteres ou mais) e responde duas vezes em menos de 10 segundos depois do assistente, ele para sem avisar, como no robô que repete o texto (H-220).
 
 ### Trava de envio
 
