@@ -110,6 +110,20 @@ describe('GoogleCalendar', () => {
     expect(calls[0]?.init.method).toBe('GET');
   });
 
+  it('an all-day event starts at midnight of the calendar, not of UTC', async () => {
+    const day = { date: '2027-01-05' };
+    const { google } = provider(() =>
+      reply(200, {
+        timeZone: 'America/Sao_Paulo',
+        items: [{ id: 'ev1', summary: 'Férias', start: day, end: { date: '2027-01-06' } }],
+      }),
+    );
+    const range = { from: new Date('2027-01-04T00:00:00Z'), to: new Date('2027-01-07T00:00:00Z') };
+    const [found] = await google.eventTitles({ calendarId: 'cal', ...range });
+    expect(found?.start.toISOString()).toBe('2027-01-05T03:00:00.000Z');
+    expect(found?.end.toISOString()).toBe('2027-01-06T03:00:00.000Z');
+  });
+
   it('never treats an unreadable calendar as free', async () => {
     const { google } = provider(() =>
       reply(200, { calendars: { cal: { busy: [], errors: [{ reason: 'notFound' }] } } }),

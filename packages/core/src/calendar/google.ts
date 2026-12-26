@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import type { Interval } from '../agenda/slots.ts';
+import { zonedToUtc } from '../agenda/zoned.ts';
 import { listAllEvents } from './list-events.ts';
 import {
   CalendarAuthError,
@@ -38,6 +39,8 @@ const busyReply = z.object({
 
 const EVENT_TIME = z.object({ dateTime: z.string().optional(), date: z.string().optional() });
 const eventsReply = z.object({
+  /** The calendar's own zone: an all-day event is a date there, not a UTC midnight. */
+  timeZone: z.string().default('UTC'),
   items: z.array(
     z.object({
       id: z.string(),
@@ -52,7 +55,13 @@ const eventsReply = z.object({
 const TRANSPARENT = 'transparent';
 const CONFIRMED = 'confirmed';
 const MAX_EVENTS = '250';
-const EVENT_FIELDS = 'items(id,summary,colorId,transparency,start,end)';
+const EVENT_FIELDS = 'timeZone,items(id,summary,colorId,transparency,start,end)';
+
+function instantOf(at: z.infer<typeof EVENT_TIME>, timeZone: string): Date | null {
+  if (at.dateTime) return new Date(at.dateTime);
+  const [year, month, day] = (at.date ?? '').split('-').map(Number);
+  return year && month && day ? zonedToUtc({ year, month, day }, 0, timeZone) : null;
+}
 
 export interface GoogleCalendarOptions {
   /** Returns a valid access token (refreshing it when needed). Throws CalendarAuthError if revoked. */
@@ -103,14 +112,13 @@ export class GoogleCalendar implements CalendarProvider {
     const parsed = eventsReply.safeParse(await reply.json());
     if (!parsed.success) throw new CalendarError(BAD_REPLY);
     // A free ("transparent") event never shows as busy, so it labels nothing.
-    return parsed.data.items.flatMap((item) => {
-      const start = item.start.dateTime ?? item.start.date;
-      const end = item.end.dateTime ?? item.end.date;
+    const { items, timeZone } = parsed.data;
+    return items.flatMap((item) => {
+      const start = instantOf(item.start, timeZone);
+      const end = instantOf(item.end, timeZone);
       if (!item.summary || item.transparency === TRANSPARENT || !start || !end) return [];
       const color = item.colorId ?? null;
-      return [
-        { id: item.id, start: new Date(start), end: new Date(end), title: item.summary, color },
-      ];
+      return [{ id: item.id, start, end, title: item.summary, color }];
     });
   }
 
