@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import type { ContactRef, SendResult, TemplateRef } from '../types.ts';
+import { HttpTimeout } from '../http-timeout.ts';
 import { wahaCaller, WahaError, wahaFetch, type WahaConfig } from './http.ts';
 import { LID_PREFIX } from './parse.ts';
 
@@ -83,7 +84,9 @@ function sentId(chatId: string, payload: unknown): SendResult {
 /** Only files WAHA itself serves: the URL came in a webhook and must not point elsewhere. */
 async function downloadMedia(config: WahaConfig, url: string) {
   if (!url.startsWith(`${config.baseUrl}/`)) throw new WahaError(0, FOREIGN_MEDIA);
-  const response = await wahaFetch(config, url.slice(config.baseUrl.length));
+  const response = await wahaFetch(config, url.slice(config.baseUrl.length), {
+    timeoutMs: HttpTimeout.mediaMs,
+  });
   if (!response.ok) throw new WahaError(response.status, MEDIA_FAILED);
   const mime = response.headers.get(CONTENT_TYPE) ?? OCTET;
   return { bytes: Buffer.from(await response.arrayBuffer()), mime };

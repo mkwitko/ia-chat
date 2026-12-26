@@ -1,3 +1,4 @@
+import { HttpTimeout } from '../http-timeout.ts';
 import type { ContactRef, SendResult, TemplateRef } from '../types.ts';
 
 // Graph API calls for one phone number (research 01, verified 24/11/2026). v27.0 is the
@@ -76,7 +77,10 @@ async function downloadMedia(
   mediaId: string,
 ): Promise<{ bytes: Buffer; mime: string }> {
   const info = (await call(mediaId)) as { url: string; mime_type: string };
-  const response = await (config.fetch ?? fetch)(info.url, { headers: auth(config) });
+  const response = await (config.fetch ?? fetch)(info.url, {
+    headers: auth(config),
+    signal: AbortSignal.timeout(HttpTimeout.mediaMs),
+  });
   if (!response.ok) throw new CloudApiError(response.status, undefined, 'media download failed');
   return { bytes: Buffer.from(await response.arrayBuffer()), mime: info.mime_type };
 }
@@ -112,10 +116,10 @@ export function graphCaller(config: Pick<CloudClientConfig, 'accessToken' | 'fet
           body: JSON.stringify(body),
         }
       : { headers: auth(config), ...(method ? { method } : {}) };
-    const response = await (config.fetch ?? fetch)(
-      `${GRAPH_ORIGIN}/${GRAPH_VERSION}/${path}`,
-      init,
-    );
+    const response = await (config.fetch ?? fetch)(`${GRAPH_ORIGIN}/${GRAPH_VERSION}/${path}`, {
+      ...init,
+      signal: AbortSignal.timeout(HttpTimeout.callMs),
+    });
     const payload = (await response.json()) as { error?: { code?: number; message?: string } };
     if (!response.ok) {
       throw new CloudApiError(

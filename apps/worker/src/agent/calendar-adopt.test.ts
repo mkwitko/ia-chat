@@ -1,6 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { FakeCalendar } from '@app/core';
-import { createDb, Plan } from '@app/db';
+import {
+  createDb,
+  MessageAuthor,
+  MessageDirection,
+  MessageStatus,
+  MessageType,
+  Plan,
+} from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgendaToolName } from './agenda-tools.ts';
 import { serviceFor } from './calendar-adopt.ts';
@@ -92,8 +99,36 @@ const rows = () =>
     tx.appointment.findMany({ select: { googleEventId: true, startsAt: true, contactId: true } }),
   );
 
+const professionalWrites = () =>
+  db.withTenant(tenantId, async (tx) => {
+    const { channelId } = await tx.conversation.findUniqueOrThrow({
+      where: { id: base.conversationId },
+    });
+    await tx.message.create({
+      data: {
+        tenantId,
+        channelId,
+        conversationId: base.conversationId,
+        direction: MessageDirection.outbound,
+        author: MessageAuthor.human,
+        type: MessageType.text,
+        text: 'Combinado',
+        status: MessageStatus.sent,
+      },
+    });
+  });
+
 describe('Google events adopted by the list (H-230)', () => {
+  it('neither adopts nor tells the time to someone the professional never dealt with (H-239)', async () => {
+    google.titled = [event('paciente 13h', TOMORROW_13)];
+    const out = await turn(OFFER_TIME).run(AgendaToolName.list, {});
+    expect(out.agendamentos).toEqual([]);
+    expect(out).not.toHaveProperty('na_agenda_do_profissional');
+    expect(await rows()).toEqual([]);
+  });
+
   it('adopts her future event and lists it as her appointment', async () => {
+    await professionalWrites();
     const hers = event('paciente 13h', TOMORROW_13);
     google.titled = [hers, event('Outra Pessoa', TOMORROW_13)];
     const out = await turn(OFFER_TIME).run(AgendaToolName.list, {});
@@ -105,6 +140,7 @@ describe('Google events adopted by the list (H-230)', () => {
   });
 
   it('adopts nothing for a past event or one that names someone else', async () => {
+    await professionalWrites();
     google.titled = [event('Paciente', new Date(OFFER_TIME.getTime() - HOUR_MS))];
     google.titled.push(event('Outra Pessoa', TOMORROW_13));
     const out = await turn(OFFER_TIME).run(AgendaToolName.list, {});

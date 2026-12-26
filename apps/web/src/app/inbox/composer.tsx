@@ -6,25 +6,28 @@ import { useSendMessage } from './inbox-api';
 import { ConversationCopy as Copy } from './inbox-copy';
 import { ensureOnline } from './online';
 import { sendFailureText } from './send-failure-text';
+import { unsentText } from './unsent-text';
 
 const FIELD = 'composer';
 const MAX_LENGTH = 4096; // same limit as the API
 
+interface ComposerProps {
+  conversationId: string;
+  hasDraft: boolean;
+  text: string;
+  onText: (text: string) => void;
+  onSent: () => void;
+}
+
 /** Spec 10: reply from the panel; sending also takes the conversation over. */
-export function Composer({
-  conversationId,
-  hasDraft,
-}: Readonly<{ conversationId: string; hasDraft: boolean }>) {
+function Composer(props: Readonly<ComposerProps>) {
+  const { conversationId, hasDraft, text, onText, onSent } = props;
   const send = useSendMessage(conversationId);
-  // Local state: a typed reply survives new messages arriving (spec 10, "Tempo real").
-  const [text, setText] = useState('');
   const submit = () => {
     const value = text.trim();
     if (!value || !ensureOnline()) return;
     send.mutate(value, {
-      onSuccess: () => {
-        setText('');
-      },
+      onSuccess: onSent,
       onError: (error) => notifyError(sendFailureText(error, Copy.sendFailed)),
     });
   };
@@ -40,7 +43,7 @@ export function Composer({
         {Copy.composerLabel}
       </label>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-        <ReplyField value={text} onChange={setText} />
+        <ReplyField value={text} onChange={onText} />
         <SendButton hasDraft={hasDraft} pending={send.isPending} empty={!text.trim()} />
       </div>
       <p className="text-xs text-muted-foreground">
@@ -90,12 +93,27 @@ function ReplyField({
   );
 }
 
-/** With a draft waiting its "Enviar" is the one path; the own reply is a secondary button until asked for. */
+/**
+ * With a draft waiting its "Enviar" is the one path; the own reply is a secondary button until
+ * asked for. The typed reply lives here, per conversation: a draft arriving, a new message or a
+ * visit to another conversation never loses it nor carries it over (spec 10, "Tempo real").
+ * Mounted once per conversation (`key`).
+ */
 export function ReplySlot({
   conversationId,
   hasDraft,
 }: Readonly<{ conversationId: string; hasDraft: boolean }>) {
-  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(() => unsentText.of(conversationId));
+  const [open, setOpen] = useState(text.length > 0);
+  const onText = (value: string) => {
+    unsentText.keep(conversationId, value);
+    setText(value);
+    setOpen(true);
+  };
+  const onSent = () => {
+    setText('');
+    setOpen(false);
+  };
   if (hasDraft && !open) {
     return (
       <div className="border-t bg-card px-3 py-2">
@@ -112,5 +130,5 @@ export function ReplySlot({
       </div>
     );
   }
-  return <Composer conversationId={conversationId} hasDraft={hasDraft} />;
+  return <Composer {...{ conversationId, hasDraft, text, onText, onSent }} />;
 }

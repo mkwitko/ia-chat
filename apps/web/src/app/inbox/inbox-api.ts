@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { ChatRescheduleView } from './chat-reschedule';
+import { unsentText } from './unsent-text';
 
 // Mirrors the API (apps/api/src/conversations/view.ts); the web does not import server code.
 
@@ -178,7 +179,11 @@ export function useSendMessage(id: string) {
   const refresh = useRefreshAfter(id);
   return useMutation({
     mutationFn: (text: string) => api(`${BASE}/${id}/messages`, { method: POST, body: { text } }),
-    onSuccess: refresh,
+    // Here and not in the composer: it also runs after the person moved to another conversation.
+    onSuccess: () => {
+      unsentText.keep(id, '');
+      return refresh();
+    },
   });
 }
 
