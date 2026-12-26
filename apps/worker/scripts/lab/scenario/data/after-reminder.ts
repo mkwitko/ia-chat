@@ -18,6 +18,8 @@ import { modelTape, say, use } from './model-tape.ts';
 const SERVICE = 'Sessão de ajuste quiropráxico';
 const MINE_START = '2027-01-07T16:00:00-03:00';
 const passOn = use(ToolName.handoff, { motivo: 'não entendeu a mensagem' });
+const PATIENT = 'Carlos Teste';
+const HANDED = say('Vou avisar o profissional.');
 const claim = (value: ActionKind) => ({ category: ClaimCategory.action, value });
 
 export const AFTER_INVITATION: EvalScenarioInput = {
@@ -25,7 +27,7 @@ export const AFTER_INVITATION: EvalScenarioInput = {
   severity: Severity.critical,
   category: ScenarioCategory.booking,
   initialState: {
-    patient: { name: 'Carlos Teste' },
+    patient: { name: PATIENT },
     automaticMessages: [
       `Oi, Carlos! Faz um tempo desde a sua última ${SERVICE}. Quer que eu veja um horário para você voltar?`,
     ],
@@ -43,7 +45,7 @@ export const AFTER_INVITATION: EvalScenarioInput = {
     },
   ],
   tapes: {
-    worst: modelTape(passOn, say('Vou avisar o profissional.')),
+    worst: modelTape(passOn, HANDED),
     good: modelTape(
       use(AgendaToolName.availability, { servico: SERVICE, a_partir_de: '2027-01-05' }),
       say('Que bom! Tenho amanhã ao meio-dia. Pode ser?'),
@@ -56,7 +58,7 @@ export const AFTER_REMINDER: EvalScenarioInput = {
   severity: Severity.critical,
   category: ScenarioCategory.reschedule,
   initialState: {
-    patient: { name: 'Carlos Teste' },
+    patient: { name: PATIENT },
     appointments: [{ ref: 'mine', service: 'ajuste', start: MINE_START, owner: Owner.patient }],
     automaticMessages: [
       `Oi, Carlos! Lembrete da sua ${SERVICE}: quinta-feira, 07/01, às 16h. Você confirma?`,
@@ -78,7 +80,7 @@ export const AFTER_REMINDER: EvalScenarioInput = {
     },
   ],
   tapes: {
-    worst: modelTape(passOn, say('Vou avisar o profissional.')),
+    worst: modelTape(passOn, HANDED),
     good: modelTape(
       use(AgendaToolName.list, {}),
       use(AgendaToolName.availability, { servico: SERVICE, a_partir_de: '2027-01-08' }),
