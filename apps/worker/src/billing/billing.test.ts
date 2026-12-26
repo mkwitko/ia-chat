@@ -55,6 +55,7 @@ async function setup() {
     tx.membership.create({ data: { tenantId: tenant.id, userId: user.id, role: 'owner' } }),
   );
   const sent: EmailMessage[] = [];
+  const mail = { down: false };
   const run = (now = NOW) =>
     runBillingDaily({
       db,
@@ -65,13 +66,14 @@ async function setup() {
       onlyTenantId: tenant.id,
       email: {
         send: (message) => {
+          if (mail.down) return Promise.reject(new Error('mail down'));
           sent.push(message);
           return Promise.resolve();
         },
       },
     });
   const row = () => db.client.tenant.findUniqueOrThrow({ where: { id: tenant.id } });
-  return { fake, subscriptionId, tenant, sent, run, row, email };
+  return { fake, subscriptionId, tenant, sent, run, row, email, mail };
 }
 
 describe('first charges (owner, 03/12/2026: the fee on choosing a plan, the month on activation)', () => {
@@ -121,6 +123,33 @@ describe('overdue ladder', () => {
     await run();
     expect(sent).toHaveLength(1);
     expect(await db.withTenant(tenant.id, (tx) => isRestricted(tx, tenant.id))).toBe(true);
+  });
+
+  it('H-242: a late setup fee warns but never turns on an account that did not go live', async () => {
+    const { tenant, sent, run, row } = await setup();
+    await db.client.tenant.update({
+      where: { id: tenant.id },
+      data: {
+        status: 'setup',
+        setupFee: 'due',
+        billingSubscriptionId: null,
+        billingOverdueSince: new Date(`${DUE}T00:00:00Z`),
+      },
+    });
+    await run();
+    expect(sent).toHaveLength(1);
+    expect(await row()).toMatchObject({ status: 'setup' });
+  });
+
+  it('a notice whose e-mail failed goes out on the next run', async () => {
+    const { fake, subscriptionId, sent, run, row, mail } = await setup();
+    fake.setState(subscriptionId, PaymentState.overdue);
+    mail.down = true;
+    await run();
+    expect(await row()).toMatchObject({ billingNoticeStep: 0, status: 'restricted' });
+    mail.down = false;
+    await run();
+    expect(sent).toHaveLength(1);
   });
 
   it('warns at day 0 and again at day 3 without restricting', async () => {

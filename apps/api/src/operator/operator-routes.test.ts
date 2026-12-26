@@ -196,6 +196,19 @@ describe('courtesy account (owner, 09/12/2026)', () => {
     expect(Math.round(left / 86_400_000)).toBe(10);
   });
 
+  it('H-242: brings the assistant of an ended account back on', async () => {
+    const where = { id: tenantId };
+    await ctx.db.client.tenant.update({
+      where,
+      data: { status: 'restricted', autonomy: 'off' },
+    });
+    await grant({ plan: 'pro', setupFee: 'waived', days: 10 });
+    expect(await ctx.db.client.tenant.findUniqueOrThrow({ where })).toMatchObject({
+      status: 'active',
+      autonomy: 'approve',
+    });
+  });
+
   it('H-183: granting again clears the end-of-plan notice markers', async () => {
     const stamp = new Date();
     await ctx.db.client.tenant.update({
