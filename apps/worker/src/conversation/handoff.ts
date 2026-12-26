@@ -13,7 +13,7 @@ import {
 
 export const HANDOFF_NOTICE =
   'Vou passar sua mensagem para o profissional, que vai te responder por aqui assim que puder.';
-export { HANDOFF_REMINDER_DELAY_MS } from '@app/db';
+export { HANDOFF_FIRST_REMINDER_MS, HANDOFF_REMINDER_DELAY_MS } from '@app/db';
 
 const HANDOFF_REASONS: ReadonlySet<string | null> = new Set([
   ControlReason.agentHandoff,
