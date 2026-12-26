@@ -13,6 +13,7 @@ import {
 import { readMediaInfo, type PreregField } from '@app/core';
 import { MessageAuthor, MessageType, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
+import { BUSY_MESSAGE } from '../conversation/turn-types.ts';
 import { handedBack } from './handed-back.ts';
 import { configuredFields, fieldsToAsk, PREREG_WORD } from './preregistration.ts';
 
@@ -207,7 +208,8 @@ function toModelMessage(message: {
 }): ModelMessage | null {
   const spoken = message.type === MessageType.audio && message.text ? AUDIO_PREFIX : '';
   const text = spoken + (message.text ?? placeholder(message));
-  if (message.author === MessageAuthor.system || !text) return null;
+  // H-245: "já te respondo" is not an answer; the retry must see the question as the last line.
+  if (message.author === MessageAuthor.system || !text || text === BUSY_MESSAGE) return null;
   if (message.author === MessageAuthor.patient) return { role: 'user', content: text };
   return {
     role: 'assistant',

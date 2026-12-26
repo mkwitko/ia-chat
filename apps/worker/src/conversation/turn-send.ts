@@ -21,6 +21,6 @@ export async function sendFinalPart(tx: Tx, { job, reply, deps }: Parts): Promis
     author: MessageAuthor.ai,
     text: reply.text,
     providerMessageId,
-    settle: true,
+    settle: reply.keepsPending !== true,
   });
 }

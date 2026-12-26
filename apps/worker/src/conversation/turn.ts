@@ -32,6 +32,8 @@ import {
 export * from './turn-types.ts';
 
 const NO_MODEL = 'none';
+/** Longer than any turn (45 s and the paced send); an older "running" died with its worker. */
+export const RUNNING_MS = 90_000;
 
 /**
  * One turn (spec 03, "Execução do turno"): claim the pending messages, generate outside
@@ -76,7 +78,10 @@ export async function runTurn(db: Db, job: TurnJob, deps: TurnDeps): Promise<Tur
 const restrictedAnswer = ({ restriction, waitingSent }: Claimed): TurnReply | null =>
   restriction === Restriction.silent || waitingSent ? null : restrictedReply();
 
-/** Past 45 s: tell the patient to hold on, notify the professional, keep the turn as failed. */
+/**
+ * Past 45 s: tell the patient to hold on, notify the professional, keep the turn as failed. The
+ * messages stay pending and the sweep of unanswered.ts tries again (H-245).
+ */
 async function abortTurn(
   db: Db,
   { job, turnId, deps }: { job: TurnJob; turnId: string; deps: TurnDeps },
@@ -87,6 +92,7 @@ async function abortTurn(
     costMicroUsd: 0n,
     mode: DeliveryMode.send,
     handoff: false,
+    keepsPending: true,
   };
   await db.withTenant(job.tenantId, async (tx) => {
     await deliver(tx, { job, turnId, reply: busy, deps });
@@ -111,7 +117,15 @@ async function abortTurn(
   return TurnOutcome.aborted;
 }
 
+/** H-245: a retry and the sweep may ask for the same version; under the lock only one runs. */
+async function alreadyRunning(tx: Tx, { conversationId, version }: TurnJob): Promise<boolean> {
+  const since = new Date(Date.now() - RUNNING_MS);
+  const where = { conversationId, version, state: TurnState.running, startedAt: { gt: since } };
+  return (await tx.turn.count({ where })) > 0;
+}
+
 async function claim(tx: Tx, job: TurnJob): Promise<Claimed | null> {
+  await lockConversation(tx, job.conversationId);
   const conversation = await tx.conversation.findUnique({ where: { id: job.conversationId } });
   if (
     conversation?.control !== ConversationControl.ai ||
@@ -119,6 +133,7 @@ async function claim(tx: Tx, job: TurnJob): Promise<Claimed | null> {
     !conversation.pendingSince
   )
     return null;
+  if (await alreadyRunning(tx, job)) return null;
   const messages = await unansweredMessages(tx, job.conversationId, conversation.pendingSince);
   // E-10: the media job asks for a new turn when the transcript (or the failure) is in.
   if (mediaPending(messages, new Date())) return null;

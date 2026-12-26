@@ -182,7 +182,7 @@ Regras:
 
 - **Uma mensagem por turno é o padrão.** Dividir em duas só quando há um bloco reutilizável separado (endereço com instruções, ou dados de pagamento), e nunca mais de duas.
 - Sem atraso artificial acima de 8 segundos.
-- Se o processamento passar de 20 segundos, o indicador é reenviado uma vez. Passando de 45 segundos, o turno é abortado, o paciente recebe uma mensagem fixa ("Só um instante, já te respondo") e o profissional é notificado.
+- Se o processamento passar de 20 segundos, o indicador é reenviado uma vez. Passando de 45 segundos, o turno é abortado, o paciente recebe uma mensagem fixa ("Só um instante, já te respondo") e o profissional é notificado. As mensagens continuam pendentes: uma varredura por minuto pede novo turno para toda conversa que espera o assistente há mais de 100 segundos (turno abortado, falho ou perdido) e, depois de três falhas, avisa o paciente e passa ao profissional (H-245). Cada modelo da conversa tem 20 segundos para responder, para o segundo ter tempo antes dos 45.
 - O indicador não é usado em mensagens ativas (lembretes).
 - Nada disso muda a identificação do assistente como virtual.
 
