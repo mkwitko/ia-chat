@@ -1,6 +1,6 @@
 # Contrato de Tratamento de Dados Pessoais (Controlador e Operador)
 
-**Versão 1.0 — vigente a partir de 25/11/2026**
+**Versão 1.1 — vigente a partir de 26/12/2026** (a 1.0 previa acesso da equipe só com motivo e por 24 horas, e segundo fator)
 
 ## 1. Partes
 
@@ -97,8 +97,8 @@
 | Mídia | Arquivos guardados em caminho separado por cliente, acessíveis só por link assinado de curta duração |
 | Backups | Backup diário e contínuo, com recuperação em ponto no tempo; teste de restauração a cada trimestre |
 | Registros técnicos | Logs e relatórios de erro **sem conteúdo de mensagem**, com telefone e e-mail removidos; traços de IA sem conteúdo, só metadados |
-| Acesso do painel | Cookie de sessão seguro, bloqueio após tentativas, papéis (dono, profissional, recepcionista) com permissões diferentes; segundo fator de autenticação conforme o plano |
-| Acesso do Operador | Acesso da equipe a dados de um cliente só com motivo registrado, por prazo de até 24 horas, com registro de auditoria visível ao Cliente |
+| Acesso do painel | Cookie de sessão seguro, bloqueio após tentativas, papéis (dono, profissional, recepcionista) com permissões diferentes |
+| Acesso do Operador | Só contas de operador autorizadas entram no painel de um cliente, para configuração, suporte e correção de falhas; cada abertura do painel fica registrada em auditoria |
 | Integrações | Assinatura de webhooks verificada, limite de taxa e tratamento idempotente |
 | Segredos | Fora do repositório de código e fora dos logs |
 | Ambiente de teste | Nunca usa dados reais de pacientes |

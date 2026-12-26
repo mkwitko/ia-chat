@@ -1,6 +1,6 @@
 # Aviso de Privacidade ao Paciente — modelo
 
-**Versão 1.2 — vigente a partir de 03/12/2026**
+**Versão 1.3 — vigente a partir de 26/12/2026** (a 1.2 dizia que lembrete de retorno só saía com consentimento e citava o Mercado Pago)
 
 Este é um **modelo** que o profissional (cliente do Consultório Aberto) adapta e publica. O aviso é **do profissional**, que é o controlador dos dados do paciente. Nós somos operadores.
 
@@ -64,12 +64,13 @@ O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras 
 | Ler documento e pedido médico ou exame enviados por foto, para o cadastro e o atendimento | Procedimentos preliminares e execução de contrato (art. 7º, V) |
 | Resumir pedido médico ou exame enviado por foto, para o profissional se preparar | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
 | Guardar as respostas das perguntas antes da primeira consulta, para o profissional se preparar | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
-| Mensagens de novidades, retorno ou campanhas | Só com seu consentimento (art. 7º, I), que você pode retirar |
+| Lembrar você de voltar, pedir sua avaliação ou retomar uma conversa que parou | Legítimo interesse (art. 7º, IX). Toda mensagem dessas diz como parar: responda PARAR |
+| Convites e campanhas para quem não vem há muito tempo | Só com seu consentimento (art. 7º, I), que você pode retirar |
 | Cumprir obrigações legais e defender direitos | Arts. 7º, II e VI; 11, II, "a" e "d" |
 
 **5. Com quem compartilhamos**
 
-5.1. Com o Consultório Aberto e os prestadores dele, só para prestar o atendimento: WhatsApp (Meta), provedores de inteligência artificial, hospedagem e armazenamento, e, se usado, Google Agenda e Mercado Pago. Lista em [LINK DA LISTA DE SUBOPERADORES].
+5.1. Com o Consultório Aberto e os prestadores dele, só para prestar o atendimento: WhatsApp (Meta), provedores de inteligência artificial, hospedagem e armazenamento, e, se usados, Google Agenda (serviço, seu nome, data e hora) e Asaas (nome, CPF e telefone, para cobrar o atendimento). Lista em [LINK DA LISTA DE SUBOPERADORES].
 
 5.2. Seus dados **não são usados para treinar** modelos de inteligência artificial e não são vendidos.
 
@@ -89,8 +90,8 @@ O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras 
 
 8.1. Você pode pedir confirmação, acesso, correção, exclusão, portabilidade, informação sobre compartilhamento, revogação de consentimento e revisão de decisão automatizada (LGPD, arts. 18 e 20), pelo contato do item 1.
 
-8.2. Para não receber mais mensagens ativas (lembretes, novidades), escreva **SAIR** no WhatsApp. Para voltar a receber, escreva **VOLTAR**.
+8.2. Para não receber mais mensagens automáticas (lembretes, retorno, avaliação, novidades), escreva **PARAR** ou **SAIR** no WhatsApp. Para voltar a receber, escreva **VOLTAR**.
 
 8.3. Você também pode reclamar à ANPD (www.gov.br/anpd).
 
-Modelo versão 1.2, de 03/12/2026.
+Modelo versão 1.3, de 26/12/2026.

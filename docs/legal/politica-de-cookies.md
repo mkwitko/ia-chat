@@ -1,6 +1,6 @@
 # Política de Cookies — Consultório Aberto
 
-**Versão 1.0 — vigente a partir de 01/12/2026**
+**Versão 1.1 — vigente a partir de 26/12/2026**
 
 ## 1. Resumo
 
@@ -17,6 +17,8 @@
 3.1. Quem entra no painel (`app.consultorioaberto.com.br`) recebe cookies **essenciais** de sessão e de autenticação. Sem eles o login não funciona. Não servem para publicidade nem para análise.
 
 3.2. A verificação anti-robô dos formulários do site (Cloudflare Turnstile) pode tratar dados técnicos do navegador para separar pessoas de robôs. Veja a [Política de Privacidade](politica-de-privacidade.md).
+
+3.3. Na tela de conectar o WhatsApp, o painel carrega um componente da Meta, que pode gravar cookies próprios e receber dados técnicos do navegador. Ele não é carregado no site público.
 
 ## 4. Mudanças
 

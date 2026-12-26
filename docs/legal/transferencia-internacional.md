@@ -2,7 +2,7 @@
 
 > **MINUTA — revisar com advogado antes de publicar.** Documento interno de trabalho do dono. Pesquisa feita em 30/11/2026 nas páginas oficiais de cada provedor; o que não foi possível ler ou confirmar está escrito como "não verificado".
 
-**Versão 1.0 — 30/11/2026** (interno; não é publicado no site)
+**Versão 1.1 — 26/12/2026** (interno; não é publicado no site). Mudança: o Jev recebe texto de paciente em produção; a versão 1.0 dizia que não.
 
 ## Checklist do dono, por prioridade
 
@@ -15,9 +15,9 @@ Achado principal: nos DPAs públicos de OpenAI, Anthropic, Vercel, Cloudflare, S
 | # | Provedor | O que fazer | Link |
 | --- | --- | --- | --- |
 | 1 | Vercel (AI Gateway) | É o único contrato de IA que temos: todo texto, áudio e imagem das conversas passa por ele, e OpenAI, Anthropic, Mistral e Groq são suboperadores do Vercel, não nossos. (a) Conta Pro/Enterprise ou com créditos (a DPA só vale nesses casos); (b) **Zero Data Retention** e **Disallow Prompt Training** ligados em AI Gateway > Settings (**feito pelo dono em 01/12/2026**); (c) DPA vale ao aceitar os termos (cópia assinada: privacy@vercel.com); (d) pedir o aditivo ANPD | [DPA](https://vercel.com/legal/dpa), [ZDR](https://vercel.com/docs/ai-gateway/security-and-compliance/zdr) |
-| 2 | OpenAI (via Vercel) | Nada a aceitar: não temos conta direta. Coberta pelo acordo Vercel–OpenAI, exigido pelo ZDR. Atenção: o modelo de transcrição de áudio **não** tem ZDR no AI Gateway; com o ZDR ligado, a chamada pode ser recusada (não testado) | — |
+| 2 | OpenAI (via Vercel) | Nada a aceitar: não temos conta direta. Coberta pelo acordo Vercel–OpenAI, exigido pelo ZDR. O modelo de transcrição dela não tem ZDR no AI Gateway, por isso o áudio vai à Mistral, que tem | — |
 | 3 | Anthropic (via Vercel) | Nada a aceitar: não temos conta direta. Coberta pelo acordo Vercel–Anthropic, exigido pelo ZDR | — |
-| 4 | TypeSafe (Jev) | Não se aplica (decisão do dono, 01/12/2026): o Jev só roda na bateria de avaliação, com conversas fictícias, nunca com dado de paciente. Se um dia for usado em produção, aceitar o DPA antes | [DPA](https://typesafe.ai/legal/data-processing) |
+| 4 | TypeSafe (Jev) | O Jev verifica mensagens reais em produção (urgência, dado de saúde, conferência da resposta), por conta própria nossa, fora do Vercel. Aceitar o DPA, confirmar retenção, treino e país por escrito e pedir o aditivo ANPD. A decisão de 01/12/2026 (só conversas fictícias) não corresponde mais ao uso | [DPA](https://typesafe.ai/legal/data-processing) |
 | 5 | Cloudflare (R2, Tunnel) | O R2 guarda mídia e backup do banco: é o maior volume de dado. Assinar/aceitar o DPA de cliente no painel (a página diz que vale "a partir da data em que o cliente assinou"), conferir a região do bucket (não há dica para a América do Sul) e pedir o aditivo ANPD | [DPA](https://www.cloudflare.com/cloudflare-customer-dpa/), [região](https://developers.cloudflare.com/r2/reference/data-location/) |
 | 6 | Langfuse Cloud | Aceitar o DPA da ClickHouse (Langfuse é da ClickHouse; o link de DPA do Langfuse redireciona para lá), confirmar que a conta está na região da UE e pedir o aditivo ANPD | [DPA](https://clickhouse.com/legal/agreements/data-processing-addendum) |
 | 7 | Sentry | Aceitar o DPA eletronicamente (instruções na própria página) e pedir o aditivo ANPD | [DPA](https://sentry.io/legal/dpa/) |
@@ -41,7 +41,8 @@ Leitura: "LGPD/ANPD no DPA" é o que a página pública diz. Data de leitura de 
 | Vercel (AI Gateway) | EUA | Texto das conversas, transcrições, contexto de agenda, áudio | Cláusulas da UE e adendo do Reino Unido; Suíça pelas cláusulas da UE | Não cita LGPD nem ANPD | A fazer pelo dono | Automático ao aceitar os termos (planos Pro e Enterprise); cópia: privacy@vercel.com |
 | OpenAI (via Vercel) | EUA | Texto, áudio (transcrição), imagens | Cláusulas da UE (módulos 2 e 3), adendos UK e Suíça | Não cita | Suboperador do Vercel; sem contrato direto | Coberto pelo Vercel (ZDR) |
 | Anthropic (via Vercel) | EUA | Texto, contexto de agenda, imagens | Cláusulas da UE (módulos 2 e 3), adendos UK e Suíça, "na medida exigida" pela lei aplicável | Não cita | Suboperador do Vercel; sem contrato direto | Coberto pelo Vercel (ZDR) |
-| TypeSafe (Jev) | Não informado na DPA (nossa lista diz EUA, informado em 24/11/2026) | Só conversas fictícias da bateria de avaliação | Cláusulas da UE e adendo UK | Não cita | Não se aplica (sem dado de paciente) | — |
+| TypeSafe (Jev) | Não informado na DPA (nossa lista diz EUA, informado em 24/11/2026) | Texto das mensagens a verificar, que pode conter a queixa; conversas fictícias na bateria | Cláusulas da UE e adendo UK | Não cita | A fazer pelo dono | Pelo DPA público do provedor |
+| Mistral (via Vercel) | União Europeia (sede; local do processamento não verificado) | Áudio do paciente, para transcrição | Suboperador do Vercel, com ZDR | Não verificado | Suboperador do Vercel; sem contrato direto | Coberto pelo Vercel (ZDR) |
 | Langfuse Cloud (ClickHouse) | UE (região escolhida na conta; DPA cita "região selecionada") | Só metadados técnicos (modelo, tokens, latência, custo, ids), sem texto de conversa | Cláusulas da UE, adendos UK e Suíça, Data Privacy Framework | Não cita | A fazer pelo dono | Parte do contrato; sem passo descrito |
 | Sentry | EUA e outros países onde opera (sem escolha de região na DPA) | Dados técnicos, sem texto de mensagem | Data Privacy Framework e cláusulas da UE | Não cita | A fazer pelo dono | Aceite eletrônico, instruções na página |
 | Axiom | Conforme região da conta (não verificado) | Identificadores e códigos técnicos, sem texto de mensagem | Não verificado | Não verificado | A fazer pelo dono | Vale pelos termos; assinada sob pedido a privacy@axiom.co |
@@ -50,7 +51,7 @@ Leitura: "LGPD/ANPD no DPA" é o que a página pública diz. Data de leitura de 
 | Oracle Cloud (servidor) | Brasil (São Paulo, `sa-saopaulo-1`, conferido em 07/12/2026) | Todos os dados do serviço | Não há transferência | Não se aplica | Sem pendência | Termos da Oracle |
 | Meta (WhatsApp Cloud API) | Exterior | Telefone, nome, mensagens e mídia | Contratado pelo cliente, na conta dele | A página de termos de tratamento lida cita só GDPR e não menciona o WhatsApp | Do cliente | Cliente, no cadastro Meta |
 | Google (Agenda, login) | Exterior | Eventos de agenda; nome e e-mail do login | Google Cloud: cláusulas BR SCCs aplicadas quando a LGPD incide | Sim, no DPA do Google Cloud (Anexo 3, Brasil) | A conferir | Ver item 10; para o cliente, conta dele |
-| Asaas | Brasil | Dados de cobrança dos nossos clientes | Não há transferência | Não se aplica | Sem pendência | Termos do Asaas |
+| Asaas | Brasil | Dados de cobrança dos nossos clientes; nome, CPF e telefone do paciente quando o cliente cobra por lá | Não há transferência | Não se aplica | Sem pendência | Termos do Asaas |
 
 ### Retenção, treino e região (o que as páginas dizem)
 
