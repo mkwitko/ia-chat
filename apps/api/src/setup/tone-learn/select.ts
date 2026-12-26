@@ -76,6 +76,7 @@ export async function ownerMessagesOf(tx: Tx, conversationIds: readonly string[]
       author: MessageAuthor.human,
       type: MessageType.text,
       redactedAt: null,
+      deletedAt: null,
       text: { not: null },
     },
     orderBy: { createdAt: 'desc' },

@@ -83,10 +83,14 @@ describe('what WhatsApp says about a message (H-271)', () => {
     );
   });
 
-  it('forgets a deleted message, and answers nothing when it was all she wrote', async () => {
+  it('stops reading a deleted message, and answers nothing when it was all she wrote', async () => {
     const { turns } = await apply(says('mandei errado', { id: 'wamid.errada' }));
     await apply({ kind: InboundKind.deleted, providerMessageId: 'wamid.errada', at: new Date() });
     expect(await history()).toHaveLength(1);
+    const kept = await db.withTenant(tenantId, (tx) =>
+      tx.message.findFirstOrThrow({ where: { providerMessageId: 'wamid.errada' } }),
+    );
+    expect(kept.text).toBe('mandei errado'); // the professional still sees it in the panel
     const version = turns[0]?.version ?? -1;
     let asked = 0;
     const outcome = await runTurn(

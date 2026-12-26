@@ -56,6 +56,7 @@ export async function updateSignals(tx: Tx, conversationId: string): Promise<Con
     where: {
       conversationId,
       imported: false,
+      deletedAt: null,
       author: { in: SPOKEN },
       ...(row.signalsUntil ? { createdAt: { gt: row.signalsUntil } } : {}),
     },

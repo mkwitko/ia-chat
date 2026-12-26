@@ -30,7 +30,7 @@ export async function recentSaid(context: TextContext): Promise<Said[]> {
   const { db, tenantId, conversationId } = context;
   const rows = await db.withTenant(tenantId, (tx) =>
     tx.message.findMany({
-      where: { conversationId, imported: false, author: { in: SPOKEN } },
+      where: { conversationId, imported: false, deletedAt: null, author: { in: SPOKEN } },
       orderBy: { createdAt: 'desc' },
       take: RECENT,
       select: { author: true, type: true, text: true, createdAt: true },

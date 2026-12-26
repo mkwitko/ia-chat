@@ -20,6 +20,7 @@ export async function saidByProfessional(context: ToolContext): Promise<string[]
         author: MessageAuthor.human,
         text: { not: null },
         redactedAt: null,
+        deletedAt: null,
         createdAt: { gte: new Date(now.getTime() - RECENT_MS) },
       },
       orderBy: { createdAt: 'desc' },

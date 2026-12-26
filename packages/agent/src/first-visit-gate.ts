@@ -32,7 +32,7 @@ export async function visitGate(
 /** What the person and the replies (assistant or professional) said in the conversation. */
 export async function spokenTexts(tx: Tx, conversationId: string) {
   const messages = await tx.message.findMany({
-    where: { conversationId, imported: false, author: { in: SPOKEN } },
+    where: { conversationId, imported: false, deletedAt: null, author: { in: SPOKEN } },
     select: { author: true, text: true },
   });
   const said = (patient: boolean) =>

@@ -19,6 +19,7 @@ import { decidedStart, type ChatDecider, type DecideInput, type Decision } from 
 // to the patient from here: the professional already told them (the booking's own confirmation
 // template is planned again, as for any move).
 
+const READABLE = { text: { not: null }, redactedAt: null, deletedAt: null };
 const RECENT_MESSAGES = 20;
 /** H-258: an older agreement is about another visit. */
 const RECENT_MS = 172_800_000;
@@ -216,7 +217,7 @@ async function recentLines(
   { conversationId, since }: { conversationId: string; since: Date },
 ) {
   const rows = await tx.message.findMany({
-    where: { conversationId, text: { not: null }, redactedAt: null, createdAt: { gte: since } },
+    where: { conversationId, ...READABLE, createdAt: { gte: since } },
     orderBy: { createdAt: 'desc' },
     take: RECENT_MESSAGES,
     select: { author: true, text: true, createdAt: true, providerTimestamp: true },

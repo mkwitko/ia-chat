@@ -12,7 +12,7 @@ import { applyHistoryEvents, isHistoryEvent, type HistoryEvent } from './history
 import { countMessage, MessageCategory, type UsageNotice } from '../usage/counters.ts';
 import { contentColumns } from './message-row.ts';
 import { mediaToFetch } from './media-request.ts';
-import { eraseDeleted } from './deleted-message.ts';
+import { markDeleted } from './mark-deleted.ts';
 import { recordMetaUsage } from './meta-usage.ts';
 import { takeOverOnEcho } from './automatic-echo.ts';
 import { patientTurn } from './journey.ts';
@@ -104,7 +104,7 @@ async function applyOne(tx: Tx, { tenantId, channelId, event, result }: ApplyOne
     return;
   }
   if (event.kind === InboundKind.deleted) {
-    await eraseDeleted(tx, { channelId, event });
+    await markDeleted(tx, { channelId, event });
     return;
   }
   if (event.kind !== InboundKind.status) {

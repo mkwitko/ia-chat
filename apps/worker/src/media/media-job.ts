@@ -189,13 +189,10 @@ async function save(deps: MediaDeps, input: Save): Promise<void> {
   const { target, loaded, info, text } = input;
   const settle = input.settle ?? info.state !== MediaState.pending;
   const request = await deps.db.withTenant(target.tenantId, async (tx) => {
-    const { deletedAt } = await tx.message.update({
+    await tx.message.update({
       where: { id: target.messageId },
-      data: { media: info satisfies Prisma.InputJsonValue },
-      select: { deletedAt: true },
+      data: { text, media: info satisfies Prisma.InputJsonValue },
     });
-    // H-271: deleted while it was being transcribed: the text does not come back.
-    if (!deletedAt) await tx.message.update({ where: { id: target.messageId }, data: { text } });
     if (!settle || !loaded.fromPatient) return null;
     const conversation = await tx.conversation.findUniqueOrThrow({
       where: { id: loaded.conversationId },

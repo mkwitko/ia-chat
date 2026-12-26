@@ -78,7 +78,7 @@ export interface MessageView {
   imported: boolean;
   /** The owner wrote it in the WhatsApp Business app. */
   sentFromPhone: boolean;
-  /** H-34: erased by the retention policy; H-271: or deleted on WhatsApp. */
+  /** H-34: erased by the retention policy. */
   redacted: boolean;
   /** H-271: its author deleted it on WhatsApp. */
   deleted: boolean;
