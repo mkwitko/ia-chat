@@ -17,7 +17,7 @@ import {
 } from '@app/db';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
 import { ProactiveOutcome, sendProactive } from '../waitlist/proactive.ts';
-import { forEachTenantWith } from '../waitlist/tenants.ts';
+import { forEachTenantWith, inSendingHours, isolated } from '../waitlist/tenants.ts';
 import { actOnAnswers } from './satisfaction-answer.ts';
 
 // JOR-07 (H-134, spec 03 "Pesquisa de satisfação"): some hours after "Compareceu", one question
@@ -40,7 +40,8 @@ export interface SatisfactionResult {
 export async function sweepSatisfaction(deps: SatisfactionDeps): Promise<SatisfactionResult> {
   const result: SatisfactionResult = { asked: 0, answered: 0 };
   await forEachTenantWith(deps, Feature.satisfactionSurvey, async (tenantId) => {
-    result.asked += await askTenant(deps, tenantId);
+    // The thanks answers the client at once, whatever the hour; only the question waits.
+    if (await inSendingHours(deps, tenantId)) result.asked += await askTenant(deps, tenantId);
     result.answered += await actOnAnswers(deps, tenantId);
   });
   return result;
@@ -55,8 +56,11 @@ async function askTenant(deps: SatisfactionDeps, tenantId: string): Promise<numb
   const due = await deps.db.withTenant(tenantId, (tx) => attended(tx, deps.now));
   let asked = 0;
   for (const appointment of due) {
-    const outcome = await deps.db.withTenant(tenantId, (tx) =>
-      ask(tx, { deps, tenantId, appointment, text: { businessName: name, custom } }),
+    const input = { deps, tenantId, appointment, text: { businessName: name, custom } };
+    const outcome = await isolated(
+      deps,
+      tenantId,
+      deps.db.withTenant(tenantId, (tx) => ask(tx, input)),
     );
     if (outcome === ProactiveOutcome.sent) asked += 1;
   }
@@ -80,6 +84,7 @@ function attended(tx: Tx, now: Date) {
     where: {
       status: AppointmentStatus.completed,
       updatedAt: { lte: markedBefore, gte: tooOld },
+      startsAt: { gte: tooOld },
       scheduledMessages: { none: { kind: ScheduledMessageKind.satisfaction_survey } },
       contact: { scheduledMessages: { none: askedSince(openSince(now)) } },
     },

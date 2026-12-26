@@ -1,6 +1,6 @@
 import type { MessageContent } from '@app/channels';
 import { readSatisfactionAnswer, SURVEY_ANSWER_HOURS } from '@app/core';
-import { ScheduledMessageKind, ScheduledMessageState, type Tx } from '@app/db';
+import { MessageAuthor, ScheduledMessageKind, ScheduledMessageState, type Tx } from '@app/db';
 import { contentColumns } from './message-row.ts';
 
 // JOR-07 (H-134): the patient's answer to the satisfaction question, read by code (the button
@@ -30,9 +30,18 @@ export async function recordSurveyAnswer(tx: Tx, input: SurveyAnswer): Promise<b
       sendAt: { gte: new Date(input.now.getTime() - SURVEY_ANSWER_HOURS * MS_PER_HOUR) },
     },
     orderBy: { sendAt: 'desc' },
-    select: { appointmentId: true },
+    select: { appointmentId: true, sendAt: true },
   });
   if (!survey?.appointmentId) return false;
+  // H-250: someone spoke after the question, so "2" or "ótimo" answers that (an offered time).
+  const spoken = await tx.message.count({
+    where: {
+      conversation: { contactId: input.contactId },
+      author: { in: [MessageAuthor.ai, MessageAuthor.human] },
+      createdAt: { gt: survey.sendAt },
+    },
+  });
+  if (spoken > 0) return false;
   // One answer per appointment: a second tap is swallowed and changes nothing.
   await tx.satisfactionResponse.createMany({
     data: {

@@ -21,7 +21,7 @@ import { AlertEvent } from '@app/observability';
 import type { ReminderChannel } from '../reminders/deliver.ts';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
 import { ProactiveOutcome, sendProactive } from '../waitlist/proactive.ts';
-import { forEachTenantWith } from '../waitlist/tenants.ts';
+import { forEachTenantWith, inSendingHours } from '../waitlist/tenants.ts';
 
 // H-104 (spec 03, "Alerta de retorno"): N days after the last attended appointment of a service
 // the client gets ONE invitation to book again. A service reminder, not marketing (owner decision,
@@ -46,6 +46,7 @@ interface Due {
 export async function sweepReturnAlerts(deps: ReturnAlertDeps): Promise<number> {
   let sent = 0;
   await forEachTenantWith(deps, Feature.returnAlert, async (tenantId) => {
+    if (!(await inSendingHours(deps, tenantId))) return;
     const due = await deps.db.withTenant(tenantId, (tx) => dueAlerts(tx, deps.now));
     const { name, autoMessages } = await deps.db.client.tenant.findUniqueOrThrow({
       where: { id: tenantId },
@@ -158,5 +159,6 @@ async function alert(tx: Tx, { deps, tenantId, business, item }: Ask) {
 
 function ledgerState(outcome: ProactiveOutcome | undefined): ScheduledMessageState {
   if (outcome === ProactiveOutcome.sent) return ScheduledMessageState.sent;
-  return outcome ? ScheduledMessageState.cancelled : ScheduledMessageState.failed;
+  if (!outcome || outcome === ProactiveOutcome.failed) return ScheduledMessageState.failed;
+  return ScheduledMessageState.cancelled;
 }
