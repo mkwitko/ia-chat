@@ -26,6 +26,7 @@ import { registerControlRoutes } from './conversations/control-routes.ts';
 import { registerInboxRoutes, type RemindHandoff } from './conversations/inbox-routes.ts';
 import { registerReactivationRoutes } from './reactivation/reactivation-routes.ts';
 import { mediaStoreOf, registerMediaRoute } from './conversations/media-route.ts';
+import { registerContactDataRoutes } from './customers/contact-data.ts';
 import { registerEraseMessagesRoute } from './customers/erase-messages.ts';
 import { registerCustomerRoutes } from './customers/customers-routes.ts';
 import { registerHomeRoutes } from './home/home-routes.ts';
@@ -186,6 +187,7 @@ function registerInbox(app: FastifyInstance, deps: AppDeps): void {
   const store = mediaStore ?? mediaStoreOf(env);
   registerMediaRoute(app, store);
   registerEraseMessagesRoute(app, store);
+  registerContactDataRoutes(app, store);
 }
 
 /** Panel routes that call the model: the simulator and the onboarding prefill (spec 09, 10). */

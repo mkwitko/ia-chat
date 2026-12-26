@@ -75,6 +75,7 @@ const rank = (item: ConversationSummary) =>
 /** Urgent first, then needs-you, then the most recent. */
 export async function listConversations(tx: Tx): Promise<ConversationSummary[]> {
   const rows = await tx.conversation.findMany({
+    where: { contact: { erasedAt: null } },
     orderBy: [{ lastMessageAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
     take: LIST_LIMIT,
     include: { contact: true, messages: { orderBy: { createdAt: 'desc' }, take: 1 } },

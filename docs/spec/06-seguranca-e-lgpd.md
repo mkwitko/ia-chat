@@ -87,8 +87,8 @@ O contrato de operador precisa cobrir, no mínimo: objeto e finalidade do tratam
 
 | ID | Requisito |
 |---|---|
-| RF-60 | Exportar todos os dados de um contato em formato legível, pelo painel |
-| RF-61 | Eliminar um contato: apaga mensagens, mídia e cadastro; mantém registros financeiros e de auditoria sem conteúdo de conversa (implementado: texto e mídia das mensagens, leituras de imagem e resumo, por `DELETE /api/customers/:id/messages`; o cadastro continua com o profissional) |
+| RF-60 | Exportar todos os dados de um contato em formato legível, pelo painel: um arquivo de texto, na ficha do cliente (H-254). Anamnese e resumos de exame não entram (H-81, H-53) |
+| RF-61 | Eliminar um contato: apaga mensagens, mídia e cadastro; mantém registros financeiros e de auditoria sem conteúdo de conversa. Na ficha do cliente, "Pedidos sobre os dados desta pessoa" (H-254); com horário marcado, o painel pede para cancelar antes. Só dono e profissional |
 | RF-62 | Retenção configurável de mensagens e mídia por tenant (padrão: texto e mídia 90 dias após a última mensagem da conversa, H-34), com job de expurgo (implementado: ver "Retenção do texto das mensagens") |
 | RF-63 | Encerramento de conta: exportação disponível por 30 dias, depois eliminação completa |
 | RF-64 | Registro de consentimento e de opt-out por contato, com data e origem |

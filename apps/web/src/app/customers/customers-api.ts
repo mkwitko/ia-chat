@@ -17,7 +17,7 @@ export const CUSTOMERS_KEY = ['customers'];
 export const CUSTOMER_KEY = ['customer'];
 
 const BASE = '/api/customers';
-const Method = { post: 'POST', patch: 'PATCH', put: 'PUT' } as const;
+const Method = { post: 'POST', patch: 'PATCH', put: 'PUT', delete: 'DELETE' } as const;
 
 export function useCustomers({ q, stage, tag }: CustomerFilter) {
   const params = new URLSearchParams();
@@ -84,6 +84,14 @@ export interface StageChange {
 
 export const useSetStage = (id: string) =>
   useWrite((body: StageChange) => api(`${BASE}/${id}/stage`, { method: Method.post, body }));
+
+/** RF-60: the whole record as text; the browser saves it as a file. */
+export const useExportCustomer = (id: string) =>
+  useMutation({ mutationFn: () => api<{ text: string }>(`${BASE}/${id}/export`) });
+
+/** RF-61: for good. */
+export const useEraseCustomer = (id: string) =>
+  useWrite(() => api(`${BASE}/${id}`, { method: Method.delete }));
 
 export const useRecordConsent = (id: string) =>
   useWrite((kind: ConsentKind) =>

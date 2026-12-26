@@ -31,6 +31,8 @@ export const ErrorCode = {
   /** H-212: an automatic message text with an unknown placeholder, a link, or a bad length. */
   invalidText: 'invalid_text',
   notFound: 'not_found',
+  /** H-254: the client still has an appointment to come; cancel it before erasing. */
+  hasUpcoming: 'has_upcoming',
   staleDraft: 'stale_draft',
   sendFailed: 'send_failed',
   rateLimited: 'rate_limited',
