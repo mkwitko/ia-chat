@@ -1,4 +1,6 @@
+import { TENANT_TX_MS } from '@app/db';
 import { describe, expect, it } from 'vitest';
+import { HttpTimeout } from '../http-timeout.ts';
 import { CloudApiError, createCloudClient } from './client.ts';
 
 interface Call {
@@ -40,6 +42,13 @@ describe('Cloud API client', () => {
       text: { body: 'Olá!' },
       context: { message_id: 'wamid.IN' },
     });
+  });
+
+  it('puts a deadline on every call, shorter than the send transaction', async () => {
+    expect(HttpTimeout.callMs).toBeLessThan(TENANT_TX_MS);
+    const graph = fakeGraph([{ status: 200, body: { messages: [{ id: 'wamid.X' }] } }]);
+    await client(graph.fetch).sendText({ bsuid: 'BR.X' }, 'oi');
+    expect(graph.calls[0]?.init?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it('falls back to the BSUID when the phone is hidden', async () => {
