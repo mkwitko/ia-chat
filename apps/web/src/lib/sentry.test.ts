@@ -11,7 +11,7 @@ describe('web Sentry scrubber', () => {
       user: { id: 'u1', email: 'paciente.ficticio@example.com' },
       extra: { text: 'dor nas costas' },
       request: {
-        url: 'https://app.example.com/inbox?token=abc',
+        url: 'https://app.example.com/inbox?token=abc#segredo-do-link',
         data: { body: 'dor nas costas' },
         headers: { cookie: 'session=abc' },
       },

@@ -21,7 +21,8 @@ import { INVITE_COOKIE } from './signup-gate.ts';
 // H-37: the operator creates, lists, resends and cancels onboarding invites; the invite page reads one.
 
 const OPERATOR_PATH = '/api/operator/invites';
-const PUBLIC_PATH = '/api/invites/:token';
+/** A POST: the token opens an owner account, and a URL ends up in request logs. */
+const PUBLIC_PATH = '/api/invites/read';
 const INVITE_PATH = '/convite';
 const GUARD_MISSING = 'operator guard missing';
 const MAX_NAME = 80;
@@ -42,7 +43,7 @@ const createBody = z
   })
   .strict();
 const idParams = z.object({ id: z.uuid() });
-const tokenParams = z.object({ token: z.string().min(1).max(MAX_TOKEN) });
+const tokenBody = z.object({ token: z.string().min(1).max(MAX_TOKEN) });
 
 export interface InviteRouteConfig {
   /** Panel origin: the link is `${webOrigin}/convite/${token}`. */
@@ -73,7 +74,7 @@ export function registerInviteRoutes(
   app.post(`${OPERATOR_PATH}/:id/cancel`, { preHandler }, (request, reply) =>
     change(request, reply, LogEvent.cancelled),
   );
-  app.get(PUBLIC_PATH, readPublic);
+  app.post(PUBLIC_PATH, readPublic);
 }
 
 function operatorId(request: FastifyRequest): string {
@@ -140,7 +141,7 @@ async function change(request: FastifyRequest, reply: FastifyReply, event: strin
 
 /** The invite page: state and practice name; a pending link also arms the sign-up cookie. */
 async function readPublic(request: FastifyRequest, reply: FastifyReply) {
-  const params = tokenParams.safeParse(request.params);
+  const params = tokenBody.safeParse(request.body);
   const now = new Date();
   const invite = params.success
     ? await publicInvite(request.server.db, params.data.token, now)

@@ -138,6 +138,20 @@ describe('calendar reconcile', () => {
     expect(google.events.size).toBe(0);
   });
 
+  it('a tenant that throws is reported and does not stop the sweep', async () => {
+    await failedBooking();
+    const failed = vi.fn();
+    const result = await sweepCalendars({
+      db,
+      resolver: () => Promise.reject(new Error(GOOGLE_DOWN)),
+      deliver,
+      failed,
+      onlyTenantId: tenantId,
+    });
+    expect(result).toMatchObject({ synced: 0 });
+    expect(failed).toHaveBeenCalledWith(tenantId, expect.any(Error));
+  });
+
   it('a tenant without a connected calendar is skipped', async () => {
     await failedBooking();
     const none = await sweepCalendars({

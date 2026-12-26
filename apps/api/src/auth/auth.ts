@@ -37,6 +37,7 @@ export function createAuth({ env, db, email }: AuthDeps) {
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, url }) => email.send(passwordResetEmail(user.email, url)),
     },
     emailVerification: {
