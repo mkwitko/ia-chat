@@ -15,6 +15,8 @@ const FIRES = [
   'depois eu confirmo',
   'esperaaa nao marca', // "não marca" alone holds
   'quero falar com o profissional',
+  'pode marcar... ah, ainda não, vou ver com meu marido',
+  'ainda não marca',
 ];
 
 const QUIET = [
@@ -25,6 +27,10 @@ const QUIET = [
   'Quero marcar sexta 15h',
   'fico na espera da confirmação, pode confirmar',
   'fico na espera',
+  'quero entrar na lista de espera',
+  'pode marcar às 15h. tem sala de espera pra minha mãe?',
+  'Pode marcar sim. Ainda não recebi o endereço',
+  'sim, pode marcar. vou ver com meu marido quem me leva',
   'sim, confirmo',
   'vou verificar a agenda e pode marcar sim',
   'Acho que fiz o Pix. Minha consulta está confirmada?',

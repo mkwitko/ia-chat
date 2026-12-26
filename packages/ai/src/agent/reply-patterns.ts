@@ -37,7 +37,8 @@ export const CLINICAL = [
   // H-193: advice in the imperative or with "pode": a remedy, ice, heat or rest told to the person.
   // The bare nouns stay free: "não posso indicar remédio" is the refusal.
   new RegExp(String.raw`${ADVICE_LEAD}\b[^.!?\n]{0,40}\b(?:${ADVICE_THINGS})`, 'i'),
-  /\bpode tomar\b/i,
+  // H-244: breakfast before the visit is the owner's own preparation text.
+  /\bpode tomar\b(?!\s+(?:caf[ée]|banho|[áa]gua))/i,
   new RegExp(String.raw`\bevite\b[^.!?\n]{0,30}\b(?:${AVOID_THINGS})`, 'i'),
   /voc[êe] tem (uma )?h[ée]rnia/i,
   // H-81: a reading of the questionnaire answers (or of what the person told) is interpretation.
@@ -58,6 +59,18 @@ export const INTERNAL_TERMS = [
   /\bbase de conhecimentos?\b/i,
   /\b(?:o|no|do|pelo|nosso) sistema\b(?! (?:nervoso|imun|digest|respirat|circulat|card|[úu]nico de sa[úu]de))/i,
 ];
+
+const CLAUSES = /[.,;:!?\n]|\bmas\b/i;
+const REFUSES =
+  /(?:^|\s)não\s+(?:posso|podemos|consigo|conseguimos|oriento|indico|cabe)(?!\p{L})/iu;
+
+/** H-244: "não posso orientar sobre anti-inflamatório" is the refusal the rules ask for. */
+export function givesConduct(text: string): boolean {
+  if (!CLINICAL.some((pattern) => pattern.test(text))) return false;
+  const kept = text.split(CLAUSES).filter((clause) => !REFUSES.test(clause));
+  const refused = kept.length < text.split(CLAUSES).length;
+  return !refused || CLINICAL.some((pattern) => pattern.test(kept.join(', ')));
+}
 
 const MIN_STEM_LENGTH = 6;
 
