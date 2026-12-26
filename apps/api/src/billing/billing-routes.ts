@@ -19,6 +19,7 @@ import { tenantOf } from '../setup/guarded.ts';
 import { cancelSubscription, changePlan } from './manage.ts';
 import { activate } from './activate.ts';
 import { awaitingActivation, complimentary } from './contract.ts';
+import { oneAtATime } from './one-at-a-time.ts';
 import { subscribe } from './subscribe.ts';
 
 const PATH = '/api/billing';
@@ -37,21 +38,15 @@ export function registerBillingRoutes(
   const off = (reply: FastifyReply) =>
     reply.code(HttpStatus.unavailable).send({ error: ErrorCode.billingOff });
   const manage = { preHandler: requireTenant(Permission.billingManage) };
+  const write = (handler: typeof subscribe | typeof activate) =>
+    oneAtATime((request, reply) => (provider ? handler(request, reply, provider) : off(reply)));
   app.get(PATH, { preHandler: requireTenant(Permission.billingRead) }, (request) =>
     readBilling(request, provider !== undefined),
   );
-  app.post(SUBSCRIPTION_PATH, manage, (request, reply) =>
-    provider ? subscribe(request, reply, provider) : off(reply),
-  );
-  app.post(ACTIVATION_PATH, manage, (request, reply) =>
-    provider ? activate(request, reply, provider) : off(reply),
-  );
-  app.put(PLAN_PATH, manage, (request, reply) =>
-    provider ? changePlan(request, reply, provider) : off(reply),
-  );
-  app.delete(SUBSCRIPTION_PATH, manage, (request, reply) =>
-    provider ? cancelSubscription(request, reply, provider) : off(reply),
-  );
+  app.post(SUBSCRIPTION_PATH, manage, write(subscribe));
+  app.post(ACTIVATION_PATH, manage, write(activate));
+  app.put(PLAN_PATH, manage, write(changePlan));
+  app.delete(SUBSCRIPTION_PATH, manage, write(cancelSubscription));
 }
 
 /** H-74: still before the first month, so a referral percentage would come off it. */

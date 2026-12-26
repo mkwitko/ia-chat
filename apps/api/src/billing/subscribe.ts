@@ -35,7 +35,14 @@ async function contractFee(provider: BillingProvider, { tenant, row, input }: Mo
     (await provider.createCustomer({ tenantId: row.id, ...input.customer })).id;
   const tomorrow = new Date(input.now.getTime() + MS_PER_DAY);
   const fee = await createFeeCharges(provider, { tenantId: row.id, customerId, tomorrow });
-  await tenant.withTenant((tx) => saveContract(tx, { tenant, row, input, customerId, fee }));
+  await tenant
+    .withTenant((tx) => saveContract(tx, { tenant, row, input, customerId, fee }))
+    .catch(async (error: unknown) => {
+      // Not saved here, nobody would match these charges: they go, and the client tries again.
+      await provider.cancelCharge(fee.first.id);
+      await provider.cancelCharge(fee.second.id);
+      throw error;
+    });
 }
 
 interface SavedContract extends Moment {

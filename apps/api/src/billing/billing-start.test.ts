@@ -74,6 +74,40 @@ describe('other tenants', () => {
     expect(subscription?.nextDueDate).toBe(dayKey(monthAfter(trialEndsAt)));
   });
 
+  it('a double click charges once', async () => {
+    const { send, tenant } = await another({ setupFee: 'waived' });
+    const before = fake.subscriptions.size;
+    const twice = await Promise.all([
+      send('POST', { plan: 'essencial' }),
+      send('POST', { plan: 'essencial' }),
+    ]);
+    expect(twice.map(({ statusCode }) => statusCode).sort((a, b) => a - b)).toEqual([201, 409]);
+    expect(fake.subscriptions.size).toBe(before + 1);
+    expect(fake.subscriptions.has((await tenant()).billingSubscriptionId ?? '')).toBe(true);
+  });
+
+  it('a subscription we could not save is cancelled at the provider', async () => {
+    const { send, tenant } = await another({ setupFee: 'waived' });
+    const taken = await another({ setupFee: 'waived' });
+    await taken.send('POST', { plan: 'essencial' });
+    const id = (await taken.tenant()).billingSubscriptionId ?? '';
+    const cancelled = vi.spyOn(fake, 'cancelSubscription').mockResolvedValue();
+    const cancelledCharge = vi.spyOn(fake, 'cancelCharge');
+    // The id is unique in the database: saving another tenant's fails.
+    vi.spyOn(fake, 'createSubscription').mockResolvedValueOnce({
+      id,
+      active: true,
+      nextDueDate: '2027-02-01',
+      customerId: 'cus',
+      cents: 0,
+    });
+    expect((await send('POST', { plan: 'essencial' })).statusCode).toBeGreaterThanOrEqual(500);
+    expect(cancelled).toHaveBeenCalledExactlyOnceWith(id);
+    expect(cancelledCharge).toHaveBeenCalledOnce();
+    vi.restoreAllMocks();
+    expect((await tenant()).billingSubscriptionId).toBeNull();
+  });
+
   it('never leaves a first month without its subscription', async () => {
     const { send, tenant } = await another({ setupFee: 'waived' });
     const cancelled = vi.spyOn(fake, 'cancelCharge');
