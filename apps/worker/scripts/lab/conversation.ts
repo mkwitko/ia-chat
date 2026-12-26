@@ -54,6 +54,8 @@ export interface LabJob {
   behavior?: string | undefined;
   /** Bug hunter: the mission the adversarial patient pursues (seed-missions.ts). */
   mission?: Mission | undefined;
+  /** H-263: a scenario on another day or hour than the clinic's. */
+  now?: Date | undefined;
 }
 
 export interface ConversationDeps {
@@ -105,7 +107,7 @@ export async function runLabConversation(
   await seedChaos(deps.db, { seeded, chaos: job.chaos, cell: job.cell });
   await deps.afterSeed?.(seeded);
   const sends: CapturedSend[] = [];
-  const clock = labClock(clinicOf(job.cell).now);
+  const clock = labClock(job.now ?? clinicOf(job.cell).now);
   const turnDeps = labTurnDeps({ deps, job, clock, send: captureSender(sends, clock.now) });
   const run: LabConversation = {
     seeded,
@@ -169,11 +171,9 @@ async function midTurn({ db, port }: ConversationDeps, run: LabConversation): Pr
   );
 }
 
-interface Talk {
+interface Talk extends Omit<OneTurn, 'text'> {
   deps: ConversationDeps;
   job: LabJob;
-  run: LabConversation;
-  turnDeps: LabTurnDeps;
   advance: (minutes: number) => void;
 }
 

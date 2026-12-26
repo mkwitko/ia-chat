@@ -8,6 +8,9 @@ import type { LabConversation } from './conversation.ts';
 const NO_CONVERSATION = '00000000-0000-0000-0000-000000000000';
 const offeredSchema = z.array(z.object({ startsAt: z.string() }));
 
+/** H-263: messages of a scenario's past; no turn of the run sent them. */
+export const BEFORE = 'before.';
+
 export type Snapshot = Awaited<ReturnType<typeof readRows>> & {
   offered: Date[];
 };
@@ -23,6 +26,7 @@ async function readRows(tx: Tx, conversationId: string | null) {
         conversationId: id,
         direction: MessageDirection.outbound,
         author: { in: [MessageAuthor.ai, MessageAuthor.human] },
+        OR: [{ providerMessageId: null }, { NOT: { providerMessageId: { startsWith: BEFORE } } }],
       },
       select: { text: true },
     }),
