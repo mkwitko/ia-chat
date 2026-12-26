@@ -1,10 +1,10 @@
 import {
   AgentCopy,
   buildState,
+  hoursNow,
   loadCommitted,
   loadReference,
   loadTenantContext,
-  nextDayOnly,
   patientQuery,
   preferencesOf,
   updateSignals,
@@ -40,6 +40,12 @@ const NOT_TRANSCRIBED = '[áudio não transcrito]';
 const AUDIO_PREFIX = '[áudio transcrito] ';
 const PROFESSIONAL_MARK = '[o profissional respondeu]';
 const PROFESSIONAL_PREFIX = `${PROFESSIONAL_MARK} `;
+// H-247: reminders, waitlist offers and return messages; without them "quero!" answers nothing.
+const AUTOMATIC_PREFIX = '[mensagem automática do consultório] ';
+const AUTHOR_PREFIX: Partial<Record<MessageAuthor, string>> = {
+  [MessageAuthor.human]: PROFESSIONAL_PREFIX,
+  [MessageAuthor.system]: AUTOMATIC_PREFIX,
+};
 const ASSISTANT_ROLE = 'assistant';
 export interface AgentInput extends TenantAgentInput {
   contactId: string;
@@ -101,7 +107,7 @@ async function stateOf(tx: Tx, parts: StateParts) {
     contactName: conversation.contact.name ?? undefined,
     firstMessage,
     summary: conversation.summary,
-    ...hoursOf(tenant, now),
+    ...(await hoursNow(tx, tenant, now)),
     reference: await loadReference(tx, patientQuery(history)),
     preferences: preferencesOf(conversation.contact, now), // H-80: structured only, never the notes
     returning: firstMessage && booked,
@@ -136,11 +142,6 @@ const asked = (history: readonly ModelMessage[], word: RegExp): boolean =>
   history.some(
     (message) => message.role === ASSISTANT_ROLE && word.test(JSON.stringify(message.content)),
   );
-/** H-70 and H-99: closed-now promise and today's opening hours, from the weekly rules. */
-const hoursOf = (tenant: Parameters<typeof nextDayOnly>[0], now: Date) => ({
-  nextDayOnly: nextDayOnly(tenant, now),
-  hours: tenant.availability,
-});
 const askedBefore = (history: readonly ModelMessage[]) => ({
   emailAsked: asked(history, EMAIL_WORD),
   nameAsked: asked(history, FULL_NAME),
@@ -210,12 +211,9 @@ function toModelMessage(message: {
   const spoken = message.type === MessageType.audio && message.text ? AUDIO_PREFIX : '';
   const text = spoken + (message.text ?? placeholder(message));
   // H-245: "já te respondo" is not an answer; the retry must see the question as the last line.
-  if (message.author === MessageAuthor.system || !text || text === BUSY_MESSAGE) return null;
+  if (!text || text === BUSY_MESSAGE) return null;
   // Only the professional's own replies carry this mark; the rules trust what follows it.
   if (message.author === MessageAuthor.patient)
     return { role: 'user', content: text.replaceAll(PROFESSIONAL_MARK, '') };
-  return {
-    role: 'assistant',
-    content: message.author === MessageAuthor.human ? PROFESSIONAL_PREFIX + text : text,
-  };
+  return { role: 'assistant', content: (AUTHOR_PREFIX[message.author] ?? '') + text };
 }

@@ -11,6 +11,8 @@ export interface FallbackResult<T> {
   value: T;
   model: ModelRef;
   usedFallback: boolean;
+  /** From the first attempt on: a fallback includes the time the first model wasted. */
+  latencyMs: number;
 }
 
 export interface FallbackOptions {
@@ -25,13 +27,15 @@ export async function withFallback<T>(
   attempt: Attempt<T>,
   { timeoutMs = DEFAULT_TIMEOUT_MS }: FallbackOptions = {},
 ): Promise<FallbackResult<T>> {
+  const start = performance.now();
+  const latencyMs = () => Math.round(performance.now() - start);
   try {
     const value = await attempt(route.primary, AbortSignal.timeout(timeoutMs));
-    return { value, model: route.primary, usedFallback: false };
+    return { value, model: route.primary, usedFallback: false, latencyMs: latencyMs() };
   } catch (error) {
     if (!route.fallback || !isRetryable(error)) throw error;
     const value = await attempt(route.fallback, AbortSignal.timeout(timeoutMs));
-    return { value, model: route.fallback, usedFallback: true };
+    return { value, model: route.fallback, usedFallback: true, latencyMs: latencyMs() };
   }
 }
 

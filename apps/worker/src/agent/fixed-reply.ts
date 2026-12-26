@@ -24,13 +24,14 @@ export function blockedReply(
   }: { turn: RespondInput; violations: Violation[]; effects: ToolEffects },
 ): TurnReply {
   const said = turn.messages.map((message) => message.text ?? '').join('\n');
+  const blocked = { validationBlocked: true, violations };
   const text = blockedText(violations, said);
   // H-248: the agenda already changed; the row is told, and nobody has to take over for that.
   const forProfessional = violations.some((one) => PROFESSIONAL_ONLY.has(one));
   if (effects.done && !effects.handoff && !forProfessional)
-    return { ...fixed(withDone(effects, text), false), validationBlocked: true };
-  if (!text) return { ...handedOver(input, effects), validationBlocked: true };
-  return { ...fixed(text, false), validationBlocked: true };
+    return { ...fixed(withDone(effects, text), false), ...blocked };
+  if (!text) return { ...handedOver(input, effects), ...blocked };
+  return { ...fixed(text, false), ...blocked };
 }
 
 const withDone = ({ done }: ToolEffects, text: string | null): string =>

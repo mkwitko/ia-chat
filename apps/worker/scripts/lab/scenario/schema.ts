@@ -96,6 +96,8 @@ export const initialStateSchema = z.strictObject({
   clinic: labCellSchema.partial().default({}),
   patient: z.strictObject({ name: z.string().nullable().default(null) }).default({ name: null }),
   appointments: z.array(appointmentSchema).default([]),
+  /** H-247: what the system already sent here (a reminder, a waitlist offer), oldest first. */
+  automaticMessages: z.array(z.string().min(1)).default([]),
 });
 export type InitialState = z.infer<typeof initialStateSchema>;
 

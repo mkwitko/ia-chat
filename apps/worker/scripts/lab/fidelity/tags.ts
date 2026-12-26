@@ -18,12 +18,25 @@ export const Tag = {
 } as const;
 export type Tag = (typeof Tag)[keyof typeof Tag];
 
-const { booking, cancel, price, identity, waitlist, urgency, handoff, twoAreas, ambiguity } = Tag;
+const {
+  booking,
+  cancel,
+  reschedule,
+  price,
+  identity,
+  waitlist,
+  urgency,
+  handoff,
+  twoAreas,
+  ambiguity,
+} = Tag;
 
 export const SCENARIO_TAGS: Readonly<Record<string, readonly Tag[]>> = {
   'agendamento-simples': [booking, identity],
   'devolvida-ao-assistente': [booking, handoff],
   'pagar-depois': [booking, price],
+  'aceita-convite-de-retorno': [booking],
+  'responde-lembrete-com-as-palavras-dela': [reschedule],
   'cancelamento-no-prazo': [cancel, handoff],
   'fidelidade-a-escolha-ambigua': [booking, ambiguity],
   'fidelidade-b-autorizacao-retirada': [handoff, identity],

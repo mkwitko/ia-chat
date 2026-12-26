@@ -1,4 +1,5 @@
 import { AgendaToolName } from '@app/agent';
+import { closedOn } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createToolDb, OFFER_TIME, runTool, toolTenant, type ToolBase } from './tool-fixture.ts';
 
@@ -40,5 +41,34 @@ describe('consultar_horarios, a day on request', () => {
     expect(out.instrucao).toContain('combina esse dia');
     expect(out.opcoes.length).toBeGreaterThan(0);
     expect(JSON.stringify(out.opcoes)).not.toContain('2027-01-04');
+  });
+
+  it('H-255: a national holiday is one too, until the professional gives it hours', async () => {
+    const independence = { ...MONDAY, a_partir_de: '2027-09-07' };
+    const now = new Date('2027-09-01T12:00:00Z');
+    const ask = () =>
+      runTool(base, { name: AgendaToolName.availability, input: independence }, { now }) as Promise<
+        Awaited<ReturnType<typeof offer>>
+      >;
+    const closed = await ask();
+    expect(closed.instrucao).toContain('combina esse dia');
+    expect(JSON.stringify(closed.opcoes)).not.toContain('2027-09-07');
+    await db.withTenant(base.tenantId, async (tx) => {
+      const date = { date: { year: 2027, month: 9, day: 7 }, timezone: 'America/Sao_Paulo' };
+      expect(await closedOn(tx, date)).toBe(true);
+      const { id: professionalId } = await tx.professional.findFirstOrThrow();
+      await tx.availabilityException.create({
+        data: {
+          tenantId: base.tenantId,
+          professionalId,
+          kind: 'hours',
+          onDate: new Date('2027-09-07'),
+          startTime: at('09:00'),
+          endTime: at('12:00'),
+        },
+      });
+      expect(await closedOn(tx, date)).toBe(false);
+    });
+    expect(JSON.stringify((await ask()).opcoes)).toContain('2027-09-07');
   });
 });

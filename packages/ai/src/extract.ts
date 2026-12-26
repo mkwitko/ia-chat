@@ -8,7 +8,7 @@ import { NO_CONTENT } from './trace-masking.ts';
 import { costMicroUsd, priceFor } from './pricing.ts';
 import { NO_RETENTION } from './providers.ts';
 import type { Task } from './routing.ts';
-import { tokenUsage, usageColumns } from './usage.ts';
+import { callSignals, tokenUsage, usageColumns } from './usage.ts';
 
 const EXTRACT_TIMEOUT_MS = 30_000;
 
@@ -41,7 +41,7 @@ export async function extractObject<T>(
   const { tenantId, task } = request;
   const monthStart = new Date(Date.UTC(now().getUTCFullYear(), now().getUTCMonth(), 1));
   assertWithinBudget(deps.caps, await deps.store.spend({ tenantId, monthStart }));
-  const { value, model } = await withFallback(
+  const call = await withFallback(
     deps.routes[task],
     (ref: ModelRef, abortSignal) =>
       generateText({
@@ -56,8 +56,10 @@ export async function extractObject<T>(
       }),
     { timeoutMs: EXTRACT_TIMEOUT_MS },
   );
+  const { value, model } = call;
   const usage = tokenUsage(value.usage);
   const cost = costMicroUsd(priceFor(deps.prices, modelKey(model), now()), usage);
-  await deps.store.record({ tenantId, task, ...usageColumns(model, usage, cost) });
+  const signals = callSignals(call);
+  await deps.store.record({ tenantId, task, ...usageColumns(model, usage, cost), ...signals });
   return value.output;
 }

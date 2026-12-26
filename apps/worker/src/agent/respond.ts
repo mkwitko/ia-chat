@@ -150,6 +150,7 @@ async function generate(
       costMicroUsd: checked.result.costMicroUsd,
       mode,
       handoff: effects.handoff,
+      violations: checked.advisory,
       proposal: mode === DeliveryMode.draft ? effects.proposal : undefined,
     };
   } catch (error) {

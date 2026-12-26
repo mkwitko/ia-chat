@@ -10,7 +10,8 @@ export const ExceptionsCopy = defineMessages({
   [Locale.ptBR]: {
     title: 'Datas diferentes',
     row: 'Folgas, férias, feriados e dias com horário diferente',
-    intro: 'Dias em que a sua semana normal não vale. O assistente segue o que está aqui.',
+    intro:
+      'Dias em que a sua semana normal não vale. O assistente segue o que está aqui. Em feriado nacional ele já não oferece horário e passa a conversa para você. Se for atender no feriado, adicione a data como “Horário diferente neste dia”.',
     empty: 'Nenhuma data à vista. Sua semana vale todos os dias.',
     add: 'Adicionar data',
     whatKind: 'O que muda nessa data?',

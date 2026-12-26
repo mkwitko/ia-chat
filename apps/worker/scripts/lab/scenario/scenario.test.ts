@@ -27,6 +27,8 @@ describe('EvalScenario schema', () => {
       'cancelamento-no-prazo-audio',
       'devolvida-ao-assistente',
       'pagar-depois',
+      'aceita-convite-de-retorno',
+      'responde-lembrete-com-as-palavras-dela',
     ]);
   });
 

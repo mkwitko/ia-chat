@@ -5,7 +5,7 @@ import type { ModelMessage } from 'ai';
 import { blockedText } from '../blocked.ts';
 import { generateChecked } from '../checked.ts';
 import { AgentCopy } from '../copy.ts';
-import { nextDayOnly } from '../hours.ts';
+import { hoursNow } from '../hours-now.ts';
 import { identified, introducedAfter } from '../identity.ts';
 import type { AgentInput } from '../input.ts';
 import { prefilter, PrefilterKind, urgencyClass } from '../prefilter.ts';
@@ -57,6 +57,19 @@ export interface SimulatorDeps {
 const HISTORY_LIMIT = 20;
 const NO_SOURCES: Source[] = [];
 
+const loadPractice = (
+  { db }: SimulatorDeps,
+  { request, history, now }: { request: SimulationRequest; history: ModelMessage[]; now: Date },
+) =>
+  db.withTenant(request.tenantId, async (tx) => {
+    const tenant = await loadTenantContext(tx, request.tenantId);
+    return {
+      tenant,
+      reference: await loadReference(tx, patientQuery(history)),
+      open: await hoursNow(tx, tenant, now),
+    };
+  });
+
 /** The last message is the patient's; the ones before it are the chat so far. */
 export async function simulateTurn(
   deps: SimulatorDeps,
@@ -65,10 +78,7 @@ export async function simulateTurn(
   const now = deps.now?.() ?? new Date();
   const chat = request.messages.slice(-HISTORY_LIMIT);
   const history = chat.map(toModelMessage);
-  const { tenant, reference } = await deps.db.withTenant(request.tenantId, async (tx) => ({
-    tenant: await loadTenantContext(tx, request.tenantId),
-    reference: await loadReference(tx, patientQuery(history)),
-  }));
+  const { tenant, reference, open } = await loadPractice(deps, { request, history, now });
   const input: AgentInput = {
     ...tenant,
     profile: withFormality(tenant, request.formality),
@@ -78,9 +88,8 @@ export async function simulateTurn(
       contactName: undefined,
       firstMessage: !chat.some((message) => message.role === SimRole.assistant),
       summary: null,
-      nextDayOnly: nextDayOnly(tenant, now),
+      ...open,
       reference,
-      hours: tenant.availability,
       triageDone: triageDone(history),
     }),
     history,
