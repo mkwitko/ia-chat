@@ -1,4 +1,5 @@
-import type { Db, Tx } from '@app/db';
+import { readMediaInfo, type MediaStore } from '@app/core';
+import { Prisma, type Db, type Tx } from '@app/db';
 
 const ANONYMIZED_NAME = 'Conta encerrada';
 
@@ -6,9 +7,15 @@ type Eraser = (tx: Tx, tenantId: string) => Promise<{ count: number }>;
 
 /**
  * Business tables of one tenant, children before parents (every foreign key is Restrict).
- * Kept on purpose: `audit_log` (append-only, no message content, RN-07) and `usage_counters`
- * (numbers only). The unique tenant row stays, anonymized, because those rows point to it.
+ * Kept on purpose: see `KEPT_TABLES`. The unique tenant row stays, anonymized, because those rows point to it.
  */
+export const KEPT_TABLES: readonly string[] = [
+  'audit_log', // append-only, no message content (RN-07)
+  'ops_events', // ids and codes
+  'usage_counters', // numbers only
+  'referral_credits', // money owed between accounts
+];
+
 const ERASERS: readonly Eraser[] = [
   // JOR-02: the journey goes with the contact.
   (tx, tenantId) => tx.journeyEvent.deleteMany({ where: { tenantId } }),
@@ -50,6 +57,11 @@ const ERASERS: readonly Eraser[] = [
   (tx, tenantId) => tx.channel.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.availabilityRule.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.professionalService.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.availabilityException.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.serviceDiscount.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.assistantPlaybook.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.messageTemplateVersion.deleteMany({ where: { tenantId } }),
+  (tx, tenantId) => tx.qualityWeek.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.timeOff.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.professional.deleteMany({ where: { tenantId } }),
   (tx, tenantId) => tx.service.deleteMany({ where: { tenantId } }),
@@ -78,12 +90,45 @@ async function eraseBusinessRows(db: Db, tenantId: string): Promise<string[]> {
   });
 }
 
+const MEDIA_BATCH = 200;
+const NO_STORE = 'stored media found but R2 is not configured';
+
+export type ObjectStore = Pick<MediaStore, 'delete'>;
+
+/** The files go before the rows that hold their keys; if R2 refuses, tomorrow's run starts over. */
+async function eraseMedia(db: Db, tenantId: string, store: ObjectStore | undefined) {
+  let last: string | undefined;
+  for (;;) {
+    const rows = await db.withTenant(tenantId, (tx) =>
+      tx.message.findMany({
+        where: { NOT: { media: { equals: Prisma.DbNull } }, ...(last ? { id: { gt: last } } : {}) },
+        select: { id: true, media: true },
+        orderBy: { id: 'asc' },
+        take: MEDIA_BATCH,
+      }),
+    );
+    for (const key of rows.flatMap((row) => readMediaInfo(row.media)?.key ?? [])) {
+      if (!store) throw new Error(NO_STORE);
+      await store.delete(key);
+    }
+    last = rows.at(-1)?.id;
+    if (rows.length < MEDIA_BATCH) return;
+  }
+}
+
+export interface Erasure {
+  tenantId: string;
+  now: Date;
+  store?: ObjectStore | undefined;
+}
+
 /**
- * RF-63: erases everything of a closed account. Rows first, then the owners' accounts (only users
+ * RF-63: erases everything of a closed account. Files, then rows, then the owners' accounts (only users
  * with no other membership), the onboarding invite (it holds an email) and the tenant's identity.
  * Stamps `data_deleted_at` last, so a failure halfway is retried by the next run.
  */
-export async function eraseTenant(db: Db, tenantId: string, now: Date): Promise<void> {
+export async function eraseTenant(db: Db, { tenantId, now, store }: Erasure): Promise<void> {
+  await eraseMedia(db, tenantId, store);
   const userIds = await eraseBusinessRows(db, tenantId);
   await db.client.user.deleteMany({ where: { id: { in: userIds }, memberships: { none: {} } } });
   await db.client.onboardingInvite.deleteMany({ where: { tenantId } });

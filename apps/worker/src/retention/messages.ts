@@ -13,6 +13,8 @@ import { eachTenant } from './tenants.ts';
 // deletes the R2 objects and drops the conversation summary. Author, type, time and status stay.
 
 const MS_PER_DAY = 86_400_000;
+/** Raw webhooks hold the message text; they only serve to process it again (Meta retries for 7 days). */
+const RAW_WEBHOOK_DAYS = 14;
 const DEFAULT_BATCH = 200;
 const RETENTION_FAILED = 'message_text_retention';
 
@@ -83,6 +85,10 @@ async function redactTenant(tenant: Tenant): Promise<RetentionResult> {
       where: { lastMessageAt: { lt: cutoff }, summary: { not: null } },
       data: { summary: null, summaryUntil: null },
     }),
+  );
+  const rawCutoff = new Date(deps.now.getTime() - RAW_WEBHOOK_DAYS * MS_PER_DAY);
+  await deps.db.withTenant(tenantId, (tx) =>
+    tx.inboundEvent.deleteMany({ where: { receivedAt: { lt: rawCutoff } } }),
   );
   await deps.db.withTenant(tenantId, (tx) =>
     tx.anamnesisForm.deleteMany({ where: anamnesisExpired(deps.now) }),
