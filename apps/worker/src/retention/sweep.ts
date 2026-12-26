@@ -1,7 +1,7 @@
 import { DATA_RETENTION_DAYS } from '@app/core';
 import { TenantStatus, type Db } from '@app/db';
 import { AlertEvent, type Alert } from '@app/observability';
-import { eraseTenant } from './erase.ts';
+import { eraseTenant, type ObjectStore } from './erase.ts';
 
 const DELETION_FAILED = 'tenant_deletion';
 const MS_PER_DAY = 86_400_000;
@@ -9,6 +9,8 @@ const MS_PER_DAY = 86_400_000;
 export interface DeletionDeps {
   db: Db;
   now: Date;
+  /** Absent when R2 is not configured. */
+  store?: ObjectStore | undefined;
   /** One tenant's failure never stops the others; tomorrow's run retries it. Ids only, no content. */
   alert: Alert;
   /** Tests: limits the run to one tenant (the dev database holds thousands). */
@@ -63,7 +65,7 @@ export async function sweepTenantDeletion(deps: DeletionDeps): Promise<DeletionR
   // One at a time: a parallel burst would starve the connection pool.
   for (const tenant of candidates.filter((candidate) => isDue(candidate, deps.now))) {
     try {
-      await eraseTenant(deps.db, tenant.id, deps.now);
+      await eraseTenant(deps.db, { tenantId: tenant.id, now: deps.now, store: deps.store });
       result.erased += 1;
     } catch {
       // No cause on purpose: a database error can quote the row it failed on (RN-38).

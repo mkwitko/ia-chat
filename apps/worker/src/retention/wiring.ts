@@ -34,9 +34,11 @@ export interface DeletionWiring {
 /** E-26 (RF-63), E-24b and H-34: the daily erasures (closed accounts, staged history, old message text). */
 export async function startTenantDeletion(wiring: DeletionWiring): Promise<void> {
   const { boss, db, alert, log } = wiring;
+  const r2 = r2Config(r2EnvSchema.parse(wiring.source));
+  const store = r2 ? createMediaStore(r2) : undefined;
   await boss.schedule(TENANT_DELETION_QUEUE.name, DELETION_CRON, null, { tz: DELETION_TZ });
   await boss.work(TENANT_DELETION_QUEUE.name, async () => {
-    const result = await sweepTenantDeletion({ db, now: new Date(), alert });
+    const result = await sweepTenantDeletion({ db, now: new Date(), store, alert });
     log(result, DELETION_DONE);
   });
   await boss.schedule(IMPORT_STAGING_PURGE_QUEUE.name, STAGING_CRON, null, { tz: DELETION_TZ });
@@ -44,8 +46,6 @@ export async function startTenantDeletion(wiring: DeletionWiring): Promise<void>
     const result = await purgeStagedImports({ db, now: new Date(), alert });
     log(result, STAGING_DONE);
   });
-  const r2 = r2Config(r2EnvSchema.parse(wiring.source));
-  const store = r2 ? createMediaStore(r2) : undefined;
   await boss.schedule(MESSAGE_RETENTION_QUEUE.name, RETENTION_CRON, null, { tz: DELETION_TZ });
   await boss.work(MESSAGE_RETENTION_QUEUE.name, async () => {
     const result = await sweepMessageRetention({ db, now: new Date(), store, alert });

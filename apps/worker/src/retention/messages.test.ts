@@ -115,6 +115,27 @@ describe('message text retention (H-34)', () => {
     expect((await rows(a.tenantId)).map((row) => row.text)).toEqual([SECRET, SECRET]);
   });
 
+  it('drops the raw webhooks after 14 days: they hold the message text too (H-246)', async () => {
+    const a = await seed(1);
+    const stored = (days: number) =>
+      db.withTenant(a.tenantId, (tx) =>
+        tx.inboundEvent.create({
+          data: {
+            tenantId: a.tenantId,
+            provider: 'whatsapp_cloud',
+            payload: { text: SECRET },
+            payloadHash: randomUUID(),
+            receivedAt: ago(days),
+          },
+        }),
+      );
+    await stored(15);
+    const recent = await stored(13);
+    await sweepMessageRetention({ db, now: NOW, alert, onlyTenantIds: [a.tenantId] });
+    const left = await db.withTenant(a.tenantId, (tx) => tx.inboundEvent.findMany());
+    expect(left.map((row) => row.id)).toEqual([recent.id]);
+  });
+
   it('is idempotent: a second run touches nothing and deletes nothing again', async () => {
     const a = await seed(MESSAGE_TEXT_RETENTION_DAYS + 10);
     const store = okStore();
