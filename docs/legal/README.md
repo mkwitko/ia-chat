@@ -1,6 +1,6 @@
 # Documentos legais
 
-Versão 1.0, vigente a partir de 25/11/2026 (Termos de Uso: versão 1.2, de 26/12/2026, com o teste grátis de 7 dias, decisão do dono; a 1.1, de 30/11/2026, trouxe a taxa de implantação; política de privacidade na 1.1, de 30/11/2026: leitura de imagens, decisão do dono de 26/11/2026; aviso ao paciente na 1.2, de 03/12/2026: anamnese, H-81, aprovado pelo dono em 03/12/2026). Aprovada pelo dono em 25/11/2026 sem revisão de advogado (decisão registrada em `docs/spec/README.md`). Estes arquivos são a **fonte única**: o site (`apps/site`) os lê daqui e publica `/termos`, `/privacidade`, `/contrato-de-operador`, `/suboperadores`, `/aviso-ao-paciente` e `/termo-conexao-qr`. Para mudar um texto, edite o arquivo aqui e suba a versão no topo dele.
+Versão 1.0, vigente a partir de 25/11/2026 (Termos de Uso: versão 1.2, de 26/12/2026, com o teste grátis de 7 dias, decisão do dono; a 1.1, de 30/11/2026, trouxe a taxa de implantação; política de privacidade na 1.1, de 30/11/2026: leitura de imagens, decisão do dono de 26/11/2026; aviso ao paciente na 1.2, de 03/12/2026: anamnese, H-81, aprovado pelo dono em 03/12/2026; em 26/12/2026, a pedido do dono e sem revisão de advogado: aviso ao paciente 1.3, suboperadores 1.1, contrato de operador 1.1 e cookies 1.1, com os fornecedores reais, H-269). Aprovada pelo dono em 25/11/2026 sem revisão de advogado (decisão registrada em `docs/spec/README.md`). Estes arquivos são a **fonte única**: o site (`apps/site`) os lê daqui e publica `/termos`, `/privacidade`, `/contrato-de-operador`, `/suboperadores`, `/aviso-ao-paciente` e `/termo-conexao-qr`. Para mudar um texto, edite o arquivo aqui e suba a versão no topo dele.
 
 Dados da empresa: Mauricio de Oliveira Kwitko, CNPJ 40.585.767/0001-44, também encarregado (DPO).
 
@@ -18,6 +18,8 @@ Dados da empresa: Mauricio de Oliveira Kwitko, CNPJ 40.585.767/0001-44, também 
 | [termo-piloto.md](termo-piloto.md) | Consentimento do cliente piloto para depoimento e uso das métricas do piloto | Cliente piloto, por escrito | Fora do produto |
 
 ## Pendências operacionais
+
+Em 26/12/2026: DPA da TypeSafe (Jev) a aceitar; aviso aos clientes sobre a lista de suboperadores 1.1 (contrato de operador, 7.3); revisão do advogado sobre a base legal das mensagens de retorno (H-269) e o texto das transferências (8.2).
 
 Marcadores ainda abertos nos textos (preencher e remover daqui):
 

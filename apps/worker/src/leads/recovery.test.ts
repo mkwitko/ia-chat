@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Feature, MS_PER_DAY, RecoveryReason } from '@app/core';
+import { Feature, MS_PER_DAY, OPT_OUT_LINE, RecoveryReason } from '@app/core';
 import {
   AppointmentStatus,
   JourneyEventKind,
@@ -47,6 +47,8 @@ const channel = {
   },
 };
 
+/** The owner's texts sent, without the system's line on how to stop (H-269). */
+const ownTexts = () => sent.map((one) => one.text.replace(`\n\n${OPT_OUT_LINE}`, ''));
 const daysAgo = (days: number, now = NOW) => new Date(now.getTime() - days * MS_PER_DAY);
 const inTenant = <T>(work: Parameters<typeof db.withTenant<T>>[1]) => db.withTenant(tenantId, work);
 const sweep = (now = NOW) =>
@@ -155,7 +157,10 @@ describe('reason by journey stage', () => {
     const target = await quiet({ stage: JourneyStage.slots_offered });
     await sweep();
     expect(sent).toEqual([
-      { conversationId: target.conversationId, text: TEXTS[RecoveryReason.slotsNotChosen] },
+      {
+        conversationId: target.conversationId,
+        text: `${TEXTS[RecoveryReason.slotsNotChosen]}\n\n${OPT_OUT_LINE}`,
+      },
     ]);
     const [row] = await ledger();
     expect(row?.recoveryReason).toBe(RecoveryReason.slotsNotChosen);
@@ -175,7 +180,7 @@ describe('reason by journey stage', () => {
       );
     await sweep();
     const byText = (a: string, b: string) => a.localeCompare(b);
-    expect(sent.map((one) => one.text).toSorted(byText)).toEqual(
+    expect(ownTexts().toSorted(byText)).toEqual(
       [TEXTS[RecoveryReason.noShow], TEXTS[RecoveryReason.cancelled]].toSorted(byText),
     );
   });
@@ -199,7 +204,7 @@ describe('reason by journey stage', () => {
       });
     });
     await sweep();
-    expect(sent.map((one) => one.text)).toEqual([TEXTS[RecoveryReason.packageFinished]]);
+    expect(ownTexts()).toEqual([TEXTS[RecoveryReason.packageFinished]]);
   });
 
   it('nothing for a booking ahead or a reason without an approved text', async () => {
@@ -222,7 +227,7 @@ describe('frequency (H-130)', () => {
     const later = daysAgo(-95);
     await replies(target, { stage: JourneyStage.interest, at: daysAgo(DAYS_QUIET, later) });
     await sweep(later);
-    expect(sent.map((one) => one.text)).toEqual([
+    expect(ownTexts()).toEqual([
       TEXTS[RecoveryReason.askedPrice],
       TEXTS[RecoveryReason.askedPrice],
     ]);
@@ -242,7 +247,7 @@ describe('frequency (H-130)', () => {
     expect(sent).toHaveLength(1);
     await replies(target, { stage: JourneyStage.slots_offered, at: daysAgo(DAYS_QUIET, tenDays) });
     await sweep(tenDays);
-    expect(sent.at(-1)?.text).toBe(TEXTS[RecoveryReason.slotsNotChosen]);
+    expect(sent.at(-1)?.text).toContain(TEXTS[RecoveryReason.slotsNotChosen]);
   });
 });
 

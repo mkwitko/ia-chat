@@ -1,7 +1,7 @@
 import { Feature } from '@app/core';
 import { turnOnFeature } from '../feature-fixture.ts';
 import { randomUUID } from 'node:crypto';
-import { MS_PER_DAY } from '@app/core';
+import { MS_PER_DAY, OPT_OUT_LINE } from '@app/core';
 import {
   ConsentActor,
   ConsentCategory,
@@ -94,7 +94,9 @@ describe('lead follow-up', () => {
     await enable();
     await sweep();
     await sweep();
-    expect(sent).toEqual([{ conversationId: quiet.conversationId, text: APPROVED }]);
+    expect(sent).toEqual([
+      { conversationId: quiet.conversationId, text: `${APPROVED}\n\n${OPT_OUT_LINE}` },
+    ]);
     const ledger = await inTenant((tx) =>
       tx.scheduledMessage.findMany({ where: { kind: ScheduledMessageKind.lead_follow_up } }),
     );

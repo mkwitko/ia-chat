@@ -71,7 +71,7 @@ export const AutomationCopy = defineMessages({
     preview: {
       noShow: `Oi! Sentimos sua falta no horário de ${EXAMPLE.date} às ${EXAMPLE.time}. Quer remarcar? Me diga um dia e um período que fiquem bons para você.`,
       review: (link: string) =>
-        `Oi! Foi um prazer te atender. Se puder, deixe uma avaliação rápida para ajudar outras pessoas a nos encontrar: ${link} Obrigado! Se preferir não receber mais mensagens, é só avisar.`,
+        `Oi! Foi um prazer te atender. Se puder, deixe uma avaliação rápida para ajudar outras pessoas a nos encontrar: ${link} Obrigado! Para não receber mais avisos como este, responda PARAR.`,
       reviewLink: 'g.page/r/seu-link',
       waitlist: `Abriu um horário que você pediu: ${EXAMPLE.service} em ${EXAMPLE.date} às ${EXAMPLE.time}. Quer ficar com ele? Responda SIM em até ${String(EXAMPLE.minutes)} minutos. Ele fica com quem confirmar primeiro.`,
       reactivation: `Olá, ${EXAMPLE.firstName}! Aqui é do ${EXAMPLE.business}. Faz um tempo que não nos vemos. Se quiser voltar a agendar, é só responder esta mensagem. Para não receber mais avisos como este, responda PARAR.`,

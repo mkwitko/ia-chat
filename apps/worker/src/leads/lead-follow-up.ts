@@ -2,6 +2,7 @@ import {
   Feature,
   LEAD_FOLLOW_UP_LOOKBACK_DAYS,
   MS_PER_DAY,
+  OPT_OUT_LINE,
   RECOVERY_STAGES,
   parseRecoveryTexts,
   type JourneyStage,
@@ -145,7 +146,8 @@ async function followUp(
   const plan = await recoveryPlan(tx, { contactId, stage: target.journeyStage, now }, approved);
   if (!plan || !(await recoveryAllowed(tx, { contactId, plan, now }))) return null;
   const result = await sendProactive(tx, {
-    message: { tenantId, contactId, text: plan.text, now },
+    // H-269: the system adds how to stop; the owner approves only their own text.
+    message: { tenantId, contactId, text: `${plan.text}\n\n${OPT_OUT_LINE}`, now },
     channel: deps.channel,
   });
   await tx.scheduledMessage.create({

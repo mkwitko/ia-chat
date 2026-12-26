@@ -1,3 +1,5 @@
+import { OPT_OUT_LINE } from '../reminders/auto-messages.ts';
+
 // M-12 (spec 11, metric 14): one message after an attended appointment asking for a public
 // review. The link is the owner's (profile); the text carries no health content.
 
@@ -11,5 +13,5 @@ export const REVIEW_LOOKBACK_DAYS = 3;
 
 /** What the client reads: thanks, the link, an easy way out. Written by code, never by the model. */
 export function reviewRequestText(link: string): string {
-  return `Oi! Foi um prazer te atender. Se puder, deixe uma avaliação rápida para ajudar outras pessoas a nos encontrar: ${link} Obrigado! Se preferir não receber mais mensagens, é só avisar.`;
+  return `Oi! Foi um prazer te atender. Se puder, deixe uma avaliação rápida para ajudar outras pessoas a nos encontrar: ${link} Obrigado! ${OPT_OUT_LINE}`;
 }
