@@ -9,8 +9,8 @@ import {
 } from '../test-support.ts';
 
 // E-25: subscribe, change plan, cancel, and the Asaas webhook (idempotent, token-checked).
-// Owner decisions: no trial, a setup fee charged once (30/11/2026); the fee when choosing a plan,
-// the first month when turning the assistant on (03/12/2026).
+// Owner decisions: a setup fee charged once (30/11/2026); the fee when choosing a plan, the first
+// month when turning the assistant on (03/12/2026). The 7 free days (H-266) are in trial.test.ts.
 
 const TOKEN = 'token-de-teste-do-webhook-asaas-123456';
 const CPF = freshCpf();
@@ -115,12 +115,11 @@ describe('subscription', () => {
     expect((await call('PUT', '/api/billing/document', { document: CPF })).statusCode).toBe(200);
   });
 
-  it('stays in setup with no trial clock even with the WhatsApp connected', async () => {
+  it('stays in setup even with the WhatsApp connected: only turning it on starts the trial', async () => {
     expect(await row()).toMatchObject({ status: 'setup', trialEndsAt: null, setupFee: 'due' });
   });
 
   it('choosing a plan charges only the setup fee: one installment tomorrow, one a month later', async () => {
-    expect((await activate()).json()).toEqual({ error: 'plan_required' });
     expect((await choose('agenda')).statusCode).toBe(201);
     const tenant = await row();
     feeChargeId = tenant.setupFeePaymentId ?? '';

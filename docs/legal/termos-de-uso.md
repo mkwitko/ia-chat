@@ -1,6 +1,6 @@
 # Termos de Uso — Consultório Aberto
 
-**Versão 1.1 — vigente a partir de 30/11/2026** (a versão 1.0, de 25/11/2026, previa teste grátis e não tinha taxa de implantação)
+**Versão 1.2 — vigente a partir de 26/12/2026** (a versão 1.1, de 30/11/2026, não previa teste grátis; a 1.0, de 25/11/2026, não tinha taxa de implantação)
 
 ## 1. Quem somos
 
@@ -69,13 +69,13 @@ Além da mensalidade, há uma **taxa de implantação de R$ 497,00**, paga uma �
 
 ## 6. Taxa de implantação e primeira cobrança
 
-6.1. Não há teste grátis. O serviço é pago desde o primeiro dia.
+6.1. **Teste grátis de 7 dias.** O prazo começa quando o Cliente liga o assistente pela primeira vez, sem cartão e sem cobrança, com até 100 conversas. Vale uma vez por CPF ou CNPJ e só para quem ainda não escolheu um plano. Terminado o prazo sem a escolha de um plano, o assistente para de responder, nada é cobrado e os dados ficam guardados por 30 dias (cláusula 10).
 
-6.2. A **taxa de implantação é de R$ 497,00**, cobrada **uma única vez**, em **2 parcelas sem juros de R$ 248,50**: a 1ª junto com a primeira mensalidade e a 2ª junto com a segunda. Ela cobre a configuração assistida da conta (serviços, horários e base de conhecimento).
+6.2. A **taxa de implantação é de R$ 497,00**, cobrada **uma única vez**, só de quem escolhe um plano, em **2 parcelas sem juros de R$ 248,50**: a 1ª junto com a primeira mensalidade e a 2ª junto com a segunda. Ela cobre a configuração assistida da conta (serviços, horários e base de conhecimento).
 
-6.3. A primeira cobrança (1ª parcela da taxa mais a primeira mensalidade) vence no dia seguinte à assinatura. A segunda mensalidade e a 2ª parcela da taxa vencem um mês depois. Cancelada a assinatura depois da primeira cobrança paga, a 2ª parcela da taxa continua devida, salvo a garantia da cláusula 6.7.
+6.3. A primeira cobrança (1ª parcela da taxa mais a primeira mensalidade) vence no dia seguinte à assinatura ou, se o plano for escolhido durante o teste grátis, no dia em que ele termina. A segunda mensalidade e a 2ª parcela da taxa vencem um mês depois. Cancelada a assinatura depois da primeira cobrança paga, a 2ª parcela da taxa continua devida, salvo a garantia da cláusula 6.7.
 
-6.4. Enquanto a primeira cobrança não é confirmada, o Cliente usa o painel para terminar a configuração, mas o assistente não atende pacientes no WhatsApp. Confirmado o pagamento, o assistente é ligado.
+6.4. Fora do teste grátis, enquanto a primeira cobrança não é confirmada, o Cliente usa o painel para terminar a configuração, mas o assistente não atende pacientes no WhatsApp. Confirmado o pagamento, o assistente é ligado.
 
 6.5. A taxa de implantação não é cobrada de novo se o Cliente cancelar e assinar outra vez, nem na troca de plano. Cancelada a assinatura antes do pagamento da primeira cobrança, as duas parcelas da taxa são canceladas também.
 

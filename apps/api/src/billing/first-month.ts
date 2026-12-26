@@ -17,8 +17,11 @@ const FIRST_MONTH_DESCRIPTION = 'Primeiro mês — Consultório Aberto';
 const FIRST_MONTH_REFERENCE = 'first-month';
 const referralNote = (percent: number) => ` (${String(percent)}% de desconto de indicação)`;
 
-/** Tomorrow, or after a legacy trial or a period already paid before a cancellation. */
-const firstMonthDue = (row: TenantRow, tomorrow: Date): Date => {
+/** Tomorrow, or after the free days (H-266) or a period already paid before a cancellation. */
+export const firstMonthDue = (
+  row: Pick<TenantRow, 'trialEndsAt' | 'billingEndsAt'>,
+  tomorrow: Date,
+): Date => {
   const dates = [row.trialEndsAt, row.billingEndsAt].filter((date) => date !== null);
   return new Date(Math.max(tomorrow.getTime(), ...dates.map((date) => date.getTime())));
 };

@@ -12,10 +12,16 @@ const t = setupTerms();
 
 {
   part === 'fee' ? (
+    <>
+    <p class="setup">
+      <strong>{t.trialDays} dias grátis, sem cartão,</strong> contados de quando o assistente liga, com até{' '}
+      {t.trialConversations} conversas. Você escolhe o plano depois.
+    </p>
     <p class="setup">
       <strong>Implantação: {t.fee}, uma vez,</strong> em {t.installments}x sem juros de{' '}
       {t.installment} nas duas primeiras mensalidades. Nós configuramos tudo.
     </p>
+    </>
   ) : (
     <div class="setup guarantee">
       <strong>Atendendo em {t.guaranteeDays} dias úteis, ou devolvemos.</strong>

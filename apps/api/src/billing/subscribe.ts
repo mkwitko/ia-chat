@@ -17,7 +17,7 @@ import {
 } from './contract.ts';
 import { fail, providerFailed } from './failures.ts';
 import { createFeeCharges, type FeeCharges } from './fee-charges.ts';
-import { startFirstMonth } from './first-month.ts';
+import { firstMonthDue, startFirstMonth } from './first-month.ts';
 
 interface Moment {
   tenant: TenantContext;
@@ -34,7 +34,9 @@ async function contractFee(provider: BillingProvider, { tenant, row, input }: Mo
     row.billingCustomerId ??
     (await provider.createCustomer({ tenantId: row.id, ...input.customer })).id;
   const tomorrow = new Date(input.now.getTime() + MS_PER_DAY);
-  const fee = await createFeeCharges(provider, { tenantId: row.id, customerId, tomorrow });
+  // H-266: chosen during the free days, nothing is due before they end.
+  const due = firstMonthDue(row, tomorrow);
+  const fee = await createFeeCharges(provider, { tenantId: row.id, customerId, firstDue: due });
   await tenant
     .withTenant((tx) => saveContract(tx, { tenant, row, input, customerId, fee }))
     .catch(async (error: unknown) => {
@@ -73,6 +75,28 @@ async function saveContract(tx: Tx, { tenant, row, input, customerId, fee }: Sav
 }
 
 /**
+ * H-266: the assistant was already on (the free days), so there is no "Ligar" left to charge the
+ * month: the fee and the first month go together, both due when the free days end. Both or neither.
+ */
+async function contractAll(provider: BillingProvider, moment: Moment) {
+  await contractFee(provider, moment);
+  const row = await readTenant(moment.tenant);
+  try {
+    await startFirstMonth(provider, { ...moment, row });
+  } catch (error) {
+    for (const id of [row.setupFeePaymentId, row.setupFeeSecondPaymentId])
+      if (id) await provider.cancelCharge(id);
+    await moment.tenant.withTenant((tx) =>
+      tx.tenant.update({
+        where: { id: row.id },
+        data: { setupFeePaymentId: null, setupFeeSecondPaymentId: null, billingInvoiceUrl: null },
+      }),
+    );
+    throw error;
+  }
+}
+
+/**
  * Choosing a plan. With the setup fee due, only the fee is charged (moment 1); the first month waits
  * for "Ligar o assistente". A client who already paid the fee (or had it waived) and has no
  * subscription goes straight to the first month and the subscription (moment 2).
@@ -92,8 +116,10 @@ export async function subscribe(
   if ('error' in prepared) return failContract(reply, prepared.error);
   const input = prepared.contract;
   try {
-    if (row.setupFee === SetupFee.due) await contractFee(provider, { tenant, row, input });
-    else await startFirstMonth(provider, { tenant, row, input });
+    const moment = { tenant, row, input };
+    if (row.setupFee !== SetupFee.due) await startFirstMonth(provider, moment);
+    else if (row.trialEndsAt) await contractAll(provider, moment);
+    else await contractFee(provider, moment);
   } catch (error) {
     return providerFailed(request, reply, error);
   }

@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { confirmThen } from '@/components/ui/confirm-dialog';
 import { useActivate, useBilling } from '../billing/billing-api';
-import { activateState } from '../clinic/activate-model';
+import { activatedText, activateState } from '../clinic/activate-model';
 import { onActivateError } from '../clinic/activate-card';
 import { ActivateCopy } from '../clinic/clinic-copy';
 import { HomeCopy } from './home-copy';
@@ -48,10 +48,10 @@ function ActivateNow({ to }: Readonly<{ to: string }>) {
       className={BUTTON}
       pending={activate.isPending}
       onClick={() => {
-        // It charges the first month, so it asks first, with the price in the question.
+        // It starts the free days or charges the first month: it asks first and says which.
         confirmThen({ title: ActivateCopy.title, body: text, confirm: ActivateCopy.action }, () => {
           activate.mutate(undefined, {
-            onSuccess: () => toast.success(ActivateCopy.done),
+            onSuccess: () => toast.success(activatedText(billing.data)),
             onError: onActivateError,
           });
         });

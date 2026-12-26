@@ -8,6 +8,7 @@ import {
   reminderDue,
   TRIAL_CONVERSATION_CAP,
   trialCapReached,
+  trialEnd,
   trialExpired,
 } from './trial.ts';
 
@@ -24,7 +25,8 @@ describe('limits (RF-81)', () => {
     expect(at('trial', TRIAL_CONVERSATION_CAP)).toBe(true);
     expect(at('active', TRIAL_CONVERSATION_CAP)).toBe(false);
   });
-  it('expires exactly at the end date', () => {
+  it('lasts 7 days and expires exactly at the end date', () => {
+    expect(trialEnd(T0)).toEqual(after(7));
     expect(trialExpired(after(14), after(14))).toBe(true);
     expect(trialExpired(after(14), after(13))).toBe(false);
     expect(trialExpired(null, after(99))).toBe(false);

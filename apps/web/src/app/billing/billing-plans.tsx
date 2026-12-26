@@ -55,15 +55,26 @@ function SetupFeeNote({ billing }: Readonly<{ billing: Billing }>) {
   const each = billing.setupFeeInstallmentCents;
   return (
     <div className="grid gap-1 rounded-xl bg-jade-soft/50 px-4 py-3 text-sm">
+      {billing.trialAvailable && (
+        <p className="font-medium">{Copy.trialFirst(billing.trialDays)}</p>
+      )}
       <p>{Copy.setupFee(fee)}</p>
       <ul className="grid gap-0.5 font-medium tabular-nums">
-        <li>{Copy.setupToday(each)}</li>
-        <li>{Copy.setupNextMonth(each)}</li>
-        <li>{Copy.setupMonthly}</li>
+        {feeLines(billing.trialEndsAt, each).map((line) => (
+          <li key={line}>{line}</li>
+        ))}
       </ul>
       <p className="text-muted-foreground">{Copy.guarantee(billing.setupGuaranteeBusinessDays)}</p>
     </div>
   );
+}
+
+/** H-266: after the free days the fee and the month are charged together, when they end. */
+function feeLines(trialEndsAt: string | null, each: number): string[] {
+  if (!trialEndsAt) return [Copy.setupToday(each), Copy.setupNextMonth(each), Copy.setupMonthly];
+  const over = new Date(trialEndsAt) <= new Date();
+  const first = over ? Copy.afterTrialNow(each) : Copy.afterTrial(each, trialEndsAt);
+  return [first, Copy.afterTrialNext(each)];
 }
 
 interface PlanCardProps {
@@ -174,7 +185,7 @@ function FirstCharge({ billing }: Readonly<{ billing: Billing }>) {
   if (!billing.setupFeeDue || billing.subscribed || billing.awaitingActivation) return null;
   return (
     <p className="text-center text-xs text-pretty tabular-nums">
-      {Copy.firstCharge(billing.setupFeeInstallmentCents)}
+      {(billing.trialEndsAt ? Copy.firstBoth : Copy.firstCharge)(billing.setupFeeInstallmentCents)}
     </p>
   );
 }

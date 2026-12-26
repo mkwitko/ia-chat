@@ -62,10 +62,14 @@ export function setupPathOf(facts: SetupFacts): SetupPath {
   return { steps, done: steps.filter((item) => item.done).length, next };
 }
 
-type PlanFacts = Pick<Billing, 'enabled' | 'subscribed' | 'awaitingActivation' | 'setupFeeDue'>;
+type PlanFacts = Pick<
+  Billing,
+  'enabled' | 'subscribed' | 'awaitingActivation' | 'setupFeeDue' | 'trialAvailable'
+>;
 
-/** Chosen once the fee is charged (or nothing is due); null when the server charges nothing. */
+/** Chosen once the fee is charged (or nothing is due); null when the server charges nothing or
+ * the free days come first (H-266). */
 export function planChosenOf(billing: PlanFacts | undefined): boolean | null {
-  if (!billing?.enabled) return null;
+  if (!billing?.enabled || billing.trialAvailable) return null;
   return billing.subscribed || billing.awaitingActivation || !billing.setupFeeDue;
 }

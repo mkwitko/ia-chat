@@ -17,7 +17,7 @@ interface TenantState {
   referralState: ReferralState | null;
 }
 
-/** Not paying yet (invited consultório before its first payment; or in a legacy trial). */
+/** Not paying yet (invited consultório before its first payment, or in the free days). */
 const BEFORE_PAYING: ReadonlySet<TenantStatus> = new Set([TenantStatus.setup, TenantStatus.trial]);
 const REOPENS: ReadonlySet<TenantStatus> = new Set([...BEFORE_PAYING, TenantStatus.restricted]);
 /** H-76: a referred business that has not paid its first month yet. */
@@ -68,11 +68,22 @@ export async function applyPayment(client: Client, payment: ProviderPayment): Pr
 const clearsOverdue = (tenant: TenantState, due: Date) =>
   !tenant.billingOverdueSince || due <= tenant.billingOverdueSince;
 
+/** Back on; the end of the trial had switched the assistant off, so it returns asking first. */
+const turnedOn = (tenant: TenantState) => ({
+  status: TenantStatus.active,
+  ...(tenant.trialEndedAt !== null && tenant.autonomy === Autonomy.off
+    ? { autonomy: Autonomy.approve }
+    : {}),
+});
+
 /**
  * The setup fee's first installment (owner, 03/12/2026): settles the fee, which frees the
- * activation, but never turns the assistant on; the first month does. H-76: "ativou".
+ * activation; the first month turns the assistant on, unless it was paid before. H-76: "ativou".
  */
 async function applyFeePaid(client: Client, tenant: TenantState, due: Date): Promise<boolean> {
+  // H-266: after the free days the fee and the month are charged together; the month came first.
+  const monthPaid = tenant.billingPaidDueDate !== null && tenant.firstMonthPaymentId === null;
+  const backOn = monthPaid && REOPENS.has(tenant.status) && clearsOverdue(tenant, due);
   const activated = tenant.referralState === ReferralState.signed_up;
   await client.tenant.update({
     where: { id: tenant.id },
@@ -80,6 +91,7 @@ async function applyFeePaid(client: Client, tenant: TenantState, due: Date): Pro
       setupFee: SetupFee.paid,
       billingInvoiceUrl: null,
       ...(clearsOverdue(tenant, due) ? { billingOverdueSince: null, billingNoticeStep: 0 } : {}),
+      ...(backOn ? turnedOn(tenant) : {}),
       ...(activated ? { referralState: ReferralState.activated } : {}),
     },
   });
@@ -100,7 +112,6 @@ async function applyPaid(
   const monthSettled = firstMonth || tenant.firstMonthPaymentId === null;
   const feeSettled = tenant.setupFee !== SetupFee.due;
   const backOn = REOPENS.has(tenant.status) && clears && feeSettled && monthSettled;
-  const trialEnded = tenant.trialEndedAt !== null && tenant.autonomy === Autonomy.off;
   // H-76: a referred business's first month paid makes it "assinou"; the referrer's credit follows.
   const subscribed =
     firstMonth && tenant.referralState !== null && REFERRAL_OPEN.has(tenant.referralState);
@@ -111,8 +122,7 @@ async function applyPaid(
       billingInvoiceUrl: null,
       ...(firstMonth ? { firstMonthPaymentId: null } : {}),
       ...(clears ? { billingOverdueSince: null, billingNoticeStep: 0 } : {}),
-      ...(backOn ? { status: TenantStatus.active } : {}),
-      ...(backOn && trialEnded ? { autonomy: Autonomy.approve } : {}),
+      ...(backOn ? turnedOn(tenant) : {}),
       ...(subscribed ? { referralState: ReferralState.subscribed } : {}),
     },
   });

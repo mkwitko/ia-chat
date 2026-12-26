@@ -25,23 +25,23 @@ export interface FeeCharges {
 interface FeeInput {
   tenantId: string;
   customerId: string;
-  tomorrow: Date;
+  firstDue: Date;
 }
 
 /**
  * The setup fee alone (owner, 03/12/2026: no month in it), charged once when the client chooses a
- * plan, in two interest-free installments: the first due tomorrow, the second a month later.
+ * plan, in two interest-free installments: the first due tomorrow (or when the free days end), the second a month later.
  * Either both charges exist or neither does. H-74: a referral never discounts the fee.
  */
 export async function createFeeCharges(
   provider: BillingProvider,
-  { tenantId, customerId, tomorrow }: FeeInput,
+  { tenantId, customerId, firstDue }: FeeInput,
 ): Promise<FeeCharges> {
   const reference = `${FEE_REFERENCE}:${tenantId}`;
   const first = await provider.createCharge({
     customerId,
     cents: SETUP_FEE_INSTALLMENT,
-    dueDate: dateKey(tomorrow),
+    dueDate: dateKey(firstDue),
     description: FIRST_CHARGE_DESCRIPTION,
     reference: `${reference}:${String(FIRST_INSTALLMENT)}`,
   });
@@ -49,7 +49,7 @@ export async function createFeeCharges(
     .createCharge({
       customerId,
       cents: SETUP_FEE_INSTALLMENT,
-      dueDate: dateKey(plusMonth(tomorrow)),
+      dueDate: dateKey(plusMonth(firstDue)),
       description: SECOND_CHARGE_DESCRIPTION,
       reference: `${reference}:${String(SETUP_FEE_INSTALLMENTS)}`,
     })
