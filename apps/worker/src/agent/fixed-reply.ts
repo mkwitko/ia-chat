@@ -1,0 +1,46 @@
+import { Violation } from '@app/ai';
+import { AgentCopy, blockedText, type ToolEffects } from '@app/agent';
+import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
+import type { AgentInput } from './context.ts';
+
+// Replies written in code: no model, no cost, no approval.
+
+const NO_MODEL = 'none';
+const NO_COST = 0n;
+/** The person asked something only the professional answers; the confirmation alone is not enough. */
+const PROFESSIONAL_ONLY = new Set<Violation>([
+  Violation.clinicalConduct,
+  Violation.unconfirmedPayment,
+]);
+
+/** H-59: failed the checks twice; the professional answers, and the quality report counts it. */
+/** H-123: a check that is not about safety gets its fixed answer (`blockedText`), no handoff. */
+export function blockedReply(
+  input: AgentInput,
+  {
+    turn,
+    violations,
+    effects,
+  }: { turn: RespondInput; violations: Violation[]; effects: ToolEffects },
+): TurnReply {
+  const said = turn.messages.map((message) => message.text ?? '').join('\n');
+  const text = blockedText(violations, said);
+  // H-248: the agenda already changed; the row is told, and nobody has to take over for that.
+  const forProfessional = violations.some((one) => PROFESSIONAL_ONLY.has(one));
+  if (effects.done && !effects.handoff && !forProfessional)
+    return { ...fixed(withDone(effects, text), false), validationBlocked: true };
+  if (!text) return { ...handedOver(input, effects), validationBlocked: true };
+  return { ...fixed(text, false), validationBlocked: true };
+}
+
+const withDone = ({ done }: ToolEffects, text: string | null): string =>
+  [done, text].filter(Boolean).join('\n\n');
+
+/** Deterministic answers skip approval: an emergency message must not wait for a draft. */
+export function fixed(text: string, handoff: boolean): TurnReply {
+  return { text, model: NO_MODEL, costMicroUsd: NO_COST, mode: DeliveryMode.send, handoff };
+}
+
+/** The professional takes over; what this turn already did in the agenda is said first. */
+export const handedOver = (input: AgentInput, effects: ToolEffects): TurnReply =>
+  fixed(withDone(effects, AgentCopy.handoffNotice(input.profile)), true);

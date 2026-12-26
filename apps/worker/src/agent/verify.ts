@@ -1,5 +1,6 @@
 import {
   AgendaToolName,
+  isDone,
   NOT_PERSISTED,
   ReceiptKind,
   receiptOf,
@@ -17,6 +18,7 @@ import {
   type AppointmentView,
   type Db,
 } from '@app/db';
+import { doneText } from './done-text.ts';
 import type { ToolContext } from './tools.ts';
 import { writeInTurn } from './turn-guard.ts';
 
@@ -72,6 +74,8 @@ export async function settle(
   if (receipt.kind === ReceiptKind.rejected && receipt.reason === NOT_PERSISTED)
     await reportNotPersisted(scope, check.tool);
   if (check.tool === AgendaToolName.book && startedBooking(receipt)) await bookingStarted(scope);
+  if (isDone(receipt))
+    scope.effects.done = doneText(check.tool, receipt.appointment, scope.timezone);
   return { receipt, output: toToolOutput(receipt, scope) };
 }
 
