@@ -151,6 +151,10 @@ async function appointment(tx: Tx, { seeded, cell, item }: NewAppointment): Prom
       endsAt: new Date(startsAt.getTime() + minutes * MS_PER_MINUTE),
       status: item.status,
       createdBy: AppointmentCreator.human,
+      ...(item.bookedMinutesAgo && {
+        createdBy: AppointmentCreator.link,
+        createdAt: new Date(clinicOf(cell).now.getTime() - item.bookedMinutesAgo * MS_PER_MINUTE),
+      }),
     },
   });
   return row.id;

@@ -5,6 +5,7 @@ import {
   bookAppointment,
   cancelAppointment,
   createDb,
+  listUpcoming,
   rescheduleAppointment,
   type BookRequest,
 } from '../index.ts';
@@ -107,6 +108,37 @@ describe('a written cancellation policy within 24 hours (review item 9)', () => 
       tx.service.update({ where: { id: serviceId }, data: { cancellationPolicy: POLICY } }),
     );
     expect(await cancel(id)).toEqual({ ok: false, error: AgendaError.tooLateToCancel });
+  });
+
+  describe('30 minutes to undo a booking just made (H-268)', () => {
+    const MINUTE_MS = 60_000;
+    /** The row's own clock: booked this many minutes before SUNDAY. */
+    const bookedMinutesAgo = async (minutes: number, createdBy: AppointmentCreator) => {
+      const id = await booked();
+      await setPolicy();
+      const createdAt = new Date(SUNDAY.getTime() - minutes * MINUTE_MS);
+      await db.withTenant(tenantId, (tx) =>
+        tx.appointment.update({ where: { id }, data: { createdAt, createdBy } }),
+      );
+      return id;
+    };
+
+    it('the client who just booked cancels alone', async () => {
+      const id = await bookedMinutesAgo(29, AppointmentCreator.ai);
+      const [seen] = await listUpcoming(db, { tenantId, contactId, now: SUNDAY });
+      expect(seen?.cancelUntil).toEqual(new Date(SUNDAY.getTime() + MINUTE_MS));
+      expect((await cancel(id)).ok).toBe(true);
+    });
+
+    it('after 30 minutes the professional decides', async () => {
+      const id = await bookedMinutesAgo(31, AppointmentCreator.link);
+      expect(await cancel(id)).toEqual({ ok: false, error: AgendaError.tooLateToCancel });
+    });
+
+    it('what the professional booked has no grace', async () => {
+      const id = await bookedMinutesAgo(1, AppointmentCreator.human);
+      expect(await cancel(id)).toEqual({ ok: false, error: AgendaError.tooLateToCancel });
+    });
   });
 
   it('without a written policy, only the minimum notice counts', async () => {
