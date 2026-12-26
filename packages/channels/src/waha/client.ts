@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import type { ContactRef, SendResult, TemplateRef } from '../types.ts';
 import { HttpTimeout } from '../http-timeout.ts';
+import { readMedia } from '../read-media.ts';
 import { wahaCaller, WahaError, wahaFetch, type WahaConfig } from './http.ts';
 import { LID_PREFIX } from './parse.ts';
 
@@ -89,5 +90,5 @@ async function downloadMedia(config: WahaConfig, url: string) {
   });
   if (!response.ok) throw new WahaError(response.status, MEDIA_FAILED);
   const mime = response.headers.get(CONTENT_TYPE) ?? OCTET;
-  return { bytes: Buffer.from(await response.arrayBuffer()), mime };
+  return { bytes: await readMedia(response), mime };
 }

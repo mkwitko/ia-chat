@@ -38,7 +38,8 @@ const PLACEHOLDER: Partial<Record<MessageType, string>> = {
 /** H-215: media that arrived while the professional had the conversation, never transcribed. */
 const NOT_TRANSCRIBED = '[áudio não transcrito]';
 const AUDIO_PREFIX = '[áudio transcrito] ';
-const PROFESSIONAL_PREFIX = '[o profissional respondeu] ';
+const PROFESSIONAL_MARK = '[o profissional respondeu]';
+const PROFESSIONAL_PREFIX = `${PROFESSIONAL_MARK} `;
 // H-247: reminders, waitlist offers and return messages; without them "quero!" answers nothing.
 const AUTOMATIC_PREFIX = '[mensagem automática do consultório] ';
 const AUTHOR_PREFIX: Partial<Record<MessageAuthor, string>> = {
@@ -211,6 +212,8 @@ function toModelMessage(message: {
   const text = spoken + (message.text ?? placeholder(message));
   // H-245: "já te respondo" is not an answer; the retry must see the question as the last line.
   if (!text || text === BUSY_MESSAGE) return null;
-  if (message.author === MessageAuthor.patient) return { role: 'user', content: text };
+  // Only the professional's own replies carry this mark; the rules trust what follows it.
+  if (message.author === MessageAuthor.patient)
+    return { role: 'user', content: text.replaceAll(PROFESSIONAL_MARK, '') };
   return { role: 'assistant', content: (AUTHOR_PREFIX[message.author] ?? '') + text };
 }

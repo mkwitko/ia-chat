@@ -1,5 +1,5 @@
-import { IMPORT_STAGING_DAYS } from '@app/core';
-import type { Db } from '@app/db';
+import { IMPORT_STAGING_DAYS, MESSAGE_TEXT_RETENTION_DAYS } from '@app/core';
+import { KnowledgeSource, type Db } from '@app/db';
 import { AlertEvent, type Alert } from '@app/observability';
 import { forEachTenant } from './tenants.ts';
 
@@ -23,10 +23,20 @@ export interface StagingPurgeResult {
  */
 export async function purgeStagedImports(deps: StagingPurgeDeps): Promise<StagingPurgeResult> {
   const cutoff = new Date(deps.now.getTime() - IMPORT_STAGING_DAYS * MS_PER_DAY);
+  const questionCutoff = new Date(deps.now.getTime() - MESSAGE_TEXT_RETENTION_DAYS * MS_PER_DAY);
   const counts = await forEachTenant(
     { db: deps.db, ...(deps.onlyTenantIds ? { onlyTenantIds: deps.onlyTenantIds } : {}) },
     async (tx) => {
       const { count } = await tx.importContact.deleteMany({ where: { createdAt: { lt: cutoff } } }); // messages cascade
+      // A question from the chat that nobody answered is the patient's text: 90 days, as the messages.
+      await tx.knowledgeItem.deleteMany({
+        where: {
+          source: KnowledgeSource.unanswered,
+          answer: null,
+          active: false,
+          createdAt: { lt: questionCutoff },
+        },
+      });
       return count;
     },
     (tenantId) => {

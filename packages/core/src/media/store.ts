@@ -52,10 +52,14 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
 };
 const NO_EXTENSION = 'bin';
 const MIME_PARAMS = ';';
+const DOWNLOAD_ONLY = 'application/octet-stream';
+const baseMime = (mime: string) => (mime.split(MIME_PARAMS)[0] ?? '').trim().toLowerCase();
+/** The sender declares the type: a page or an SVG would open in the browser, so it only downloads. */
+const servedAs = (mime: string) => (baseMime(mime) in EXTENSIONS ? mime : DOWNLOAD_ONLY);
 
 /** `tenants/<tenantId>/media/<messageId>.<ext>`: RN-05, nothing outside the tenant's prefix. */
 export function mediaKey(input: { tenantId: string; messageId: string; mime: string }): string {
-  const extension = EXTENSIONS[(input.mime.split(MIME_PARAMS)[0] ?? '').trim()] ?? NO_EXTENSION;
+  const extension = EXTENSIONS[baseMime(input.mime)] ?? NO_EXTENSION;
   return `tenants/${input.tenantId}/media/${input.messageId}.${extension}`;
 }
 
@@ -84,7 +88,7 @@ export function createMediaStore(
     async put(key, { bytes, mime }) {
       const response = await (deps.fetch ?? fetch)(sign(PUT, key, WRITE_EXPIRES_SECONDS), {
         method: PUT,
-        headers: { 'content-type': mime },
+        headers: { 'content-type': servedAs(mime) },
         body: new Uint8Array(bytes),
       });
       if (!response.ok) throw new Error(`${FAILED} (${String(response.status)})`);

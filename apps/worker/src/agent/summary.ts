@@ -73,6 +73,7 @@ async function messagesOutOfWindow(tx: Tx, conversationId: string) {
   return messages.length >= SUMMARY_BATCH ? { messages, previous: conversation.summary } : null;
 }
 
+/** One message is one line: nobody can write a line with another author's name. */
 function lineOf(message: { author: string; type: string; text: string | null }): string {
-  return message.author + ': ' + (message.text ?? '[' + message.type + ']');
+  return message.author + ': ' + (message.text?.replace(/\s+/g, ' ') ?? '[' + message.type + ']');
 }
