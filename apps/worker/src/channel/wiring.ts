@@ -2,6 +2,7 @@ import { createWahaSessions, wahaConfig } from '@app/channels';
 import { SESSION_HEALTH_QUEUE, type Db } from '@app/db';
 import type { Alert } from '@app/observability';
 import type { PgBoss } from 'pg-boss';
+import { CHANNEL_DOWN } from '../notify/email-fallback.ts';
 import type { Deliver } from '../notify/push.ts';
 import {
   CHANNEL_DOWN_NOTICE,
@@ -12,7 +13,6 @@ import {
 
 const EVERY_FIVE_MINUTES = '*/5 * * * *';
 const CHECKED = 'qr session health checked';
-const DOWN_REASON = 'channel_down';
 
 export interface SessionHealthWiring {
   boss: PgBoss;
@@ -26,7 +26,7 @@ export interface SessionHealthWiring {
 /** RF-29: what to do when a channel drops, shared by the inbound job and the health check. */
 export function channelDownNotifier(alert: Alert, deliver: Deliver): ChannelDown {
   return channelDownHandler(alert, (tenantId) =>
-    deliver(tenantId, CHANNEL_DOWN_NOTICE, { reason: DOWN_REASON }),
+    deliver(tenantId, CHANNEL_DOWN_NOTICE, { reason: CHANNEL_DOWN }),
   );
 }
 

@@ -11,6 +11,7 @@ import {
   type NotifierDeps,
   type Notifier,
 } from './push.ts';
+import type { Fallback } from './email-fallback.ts';
 import { buildSummaryNotice, type SummaryNotifier } from './summary-notice.ts';
 import type { Notice } from './reasons.ts';
 
@@ -29,15 +30,18 @@ export interface NotifierSetup {
   nodeEnv: string;
   source: Record<string, string | undefined>;
   log: Logger;
+  /** H-249: the owner's e-mail when no device took an essential notice. */
+  fallback?: Fallback | undefined;
 }
 
-function deps({ db, nodeEnv, source, log }: NotifierSetup): NotifierDeps {
+function deps({ db, nodeEnv, source, log, fallback }: NotifierSetup): NotifierDeps {
   const vapid = vapidFrom(pushEnvSchema.parse(source));
   if (!vapid && nodeEnv === NodeEnv.production) throw new Error(PRODUCTION_WITHOUT_KEYS);
   return {
     db,
     vapid,
     log,
+    fallback,
     send: async (target, payload, options) => {
       await sendNotification(target, payload, options);
     },

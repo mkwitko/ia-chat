@@ -127,6 +127,8 @@ services:
     mem_limit: 512m
     environment:
       PORT: '3000'
+      # Sentry release: tells which deploy an error came from.
+      APP_RELEASE: ${IMAGE_TAG:-local}
     healthcheck:
       test:
         - CMD
@@ -147,6 +149,7 @@ services:
     mem_limit: 768m
     environment:
       WORKER_HEALTH_PORT: '3001'
+      APP_RELEASE: ${IMAGE_TAG:-local}
     healthcheck:
       test:
         - CMD

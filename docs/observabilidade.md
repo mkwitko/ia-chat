@@ -20,6 +20,10 @@ Outras variáveis: `APP_RELEASE` e `VITE_RELEASE` (versão nos erros), `LOG_LEVE
 2. Procure o identificador nos logs. Toda linha traz `service` (`api` ou `worker`) e, quando existem, `requestId` (a API devolve o mesmo valor no cabeçalho `x-request-id`), `jobId`, `queue`, `tenantId`, `conversationId` e `turnId`.
 3. No Sentry, cada tipo de alerta vira uma issue só (agrupada por evento, fila e código); o `tenantId` e os demais ids ficam como tags.
 
+O Sentry só avisa na primeira vez de cada tipo. Por isso a fila `ops.operator-digest` manda aos `OPERATOR_EMAILS`, no máximo uma vez por hora e só quando há novidade, um e-mail com a contagem dos alertas de `ops_events` por tipo, fila e código, e o número de pedidos de acesso novos do site (H-249). `queue_error` sozinho não gera e-mail: cada deploy reinicia o Postgres e levanta centenas. O release do Sentry é o commit do deploy (`APP_RELEASE`, no compose de produção).
+
+Aviso essencial ao profissional (urgência, conversa passada, rascunho, WhatsApp ou Google Agenda desconectados) que não chega a nenhum aparelho vai para o e-mail do dono, com o mesmo texto do push.
+
 Alertas (`alert(evento, contexto)` em `packages/observability`): `dead_letter` (tarefa esgotou as tentativas), `delivery_failure` (falha de entrega, RF-25), `webhook_error`, `turn_aborted` (resposta passou de 45 s), `queue_error`, `job_failed` (código `health_judge_down`: o juízo de saúde não respondeu e o assistente deixou de gravar dúvida, nome ou resumo; conferir `TYPESAFE_API_KEY` e o status da TypeSafe).
 
 ## Saúde
