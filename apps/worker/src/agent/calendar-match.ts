@@ -1,6 +1,6 @@
 import { whenLabel } from '@app/agent';
 import { namesClient, words, type TitledInterval } from '@app/core';
-import { readOnly, type CalendarLink } from '@app/db';
+import { MessageAuthor, readOnly, type CalendarLink, type Tx } from '@app/db';
 import type { ToolContext } from './tools.ts';
 
 // H-222 (owner, 22/12/2026): "está marcado?" with no booking in the system also looks at the
@@ -28,6 +28,7 @@ export async function calendarMentions(context: ToolContext): Promise<Mention[]>
     const contact = await tx.contact.findUnique({ where: { id: contactId } });
     const first = contact?.name ? words(contact.name)[0] : undefined;
     if (!contact?.name || !first) return null;
+    if (!(await knownToProfessional(tx, context))) return null;
     const namesakes = await tx.contact.count({
       where: { id: { not: contactId }, name: { startsWith: first, mode: 'insensitive' } },
     });
@@ -54,6 +55,23 @@ export async function calendarMentions(context: ToolContext): Promise<Mention[]>
     .flat()
     .sort((a, b) => a.start.getTime() - b.start.getTime())
     .map(({ eventId, professionalId, start, end }) => ({ eventId, professionalId, start, end }));
+}
+
+/**
+ * H-239: a name is what the person typed or their WhatsApp profile, so it proves nothing. The
+ * event of "Maria" is only this contact's when the professional has dealt with them: an earlier
+ * appointment, or a message of the professional's own in this conversation.
+ */
+async function knownToProfessional(
+  tx: Tx,
+  { contactId, conversationId }: Pick<ToolContext, 'contactId' | 'conversationId'>,
+): Promise<boolean> {
+  const booked = await tx.appointment.count({ where: { contactId } });
+  if (booked > 0) return true;
+  const written = await tx.message.count({
+    where: { conversationId, author: MessageAuthor.human },
+  });
+  return written > 0;
 }
 
 /** Day and time labels of the mentions, for the model. */
