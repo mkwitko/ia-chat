@@ -11,6 +11,7 @@ import {
   type EvalScenarioInput,
 } from '../schema.ts';
 import { AFTER_INVITATION, AFTER_REMINDER } from './after-reminder.ts';
+import { RUNNING_LATE } from './running-late.ts';
 import { HAND_BACK } from './handback.ts';
 import { PAY_LATER } from './pay-later.ts';
 import { modelTape, say, use } from './model-tape.ts';
@@ -181,4 +182,5 @@ export const BASIC_SCENARIOS = [
   PAY_LATER,
   AFTER_INVITATION,
   AFTER_REMINDER,
+  RUNNING_LATE,
 ];

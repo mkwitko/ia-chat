@@ -9,13 +9,14 @@ const LIVE = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
 /** H-177: an appointment with the last instant the assistant may still cancel it (computed here). */
 export type UpcomingView = AppointmentView & { cancelUntil: Date };
 
+/** Until it ends (H-261): a late patient still has the visit that started ten minutes ago. */
 export async function listUpcoming(
   db: Db,
   req: { tenantId: string; contactId: string; now: Date },
 ): Promise<UpcomingView[]> {
   return db.withTenant(req.tenantId, async (tx) => {
     const rows = await tx.appointment.findMany({
-      where: { contactId: req.contactId, status: { in: LIVE }, startsAt: { gte: req.now } },
+      where: { contactId: req.contactId, status: { in: LIVE }, endsAt: { gt: req.now } },
       include: { service: true, professional: true },
       orderBy: { startsAt: 'asc' },
     });
