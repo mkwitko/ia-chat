@@ -99,6 +99,12 @@ describe('notifying the professional', () => {
     expect(reminders).toEqual([ReminderKind.handoff]);
   });
 
+  it('a likely personal contact is suggested once, without a reminder (H-270)', async () => {
+    const { notified, reminders } = await run(reply({ looksPersonal: true }));
+    expect(notified).toEqual([NotifyReason.looksPersonal]);
+    expect(reminders).toEqual([]);
+  });
+
   it('a handoff notifies as handoff', async () => {
     const { notified } = await run(reply({ handoff: true }));
     expect(notified).toEqual([NotifyReason.handoff]);

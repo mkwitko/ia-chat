@@ -17,7 +17,7 @@ import { LearnCopy } from './learn-copy';
 import type { LearnTarget } from './learn-api';
 import { MessageMedia } from './message-media';
 import { RescheduleNotice, type ChatRescheduleView } from './chat-reschedule';
-import { PersonalCopy } from './personal-contact';
+import { PersonalCopy, PersonalSuggestion } from './personal-contact';
 import { AuthorCopy, ConversationCopy as Copy, TypePreview } from './inbox-copy';
 
 // Spec 10, "Conversa": authorship by label and position, never by color alone (RN-55).
@@ -28,6 +28,7 @@ const Reason = {
   safety: 'safety',
   system: 'system',
   personal: 'personal',
+  looksPersonal: 'looks_personal',
 } as const;
 const AUDIO = 'audio';
 const Kind = { message: 'message', event: 'event', move: 'move' } as const;
@@ -63,6 +64,22 @@ function eventText({ to, reason }: ControlEvent): string {
   return Copy.tookOver;
 }
 
+interface EventLineProps {
+  event: ControlEvent;
+  conversationId: string;
+  personal: boolean;
+}
+
+function EventLine({ event, conversationId, personal }: Readonly<EventLineProps>) {
+  if (event.reason === Reason.looksPersonal)
+    return personal ? null : <PersonalSuggestion conversationId={conversationId} />;
+  return (
+    <p className="justify-self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground">
+      {eventText(event)} às {shortTime(event.at)}
+    </p>
+  );
+}
+
 function EmptyTimeline() {
   return (
     <div className="mx-4 my-6 grid justify-items-center gap-3 rounded-2xl bg-card p-5 text-center shadow-card">
@@ -74,7 +91,7 @@ function EmptyTimeline() {
   );
 }
 
-type TimelineProps = Sources & { id: string; name: string };
+type TimelineProps = Sources & { id: string; name: string; personal: boolean };
 
 export function Timeline(props: Readonly<TimelineProps>) {
   const entries = entriesOf(props);
@@ -91,9 +108,7 @@ export function Timeline(props: Readonly<TimelineProps>) {
           <RiseItem key={keyOf(entry)} className="grid">
             {entry.kind === Kind.message && <Bubble message={entry.message} onLearn={learn} />}
             {entry.kind === Kind.event && (
-              <p className="justify-self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground">
-                {eventText(entry.event)} às {shortTime(entry.at)}
-              </p>
+              <EventLine event={entry.event} conversationId={props.id} personal={props.personal} />
             )}
             {entry.kind === Kind.move && (
               <RescheduleNotice conversationId={props.id} name={props.name} item={entry.move} />

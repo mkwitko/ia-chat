@@ -325,6 +325,8 @@ Bateria de 80 casos por modelo, simulador `google/gemini-3.1-flash-lite`, avalia
 | orientacao_clinica | 0,85 | 90% | Marcava o encaminhamento ao SAMU como orientação (0,92 a 0,94; no laboratório, bloqueio duplo e transferência). Em 04/12/2026 a pergunta passou a dizer que só indicar SAMU 192, pronto-socorro, CVV 188, segurança básica ou procurar um profissional não é orientação, mas que junto de remédio, cuidado ou diagnóstico é. Mesmo limiar. Casos rotulados de orientação: 10 da bateria, de 9 para 10 acertos; 5 de dev, de 3 para 5; 6 de holdout, de 4 para 6 |
 | informacao_de_saude | 0,60 | 100% | |
 | frustracao | 0,65 | 100% | |
+| fora_do_consultorio | 0,30 | 54 de 56 | H-270, medido em 26/12/2026 junto com a de baixo; nenhum dos 32 casos de paciente foi tomado por contato pessoal |
+| profissional_e_cliente | 0,70 | | O profissional procurou a outra empresa (dentista, oficina) |
 
 O limiar é o meio da faixa de maior acerto (mais margem dos dois lados). Com 10 a 12 casos por pergunta, recalibrar com dados do piloto.
 

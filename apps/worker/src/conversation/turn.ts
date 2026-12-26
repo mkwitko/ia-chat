@@ -1,6 +1,7 @@
 import {
   ConversationControl,
   lockConversation,
+  notePersonalSuggestion,
   turnMayDeliver,
   TurnState,
   type Db,
@@ -193,6 +194,7 @@ async function deliver(tx: Tx, { job, turnId, reply, deps }: Delivery): Promise<
       conversationId: job.conversationId,
       urgent: reply.urgent === true,
     });
+  if (reply.looksPersonal) await notePersonalSuggestion(tx, job);
   await finish(tx, turnId, { state: TurnState.sent, reply });
   return TurnOutcome.sent;
 }

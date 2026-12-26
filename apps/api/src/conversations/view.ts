@@ -1,6 +1,8 @@
 import {
+  CONTROL_CHANGED_ACTION,
   ConversationControl,
   findPendingDraft,
+  LOOKS_PERSONAL_ACTION,
   MessageAuthor,
   TurnState,
   type MessageType,
@@ -27,8 +29,8 @@ const AUTHOR_BY_COLUMN: Readonly<Record<MessageAuthor, Author>> = {
 
 const LIST_LIMIT = 100;
 const PREVIEW_CHARS = 140;
-const CONTROL_AUDIT = 'conversation.control_changed';
 const AUDIT_ENTITY = 'conversation';
+const SHOWN_AUDIT = [CONTROL_CHANGED_ACTION, LOOKS_PERSONAL_ACTION];
 
 export interface MessageView {
   id: string;
@@ -158,7 +160,7 @@ export async function readConversation(tx: Tx, conversationId: string) {
     take: DETAIL_MESSAGES,
   });
   const audit = await tx.auditLog.findMany({
-    where: { entity: AUDIT_ENTITY, entityId: conversationId, action: CONTROL_AUDIT },
+    where: { entity: AUDIT_ENTITY, entityId: conversationId, action: { in: SHOWN_AUDIT } },
     orderBy: { createdAt: 'asc' },
   });
   const draft = await findPendingDraft(tx, conversationId);

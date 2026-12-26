@@ -17,12 +17,23 @@ export const PersonalCopy = defineMessages({
     done: 'Contato pessoal. O assistente não responde mais este contato.',
     failed: 'Não foi possível marcar como contato pessoal.',
     marked: 'Contato pessoal: o assistente não responde. Devolva para desmarcar.',
+    suggestion:
+      'Não parece paciente. Se for amigo, família ou empresa, marque como contato pessoal e o assistente para de responder.',
     event: 'Marcado como contato pessoal: o assistente não responde',
   },
   [Locale.enUS]: {},
 });
 
-export function PersonalButton({ conversationId }: Readonly<{ conversationId: string }>) {
+interface PersonalButtonProps {
+  conversationId: string;
+  /** The header has room only for the icon on a phone; the suggestion always shows the words. */
+  labelled?: boolean;
+}
+
+export function PersonalButton({
+  conversationId,
+  labelled = false,
+}: Readonly<PersonalButtonProps>) {
   const mark = useMarkPersonal(conversationId);
   return (
     <Button
@@ -39,7 +50,17 @@ export function PersonalButton({ conversationId }: Readonly<{ conversationId: st
       }}
     >
       <UserX aria-hidden="true" />
-      <span className="max-lg:sr-only">{PersonalCopy.label}</span>
+      <span className={labelled ? undefined : 'max-lg:sr-only'}>{PersonalCopy.label}</span>
     </Button>
+  );
+}
+
+/** H-270: shown in the conversation when the contact does not look like a patient. */
+export function PersonalSuggestion({ conversationId }: Readonly<{ conversationId: string }>) {
+  return (
+    <div className="grid max-w-sm justify-items-center gap-3 justify-self-center rounded-2xl bg-muted p-4 text-center text-sm">
+      <p>{PersonalCopy.suggestion}</p>
+      <PersonalButton conversationId={conversationId} labelled />
+    </div>
   );
 }

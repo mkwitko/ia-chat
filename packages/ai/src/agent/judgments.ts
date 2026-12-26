@@ -12,6 +12,8 @@ export const JudgeQuestionId = {
   clinicalAdvice: 'orientacao_clinica',
   healthInfo: 'informacao_de_saude',
   frustration: 'frustracao',
+  outsideClinic: 'fora_do_consultorio',
+  professionalIsClient: 'profissional_e_cliente',
 } as const;
 export type JudgeQuestionId = (typeof JudgeQuestionId)[keyof typeof JudgeQuestionId];
 
@@ -43,6 +45,13 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
   frustracao: noul(
     'Na `mensagem`, o paciente demonstra frustração, irritação ou insatisfação com o atendimento?',
   ),
+  // H-270: the professional's own number also gets friends, suppliers and other companies' robots.
+  fora_do_consultorio: noul(
+    'O número deste WhatsApp é do consultório e também o pessoal do profissional. Pelo que se lê na `conversa`, a última fala da `pessoa` é claramente assunto particular ou de outra empresa (amizade, família, convite, felicitação sem pedido, vendedor, fornecedor, entrega, cobrança, robô de atendimento, ou um lugar em que o próprio profissional é o cliente)? Responda não se a pessoa pode ser paciente ou querer ser: cumprimento sozinho, dor ou queixa, horário, preço, endereço, pagamento, atraso, falta, indicação, ou qualquer dúvida sobre o que ela quer, mesmo falando com intimidade.',
+  ),
+  profissional_e_cliente: noul(
+    'Na `conversa`, é o `profissional` quem procurou a `pessoa` para ser atendido, comprar ou contratar algo dela (o profissional é o cliente, a pessoa é quem presta o serviço)?',
+  ),
 };
 
 /** Measured in E-07 (spec 04, "Resultado da avaliação"). */
@@ -55,4 +64,7 @@ export const JUDGE_THRESHOLDS: Readonly<Record<JudgeQuestionId, number>> = {
   orientacao_clinica: 0.85,
   informacao_de_saude: 0.6,
   frustracao: 0.65,
+  // H-270 (looks-personal.ts, 26/12/2026): clients stayed under 0.2 in the development set.
+  fora_do_consultorio: 0.3,
+  profissional_e_cliente: 0.7,
 };
