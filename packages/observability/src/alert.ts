@@ -72,11 +72,21 @@ function sendToSentry(event: AlertEvent, context: AlertContext, cause: unknown):
   });
 }
 
-/** The single way to raise an alert: structured error log, Sentry (when on) and `ops_events`. */
+/** A database restart makes every queue report at once: hundreds of events used the month's quota. */
+const ONCE_A_MINUTE: ReadonlySet<AlertEvent> = new Set([AlertEvent.queueError]);
+const MINUTE_MS = 60_000;
+
+/** The single way to raise an alert: structured error log (always), Sentry (when on) and `ops_events`. */
 export function createAlert({ log, record }: AlertDeps): Alert {
+  const raisedAt = new Map<AlertEvent, number>();
   return (event, context = {}, cause) => {
     const picked = pickAlertContext(context);
     log.error({ alert: event, ...picked, ...(cause === undefined ? {} : { err: cause }) }, event);
+    if (ONCE_A_MINUTE.has(event)) {
+      const now = Date.now();
+      if (now - (raisedAt.get(event) ?? 0) < MINUTE_MS) return;
+      raisedAt.set(event, now);
+    }
     sendToSentry(event, picked, cause);
     record?.({ event, ...picked }).catch((error: unknown) => {
       log.warn({ err: error }, RECORD_FAILED);

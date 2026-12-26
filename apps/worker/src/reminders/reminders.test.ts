@@ -128,6 +128,17 @@ describe('reminder sweep', () => {
     ]);
   });
 
+  it('a reminder with no conversation to go through raises an alert', async () => {
+    const alert = vi.fn();
+    await schedule(ScheduledMessageKind.reminder);
+    await db.withTenant(tenantId, async (tx) => {
+      await tx.scheduledMessage.updateMany({ data: { conversationId: null } });
+      await tx.conversation.deleteMany();
+    });
+    await sweepScheduledMessages({ db, channel, alert, now: NOW, onlyTenantId: tenantId });
+    expect(alert).toHaveBeenCalledOnce();
+  });
+
   it('holds the second reminder back when the window is closed', async () => {
     const { id } = await schedule(ScheduledMessageKind.reminder, 1);
     expect((await sweep()).window_closed).toBe(1);
