@@ -43,7 +43,7 @@ export const FeaturesCopy = defineMessages({
       },
       [FeatureKey.reviewRequest]: {
         label: 'Pedir avaliação',
-        hint: 'Depois do “Compareceu”, uma mensagem com o seu link de avaliação do Google.',
+        hint: 'Depois do “Compareceu”, uma mensagem com o seu link de avaliação do Google. Só vai a quem aceitou receber; o assistente pergunta uma vez, depois da consulta.',
       },
       [FeatureKey.reactivation]: {
         label: 'Reativar clientes',
@@ -59,7 +59,7 @@ export const FeaturesCopy = defineMessages({
       },
       [FeatureKey.returnAlert]: {
         label: 'Lembrar o cliente de voltar',
-        hint: 'Passados os dias que você escolher em Mensagens automáticas, o cliente que não tem horário marcado recebe uma única mensagem convidando a voltar. Não vai a quem pediu para parar de receber mensagens.',
+        hint: 'Passados os dias que você escolher em Mensagens automáticas, o cliente que não tem horário marcado recebe uma única mensagem convidando a voltar. Só vai a quem aceitou receber; o assistente pergunta uma vez, depois da consulta.',
       },
       [FeatureKey.noShowRiskReminder]: {
         label: 'Lembrete extra para quem costuma faltar',
@@ -83,7 +83,7 @@ export const FeaturesCopy = defineMessages({
       },
       [FeatureKey.satisfactionSurvey]: {
         label: 'Perguntar como foi o atendimento',
-        hint: 'Depois do “Compareceu”, o cliente recebe uma pergunta com três opções: Ótimo, Bom ou Poderia melhorar. “Poderia melhorar” chega só para você, no Início e no celular. Quem responde, seja qual for a resposta, recebe o link de avaliação junto do agradecimento, se “Pedir avaliação” estiver ligado (o Google não permite pedir avaliação só de quem gostou). Sai só se o cliente falou com você nas últimas 24 horas. Nasce desligado.',
+        hint: 'Depois do “Compareceu”, o cliente recebe uma pergunta com três opções: Ótimo, Bom ou Poderia melhorar. “Poderia melhorar” chega só para você, no Início e no celular. Quem responde, seja qual for a resposta, recebe o link de avaliação junto do agradecimento, se “Pedir avaliação” estiver ligado e ele aceitou receber (o Google não permite pedir avaliação só de quem gostou). Sai só se o cliente falou com você nas últimas 24 horas. Nasce desligado.',
       },
     },
   },

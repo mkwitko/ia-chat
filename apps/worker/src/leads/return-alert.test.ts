@@ -171,9 +171,10 @@ describe('return alert (H-104)', () => {
     expect(await sweep()).toBe(0);
   });
 
-  it('is a service reminder: goes without a marketing opt-in (owner decision, 07/12/2026)', async () => {
+  it('never goes to a client who did not agree (H-269)', async () => {
     await client({ marketing: false, windowOpen: true });
-    expect(await sweep()).toBe(1);
+    expect(await sweep()).toBe(0);
+    expect(await ledger()).toEqual([]);
   });
 
   it('never goes to a client who opted out or who booked again', async () => {

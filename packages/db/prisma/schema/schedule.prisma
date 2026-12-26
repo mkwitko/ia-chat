@@ -109,6 +109,8 @@ enum ScheduledMessageKind {
   satisfaction_survey
   /// JOR-05 (H-130): contextual recovery; the ledger of one per reason and contact every 90 days.
   recovery
+  /// H-269: the single question asking whether return messages may be sent (ledger: one per client).
+  consent_ask
 }
 
 /// JOR-05 (H-130): where the client stopped. Mirrors RecoveryReason in packages/core.

@@ -6,6 +6,7 @@ import type { PgBoss } from 'pg-boss';
 import type { Notifier } from '../notify/index.ts';
 import { sweepAnamnesisLinks } from '../leads/anamnesis-link.ts';
 import { sweepLeadFollowUps } from '../leads/lead-follow-up.ts';
+import { sweepConsentAsks } from '../leads/consent-ask.ts';
 import { sweepReturnAlerts } from '../leads/return-alert.ts';
 import { sweepReviewRequests } from '../leads/review-request.ts';
 import { sweepSatisfaction } from '../leads/satisfaction.ts';
@@ -58,10 +59,12 @@ export async function startReminderSweep(wiring: ReminderWiring): Promise<void> 
     const reviews = await sweepReviewRequests(follow);
     const returns = await sweepReturnAlerts(follow);
     const satisfaction = await sweepSatisfaction(follow);
+    // After the survey: an open survey question holds this one.
+    const consentAsks = await sweepConsentAsks(follow);
     const { webOrigin, keySet } = wiring.anamnesis;
     const anamnesis = keySet ? await sweepAnamnesisLinks({ ...follow, webOrigin }) : 0;
     const { asked: surveys, answered: surveyAnswers } = satisfaction;
-    const done = { ...waitlist, noShows, leads, reviews, returns, anamnesis };
+    const done = { ...waitlist, noShows, leads, reviews, returns, anamnesis, consentAsks };
     const counts = { ...done, surveys, surveyAnswers };
     if (Object.values(counts).some((count) => count > 0)) log(counts, FOLLOWED);
   });

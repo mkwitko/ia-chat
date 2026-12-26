@@ -34,13 +34,14 @@ const ANSWERS = new Map<string, SatisfactionScore>(
   SATISFACTION_BUTTONS.flatMap((title, index) => {
     const score = SCORES_IN_ORDER[index] ?? SatisfactionScore.good;
     return [
-      [normalize(title), score],
+      [normalizeAnswer(title), score],
       [String(index + 1), score],
     ];
   }),
 );
 
-function normalize(text: string): string {
+/** Lowercase words without accents or punctuation. */
+export function normalizeAnswer(text: string): string {
   return text
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
@@ -52,7 +53,7 @@ function normalize(text: string): string {
 
 /** The score, or null when the message is not exactly one of the three options. */
 export function readSatisfactionAnswer(text: string): SatisfactionScore | null {
-  return ANSWERS.get(normalize(text)) ?? null;
+  return ANSWERS.get(normalizeAnswer(text)) ?? null;
 }
 
 const OPT_OUT = 'Se preferir não receber mensagens como esta, responda PARAR.';

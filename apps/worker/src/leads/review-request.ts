@@ -9,10 +9,14 @@ import {
 } from '@app/core';
 import {
   AppointmentStatus,
+  ConsentCategory,
+  ConsentKind,
+  MessageCategory,
   Prisma,
   ScheduledMessageKind,
   ScheduledMessageState,
   featureEnabled,
+  hasMarketingOptIn,
   type Tx,
 } from '@app/db';
 import { NotifyReason } from '../notify/index.ts';
@@ -23,7 +27,7 @@ import { forEachTenantWith, inSendingHours, isolated } from '../waitlist/tenants
 // M-12 (spec 11, metric 14): some hours after "Compareceu", one message asks for a public review
 // with the owner's link. Same path as the other proactive sends (opt-out gate, AI control, 24 h
 // window; outside it the professional is told, E-00b). One per appointment (the ledger row) and
-// one per client in REVIEW_MIN_GAP_DAYS. The text is fixed in code: thanks and the link only.
+// one per client in REVIEW_MIN_GAP_DAYS, only to who agreed (H-269). The text is fixed in code: thanks and the link only.
 
 /** Appointments handled per tenant in one run: never a bulk send. */
 const MAX_PER_RUN = 5;
@@ -84,7 +88,10 @@ function attended(
       updatedAt: { lte: markedBefore, gte: tooOld },
       startsAt: { gte: tooOld },
       scheduledMessages: { none: { kind: ScheduledMessageKind.review_request } },
-      contact: { scheduledMessages: { none: askedSince(gapStart) } },
+      contact: {
+        scheduledMessages: { none: askedSince(gapStart) },
+        consentEvents: { some: AGREED },
+      },
       ...(surveyOn && {
         satisfaction: { none: {} },
         NOT: { scheduledMessages: { some: openSurvey(deps.now) } },
@@ -95,6 +102,9 @@ function attended(
     select: { id: true, contactId: true },
   });
 }
+
+/** Agreed at some point; `askForReview` checks that it still stands. */
+const AGREED = { category: ConsentCategory.marketing, kind: ConsentKind.opt_in };
 
 const askedSince = (since: Date): Prisma.ScheduledMessageWhereInput => ({
   kind: ScheduledMessageKind.review_request,
@@ -116,9 +126,10 @@ export interface ReviewAsk {
   text: string;
 }
 
-/** H-48: one per appointment and one per client in REVIEW_MIN_GAP_DAYS; the ledger row is kept. */
+/** H-48: one per appointment and one per client in REVIEW_MIN_GAP_DAYS; null when not due or not agreed. */
 export async function askForReview(tx: Tx, { deps, tenantId, appointment, text }: ReviewAsk) {
   const { id: appointmentId, contactId } = appointment;
+  if (!(await hasMarketingOptIn(tx, contactId))) return null;
   await tx.$queryRaw(
     Prisma.sql`select id from appointments where id = ${appointmentId}::uuid for update`,
   );
@@ -134,7 +145,7 @@ export async function askForReview(tx: Tx, { deps, tenantId, appointment, text }
   });
   if (already > 0) return null;
   const result = await sendProactive(tx, {
-    message: { tenantId, contactId, text, now: deps.now },
+    message: { tenantId, contactId, text, now: deps.now, category: MessageCategory.marketing },
     channel: deps.channel,
   });
   await tx.scheduledMessage.create({

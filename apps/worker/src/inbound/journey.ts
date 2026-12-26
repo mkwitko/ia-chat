@@ -12,6 +12,7 @@ import {
 } from '@app/db';
 import { onPatientMessage, type ConversationState } from '../conversation/schedule.ts';
 import { contentColumns } from './message-row.ts';
+import { recordConsentAnswer } from './consent.ts';
 import { recordSurveyAnswer } from './satisfaction.ts';
 
 // JOR-02 (H-126): each new patient message is a journey event; a price question is read by word
@@ -26,13 +27,14 @@ export interface PatientSaid {
 
 /**
  * The patient's message: a journey event, then either a survey answer (H-134: handled by code,
- * the worker replies, no model) or the normal turn.
+ * the worker replies, no model), an answer about return messages (H-269) or the normal turn.
  */
 export async function patientTurn(tx: Tx, said: PatientSaid & { conversation: ConversationState }) {
   await patientJourney(tx, said);
   const { tenantId, conversation, content, now } = said;
   const answer = { tenantId, contactId: conversation.contactId, content, now };
   if (await recordSurveyAnswer(tx, answer)) return null;
+  if (await recordConsentAnswer(tx, { ...answer, conversationId: conversation.id })) return null;
   if (await keptPersonal(tx, { tenantId, conversation })) return null;
   return onPatientMessage(tx, conversation, now);
 }

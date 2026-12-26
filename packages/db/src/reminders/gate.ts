@@ -70,7 +70,8 @@ async function lastOptOutIsActive(tx: Tx, contactId: string): Promise<boolean> {
   return (await lastKind(tx, contactId, ConsentCategory.all)) === ConsentKind.opt_out;
 }
 
-async function hasMarketingOptIn(tx: Tx, contactId: string): Promise<boolean> {
+/** H-269: the client agreed to return messages, and did not take it back. */
+export async function hasMarketingOptIn(tx: Tx, contactId: string): Promise<boolean> {
   return (await lastKind(tx, contactId, ConsentCategory.marketing)) === ConsentKind.opt_in;
 }
 

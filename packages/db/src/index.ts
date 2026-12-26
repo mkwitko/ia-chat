@@ -156,6 +156,7 @@ export {
   proactiveGate,
   type GateInput,
   type GateResult,
+  hasMarketingOptIn,
 } from './reminders/gate.ts';
 export { cancelPendingMessages, scheduleMessages } from './reminders/schedule.ts';
 export { createAnamnesisForm, type NewForm } from './anamnesis/forms.ts';

@@ -156,7 +156,7 @@ describe('satisfaction question (H-134)', () => {
 describe('after the answer (H-134)', () => {
   it('"Poderia melhorar" gets thanks and the link, and the professional is told privately', async () => {
     await enableReview();
-    const ids = await visit();
+    const ids = await visit({ marketing: true });
     await answer(ids, SatisfactionScore.poor);
     expect((await sweep()).answered).toBe(1);
     expect(notify).toHaveBeenCalledWith(
@@ -170,9 +170,9 @@ describe('after the answer (H-134)', () => {
 
   it('"Bom" and "Ótimo" get the link too: it never depends on the score (H-189)', async () => {
     await enableReview();
-    const good = await visit();
+    const good = await visit({ marketing: true });
     await answer(good, SatisfactionScore.good);
-    const great = await visit();
+    const great = await visit({ marketing: true });
     await answer(great, SatisfactionScore.great);
     expect((await sweep()).answered).toBe(2);
     expect(sent.filter((m) => m.text.includes(LINK))).toHaveLength(2);
@@ -181,7 +181,7 @@ describe('after the answer (H-134)', () => {
 
   it('"Ótimo" gets the review link once; within 90 days a second "Ótimo" only gets thanks', async () => {
     await enableReview();
-    const first = await visit();
+    const first = await visit({ marketing: true });
     await answer(first, SatisfactionScore.great);
     await sweep();
     expect(sent.at(-1)?.text).toContain(LINK);
@@ -203,9 +203,17 @@ describe('after the answer (H-134)', () => {
     expect(await ledger(ScheduledMessageKind.review_request)).toHaveLength(1);
   });
 
+  it('without the agreement to return messages, the answer gets thanks only (H-269)', async () => {
+    await enableReview();
+    await answer(await visit(), SatisfactionScore.great);
+    expect((await sweep()).answered).toBe(1);
+    expect(sent.at(-1)?.text).toContain('Obrigado');
+    expect(sent.at(-1)?.text).not.toContain(LINK);
+  });
+
   it('without the review switch, every answer gets thanks only', async () => {
     for (const score of [SatisfactionScore.good, SatisfactionScore.great]) {
-      await answer(await visit(), score);
+      await answer(await visit({ marketing: true }), score);
     }
     expect((await sweep()).answered).toBe(2);
     expect(sent.filter((m) => m.text.includes(LINK))).toEqual([]);
@@ -214,7 +222,7 @@ describe('after the answer (H-134)', () => {
 
   it('with the survey on, the review sweep leaves an open question alone, then asks who never answered', async () => {
     await enableReview();
-    await visit();
+    await visit({ marketing: true });
     await sweep();
     expect(await sweepReviewRequests({ ...deps, onlyTenantId: tenantId })).toBe(0);
     const later = new Date(NOW.getTime() + 49 * HOUR_MS);
@@ -230,7 +238,7 @@ describe('after the answer (H-134)', () => {
 
   it('with the survey on, the review sweep skips an appointment that was answered', async () => {
     await enableReview();
-    await answer(await visit(), SatisfactionScore.good);
+    await answer(await visit({ marketing: true }), SatisfactionScore.good);
     expect(await sweepReviewRequests({ ...deps, onlyTenantId: tenantId })).toBe(0);
   });
 });

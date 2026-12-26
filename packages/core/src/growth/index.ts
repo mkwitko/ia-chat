@@ -6,3 +6,4 @@ export * from './crm.ts';
 export * from './referral-reward.ts';
 export * from './referral-reward.ts';
 export * from './return-alert.ts';
+export * from './consent-ask.ts';

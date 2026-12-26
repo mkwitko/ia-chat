@@ -56,10 +56,17 @@ interface Visit {
   conversation?: object;
   contactId?: string;
   status?: AppointmentStatus;
+  /** Agreed to return messages (H-269). */
+  agreed?: boolean;
 }
 
 /** A visit marked at `attendedHoursAgo` (updatedAt), by a client with an open conversation. */
-async function visit({ attendedHoursAgo = 4, conversation = {}, ...rest }: Visit = {}) {
+async function visit({
+  attendedHoursAgo = 4,
+  conversation = {},
+  agreed = true,
+  ...rest
+}: Visit = {}) {
   return inTenant(async (tx) => {
     const professional =
       (await tx.professional.findFirst()) ??
@@ -87,6 +94,16 @@ async function visit({ attendedHoursAgo = 4, conversation = {}, ...rest }: Visit
           ...conversation,
         },
       }));
+    if (agreed)
+      await recordConsent(tx, {
+        tenantId,
+        contactId,
+        kind: ConsentKind.opt_in,
+        category: ConsentCategory.marketing,
+        source: ConsentSource.patient_message,
+        actor: { type: ConsentActor.contact },
+        now: hoursAgo(1),
+      });
     visits += 1;
     const startsAt = hoursAgo(attendedHoursAgo + 1 + visits * 2); // never overlaps another visit
     const appointment = await tx.appointment.create({
@@ -122,6 +139,26 @@ describe('review request', () => {
     await enable({ businessProfile: {} });
     await sweep();
     expect(sent).toEqual([]);
+  });
+
+  it('a client who did not agree, or took it back, is never asked (H-269)', async () => {
+    await visit({ agreed: false });
+    const { contactId } = await visit();
+    await inTenant((tx) =>
+      recordConsent(tx, {
+        tenantId,
+        contactId,
+        kind: ConsentKind.opt_out,
+        category: ConsentCategory.marketing,
+        source: ConsentSource.patient_message,
+        actor: { type: ConsentActor.contact },
+        now: NOW,
+      }),
+    );
+    await enable();
+    await sweep();
+    expect(sent).toEqual([]);
+    expect(notify).not.toHaveBeenCalled();
   });
 
   it('asks once, after the delay, with the link and no health content', async () => {

@@ -5,6 +5,7 @@ import {
   MessageAuthor,
   lockConversation,
   proactiveGate,
+  type MessageCategory,
   recordOutbound,
   type Tx,
 } from '@app/db';
@@ -37,6 +38,8 @@ export interface ProactiveMessage {
   contactId: string;
   text: string;
   now: Date;
+  /** H-269: marketing also needs the client's recorded agreement. Default transactional. */
+  category?: MessageCategory | undefined;
   /**
    * H-104: a service reminder (return alert) that outside the 24 h window goes as this approved
    * UTILITY template, like an appointment reminder (owner decision, 07/12/2026).
@@ -101,8 +104,8 @@ async function routeOf(
   tx: Tx,
   { message, canTemplate }: { message: ProactiveMessage; canTemplate: boolean },
 ): Promise<Route> {
-  const { contactId, now } = message;
-  const gate = await proactiveGate(tx, { contactId, now });
+  const { contactId, now, category } = message;
+  const gate = await proactiveGate(tx, { contactId, now, category });
   const stop = (outcome: ProactiveOutcome, conversationId: string | null): Route => ({
     refusal: { outcome, conversationId },
   });

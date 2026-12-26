@@ -11,6 +11,7 @@ import {
   emitJourneyEvent,
   JourneyEventKind,
   JourneySource,
+  MessageCategory,
   Prisma,
   resolveTemplate,
   ScheduledMessageKind,
@@ -24,8 +25,8 @@ import { ProactiveOutcome, sendProactive } from '../waitlist/proactive.ts';
 import { forEachTenantWith, inSendingHours } from '../waitlist/tenants.ts';
 
 // H-104 (spec 03, "Alerta de retorno"): N days after the last attended appointment of a service
-// the client gets ONE invitation to book again. A service reminder, not marketing (owner decision,
-// 07/12/2026): only the opt-out gate and AI control, any channel; inside the 24 h window as text,
+// the client gets ONE invitation to book again, if they agreed to it (H-269, owner, 26/12/2026):
+// opt-in, opt-out gate and AI control, any channel; inside the 24 h window as text,
 // outside as the approved UTILITY template. H-135: a finished package uses its own interval, else the business one (tenants.return_after_days). The ledger row (kind return_alert, on the appointment) keeps it to one per
 // cycle: a client who booked meanwhile is never a candidate, and a new visit starts a new cycle.
 
@@ -78,7 +79,7 @@ const packageInterval = Prisma.sql`
 
 /**
  * Attended at least N days ago (N from the finished package, else from the business) (not more than the lookback beyond that), and the last attended
- * visit of that service; no live future appointment; no opt-out; not alerted yet.
+ * visit of that service; no live future appointment; agreed to return messages (H-269) and no opt-out; not alerted yet.
  */
 function dueAlerts(tx: Tx, now: Date): Promise<Due[]> {
   return tx.$queryRaw<Due[]>(Prisma.sql`
@@ -100,6 +101,8 @@ function dueAlerts(tx: Tx, now: Date): Promise<Due[]> {
       and not exists (select 1 from scheduled_messages m where m.appointment_id = a.id
         and m.kind = 'return_alert')
       and c.opt_out_at is null
+      and (select e.kind from consent_events e where e.contact_id = c.id
+        and e.category = 'marketing' order by e.created_at desc, e.id desc limit 1) = 'opt_in'
       and coalesce((select e.kind from consent_events e where e.contact_id = c.id
         and e.category = 'all' order by e.created_at desc, e.id desc limit 1), 'opt_in') <> 'opt_out'
     order by a.starts_at asc
@@ -116,6 +119,7 @@ interface Ask {
 
 async function alert(tx: Tx, { deps, tenantId, business, item }: Ask) {
   const { appointmentId, contactId } = item;
+  const category = MessageCategory.marketing;
   await tx.$queryRaw(
     Prisma.sql`select id from appointments where id = ${appointmentId}::uuid for update`,
   );
@@ -134,7 +138,7 @@ async function alert(tx: Tx, { deps, tenantId, business, item }: Ask) {
     values,
   });
   const result = await sendProactive(tx, {
-    message: { tenantId, contactId, text, now: deps.now, template },
+    message: { ...{ tenantId, contactId, text, template }, now: deps.now, category },
     channel: deps.channel,
   }).catch((error: unknown) => {
     deps.alert(AlertEvent.jobFailed, { tenantId, code: SEND_FAILED }, error);
@@ -142,9 +146,7 @@ async function alert(tx: Tx, { deps, tenantId, business, item }: Ask) {
   });
   await tx.scheduledMessage.create({
     data: {
-      tenantId,
-      contactId,
-      appointmentId,
+      ...{ tenantId, contactId, appointmentId },
       conversationId: result?.conversationId ?? null,
       kind: ScheduledMessageKind.return_alert,
       templateName: template.template.name,

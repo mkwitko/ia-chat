@@ -3,8 +3,7 @@ import { TEMPLATE_LANGUAGE, type MessageTemplate } from '../reminders/templates.
 import { REACTIVATION_GREETING_FALLBACK } from './reactivation.ts';
 
 // H-104 (spec 03, "Alerta de retorno"): N days after the last attended appointment of a service,
-// one friendly reminder to book again. A UTILITY service reminder (owner decision, 07/12/2026):
-// it needs no marketing opt-in, only the absence of an opt-out.
+// one friendly reminder to book again, to clients who agreed to it (H-269, owner, 26/12/2026).
 
 export const RETURN_MIN_DAYS = 7;
 export const RETURN_MAX_DAYS = 365;

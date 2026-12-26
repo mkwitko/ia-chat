@@ -67,10 +67,10 @@ async function askTenant(deps: SatisfactionDeps, tenantId: string): Promise<numb
   return asked;
 }
 
-const openSince = (now: Date) => new Date(now.getTime() - SURVEY_ANSWER_HOURS * MS_PER_HOUR);
+export const openSince = (now: Date) => new Date(now.getTime() - SURVEY_ANSWER_HOURS * MS_PER_HOUR);
 
 /** The client has a question still open: a second one would make the answer ambiguous. */
-const askedSince = (since: Date): Prisma.ScheduledMessageWhereInput => ({
+export const surveyAskedSince = (since: Date): Prisma.ScheduledMessageWhereInput => ({
   kind: ScheduledMessageKind.satisfaction_survey,
   state: ScheduledMessageState.sent,
   sendAt: { gte: since },
@@ -86,7 +86,7 @@ function attended(tx: Tx, now: Date) {
       updatedAt: { lte: markedBefore, gte: tooOld },
       startsAt: { gte: tooOld },
       scheduledMessages: { none: { kind: ScheduledMessageKind.satisfaction_survey } },
-      contact: { scheduledMessages: { none: askedSince(openSince(now)) } },
+      contact: { scheduledMessages: { none: surveyAskedSince(openSince(now)) } },
     },
     orderBy: { updatedAt: 'asc' },
     take: MAX_PER_RUN,
@@ -111,7 +111,7 @@ async function ask(tx: Tx, { deps, tenantId, appointment, text }: Ask) {
     where: {
       OR: [
         { appointmentId, kind: ScheduledMessageKind.satisfaction_survey },
-        { contactId, ...askedSince(openSince(deps.now)) },
+        { contactId, ...surveyAskedSince(openSince(deps.now)) },
       ],
     },
   });

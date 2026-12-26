@@ -23,7 +23,7 @@ export const GrowthCopy = defineMessages({
     review: {
       heading: 'Pedir avaliação depois do atendimento',
       toggleHint:
-        'Uma mensagem com o seu link do Google, depois que você marcar “Compareceu”. No máximo uma vez a cada 90 dias por cliente. Não vai para quem pediu para parar, nem para conversa que você assumiu. Fora das 24 horas do WhatsApp, o assistente não envia: avisa você.',
+        'Uma mensagem com o seu link do Google, depois que você marcar “Compareceu”. No máximo uma vez a cada 90 dias por cliente. Só vai a quem aceitou receber: o assistente pergunta uma vez, depois da primeira consulta. Não vai para conversa que você assumiu. Fora das 24 horas do WhatsApp, o assistente não envia: avisa você.',
       delayLabel: 'Enviar depois de',
       hours: (count: number) => (count === 1 ? '1 hora' : `${String(count)} horas`),
       needsLink: 'Falta o link de avaliação do Google no perfil do negócio.',
@@ -33,7 +33,7 @@ export const GrowthCopy = defineMessages({
     },
     returnAlert: {
       heading: 'Lembrar de voltar',
-      hint: 'Uma única mensagem convidando a marcar de novo, só para quem não tem horário marcado e não pediu para parar. Vale para todos os atendimentos.',
+      hint: 'Uma única mensagem convidando a marcar de novo, só para quem não tem horário marcado e aceitou receber. O assistente pergunta uma vez, depois da consulta. Vale para todos os atendimentos.',
       label: 'Enviar depois do último atendimento',
       days: (count: number) => `${String(count)} dias`,
       save: 'Salvar',
