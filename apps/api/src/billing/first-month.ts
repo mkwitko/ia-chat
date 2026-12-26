@@ -64,7 +64,14 @@ export async function startFirstMonth(
   { tenant, row, input }: { tenant: TenantContext; row: TenantRow; input: Contract },
 ): Promise<void> {
   const remote = await createRemote(provider, row, input);
-  await tenant.withTenant((tx) => save(tx, tenant, { row, input, remote }));
+  await tenant
+    .withTenant((tx) => save(tx, tenant, { row, input, remote }))
+    .catch(async (error: unknown) => {
+      // Not saved here, the subscription would send invoices for ever and match no client.
+      await provider.cancelSubscription(remote.subscriptionId);
+      await provider.cancelCharge(remote.charge.id);
+      throw error;
+    });
 }
 
 interface Saved {

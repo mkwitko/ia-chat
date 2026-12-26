@@ -9,6 +9,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
+import { oneAtATime } from '../billing/one-at-a-time.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { AuditAction, audit } from '../setup/audit.ts';
 import { notFound, parsed, tenantOf } from '../setup/guarded.ts';
@@ -54,8 +55,12 @@ export function registerAccountRoutes(app: FastifyInstance, setup: PaymentsSetup
     readStatus(request, setup !== null),
   );
   const manage = { preHandler: requireTenant(Permission.billingManage) };
-  app.post(ACCOUNT_PATH, manage, (request, reply) =>
-    setup ? openAccount(request, reply, setup) : paymentsOff(reply),
+  app.post(
+    ACCOUNT_PATH,
+    manage,
+    oneAtATime((request, reply) =>
+      setup ? openAccount(request, reply, setup) : paymentsOff(reply),
+    ),
   );
   app.get(ONBOARDING_PATH, manage, (request, reply) =>
     setup ? onboardingLink(request, reply, setup) : paymentsOff(reply),
