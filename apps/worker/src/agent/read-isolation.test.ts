@@ -52,6 +52,28 @@ describe('agent reads across tenants', () => {
     expect(out.agendamentos).toHaveLength(1);
   });
 
+  it('the visit that started minutes ago is still there, and gone when it ends (H-261)', async () => {
+    const start = new Date(MONDAY_9).getTime();
+    const at = async (minutes: number) => {
+      const now = new Date(start + minutes * 60_000);
+      const list = await runTool(owner, { name: AgendaToolName.list, input: {} }, { now });
+      const state = await db.withTenant(owner.tenantId, (tx) =>
+        loadCommitted(tx, {
+          contactId: owner.contactId,
+          conversationId: owner.conversationId,
+          since: null,
+          now,
+          timezone: owner.timezone,
+        }),
+      );
+      return { list: list.agendamentos, state: state.appointments };
+    };
+    const late = await at(10);
+    expect(late.list).toMatchObject([{ ja_comecou: true }]);
+    expect(late.state.join()).toContain('JÁ COMEÇOU');
+    expect((await at(24 * 60)).state).toEqual([]);
+  });
+
   it('read tools with the other tenant ids see nothing', async () => {
     const list = await runTool(crossed(), { name: AgendaToolName.list, input: {} });
     expect(list.agendamentos).toEqual([]);

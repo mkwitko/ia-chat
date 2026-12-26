@@ -31,6 +31,7 @@ describe('EvalScenario schema', () => {
       'responde-lembrete-com-as-palavras-dela',
       'combinado-com-o-profissional',
       'sexta-quase-meia-noite',
+      'atrasado-para-a-consulta-que-comecou',
     ]);
   });
 

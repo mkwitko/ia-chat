@@ -20,12 +20,15 @@ const MOVED_PREFIX = 'Remarcação feita nesta conversa: ';
 const CANCELLED_PREFIX = 'Cancelamento feito nesta conversa: ';
 const WAITLIST_PREFIX = 'Entrada na lista de espera feita nesta conversa (continua valendo): ';
 const LAST_INSTANT_MS = 1;
+/** H-261: a late patient writes after the start; the visit was gone from here at that minute. */
+const STARTED = ', JÁ COMEÇOU (atraso ou desistência: só o profissional decide, transfira)';
 const ID_LABEL = ' — agendamento: ';
 const INCLUDE = { service: true } as const;
 
 interface Row {
   id: string;
   startsAt: Date;
+  endsAt: Date;
   status: AppointmentStatus;
   rescheduledFromId: string | null;
   service: { name: string };
@@ -43,7 +46,7 @@ export interface CommittedScope {
 export async function loadCommitted(tx: Tx, scope: CommittedScope) {
   const include = INCLUDE;
   const upcoming = await tx.appointment.findMany({
-    where: { contactId: scope.contactId, status: { in: LIVE }, startsAt: { gte: scope.now } },
+    where: { contactId: scope.contactId, status: { in: LIVE }, endsAt: { gt: scope.now } },
     include,
     orderBy: { startsAt: 'asc' },
   });
@@ -58,7 +61,7 @@ export async function loadCommitted(tx: Tx, scope: CommittedScope) {
     orderBy: { createdAt: 'asc' },
   });
   return {
-    appointments: upcoming.map((row) => upcomingLine(row, scope.timezone)),
+    appointments: upcoming.map((row) => upcomingLine(row, scope)),
     done: [
       ...mine.map((row) => doneLine(row, scope.timezone)),
       ...(await cancelledLines(tx, scope)),
@@ -145,8 +148,9 @@ function line(row: Row, timezone: string): string {
  * H-91: the id goes with each live appointment. Without it the model guessed one for
  * remarcar/cancelar and the tool answered "agendamento_nao_encontrado" (lab daily run 1).
  */
-function upcomingLine(row: Row, timezone: string): string {
-  return `${line(row, timezone)}${ID_LABEL}${row.id}`;
+function upcomingLine(row: Row, { now, timezone }: CommittedScope): string {
+  const started = row.startsAt <= now ? STARTED : '';
+  return `${line(row, timezone)}${started}${ID_LABEL}${row.id}`;
 }
 
 function doneLine(row: Row, timezone: string): string {

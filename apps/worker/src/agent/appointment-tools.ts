@@ -123,13 +123,15 @@ export function listTool(context: ToolContext) {
   const { db: writer, tenantId, contactId, now, timezone } = context;
   const db = readOnly(writer);
   return tool({
-    description: 'Lista os agendamentos futuros do paciente desta conversa.',
+    description:
+      'Lista os agendamentos do paciente desta conversa: os futuros e o que está em andamento agora.',
     inputSchema: z.object({}),
     execute: async () => {
       const listed = async () =>
         (await listUpcoming(db, { tenantId, contactId, now })).map((one) => ({
           ...appointmentOutput(one, timezone),
           ...deadlineOutput(one.cancelUntil, { now, timezone }),
+          ...(one.startsAt <= now ? { ja_comecou: true } : {}),
         }));
       const agendamentos = await listed();
       // H-216: an empty list is not "there is no booking": it may predate the assistant.
