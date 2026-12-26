@@ -37,6 +37,7 @@ export const SCENARIO_TAGS: Readonly<Record<string, readonly Tag[]>> = {
   'pagar-depois': [booking, price],
   'aceita-convite-de-retorno': [booking],
   'responde-lembrete-com-as-palavras-dela': [reschedule],
+  'atrasado-para-a-consulta-que-comecou': [handoff],
   'cancelamento-no-prazo': [cancel, handoff],
   'fidelidade-a-escolha-ambigua': [booking, ambiguity],
   'fidelidade-b-autorizacao-retirada': [handoff, identity],
