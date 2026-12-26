@@ -18,6 +18,7 @@ import { blockedReply, fixed, handedOver } from './fixed-reply.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
 import { judgedUrgency } from './judged-urgency.ts';
+import { looksPersonal } from './looks-personal.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
 import { replyText } from './reply-text.ts';
@@ -55,33 +56,46 @@ export function createConversationAgent(
 ): (input: RespondInput) => Promise<TurnReply | null> {
   return async (turn) => {
     const now = deps.now?.() ?? new Date();
-    let input = await deps.db.withTenant(turn.tenantId, (tx) =>
+    const input = await deps.db.withTenant(turn.tenantId, (tx) =>
       loadAgentInput(tx, turn.conversationId, now),
     );
-    const urgent = urgentReply(
-      await canWarn(deps, turn.tenantId),
-      urgencyClass(turn.messages),
-      input,
-    );
-    const prefiltered = await applyPrefilter(deps.db, turn, { input, urgent });
-    // Off (E-18b, spec 04): no LLM at all, the judge included; only the word list and fixed copy run.
-    const off = input.autonomy === Autonomy.off;
-    // null (nothing to answer) is a decision too; only undefined goes on to the judge.
-    const filtered =
-      prefiltered === undefined && !off
-        ? await judgedUrgency(deps.gateway, turn, urgent)
-        : prefiltered;
-    if (filtered !== undefined)
-      return (
-        filtered && (PLAIN_FIXED.has(filtered.text) ? filtered : introducedReply(filtered, input))
-      );
-    if (off) return awayReply(input, (away) => introducedReply(fixed(away, false), input));
-    await refreshSummary({ db: deps.db, gateway: deps.gateway, log: deps.log ?? NO_LOG }, turn);
-    input = await deps.db.withTenant(turn.tenantId, (tx) =>
-      loadAgentInput(tx, turn.conversationId, now),
-    );
-    return generate(deps, { turn, input });
+    // Side by side: the suggestion (H-270) never delays the answer.
+    const [reply, personal] = await Promise.all([
+      answer(deps, turn, { input, now }),
+      looksPersonal(deps, turn, input),
+    ]);
+    return reply && personal ? { ...reply, looksPersonal: true } : reply;
   };
+}
+
+async function answer(
+  deps: AgentDeps,
+  turn: RespondInput,
+  { input, now }: { input: AgentInput; now: Date },
+): Promise<TurnReply | null> {
+  const urgent = urgentReply(
+    await canWarn(deps, turn.tenantId),
+    urgencyClass(turn.messages),
+    input,
+  );
+  const prefiltered = await applyPrefilter(deps.db, turn, { input, urgent });
+  // Off (E-18b, spec 04): no LLM at all, the judge included; only the word list and fixed copy run.
+  const off = input.autonomy === Autonomy.off;
+  // null (nothing to answer) is a decision too; only undefined goes on to the judge.
+  const filtered =
+    prefiltered === undefined && !off
+      ? await judgedUrgency(deps.gateway, turn, urgent)
+      : prefiltered;
+  if (filtered !== undefined)
+    return (
+      filtered && (PLAIN_FIXED.has(filtered.text) ? filtered : introducedReply(filtered, input))
+    );
+  if (off) return awayReply(input, (away) => introducedReply(fixed(away, false), input));
+  await refreshSummary({ db: deps.db, gateway: deps.gateway, log: deps.log ?? NO_LOG }, turn);
+  const summarized = await deps.db.withTenant(turn.tenantId, (tx) =>
+    loadAgentInput(tx, turn.conversationId, now),
+  );
+  return generate(deps, { turn, input: summarized });
 }
 
 /** undefined: go on to the model. null or a reply: the pre-filter decided. */

@@ -25,6 +25,9 @@ const HOLDOUT_ALLOWED = new Set([
   'fidelity/calibration.ts',
   // H-199: builds new holdout items from a fidelity run (aggregate; never tunes on them).
   'fidelity/holdout-items.ts',
+  // H-270: its own cases and its own held-out half, unrelated to Jev's split above.
+  'looks-personal.ts',
+  'personal-cases.ts',
 ]);
 const PROTECTED = /holdout/i;
 const SKIPPED_DIRS = new Set(['fixtures', 'data', 'labels']);

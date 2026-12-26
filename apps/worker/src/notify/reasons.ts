@@ -21,6 +21,8 @@ export const NotifyReason = {
   reviewRequest: 'review_request',
   /** H-134: a client answered "Poderia melhorar" after the visit. Private: only the professional. */
   unhappyVisit: 'unhappy_visit',
+  /** H-270: the assistant answered someone who does not look like a patient. */
+  looksPersonal: 'looks_personal',
 } as const;
 export type NotifyReason = (typeof NotifyReason)[keyof typeof NotifyReason];
 
@@ -107,6 +109,10 @@ const COPY: Record<NotifyReason, Copy> = {
   unhappy_visit: {
     title: 'Um cliente disse que o atendimento poderia melhorar',
     body: 'A resposta ficou só com você. Toque para abrir a conversa, se quiser falar com ele.',
+  },
+  looks_personal: {
+    title: 'Parece um contato pessoal',
+    body: 'O assistente respondeu alguém que não parece paciente. Toque para marcar como contato pessoal, se for.',
   },
   no_show: {
     title: 'Cliente faltou',

@@ -70,6 +70,9 @@ export {
 export {
   ActorType,
   CONTROL_CHANGED_ACTION,
+  LOOKS_PERSONAL_ACTION,
+  notePersonalSuggestion,
+  personalSuggested,
   ControlReason,
   setControl,
   type ControlChange,

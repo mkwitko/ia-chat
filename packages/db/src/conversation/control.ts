@@ -28,6 +28,9 @@ export const ActorType = {
 export type ActorType = (typeof ActorType)[keyof typeof ActorType];
 
 export const CONTROL_CHANGED_ACTION = 'conversation.control_changed';
+/** H-270: it looks like a friend or another company; only the professional marks it personal. */
+export const LOOKS_PERSONAL_ACTION = 'conversation.looks_personal';
+const LOOKS_PERSONAL_REASON = 'looks_personal';
 const AUDIT_ENTITY = 'conversation';
 
 export interface ControlChange {
@@ -77,6 +80,30 @@ export async function setControl(tx: Tx, change: ControlChange): Promise<boolean
     },
   });
   return true;
+}
+
+const looksPersonalNote = (conversationId: string) => ({
+  entity: AUDIT_ENTITY,
+  entityId: conversationId,
+  action: LOOKS_PERSONAL_ACTION,
+});
+
+/** H-270: suggested once per conversation; the professional is not asked again. */
+export const personalSuggested = async (tx: Tx, conversationId: string): Promise<boolean> =>
+  (await tx.auditLog.count({ where: looksPersonalNote(conversationId) })) > 0;
+
+export async function notePersonalSuggestion(
+  tx: Tx,
+  { tenantId, conversationId }: { tenantId: string; conversationId: string },
+): Promise<void> {
+  await tx.auditLog.create({
+    data: {
+      ...looksPersonalNote(conversationId),
+      tenantId,
+      actorType: ActorType.assistant,
+      after: { control: ConversationControl.ai, reason: LOOKS_PERSONAL_REASON },
+    },
+  });
 }
 
 const MS_PER_MINUTE = 60_000;

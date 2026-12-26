@@ -213,6 +213,8 @@ Campos: `control`, `control_reason` (owner_echo, dashboard, agent_handoff, safet
 
 **Robô que varia o texto (H-251):** se a outra parte só manda mensagens longas (40 caracteres ou mais) e responde duas vezes em menos de 10 segundos depois do assistente, ele para sem avisar, como no robô que repete o texto (H-220).
 
+**Parece contato pessoal (H-270):** o número do profissional costuma ser também o pessoal. No modo automático, ao lado da resposta, o Jev lê as últimas 12 mensagens com texto e diz se é assunto particular, de outra empresa ou de um lugar em que o profissional é o cliente. Se for, o profissional recebe um aviso e a conversa mostra a sugestão com o botão "Contato pessoal" (H-221). Quem decide é ele: até tocar, o assistente continua respondendo. A sugestão aparece uma vez por conversa, nunca para quem tem ou já teve consulta no sistema, e não atrasa a resposta.
+
 ### Trava de envio
 
 Impede resposta atrasada depois que o humano assumiu ou que o paciente escreveu de novo.
