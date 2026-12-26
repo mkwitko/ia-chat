@@ -23,7 +23,14 @@ export interface Db {
   client: PrismaClient;
 }
 
-/** A job that calls an outside API inside the transaction needs more than Prisma's 5 s. */
+/**
+ * Prisma's default is 5 s, too short for the transactions that hold a lock across a WhatsApp or
+ * Google call: a slow provider delivered the message and the rollback made the retry send it again.
+ * Longer than every provider timeout inside one (10 s), so the call fails first.
+ */
+export const TENANT_TX_MS = 30_000;
+
+/** A job that makes several outside calls in one transaction may need even more. */
 export interface TenantTxOptions {
   timeoutMs?: number;
 }
@@ -43,7 +50,7 @@ export function createDb(connectionString: string, pool: PoolOptions = {}): Db {
           await tx.$queryRaw`select set_config(${TENANT_SETTING}, ${tenantId}, true)`;
           return fn(tx);
         },
-        options?.timeoutMs ? { timeout: options.timeoutMs } : undefined,
+        { timeout: options?.timeoutMs ?? TENANT_TX_MS },
       );
     },
   };
