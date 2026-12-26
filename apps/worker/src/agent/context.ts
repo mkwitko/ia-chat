@@ -1,10 +1,10 @@
 import {
   AgentCopy,
   buildState,
+  hoursNow,
   loadCommitted,
   loadReference,
   loadTenantContext,
-  nextDayOnly,
   patientQuery,
   preferencesOf,
   updateSignals,
@@ -100,7 +100,7 @@ async function stateOf(tx: Tx, parts: StateParts) {
     contactName: conversation.contact.name ?? undefined,
     firstMessage,
     summary: conversation.summary,
-    ...hoursOf(tenant, now),
+    ...(await hoursNow(tx, tenant, now)),
     reference: await loadReference(tx, patientQuery(history)),
     preferences: preferencesOf(conversation.contact, now), // H-80: structured only, never the notes
     returning: firstMessage && booked,
@@ -135,11 +135,6 @@ const asked = (history: readonly ModelMessage[], word: RegExp): boolean =>
   history.some(
     (message) => message.role === ASSISTANT_ROLE && word.test(JSON.stringify(message.content)),
   );
-/** H-70 and H-99: closed-now promise and today's opening hours, from the weekly rules. */
-const hoursOf = (tenant: Parameters<typeof nextDayOnly>[0], now: Date) => ({
-  nextDayOnly: nextDayOnly(tenant, now),
-  hours: tenant.availability,
-});
 const askedBefore = (history: readonly ModelMessage[]) => ({
   emailAsked: asked(history, EMAIL_WORD),
   nameAsked: asked(history, FULL_NAME),

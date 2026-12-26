@@ -1,4 +1,12 @@
-import { weekdayOf, type DayOverride, type LocalDate, type OnRequest } from '@app/core';
+import {
+  addDays,
+  isNationalHoliday,
+  weekdayOf,
+  zonedToUtc,
+  type DayOverride,
+  type LocalDate,
+  type OnRequest,
+} from '@app/core';
 import { AvailabilityExceptionKind } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 
@@ -60,6 +68,23 @@ export function toExceptions(rows: readonly ExceptionRow[]): Exceptions {
   return { onRequest: onRequestOf(rows), dayOverrides: overridesOf(rows) };
 }
 
+/**
+ * H-255: a national holiday is a day on request, unless the professional gave that date its own
+ * hours. The assistant used to offer times on 25/12 to anyone who asked.
+ */
+function holidaysIn(from: Date, to: Date, rows: readonly ExceptionRow[]): LocalDate[] {
+  const opened = new Set(rows.flatMap((row) => (isOnRequest(row) ? [] : [row.onDate?.getTime()])));
+  const days: LocalDate[] = [];
+  const first = localDate(new Date(from.getTime() - MS_PER_DAY));
+  const last = to.getTime() + MS_PER_DAY;
+  for (let day = first; midnightOf(day).getTime() <= last; day = addDays(day, 1))
+    if (isNationalHoliday(day) && !opened.has(midnightOf(day).getTime())) days.push(day);
+  return days;
+}
+
+/** The date as the `date` columns store it. */
+const midnightOf = ({ year, month, day }: LocalDate) => new Date(Date.UTC(year, month - 1, day));
+
 /** The professional's exceptions that can touch the range (dates inside it, plus weekly ones). */
 export async function loadExceptions(
   tx: Tx,
@@ -79,7 +104,9 @@ export async function loadExceptions(
       ],
     },
   });
-  return toExceptions(rows);
+  const { onRequest, dayOverrides } = toExceptions(rows);
+  const dates = [...onRequest.dates, ...holidaysIn(from, to, rows)];
+  return { onRequest: { ...onRequest, dates }, dayOverrides };
 }
 
 /**
@@ -91,18 +118,42 @@ export async function dayOnRequest(
   { professionalId, date }: { professionalId: string | undefined; date: LocalDate },
 ): Promise<boolean> {
   const weekday = weekdayOf(date);
-  const onDate = new Date(Date.UTC(date.year, date.month - 1, date.day));
+  const onDate = midnightOf(date);
   const [professionals, rows] = await Promise.all([
     tx.professional.findMany({ where: professionalId ? { id: professionalId } : {} }),
     tx.availabilityException.findMany({
       where: {
-        kind: AvailabilityExceptionKind.on_request,
-        OR: [{ weekday }, { onDate }],
+        OR: [{ kind: AvailabilityExceptionKind.on_request, weekday }, { onDate }],
         ...(professionalId ? { professionalId } : {}),
       },
-      select: { professionalId: true },
+      select: { professionalId: true, kind: true },
     }),
   ]);
-  const flagged = new Set(rows.map((row) => row.professionalId));
-  return professionals.length > 0 && professionals.every((one) => flagged.has(one.id));
+  const withKind = (kind: AvailabilityExceptionKind) =>
+    new Set(rows.filter((row) => row.kind === kind).map((row) => row.professionalId));
+  const flagged = withKind(AvailabilityExceptionKind.on_request);
+  const opened = withKind(AvailabilityExceptionKind.hours);
+  const holiday = isNationalHoliday(date);
+  return (
+    professionals.length > 0 &&
+    professionals.every(({ id }) => flagged.has(id) || (holiday && !opened.has(id)))
+  );
+}
+
+/** True when nobody has hours that day: on request, a holiday, or a time off over the whole day. */
+export async function closedOn(
+  tx: Tx,
+  { date, timezone }: { date: LocalDate; timezone: string },
+): Promise<boolean> {
+  if (await dayOnRequest(tx, { professionalId: undefined, date })) return true;
+  const start = zonedToUtc(date, 0, timezone);
+  const end = zonedToUtc(addDays(date, 1), 0, timezone);
+  const [professionals, off] = await Promise.all([
+    tx.professional.count(),
+    tx.timeOff.groupBy({
+      by: ['professionalId'],
+      where: { startsAt: { lte: start }, endsAt: { gte: end } },
+    }),
+  ]);
+  return professionals > 0 && off.length >= professionals;
 }
