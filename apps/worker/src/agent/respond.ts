@@ -11,7 +11,7 @@ import {
 } from '@app/agent';
 import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
-import { PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
+import { everWrote, PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { recordConsentWords } from './client-consent.ts';
 import { blockedReply, fixed, handedOver } from './fixed-reply.ts';
@@ -99,7 +99,9 @@ async function applyPrefilter(
   const { kind } = prefilter(turn.messages, input.urgencyTerms);
   if (kind === PrefilterKind.urgency) return urgent;
   if (kind === PrefilterKind.ignore) return null;
-  if (kind === PrefilterKind.unsupported) return oncePerDay(db, turn, AgentCopy.unsupported);
+  // H-262: a robot's card or poll. Who never wrote a word here is not asked to write in text.
+  if (kind === PrefilterKind.unsupported)
+    return (await everWrote(db, turn)) ? oncePerDay(db, turn, AgentCopy.unsupported) : null;
   if (kind === PrefilterKind.mediaUnavailable)
     return oncePerDay(db, turn, AgentCopy.mediaUnavailable);
   // Image or document alone: nothing is read (RN-22); the professional is told and takes over.
