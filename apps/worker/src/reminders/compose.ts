@@ -10,7 +10,7 @@ import {
   templateFor,
   templateParams,
 } from '@app/core';
-import { ScheduledMessageKind, resolveTemplate, type Tx } from '@app/db';
+import { AppointmentStatus, ScheduledMessageKind, resolveTemplate, type Tx } from '@app/db';
 import type { Message } from './deliver.ts';
 
 type Appointment = NonNullable<Message['appointment']>;
@@ -43,6 +43,12 @@ interface ComposeInput {
   official: boolean;
 }
 
+/** H-262: who already confirmed is reminded, not asked again (the paid template has one text). */
+const kindOf = (planned: PlannedKind, { message, appointment }: ComposeInput): AutoMessageKind =>
+  planned === PlannedKind.reminder && appointment.status === AppointmentStatus.confirmed
+    ? AutoMessageKind.reminderNear
+    : AUTO_KIND[planned](message.sequence);
+
 /** The two versions of the message, read now so a changed address or time is never stale. */
 export async function compose(tx: Tx, input: ComposeInput) {
   const { message, appointment, templateButtons, official } = input;
@@ -63,7 +69,7 @@ export async function compose(tx: Tx, input: ComposeInput) {
   });
   const planned = PLANNED_KIND[message.kind] ?? PlannedKind.reminder;
   const choice = templateFor(planned, message.sequence, templateButtons);
-  const kind = AUTO_KIND[planned](message.sequence);
+  const kind = kindOf(planned, input);
   const buttons = official && ASKS_ANSWER.has(kind);
   const values = valuesOf({ params, contactName: contact.name, business: tenant.name });
   const windowText = renderAutoMessage({

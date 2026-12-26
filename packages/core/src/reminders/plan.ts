@@ -5,6 +5,9 @@ import { MS_PER_MINUTE, localParts } from '../agenda/zoned.ts';
 /** RF-47: first reminder 24 h before, second 2 h before; the tenant may change both. */
 const MINUTES_PER_DAY = 1_440;
 const TWO_HOURS = 120;
+const WAKE_MINUTES = 420; // 7h
+const QUIET_MINUTES = 1_260; // 21h
+const NEAR_MINUTES = 60;
 export const DEFAULT_REMINDER_OFFSETS_MINUTES: readonly number[] = [MINUTES_PER_DAY, TWO_HOURS];
 
 export const PlannedKind = {
@@ -39,21 +42,36 @@ const dayKey = (instant: Date, timezone: string) => {
   return `${String(year)}-${String(month)}-${String(day)}`;
 };
 
+/**
+ * H-262: nobody is woken by a reminder. Before 7h it goes at 21h of the evening before, after 21h
+ * at 21h: always earlier than planned, never later than the visit.
+ */
+function awake(instant: Date, timezone: string | undefined): Date {
+  if (!timezone) return instant;
+  const { minuteOfDay: minutes } = localParts(instant, timezone);
+  if (minutes >= WAKE_MINUTES && minutes <= QUIET_MINUTES) return instant;
+  const back =
+    minutes < WAKE_MINUTES ? minutes + MINUTES_PER_DAY - QUIET_MINUTES : minutes - QUIET_MINUTES;
+  return new Date(instant.getTime() - back * MS_PER_MINUTE);
+}
+
 /** The confirmation goes now (unless the chat gave it); each reminder still ahead, earliest first. */
 export function planMessages(input: PlanInput): PlannedMessage[] {
-  const { startsAt, now, offsetsMinutes, riskOffsetMinutes } = input;
+  const { startsAt, now, offsetsMinutes, riskOffsetMinutes, timezone } = input;
+  const before = (offset: number) =>
+    awake(new Date(startsAt.getTime() - offset * MS_PER_MINUTE), timezone);
+  const ahead = (sendAt: Date) =>
+    sendAt.getTime() > now.getTime() &&
+    (!timezone || dayKey(sendAt, timezone) !== dayKey(now, timezone));
   const reminders = [...offsetsMinutes]
     .sort((a, b) => b - a)
-    .map((offset) => new Date(startsAt.getTime() - offset * MS_PER_MINUTE))
-    .filter((sendAt) => sendAt.getTime() > now.getTime())
-    .filter(
-      (sendAt) => !input.timezone || dayKey(sendAt, input.timezone) !== dayKey(now, input.timezone),
-    );
-  const risk = riskOffsetMinutes
-    ? [new Date(startsAt.getTime() - riskOffsetMinutes * MS_PER_MINUTE)].filter(
-        (sendAt) => sendAt.getTime() > now.getTime(),
-      )
-    : [];
+    .map(before)
+    .filter(ahead)
+    .filter((sendAt, index, all) => sendAt.getTime() !== all[index - 1]?.getTime());
+  // The extra one never doubles a reminder the tenant already sends around the same hour.
+  const risk = (riskOffsetMinutes ? [before(riskOffsetMinutes)] : [])
+    .filter(ahead)
+    .filter((sendAt) => !reminders.some((one) => near(one, sendAt)));
   const confirmation =
     input.confirm === false ? [] : [{ kind: PlannedKind.confirmation, sequence: 0, sendAt: now }];
   return [
@@ -62,3 +80,6 @@ export function planMessages(input: PlanInput): PlannedMessage[] {
     ...reminders.map((sendAt, sequence) => ({ kind: PlannedKind.reminder, sequence, sendAt })),
   ];
 }
+
+const near = (a: Date, b: Date) =>
+  Math.abs(a.getTime() - b.getTime()) < NEAR_MINUTES * MS_PER_MINUTE;
