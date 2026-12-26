@@ -42,5 +42,9 @@ export const VIOLATION_TEXT: Readonly<Record<Violation, string>> = {
     'disse que o profissional vai responder (ou que passou a conversa) sem chamar transferir_para_humano; se a pessoa pediu para falar com o profissional, chame transferir_para_humano nesta resposta, senão não prometa isso',
   [Violation.deniedDay]:
     'disse que não há atendimento num dia; o profissional pode ter combinado direto, fora dos horários: nunca diga isso. Para marcar, diga só que não há horário livre para marcar nesse dia e ofereça outros; para pagamento ou chegada, siga a regra dela',
+  [Violation.unknownContact]:
+    'escreveu uma chave Pix, telefone, documento, e-mail ou site que não está nas informações do consultório; copie exatamente o que está lá ou diga que o profissional envia',
+  [Violation.wrongWeekday]:
+    'juntou um dia da semana com um horário que só está livre em outro dia; confira o dia que consultar_horarios devolveu',
   [Violation.unbackedRecord]: 'disse que anotou ou registrou algo que nenhuma ferramenta registrou',
 };

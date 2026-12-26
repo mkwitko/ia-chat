@@ -41,6 +41,10 @@ export const Violation = {
   wrongDeadline: 'wrong_deadline',
   /** H-233: "não há atendimento hoje": the professional books outside the hours too. */
   deniedDay: 'denied_day',
+  /** H-256: a Pix key, phone, document, e-mail or site that nothing in the turn holds. */
+  unknownContact: 'unknown_contact',
+  /** H-256 (advisory): "quinta às 15h" when that time was offered only on another weekday. */
+  wrongWeekday: 'wrong_weekday',
 } as const;
 export type Violation = (typeof Violation)[keyof typeof Violation];
 
@@ -52,4 +56,5 @@ export const ADVISORY: ReadonlySet<Violation> = new Set([
   Violation.thirdPerson,
   Violation.unbackedRecord,
   Violation.unsentLink,
+  Violation.wrongWeekday,
 ]);
