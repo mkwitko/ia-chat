@@ -21,7 +21,8 @@ import {
 
 // H-85: a failed conversation becomes a regression fixture: the job, the tape and what the
 // auditor found. CI replays it with no network against the lab database and expects the same
-// findings; when a fix changes them, the fixture is updated (or deleted) in the same PR.
+// findings; when a fix changes them, the fixture is updated in the same PR, never
+// deleted (H-260): fixed, it stays and expects no finding.
 
 export const FIXTURES_DIR = new URL('./fixtures/', import.meta.url).pathname;
 const JSON_EXT = '.json';
