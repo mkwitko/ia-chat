@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { IMPORT_STAGING_DAYS } from '@app/core';
-import { createDb, MessageType } from '@app/db';
+import { createDb, KnowledgeSource, MessageType } from '@app/db';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { purgeStagedImports } from './staging.ts';
 
@@ -63,4 +63,20 @@ describe('staging purge', () => {
     const again = await purgeStagedImports({ db, alert, now: NOW, onlyTenantIds: [old] });
     expect(again.contacts).toBe(0);
   });
+});
+
+it('questions nobody answered go after 90 days; an answered one stays', async () => {
+  const tenantId = await stage(ago(0));
+  const question = { tenantId, question: 'Pergunta fictícia?', source: KnowledgeSource.unanswered };
+  await db.withTenant(tenantId, (tx) =>
+    tx.knowledgeItem.createMany({
+      data: [
+        { ...question, active: false, createdAt: ago(91) },
+        { ...question, active: false, createdAt: ago(89) },
+        { ...question, answer: 'Sim.', active: true, createdAt: ago(91) },
+      ],
+    }),
+  );
+  await purgeStagedImports({ db, alert, now: NOW, onlyTenantIds: [tenantId] });
+  expect(await db.withTenant(tenantId, (tx) => tx.knowledgeItem.count())).toBe(2);
 });

@@ -7,6 +7,7 @@ import { buildNotice, type Notice, type NotifyReason } from './reasons.ts';
 const HTTP_NOT_FOUND = 404;
 const HTTP_GONE = 410;
 const GONE_STATUSES: ReadonlySet<number> = new Set([HTTP_NOT_FOUND, HTTP_GONE]);
+const PUSH_TIMEOUT_MS = 10_000;
 const TTL_SECONDS = 3600;
 const URGENT_TTL_SECONDS = 86_400;
 const NO_KEYS = 'push keys not configured: the professional was not notified';
@@ -38,6 +39,8 @@ export interface PushOptions {
   vapidDetails: { subject: string; publicKey: string; privateKey: string };
   TTL: number;
   urgency: 'high' | 'normal';
+  /** Milliseconds: a silent push service never holds the job. */
+  timeout: number;
 }
 
 /** web-push's sendNotification, injectable so tests never touch the network. */
@@ -111,6 +114,7 @@ async function pushAll(
     vapidDetails,
     TTL: notice.urgent ? URGENT_TTL_SECONDS : TTL_SECONDS,
     urgency: notice.urgent ? 'high' : 'normal',
+    timeout: PUSH_TIMEOUT_MS,
   };
   const subscriptions = await db.withTenant(tenantId, (tx) => tx.pushSubscription.findMany());
   const results = await Promise.all(

@@ -4,6 +4,7 @@ import { modelKey, type ModelRef } from './models.ts';
 import { TRANSCRIPTION_PRICE_PER_MINUTE } from './prices.ts';
 import { NO_RETENTION, type ModelResolver } from './providers.ts';
 import type { Route } from './models.ts';
+import { NO_CONTENT } from './trace-masking.ts';
 import type { UsageStore } from './usage-store.ts';
 
 const TRANSCRIBE_TASK = 'transcribe';
@@ -30,6 +31,7 @@ export async function transcribe(deps: TranscribeDeps, request: TranscribeReques
         model: deps.resolver.transcription(ref),
         audio: request.audio,
         maxRetries: 0,
+        telemetry: { functionId: TRANSCRIBE_TASK, ...NO_CONTENT },
         abortSignal,
         providerOptions: { gateway: NO_RETENTION },
       }),

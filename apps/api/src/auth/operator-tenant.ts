@@ -9,6 +9,8 @@ import { operatorRole, type PermissionRequest } from './access.ts';
 // send headers); the session stays the operator's own.
 export const ACT_AS_HEADER = 'x-act-as-tenant';
 export const ACT_AS_QUERY = 'actAs';
+/** The query form is only for the event stream: a link must never act on a client. */
+const GET = 'GET';
 
 export type ActAsResult =
   { ok: true; userId: string } | { ok: false; status: number; error: ErrorCode };
@@ -24,8 +26,9 @@ const tenantIdSchema = z.uuid();
 export function actAsTenantOf(request: FastifyRequest): string | null {
   const value = request.headers[ACT_AS_HEADER];
   const fromHeader = Array.isArray(value) ? value[0] : value;
+  if (fromHeader !== undefined || request.method !== GET) return fromHeader ?? null;
   const query = z.object({ [ACT_AS_QUERY]: z.string() }).safeParse(request.query);
-  return fromHeader ?? (query.success ? query.data[ACT_AS_QUERY] : null);
+  return query.success ? query.data[ACT_AS_QUERY] : null;
 }
 
 /**

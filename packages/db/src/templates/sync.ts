@@ -2,7 +2,7 @@ import { TEMPLATE_KINDS, defaultText, toMetaBody, type TemplateKind } from '@app
 import { TemplateSource, TemplateStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import type { TemplateGraph } from './graph.ts';
-import { applyTemplateStatus } from './status.ts';
+import { applyTemplateStatus, templateStatusOf } from './status.ts';
 import { SubmitOutcome, submitTemplateText } from './submit.ts';
 
 // H-214: the two jobs that keep a tenant's templates true to Meta.
@@ -30,6 +30,40 @@ export async function sweepPendingTemplates(tx: Tx, input: TemplateSyncInput): P
     });
   }
   return pending.length;
+}
+
+const STOPPED: ReadonlySet<TemplateStatus> = new Set([
+  TemplateStatus.paused,
+  TemplateStatus.disabled,
+]);
+
+/**
+ * H-259: a template Meta stopped after approving it (many people blocked the sender) is told only
+ * by webhook, which may be off. Once a day the versions in use follow Meta's list. Returns how many
+ * templates of ours are stopped there, the signup ones included: outside the 24 h window nothing
+ * goes out through them.
+ */
+export async function stoppedTemplates(tx: Tx, input: TemplateSyncInput): Promise<number> {
+  const remote = await input.graph.templates(input.wabaId);
+  const stopped = remote.filter(({ status }) => {
+    const known = templateStatusOf(status);
+    return known !== null && STOPPED.has(known);
+  });
+  const names = new Set(
+    Object.values(TEMPLATE_KINDS).flatMap(({ variants }) => variants.map((one) => one.baseName)),
+  );
+  const active = await tx.messageTemplateVersion.findMany({ where: { active: true } });
+  const replaced = new Set(active.map((row) => row.baseName));
+  let count = 0;
+  for (const { name, status } of stopped) {
+    const version = active.find((row) => row.name === name);
+    if (version) {
+      const { tenantId, now } = input;
+      await applyTemplateStatus(tx, { tenantId, name, metaStatus: status, now });
+    }
+    if (version || (names.has(name) && !replaced.has(name))) count += 1;
+  }
+  return count;
 }
 
 const META_APPROVED = 'APPROVED';

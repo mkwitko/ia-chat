@@ -36,7 +36,7 @@ describe('push subscriptions', () => {
   });
 
   it('stores one row per endpoint (idempotent) and removes it on unsubscribe', async () => {
-    const endpoint = 'https://push.example.test/a1';
+    const endpoint = 'https://updates.push.services.mozilla.com/a1';
     expect((await call('PUT', cookieA, subscription(endpoint))).statusCode).toBe(200);
     await call('PUT', cookieA, subscription(endpoint));
     const rows = () => ctx.db.withTenant(tenantA, (tx) => tx.pushSubscription.findMany());
@@ -46,7 +46,7 @@ describe('push subscriptions', () => {
   });
 
   it('never touches another tenant subscription', async () => {
-    const endpoint = 'https://push.example.test/b1';
+    const endpoint = 'https://updates.push.services.mozilla.com/b1';
     await call('PUT', cookieB, subscription(endpoint));
     await call('DELETE', cookieA, { endpoint });
     const rows = await ctx.db.withTenant(tenantB, (tx) => tx.pushSubscription.findMany());
@@ -55,8 +55,15 @@ describe('push subscriptions', () => {
 
   it('refuses a malformed subscription and an anonymous caller', async () => {
     expect((await call('PUT', cookieA, { endpoint: 'nao-e-url' })).statusCode).toBe(400);
-    expect((await call('PUT', '', subscription('https://push.example.test/x'))).statusCode).toBe(
-      401,
-    );
+    for (const endpoint of [
+      'https://fcm.googleapis.com:8443/x',
+      'https://api:3000/webhooks',
+      'https://fcm.googleapis.com.example.test/x',
+    ])
+      expect((await call('PUT', cookieA, subscription(endpoint))).statusCode).toBe(400);
+    expect(
+      (await call('PUT', '', subscription('https://updates.push.services.mozilla.com/x')))
+        .statusCode,
+    ).toBe(401);
   });
 });

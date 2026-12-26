@@ -66,6 +66,9 @@ function formatter(timezone: string) {
   });
 }
 
+/** One message is one line: a patient cannot write a "profissional:" line of their own. */
+const oneLine = (text: string) => text.replace(/[<>]/g, '').replace(/\s+/g, ' ');
+
 export function rescheduleInput(input: Omit<DecideInput, 'tenantId'>): string {
   const when = formatter(input.timezone);
   const listed = input.appointments.map(
@@ -73,7 +76,7 @@ export function rescheduleInput(input: Omit<DecideInput, 'tenantId'>): string {
   );
   const said = input.lines.flatMap((line) => {
     const who = WHO[line.author];
-    return who ? [`[${when.format(line.at)}] ${who}: ${line.text}`] : [];
+    return who ? [`[${when.format(line.at)}] ${who}: ${oneLine(line.text)}`] : [];
   });
   return [
     `Agora: ${when.format(input.now)} (fuso ${input.timezone}).`,

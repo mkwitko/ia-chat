@@ -21,6 +21,12 @@
 # (the edge is reachable only through the tunnel).
 http://{$PANEL_DOMAIN}:80 {
 	import common
+	# Nobody frames the panel, and injected markup cannot move its base URL or load plugins.
+	header Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+	# The WAHA container calls the api on the private network; nothing calls this from outside.
+	handle /webhooks/waha* {
+		respond 404
+	}
 	@api path /api/* /webhooks/* /health /ready
 	handle @api {
 		reverse_proxy api:3000 {

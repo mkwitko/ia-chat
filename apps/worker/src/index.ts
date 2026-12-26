@@ -103,7 +103,8 @@ const remind = (tenantId: string, reason: NotifyReason) => (conversationId: stri
 };
 
 // H-227: the professional rescheduled in the chat: the appointment follows ("Desfazer").
-const armReschedule = await startChatReschedule({ ...notifySetup, boss, alert: calendarAlert });
+const chatSetup = { ...notifySetup, boss, alert: calendarAlert, remind };
+const armReschedule = await startChatReschedule(chatSetup);
 await workTenantQueue({
   boss,
   db,

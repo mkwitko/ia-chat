@@ -78,7 +78,10 @@ function eventsOf(field: string, value: WebhookValue): InboundEvent[] {
     const messages = (value.messages ?? [])
       .filter(isAnswerable)
       .map((message) => patientMessage(message, value.contacts ?? []));
-    return [...messages, ...(value.statuses ?? []).flatMap(statusEvent)];
+    const reactions = (value.messages ?? []).flatMap((message) =>
+      reactionEvent(message, value.contacts ?? []),
+    );
+    return [...messages, ...reactions, ...(value.statuses ?? []).flatMap(statusEvent)];
   }
   if (field === WebhookField.echoes)
     return (value.message_echoes ?? []).filter(isAnswerable).map(ownerEcho);
@@ -88,24 +91,40 @@ function eventsOf(field: string, value: WebhookValue): InboundEvent[] {
   return [];
 }
 
-function patientMessage(
-  message: InboundMessage,
-  contacts: readonly WebhookContact[],
-): InboundEvent {
+function senderOf(message: InboundMessage, contacts: readonly WebhookContact[]): ContactRef {
   const card = contacts.find(
     (contact) =>
       (contact.user_id !== undefined && contact.user_id === message.from_user_id) ||
       (contact.wa_id !== undefined && contact.wa_id === message.from),
   );
-  const contact = contactRef(
+  return contactRef(
     message.from_user_id ?? card?.user_id,
     message.from ?? card?.wa_id,
     card?.profile?.name,
   );
+}
+
+/** Never an answer to give; the worker only reads a 👍 on a reminder. */
+function reactionEvent(
+  message: InboundMessage,
+  contacts: readonly WebhookContact[],
+): InboundEvent[] {
+  const { message_id: providerMessageId, emoji } = message.reaction ?? {};
+  if (!providerMessageId || !emoji) return [];
+  const contact = senderOf(message, contacts);
+  return [
+    { kind: InboundKind.reaction, providerMessageId, contact, emoji, at: at(message.timestamp) },
+  ];
+}
+
+function patientMessage(
+  message: InboundMessage,
+  contacts: readonly WebhookContact[],
+): InboundEvent {
   return {
     kind: InboundKind.message,
     providerMessageId: message.id,
-    contact,
+    contact: senderOf(message, contacts),
     at: at(message.timestamp),
     content: toContent(message),
   };

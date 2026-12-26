@@ -4,6 +4,7 @@ import {
   ChannelStatus,
   TEMPLATE_TX,
   TenantStatus,
+  stoppedTemplates,
   sweepPendingTemplates,
   syncDefaultTemplates,
   type Db,
@@ -14,6 +15,8 @@ import { AlertEvent, type Alert } from '@app/observability';
 // H-214: the two template jobs, tenant by tenant (RLS: one tenant per transaction).
 
 const SYNC_FAILED = 'template_sync';
+/** H-259: Meta paused or disabled a template the reminders use. */
+const STOPPED = 'template_stopped';
 
 export const TemplateJob = { status: 'status', defaults: 'defaults' } as const;
 export type TemplateJob = (typeof TemplateJob)[keyof typeof TemplateJob];
@@ -67,9 +70,10 @@ function sweepTenant(deps: TemplateSweepDeps, tenantId: string): Promise<number>
       const graph = deps.graphFor(channel?.accessTokenEnc ?? null);
       if (!channel?.wabaId || !graph) return 0;
       const input = { tenantId, wabaId: channel.wabaId, graph, now: deps.now };
-      return deps.job === TemplateJob.status
-        ? sweepPendingTemplates(tx, input)
-        : syncDefaultTemplates(tx, input);
+      if (deps.job === TemplateJob.status) return sweepPendingTemplates(tx, input);
+      if ((await stoppedTemplates(tx, input)) > 0)
+        deps.alert(AlertEvent.jobFailed, { tenantId, code: STOPPED });
+      return syncDefaultTemplates(tx, input);
     },
     TEMPLATE_TX,
   );

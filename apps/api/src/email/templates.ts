@@ -36,12 +36,19 @@ export interface InvitationEmail {
   inviterName: string;
 }
 
-export function invitationEmail({
-  to,
-  url,
-  tenantName,
-  inviterName,
-}: InvitationEmail): EmailMessage {
+const MAX_NAME = 60;
+/** Free text in an e-mail sent from our domain: short, one line, and never a clickable address. */
+const plainName = (name: string) =>
+  name
+    .replace(/https?:|www\.|\//gi, ' ')
+    .replace(/\.(?=\p{Ll})/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_NAME);
+
+export function invitationEmail({ to, url, ...names }: InvitationEmail): EmailMessage {
+  const tenantName = plainName(names.tenantName);
+  const inviterName = plainName(names.inviterName);
   return {
     to,
     subject: `Convite para ${tenantName}`,
