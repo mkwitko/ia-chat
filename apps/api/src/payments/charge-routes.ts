@@ -5,37 +5,22 @@ import {
   ChargeState,
   PaymentAccountState,
 } from '@app/core';
-import { recordCharge, type Tx } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant, type TenantContext } from '../auth/tenant-guard.ts';
+import { oneAtATime } from '../billing/one-at-a-time.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { AuditAction, audit } from '../setup/audit.ts';
 import { notFound, parsed, tenantOf } from '../setup/guarded.ts';
+import { chargeBody, ENTITY, justCreated, saveCharge } from './charge-store.ts';
 import { paymentsOff, type PaymentsSetup } from './setup.ts';
 
 export const CHARGES_PATH = '/api/payments/charges';
 const CHARGE_PATH = '/api/payments/charges/:id';
-const ENTITY = 'patient_charge';
 const LIST_LIMIT = 100;
 const DATE_LENGTH = 'yyyy-mm-dd'.length;
-const MAX_CENTS = 100_000_00;
-const MAX_DESCRIPTION = 200;
-const MAX_DOCUMENT_INPUT = 32;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-const chargeBody = z
-  .object({
-    contactId: z.uuid(),
-    appointmentId: z.uuid().optional(),
-    amountCents: z.number().int().positive().max(MAX_CENTS),
-    description: z.string().trim().min(1).max(MAX_DESCRIPTION),
-    dueDate: z.string().regex(DATE),
-    /** Sent to Asaas only; never stored here. */
-    patientDocument: z.string().max(MAX_DOCUMENT_INPUT),
-  })
-  .strict();
 const listQuery = z.object({ contactId: z.uuid().optional() });
 const idParams = z.object({ id: z.uuid() });
 
@@ -57,8 +42,12 @@ export function registerChargeRoutes(app: FastifyInstance, setup: PaymentsSetup 
   const read = { preHandler: requireTenant(Permission.customersRead) };
   const write = { preHandler: requireTenant(Permission.customersUpdate) };
   app.get(CHARGES_PATH, read, listCharges);
-  app.post(CHARGES_PATH, write, (request, reply) =>
-    setup ? createCharge(request, reply, setup) : paymentsOff(reply),
+  app.post(
+    CHARGES_PATH,
+    write,
+    oneAtATime((request, reply) =>
+      setup ? createCharge(request, reply, setup) : paymentsOff(reply),
+    ),
   );
   app.delete(CHARGE_PATH, write, (request, reply) =>
     setup ? cancelCharge(request, reply, setup) : paymentsOff(reply),
@@ -120,6 +109,8 @@ async function createCharge(request: FastifyRequest, reply: FastifyReply, setup:
     return reply.code(HttpStatus.badRequest).send({ error: ErrorCode.invalidRequest });
   const ready = await loadReady({ tenant, contactId: body.contactId, setup });
   if ('refusal' in ready) return reply.code(ready.refusal).send({ error: ready.error });
+  const twin = await tenant.withTenant((tx) => justCreated(tx, body));
+  if (twin) return reply.code(HttpStatus.created).send(toView(twin));
   const { key, contact } = ready;
   const customerId =
     ready.customerId ??
@@ -135,40 +126,15 @@ async function createCharge(request: FastifyRequest, reply: FastifyReply, setup:
     dueDate: body.dueDate,
     reference: contact.id,
   });
-  const saved = await tenant.withTenant((tx) =>
-    saveCharge(tx, { tenant, body, created, newCustomer: ready.customerId ? null : customerId }),
-  );
-  return reply.code(HttpStatus.created).send(toView(saved));
-}
-
-async function saveCharge(
-  tx: Tx,
-  args: {
-    tenant: TenantContext;
-    body: z.infer<typeof chargeBody>;
-    created: { id: string; invoiceUrl: string };
-    newCustomer: string | null;
-  },
-) {
-  const { tenant, body, created, newCustomer } = args;
-  const { tenantId } = tenant;
-  if (newCustomer)
-    await tx.paymentCustomer.create({
-      data: { tenantId, contactId: body.contactId, asaasCustomerId: newCustomer },
+  const newCustomer = ready.customerId ? null : customerId;
+  const saved = await tenant
+    .withTenant((tx) => saveCharge(tx, { tenant, body, created, newCustomer }))
+    .catch(async (error: unknown) => {
+      // Not in our records, the patient would still get the invoice and nobody here would see it.
+      await setup.client.cancelCharge(key, created.id);
+      throw error;
     });
-  const saved = await recordCharge(tx, {
-    tenantId,
-    contactId: body.contactId,
-    appointmentId: body.appointmentId ?? null,
-    asaasPaymentId: created.id,
-    amountCents: body.amountCents,
-    description: body.description,
-    dueDate: body.dueDate,
-    invoiceUrl: created.invoiceUrl,
-    createdBy: tenant.userId,
-  });
-  await audit(tx, tenant, { entity: ENTITY, entityId: saved.id, action: AuditAction.create });
-  return saved;
+  return reply.code(HttpStatus.created).send(toView(saved));
 }
 
 async function cancelCharge(request: FastifyRequest, reply: FastifyReply, setup: PaymentsSetup) {

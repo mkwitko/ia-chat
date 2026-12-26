@@ -212,6 +212,25 @@ describe('patient payments (H-210)', () => {
     expect(calls.at(-1)?.url).toContain(`/payments/${paymentId(2)}`);
   });
 
+  it('a double click charges once; another description is another charge', async () => {
+    const before = calls.filter((c) => c.url.endsWith('/payments')).length;
+    const twice = { ...charge(), description: 'Clique duplo' };
+    const answers = await Promise.all([
+      call('POST', '/api/payments/charges', twice),
+      call('POST', '/api/payments/charges', twice),
+    ]);
+    const ids = answers.map((answer) => answer.json<{ id: string }>().id);
+    expect(ids[0]).toBe(ids[1]);
+    await call('POST', '/api/payments/charges', { ...twice, description: 'Outra' });
+    expect(calls.filter((c) => c.url.endsWith('/payments'))).toHaveLength(before + 2);
+  });
+
+  it('a charge that could not be saved is cancelled at Asaas', async () => {
+    const bad = { ...charge(), description: 'Sem salvar', appointmentId: randomUUID() };
+    expect((await call('POST', '/api/payments/charges', bad)).statusCode).toBeGreaterThan(399);
+    expect(calls.at(-1)).toMatchObject({ method: 'DELETE', key: SUB_KEY });
+  });
+
   it('acknowledges an unreadable body', async () => {
     expect((await webhook({ nope: true })).statusCode).toBe(HTTP_OK);
   });

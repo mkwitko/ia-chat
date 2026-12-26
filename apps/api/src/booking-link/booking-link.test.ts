@@ -115,6 +115,11 @@ describe('booking through the link', () => {
     expect(view).toMatchObject({ state: 'closed', booked: { serviceName: 'Avaliação' } });
     const second = await pub('book', { token, key: randomUUID(), serviceId, ...chosen(other) });
     expect(second.statusCode).toBe(410);
+    // Once its days are over it no longer says when the visit is.
+    await ctx.db.withTenant(tenantId, (tx) =>
+      tx.bookingLink.updateMany({ data: { expiresAt: new Date(Date.now() - DAY_MS) } }),
+    );
+    expect((await pub('view', { token })).json()).toMatchObject({ state: 'closed', booked: null });
   });
 
   it('turns a slot taken meanwhile into the agenda error', async () => {
