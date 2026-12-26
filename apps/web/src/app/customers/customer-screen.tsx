@@ -20,6 +20,7 @@ import { SaidFactsSection } from './customer-said-facts';
 import { ReadingsSection } from './customer-readings';
 import { ExamsSection } from './customer-exams';
 import { AnamnesisSection } from './customer-anamnesis';
+import { CustomerDataSection } from './customer-data';
 import { CustomerFacts } from './customer-facts-card';
 import { formatPhone } from '@/lib/phone';
 import { customerName, initialsOf } from './customer-format';
@@ -87,14 +88,11 @@ function Content({ customer }: Readonly<{ customer: CustomerDetail }>) {
         <MoreOptions flush label={Copy.moreLabel}>
           <Note>{Copy.autoStatus}</Note>
           <OriginSection customer={customer} />
-          <ConsentSection
-            customerId={customer.id}
-            optedOut={customer.optedOut}
-            entries={customer.consent}
-          />
+          <ConsentSection customer={customer} />
           <StageSection customerId={customer.id} stage={customer.stage} entries={customer.stages} />
         </MoreOptions>
       </div>
+      <CustomerDataSection customerId={customer.id} />
     </RiseBlock>
   );
 }

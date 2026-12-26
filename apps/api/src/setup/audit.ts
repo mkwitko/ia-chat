@@ -11,6 +11,9 @@ export const AuditAction = {
   accept: 'accept',
   /** Someone opened health data (H-81, anamnesis answers): who and when, never the content. */
   read: 'read',
+  /** A person's data was downloaded (RF-60) or erased for good (RF-61). */
+  export: 'export',
+  erase: 'erase',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
 

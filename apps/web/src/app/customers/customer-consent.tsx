@@ -7,14 +7,11 @@ import { dayTimeLabel } from './customer-format';
 import { useRecordConsent } from './customers-api';
 import { CustomerCopy as Copy } from './customers-copy';
 import { ConsentCategoryLabel, ConsentKindLabel, ConsentSourceLabel } from './customers-labels';
-import { ConsentKind, type ConsentEntry } from './customers-types';
+import { ConsentKind, type ConsentEntry, type CustomerDetail } from './customers-types';
 
 /** Opt-in / opt-out history. The owner can record an opt-out; only the client brings it back. */
-export function ConsentSection({
-  customerId,
-  optedOut,
-  entries,
-}: Readonly<{ customerId: string; optedOut: boolean; entries: readonly ConsentEntry[] }>) {
+export function ConsentSection({ customer }: Readonly<{ customer: CustomerDetail }>) {
+  const { id: customerId, optedOut, consent: entries } = customer;
   const record = useRecordConsent(customerId);
   function onClick() {
     confirmThen({ ...questionOf(Copy.optOutConfirm), confirm: Copy.optOutAction }, () => {

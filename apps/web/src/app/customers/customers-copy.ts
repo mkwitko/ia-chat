@@ -87,6 +87,20 @@ export const CustomerCopy = defineMessages({
     backToAuto: 'Voltar à situação automática',
     autoSaved: 'Situação automática de volta.',
     failed: 'Não conseguimos salvar. Tente de novo em instantes.',
+    dataLabel: 'Pedidos sobre os dados desta pessoa',
+    dataNote:
+      'Pela lei de proteção de dados (LGPD), o cliente pode pedir uma cópia dos dados dele ou pedir para apagar tudo.',
+    download: 'Baixar os dados',
+    downloadFile: 'dados-do-cliente.txt',
+    downloadFailed: 'Não conseguimos preparar o arquivo. Tente de novo em instantes.',
+    erase: 'Apagar este cliente',
+    eraseConfirm:
+      'Apagar este cliente para sempre? Somem o cadastro, as mensagens, as mídias, os exames e a anamnese. Ficam só os registros de atendimentos e pagamentos, sem o nome. Eventos antigos no Google Agenda ainda mostram o nome: apague por lá. Não dá para desfazer.',
+    eraseAction: 'Apagar para sempre',
+    erased: 'Cliente apagado.',
+    eraseUpcoming: 'Esta pessoa ainda tem um horário marcado. Cancele o horário antes de apagar.',
+    eraseFailed: 'Não conseguimos apagar tudo. Tente de novo em instantes.',
+    dataForbidden: 'Só o dono e o profissional podem fazer isso.',
   },
   [Locale.enUS]: {},
 });

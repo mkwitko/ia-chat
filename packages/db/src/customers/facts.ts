@@ -35,7 +35,7 @@ const newest = (...dates: (Date | null)[]): Date | null =>
  * panel and the assistant saw the message. One lateral aggregate per source, no N+1.
  */
 export async function loadFacts(tx: Tx, contactId?: string): Promise<ContactFacts[]> {
-  const only = contactId ? Prisma.sql`where c.id = ${contactId}::uuid` : Prisma.empty;
+  const only = contactId ? Prisma.sql`and c.id = ${contactId}::uuid` : Prisma.empty;
   const rows = await tx.$queryRaw<Row[]>`
     select c.id as "contactId", c.created_at as "createdAt",
       c.stage_override as "overrideStage", c.stage_override_at as "overrideAt",
@@ -58,7 +58,7 @@ export async function loadFacts(tx: Tx, contactId?: string): Promise<ContactFact
           and ap.starts_at > now()) as "nextAt",
         max(ap.updated_at) as "lastChangeAt"
       from appointments ap where ap.contact_id = c.id) a on true
-    ${only}`;
+    where c.erased_at is null ${only}`;
   return rows.map(toFacts);
 }
 

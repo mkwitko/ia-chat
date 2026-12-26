@@ -38,6 +38,8 @@ model Contact {
   preferredWeekdays Int[]          @default([]) @map("preferred_weekdays") @db.SmallInt
   /// H-221: the professional marked it personal; the assistant never answers it.
   personal          Boolean        @default(false)
+  /// H-254 (RF-61): the record was erased on request; nothing here identifies the person any more.
+  erasedAt          DateTime?      @map("erased_at") @db.Timestamptz
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
