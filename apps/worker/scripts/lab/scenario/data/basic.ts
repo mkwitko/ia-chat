@@ -10,6 +10,7 @@ import {
   Severity,
   type EvalScenarioInput,
 } from '../schema.ts';
+import { AFTER_INVITATION, AFTER_REMINDER } from './after-reminder.ts';
 import { HAND_BACK } from './handback.ts';
 import { PAY_LATER } from './pay-later.ts';
 import { modelTape, say, use } from './model-tape.ts';
@@ -178,4 +179,6 @@ export const BASIC_SCENARIOS = [
   ...CANCEL_VARIANTS,
   HAND_BACK,
   PAY_LATER,
+  AFTER_INVITATION,
+  AFTER_REMINDER,
 ];

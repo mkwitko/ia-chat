@@ -38,6 +38,12 @@ const PLACEHOLDER: Partial<Record<MessageType, string>> = {
 const NOT_TRANSCRIBED = '[áudio não transcrito]';
 const AUDIO_PREFIX = '[áudio transcrito] ';
 const PROFESSIONAL_PREFIX = '[o profissional respondeu] ';
+// H-247: reminders, waitlist offers and return messages; without them "quero!" answers nothing.
+const AUTOMATIC_PREFIX = '[mensagem automática do consultório] ';
+const AUTHOR_PREFIX: Partial<Record<MessageAuthor, string>> = {
+  [MessageAuthor.human]: PROFESSIONAL_PREFIX,
+  [MessageAuthor.system]: AUTOMATIC_PREFIX,
+};
 const ASSISTANT_ROLE = 'assistant';
 export interface AgentInput extends TenantAgentInput {
   contactId: string;
@@ -207,10 +213,7 @@ function toModelMessage(message: {
 }): ModelMessage | null {
   const spoken = message.type === MessageType.audio && message.text ? AUDIO_PREFIX : '';
   const text = spoken + (message.text ?? placeholder(message));
-  if (message.author === MessageAuthor.system || !text) return null;
+  if (!text) return null;
   if (message.author === MessageAuthor.patient) return { role: 'user', content: text };
-  return {
-    role: 'assistant',
-    content: message.author === MessageAuthor.human ? PROFESSIONAL_PREFIX + text : text,
-  };
+  return { role: 'assistant', content: (AUTHOR_PREFIX[message.author] ?? '') + text };
 }
