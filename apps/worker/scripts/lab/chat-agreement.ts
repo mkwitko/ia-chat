@@ -8,7 +8,7 @@ import {
 } from '@app/ai';
 import { gatewayDecider, type ChatLine } from '../../src/reschedule/decide.ts';
 import { acceptable } from '../../src/reschedule/job.ts';
-import { CASES, VISIT, type Case } from './data/agreement-cases.ts';
+import { CASES, VISIT, type Case } from './agreement-cases.ts';
 
 // H-258: does the real model read "pode sim" as an agreement only when it is one? A wrong yes
 // moves a real appointment. Fictitious conversations, no database. PAID, about US$ 0.02:
