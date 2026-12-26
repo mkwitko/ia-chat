@@ -1,5 +1,13 @@
 import { Category, parseStart, type EvalCase } from '@app/ai/lab';
-import { AppointmentCreator, type Db, type Tx } from '@app/db';
+import {
+  AppointmentCreator,
+  MessageAuthor,
+  MessageDirection,
+  MessageStatus,
+  MessageType,
+  type Db,
+  type Tx,
+} from '@app/db';
 import { labCellSchema, type LabCell } from '../cell.ts';
 import { clinicOf } from '../clinic.ts';
 import type { LabJob } from '../conversation.ts';
@@ -62,8 +70,36 @@ export async function seedInitial(
     const refs = new Map<string, string>();
     for (const item of initial.appointments)
       refs.set(item.ref, await appointment(tx, { seeded, cell, item }));
+    if (initial.automaticMessages.length > 0)
+      await automaticMessages(tx, { seeded, texts: initial.automaticMessages });
     return refs;
   });
+}
+
+/** The conversation exists before the patient writes: the reminder opened it. */
+async function automaticMessages(
+  tx: Tx,
+  { seeded, texts }: { seeded: SeededTenant; texts: readonly string[] },
+): Promise<void> {
+  const { tenantId, bsuid } = seeded;
+  const contact = await tx.contact.findFirstOrThrow({ where: { bsuid } });
+  const channel = await tx.channel.findFirstOrThrow();
+  const conversation = await tx.conversation.create({
+    data: { tenantId, channelId: channel.id, contactId: contact.id },
+  });
+  for (const text of texts)
+    await tx.message.create({
+      data: {
+        tenantId,
+        channelId: channel.id,
+        conversationId: conversation.id,
+        direction: MessageDirection.outbound,
+        author: MessageAuthor.system,
+        type: MessageType.text,
+        status: MessageStatus.sent,
+        text,
+      },
+    });
 }
 
 interface NewAppointment {

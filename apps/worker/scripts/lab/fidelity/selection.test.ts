@@ -97,8 +97,11 @@ describe('selectByImpact (H-174)', () => {
   });
 
   it('names a tag that no scenario covers yet', () => {
-    const { lines } = selectByImpact(BATTERY, ['apps/worker/src/agent/reschedule-tool.ts']);
-    expect(lines.join('\n')).toMatch(/sem cenário.*reschedule/i);
+    const file = 'apps/worker/src/agent/reschedule-tool.ts';
+    const { selected, lines } = selectByImpact(BATTERY, [file]);
+    expect(lines.join('\n')).not.toMatch(/sem cenário.*reschedule/i);
+    const without = BATTERY.filter((item) => !selected.includes(item));
+    expect(selectByImpact(without, [file]).lines.join('\n')).toMatch(/sem cenário.*reschedule/i);
   });
 
   it('the waitlist tool selects the waitlist scenario (H-187)', () => {
