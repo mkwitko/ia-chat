@@ -55,6 +55,7 @@ describe('planChosenOf', () => {
     subscribed: false,
     awaitingActivation: false,
     setupFeeDue: true,
+    trialAvailable: false,
   };
 
   it('is left out when nothing is charged', () => {

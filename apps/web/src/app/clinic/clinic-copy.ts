@@ -113,6 +113,9 @@ export const ActivateCopy = defineMessages({
       const discount = percent > 0 ? ` (com ${String(percent)}% de desconto da indicação)` : '';
       return `Ao ligar, cobramos o primeiro mês: ${formatCents(cents)}${discount}. O assistente começa a atender assim que o pagamento for confirmado.`;
     },
+    trial: (days: number, conversations: number) =>
+      `Ao ligar, começam os seus ${String(days)} dias grátis, com até ${String(conversations)} conversas. Sem cartão: você escolhe o plano depois.`,
+    trialDone: 'Pronto. O assistente está ligado e o seu teste grátis começou.',
     feeOpen:
       'Falta o pagamento da 1ª parcela da taxa de implantação. Assim que ele for confirmado, você pode ligar.',
     needsPlan: 'Escolha o plano em Conta › Assinatura para poder ligar.',

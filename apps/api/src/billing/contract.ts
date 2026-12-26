@@ -54,6 +54,16 @@ export const awaitingActivation = (row: TenantRow): boolean =>
   row.setupFeePaymentId !== null &&
   row.billingPaidDueDate === null;
 
+/**
+ * H-266: the 7 free days are still there: never turned on, never tried, nothing contracted. Whoever
+ * chose a plan first pays from the start, as before.
+ */
+export const trialAvailable = (row: Omit<TenantRow, 'plan'>): boolean =>
+  row.status === TenantStatus.setup &&
+  row.trialEndsAt === null &&
+  row.setupFeePaymentId === null &&
+  row.billingSubscriptionId === null;
+
 /** Courtesy account (owner, 03/12/2026): active with no subscription and no paid period ending. */
 export const complimentary = (row: TenantRow): boolean =>
   row.status === TenantStatus.active &&

@@ -1,5 +1,5 @@
 import type { EmailMessage } from './email-types.ts';
-import { DATA_RETENTION_DAYS, Reminder } from './trial.ts';
+import { DATA_RETENTION_DAYS, Reminder, TRIAL_DAYS } from './trial.ts';
 
 // Texts for the professional, in Brazilian Portuguese. No health data, no patient names.
 
@@ -40,11 +40,11 @@ export interface TrialEndedEmail {
   keptUntil: string;
 }
 
-/** RF-88: the assistant stopped; the data is kept. The subscription link comes with E-25. */
+/** RF-88: the assistant stopped; the data is kept. */
 export function trialEndedEmail({ to, panelUrl, keptUntil }: TrialEndedEmail): EmailMessage {
   return {
     to,
     subject: 'Seu teste grátis terminou',
-    text: `Os 14 dias de teste acabaram e o assistente foi desligado: ele não responde mais os seus pacientes.\n\nSeus dados ficam guardados por ${String(DATA_RETENTION_DAYS)} dias, até ${keptUntil}. A assinatura pelo painel chega em breve; para continuar antes disso, responda este e-mail.\n\nPainel: ${panelUrl}`,
+    text: `Os ${String(TRIAL_DAYS)} dias de teste acabaram e o assistente foi desligado: ele não responde mais os seus pacientes.\n\nSeus dados ficam guardados por ${String(DATA_RETENTION_DAYS)} dias, até ${keptUntil}. Para o assistente voltar, escolha o plano em Conta › Assinatura:\n${panelUrl}\n\nFicou com dúvida? Responda este e-mail.`,
   };
 }

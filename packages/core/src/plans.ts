@@ -26,7 +26,7 @@ export const PLANS = {
 
 /**
  * One-time setup fee (taxa de implantação; owner decision, 30/11/2026), charged once with the first
- * month when the client subscribes. There is no free trial: the client pays from day one.
+ * month when the client subscribes. The 7 free days (H-266) come before it.
  */
 export const SETUP_FEE = 49_700;
 

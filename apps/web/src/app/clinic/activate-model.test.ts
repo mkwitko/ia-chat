@@ -12,6 +12,10 @@ const billing = {
   awaitingActivation: true,
   firstMonthCents: 29_820,
   referralPercent: 40,
+  trialAvailable: false,
+  trialDays: 7,
+  trialConversations: 100,
+  documentSet: true,
 };
 
 describe('activate card (owner, 03/12/2026: the first month is charged on activation)', () => {
@@ -31,6 +35,18 @@ describe('activate card (owner, 03/12/2026: the first month is charged on activa
     expect(activateState(true, noPlan)).toEqual({ text: Copy.needsPlan, canTurnOn: false });
     const feeOpen = { ...billing, setupFeeDue: true, setupFeeOpen: true };
     expect(activateState(true, feeOpen)).toEqual({ text: Copy.feeOpen, canTurnOn: false });
+  });
+
+  it('the first time it starts the free days, once the CPF/CNPJ is there (H-266)', () => {
+    const fresh = {
+      ...billing,
+      awaitingActivation: false,
+      setupFeeDue: true,
+      trialAvailable: true,
+    };
+    expect(activateState(true, fresh)).toEqual({ text: Copy.trial(7, 100), canTurnOn: true });
+    const noDocument = { ...fresh, documentSet: false };
+    expect(activateState(true, noDocument)).toEqual({ text: Copy.needsDocument, canTurnOn: false });
   });
 
   it('says what the first month costs, with the referral discount', () => {

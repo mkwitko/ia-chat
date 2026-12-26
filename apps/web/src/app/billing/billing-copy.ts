@@ -11,6 +11,9 @@ export const PLAN_LABEL: Record<string, string> = {
   clinica: 'Clínica',
 };
 
+const dayOf = (iso: string) =>
+  new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
+
 // "R$ 197,00" reads as "R$ 197" on the plan cards.
 const NO_CENTS = /,00$/;
 
@@ -26,7 +29,7 @@ export const BillingCopy = defineMessages({
     status: {
       setup:
         'Falta o pagamento do primeiro mês. O assistente começa a atender assim que ele for confirmado.',
-      trial: 'Período de avaliação em andamento. Assine para o assistente seguir depois dele.',
+      trial: 'Teste grátis em andamento. Escolha o plano para o assistente seguir depois dele.',
       active: 'Assinatura ativa.',
       restricted:
         'O assistente está em modo restrito: ele só avisa o paciente que você responde em breve.',
@@ -47,6 +50,21 @@ export const BillingCopy = defineMessages({
     setupFee: (fee: { total: number; count: number }) =>
       `Taxa de implantação: ${formatCents(fee.total)}, uma vez só, em ${String(fee.count)} parcelas sem juros. Com ela, nossa equipe configura o assistente com você.`,
     setupToday: (each: number) => `Hoje: ${formatCents(each)} (1ª parcela)`,
+    trialFirst: (days: number) =>
+      `Você tem ${String(days)} dias grátis. Ligue o assistente em Meu consultório e escolha o plano depois: nada é cobrado antes disso.`,
+    trialUntil: (iso: string) => `Teste grátis até ${dayOf(iso)}`,
+    trialBody: (iso: string) =>
+      `Escolha o plano para o assistente continuar depois. Nada é cobrado antes de ${dayOf(iso)}.`,
+    trialOver: 'Seu teste grátis terminou',
+    trialOverBody: 'O assistente parou de responder. Escolha o plano para ele voltar.',
+    afterTrial: (each: number, iso: string) =>
+      `Em ${dayOf(iso)}: ${formatCents(each)} (1ª parcela) e a primeira mensalidade`,
+    afterTrialNow: (each: number) =>
+      `Agora: ${formatCents(each)} (1ª parcela) e a primeira mensalidade`,
+    afterTrialNext: (each: number) =>
+      `Um mês depois: ${formatCents(each)} (2ª parcela) e a mensalidade`,
+    firstBoth: (installment: number) =>
+      `Primeira cobrança: ${formatCents(installment)} (1ª parcela da implantação) e a mensalidade.`,
     setupNextMonth: (each: number) => `No mês que vem: ${formatCents(each)} (2ª parcela)`,
     setupMonthly: 'A mensalidade só começa quando você ligar o assistente.',
     guarantee: (days: number) =>

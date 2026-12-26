@@ -3,8 +3,12 @@ import { setupTerms } from '../../lib/plan-offer.ts';
 import './landing-blocks.css';
 
 // Risk removal. The guarantee days come from plans.ts through setupTerms(); no price is typed here.
-const { guaranteeDays } = setupTerms();
+const { guaranteeDays, trialDays } = setupTerms();
 const ITEMS = [
+  {
+    title: `${trialDays} dias grátis, sem cartão`,
+    text: 'O prazo começa quando o assistente liga. Você só escolhe o plano depois.',
+  },
   { title: 'Configuramos com o seu áudio', text: 'Você fala como atende, nós montamos o cadastro.' },
   { title: 'O mesmo número de WhatsApp', text: 'Seus clientes continuam falando com o mesmo número.' },
   { title: 'Você aprova antes de sair', text: 'No começo, nada é enviado sem o seu OK.' },

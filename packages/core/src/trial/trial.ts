@@ -1,8 +1,10 @@
 import { TenantStatusName } from './status.ts';
 
-// S-05 (spec 09): the free trial is over (owner decision, 30/11/2026: setup fee, no trial). No new
-// trial starts; a tenant already in one keeps its cap and its end date (the sweep ends it), and the
-// abandonment reminders still go to invited consultórios that have not finished the setup.
+// H-266 (owner, 26/12/2026): 7 free days, counted from "Ligar o assistente"; no card, once per
+// CPF/CNPJ. It ends in the sweep, by date; the cap bounds what a trial can cost. The abandonment
+// reminders go to invited consultórios that have not finished the setup.
+
+export const TRIAL_DAYS = 7;
 
 /** RF-88: data stays this long after the trial ends without a subscription. */
 export const DATA_RETENTION_DAYS = 30;
@@ -20,6 +22,8 @@ export interface TrialUsage {
 export function trialCapReached({ status, conversations }: TrialUsage): boolean {
   return status === TenantStatusName.trial && conversations >= TRIAL_CONVERSATION_CAP;
 }
+
+export const trialEnd = (start: Date): Date => new Date(start.getTime() + TRIAL_DAYS * MS_PER_DAY);
 
 export const trialExpired = (trialEndsAt: Date | null, now: Date): boolean =>
   trialEndsAt !== null && trialEndsAt.getTime() <= now.getTime();

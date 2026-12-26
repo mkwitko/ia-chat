@@ -16,13 +16,20 @@ export interface Billing {
   /** false: the server has no Asaas key; nothing can be charged. */
   enabled: boolean;
   plan: string;
-  /** setup: no first payment yet (the assistant waits); trial: legacy, until its end date. */
+  /** setup: no first payment yet (the assistant waits); trial: the free days (H-266). */
   status: 'setup' | 'trial' | 'active' | 'restricted' | 'cancelled';
   subscribed: boolean;
   /** Courtesy account: active with nothing to charge; no plan choice, no cancel. */
   complimentary: boolean;
   /** H-183: ISO end of the courtesy plan, or null. */
   planEndsAt: string | null;
+  /** H-266: "Ligar o assistente" starts the free days, with nothing to pay. */
+  trialAvailable: boolean;
+  trialDays: number;
+  /** Conversations the free days include. */
+  trialConversations: number;
+  /** ISO end of the free days, once started. */
+  trialEndsAt: string | null;
   documentSet: boolean;
   /** ISO date of the oldest unpaid invoice, or null. */
   overdueSince: string | null;

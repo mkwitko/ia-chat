@@ -7,6 +7,8 @@ import {
   SETUP_FEE_INSTALLMENT,
   SETUP_FEE_INSTALLMENTS,
   SETUP_GUARANTEE_BUSINESS_DAYS,
+  TRIAL_CONVERSATION_CAP,
+  TRIAL_DAYS,
 } from '@app/core';
 import { formatBrl, formatBrlShort, formatCount } from './money.ts';
 import { FEATURED_PLAN, PLAN_NAMES, PLAN_ORDER } from './plans-view.ts';
@@ -134,6 +136,9 @@ export interface SetupTerms {
   installment: string;
   installments: string;
   guaranteeDays: string;
+  /** H-266: the free days and the conversations they include. */
+  trialDays: string;
+  trialConversations: string;
   /** "R$ 0,40" (Essencial and Consultório) and "R$ 0,35" (Pro and Clínica). */
   overageLow: string;
   overageHigh: string;
@@ -145,6 +150,8 @@ export function setupTerms(): SetupTerms {
     installment: formatBrl(SETUP_FEE_INSTALLMENT),
     installments: String(SETUP_FEE_INSTALLMENTS),
     guaranteeDays: String(SETUP_GUARANTEE_BUSINESS_DAYS),
+    trialDays: String(TRIAL_DAYS),
+    trialConversations: String(TRIAL_CONVERSATION_CAP),
     overageLow: formatBrl(PLANS[PlanId.essencial].overageCents),
     overageHigh: formatBrl(PLANS[PlanId.pro].overageCents),
   };

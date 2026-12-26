@@ -41,7 +41,12 @@ type BillingFacts = Pick<
   Billing,
   'enabled' | 'subscribed' | 'complimentary' | 'setupFeeDue' | 'setupFeeOpen' | 'awaitingActivation'
 > &
-  Pick<Billing, 'firstMonthCents' | 'referralPercent'>;
+  Pick<Billing, 'firstMonthCents' | 'referralPercent'> &
+  Pick<Billing, 'trialAvailable' | 'trialDays' | 'trialConversations' | 'documentSet'>;
+
+/** Read before the refetch: the billing the button was tapped with. */
+export const activatedText = (billing: Pick<Billing, 'trialAvailable'> | undefined): string =>
+  billing?.trialAvailable ? Copy.trialDone : Copy.done;
 
 /** What the card says, and whether the button works, given the setup and the billing. */
 export function activateState(
@@ -51,6 +56,10 @@ export function activateState(
   if (!ready) return { text: Copy.notReady, canTurnOn: false };
   if (!billing?.enabled || billing.subscribed || billing.complimentary)
     return { text: Copy.ready, canTurnOn: true };
+  if (billing.trialAvailable)
+    return billing.documentSet
+      ? { text: Copy.trial(billing.trialDays, billing.trialConversations), canTurnOn: true }
+      : { text: Copy.needsDocument, canTurnOn: false };
   if (billing.setupFeeOpen) return { text: Copy.feeOpen, canTurnOn: false };
   if (billing.setupFeeDue && !billing.awaitingActivation)
     return { text: Copy.needsPlan, canTurnOn: false };

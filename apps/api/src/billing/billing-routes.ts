@@ -7,6 +7,8 @@ import {
   SETUP_FEE_INSTALLMENTS,
   SETUP_GUARANTEE_BUSINESS_DAYS,
   subscriptionCents,
+  TRIAL_CONVERSATION_CAP,
+  TRIAL_DAYS,
   type BillingProvider,
 } from '@app/core';
 import { ReferralState, SetupFee } from '@app/db';
@@ -18,7 +20,7 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 import { tenantOf } from '../setup/guarded.ts';
 import { cancelSubscription, changePlan } from './manage.ts';
 import { activate } from './activate.ts';
-import { awaitingActivation, complimentary } from './contract.ts';
+import { awaitingActivation, complimentary, trialAvailable } from './contract.ts';
 import { oneAtATime } from './one-at-a-time.ts';
 import { subscribe } from './subscribe.ts';
 
@@ -71,6 +73,11 @@ function readBilling(request: FastifyRequest, enabled: boolean) {
       complimentary: complimentary(row),
       /** H-183: when the courtesy plan ends (the panel warns from 7 days before), or null. */
       planEndsAt: row.planEndsAt,
+      /** H-266: "Ligar o assistente" starts the free days; then, when they end. */
+      trialAvailable: trialAvailable(row),
+      trialDays: TRIAL_DAYS,
+      trialConversations: TRIAL_CONVERSATION_CAP,
+      trialEndsAt: row.trialEndsAt,
       documentSet: row.document !== null,
       overdueSince: row.billingOverdueSince,
       invoiceUrl: row.billingInvoiceUrl,

@@ -7,10 +7,12 @@ import { ErrorCode, HttpStatus } from '../http.ts';
 /**
  * H-114 (owner, 07/12/2026): no AI before the setup fee. Open once the fee's first installment is
  * paid (`paid`), the fee is waived, or the tenant is active (paying, or a courtesy account the
- * operator opened).
+ * operator opened). H-266: and during the 7 free days, whose conversations are capped.
  */
 export const aiAllowed = (row: { setupFee: SetupFee; status: TenantStatus }): boolean =>
-  row.setupFee !== SetupFee.due || row.status === TenantStatus.active;
+  row.setupFee !== SetupFee.due ||
+  row.status === TenantStatus.active ||
+  row.status === TenantStatus.trial;
 
 const aiAccess: preHandlerAsyncHookHandler = async (request, reply) => {
   const tenant = request.tenant;

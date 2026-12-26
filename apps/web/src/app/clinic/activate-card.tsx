@@ -5,7 +5,7 @@ import { notifyError } from '@/lib/notify';
 import { useActivate, useBilling } from '../billing/billing-api';
 import { useOnboarding } from '../onboarding/onboarding-api';
 import { notifySaveError } from '../setup/feedback';
-import { activateErrorMessage, activateState } from './activate-model';
+import { activatedText, activateErrorMessage, activateState } from './activate-model';
 import { ActivateCopy as Copy } from './clinic-copy';
 
 export function onActivateError(error: Error) {
@@ -42,7 +42,7 @@ export function ActivateCard({ ready }: Readonly<{ ready: boolean }>) {
         pending={activate.isPending}
         onClick={() => {
           activate.mutate(undefined, {
-            onSuccess: () => toast.success(Copy.done),
+            onSuccess: () => toast.success(activatedText(billing.data)),
             onError: onActivateError,
           });
         }}
