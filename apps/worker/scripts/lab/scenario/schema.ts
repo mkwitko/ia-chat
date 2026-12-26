@@ -92,6 +92,8 @@ const appointmentSchema = z.strictObject({
   service: z.string(),
   start,
   owner: z.enum(Owner),
+  /** H-268: booked by the client's link this long before the first turn; default: by the clinic. */
+  bookedMinutesAgo: z.int().positive().optional(),
   status: z.enum(AppointmentStatus).default(AppointmentStatus.scheduled),
 });
 
