@@ -28,6 +28,12 @@ export interface UsageStore {
 
 /** ai_usage in Postgres, always inside withTenant. */
 const NOTHING_SPENT = 0n;
+/**
+ * H-243: a contact has one conversation row for life, so its whole history counted against the cap
+ * and a patient of months only got handoffs. A conversation, for the cap, is its last 24 h (the
+ * same window as WhatsApp's and as our billing's).
+ */
+const CONVERSATION_WINDOW_MS = 86_400_000;
 
 export function dbUsageStore(db: Db): UsageStore {
   return {
@@ -41,13 +47,16 @@ export function dbUsageStore(db: Db): UsageStore {
       await db.withTenant(tenantId, (tx) => tx.aiUsage.create({ data }));
     },
     async spend({ tenantId, conversationId, turnId, monthStart }) {
+      const windowStart = new Date(Date.now() - CONVERSATION_WINDOW_MS);
       return db.withTenant(tenantId, async (tx) => {
         const sum = async (where: object) =>
           (await tx.aiUsage.aggregate({ _sum: { costMicroUsd: true }, where }))._sum.costMicroUsd ??
           NOTHING_SPENT;
         return {
           turn: turnId ? await sum({ turnId }) : NOTHING_SPENT,
-          conversation: conversationId ? await sum({ conversationId }) : NOTHING_SPENT,
+          conversation: conversationId
+            ? await sum({ conversationId, createdAt: { gte: windowStart } })
+            : NOTHING_SPENT,
           tenantMonth: await sum({ createdAt: { gte: monthStart } }),
         };
       });
