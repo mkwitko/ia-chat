@@ -39,7 +39,7 @@ const newInvite = async (practiceName = PRACTICE) =>
   (await post(BASE, { practiceName })).json<InviteBody>();
 const tokenOf = (link: string | null) => link?.split('/').pop() ?? '';
 const readInvite = (token: string) =>
-  ctx.app.inject({ method: 'GET', url: `/api/invites/${token}` });
+  ctx.app.inject({ method: 'POST', url: '/api/invites/read', payload: { token } });
 const cookieFor = (token: string) => `${INVITE_COOKIE}=${token}`;
 
 describe('operator invites', () => {

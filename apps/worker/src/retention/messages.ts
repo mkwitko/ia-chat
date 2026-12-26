@@ -86,6 +86,16 @@ async function redactTenant(tenant: Tenant): Promise<RetentionResult> {
       data: { summary: null, summaryUntil: null },
     }),
   );
+  // Drafts and proposals repeat what was said: they go with the texts.
+  await deps.db.withTenant(tenantId, (tx) =>
+    tx.turn.updateMany({
+      where: {
+        conversation: { lastMessageAt: { lt: cutoff } },
+        OR: [{ draftText: { not: null } }, { proposal: { not: Prisma.DbNull } }],
+      },
+      data: { draftText: null, proposal: Prisma.DbNull },
+    }),
+  );
   const rawCutoff = new Date(deps.now.getTime() - RAW_WEBHOOK_DAYS * MS_PER_DAY);
   await deps.db.withTenant(tenantId, (tx) =>
     tx.inboundEvent.deleteMany({ where: { receivedAt: { lt: rawCutoff } } }),

@@ -20,6 +20,7 @@ import type { Notice } from '../notify/reasons.ts';
 
 const EVERY_15_MINUTES = '*/15 * * * *';
 const RECONCILED = 'calendar reconcile done';
+const SWEEP_FAILED = 'calendar reconcile failed for a tenant';
 const NOTICE_REASON = 'calendar_sync_failed';
 
 export const CALENDAR_NOTICE: Notice = {
@@ -34,8 +35,22 @@ export interface CalendarSweepDeps {
   db: Db;
   resolver: CalendarResolver;
   deliver: Deliver;
+  failed?: (tenantId: string, error: unknown) => void;
   /** Tests and one-off runs: only this tenant. */
   onlyTenantId?: string;
+}
+
+async function sweepOne(deps: CalendarSweepDeps, tenantId: string): Promise<ReconcileResult> {
+  const result = await reconcileCalendar(deps.db, {
+    tenantId,
+    calendars: () => deps.resolver(tenantId),
+  });
+  if (result.exhausted > 0)
+    await deps.deliver(tenantId, CALENDAR_NOTICE, {
+      reason: NOTICE_REASON,
+      count: result.exhausted,
+    });
+  return result;
 }
 
 export async function sweepCalendars(deps: CalendarSweepDeps): Promise<ReconcileResult> {
@@ -48,12 +63,11 @@ export async function sweepCalendars(deps: CalendarSweepDeps): Promise<Reconcile
     select: { id: true },
   });
   for (const { id } of tenants) {
-    const result = await reconcileCalendar(deps.db, {
-      tenantId: id,
-      calendars: () => deps.resolver(id),
+    // One business that fails never stops the ones after it; its next chance is in 15 minutes.
+    const result = await sweepOne(deps, id).catch((error: unknown) => {
+      deps.failed?.(id, error);
+      return emptyReconcile();
     });
-    if (result.exhausted > 0)
-      await deps.deliver(id, CALENDAR_NOTICE, { reason: NOTICE_REASON, count: result.exhausted });
     total.synced += result.synced;
     total.failed += result.failed;
     total.exhausted += result.exhausted;
@@ -78,7 +92,10 @@ export async function startCalendarReconcile(wiring: CalendarReconcileWiring): P
   const resolver = createCalendarResolver({ db, config: google, alert });
   await boss.schedule(CALENDAR_RECONCILE_QUEUE.name, EVERY_15_MINUTES);
   await boss.work(CALENDAR_RECONCILE_QUEUE.name, async () => {
-    const result = await sweepCalendars({ db, resolver, deliver });
+    const failed = (tenantId: string, error: unknown) => {
+      log({ tenantId, err: error }, SWEEP_FAILED);
+    };
+    const result = await sweepCalendars({ db, resolver, deliver, failed });
     if (Object.values(result).some(Boolean)) log(result, RECONCILED);
   });
 }

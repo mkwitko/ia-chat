@@ -108,11 +108,8 @@ async function edit(request: FastifyRequest, reply: FastifyReply) {
   if (!params.success) return notFound(reply);
   const { tenant, body } = input;
   const changed = await tenant.withTenant(async (tx) => {
-    const before = await tx.contact.findUnique({
-      where: { id: params.data.id },
-      select: { name: true, origin: true, originRef: true, email: true },
-    });
-    if (!before) return false;
+    const found = await tx.contact.count({ where: { id: params.data.id } });
+    if (found === 0) return false;
     await tx.contact.update({
       where: { id: params.data.id },
       data: {
@@ -126,8 +123,8 @@ async function edit(request: FastifyRequest, reply: FastifyReply) {
       entity: ENTITY,
       entityId: params.data.id,
       action: AuditAction.update,
-      before,
-      after: { ...before, ...body },
+      // The log is append-only and outlives the record: which fields changed, never the values.
+      after: { changed: Object.keys(body) },
     });
     return true;
   });

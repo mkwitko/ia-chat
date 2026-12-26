@@ -6,6 +6,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 const ALGORITHM = 'aes-256-gcm';
 const KEY_BYTES = 32;
 const IV_BYTES = 12;
+const TAG_BYTES = 16;
 const VERSION = 'v1';
 const SEPARATOR = '.';
 const ENCODING = 'base64url';
@@ -32,7 +33,9 @@ export function decryptToken(stored: string, key: string): string {
   const [version, iv, tag, body] = parts;
   if (parts.length !== PARTS || version !== VERSION || !iv || !tag || !body)
     throw new Error(BAD_TOKEN);
-  const decipher = createDecipheriv(ALGORITHM, keyBytes(key), Buffer.from(iv, ENCODING));
+  const decipher = createDecipheriv(ALGORITHM, keyBytes(key), Buffer.from(iv, ENCODING), {
+    authTagLength: TAG_BYTES,
+  });
   decipher.setAuthTag(Buffer.from(tag, ENCODING));
   const plain = Buffer.concat([decipher.update(Buffer.from(body, ENCODING)), decipher.final()]);
   return plain.toString('utf8');

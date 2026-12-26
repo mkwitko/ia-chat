@@ -31,8 +31,8 @@ const fieldsSchema = z.object({
 type Fields = z.infer<typeof fieldsSchema>;
 
 export function registerReadingRoutes(app: FastifyInstance): void {
-  app.get(READINGS_PATH, { preHandler: requireTenant() }, list);
-  // CPF and birth date go into the record by the owner or the professional only (conservative).
+  // CPF and birth date are read and saved by the owner or the professional only (conservative).
+  app.get(READINGS_PATH, { preHandler: requireTenant(Permission.agendaManage) }, list);
   app.post(ITEM_PATH, { preHandler: requireTenant(Permission.agendaManage) }, decide);
   registerExamRoutes(app);
 }

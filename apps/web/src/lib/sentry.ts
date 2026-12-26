@@ -4,7 +4,8 @@ import * as Sentry from '@sentry/react';
 // server (packages/observability/src/scrub.ts), kept local because the web does not import packages.
 
 const REDACTED = '[redacted]';
-const QUERY_SEPARATOR = '?';
+// The query and the fragment can carry a link's secret.
+const AFTER_PATH = /[?#]/;
 const WHITESPACE_RUNS = /(\s+)/;
 const AT_SIGN = '@';
 const PHONE_DIGITS = /(?<![\w-])\+?\d{10,15}(?![\w-])/g;
@@ -44,7 +45,7 @@ export function scrubWebEvent(event: Sentry.ErrorEvent): Sentry.ErrorEvent {
       })),
     }),
     ...(request?.url && {
-      request: { url: maskText(request.url.split(QUERY_SEPARATOR)[0] ?? '') },
+      request: { url: maskText(request.url.split(AFTER_PATH)[0] ?? '') },
     }),
   };
 }

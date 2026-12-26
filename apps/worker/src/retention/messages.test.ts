@@ -66,6 +66,9 @@ async function seed(idleDays: number) {
         media: { mediaId: 'm', mime: 'audio/ogg', state: 'stored', key: KEY(tenantId, audio.id) },
       },
     });
+    await tx.turn.create({
+      data: { tenantId, conversationId: conversation.id, version: 1, draftText: SECRET },
+    });
     return { text: text.id, audio: audio.id };
   });
   return { tenantId, ...messageIds };
@@ -98,6 +101,8 @@ describe('message text retention (H-34)', () => {
       tx.conversation.findFirstOrThrow(),
     );
     expect(conversation.summary).toBeNull();
+    const turn = await db.withTenant(a.tenantId, (tx) => tx.turn.findFirstOrThrow());
+    expect(turn.draftText).toBeNull();
   });
 
   it('keeps a conversation whose last message is inside the period, even its old messages', async () => {

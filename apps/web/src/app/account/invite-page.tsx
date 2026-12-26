@@ -34,7 +34,7 @@ export function InvitePage() {
   const { token = '' } = useParams();
   const invite = useQuery({
     queryKey: ['/api/invites', token],
-    queryFn: () => api<PublicInvite>(`/api/invites/${encodeURIComponent(token)}`),
+    queryFn: () => api<PublicInvite>('/api/invites/read', { method: 'POST', body: { token } }),
     retry: false,
     // Reading the link also sets the sign-up cookie; never serve it from a stale cache.
     staleTime: 0,

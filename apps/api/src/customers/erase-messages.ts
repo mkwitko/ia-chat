@@ -11,6 +11,7 @@ import { notFound, tenantOf } from '../setup/guarded.ts';
 // RF-61 (spec 06): a data-subject request to erase what the contact wrote. Text, media (the R2
 // objects too), image readings, anamnesis answers and conversation summaries go; author, type, time and status stay,
 // like the retention job (H-34). The audit entry names only the contact.
+// Owner and professional only: it cannot be undone.
 // DELETE /api/customers/:id/messages -> 204
 
 const PATH = '/api/customers/:id/messages';
@@ -21,7 +22,7 @@ const params = z.object({ id: z.uuid() });
 export type EraseStore = Pick<MediaStore, 'delete'> | undefined;
 
 export function registerEraseMessagesRoute(app: FastifyInstance, store: EraseStore): void {
-  const guard = { preHandler: requireTenant(Permission.customersUpdate) };
+  const guard = { preHandler: requireTenant(Permission.agendaManage) };
   app.delete(PATH, guard, (request, reply) => erase(request, reply, store));
 }
 
@@ -48,6 +49,11 @@ async function erase(request: FastifyRequest, reply: FastifyReply, store: EraseS
     await tx.message.updateMany({
       where: { id: { in: rows.map((row) => row.id) } },
       data: { text: null, media: Prisma.DbNull, redactedAt: new Date() },
+    });
+    // The draft and the proposal repeat what the client said.
+    await tx.turn.updateMany({
+      where: { conversation: { contactId } },
+      data: { draftText: null, proposal: Prisma.DbNull },
     });
     await tx.imageReading.deleteMany({ where: { contactId } });
     // H-81: the anamnesis answers are health data the client gave; they go with the request.

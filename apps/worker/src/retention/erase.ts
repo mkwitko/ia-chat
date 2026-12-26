@@ -142,6 +142,12 @@ export async function eraseTenant(db: Db, { tenantId, now, store }: Erasure): Pr
       document: null,
       billingInvoiceUrl: null,
       onboardingProgress: {},
+      businessProfile: {},
+      leadFollowUpText: null,
+      recoveryTexts: {},
+      autoMessages: {},
+      assistantName: ANONYMIZED_NAME,
+      referralCode: null,
       dataDeletedAt: now,
     },
   });

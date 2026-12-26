@@ -13,16 +13,19 @@ import {
 // M-05 (H-61): customers and results by role. The receptionist reads and updates customers,
 // never exports, and does not read results.
 
+const NO_CONTENT = 204;
+
 let ctx: TestContext;
 let owner: string;
 let professional: string;
 let receptionist: string;
 let contactId: string;
+let tenantId: string;
 
 beforeAll(async () => {
   ctx = await startTestApp();
   owner = await signUpVerified(ctx);
-  const tenantId = await createTenant(ctx, owner);
+  tenantId = await createTenant(ctx, owner);
   professional = await joinAs(ctx, { ownerCookie: owner, tenantId, role: Role.professional });
   receptionist = await joinAs(ctx, { ownerCookie: owner, tenantId, role: Role.receptionist });
   contactId = await ctx.db.withTenant(tenantId, async (tx) => {
@@ -35,7 +38,7 @@ beforeAll(async () => {
 afterAll(() => ctx.app.close());
 
 interface Call {
-  method: 'GET' | 'PATCH';
+  method: 'GET' | 'PATCH' | 'DELETE';
   url: string;
   cookie: string;
   payload?: object;
@@ -80,6 +83,26 @@ describe('customers and results routes by role', () => {
         payload: { name: 'Cliente Novo' },
       }),
     ).toBe(HttpStatus.ok);
+  });
+
+  it('keeps erasing a history and reading a CPF from the receptionist (H-252)', async () => {
+    const readings = `/api/customers/${contactId}/readings`;
+    const messages = `/api/customers/${contactId}/messages`;
+    const as = (cookie: string) =>
+      Promise.all([
+        status({ method: 'GET', url: readings, cookie }),
+        status({ method: 'DELETE', url: messages, cookie }),
+      ]);
+    expect(await as(receptionist)).toEqual([HttpStatus.forbidden, HttpStatus.forbidden]);
+    expect(await as(professional)).toEqual([HttpStatus.ok, NO_CONTENT]);
+  });
+
+  it('audits which fields changed, never their values', async () => {
+    const audits = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.auditLog.findMany({ where: { entityId: contactId } }),
+    );
+    expect(JSON.stringify(audits)).toContain('"changed":["name"]');
+    expect(JSON.stringify(audits)).not.toContain('Cliente');
   });
 
   it('shows results to the owner and the professional, not to the receptionist', async () => {
