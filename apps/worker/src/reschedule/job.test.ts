@@ -12,6 +12,7 @@ import {
   type Tx,
 } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NotifyReason } from '../notify/reasons.ts';
 import { messagesToArm } from './arm.ts';
 import { rescheduleInput, type ChatDecider, type Decision } from './decide.ts';
 import { NOTHING, runChatReschedule } from './job.ts';
@@ -169,11 +170,11 @@ describe('the professional reschedules in the chat (H-227)', () => {
       tx.contact.create({ data: { tenantId, bsuid: 'BR.H227B', name: 'Outra Teste' } }),
     );
     await book(at('08:30'), other.id);
-    const tellFailed = vi.fn();
+    const tell = vi.fn();
     const target = { tenantId, conversationId, at: armedAt };
-    const outcome = await runChatReschedule({ db, decide: fake(agreed()), tellFailed }, target);
+    const outcome = await runChatReschedule({ db, decide: fake(agreed()), tell }, target);
     expect(outcome).toBe(ChatRescheduleOutcome.failed);
-    expect(tellFailed).toHaveBeenCalledWith(tenantId, conversationId);
+    expect(tell).toHaveBeenCalledWith(target, NotifyReason.chatMoveFailed);
     expect(await liveTimes()).toEqual([at('09:20')]);
     const rows = await inTenant((tx) => tx.chatReschedule.findMany());
     expect(rows).toMatchObject([{ outcome: ChatRescheduleOutcome.failed, toAppointmentId: null }]);

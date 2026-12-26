@@ -1,12 +1,11 @@
 import { InboundKind, type InboundEvent } from '@app/channels';
-import { AppointmentStatus, ConversationControl, MessageAuthor, type Tx } from '@app/db';
+import { ConversationControl, MessageAuthor, type Tx } from '@app/db';
 
 // H-227: which stored messages of a batch start the wait for "was a new time agreed?".
 // H-258: the patient's "pode sim" too. It may come long after the professional's question, when the
 // check that question armed is over and saw only a proposal.
 
 const AGREEMENT_MS = 172_800_000;
-const LIVE = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
 
 export interface Armed {
   conversationId: string;
@@ -37,7 +36,7 @@ export async function messagesToArm(
   return rows.map((row) => ({ conversationId: row.conversationId, at: row.createdAt }));
 }
 
-/** The professional has the conversation, wrote in it lately, and there is a visit to move. */
+/** The professional has the conversation and wrote in it lately; never a personal contact. */
 const talkingToHuman = (now: Date) => ({
   control: ConversationControl.human,
   messages: {
@@ -46,5 +45,5 @@ const talkingToHuman = (now: Date) => ({
       createdAt: { gte: new Date(now.getTime() - AGREEMENT_MS) },
     },
   },
-  contact: { appointments: { some: { status: { in: LIVE }, startsAt: { gt: now } } } },
+  contact: { personal: false },
 });

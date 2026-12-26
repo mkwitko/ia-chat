@@ -11,6 +11,8 @@ export const NotifyReason = {
   reminderMove: 'reminder_move',
   /** H-258: a new time agreed in the chat did not fit the agenda. */
   chatMoveFailed: 'chat_move_failed',
+  chatBooked: 'chat_booked',
+  chatBookFailed: 'chat_book_failed',
   usageWarning: 'usage_warning',
   usageFull: 'usage_full',
   waitlistSlot: 'waitlist_slot',
@@ -65,6 +67,14 @@ const COPY: Record<NotifyReason, Copy> = {
   chat_move_failed: {
     title: 'O horário combinado não coube na agenda',
     body: 'Você combinou um novo horário na conversa, mas ele já está ocupado. O agendamento continua no horário antigo.',
+  },
+  chat_booked: {
+    title: 'Horário marcado pela conversa',
+    body: 'Você combinou um horário com um paciente e ele já está na agenda. Toque para conferir ou desfazer.',
+  },
+  chat_book_failed: {
+    title: 'O horário combinado já está ocupado',
+    body: 'Você combinou um horário na conversa, mas já há outro compromisso nele. Nada foi marcado: confira a agenda.',
   },
   draft_pending: {
     title: 'Rascunho para aprovar',
