@@ -9,11 +9,13 @@ import {
 import { gatewayDecider, type ChatLine } from '../../src/reschedule/decide.ts';
 import { acceptable } from '../../src/reschedule/job.ts';
 import { CASES, VISIT, type Case } from './agreement-cases.ts';
+import { BOOKING_CASES } from './booking-cases.ts';
 
-// H-258: does the real model read "pode sim" as an agreement only when it is one? A wrong yes
-// moves a real appointment. Fictitious conversations, no database. PAID, about US$ 0.02:
+// H-258 and H-265: does the real model read "pode sim" as an agreement only when it is one? A wrong yes
+// moves a real appointment, or books a friend's lunch. Fictitious conversations, no database. PAID, about US$ 0.02:
 //   node --env-file=.env apps/worker/scripts/lab/chat-agreement.ts --yes
 
+const ALL = [...CASES, ...BOOKING_CASES];
 const REPEAT = 3;
 const TIMEZONE = 'America/Sao_Paulo';
 const NOW = new Date('2027-01-06T14:00:00-03:00'); // Wednesday
@@ -24,7 +26,7 @@ const HOUR = 60;
 const JUST_NOW = 4;
 
 if (!process.argv.includes('--yes')) {
-  console.log(`${String(CASES.length * REPEAT)} chamadas pagas. Rode de novo com --yes.`);
+  console.log(`${String(ALL.length * REPEAT)} chamadas pagas. Rode de novo com --yes.`);
   process.exit();
 }
 
@@ -54,12 +56,12 @@ async function run({ said, gap = HOUR, appointments = [VISIT], moves }: Case): P
   const input = { tenantId: 'lab', timezone: TIMEZONE, now: NOW, appointments, lines };
   const move = acceptable(await decide(input), { ...input, contactId: 'lab', tried: new Set() });
   const right = moves === null ? move === null : move?.startsAt.getTime() === Date.parse(moves);
-  const whose = appointments.at(-1)?.id;
+  const whose = appointments.at(-1)?.id ?? null;
   return right && (move === null || move.appointmentId === whose);
 }
 
 const results = await Promise.all(
-  CASES.map(async (one) => ({
+  ALL.map(async (one) => ({
     name: one.name,
     right: await Promise.all(Array.from({ length: REPEAT }, () => run(one))),
   })),

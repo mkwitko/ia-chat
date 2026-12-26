@@ -18,7 +18,8 @@ export type RescheduleOutcome = (typeof RescheduleOutcome)[keyof typeof Reschedu
 export interface ChatRescheduleView {
   id: string;
   outcome: RescheduleOutcome;
-  fromStartsAt: string;
+  /** Null: a new visit was booked (H-265). */
+  fromStartsAt: string | null;
   toStartsAt: string;
   at: string;
   undoable: boolean;
@@ -31,8 +32,14 @@ export const RescheduleCopy = defineMessages({
     failed: (name: string, to: string) =>
       `Não consegui remarcar ${name} para ${to}: o horário já está ocupado. Remarque pela agenda.`,
     undone: (name: string, from: string) => `Remarcação desfeita: ${name} voltou para ${from}.`,
+    booked: (name: string, to: string) =>
+      `Marquei ${name} para ${to}, como vocês combinaram na conversa.`,
+    bookFailed: (name: string, to: string) =>
+      `Não marquei ${name} para ${to}: já há outro compromisso nesse horário. Marque pela agenda.`,
+    bookUndone: (name: string, to: string) => `Marcação desfeita: ${name} saiu de ${to}.`,
     undo: 'Desfazer',
     done: 'Pronto. Voltou para o horário anterior.',
+    bookingDone: 'Pronto. O horário saiu da agenda.',
     taken: 'O horário anterior já foi ocupado. Remarque pela agenda.',
     undoFailed: 'Não foi possível desfazer.',
   },
@@ -48,9 +55,16 @@ const WHEN = new Intl.DateTimeFormat(locale, {
 });
 const CONFLICT = 409;
 
+const BOOKING_TEXT = {
+  [RescheduleOutcome.moved]: RescheduleCopy.booked,
+  [RescheduleOutcome.failed]: RescheduleCopy.bookFailed,
+  [RescheduleOutcome.undone]: RescheduleCopy.bookUndone,
+} satisfies Record<RescheduleOutcome, (name: string, to: string) => string>;
+
 function textOf(item: ChatRescheduleView, name: string): string {
-  const from = WHEN.format(new Date(item.fromStartsAt));
   const to = WHEN.format(new Date(item.toStartsAt));
+  if (item.fromStartsAt === null) return BOOKING_TEXT[item.outcome](name, to);
+  const from = WHEN.format(new Date(item.fromStartsAt));
   switch (item.outcome) {
     case RescheduleOutcome.moved:
       return RescheduleCopy.moved(name, from, to);
@@ -96,7 +110,10 @@ export function RescheduleNotice({ conversationId, name, item }: Readonly<Notice
           onClick={() => {
             if (!ensureOnline()) return;
             undo.mutate(item.id, {
-              onSuccess: () => toast(RescheduleCopy.done),
+              onSuccess: () =>
+                toast(
+                  item.fromStartsAt === null ? RescheduleCopy.bookingDone : RescheduleCopy.done,
+                ),
               onError: (error) => {
                 const taken = error instanceof ApiError && error.status === CONFLICT;
                 notifyError(taken ? RescheduleCopy.taken : RescheduleCopy.undoFailed);

@@ -4,6 +4,7 @@
 
 enum ChatRescheduleOutcome {
   moved
+  /// H-265: or booked, when there was no visit to move.
   /// The new time collided with another appointment: nothing changed.
   failed
   /// The professional tapped "Desfazer": the appointment went back to the old time.
@@ -15,11 +16,11 @@ model ChatReschedule {
   tenantId          String                @map("tenant_id") @db.Uuid
   conversationId    String                @map("conversation_id") @db.Uuid
   contactId         String                @map("contact_id") @db.Uuid
-  /// The appointment that was moved (cancelled by the move).
-  fromAppointmentId String                @map("from_appointment_id") @db.Uuid
+  /// The appointment that was moved (cancelled by the move). H-265: null for a new visit.
+  fromAppointmentId String?               @map("from_appointment_id") @db.Uuid
   /// The appointment at the new time; null when the move failed.
   toAppointmentId   String?               @map("to_appointment_id") @db.Uuid
-  fromStartsAt      DateTime              @map("from_starts_at") @db.Timestamptz
+  fromStartsAt      DateTime?             @map("from_starts_at") @db.Timestamptz
   toStartsAt        DateTime              @map("to_starts_at") @db.Timestamptz
   outcome           ChatRescheduleOutcome
   createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz
