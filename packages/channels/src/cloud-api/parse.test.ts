@@ -46,8 +46,8 @@ describe('Cloud API webhook normalization', () => {
 
   it('maps media, location and button replies; video goes as a document; drops reactions, deleted messages, notices, the Meta unavailable placeholder and bot buttons', () => {
     expect(
-      eventsOf(mediaMessages).map((event) =>
-        event.kind === InboundKind.message ? event.content : null,
+      eventsOf(mediaMessages).flatMap((event) =>
+        event.kind === InboundKind.message ? [event.content] : [],
       ),
     ).toEqual([
       {
@@ -62,6 +62,20 @@ describe('Cloud API webhook normalization', () => {
       { type: 'document', mediaId: 'media-video-1', mime: 'video/mp4', caption: undefined },
       { type: 'unsupported', raw: 'contacts' },
       { type: 'unsupported', raw: 'unsupported' },
+    ]);
+  });
+
+  it('hands on a reaction with the message it is about, and drops one taken back (H-258)', () => {
+    const reaction = (emoji?: string) => ({
+      id: 'wamid.R1',
+      from: '5541999990001',
+      timestamp: '1798000000',
+      type: 'reaction',
+      reaction: { message_id: 'wamid.OUT1', ...(emoji ? { emoji } : {}) },
+    });
+    const changes = [{ field: 'messages', value: { messages: [reaction('👍'), reaction()] } }];
+    expect(parseCloudChanges(changes)).toMatchObject([
+      { kind: InboundKind.reaction, providerMessageId: 'wamid.OUT1', emoji: '👍' },
     ]);
   });
 

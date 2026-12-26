@@ -4,6 +4,8 @@ export const InboundKind = {
   message: 'message',
   ownerEcho: 'owner_echo',
   status: 'status',
+  /** H-258: an emoji on one of our messages; an empty one (taken back) is never sent on. */
+  reaction: 'reaction',
   channelState: 'channel_state',
   /** Coexistence history sync (E-24b): a past message, imported as read-only context. */
   historyMessage: 'history_message',
@@ -90,6 +92,14 @@ export type InboundEvent =
       error?: ProviderError | undefined;
       /** What Meta charged for this message, when the status carries it (H-05). */
       pricing?: MessagePricing | undefined;
+      at: Date;
+    }
+  | {
+      kind: typeof InboundKind.reaction;
+      /** The message that got the emoji. */
+      providerMessageId: string;
+      contact: ContactRef;
+      emoji: string;
       at: Date;
     }
   | { kind: typeof InboundKind.channelState; state: ChannelState; at: Date }

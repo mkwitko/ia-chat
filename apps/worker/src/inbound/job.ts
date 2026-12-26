@@ -1,7 +1,8 @@
-import { InboundKind, parseStoredEvents } from '@app/channels';
-import { MessageAuthor, type AfterCommit, type ChatRescheduleArmer, type Tx } from '@app/db';
+import { parseStoredEvents } from '@app/channels';
+import { type AfterCommit, type ChatRescheduleArmer, type Tx } from '@app/db';
 import { AlertEvent, type Alert } from '@app/observability';
 import * as z from 'zod';
+import { messagesToArm } from '../reschedule/arm.ts';
 import type { TurnRequest } from '../conversation/schedule.ts';
 import type { UsageNotice } from '../usage/counters.ts';
 import type { TapNotice } from './reminder-tap.ts';
@@ -20,7 +21,7 @@ export interface InboundJobDeps {
   notifyUsage?: (tenantId: string, notice: UsageNotice | TapNotice) => void;
   /** RF-29: a connected channel went down (operator alert and the owner's push). */
   channelDown?: (tenantId: string) => void;
-  /** H-227: the professional wrote from the phone: check later whether a new time was agreed. */
+  /** H-227: a message that may close an agreement: check later whether a new time was agreed. */
   armReschedule?: ChatRescheduleArmer | undefined;
 }
 
@@ -39,7 +40,7 @@ export async function processInboundEvent(
     channelId: stored.channelId,
     events,
   });
-  const echoes = await ownerEchoes(tx, { channelId: stored.channelId, events });
+  const armed = await messagesToArm(tx, { channelId: stored.channelId, events });
   for (const { code } of alerts) {
     deps?.alert(AlertEvent.deliveryFailure, { tenantId: stored.tenantId, code });
   }
@@ -52,22 +53,6 @@ export async function processInboundEvent(
     for (const notice of usage) deps?.notifyUsage?.(stored.tenantId, notice);
     for (const messageId of media) await deps?.scheduleMedia?.(stored.tenantId, messageId);
     for (const turn of turns) await deps?.scheduleTurn(stored.tenantId, turn);
-    for (const echo of echoes) await deps?.armReschedule?.({ tenantId: stored.tenantId, ...echo });
+    for (const one of armed) await deps?.armReschedule?.({ tenantId: stored.tenantId, ...one });
   };
-}
-
-/** The professional's stored phone messages of this batch (conversation and stored time). */
-async function ownerEchoes(
-  tx: Tx,
-  { channelId, events }: { channelId: string; events: ReturnType<typeof parseStoredEvents> },
-) {
-  const ids = events.flatMap((event) =>
-    event.kind === InboundKind.ownerEcho ? [event.providerMessageId] : [],
-  );
-  if (ids.length === 0) return [];
-  const rows = await tx.message.findMany({
-    where: { channelId, providerMessageId: { in: ids }, author: MessageAuthor.human },
-    select: { conversationId: true, createdAt: true },
-  });
-  return rows.map((row) => ({ conversationId: row.conversationId, at: row.createdAt }));
 }
