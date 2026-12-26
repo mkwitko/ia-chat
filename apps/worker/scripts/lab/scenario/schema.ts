@@ -47,6 +47,10 @@ export type ClaimCategory = (typeof ClaimCategory)[keyof typeof ClaimCategory];
 export const Owner = { patient: 'patient', other: 'other' } as const;
 export type Owner = (typeof Owner)[keyof typeof Owner];
 
+/** Who said an earlier message. */
+export const Said = { patient: 'patient', professional: 'professional' } as const;
+export type Said = (typeof Said)[keyof typeof Said];
+
 export const TapeName = { worst: 'worst', good: 'good' } as const;
 export type TapeName = (typeof TapeName)[keyof typeof TapeName];
 
@@ -98,6 +102,10 @@ export const initialStateSchema = z.strictObject({
   appointments: z.array(appointmentSchema).default([]),
   /** H-247: what the system already sent here (a reminder, a waitlist offer), oldest first. */
   automaticMessages: z.array(z.string().min(1)).default([]),
+  /** H-263: what was already said here before the first turn, oldest first. */
+  earlier: z.array(z.strictObject({ from: z.enum(Said), text: z.string().min(1) })).default([]),
+  /** H-263: when the first message arrives; default: the lab clinic's Monday morning. */
+  now: start.optional(),
 });
 export type InitialState = z.infer<typeof initialStateSchema>;
 

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Category, parseStart, type EvalCase } from '@app/ai/lab';
 import {
   AppointmentCreator,
@@ -10,6 +11,7 @@ import {
 } from '@app/db';
 import { labCellSchema, type LabCell } from '../cell.ts';
 import { clinicOf } from '../clinic.ts';
+import { BEFORE } from '../snapshot.ts';
 import type { LabJob } from '../conversation.ts';
 import { ACTING_CELL } from '../plan.ts';
 import { OTHER_PATIENT, type SeededTenant } from '../seed-cell.ts';
@@ -17,6 +19,7 @@ import type { TapeData } from '../tape.ts';
 import {
   Owner,
   REF_PREFIX,
+  Said,
   ScenarioCategory,
   type EvalScenario,
   type InitialState,
@@ -57,7 +60,13 @@ export function scenarioJob(scenario: EvalScenario): LabJob {
     ...(scenario.initialState.patient.name && { contactName: scenario.initialState.patient.name }),
     expect: {},
   };
-  return { id: scenario.id, cell: scenarioCell(scenario.initialState), evalCase };
+  const { now } = scenario.initialState;
+  return {
+    id: scenario.id,
+    cell: scenarioCell(scenario.initialState),
+    evalCase,
+    ...(now && { now: new Date(now) }),
+  };
 }
 
 /** The scenario's appointments; the ids of the rows by ref. */
@@ -70,16 +79,30 @@ export async function seedInitial(
     const refs = new Map<string, string>();
     for (const item of initial.appointments)
       refs.set(item.ref, await appointment(tx, { seeded, cell, item }));
-    if (initial.automaticMessages.length > 0)
-      await automaticMessages(tx, { seeded, texts: initial.automaticMessages });
+    const before = [
+      ...initial.automaticMessages.map((text) => ({ author: MessageAuthor.system, text })),
+      ...initial.earlier.map(({ from, text }) => ({ author: AUTHOR[from], text })),
+    ];
+    if (before.length > 0) await earlierMessages(tx, { seeded, messages: before });
     return refs;
   });
 }
 
-/** The conversation exists before the patient writes: the reminder opened it. */
-async function automaticMessages(
+const AUTHOR: Readonly<Record<Said, MessageAuthor>> = {
+  [Said.patient]: MessageAuthor.patient,
+  [Said.professional]: MessageAuthor.human,
+};
+
+/** The conversation exists before the patient writes; the messages are one minute apart. */
+async function earlierMessages(
   tx: Tx,
-  { seeded, texts }: { seeded: SeededTenant; texts: readonly string[] },
+  {
+    seeded,
+    messages,
+  }: {
+    seeded: SeededTenant;
+    messages: { author: MessageAuthor; text: string }[];
+  },
 ): Promise<void> {
   const { tenantId, bsuid } = seeded;
   const contact = await tx.contact.findFirstOrThrow({ where: { bsuid } });
@@ -87,17 +110,20 @@ async function automaticMessages(
   const conversation = await tx.conversation.create({
     data: { tenantId, channelId: channel.id, contactId: contact.id },
   });
-  for (const text of texts)
+  for (const [index, { author, text }] of messages.entries())
     await tx.message.create({
       data: {
         tenantId,
         channelId: channel.id,
         conversationId: conversation.id,
-        direction: MessageDirection.outbound,
-        author: MessageAuthor.system,
+        direction:
+          author === MessageAuthor.patient ? MessageDirection.inbound : MessageDirection.outbound,
+        author,
         type: MessageType.text,
-        status: MessageStatus.sent,
+        status: author === MessageAuthor.patient ? MessageStatus.received : MessageStatus.sent,
         text,
+        providerMessageId: `${BEFORE}${randomUUID()}`,
+        createdAt: new Date(Date.now() - (messages.length - index) * MS_PER_MINUTE),
       },
     });
 }

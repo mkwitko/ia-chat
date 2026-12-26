@@ -15,6 +15,7 @@ import {
 import { adoptMentions } from './calendar-adopt.ts';
 import { calendarMentions, mentionLabels } from './calendar-match.ts';
 import { proposeOn } from './propose.ts';
+import { saidByProfessional } from './said-by-professional.ts';
 import type { ToolContext } from './tools.ts';
 import { turnOf } from './turn-guard.ts';
 import { plain, recentSaid, turnMessages } from './turn-text.ts';
@@ -115,7 +116,7 @@ export function confirmTool(context: ToolContext) {
 }
 
 const NO_BOOKING_NOTE =
-  'Nenhum agendamento no sistema. Pode ter sido combinado direto com o profissional antes do assistente: não diga que não existe, que não está marcado nem que não há atendimento nesse dia; se a pessoa quer marcar, trocar ou remarcar, siga o fluxo normal: ofereça os horários livres no dia ou período que ela pediu (consultar_horarios) e agende o que ela escolher; se só pergunta se está marcado ou quer confirmar e na_agenda_do_profissional trouxer dia e hora, diga que está na agenda nesse dia e hora (sem chamar confirmar_presenca nem cancelar); senão, procure no histórico uma mensagem "[o profissional respondeu]" com o dia e a hora e responda com base nela; sem isso, ou para cancelar, diga que vai confirmar com o profissional e chame transferir_para_humano.';
+  'Nenhum agendamento no sistema. Pode ter sido combinado direto com o profissional antes do assistente: não diga que não existe, que não está marcado nem que não há atendimento nesse dia; se a pessoa quer marcar, trocar ou remarcar, siga o fluxo normal: ofereça os horários livres no dia ou período que ela pediu (consultar_horarios) e agende o que ela escolher; se só pergunta se está marcado ou quer confirmar e na_agenda_do_profissional trouxer dia e hora, diga que está na agenda nesse dia e hora (sem chamar confirmar_presenca nem cancelar); senão, se dito_pelo_profissional (ou uma mensagem "[o profissional respondeu]" do histórico) trouxer o horário combinado, responda com ele, sem transferir; sem isso, ou para cancelar, diga que vai confirmar com o profissional e chame transferir_para_humano.';
 
 /** H-125: a read tool; every query it runs is read-only. */
 export function listTool(context: ToolContext) {
@@ -137,9 +138,11 @@ export function listTool(context: ToolContext) {
       // H-230: her future events in Google become her appointments.
       if (await adoptMentions(context, mentions)) return { agendamentos: await listed() };
       const naAgenda = mentionLabels(mentions, timezone);
+      const dito = await saidByProfessional({ ...context, db });
       return {
         agendamentos,
         ...(naAgenda.length > 0 ? { na_agenda_do_profissional: naAgenda } : {}),
+        ...(dito.length > 0 ? { dito_pelo_profissional: dito } : {}),
         observacao: NO_BOOKING_NOTE,
       };
     },

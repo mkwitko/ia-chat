@@ -29,6 +29,8 @@ describe('EvalScenario schema', () => {
       'pagar-depois',
       'aceita-convite-de-retorno',
       'responde-lembrete-com-as-palavras-dela',
+      'combinado-com-o-profissional',
+      'sexta-quase-meia-noite',
     ]);
   });
 
