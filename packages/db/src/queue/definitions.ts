@@ -34,6 +34,9 @@ export const RECONCILE_QUEUE: QueueDefinition = { name: 'messages.reconcile' };
 /** E-11: one turn of a conversation, scheduled 6 to 20 s after the patient's messages. */
 export const TURN_QUEUE: QueueDefinition = { name: 'conversation.turn' };
 
+/** H-245: every minute, conversations still waiting for the assistant get a new turn. */
+export const UNANSWERED_QUEUE: QueueDefinition = { name: 'conversation.unanswered' };
+
 /** E-12 (RF-36): reminds the professional of a handoff nobody answered. */
 export const HANDOFF_REMINDER_QUEUE: QueueDefinition = { name: 'conversation.handoff_reminder' };
 /** RF-36 default: 2 hours. ponytail: wall-clock time; business hours come with E-16 settings. */
@@ -104,6 +107,7 @@ export const QUEUES: readonly QueueDefinition[] = [
   INBOUND_QUEUE,
   RECONCILE_QUEUE,
   TURN_QUEUE,
+  UNANSWERED_QUEUE,
   HANDOFF_REMINDER_QUEUE,
   DRAFT_REMINDER_QUEUE,
   SUMMARY_QUEUE,

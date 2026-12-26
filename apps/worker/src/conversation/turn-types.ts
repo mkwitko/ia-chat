@@ -46,6 +46,8 @@ export interface TurnReply {
   mode: DeliveryMode;
   /** The assistant handed off (RF-35): control goes to the professional after this answer. */
   handoff: boolean;
+  /** H-245: "já te respondo" answers nothing: the patient's messages stay pending. */
+  keepsPending?: boolean;
   /** Emergency answer: the professional is told right away (spec 10, "Notificações"). */
   urgent?: boolean;
   /** H-59: the answer failed the output checks twice (counted in the quality report). */

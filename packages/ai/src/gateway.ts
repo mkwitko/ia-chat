@@ -92,6 +92,14 @@ export function createAiGateway(deps: GatewayDeps) {
   };
 }
 
+/**
+ * H-245: a patient waits for these, and the whole turn is dropped at 45 s: with 40 s for the first
+ * model, the fallback never had time to answer. Real turns take 6 s, 16 s at the most.
+ */
+const PATIENT_ATTEMPT_MS = 20_000;
+const attemptTimeout = (task: Task) =>
+  CONVERSATION_TASKS.has(task) ? { timeoutMs: PATIENT_ATTEMPT_MS } : {};
+
 async function generate({ deps, now }: Context, request: GenerateRequest) {
   const { tenantId, conversationId, turnId, task } = request;
   const monthStart = startOfMonth(now());
@@ -103,8 +111,10 @@ async function generate({ deps, now }: Context, request: GenerateRequest) {
   // ponytail: a fallback after a write tool already ran could repeat it; E-13/E-20 make
   // write tools idempotent per turn before any write tool exists.
   const { value, model } = await propagateAttributes(traceAttributes(task, request), () =>
-    withFallback(deps.routes[task], (ref, abortSignal) =>
-      callModel(deps, request, { ref, abortSignal }),
+    withFallback(
+      deps.routes[task],
+      (ref, abortSignal) => callModel(deps, request, { ref, abortSignal }),
+      attemptTimeout(task),
     ),
   );
   const usage = tokenUsage(value.usage);

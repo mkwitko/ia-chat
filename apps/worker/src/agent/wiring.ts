@@ -14,6 +14,7 @@ import {
   DRAFT_REMINDER_QUEUE,
   HANDOFF_REMINDER_QUEUE,
   TURN_QUEUE,
+  UNANSWERED_QUEUE,
   sendTenantJob,
   type Db,
 } from '@app/db';
@@ -23,10 +24,15 @@ import * as z from 'zod';
 import { DRAFT_REMINDER_DELAY_MS } from '../conversation/reminder-job.ts';
 import { HANDOFF_REMINDER_DELAY_MS } from '../conversation/handoff.ts';
 import { ReminderKind, runTurn, type TurnDeps } from '../conversation/turn.ts';
+import { turnScheduler } from '../conversation/turn-scheduler.ts';
+import { sweepUnanswered } from '../conversation/unanswered.ts';
 import type { Notifier } from '../notify/index.ts';
 import { createConversationAgent } from './respond.ts';
 import { HEALTH_JUDGE_DOWN, type EventLog } from './health-guard.ts';
 
+const TURNS_AT_ONCE = 4;
+const EVERY_MINUTE = '* * * * *';
+const UNANSWERED_SWEPT = 'unanswered conversations swept';
 const NOTIFY_FAILED = 'push notification failed';
 const NO_AI_KEY = 'VERCEL_API_KEY missing: conversation turns are not consumed';
 // RN-03: the job carries its tenant; runTurn enters withTenant for every read and write.
@@ -77,7 +83,8 @@ export async function startTurnWorker({
   }
   const deps = turnDeps({ db, env, nodeEnv, log, boss, notifier, alert });
   // runTurn opens its own transactions (the model call stays outside any of them).
-  await boss.work(TURN_QUEUE.name, async (jobs) => {
+  // Several at once: one slow answer must not hold every other patient (H-245).
+  await boss.work(TURN_QUEUE.name, { localConcurrency: TURNS_AT_ONCE }, async (jobs) => {
     for (const job of jobs) {
       const { tenantId, data } = turnJob.parse(job.data);
       const context = { jobId: job.id, queue: TURN_QUEUE.name, tenantId };
@@ -86,7 +93,21 @@ export async function startTurnWorker({
       );
     }
   });
+  await startUnansweredSweep({ boss, db, alert, turn: deps, log: log.info });
   return { shutdown };
+}
+
+async function startUnansweredSweep({ boss, log, ...deps }: UnansweredWiring): Promise<void> {
+  await boss.schedule(UNANSWERED_QUEUE.name, EVERY_MINUTE);
+  await boss.work(UNANSWERED_QUEUE.name, async () => {
+    const result = await sweepUnanswered({ ...deps, schedule: turnScheduler(boss) });
+    if (result.retried + result.handedOff > 0) log(result, UNANSWERED_SWEPT);
+  });
+}
+
+interface UnansweredWiring extends Pick<TurnWiring, 'boss' | 'db' | 'alert'> {
+  turn: TurnDeps;
+  log: TurnWiring['log']['info'];
 }
 
 interface DepsSources {

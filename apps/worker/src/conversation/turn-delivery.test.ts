@@ -136,6 +136,9 @@ describe('natural delivery (E-15)', () => {
       tx.message.findMany({ where: { author: MessageAuthor.ai }, select: { text: true } }),
     );
     expect(authors).toEqual([{ text: BUSY_MESSAGE }]);
+    // H-245: still waiting, so the sweep of unanswered conversations tries again.
+    const [waiting] = await db.withTenant(tenantId, (tx) => tx.conversation.findMany());
+    expect(waiting?.pendingSince).not.toBeNull();
   });
 
   it('invalidates the turn on abort, so a late effect tool cannot commit', async () => {

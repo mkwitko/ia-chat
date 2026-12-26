@@ -24,6 +24,12 @@ concurrency:
 
 jobs:
   gate:
+    # The `branches` filter only compares the head branch name, and this repository is public: CI of
+    # a pull request from a fork's own `main` also matches. Only a push here (or a manual run) deploys.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     outputs:
       enabled: ${{ steps.check.outputs.enabled }}
