@@ -5,7 +5,7 @@ import {
   planTermMonthsSchema,
   SELLABLE_PLANS,
 } from '@app/core';
-import { Plan, SetupFee, TenantStatus } from '@app/db';
+import { Autonomy, Plan, SetupFee, TenantStatus } from '@app/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { ErrorCode, HttpStatus } from '../http.ts';
@@ -32,6 +32,13 @@ export const courtesySchema = z
 
 const paramsSchema = z.object({ tenantId: z.uuid() });
 
+/** H-242: an account whose trial or plan ended came back "active" with the assistant still off. */
+const autonomyAfter = ({ status, autonomy }: { status: TenantStatus; autonomy: Autonomy }) =>
+  status === TenantStatus.restricted && autonomy === Autonomy.off ? Autonomy.approve : autonomy;
+
+const endOf = ({ days, months }: { days?: number | undefined; months?: number | undefined }) =>
+  days ? addDaysUtc(new Date(), days) : addMonthsUtc(new Date(), months ?? 0);
+
 /** Sets plan and setup fee and turns the account on. Refused when Asaas already bills it. */
 export async function grantCourtesy(request: FastifyRequest, reply: FastifyReply) {
   const params = paramsSchema.safeParse(request.params);
@@ -47,13 +54,13 @@ export async function grantCourtesy(request: FastifyRequest, reply: FastifyReply
     return reply.code(HttpStatus.conflict).send({ error: ErrorCode.alreadySubscribed });
   }
   const { plan, setupFee, months, days } = input.data;
-  const now = new Date();
-  const planEndsAt = days ? addDaysUtc(now, days) : addMonthsUtc(now, months ?? 0);
+  const planEndsAt = endOf({ days, months });
   const operatorId = request.operator?.userId;
   if (!operatorId) throw new Error('operator guard missing');
   await db.client.tenant.update({
     where: { id: tenantId },
     data: {
+      autonomy: autonomyAfter(tenant),
       plan: Plan[plan],
       setupFee,
       status: TenantStatus.active,

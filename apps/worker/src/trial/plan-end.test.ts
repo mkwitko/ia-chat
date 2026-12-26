@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { createDb, TenantStatus } from '@app/db';
+import { createDb, TenantStatus, type Autonomy } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { sweepPlanEnds } from './plan-end.ts';
 
@@ -11,7 +11,11 @@ afterAll(() => db.client.$disconnect());
 const NOW = new Date('2027-06-01T12:00:00Z');
 const DAY = 86_400_000;
 
-const tenantWith = (data: { planEndsAt?: Date | null; billingSubscriptionId?: string | null }) =>
+const tenantWith = (data: {
+  planEndsAt?: Date | null;
+  billingSubscriptionId?: string | null;
+  autonomy?: Autonomy;
+}) =>
   db.client.tenant.create({
     data: {
       name: 'Teste (fictício)',
@@ -25,11 +29,14 @@ const sweep = (id: string) => sweepPlanEnds({ db, now: NOW, onlyTenantId: id });
 
 describe('sweepPlanEnds', () => {
   it('restricts a courtesy account whose end date passed, once', async () => {
-    const tenant = await tenantWith({ planEndsAt: new Date(NOW.getTime() - DAY) });
+    const tenant = await tenantWith({
+      planEndsAt: new Date(NOW.getTime() - DAY),
+      autonomy: 'auto',
+    });
     expect(await sweep(tenant.id)).toBe(1);
     expect(await load(tenant.id)).toMatchObject({
       status: TenantStatus.restricted,
-      autonomy: 'off',
+      autonomy: 'auto', // H-242: kept for the renewal
     });
     expect(await sweep(tenant.id)).toBe(0);
   });
