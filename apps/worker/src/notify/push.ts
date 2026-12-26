@@ -1,5 +1,6 @@
 import type { Db } from '@app/db';
 import * as z from 'zod';
+import type { Fallback } from './email-fallback.ts';
 import { buildNotice, type Notice, type NotifyReason } from './reasons.ts';
 
 // The push service says the browser unsubscribed: the stored subscription is dead.
@@ -11,6 +12,8 @@ const URGENT_TTL_SECONDS = 86_400;
 const NO_KEYS = 'push keys not configured: the professional was not notified';
 const PUSH_FAILED = 'push delivery failed';
 const NOTIFIED = 'professional notified';
+const FALLBACK_FAILED = 'the notice could not be e-mailed either';
+const NOBODY = 'no device received the notice';
 
 /** Optional in development: without the keys a notice is only logged (ids, never content). */
 export const pushEnvSchema = z.object({
@@ -57,6 +60,8 @@ export interface NotifierDeps {
   vapid: VapidConfig | null;
   send: SendPush;
   log: Logger;
+  /** H-249: who is told when no device got the notice. */
+  fallback?: Fallback | undefined;
 }
 
 export function vapidFrom(env: z.infer<typeof pushEnvSchema>): VapidConfig | null {
@@ -65,39 +70,65 @@ export function vapidFrom(env: z.infer<typeof pushEnvSchema>): VapidConfig | nul
   return { publicKey, privateKey, subject: env.PUSH_SUBJECT };
 }
 
-export type Deliver = (tenantId: string, notice: Notice, fields: object) => Promise<void>;
+/** Ids, counts and the reason, for the log. */
+interface Fields {
+  reason: string;
+  [key: string]: unknown;
+}
 
-/** Sends one notice to every browser the tenant's users subscribed; drops dead subscriptions. */
-export function createDelivery({ db, vapid, send, log }: NotifierDeps): Deliver {
+export type Deliver = (tenantId: string, notice: Notice, fields: Fields) => Promise<void>;
+
+/** Sends one notice to every browser the tenant's users subscribed; nobody reached: the fallback. */
+export function createDelivery(deps: NotifierDeps): Deliver {
+  const { log, fallback } = deps;
   return async (tenantId, notice, fields) => {
-    if (!vapid) {
-      log.warn({ tenantId, ...fields }, NO_KEYS);
+    const reached = deps.vapid ? await pushAll(deps, deps.vapid, { tenantId, notice, fields }) : 0;
+    if (reached > 0) {
+      log.info({ tenantId, ...fields, devices: reached }, NOTIFIED);
       return;
     }
-    const payload = JSON.stringify(notice);
-    const options: PushOptions = {
-      vapidDetails: vapid,
-      TTL: notice.urgent ? URGENT_TTL_SECONDS : TTL_SECONDS,
-      urgency: notice.urgent ? 'high' : 'normal',
-    };
-    const subscriptions = await db.withTenant(tenantId, (tx) => tx.pushSubscription.findMany());
-    const results = await Promise.all(
-      subscriptions.map(async ({ id, endpoint, p256dh, auth }) => {
-        const failure = await send({ endpoint, keys: { p256dh, auth } }, payload, options).then(
-          () => null,
-          (error: unknown) => error,
-        );
-        if (failure !== null && !isGone(failure)) log.warn({ tenantId, ...fields }, PUSH_FAILED);
-        return failure !== null && isGone(failure) ? id : null;
-      }),
-    );
-    const gone = results.filter((id) => id !== null);
-    if (gone.length > 0)
-      await db.withTenant(tenantId, (tx) =>
-        tx.pushSubscription.deleteMany({ where: { id: { in: gone } } }),
-      );
-    log.info({ tenantId, ...fields, devices: subscriptions.length }, NOTIFIED);
+    log.warn({ tenantId, ...fields }, deps.vapid ? NOBODY : NO_KEYS);
+    await fallback?.(tenantId, notice, fields.reason).catch((error: unknown) => {
+      log.warn({ tenantId, ...fields, err: error }, FALLBACK_FAILED);
+    });
   };
+}
+
+interface Push {
+  tenantId: string;
+  notice: Notice;
+  fields: Fields;
+}
+
+/** How many devices took the notice; dead subscriptions are dropped. */
+async function pushAll(
+  { db, send, log }: NotifierDeps,
+  vapidDetails: VapidConfig,
+  { tenantId, notice, fields }: Push,
+): Promise<number> {
+  const payload = JSON.stringify(notice);
+  const options: PushOptions = {
+    vapidDetails,
+    TTL: notice.urgent ? URGENT_TTL_SECONDS : TTL_SECONDS,
+    urgency: notice.urgent ? 'high' : 'normal',
+  };
+  const subscriptions = await db.withTenant(tenantId, (tx) => tx.pushSubscription.findMany());
+  const results = await Promise.all(
+    subscriptions.map(async ({ id, endpoint, p256dh, auth }) => {
+      const failure = await send({ endpoint, keys: { p256dh, auth } }, payload, options).then(
+        () => null,
+        (error: unknown) => error,
+      );
+      if (failure !== null && !isGone(failure)) log.warn({ tenantId, ...fields }, PUSH_FAILED);
+      return { id, failure };
+    }),
+  );
+  const gone = results.filter(({ failure }) => isGone(failure)).map(({ id }) => id);
+  if (gone.length > 0)
+    await db.withTenant(tenantId, (tx) =>
+      tx.pushSubscription.deleteMany({ where: { id: { in: gone } } }),
+    );
+  return results.filter(({ failure }) => failure === null).length;
 }
 
 export function createNotifier(deps: NotifierDeps): Notifier {

@@ -35,6 +35,8 @@ export const RECONCILE_QUEUE: QueueDefinition = { name: 'messages.reconcile' };
 export const TURN_QUEUE: QueueDefinition = { name: 'conversation.turn' };
 
 /** H-245: every minute, conversations still waiting for the assistant get a new turn. */
+/** H-249: the operators' hourly e-mail with the alerts and the access requests. */
+export const OPERATOR_DIGEST_QUEUE: QueueDefinition = { name: 'ops.operator-digest' };
 export const UNANSWERED_QUEUE: QueueDefinition = { name: 'conversation.unanswered' };
 
 /** E-12 (RF-36): reminds the professional of a handoff nobody answered. */
@@ -110,6 +112,7 @@ export const QUEUES: readonly QueueDefinition[] = [
   RECONCILE_QUEUE,
   TURN_QUEUE,
   UNANSWERED_QUEUE,
+  OPERATOR_DIGEST_QUEUE,
   HANDOFF_REMINDER_QUEUE,
   DRAFT_REMINDER_QUEUE,
   SUMMARY_QUEUE,

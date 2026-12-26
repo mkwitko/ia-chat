@@ -1,7 +1,15 @@
 import { randomUUID } from 'node:crypto';
+import type { EmailMessage } from '@app/core';
 import { createDb } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createNotifier, type PushTarget, type SendPush, type VapidConfig } from './push.ts';
+import { emailFallback } from './email-fallback.ts';
+import {
+  createDelivery,
+  createNotifier,
+  type PushTarget,
+  type SendPush,
+  type VapidConfig,
+} from './push.ts';
 import { buildNotice, NotifyReason } from './reasons.ts';
 
 // E-16 (RN-38): the professional is notified for real, and the notice never carries content.
@@ -109,5 +117,46 @@ describe('push delivery', () => {
     expect(calls).toBe(0);
     expect(logs).toHaveLength(1);
     expect(JSON.stringify(logs)).not.toContain(SECRET_TEXT);
+  });
+});
+
+describe('nobody has a device (H-249)', () => {
+  it('sends an essential notice to the fallback, never one that can wait', async () => {
+    const tenantId = await tenantWithDevices([]);
+    const told: string[] = [];
+    const deliver = createDelivery({
+      db,
+      vapid: VAPID,
+      send: () => Promise.resolve(),
+      log: { warn: () => undefined, info: () => undefined },
+      fallback: (_tenant, _notice, reason) => {
+        told.push(reason);
+        return Promise.resolve();
+      },
+    });
+    const notice = buildNotice(NotifyReason.handoff, randomUUID());
+    await deliver(tenantId, notice, { reason: NotifyReason.handoff });
+    expect(told).toEqual([NotifyReason.handoff]);
+  });
+
+  it('e-mails the owner the same text as the push, only when a patient waits', async () => {
+    const tenantId = await tenantWithDevices([]);
+    const email = `dono-${randomUUID()}@exemplo.test`;
+    const user = await db.client.user.create({ data: { name: 'Dono Fictício', email } });
+    await db.withTenant(tenantId, (tx) =>
+      tx.membership.create({ data: { tenantId, userId: user.id, role: 'owner' } }),
+    );
+    const sent: EmailMessage[] = [];
+    const send = (message: EmailMessage) => {
+      sent.push(message);
+      return Promise.resolve();
+    };
+    const fallback = emailFallback({ db, email: { send }, panelUrl: 'https://painel.test' });
+    const notice = buildNotice(NotifyReason.handoff, randomUUID());
+    await fallback(tenantId, notice, NotifyReason.handoff);
+    await fallback(tenantId, notice, NotifyReason.reviewRequest);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ to: email, subject: notice.title });
+    expect(sent[0]?.text).toContain(`https://painel.test${notice.url}`);
   });
 });
