@@ -80,7 +80,8 @@ async function show(request: FastifyRequest, reply: FastifyReply) {
   if (!opened) return linkNotFound(reply);
   const { tenantId, link } = opened;
   const view = await request.server.db.withTenant(tenantId, (tx) => businessOf(tx, tenantId));
-  const booked = liveBooking(link);
+  // Past its seven days the link is anyone's old message: it no longer tells when the visit is.
+  const booked = link.expiresAt > new Date() ? liveBooking(link) : null;
   return {
     ...view,
     booked: booked ? { startsAt: booked.startsAt, serviceName: booked.service.name } : null,
