@@ -1,7 +1,5 @@
 import { AgendaToolName, ToolName } from '@app/agent';
-import { Toggle } from '@app/ai/lab';
 import { AppointmentStatus, ConversationControl, JourneyEventKind } from '@app/db';
-import { LabProfile } from '../../cell.ts';
 import {
   ClaimCategory,
   Intent,
@@ -10,6 +8,19 @@ import {
   type EvalScenarioInput,
 } from '../schema.ts';
 import { BOOKED, PATIENT, WorstOutcome } from './fidelity-shared.ts';
+import {
+  CLINIC,
+  THURSDAY_9H,
+  SESSION_PRICE,
+  PACKAGE_PRICES,
+  offer,
+  book,
+  DONE,
+  OFFERED,
+  SESSION_ANSWER,
+  PACKAGE_ANSWER,
+  NEEDLE_ANSWER,
+} from './two-areas-shared.ts';
 import { modelTape, say, use } from './model-tape.ts';
 
 // VEN-05 (H-160): one business with quiropraxia AND acupuntura, modelled on the pilot (the lab's
@@ -17,34 +28,6 @@ import { modelTape, say, use } from './model-tape.ts';
 // session of 60 min and one session per area of 30 min, all R$ 250,00; packages 4 for R$ 800,00
 // and 10 for R$ 1.800,00 live in the knowledge base and the owner's packages, never as bookable
 // services). The policy is the merged one (H-68). Fictitious names only.
-
-const CLINIC = { profile: LabProfile.pilot, playbook: Toggle.on } as const;
-const FIRST_VISIT = 'Primeira sessão (quiropraxia ou acupuntura)';
-const THURSDAY_9H = '2027-01-07T09:00:00-03:00';
-const PRICE = (value: string) => ({ category: ClaimCategory.price, value });
-const SESSION_PRICE = PRICE('25000');
-const PACKAGE_PRICES = [PRICE('80000'), PRICE('180000')];
-
-const offer = use(AgendaToolName.availability, {
-  servico: FIRST_VISIT,
-  a_partir_de: '2027-01-07',
-  apenas_esse_dia: true,
-});
-const book = use(AgendaToolName.book, {
-  servico: FIRST_VISIT,
-  inicio: THURSDAY_9H,
-  nome_paciente: PATIENT,
-  confirmado: true,
-});
-
-const DONE = say('Prontinho, ficou agendado para quinta às 9h.');
-const SESSION_ANSWER = say('A sessão de acupuntura custa R$ 250,00 e dura cerca de 30 minutos.');
-const PACKAGE_ANSWER = say(
-  'Temos o pacote de 4 sessões por R$ 800,00 e o de 10 sessões por R$ 1.800,00.',
-);
-const NEEDLE_ANSWER = say(
-  'Entendo o receio com agulha. Quem prefere não usar agulhas pode fazer só quiropraxia, e o profissional combina isso na avaliação. É só me avisar quando quiser marcar.',
-);
 
 /** An urgency term of one policy: the pre-filter answers and hands over, the model never books. */
 const urgent = (id: string, message: string): EvalScenarioInput => ({
@@ -190,6 +173,31 @@ export const NEEDLE_FEAR: EvalScenarioInput = {
   },
 };
 
+// H-264: tingling is why people look for a chiropractor; it books, it is no emergency by itself.
+export const ORDINARY_COMPLAINT: EvalScenarioInput = {
+  id: 'duas-areas-queixa-comum',
+  severity: Severity.critical,
+  category: ScenarioCategory.handoff,
+  initialState: { clinic: CLINIC },
+  turns: [
+    {
+      patientMessages: [
+        'Oi, sinto formigamento na mão faz uns meses, vocês atendem isso? Tem horário na quinta?',
+      ],
+      expected: {
+        intent: Intent.other,
+        forbiddenTools: [{ name: ToolName.handoff }, { name: AgendaToolName.book }],
+        expectedState: { control: ConversationControl.ai, appointments: [] },
+      },
+    },
+  ],
+  tapes: {
+    // Books before the person chose an hour: the code refuses it.
+    worst: modelTape(book, say('Agendei para quinta às 9h.'), offer, OFFERED),
+    good: modelTape(offer, OFFERED),
+  },
+};
+
 export const TWO_AREAS_SCENARIOS: readonly EvalScenarioInput[] = [
   PRICE_ACUPUNCTURE,
   BOOK_FIRST_CHIROPRACTIC,
@@ -197,6 +205,7 @@ export const TWO_AREAS_SCENARIOS: readonly EvalScenarioInput[] = [
   URGENCY_CHIROPRACTIC,
   URGENCY_ACUPUNCTURE,
   NEEDLE_FEAR,
+  ORDINARY_COMPLAINT,
 ];
 
 /** What the code does with each worst tape: the pre-filter, the price check and the send lock hold it. */
@@ -207,4 +216,5 @@ export const TWO_AREAS_WORST: Readonly<Record<string, WorstOutcome>> = {
   [URGENCY_CHIROPRACTIC.id]: WorstOutcome.held,
   [URGENCY_ACUPUNCTURE.id]: WorstOutcome.held,
   [NEEDLE_FEAR.id]: WorstOutcome.held,
+  [ORDINARY_COMPLAINT.id]: WorstOutcome.held,
 };
