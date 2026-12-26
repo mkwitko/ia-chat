@@ -114,8 +114,12 @@ async function check(
   gateway: AiGateway,
   { turn, input, result }: { turn: CheckedCall['turn']; input: AgentInput; result: GenerateResult },
 ): Promise<ReplyCheck> {
-  const facts = factsFromToolOutputs(toolOutputsOf(result.messages));
-  const ledger = buildLedger(input, { facts, conversationId: turn.conversationId });
+  const outputs = toolOutputsOf(result.messages);
+  const ledger = buildLedger(input, {
+    facts: factsFromToolOutputs(outputs),
+    conversationId: turn.conversationId,
+    toolText: JSON.stringify(outputs),
+  });
   const report = checkReply(result.text, replyRules(input, ledger));
   if (report.blocking.length || input.profile.sensitivity !== Sensitivity.health) return report;
   const { clinical } = await gateway.judge(turn, {

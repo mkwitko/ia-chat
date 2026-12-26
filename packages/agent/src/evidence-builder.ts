@@ -14,20 +14,17 @@ import {
   type AgentProfile,
   type Evidence,
   type EvidenceScope,
-  type LastExchange,
   type Ledger,
   type ReplyRules,
   type ToolFacts,
 } from '@app/ai';
 import type { AgentInput } from './input.ts';
+import { ASSISTANT_ROLE, lastExchange, LINE_JOIN, textOf, USER_ROLE } from './said.ts';
 
 // FID-04 (H-143): the turn's evidence ledger, in memory, from what the turn already holds (no
 // new query): catalog, profile, agenda state, earlier replies, tool facts, the patient's words.
 // The validation reads its rules only from usable evidence (authority, scope, validity).
 
-const ASSISTANT_ROLE = 'assistant';
-const USER_ROLE = 'user';
-const LINE_JOIN = '\n';
 const ID_JOIN = ':';
 const PERIOD_PREFIX = 'period=';
 const WEEKDAY_PREFIX = 'weekday=';
@@ -42,10 +39,13 @@ export interface LedgerOptions {
   facts: ToolFacts;
   conversationId?: string | undefined;
   now?: Date;
+  /** H-256: the tool results of this call, as text. */
+  toolText?: string;
 }
 
 export interface TurnLedger extends Ledger {
   facts: ToolFacts;
+  toolText: string;
 }
 
 export function buildLedger(input: AgentInput, options: LedgerOptions): TurnLedger {
@@ -62,7 +62,12 @@ export function buildLedger(input: AgentInput, options: LedgerOptions): TurnLedg
       observedAt: now,
     })),
   );
-  return { ledger, ctx: { conversationId: options.conversationId, now }, facts: options.facts };
+  return {
+    ledger,
+    ctx: { conversationId: options.conversationId, now },
+    facts: options.facts,
+    toolText: options.toolText ?? '',
+  };
 }
 
 function turnEntries(input: AgentInput, own: EvidenceScope): Entry[] {
@@ -138,6 +143,9 @@ export function replyRules(input: AgentInput, turn: TurnLedger): ReplyRules {
       ? { ownName: input.profile.professionalName }
       : {}),
     knownNames: of(name, [profile, state]),
+    written:
+      [input.profile, input.state, input.history].map(asText).join(LINE_JOIN) + turn.toolText,
+    ownerCare: input.profile.services.map(({ details }) => asText(details)).join(LINE_JOIN),
     facts: {
       ...turn.facts,
       cents: of(price, [tool]).map(Number),
@@ -151,6 +159,8 @@ export function replyRules(input: AgentInput, turn: TurnLedger): ReplyRules {
     ledger: { ledger: turn.ledger, ctx: turn.ctx },
   };
 }
+
+const asText = (value: unknown): string => JSON.stringify(value ?? null);
 
 interface NameSources {
   profile: Pick<AgentProfile, 'professionalName' | 'services' | 'business'>;
@@ -177,31 +187,6 @@ const committedLines = ({ state }: Pick<NameSources, 'state'>): string[] => [
 /** Times the assistant already offered in earlier replies: those replies passed this same check. */
 export const offeredTimes = (input: Pick<AgentInput, 'history'>): string[] =>
   textOf(input, ASSISTANT_ROLE).flatMap(timesIn);
-
-/** The plain-text messages of one role. */
-/** H-163: the assistant's last reply, and what the person wrote after it and before it. */
-export function lastExchange(input: AgentInput): LastExchange | undefined {
-  const { history } = input;
-  const isReply = (message: { role: string }) => message.role === ASSISTANT_ROLE;
-  const at = history.findLastIndex(isReply);
-  if (at < 0) return undefined;
-  const previous = history.slice(0, at).findLastIndex(isReply);
-  const written = (from: number, to: number) =>
-    textOf({ history: history.slice(from, to) }, USER_ROLE).join(LINE_JOIN);
-  return {
-    assistant: textOf({ history: history.slice(at, at + 1) }, ASSISTANT_ROLE).join(LINE_JOIN),
-    patient: written(at + 1, history.length),
-    before: written(previous + 1, at),
-    services: input.profile.services.map((service) => service.name),
-  };
-}
-
-function textOf({ history }: Pick<AgentInput, 'history'>, role: string): string[] {
-  return history.flatMap((message) =>
-    // H-191: the raw text (JSON.stringify turned a line break into a literal "\\n").
-    message.role === role && !Array.isArray(message.content) ? [message.content] : [],
-  );
-}
 
 function profileTimes({ profile }: AgentInput): string[] {
   const texts = [

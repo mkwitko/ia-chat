@@ -2,10 +2,11 @@
 // H-185: also the spoken forms ("9 da manhã", "três da tarde", "às nove horas", "15 horas",
 // "meio-dia"), so a time shown that way counts as shown.
 
-// "15h", "15h30", "16:30", "15:30h", "16h45min", "11hs", "11hrs": hours, a colon or "h", minutes.
+// "15h", "15h30", "16:30", "15:30h", "16h45min", "11hs", "11hrs", "12 hs" (H-256): hours, a colon
+// or "h", minutes.
 const MARK = '(?:hrs|hs|h)';
 const TIME = new RegExp(
-  `(?<!\\d)(\\d{1,2})(?::(\\d{2})${MARK}?|${MARK}(?:(\\d{2})(?:min)?)?)(?![\\p{L}\\d])`,
+  `(?<!\\d)(\\d{1,2})(?::(\\d{2})${MARK}?|\\s?(?:hrs|hs)|${MARK}(?:(\\d{2})(?:min)?)?)(?![\\p{L}\\d])`,
   'giu',
 );
 /** Hours in words, with and without accent: also read by the slot pick. */
@@ -40,7 +41,8 @@ const AFTER_AT = new RegExp(
   'giu',
 );
 // "às 9 ou às 16": a bare number after "às" is a time unless a count, a date or a unit follows.
-const NOT_A_TIME = '(?!\\s*(?:[/\\d:%]|de\\b|sess|vezes|reais|pessoas|dias|min|h\\b|[,.]\\d))';
+const NOT_A_TIME =
+  '(?!\\s*(?:[/\\d:%]|de\\b|sess|vezes|reais|pessoas|dias|min|h(?:r?s)?\\b|[,.]\\d))';
 const BARE_AT = new RegExp(`(?<=(?<![\\p{L}])às\\s+)${NUMBER}${HALF}${NOT_A_TIME}${END}`, 'giu');
 // "15 horas": past noon a plain "N horas" is a time unless it is a span ("15 horas de antecedência").
 const AFTERNOON_HOURS = /\b(1[3-9]|2[0-3])\s+horas\b(?!\s+(?:de|antes|depois|atrás|seguidas))/giu;

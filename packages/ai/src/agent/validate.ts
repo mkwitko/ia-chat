@@ -12,6 +12,8 @@ import { handoffClaims } from './handoff-claims.ts';
 import { backed, type FoundClaim, type ResponseClaim } from './claims.ts';
 import { blocks, logsOnly, tallyOf, verifyClaims, violationsWhere } from './claim-verify.ts';
 import type { Ledger } from './evidence.ts';
+import { contactClaims } from './contact-claims.ts';
+import { weekdayClaims } from './weekday-slots.ts';
 import { wrongDeadline } from './deadline-claims.ts';
 import { moneyMatches } from './money.ts';
 import { lockedCents, type ConditionalPrice } from './conditional-price.ts';
@@ -56,6 +58,10 @@ export interface ReplyRules {
   lastExchange?: LastExchange | undefined;
   /** H-190: amounts the owner wrote only with a condition; said only if the patient mentioned it. */
   conditionalPrices?: readonly ConditionalPrice[];
+  /** H-256: everything the turn read, as text: profile, state, chat and tool results. */
+  written?: string;
+  /** H-256: what the owner wrote about each service (preparation, attire): theirs to repeat. */
+  ownerCare?: string;
   facts: ToolFacts;
   /** FID-04: the ledger the rules came from; it only links claims to evidence ids. */
   ledger?: Ledger;
@@ -115,7 +121,7 @@ function formViolations(text: string, rules: ReplyRules): Violation[] {
     rules.forbiddenTerms.some((term) => termPattern(term).test(text))
       ? Violation.forbiddenTerm
       : null,
-    givesConduct(text) ? Violation.clinicalConduct : null,
+    givesConduct(text, rules.ownerCare) ? Violation.clinicalConduct : null,
     usesInternalTerm(text) ? Violation.internalTerm : null,
     asksWhichItem(text, rules) ? Violation.ambiguousReference : null,
     unasked(text, rules) ? Violation.unaskedPrice : null,
@@ -158,6 +164,8 @@ export function claimsOf(text: string, rules: ReplyRules): FoundClaim[] {
     ...handoffClaims(text, rules.facts),
     ...linkClaims(text, rules.facts),
     ...paymentLinkClaims(text, rules.facts),
+    ...contactClaims(text, rules.written),
+    ...weekdayClaims(text, rules),
     ...replyClaims(text, rules),
   ];
 }

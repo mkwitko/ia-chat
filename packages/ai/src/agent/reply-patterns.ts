@@ -64,12 +64,25 @@ const CLAUSES = /[.,;:!?\n]|\bmas\b/i;
 const REFUSES =
   /(?:^|\s)não\s+(?:posso|podemos|consigo|conseguimos|oriento|indico|cabe)(?!\p{L})/iu;
 
-/** H-244: "não posso orientar sobre anti-inflamatório" is the refusal the rules ask for. */
-export function givesConduct(text: string): boolean {
-  if (!CLINICAL.some((pattern) => pattern.test(text))) return false;
+/** Shorter than this ("tome") a match says too little to be the owner's own sentence. */
+const MIN_OWNER_MATCH = 12;
+
+/**
+ * H-244: "não posso orientar sobre anti-inflamatório" is the refusal the rules ask for. H-256:
+ * "evite atividade física" copied from the owner's preparation text for the service is not advice
+ * the assistant made up.
+ */
+export function givesConduct(text: string, ownerCare = ''): boolean {
+  const care = ownerCare.toLowerCase();
+  const advises = (part: string) =>
+    CLINICAL.some((pattern) => {
+      const said = pattern.exec(part)?.[0].toLowerCase();
+      return said !== undefined && !(said.length >= MIN_OWNER_MATCH && care.includes(said));
+    });
+  if (!advises(text)) return false;
   const kept = text.split(CLAUSES).filter((clause) => !REFUSES.test(clause));
   const refused = kept.length < text.split(CLAUSES).length;
-  return !refused || CLINICAL.some((pattern) => pattern.test(kept.join(', ')));
+  return !refused || advises(kept.join(', '));
 }
 
 const MIN_STEM_LENGTH = 6;
