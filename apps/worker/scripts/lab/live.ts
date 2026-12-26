@@ -3,7 +3,14 @@ import { appendRecord, createBudget, type Budget, type Hold, type RouteTable } f
 import type { Db } from '@app/db';
 import { FailureSource, type LabJob } from './conversation.ts';
 import { Cluster } from './findings.ts';
-import { expectedOf, readFixture, replayFixture, saveFixture, writeFixture } from './fixtures.ts';
+import {
+  expectedOf,
+  readFixture,
+  type Fixture,
+  replayFixture,
+  saveFixture,
+  writeFixture,
+} from './fixtures.ts';
 import { unlinkSync } from 'node:fs';
 import { runJob, type LabRecord } from './job.ts';
 import { addNeurons, quotaMessage } from './quota.ts';
@@ -56,10 +63,13 @@ export interface RunOne {
   stop: () => string | null;
   /** H-99: this conversation's share of the ceiling, reserved before it started. */
   hold?: Hold;
+  /** H-260: the fixture this conversation records again; it is never lost, fixed or not. */
+  regression?: { path: string; fixture: Fixture } | undefined;
 }
 
 /** One live conversation; a reproducible failure is saved as a fixture and then reduced. */
-export async function runOne(job: LabJob, { wiring, out, maxTurns, stop, hold }: RunOne) {
+export async function runOne(job: LabJob, options: RunOne) {
+  const { wiring, out, maxTurns, stop, hold, regression } = options;
   const tape = createTape(TapeMode.record);
   const marks: TurnMark[] = [];
   const record = await runJob(job, { wiring, tape, maxTurns, stop, marks, hold });
@@ -69,12 +79,16 @@ export async function runOne(job: LabJob, { wiring, out, maxTurns, stop, hold }:
   if (quota || record.error?.source === FailureSource.budget) return { record, saved: null, quota };
   appendRecord(out, record);
   const version = promptVersion(wiring.routes);
-  const saved = reproducible(record)
-    ? saveFixture(record, { job, maxTurns, tape: tape.data, version, turns: marks })
-    : null;
+  const failed = reproducible(record);
+  const saved =
+    failed || regression
+      ? saveFixture(record, { job, maxTurns, tape: tape.data, version, turns: marks })
+      : null;
   const reproduced = saved !== null && (await confirmSaved(wiring.db, saved));
-  if (reproduced) await reduceSaved(wiring.db, saved);
-  return { record, saved: reproduced ? saved : null, quota: null };
+  // Fixed: the new tape stays, expecting no finding. Not replayable: the old one goes back.
+  if (!reproduced && regression) writeFixture(regression.path, regression.fixture);
+  if (reproduced && failed) await reduceSaved(wiring.db, saved);
+  return { record, saved: reproduced && failed ? saved : null, quota: null };
 }
 
 function reproducible(record: LabRecord): boolean {

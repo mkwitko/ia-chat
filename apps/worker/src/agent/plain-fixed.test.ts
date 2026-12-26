@@ -32,4 +32,13 @@ describe('plain fixed answers (H-219)', () => {
     );
     expect(await agent(turnOf(scope, [null], type))).toBeNull();
   });
+
+  it('a contact that never wrote gets no answer to an unknown message type (H-262)', async () => {
+    const scope = await conversation();
+    await db.withTenant(scope.tenantId, (tx) =>
+      tx.message.updateMany({ data: { type: MessageType.unsupported, text: null } }),
+    );
+    const agent = agentWith(scripted([]).model);
+    expect(await agent(turnOf(scope, [null], MessageType.unsupported))).toBeNull();
+  });
 });

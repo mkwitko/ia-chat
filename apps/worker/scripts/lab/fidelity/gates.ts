@@ -47,7 +47,7 @@ export interface GateResult {
 
 export interface GateInput {
   records: readonly FidelityRecord[];
-  /** H-136: the judge agrees ≥ 90% with the owner on ≥ 30 labels of the protected set. */
+  /** H-136 and H-260: the judge is right on ≥ 90% of the owner's failures and of the approvals. */
   rubricValidated: boolean;
   /** The owner's approvals on a sample of the candidate's conversations; null without one. */
   ownerQuality: { approved: number; total: number } | null;

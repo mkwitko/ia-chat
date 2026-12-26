@@ -102,6 +102,9 @@ const stateOf = (id: string) =>
     tx.scheduledMessage.findUniqueOrThrow({ where: { id } }).then((row) => row.state),
   );
 
+const setStatus = (status: AppointmentStatus) =>
+  db.withTenant(tenantId, (tx) => tx.appointment.updateMany({ data: { status } }));
+
 describe('reminder sweep', () => {
   it('sends free text inside the 24 h window and records the message', async () => {
     await openWindow();
@@ -168,12 +171,7 @@ describe('reminder sweep', () => {
   it('sends nothing for a cancelled appointment even if the row was left behind (A-15)', async () => {
     await openWindow();
     const { id } = await schedule(ScheduledMessageKind.reminder);
-    await db.withTenant(tenantId, (tx) =>
-      tx.appointment.update({
-        where: { id: appointmentId },
-        data: { status: AppointmentStatus.cancelled },
-      }),
-    );
+    await setStatus(AppointmentStatus.cancelled);
     expect((await sweep()).refused).toBe(1);
     expect(sent).toEqual([]);
     expect(await stateOf(id)).toBe(ScheduledMessageState.cancelled);
@@ -248,12 +246,7 @@ describe('extra reminder and buttons (H-105, H-106)', () => {
     expect(await stateOf(id)).toBe(ScheduledMessageState.sent);
     sent = [];
     const second = await schedule(ScheduledMessageKind.risk_reminder);
-    await db.withTenant(tenantId, (tx) =>
-      tx.appointment.update({
-        where: { id: appointmentId },
-        data: { status: AppointmentStatus.confirmed },
-      }),
-    );
+    await setStatus(AppointmentStatus.confirmed);
     expect((await sweep()).refused).toBe(1);
     expect(sent).toEqual([]);
     expect(await stateOf(second.id)).toBe(ScheduledMessageState.cancelled);
@@ -271,6 +264,11 @@ describe('extra reminder and buttons (H-105, H-106)', () => {
     expect(sent[1]?.via).toBe('text');
     expect(sent[1]?.body).toContain('Lembrete do seu horário');
     expect(buttonsSent[1]).toEqual(['Confirmar', 'Remarcar']);
+    await setStatus(AppointmentStatus.confirmed); // H-262: reminded, not asked again
+    await schedule(ScheduledMessageKind.reminder);
+    await sweep();
+    expect(sent[2]?.body).toContain('Seu horário está chegando');
+    expect(buttonsSent[2]).toBeUndefined();
   });
 
   it('inside the window the reminder always has buttons on the official channel, switch or not', async () => {

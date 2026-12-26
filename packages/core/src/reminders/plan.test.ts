@@ -83,4 +83,32 @@ describe('planMessages', () => {
       { kind: PlannedKind.reminder, sequence: 0, sendAt: new Date('2027-01-02T13:00:00Z') },
     ]);
   });
+
+  it('wakes nobody: before 7h and after 21h go out at 21h, always earlier (H-262)', () => {
+    const at = (startsAt: string, offsetsMinutes: number[]) =>
+      planMessages({
+        startsAt: new Date(startsAt),
+        now: NOW,
+        offsetsMinutes,
+        confirm: false,
+        timezone: 'America/Sao_Paulo',
+      }).map(({ sendAt }) => sendAt.toISOString());
+    // 7h30 visit: 2 h before is 5h30; 21h of the evening before.
+    expect(at('2027-01-05T10:30:00Z', [120])).toEqual(['2027-01-05T00:00:00.000Z']);
+    // Two reminders pushed to the same evening are one.
+    expect(at('2027-01-05T10:30:00Z', [120, 60])).toEqual(['2027-01-05T00:00:00.000Z']);
+    // 22h visit, 30 min before: 21h30 goes at 21h.
+    expect(at('2027-01-06T01:00:00Z', [30])).toEqual(['2027-01-06T00:00:00.000Z']);
+  });
+
+  it('the extra reminder does not double one already going out then (H-262)', () => {
+    const planned = planMessages({
+      startsAt: new Date('2027-01-08T12:00:00Z'),
+      now: NOW,
+      offsetsMinutes: [2_880, 120],
+      riskOffsetMinutes: 2_880,
+      confirm: false,
+    });
+    expect(planned.map(({ kind }) => kind)).toEqual([PlannedKind.reminder, PlannedKind.reminder]);
+  });
 });
