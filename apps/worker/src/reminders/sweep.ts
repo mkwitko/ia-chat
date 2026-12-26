@@ -1,5 +1,6 @@
 import { ScheduledMessageState, TenantStatus, type Db } from '@app/db';
 import { AlertEvent, type Alert } from '@app/observability';
+import { nextAttempt } from './retry.ts';
 import { deliverScheduled, DeliveryOutcome, type ReminderChannel } from './deliver.ts';
 
 const SEND_FAILED = 'scheduled_message_send';
@@ -14,7 +15,7 @@ export interface SweepDeps {
   onlyTenantId?: string;
 }
 
-export type SweepResult = Record<DeliveryOutcome | 'failed', number>;
+export type SweepResult = Record<DeliveryOutcome | 'retried' | 'failed', number>;
 
 const emptyResult = (): SweepResult => ({
   [DeliveryOutcome.sent]: 0,
@@ -22,6 +23,7 @@ const emptyResult = (): SweepResult => ({
   [DeliveryOutcome.windowClosed]: 0,
   [DeliveryOutcome.noConversation]: 0,
   [DeliveryOutcome.skipped]: 0,
+  retried: 0,
   failed: 0,
 });
 
@@ -64,14 +66,30 @@ async function sendOne(
     );
     result[outcome] += 1;
   } catch (error) {
-    // Out of the queue: a message the channel keeps refusing must not be retried every minute.
-    await deps.db.withTenant(tenantId, (tx) =>
-      tx.scheduledMessage.updateMany({
-        where: { id: messageId, state: ScheduledMessageState.scheduled },
-        data: { state: ScheduledMessageState.failed },
-      }),
-    );
+    if (await putBack(deps, { tenantId, messageId, error })) {
+      result.retried += 1;
+      return;
+    }
     result.failed += 1;
     deps.alert(AlertEvent.jobFailed, { tenantId, code: SEND_FAILED }, error);
   }
+}
+
+/** Another try later (H-241), or out of the queue for good. True when it will be tried again. */
+async function putBack(
+  { db, now }: SweepDeps,
+  { tenantId, messageId, error }: { tenantId: string; messageId: string; error: unknown },
+): Promise<boolean> {
+  return db.withTenant(tenantId, async (tx) => {
+    const { attempts: before } = await tx.scheduledMessage.findUniqueOrThrow({
+      where: { id: messageId },
+    });
+    const attempts = before + 1;
+    const sendAt = nextAttempt(error, { attempts, now });
+    await tx.scheduledMessage.updateMany({
+      where: { id: messageId, state: ScheduledMessageState.scheduled },
+      data: sendAt ? { attempts, sendAt } : { attempts, state: ScheduledMessageState.failed },
+    });
+    return sendAt !== null;
+  });
 }

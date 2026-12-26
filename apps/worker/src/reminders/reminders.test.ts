@@ -186,23 +186,38 @@ describe('reminder sweep', () => {
     expect(await stateOf(later.id)).toBe(ScheduledMessageState.scheduled);
   });
 
-  it('fails a message the channel refuses, alerts, and does not retry it forever', async () => {
+  it('tries a failed send again later, then fails it with one alert (H-241)', async () => {
     const { id } = await schedule(ScheduledMessageKind.reminder);
     const alert = vi.fn();
-    const broken: ReminderChannel = {
-      ...channel,
-      sendTemplate: () => Promise.reject(new Error('channel down')),
-    };
-    const result = await sweepScheduledMessages({
-      db,
-      channel: broken,
-      alert,
-      now: NOW,
-      onlyTenantId: tenantId,
-    });
-    expect(result.failed).toBe(1);
+    const attempt = (now: Date, sendTemplate = channel.sendTemplate) =>
+      sweepScheduledMessages({
+        db,
+        channel: { ...channel, sendTemplate },
+        alert,
+        now,
+        onlyTenantId: tenantId,
+      });
+    const down = () => Promise.reject(new Error('channel down'));
+    const after = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
+    expect((await attempt(NOW, down)).retried).toBe(1);
+    expect((await attempt(NOW)).sent).toBe(0); // not before its time
+    for (const minutes of [1, 6, 21]) expect((await attempt(after(minutes), down)).retried).toBe(1);
+    expect(alert).not.toHaveBeenCalled();
+    expect((await attempt(after(81), down)).failed).toBe(1);
     expect(alert).toHaveBeenCalledOnce();
     expect(await stateOf(id)).toBe(ScheduledMessageState.failed);
+  });
+
+  it('sends on the retry when the channel is back', async () => {
+    const { id } = await schedule(ScheduledMessageKind.reminder);
+    const { sendTemplate } = channel;
+    channel.sendTemplate = () => Promise.reject(new Error('channel down'));
+    await sweep();
+    channel.sendTemplate = sendTemplate;
+    const now = new Date(NOW.getTime() + 60_000);
+    await sweepScheduledMessages({ db, channel, alert: vi.fn(), now, onlyTenantId: tenantId });
+    expect(sent).toHaveLength(1);
+    expect(await stateOf(id)).toBe(ScheduledMessageState.sent);
   });
 });
 

@@ -78,6 +78,8 @@ model ScheduledMessage {
   state          ScheduledMessageState @default(scheduled)
   /// JOR-05 (H-130): why a `recovery` message went out (or the professional was told instead).
   recoveryReason RecoveryReason?       @map("recovery_reason")
+  /// H-241: sends that failed and were put back in the queue.
+  attempts       Int                   @default(0)
   createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz
 
   tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
