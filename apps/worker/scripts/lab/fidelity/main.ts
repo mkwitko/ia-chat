@@ -60,7 +60,7 @@ export async function evalFidelity(options: FidelityOptions, deps: FidelityDeps)
   print('Concordância dos vereditos já gravados (juiz do lote × rótulo, dono primeiro):');
   savedAgreement(deps.gold).map(agreementLine).forEach(print);
   print(
-    `Rubrica validada (H-136, ≥ 30 rótulos do dono no conjunto protegido, ≥ 90%): ${validated ? 'sim' : 'não'}`,
+    `Rubrica validada (H-136 e H-260, conjunto protegido: ≥ 30 rótulos do dono, ≥ 10 reprovados, ≥ 90% de acerto em cada lado): ${validated ? 'sim' : 'não'}`,
   );
   print(`Viés do juiz (H-148), ${String(deps.plan.pairs.length)} pares perturbados do dev:`);
   biasLines(fresh.bias).forEach(print);

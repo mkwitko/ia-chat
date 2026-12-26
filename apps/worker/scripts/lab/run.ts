@@ -32,7 +32,6 @@ import {
   ZERO_COST,
 } from '@app/ai/lab';
 import { createDb } from '@app/db';
-import { rmSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import * as z from 'zod';
 import { LabProfile } from './cell.ts';
@@ -199,6 +198,7 @@ async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): P
       out,
       maxTurns: turns,
       hold,
+      regression: stale.find(({ fixture }) => fixtureJob(fixture).id === job.id),
       stop: () => halt.quota ?? hold.stopReason(ZERO_COST),
     };
     const { record, saved, quota } = await runOne(job, run).finally(hold.release);
@@ -206,7 +206,6 @@ async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): P
     if (quota) halt.quota ??= quota;
     if (quota) return;
     console.log(verdictLine(record, saved));
-    dropFixedStale(job, saved);
   });
   console.log(costLine('Gasto', budget.spent()));
   if (halt.quota) quotaExit(halt.quota);
@@ -217,11 +216,4 @@ async function simulate(todo: LabJob[], each: ReturnType<typeof plannedCost>): P
 function quotaExit(reason: string): void {
   console.error(`Parou por cota ou crédito: ${reason}. Conversas não iniciadas ficam para depois.`);
   process.exitCode = 1;
-}
-
-/** A stale fixture whose conversation no longer fails: the failure is gone, so is the fixture. */
-function dropFixedStale(job: LabJob, saved: string | null): void {
-  const old = stale.find(({ fixture }) => fixtureJob(fixture).id === job.id);
-  // force: confirmSaved may already have removed it (same path, failure not reproduced).
-  if (old && !saved) rmSync(old.path, { force: true });
 }
