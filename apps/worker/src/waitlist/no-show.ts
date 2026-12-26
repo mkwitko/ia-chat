@@ -10,7 +10,7 @@ import { NotifyReason } from '../notify/index.ts';
 import { WaitlistCopy } from './copy.ts';
 import type { WaitlistDeps } from './offer-sweep.ts';
 import { ProactiveOutcome, sendProactive, tellsProfessional } from './proactive.ts';
-import { forEachTenantWith } from './tenants.ts';
+import { forEachTenantWith, inSendingHours, isolated } from './tenants.ts';
 
 // M-09 (spec 05, "Falta"): with the feature on (Recursos, H-56), a "faltou" mark makes the assistant ask
 // the client when to reschedule, once. Only the client's first no-show: what a repeat costs (the
@@ -19,23 +19,30 @@ import { forEachTenantWith } from './tenants.ts';
 
 /** Marks older than this never trigger a message (turning the switch on does not reach back). */
 const LOOKBACK_MS = MS_PER_DAY;
+/** A visit marked weeks later (catching up on old marks) is no news to the client. */
+const VISIT_LOOKBACK_DAYS = 3;
+const VISIT_LOOKBACK_MS = VISIT_LOOKBACK_DAYS * MS_PER_DAY;
 
 export async function sweepNoShows(deps: WaitlistDeps): Promise<number> {
   let sent = 0;
   await forEachTenantWith(deps, Feature.noShowFollowUp, async (tenantId) => {
+    if (!(await inSendingHours(deps, tenantId))) return;
     const due = await deps.db.withTenant(tenantId, (tx) =>
       tx.appointment.findMany({
         where: {
           status: AppointmentStatus.no_show,
           updatedAt: { gte: new Date(deps.now.getTime() - LOOKBACK_MS) },
+          startsAt: { gte: new Date(deps.now.getTime() - VISIT_LOOKBACK_MS) },
           scheduledMessages: { none: { kind: ScheduledMessageKind.follow_up } },
         },
         select: { id: true },
       }),
     );
     for (const { id } of due) {
-      const result = await deps.db.withTenant(tenantId, (tx) =>
-        followUp(tx, { deps, tenantId, appointmentId: id }),
+      const result = await isolated(
+        deps,
+        tenantId,
+        deps.db.withTenant(tenantId, (tx) => followUp(tx, { deps, tenantId, appointmentId: id })),
       );
       if (result?.outcome === ProactiveOutcome.sent) sent += 1;
       if (result?.conversationId && tellsProfessional(result.outcome))

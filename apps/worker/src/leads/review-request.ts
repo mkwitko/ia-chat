@@ -18,7 +18,7 @@ import {
 import { NotifyReason } from '../notify/index.ts';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
 import { ProactiveOutcome, sendProactive, tellsProfessional } from '../waitlist/proactive.ts';
-import { forEachTenantWith } from '../waitlist/tenants.ts';
+import { forEachTenantWith, inSendingHours, isolated } from '../waitlist/tenants.ts';
 
 // M-12 (spec 11, metric 14): some hours after "Compareceu", one message asks for a public review
 // with the owner's link. Same path as the other proactive sends (opt-out gate, AI control, 24 h
@@ -34,6 +34,7 @@ export type ReviewRequestDeps = WaitlistDeps;
 export async function sweepReviewRequests(deps: ReviewRequestDeps): Promise<number> {
   let sent = 0;
   await forEachTenantWith(deps, Feature.reviewRequest, async (tenantId) => {
+    if (!(await inSendingHours(deps, tenantId))) return;
     // H-189: with the survey on, an answer gets the link with its thanks (satisfaction-answer.ts);
     // this sweep covers the clients who never answered, so the link never depends on the score.
     const surveyOn = await featureEnabled(deps.db, tenantId, Feature.satisfactionSurvey);
@@ -48,8 +49,11 @@ export async function sweepReviewRequests(deps: ReviewRequestDeps): Promise<numb
     const hours = settings.reviewRequestDelayHours;
     const due = await deps.db.withTenant(tenantId, (tx) => attended(tx, { deps, hours, surveyOn }));
     for (const appointment of due) {
-      const result = await deps.db.withTenant(tenantId, (tx) =>
-        askForReview(tx, { deps, tenantId, appointment, text: reviewRequestText(link) }),
+      const ask = { deps, tenantId, appointment, text: reviewRequestText(link) };
+      const result = await isolated(
+        deps,
+        tenantId,
+        deps.db.withTenant(tenantId, (tx) => askForReview(tx, ask)),
       );
       if (result?.outcome === ProactiveOutcome.sent) sent += 1;
       if (result?.conversationId && tellsProfessional(result.outcome))
@@ -78,6 +82,7 @@ function attended(
     where: {
       status: AppointmentStatus.completed,
       updatedAt: { lte: markedBefore, gte: tooOld },
+      startsAt: { gte: tooOld },
       scheduledMessages: { none: { kind: ScheduledMessageKind.review_request } },
       contact: { scheduledMessages: { none: askedSince(gapStart) } },
       ...(surveyOn && {

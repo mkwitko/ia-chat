@@ -8,6 +8,7 @@ import {
   recordOutbound,
   type Tx,
 } from '@app/db';
+import { isFinal } from '../reminders/retry.ts';
 import type { ReminderChannel } from '../reminders/deliver.ts';
 
 // M-09: the one path of the waitlist offer and the no-show message. Unlike a reminder, these are
@@ -21,6 +22,8 @@ export const ProactiveOutcome = {
   noConversation: 'no_conversation',
   humanControl: 'human_control',
   windowClosed: 'window_closed',
+  /** The provider refused for good (bad number, removed channel): never tried again. */
+  failed: 'failed',
 } as const;
 export type ProactiveOutcome = (typeof ProactiveOutcome)[keyof typeof ProactiveOutcome];
 
@@ -61,18 +64,25 @@ export async function sendProactive(
   const text = template
     ? renderTemplate(template.template, template.params)
     : (buttons?.text ?? message.text);
-  const { providerMessageId } =
+  const sending =
     template && channel.sendTemplate
-      ? await channel.sendTemplate(tx, {
+      ? channel.sendTemplate(tx, {
           conversationId,
           template: template.template,
           vars: template.params,
         })
-      : await channel.send(tx, {
+      : channel.send(tx, {
           conversationId,
           text,
           ...(buttons && { buttons: buttons.titles }),
         });
+  // A refusal that will not change closes the item; anything else is tried on the next sweep.
+  const accepted = await sending.catch((error: unknown) => {
+    if (isFinal(error)) return null;
+    throw error;
+  });
+  if (!accepted) return { outcome: ProactiveOutcome.failed, conversationId };
+  const { providerMessageId } = accepted;
   await recordOutbound(tx, {
     tenantId,
     conversationId,

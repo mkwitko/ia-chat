@@ -41,8 +41,8 @@ const channel = {
 
 const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * HOUR_MS);
 const inTenant = <T>(work: Parameters<typeof db.withTenant<T>>[1]) => db.withTenant(tenantId, work);
-const sweep = () =>
-  sweepReviewRequests({ db, channel, notify, alert, now: NOW, onlyTenantId: tenantId });
+const sweep = (now = NOW) =>
+  sweepReviewRequests({ db, channel, notify, alert, now, onlyTenantId: tenantId });
 const enable = async (data: object = {}) => {
   await turnOnFeature(db, tenantId, Feature.reviewRequest);
   await db.client.tenant.update({
@@ -136,6 +136,34 @@ describe('review request', () => {
       tx.scheduledMessage.findMany({ where: { kind: ScheduledMessageKind.review_request } }),
     );
     expect(ledger.map((row) => row.appointmentId)).toEqual([attended.appointmentId]);
+  });
+
+  it('waits for the morning; the request goes out then (H-250)', async () => {
+    await visit();
+    await enable();
+    await sweep(new Date('2027-03-11T02:00:00Z')); // 23:00 in São Paulo
+    expect(sent).toEqual([]);
+    await sweep(new Date('2027-03-11T11:00:00Z')); // 08:00
+    expect(notify).toHaveBeenCalledOnce(); // the 24 h window closed overnight: the person is told
+  });
+
+  it('one client the provider refuses does not hold the ones behind (H-250)', async () => {
+    const first = await visit({ attendedHoursAgo: 9 });
+    await visit();
+    await enable();
+    const flaky = {
+      send: (tx: unknown, message: { conversationId: string; text: string }) =>
+        message.conversationId === first.conversationId
+          ? Promise.reject(new Error('provider down'))
+          : channel.send(tx, message),
+    };
+    await sweepReviewRequests({
+      ...{ db, channel: flaky, notify, alert, now: NOW },
+      onlyTenantId: tenantId,
+    });
+    expect(sent).toHaveLength(1);
+    await sweep(); // the refused one is tried again
+    expect(sent).toHaveLength(2);
   });
 
   it('waits for the delay, skips other statuses and an old attendance', async () => {

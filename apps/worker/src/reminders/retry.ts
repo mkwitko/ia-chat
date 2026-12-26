@@ -35,7 +35,7 @@ export function nextAttempt(
  * A refusal that asking again will not change. Anything unknown is worth another try, a timeout
  * included: it may have been delivered, and a repeated reminder is better than a lost one.
  */
-function isFinal(error: unknown): boolean {
+export function isFinal(error: unknown): boolean {
   if (error instanceof CloudApiError)
     return error.status < SERVER_ERROR && !TEMPORARY_CODES.has(error.code ?? '');
   if (error instanceof WahaError) return error.status === NEVER_SENT;

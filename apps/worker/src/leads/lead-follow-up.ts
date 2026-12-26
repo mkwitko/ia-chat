@@ -22,7 +22,7 @@ import {
   type ProactiveResult,
 } from '../waitlist/proactive.ts';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
-import { forEachTenantWith } from '../waitlist/tenants.ts';
+import { forEachTenantWith, inSendingHours, isolated } from '../waitlist/tenants.ts';
 import { recoveryAllowed, recoveryPlan, type Approved } from './recovery.ts';
 
 // M-10 (spec 11, "Recuperação de lead") and JOR-05 (H-130): a contact who went quiet gets ONE
@@ -43,6 +43,7 @@ const LIVE = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
 export async function sweepLeadFollowUps(deps: LeadFollowUpDeps): Promise<number> {
   let sent = 0;
   await forEachTenantWith(deps, Feature.leadFollowUp, async (tenantId) => {
+    if (!(await inSendingHours(deps, tenantId))) return;
     const settings = await deps.db.withTenant(tenantId, (tx) =>
       tx.tenant.findUniqueOrThrow({
         where: { id: tenantId },
@@ -73,8 +74,10 @@ async function sendSome(deps: LeadFollowUpDeps, { tenantId, due, approved }: Bat
   let sent = 0;
   for (const target of due) {
     if (tried >= MAX_PER_RUN) break;
-    const result = await deps.db.withTenant(tenantId, (tx) =>
-      followUp(tx, { deps, tenantId, target, approved }),
+    const result = await isolated(
+      deps,
+      tenantId,
+      deps.db.withTenant(tenantId, (tx) => followUp(tx, { deps, tenantId, target, approved })),
     );
     if (!result) continue;
     tried += 1;
