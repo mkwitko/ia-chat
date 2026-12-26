@@ -1,3 +1,4 @@
+export { hoursNow } from './hours-now.ts';
 export { availabilityTool } from './agenda-availability.ts';
 export {
   appointmentOutput,

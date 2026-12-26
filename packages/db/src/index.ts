@@ -101,7 +101,7 @@ export { restoreEvent } from './calendar/sync.ts';
 export * from './diagnosis/index.ts';
 export { listUpcoming, type UpcomingView } from './agenda/upcoming.ts';
 export { loadScope, slotsIn } from './agenda/availability.ts';
-export { dayOnRequest } from './agenda/exceptions.ts';
+export { closedOn, dayOnRequest } from './agenda/exceptions.ts';
 export {
   findProfessional,
   performersOf,
