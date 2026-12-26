@@ -141,7 +141,8 @@ const SIDE: Record<Author, string> = {
   [Author.system]: 'justify-self-center bg-muted text-muted-foreground',
 };
 
-function bodyOf({ type, text, media, redacted }: MessageView): string {
+function bodyOf({ type, text, media, redacted, deleted }: MessageView): string {
+  if (deleted) return Copy.deleted;
   if (redacted) return Copy.redacted;
   if (text) return text;
   if (media)
@@ -199,6 +200,7 @@ function BubbleBody({ message }: Readonly<{ message: MessageView }>) {
       <p className={cn('text-xs font-semibold', LABEL[message.author])}>
         {message.sentFromPhone ? Copy.fromPhone : AuthorCopy[message.author]}
         {message.imported && <span className="font-normal"> · {Copy.imported}</span>}
+        {message.edited && <span className="font-normal"> · {Copy.edited}</span>}
       </p>
       <MessageMedia message={message} />
       <p

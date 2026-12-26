@@ -155,7 +155,10 @@ Tratamento por tipo de conteúdo:
 | Imagem, documento, vídeo | Não interpreta. Responde que recebeu e que o profissional verá; notifica o profissional. Evita processar exame ou laudo. Vídeo entra como documento |
 | Figurinha | Ignora se vier junto de texto; sozinha, não gera turno |
 | Localização | Registra; não gera resposta própria. No WAHA (GOWS) as coordenadas vêm de `_data.Message.locationMessage` |
-| Reação, mensagem apagada ou editada, voto em enquete, aviso do sistema (troca de número), abertura da conversa (`request_welcome`) | Descartada no adaptador: não é registrada nem gera turno (21/12/2026: um 👍 recebia "Não consegui abrir essa mensagem") |
+| Mensagem corrigida (H-271; Cloud API) | Entra como mensagem de texto marcada como correção; o assistente responde ao texto novo |
+| Mensagem apagada (H-271; Cloud API) | O texto da original é apagado aqui também e sai do contexto do assistente; o painel mostra "Mensagem apagada no WhatsApp". Se era só isso que esperava resposta, ninguém responde |
+| Resposta a uma mensagem ("responder") (H-271; Cloud API) | O assistente lê, junto do texto, até 300 caracteres da mensagem citada e de quem ela é |
+| Reação, mensagem apagada ou editada no WAHA, voto em enquete, aviso do sistema (troca de número), abertura da conversa (`request_welcome`) | Descartada no adaptador: não é registrada nem gera turno (21/12/2026: um 👍 recebia "Não consegui abrir essa mensagem") |
 | Cloud API: `unsupported` com erro 131060 ("message unavailable") ou com `raw_type` `buttons`/`interactive` | Descartada. O 131060 é aviso provisório: em produção, nos 6 casos até 21/12/2026, o texto real chegou de 0 a 43 s depois. Botões só vêm de robô de outra empresa; responder abria um ciclo robô a robô (21/12/2026) |
 | Não suportado (cartão de contato, enquete criada pelo paciente, pedido de compra, tipo que a Meta marca como `unsupported`) | Pede que o paciente escreva |
 

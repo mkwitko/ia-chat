@@ -152,6 +152,12 @@ model Message {
   sentFromPhone     Boolean          @default(false) @map("sent_from_phone")
   /// H-34: the retention job erased `text` and `media` (and the R2 object) at this time.
   redactedAt        DateTime?        @map("redacted_at") @db.Timestamptz
+  /// H-271: the provider id of the message this one answers ("responder" on WhatsApp).
+  quotedProviderId  String?          @map("quoted_provider_id")
+  /// H-271: the text corrects an earlier message of the same person.
+  edited            Boolean          @default(false)
+  /// H-271: its author deleted it on WhatsApp; the text went with it.
+  deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz
   createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz
 
   tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)

@@ -105,6 +105,8 @@ export const ConversationCopy = defineMessages({
     fromPhone: 'Você (celular)',
     imported: 'Do histórico do WhatsApp',
     redacted: 'Mensagem apagada pela política de retenção',
+    deleted: 'Mensagem apagada no WhatsApp',
+    edited: 'Corrigida',
     mediaUnavailable: 'Não foi possível baixar este arquivo. Peça ao paciente para reenviar.',
     mediaPending: 'Baixando o arquivo…',
     audioPlayer: 'Áudio do paciente',

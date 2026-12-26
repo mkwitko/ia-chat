@@ -30,7 +30,7 @@ const MS_PER_SECOND = 1000;
 /**
  * Nothing to answer: a reaction (👍 on our message), a system notice (number changed) or the
  * patient opening the chat for the first time. Dropping them avoids "não consegui abrir".
- * H-231 (pilot, 22/12/2026): "revoke" is the person deleting a message she had sent.
+ * H-231, H-271: "revoke" (a message its author deleted) has its own event, `deleted`.
  */
 const SILENT_TYPES = new Set(['reaction', 'system', 'request_welcome', 'revoke']);
 /** "This message is unavailable": a placeholder; the real message follows (seen in production). */
@@ -81,10 +81,14 @@ function eventsOf(field: string, value: WebhookValue): InboundEvent[] {
     const reactions = (value.messages ?? []).flatMap((message) =>
       reactionEvent(message, value.contacts ?? []),
     );
-    return [...messages, ...reactions, ...(value.statuses ?? []).flatMap(statusEvent)];
+    const deleted = (value.messages ?? []).flatMap(deletedEvent);
+    return [...messages, ...reactions, ...deleted, ...(value.statuses ?? []).flatMap(statusEvent)];
   }
   if (field === WebhookField.echoes)
-    return (value.message_echoes ?? []).filter(isAnswerable).map(ownerEcho);
+    return [
+      ...(value.message_echoes ?? []).filter(isAnswerable).map(ownerEcho),
+      ...(value.message_echoes ?? []).flatMap(deletedEvent),
+    ];
   if (field === WebhookField.accountUpdate) return channelState(value);
   if (field === WebhookField.history) return historyEvents(value);
   if (field === WebhookField.stateSync) return stateSyncEvents(value);
@@ -102,6 +106,12 @@ function senderOf(message: InboundMessage, contacts: readonly WebhookContact[]):
     message.from ?? card?.wa_id,
     card?.profile?.name,
   );
+}
+
+function deletedEvent({ revoke, timestamp }: InboundMessage): InboundEvent[] {
+  if (!revoke) return [];
+  const providerMessageId = revoke.original_message_id;
+  return [{ kind: InboundKind.deleted, providerMessageId, at: at(timestamp) }];
 }
 
 /** Never an answer to give; the worker only reads a 👍 on a reminder. */
@@ -124,6 +134,7 @@ function patientMessage(
   return {
     kind: InboundKind.message,
     providerMessageId: message.id,
+    quotedId: message.context?.id,
     contact: senderOf(message, contacts),
     at: at(message.timestamp),
     content: toContent(message),
@@ -137,6 +148,7 @@ function ownerEcho(
   return {
     kind: InboundKind.ownerEcho,
     providerMessageId: echo.id,
+    quotedId: echo.context?.id,
     contact,
     at: at(echo.timestamp),
     content: toContent(echo),

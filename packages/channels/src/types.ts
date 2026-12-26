@@ -6,6 +6,8 @@ export const InboundKind = {
   status: 'status',
   /** H-258: an emoji on one of our messages; an empty one (taken back) is never sent on. */
   reaction: 'reaction',
+  /** H-271: the author deleted a message on WhatsApp. */
+  deleted: 'deleted',
   channelState: 'channel_state',
   /** Coexistence history sync (E-24b): a past message, imported as read-only context. */
   historyMessage: 'history_message',
@@ -59,7 +61,8 @@ export type MediaType =
   | typeof ContentType.sticker;
 
 export type MessageContent =
-  | { type: typeof ContentType.text; text: string }
+  /** `edited`: the new text of a message sent before (H-271). */
+  | { type: typeof ContentType.text; text: string; edited?: true }
   | { type: MediaType; mediaId: string; mime: string; caption?: string | undefined }
   | { type: typeof ContentType.location; lat: number; lng: number }
   | { type: typeof ContentType.interactiveReply; id: string; title: string }
@@ -74,6 +77,8 @@ export type InboundEvent =
   | {
       kind: typeof InboundKind.message;
       providerMessageId: string;
+      /** H-271: the message it answers ("responder" on WhatsApp). */
+      quotedId?: string | undefined;
       contact: ContactRef;
       at: Date;
       content: MessageContent;
@@ -81,6 +86,7 @@ export type InboundEvent =
   | {
       kind: typeof InboundKind.ownerEcho;
       providerMessageId: string;
+      quotedId?: string | undefined;
       contact: ContactRef;
       at: Date;
       content: MessageContent;
@@ -102,6 +108,8 @@ export type InboundEvent =
       emoji: string;
       at: Date;
     }
+  /** `providerMessageId`: the message that was deleted, not the notice. */
+  | { kind: typeof InboundKind.deleted; providerMessageId: string; at: Date }
   | { kind: typeof InboundKind.channelState; state: ChannelState; at: Date }
   | {
       kind: typeof InboundKind.historyMessage;

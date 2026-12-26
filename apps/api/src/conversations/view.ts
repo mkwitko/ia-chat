@@ -44,9 +44,16 @@ export interface MessageView {
   imported: boolean;
   /** The owner wrote it in the WhatsApp Business app ("Você (celular)"). */
   sentFromPhone: boolean;
-  /** H-34: text and media were erased by the retention job. */
+  /** H-34: text and media were erased by the retention job; H-271: or deleted on WhatsApp. */
   redacted: boolean;
+  /** H-271: its author deleted it on WhatsApp. */
+  deleted: boolean;
+  /** H-271: the text corrects an earlier message. */
+  edited: boolean;
 }
+
+const isGone = (row: { redactedAt: Date | null; deletedAt: Date | null }): boolean =>
+  row.redactedAt !== null || row.deletedAt !== null;
 
 export interface ConversationSummary {
   id: string;
@@ -107,7 +114,7 @@ export async function listConversations(tx: Tx): Promise<ConversationSummary[]> 
               author: lastAuthor,
               type: last.type,
               text: last.text?.slice(0, PREVIEW_CHARS) ?? null,
-              redacted: last.redactedAt !== null,
+              redacted: isGone(last),
               at: last.createdAt,
             }
           : null,
@@ -140,11 +147,13 @@ function messageView(m: MessageRow, conversationId: string): MessageView {
     author: AUTHOR_BY_COLUMN[m.author],
     type: m.type,
     text: m.text,
-    media: mediaView(m.media, mediaUrl(conversationId, m.id)),
+    media: m.deletedAt ? null : mediaView(m.media, mediaUrl(conversationId, m.id)),
     at: m.createdAt,
     imported: m.imported,
     sentFromPhone: m.sentFromPhone,
-    redacted: m.redactedAt !== null,
+    redacted: isGone(m),
+    deleted: m.deletedAt !== null,
+    edited: m.edited,
   };
 }
 

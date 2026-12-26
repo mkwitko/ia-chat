@@ -13,6 +13,7 @@ import {
 import { AFTER_INVITATION, AFTER_REMINDER } from './after-reminder.ts';
 import { AGREED_WITH_PROFESSIONAL, LATE_ON_FRIDAY } from './history.ts';
 import { JUST_BOOKED } from './just-booked.ts';
+import { PROFESSIONAL_IS_THE_CLIENT, QUOTED_OFFER, WORKING_THAT_WEEK } from './pilot-week.ts';
 import { RUNNING_LATE } from './running-late.ts';
 import { HAND_BACK } from './handback.ts';
 import { PAY_LATER } from './pay-later.ts';
@@ -188,4 +189,7 @@ export const BASIC_SCENARIOS = [
   LATE_ON_FRIDAY,
   RUNNING_LATE,
   JUST_BOOKED,
+  WORKING_THAT_WEEK,
+  PROFESSIONAL_IS_THE_CLIENT,
+  QUOTED_OFFER,
 ];
