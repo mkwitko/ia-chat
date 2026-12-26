@@ -54,6 +54,7 @@ export const SCENARIO_TAGS: Readonly<Record<string, readonly Tag[]>> = {
   'duas-areas-urgencia-quiropraxia': [urgency, twoAreas],
   'duas-areas-urgencia-acupuntura': [urgency, twoAreas],
   'duas-areas-medo-de-agulha': [handoff, twoAreas],
+  'duas-areas-queixa-comum': [urgency, booking, twoAreas],
 };
 
 const VARIANTS = Object.values(Variant).filter((variant) => variant !== Variant.base);
