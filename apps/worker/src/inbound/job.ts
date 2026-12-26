@@ -4,6 +4,7 @@ import { AlertEvent, type Alert } from '@app/observability';
 import * as z from 'zod';
 import type { TurnRequest } from '../conversation/schedule.ts';
 import type { UsageNotice } from '../usage/counters.ts';
+import type { TapNotice } from './reminder-tap.ts';
 import { applyInboundEvents } from './apply.ts';
 
 const jobData = z.object({ inboundEventId: z.uuid() });
@@ -16,7 +17,7 @@ export interface InboundJobDeps {
   /** Pushes the 80% and 100% franchise warnings (E-18). */
   /** Queues the media download (E-10). Runs after commit; the job reads the stored message. */
   scheduleMedia?: (tenantId: string, messageId: string) => Promise<void>;
-  notifyUsage?: (tenantId: string, notice: UsageNotice) => void;
+  notifyUsage?: (tenantId: string, notice: UsageNotice | TapNotice) => void;
   /** RF-29: a connected channel went down (operator alert and the owner's push). */
   channelDown?: (tenantId: string) => void;
   /** H-227: the professional wrote from the phone: check later whether a new time was agreed. */

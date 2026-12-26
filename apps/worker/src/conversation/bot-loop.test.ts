@@ -65,7 +65,7 @@ async function chat(texts: string[]) {
 
 describe('bot loop (H-220)', () => {
   it('stops after four replies when the other side repeats a long text', async () => {
-    const bot = [OTHER_MENU, BOT_MENU, BOT_MENU, OTHER_MENU, BOT_MENU, BOT_MENU, BOT_MENU];
+    const bot = ['Olá!', OTHER_MENU, BOT_MENU, BOT_MENU, OTHER_MENU, BOT_MENU, BOT_MENU];
     const { replies, conversation, outcomes } = await chat(bot);
     expect(replies).toBe(4);
     expect(outcomes.at(-1)).toBe(TurnOutcome.stale);
@@ -74,6 +74,14 @@ describe('bot loop (H-220)', () => {
       controlReason: ControlReason.system,
       pauseExpiresAt: null,
     });
+  });
+
+  it('stops a bot that varies its text: long answers seconds after each reply (H-251)', async () => {
+    const line = (protocol: number) =>
+      `Seu atendimento número ${String(protocol)} foi registrado (fictício). Aguarde.`;
+    const { replies, conversation } = await chat([line(1), line(2), line(3), line(4)]);
+    expect(replies).toBe(2);
+    expect(conversation.controlReason).toBe(ControlReason.system);
   });
 
   it('keeps answering a quick person whose short words repeat', async () => {

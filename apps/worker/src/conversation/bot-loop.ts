@@ -16,21 +16,49 @@ const WINDOW_MS = 300_000;
 const MAX_REPLIES = 4;
 /** Short lines ("ok", "tô olhando minha agenda") repeat in real chats; a bot's menu is long. */
 const MIN_REPEATED_LENGTH = 40;
+/** H-251: nobody reads our reply and types a long answer this fast, message after message. */
+const TYPED_BY_NOBODY_MS = 10_000;
+const FAST_LONG_REPLIES = 2;
 
 export async function botLoopDetected(tx: Tx, conversationId: string): Promise<boolean> {
-  const createdAt = { gte: new Date(Date.now() - WINDOW_MS) };
-  const replies = await tx.message.count({
-    where: { conversationId, author: MessageAuthor.ai, createdAt },
+  const recent = await tx.message.findMany({
+    where: { conversationId, createdAt: { gte: new Date(Date.now() - WINDOW_MS) } },
+    orderBy: { createdAt: 'asc' },
+    select: { text: true, author: true, direction: true, createdAt: true },
   });
+  if (answersTooFast(recent)) return true;
+  const replies = recent.filter(({ author }) => author === MessageAuthor.ai).length;
   if (replies < MAX_REPLIES) return false;
-  const inbound = await tx.message.findMany({
-    where: { conversationId, direction: MessageDirection.inbound, createdAt },
-    select: { text: true },
+  const texts = recent.filter(({ direction }) => direction === MessageDirection.inbound);
+  const long = texts.map(lengthyText).filter((text) => text !== null);
+  return new Set(long).size < long.length;
+}
+
+interface Said {
+  text: string | null;
+  author: MessageAuthor;
+  direction: MessageDirection;
+  createdAt: Date;
+}
+
+const lengthyText = ({ text }: Said): string | null => {
+  const said = text?.trim() ?? '';
+  return said.length >= MIN_REPEATED_LENGTH ? said : null;
+};
+
+/** A bot that varies its text: only long messages, each one seconds after our reply. */
+function answersTooFast(recent: readonly Said[]): boolean {
+  const inbound = recent.filter(({ direction }) => direction === MessageDirection.inbound);
+  if (inbound.some((one) => lengthyText(one) === null)) return false;
+  const fast = recent.filter((one, index) => {
+    const before = recent[index - 1];
+    return (
+      one.direction === MessageDirection.inbound &&
+      before?.author === MessageAuthor.ai &&
+      one.createdAt.getTime() - before.createdAt.getTime() < TYPED_BY_NOBODY_MS
+    );
   });
-  const texts = inbound
-    .map((message) => message.text?.trim() ?? '')
-    .filter((text) => text.length >= MIN_REPEATED_LENGTH);
-  return new Set(texts).size < texts.length;
+  return fast.length >= FAST_LONG_REPLIES;
 }
 
 /** No reply and no notice to the bot; the professional sees it under their control, no auto-resume. */

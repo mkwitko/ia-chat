@@ -41,6 +41,8 @@ export const UNANSWERED_QUEUE: QueueDefinition = { name: 'conversation.unanswere
 export const HANDOFF_REMINDER_QUEUE: QueueDefinition = { name: 'conversation.handoff_reminder' };
 /** RF-36 default: 2 hours. ponytail: wall-clock time; business hours come with E-16 settings. */
 export const HANDOFF_REMINDER_DELAY_MS = 7_200_000;
+/** H-251: half of the pilot's handoffs were never answered; the first reminder comes early. */
+export const HANDOFF_FIRST_REMINDER_MS = 900_000;
 
 /** E-18b (RF-13): a draft nobody approved; the professional is reminded, nothing is sent. */
 export const DRAFT_REMINDER_QUEUE: QueueDefinition = { name: 'conversation.draft_reminder' };

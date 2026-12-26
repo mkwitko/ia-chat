@@ -9,6 +9,7 @@ import { mediaToFetch } from './media-request.ts';
 import { recordMetaUsage } from './meta-usage.ts';
 import { takeOverOnEcho } from './automatic-echo.ts';
 import { patientTurn } from './journey.ts';
+import { reminderTap, type TapNotice } from './reminder-tap.ts';
 
 type LiveEvent = Exclude<InboundEvent, HistoryEvent>;
 const WINDOW_MS = 86_400_000; // Meta customer service window: 24 h from the patient's last message
@@ -51,7 +52,8 @@ export interface InboundResult {
   /** Turns to schedule after the transaction commits (E-11). */
   turns: TurnRequest[];
   /** Franchise warnings to push after the transaction commits (E-18). */
-  usage: UsageNotice[];
+  /** Also a reminder's "Remarcar" while the professional has the conversation (H-251). */
+  usage: (UsageNotice | TapNotice)[];
   /** Messages whose media the media job must fetch (E-10), queued after commit. */
   media: string[];
   /** A connected channel went down (RF-29): alert and push after commit. */
@@ -66,7 +68,14 @@ export async function applyInboundEvents(
   const ordered = events
     .filter((event): event is LiveEvent => !isHistoryEvent(event))
     .sort((a, b) => a.at.getTime() - b.at.getTime()); // RF-23: provider time
-  const result: InboundResult = { alerts: [], turns: [], usage: [], media: [], channelDown: false };
+  const result: InboundResult = {
+    alerts: [],
+    turns: [],
+    usage: [],
+
+    media: [],
+    channelDown: false,
+  };
   for (const event of ordered) await applyOne(tx, { tenantId, channelId, event, result });
   return result;
 }
@@ -96,7 +105,7 @@ async function applyOne(tx: Tx, { tenantId, channelId, event, result }: ApplyOne
     const stored = await storeMessage(tx, { tenantId, channelId, event });
     await syncStage(tx, { tenantId, contactId: stored.contactId, now: new Date() });
     if (stored.turn) result.turns.push(stored.turn);
-    if (stored.usage) result.usage.push(stored.usage);
+    result.usage.push(...stored.usage);
     if (stored.media) result.media.push(stored.media);
     return;
   }
@@ -106,16 +115,12 @@ async function applyOne(tx: Tx, { tenantId, channelId, event, result }: ApplyOne
     result.alerts.push({ providerMessageId: event.providerMessageId, code: event.error.code });
 }
 
-interface StoreMessage {
-  tenantId: string;
-  channelId: string;
-  event: ConversationEvent;
-}
+type StoreMessage = Omit<InboundScope, 'events'> & { event: ConversationEvent };
 
 interface Stored {
   contactId: string;
   turn: TurnRequest | null;
-  usage: UsageNotice | null;
+  usage: InboundResult['usage'];
   media: string | null;
 }
 
@@ -137,20 +142,21 @@ async function storeMessage(tx: Tx, { tenantId, channelId, event }: StoreMessage
     },
     skipDuplicates: true, // unique (tenant, channel, provider_message_id): RF-22
   });
-  if (count === 0) return { contactId: contact.id, turn: null, usage: null, media: null };
+  if (count === 0) return { contactId: contact.id, turn: null, usage: [], media: null };
   const media = await mediaToFetch(tx, { channelId, providerMessageId: event.providerMessageId });
   const fromPatient = event.kind === InboundKind.message;
-  const usage = await countMessage(tx, {
+  const counted = await countMessage(tx, {
     tenantId,
     conversationId: conversation.id,
     category: fromPatient ? MessageCategory.patient : MessageCategory.owner,
     opensConversation: fromPatient && opensConversation(conversation.lastMessageAt, event.at),
     now,
   });
+  const usage = counted ? [counted] : [];
   const updated = await touchConversation(tx, conversation, event);
   if (fromPatient) {
     const said = { tenantId, conversation: updated, content: event.content, now };
-    return { contactId: contact.id, turn: await patientTurn(tx, said), usage, media };
+    return { contactId: contact.id, media, ...(await fromPatientSide(tx, { said, usage })) };
   }
   await takeOverOnEcho(tx, {
     tenantId,
@@ -159,6 +165,15 @@ async function storeMessage(tx: Tx, { tenantId, channelId, event }: StoreMessage
     at: event.at,
   });
   return { contactId: contact.id, turn: null, usage, media };
+}
+
+async function fromPatientSide(
+  tx: Tx,
+  { said, usage }: { said: Parameters<typeof patientTurn>[1]; usage: Stored['usage'] },
+): Promise<Pick<Stored, 'turn' | 'usage'>> {
+  const turn = await patientTurn(tx, said);
+  const tap = turn ? null : await reminderTap(tx, said);
+  return { turn, usage: tap ? [...usage, tap] : usage };
 }
 
 /** Spec 01: a new conversation starts after more than 24 h without messages. */
