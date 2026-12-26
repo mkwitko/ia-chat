@@ -1,10 +1,12 @@
-import { ChatRescheduleOutcome } from '../../generated/prisma/enums.ts';
+import { AppointmentCreator, ChatRescheduleOutcome } from '../../generated/prisma/enums.ts';
 import type { Db, Tx } from '../index.ts';
 import type { Calendars } from '../calendar/link.ts';
+import { cancelAppointment } from './appointments.ts';
 import { relocateAppointment } from './chat-reschedule.ts';
 import { LIVE } from './guards.ts';
 
-// H-227: what the panel shows of the chat moves, and "Desfazer" (back to the old time).
+// H-227: what the panel shows of the chat moves, and "Desfazer" (back to the old time). H-265: a
+// visit the chat booked is cancelled instead.
 
 const LIST_LIMIT = 20;
 
@@ -28,14 +30,10 @@ export async function undoChatReschedule(db: Db, req: UndoRequest): Promise<Undo
     tx.chatReschedule.findFirst({ where: { id: req.id, outcome: ChatRescheduleOutcome.moved } }),
   );
   if (!row?.toAppointmentId) return UndoResult.notFound;
-  const move = {
-    tenantId: req.tenantId,
-    contactId: row.contactId,
-    appointmentId: row.toAppointmentId,
-    startsAt: row.fromStartsAt,
-    now: req.now,
-    calendar: req.calendar,
-  };
+  const { tenantId, now, calendar } = req;
+  const booked = { tenantId, contactId: row.contactId, appointmentId: row.toAppointmentId };
+  if (!row.fromStartsAt) return undoBooking(db, req, booked);
+  const move = { ...booked, startsAt: row.fromStartsAt, now, calendar };
   const result = await relocateAppointment(db, move, async (tx) => {
     await tx.chatReschedule.update({
       where: { id: row.id },
@@ -46,10 +44,31 @@ export async function undoChatReschedule(db: Db, req: UndoRequest): Promise<Undo
   return result.conflict ? UndoResult.conflict : UndoResult.notFound;
 }
 
+interface Booked {
+  tenantId: string;
+  contactId: string;
+  appointmentId: string;
+}
+
+async function undoBooking(db: Db, req: UndoRequest, booked: Booked): Promise<UndoResult> {
+  const { now, calendar } = req;
+  const createdBy = AppointmentCreator.human;
+  const result = await cancelAppointment(db, { ...booked, createdBy, now, calendar });
+  if (!result.ok) return UndoResult.notFound;
+  await db.withTenant(req.tenantId, (tx) =>
+    tx.chatReschedule.update({
+      where: { id: req.id },
+      data: { outcome: ChatRescheduleOutcome.undone },
+    }),
+  );
+  return UndoResult.undone;
+}
+
 export interface ChatRescheduleView {
   id: string;
   outcome: ChatRescheduleOutcome;
-  fromStartsAt: Date;
+  /** Null: a new visit (H-265). */
+  fromStartsAt: Date | null;
   toStartsAt: Date;
   at: Date;
   /** Moved, and both times still ahead with the new appointment live. */
@@ -83,7 +102,7 @@ export async function listChatReschedules(
     at: row.createdAt,
     undoable:
       row.outcome === ChatRescheduleOutcome.moved &&
-      row.fromStartsAt > now &&
+      (row.fromStartsAt === null || row.fromStartsAt > now) &&
       liveIds.has(row.toAppointmentId ?? ''),
   }));
 }

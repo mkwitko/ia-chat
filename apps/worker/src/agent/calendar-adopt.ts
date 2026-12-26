@@ -18,7 +18,7 @@ interface ServiceRow {
 
 /** Adopts the client's future events as her appointments; true when any was adopted. */
 export async function adoptMentions(
-  context: ToolContext,
+  context: Pick<ToolContext, 'db' | 'tenantId' | 'contactId' | 'now'>,
   mentions: readonly Mention[],
 ): Promise<boolean> {
   const { db, tenantId, contactId, now } = context;

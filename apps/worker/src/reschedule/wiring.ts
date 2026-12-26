@@ -10,9 +10,9 @@ import {
 import { withLogContext, type Alert } from '@app/observability';
 import type { PgBoss } from 'pg-boss';
 import * as z from 'zod';
-import { NotifyReason } from '../notify/reasons.ts';
+import type { NotifyReason } from '../notify/reasons.ts';
 import { gatewayDecider } from './decide.ts';
-import { runChatReschedule } from './job.ts';
+import { runChatReschedule, type RescheduleTarget } from './job.ts';
 
 const NO_AI_KEY = 'VERCEL_API_KEY missing: chat reschedules are not read';
 const DONE = 'chat reschedule checked';
@@ -50,8 +50,8 @@ export async function startChatReschedule(
   const google = googleCalendarConfig(googleCalendarEnvSchema.parse(source));
   const deps = {
     db,
-    tellFailed: (tenantId: string, conversationId: string) => {
-      wiring.remind(tenantId, NotifyReason.chatMoveFailed)(conversationId);
+    tell: ({ tenantId, conversationId }: RescheduleTarget, reason: NotifyReason) => {
+      wiring.remind(tenantId, reason)(conversationId);
     },
     decide: gatewayDecider(createEnvGateway({ db, env, nodeEnv })),
     calendar: google ? createCalendarResolver({ db, config: google, alert }) : undefined,

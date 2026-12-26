@@ -19,8 +19,14 @@ export interface Mention {
   end: Date;
 }
 
+/** What the lookup needs of the turn; the chat check has no turn (H-265). */
+export type MentionContext = Pick<
+  ToolContext,
+  'db' | 'tenantId' | 'contactId' | 'conversationId' | 'now' | 'calendar'
+>;
+
 /** The professional's events that name this client, in time order; none on any failure. */
-export async function calendarMentions(context: ToolContext): Promise<Mention[]> {
+export async function calendarMentions(context: MentionContext): Promise<Mention[]> {
   const { tenantId, contactId, now } = context;
   const calendars = await context.calendar?.(tenantId);
   if (!calendars) return [];
