@@ -12,6 +12,11 @@ export interface UsageEntry {
   cachedInputTokens: number;
   outputTokens: number;
   costMicroUsd: bigint;
+  cacheWriteTokens?: number | null;
+  reasoningTokens?: number | null;
+  steps?: number;
+  latencyMs?: number;
+  usedFallback?: boolean;
 }
 
 export interface SpendScope {

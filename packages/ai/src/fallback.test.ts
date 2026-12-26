@@ -29,7 +29,7 @@ const failWith = (error: Error) => () => Promise.reject(error);
 describe('withFallback', () => {
   it('uses the primary model when it answers', async () => {
     const result = await withFallback(route, (ref) => Promise.resolve(ref.model));
-    expect(result).toEqual({ value: 'primary', model: route.primary, usedFallback: false });
+    expect(result).toMatchObject({ value: 'primary', model: route.primary, usedFallback: false });
   });
 
   it.each([
@@ -42,7 +42,7 @@ describe('withFallback', () => {
     const result = await withFallback(route, (ref) =>
       ref.model === PRIMARY ? failWith(error)() : Promise.resolve(ref.model),
     );
-    expect(result).toEqual({ value: 'fallback', model: route.fallback, usedFallback: true });
+    expect(result).toMatchObject({ value: 'fallback', model: route.fallback, usedFallback: true });
   });
 
   it('does not hide a client error behind the fallback', async () => {

@@ -100,6 +100,8 @@ describe('AI gateway', () => {
         cachedInputTokens: 600,
         outputTokens: 200,
         costMicroUsd: 146n,
+        steps: 1,
+        usedFallback: false,
       },
     ]);
   });
@@ -112,7 +114,7 @@ describe('AI gateway', () => {
     });
     const result = await gateway({ resolver }).generate(request(tenantId));
     expect(result.text).toBe('reserva');
-    expect((await usageRows(tenantId)).map((row) => row.model)).toEqual(['gpt-6-luna']);
+    expect(await usageRows(tenantId)).toMatchObject([{ model: 'gpt-6-luna', usedFallback: true }]);
   });
 
   it('refuses the call once the tenant cap is reached, without calling the model', async () => {

@@ -9,6 +9,7 @@ export interface SdkUsage {
     cacheWriteTokens?: number | undefined;
   };
   outputTokens: number | undefined;
+  outputTokenDetails: { reasoningTokens?: number | undefined };
 }
 
 export function tokenUsage(usage: SdkUsage): TokenUsage {
@@ -18,6 +19,21 @@ export function tokenUsage(usage: SdkUsage): TokenUsage {
     usage.inputTokenDetails.noCacheTokens ?? (usage.inputTokens ?? 0) - cacheRead - cacheWrite;
   return { noCacheInput, cacheRead, cacheWrite, output: usage.outputTokens ?? 0 };
 }
+
+interface Measured {
+  value: { usage: SdkUsage; steps: readonly unknown[] };
+  usedFallback: boolean;
+  latencyMs: number;
+}
+
+/** H-253: what explains a slow or expensive call. */
+export const callSignals = ({ value, usedFallback, latencyMs }: Measured) => ({
+  cacheWriteTokens: value.usage.inputTokenDetails.cacheWriteTokens ?? null,
+  reasoningTokens: value.usage.outputTokenDetails.reasoningTokens ?? null,
+  steps: value.steps.length,
+  latencyMs,
+  usedFallback,
+});
 
 export function usageColumns(model: ModelRef, usage: TokenUsage, cost: bigint) {
   return {

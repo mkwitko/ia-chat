@@ -52,6 +52,8 @@ export interface TurnReply {
   urgent?: boolean;
   /** H-59: the answer failed the output checks twice (counted in the quality report). */
   validationBlocked?: boolean;
+  /** H-253: names of the checks it failed (blocking or advisory), never the text. */
+  violations?: readonly string[];
   /** H-84: the action a draft carries; it runs only when the professional approves. */
   proposal?: Proposal | undefined;
 }

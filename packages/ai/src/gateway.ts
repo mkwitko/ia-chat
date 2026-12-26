@@ -19,7 +19,7 @@ import { Task, type RouteTable } from './routing.ts';
 import { transcribe, type TranscribeRequest } from './transcribe.ts';
 import { JEV_MODEL } from './typesafe-judge.ts';
 import type { UsageStore } from './usage-store.ts';
-import { tokenUsage, usageColumns } from './usage.ts';
+import { callSignals, tokenUsage, usageColumns } from './usage.ts';
 
 const JUDGE_TASK = 'judge';
 const JUDGE_PROVIDER = 'typesafe';
@@ -110,13 +110,14 @@ async function generate({ deps, now }: Context, request: GenerateRequest) {
 
   // ponytail: a fallback after a write tool already ran could repeat it; E-13/E-20 make
   // write tools idempotent per turn before any write tool exists.
-  const { value, model } = await propagateAttributes(traceAttributes(task, request), () =>
+  const call = await propagateAttributes(traceAttributes(task, request), () =>
     withFallback(
       deps.routes[task],
       (ref, abortSignal) => callModel(deps, request, { ref, abortSignal }),
       attemptTimeout(task),
     ),
   );
+  const { value, model } = call;
   const usage = tokenUsage(value.usage);
   const cost = costMicroUsd(priceFor(deps.prices, modelKey(model), now()), usage);
   await deps.store.record({
@@ -125,6 +126,7 @@ async function generate({ deps, now }: Context, request: GenerateRequest) {
     turnId,
     task,
     ...usageColumns(model, usage, cost),
+    ...callSignals(call),
   });
   return {
     text: value.text,

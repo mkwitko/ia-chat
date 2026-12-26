@@ -23,14 +23,16 @@ export interface TranscribeDeps {
 
 /** Audio to text (E-10 uses it), billed per minute, recorded in ai_usage. */
 export async function transcribe(deps: TranscribeDeps, request: TranscribeRequest) {
-  const { value, model } = await withFallback(deps.route, (ref, abortSignal) =>
-    transcribeAudio({
-      model: deps.resolver.transcription(ref),
-      audio: request.audio,
-      maxRetries: 0,
-      abortSignal,
-      providerOptions: { gateway: NO_RETENTION },
-    }),
+  const { value, model, latencyMs, usedFallback } = await withFallback(
+    deps.route,
+    (ref, abortSignal) =>
+      transcribeAudio({
+        model: deps.resolver.transcription(ref),
+        audio: request.audio,
+        maxRetries: 0,
+        abortSignal,
+        providerOptions: { gateway: NO_RETENTION },
+      }),
   );
   const seconds = value.durationInSeconds ?? 0;
   await deps.store.record({
@@ -43,6 +45,8 @@ export async function transcribe(deps: TranscribeDeps, request: TranscribeReques
     cachedInputTokens: 0,
     outputTokens: 0,
     costMicroUsd: transcriptionCost(model, seconds),
+    latencyMs,
+    usedFallback,
   });
   return { text: value.text, seconds };
 }

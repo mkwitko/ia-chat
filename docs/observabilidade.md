@@ -40,3 +40,22 @@ Texto de mensagens, corpo de e-mail, telefones, e-mails, cookies, cabeçalhos de
 
 - Traços OpenTelemetry da API e do worker para o Axiom: só a IA gera traços e ela já vai para o Langfuse. Quando houver o que traçar além disso, registrar um segundo exportador no provedor de `packages/ai/src/tracing.ts`.
 - Regras de alerta no Sentry/Axiom, monitor externo em `/ready` e alertas de infraestrutura (WAL, disco): dependem das contas e do servidor (E-26).
+
+## Qualidade por versão do prompt (H-253)
+
+Cada turno guarda a versão do prompt, as verificações em que a resposta falhou (só os nomes) e, em `ai_usage`, tempo, passos e se foi o modelo reserva. Depois de um deploy que muda o prompt ou uma verificação, comparar as versões no banco, só leitura:
+
+```sql
+begin transaction read only;
+select t.prompt_version, count(*) turnos,
+       round(100.0 * avg(t.validation_blocked::int), 1) as bloqueadas_pct,
+       percentile_cont(0.95) within group (order by u.latency_ms) as p95_ms,
+       round(100.0 * avg(u.used_fallback::int), 1) as reserva_pct,
+       round(avg(u.steps), 1) as passos, round(avg(t.cost_micro_usd) / 1e6, 5) as usd_por_turno
+from turns t left join ai_usage u on u.turn_id = t.id and u.task = 'conversation'
+where t.started_at > now() - interval '14 days' group by 1 order by min(t.started_at);
+
+select unnest(violations) as verificacao, validation_blocked, count(*) from turns
+where started_at > now() - interval '14 days' group by 1, 2 order by 3 desc;
+commit;
+```
