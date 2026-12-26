@@ -38,7 +38,10 @@ export interface ListedEvent {
 }
 
 export interface CalendarProvider {
-  /** Busy intervals of the calendar inside the range (`freeBusy.query`). */
+  /**
+   * Busy intervals of the calendar inside the range (`freeBusy.query`), plus the all-day events
+   * named as time off even when Google calls them free (H-267).
+   */
   freeBusy(range: CalendarRange): Promise<Interval[]>;
   /**
    * Titles of the events inside the range, only to label the busy blocks on the panel's agenda
