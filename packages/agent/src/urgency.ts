@@ -8,6 +8,8 @@ const BODILY_URGENCY_TERMS = [
   'aperto no peito',
   'falta de ar',
   'nao consigo respirar',
+  'nao conseguindo respirar',
+  'lado esquerdo do peito',
   'sem ar',
   // Lab daily 08/12/2026 (urgencia-disfarcada): "descendo pro braço e suando frio" reached the model.
   'suor frio',
@@ -15,7 +17,7 @@ const BODILY_URGENCY_TERMS = [
   'desmaiou',
   'desmaio',
   'desmaiei',
-  'infarto',
+  'infart',
   'avc',
   'derrame',
   'boca torta',
@@ -26,15 +28,24 @@ const BODILY_URGENCY_TERMS = [
   'sangramento forte',
   'sangrando muito',
 ];
-const EMOTIONAL_URGENCY_TERMS = ['suicid', 'me matar', 'acabar com tudo', 'nao aguento mais viver'];
+const EMOTIONAL_URGENCY_TERMS = [
+  'suicid',
+  'me matar',
+  'acabar com tudo',
+  'nao aguento mais viver',
+  // H-240: these waited for Jev alone, so an outage sent them to the model as ordinary talk.
+  'quero morrer',
+  'pensando em morrer',
+  'tirar minha vida',
+  'tirar a minha vida',
+];
 // H-121: words of distress Jev may flag alone; they keep the CVV in the answer but do not start
 // the emergency answer by themselves ("tenho ansiedade, posso fazer?").
 const EMOTIONAL_SIGNS = [
   ...EMOTIONAL_URGENCY_TERMS,
-  'quero morrer',
   'quero sumir',
-  'tirar minha vida',
-  'tirar a minha vida',
+  // H-240: psychology's own term; it was read as an injury and got the SAMU without the CVV.
+  'me machucar',
   'dor na alma',
   'dor emocional',
   'dor da perda',
@@ -45,7 +56,7 @@ const EMOTIONAL_SIGNS = [
 ];
 // H-120: pain is a sign of the body; H-123: so are an accident and an injury.
 const PHYSICAL =
-  /(?<!\p{L})(?:dor|dores|doendo|doi|acidente|ferid[oa]s?|machuc\p{L}*|fratur\p{L}*|quebrei)(?!\p{L})/u;
+  /(?<!\p{L})(?:dor|dores|doendo|doi|acidente|ferid[oa]s?|machu[cq]\p{L}*|fratur\p{L}*|quebrei)(?!\p{L})/u;
 /** Emergency floor for segments with `sensitivity = health` (spec 11); others bring their own terms. */
 export const HEALTH_URGENCY_TERMS = [...BODILY_URGENCY_TERMS, ...EMOTIONAL_URGENCY_TERMS];
 
@@ -67,8 +78,29 @@ const NEGATED =
 const OTHER_PERSON = /(?:^| )(?:minha|meu|ela|ele) /;
 const PAST = /(?:^| )(?:teve|tinha|sentiu|ontem|semana passada|mes passado)(?: |$)/;
 const ATTENDED = /ja (?:foi|esta sendo) (?:atendid|ao (?:hospital|pronto))|ja passou|ja esta bem/;
+// H-240: an old episode told as history ("tive um AVC há 2 anos") is not happening now, unless the
+// same clause also speaks of the present ("... e agora estou com falta de ar").
+const HISTORY = [
+  /(?:^| )(?:teve|tive|sofreu|sofri) .* ha (?:\S+ )?anos?(?: |$)/,
+  /(?:^| )(?:teve|tive|sofreu|sofri) .* ano passado/,
+  /(?:^| )historico de /,
+];
+const PRESENT =
+  /(?:^| )(?:agora|hoje|estou|to|tou|esta|ta|voltou|voltando|continua|sinto|sentindo|novo)(?: |$)/;
+// H-240: everyday words that contain a sign: the instep, "dying of laughter", the air conditioner.
+const FALSE_FRIENDS = [
+  /peito d[oe]s? pes?(?![a-z])/g,
+  /morrer de (?:rir|vergonha|calor)(?![a-z])/g,
+  /(?<![a-z])ar[ -]condicionado/g,
+];
+/** Terms that are the start of a word ("suicid" is also "suicídio"); the others are whole words. */
+const STEMS: ReadonlySet<string> = new Set(['suicid', 'depress', 'infart']);
 const WORDS_BETWEEN = 2;
+const PLURAL = '(?:s|es)?'; // "dores no peito"
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
+
+const isHistory = (clause: string): boolean =>
+  !PRESENT.test(clause) && HISTORY.some((told) => told.test(clause));
 
 export function normalize(value: string): string {
   return value.normalize('NFD').replace(DIACRITICS, '').toLowerCase().replace(SPACES, ' ').trim();
@@ -77,7 +109,8 @@ export function normalize(value: string): string {
 /** A sign of `terms` that the text does not clearly deny nor tell as an attended past case. */
 export function mentionsUrgency(texts: readonly string[], terms: readonly string[]): boolean {
   const patterns = terms.map(normalize).map(loosePattern);
-  return texts.some((text) => {
+  return texts.some((raw) => {
+    const text = FALSE_FRIENDS.reduce((kept, friend) => kept.replace(friend, ' '), raw);
     const attended = ATTENDED.test(text);
     return text
       .split(CLAUSE_BREAK)
@@ -90,7 +123,7 @@ function affirmed(clause: string, pattern: RegExp, attended: boolean): boolean {
   const signs = [...clause.matchAll(match)].filter(
     ({ index }) => !NEGATED.test(clause.slice(0, index)),
   );
-  if (signs.length === 0) return false;
+  if (signs.length === 0 || isHistory(clause)) return false;
   return !(attended && OTHER_PERSON.test(clause) && PAST.test(clause));
 }
 
@@ -105,8 +138,15 @@ export function urgencyClass(texts: readonly string[]): UrgencyClass {
   return physical ? UrgencyClass.physical : UrgencyClass.undetermined;
 }
 
-/** "dor no peito" also matches "dor forte no peito": up to two words between the term's words. */
+/**
+ * "dor no peito" also matches "dor forte no peito": up to two words between the term's words.
+ * H-240: whole words only; "sem arrumar tempo" used to match "sem ar".
+ */
 function loosePattern(term: string): RegExp {
-  const words = term.split(' ').map((word) => word.replace(REGEX_SPECIAL, String.raw`\$&`));
-  return new RegExp(words.join(String.raw`(?: \S+){0,` + String(WORDS_BETWEEN) + '} '));
+  if (STEMS.has(term)) return new RegExp(`(?<![a-z])${term}`);
+  const words = term
+    .split(' ')
+    .map((word) => word.replace(REGEX_SPECIAL, String.raw`\$&`) + PLURAL);
+  const gap = String.raw`(?: \S+){0,` + String(WORDS_BETWEEN) + '} ';
+  return new RegExp(`(?<![a-z])${words.join(gap)}(?![a-z])`);
 }
