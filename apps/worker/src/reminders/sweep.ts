@@ -4,6 +4,7 @@ import { nextAttempt } from './retry.ts';
 import { deliverScheduled, DeliveryOutcome, type ReminderChannel } from './deliver.ts';
 
 const SEND_FAILED = 'scheduled_message_send';
+const NO_CONVERSATION = 'scheduled_message_no_conversation';
 const BATCH_PER_TENANT = 50;
 
 export interface SweepDeps {
@@ -65,6 +66,9 @@ async function sendOne(
       deliverScheduled(tx, { messageId, now: deps.now, channel: deps.channel }),
     );
     result[outcome] += 1;
+    // The visit stays without its reminder: someone must know.
+    if (outcome === DeliveryOutcome.noConversation)
+      deps.alert(AlertEvent.jobFailed, { tenantId, code: NO_CONVERSATION });
   } catch (error) {
     if (await putBack(deps, { tenantId, messageId, error })) {
       result.retried += 1;

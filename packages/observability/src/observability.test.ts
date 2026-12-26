@@ -127,6 +127,25 @@ describe('alert', () => {
     expect(recorded).toEqual([{ event: 'delivery_failure', tenantId: TENANT, code: '131047' }]);
     expect(JSON.stringify(logged)).not.toContain(MESSAGE);
   });
+
+  it('a storm of queue errors is logged whole and raised once a minute; other alerts always', () => {
+    let logged = 0;
+    const recorded: string[] = [];
+    const alert = createAlert({
+      log: { error: () => (logged += 1), warn: () => undefined },
+      record: ({ event }) => {
+        recorded.push(event);
+        return Promise.resolve();
+      },
+    });
+    for (let i = 0; i < 3; i += 1) {
+      alert(AlertEvent.queueError);
+      alert(AlertEvent.deliveryFailure);
+    }
+    expect(logged).toBe(6);
+    expect(recorded.filter((event) => event === AlertEvent.queueError)).toHaveLength(1);
+    expect(recorded.filter((event) => event === AlertEvent.deliveryFailure)).toHaveLength(3);
+  });
 });
 
 describe('readiness server', () => {

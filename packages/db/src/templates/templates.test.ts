@@ -11,7 +11,7 @@ import {
   cancelPendingTemplate,
   submitTemplateText,
 } from './submit.ts';
-import { sweepPendingTemplates, syncDefaultTemplates } from './sync.ts';
+import { stoppedTemplates, sweepPendingTemplates, syncDefaultTemplates } from './sync.ts';
 
 // H-214: versioned templates. The Meta calls are a fake: no test reaches Meta.
 
@@ -212,6 +212,24 @@ describe('sweeping what is in review', () => {
     );
     expect(swept).toBe(1);
     expect((await rows())[0]?.active).toBe(true);
+  });
+});
+
+describe('templates Meta stopped (H-259)', () => {
+  const stopped = (name: string, status: string) => {
+    graph.remote = [{ id: name, name, language: 'pt_BR', status, body: OLD_BODY }];
+    return run((tx) => stoppedTemplates(tx, { tenantId, wabaId: WABA, graph, now: NOW }));
+  };
+
+  it('counts a signup template only while it is the one in use', async () => {
+    expect(await stopped(CONFIRMATION, 'APPROVED')).toBe(0);
+    expect(await stopped('outro_modelo', 'PAUSED')).toBe(0);
+    expect(await stopped(CONFIRMATION, 'PAUSED')).toBe(1);
+    await submit('Tudo certo: {servico} em {data}, até logo.');
+    await status(`${CONFIRMATION}_v2`, 'APPROVED');
+    expect(await stopped(CONFIRMATION, 'PAUSED')).toBe(0);
+    expect(await stopped(`${CONFIRMATION}_v2`, 'DISABLED')).toBe(1);
+    expect((await rows())[0]).toMatchObject({ active: false, status: 'disabled' });
   });
 });
 
