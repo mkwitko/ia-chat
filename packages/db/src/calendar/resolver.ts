@@ -66,10 +66,19 @@ function linkOf(
   if (!row.calendarId || row.status !== CalendarStatus.connected)
     return linkFor(row.calendarId ?? '', refusing, noop);
   const provider = new GoogleCalendar({
-    getAccessToken: () => accessToken(options, row),
+    getAccessToken: sharedWhileRunning(() => accessToken(options, row)),
     ...(options.fetch ? { fetch: options.fetch } : {}),
   });
   return linkFor(row.calendarId, provider, (error) => markIfRevoked(options, row, error));
+}
+
+/** Calls made together share one token refresh (H-267 reads two lists at once). */
+function sharedWhileRunning<T>(run: () => Promise<T>): () => Promise<T> {
+  let running: Promise<T> | undefined;
+  return () =>
+    (running ??= run().finally(() => {
+      running = undefined;
+    }));
 }
 
 /** OAuth client of the Google app, with the test seam `fetch`. */

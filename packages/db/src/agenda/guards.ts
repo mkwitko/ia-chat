@@ -1,5 +1,5 @@
 import { MINUTES_PER_DAY, MS_PER_MINUTE, parseBusinessProfile } from '@app/core';
-import { AppointmentStatus } from '../../generated/prisma/enums.ts';
+import { AppointmentCreator, AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import { loadScope, slotsIn, type AgendaScope } from './availability.ts';
 import type { BookRequest, MoveRequest } from './appointments.ts';
@@ -11,6 +11,8 @@ import { AgendaError, AgendaFailure, MAX_FUTURE_APPOINTMENTS } from './types.ts'
 
 export const LIVE = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
 const ONE_MS = 1;
+/** H-268: whoever just booked by mistake can still undo it alone. */
+const BOOKING_GRACE_MINUTES = 30;
 
 /**
  * H-122 (review item 9): a written policy ("manhã: até a noite anterior") is free text the code
@@ -20,28 +22,34 @@ const ONE_MS = 1;
 // notice per service is the upgrade.
 const WRITTEN_POLICY_NOTICE_MINUTES = MINUTES_PER_DAY;
 
-interface NoticeCheck {
+interface BookedVisit {
   startsAt: Date;
-  now: Date;
   serviceId: string;
+  createdAt: Date;
+  createdBy: AppointmentCreator;
 }
 
 /** H-177: the last instant a cancellation is still the assistant's; later it is the professional's. */
-export async function cancelDeadline(
-  tx: Tx,
-  { startsAt, serviceId }: Pick<NoticeCheck, 'startsAt' | 'serviceId'>,
-) {
+export async function cancelDeadline(tx: Tx, visit: BookedVisit): Promise<Date> {
+  const { startsAt, serviceId } = visit;
   const { cancelNoticeMinutes } = await loadScope(tx);
   const notice = (await hasWrittenPolicy(tx, serviceId))
     ? Math.max(cancelNoticeMinutes, WRITTEN_POLICY_NOTICE_MINUTES)
     : cancelNoticeMinutes;
-  return new Date(startsAt.getTime() - notice * MS_PER_MINUTE);
+  const byNotice = startsAt.getTime() - notice * MS_PER_MINUTE;
+  return new Date(Math.max(byNotice, graceEnd(visit)));
+}
+
+/** H-268: 30 minutes after the client booked, never past the start; none for the professional's. */
+function graceEnd({ startsAt, createdAt, createdBy }: BookedVisit): number {
+  if (createdBy === AppointmentCreator.human) return 0;
+  const end = createdAt.getTime() + BOOKING_GRACE_MINUTES * MS_PER_MINUTE;
+  return Math.min(end, startsAt.getTime());
 }
 
 /** RF-44: inside the notice window the patient is handed to the professional instead. */
-export async function assertNotice(tx: Tx, check: NoticeCheck) {
-  if (check.now > (await cancelDeadline(tx, check)))
-    throw new AgendaFailure(AgendaError.tooLateToCancel);
+export async function assertNotice(tx: Tx, visit: BookedVisit, now: Date) {
+  if (now > (await cancelDeadline(tx, visit))) throw new AgendaFailure(AgendaError.tooLateToCancel);
 }
 
 /** The service's own cancellation policy or, without it, the clinic-wide one (H-80). */
