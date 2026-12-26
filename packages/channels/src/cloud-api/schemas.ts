@@ -24,6 +24,7 @@ export const inboundMessageSchema = z.looseObject({
       list_reply: z.object({ id: z.string(), title: z.string() }).optional(),
     })
     .optional(),
+  reaction: z.object({ message_id: z.string(), emoji: z.string().optional() }).optional(),
   button: z.object({ payload: z.string(), text: z.string() }).optional(),
   unsupported: z.object({ raw_type: z.string().optional() }).optional(),
   errors: z.array(z.object({ code: z.number() })).optional(),

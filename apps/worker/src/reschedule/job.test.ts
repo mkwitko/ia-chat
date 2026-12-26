@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ContentType, InboundKind } from '@app/channels';
 import { toLocalIso } from '@app/core';
 import {
   AppointmentStatus,
@@ -11,6 +12,7 @@ import {
   type Tx,
 } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { messagesToArm } from './arm.ts';
 import { rescheduleInput, type ChatDecider, type Decision } from './decide.ts';
 import { NOTHING, runChatReschedule } from './job.ts';
 
@@ -167,7 +169,11 @@ describe('the professional reschedules in the chat (H-227)', () => {
       tx.contact.create({ data: { tenantId, bsuid: 'BR.H227B', name: 'Outra Teste' } }),
     );
     await book(at('08:30'), other.id);
-    expect(await run(fake(agreed()))).toBe(ChatRescheduleOutcome.failed);
+    const tellFailed = vi.fn();
+    const target = { tenantId, conversationId, at: armedAt };
+    const outcome = await runChatReschedule({ db, decide: fake(agreed()), tellFailed }, target);
+    expect(outcome).toBe(ChatRescheduleOutcome.failed);
+    expect(tellFailed).toHaveBeenCalledWith(tenantId, conversationId);
     expect(await liveTimes()).toEqual([at('09:20')]);
     const rows = await inTenant((tx) => tx.chatReschedule.findMany());
     expect(rows).toMatchObject([{ outcome: ChatRescheduleOutcome.failed, toAppointmentId: null }]);
@@ -179,6 +185,32 @@ describe('the professional reschedules in the chat (H-227)', () => {
     const decide = fake(agreed());
     expect(await run(decide)).toBe(NOTHING);
     expect(decide).not.toHaveBeenCalled();
+  });
+
+  it('the patient answers later, with the professional: their message arms the check (H-258)', async () => {
+    const said = await say(MessageAuthor.patient, 'Pode sim');
+    const event = {
+      kind: InboundKind.message,
+      providerMessageId: said.providerMessageId ?? '',
+      contact: {},
+      at: new Date(),
+      content: { type: ContentType.text, text: 'Pode sim' },
+    };
+    const armed = () => inTenant((tx) => messagesToArm(tx, { channelId, events: [event] }));
+    expect(await armed()).toEqual([]); // the assistant has the conversation: its turn answers
+    await inTenant((tx) => tx.conversation.updateMany({ data: { control: 'human' } }));
+    expect(await armed()).toEqual([{ conversationId, at: said.createdAt }]);
+    const decide = fake(agreed());
+    expect(await run(decide)).toBe(NOTHING); // the older job leaves it to the newer one
+    armedAt = said.createdAt;
+    expect(await run(decide)).toBe(ChatRescheduleOutcome.moved);
+  });
+
+  it('what was said before the visit was booked is not read (H-258)', async () => {
+    await inTenant((tx) => tx.appointment.updateMany({ data: { createdAt: new Date() } }));
+    const decide = fake({ agreed: false, appointmentId: null, date: null, time: null });
+    await run(decide);
+    expect(decide.mock.calls[0]?.[0].lines).toEqual([]);
   });
 
   it('no live future appointment: no model call', async () => {

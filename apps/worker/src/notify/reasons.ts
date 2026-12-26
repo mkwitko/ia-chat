@@ -9,6 +9,8 @@ export const NotifyReason = {
   draftReminder: 'draft_reminder',
   /** H-251: tapped "Remarcar" while the professional has the conversation. */
   reminderMove: 'reminder_move',
+  /** H-258: a new time agreed in the chat did not fit the agenda. */
+  chatMoveFailed: 'chat_move_failed',
   usageWarning: 'usage_warning',
   usageFull: 'usage_full',
   waitlistSlot: 'waitlist_slot',
@@ -59,6 +61,10 @@ const COPY: Record<NotifyReason, Copy> = {
   reminder_move: {
     title: 'Paciente quer remarcar',
     body: 'Ele respondeu ao lembrete pedindo outro horário. A conversa está com você.',
+  },
+  chat_move_failed: {
+    title: 'O horário combinado não coube na agenda',
+    body: 'Você combinou um novo horário na conversa, mas ele já está ocupado. O agendamento continua no horário antigo.',
   },
   draft_pending: {
     title: 'Rascunho para aprovar',

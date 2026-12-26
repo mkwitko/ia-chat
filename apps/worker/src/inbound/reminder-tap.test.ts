@@ -80,3 +80,57 @@ describe('reminder buttons while the professional has the conversation (H-251)',
     expect(await statusNow()).toBe(AppointmentStatus.scheduled);
   });
 });
+
+describe('a reaction to the reminder (H-258)', () => {
+  async function react(emoji: string) {
+    const providerMessageId = `wamid.${randomUUID()}`;
+    await db.withTenant(tenantId, async (tx) => {
+      const { id: conversationId } = await tx.conversation.findFirstOrThrow();
+      await tx.message.create({
+        data: {
+          ...{ tenantId, channelId, conversationId, providerMessageId, text: 'Lembrete' },
+          direction: 'outbound',
+          author: 'system',
+          type: 'text',
+          status: 'delivered',
+        },
+      });
+      const event = {
+        kind: InboundKind.reaction,
+        providerMessageId,
+        contact,
+        emoji,
+        at: new Date(),
+      };
+      await applyInboundEvents(tx, { tenantId, channelId, events: [event] });
+    });
+    return statusNow();
+  }
+
+  it('👍 confirms the visit, in any skin tone; another emoji does not', async () => {
+    expect(await react('😢')).toBe(AppointmentStatus.scheduled);
+    expect(await react('👍🏽')).toBe(AppointmentStatus.confirmed);
+  });
+
+  it('two visits reminded together: it does not guess', async () => {
+    await db.withTenant(tenantId, async (tx) => {
+      const first = await tx.appointment.findFirstOrThrow();
+      const next = new Date(first.startsAt.getTime() + 2 * HOUR_MS);
+      const other = await tx.appointment.create({
+        data: {
+          ...first,
+          id: randomUUID(),
+          startsAt: next,
+          endsAt: new Date(next.getTime() + HOUR_MS),
+        },
+      });
+      const sent = await tx.scheduledMessage.findFirstOrThrow({
+        where: { appointmentId: first.id },
+      });
+      await tx.scheduledMessage.create({
+        data: { ...sent, id: randomUUID(), appointmentId: other.id },
+      });
+    });
+    expect(await react('👍')).toBe(AppointmentStatus.scheduled);
+  });
+});

@@ -1,9 +1,10 @@
 import {
   AppointmentStatus,
+  ChatRescheduleOutcome,
+  ConversationControl,
   MessageAuthor,
   moveFromChat,
   type CalendarResolver,
-  type ChatRescheduleOutcome,
   type Db,
   type Tx,
 } from '@app/db';
@@ -15,6 +16,8 @@ import { decidedStart, type ChatDecider, type DecideInput, type Decision } from 
 // template is planned again, as for any move).
 
 const RECENT_MESSAGES = 20;
+/** H-258: an older agreement is about another visit. */
+const RECENT_MS = 172_800_000;
 const LIVE = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
 
 export const NOTHING = 'nothing';
@@ -25,6 +28,8 @@ export interface RescheduleJobDeps {
   decide: ChatDecider;
   calendar?: CalendarResolver | undefined;
   now?: () => Date;
+  /** H-258: the agreed time was taken; the professional told the patient, so must hear of it. */
+  tellFailed?: ((tenantId: string, conversationId: string) => void) | undefined;
 }
 
 export interface RescheduleTarget {
@@ -60,6 +65,7 @@ export async function runChatReschedule(
     now,
     calendar,
   });
+  if (outcome === ChatRescheduleOutcome.failed) deps.tellFailed?.(tenantId, conversationId);
   return outcome ?? NOTHING;
 }
 
@@ -83,21 +89,29 @@ async function load(
   { target, now }: { target: RescheduleTarget; now: Date },
 ): Promise<Loaded | null> {
   const { tenantId, conversationId, at } = target;
-  // Debounce: a newer message of the professional armed its own job.
-  const newer = await tx.message.count({
-    where: { conversationId, author: MessageAuthor.human, createdAt: { gt: at } },
-  });
   const conversation = await tx.conversation.findUnique({
     where: { id: conversationId },
-    select: { contactId: true, tenant: { select: { timezone: true } } },
+    select: { contactId: true, control: true, tenant: { select: { timezone: true } } },
   });
-  if (newer > 0 || !conversation) return null;
+  if (!conversation) return null;
+  // Debounce: a newer message armed its own job (the patient's only with the professional, arm.ts).
+  const arming =
+    conversation.control === ConversationControl.human
+      ? [MessageAuthor.human, MessageAuthor.patient]
+      : [MessageAuthor.human];
+  const newer = await tx.message.count({
+    where: { conversationId, author: { in: arming }, createdAt: { gt: at } },
+  });
+  if (newer > 0) return null;
   const appointments = await tx.appointment.findMany({
     where: { contactId: conversation.contactId, status: { in: LIVE }, startsAt: { gt: now } },
     include: { service: { select: { name: true } } },
     orderBy: { startsAt: 'asc' },
   });
   if (appointments.length === 0) return null;
+  // Said before the visit was booked, it was not about moving it.
+  const booked = Math.min(...appointments.map((one) => one.createdAt.getTime()));
+  const since = new Date(Math.max(booked, now.getTime() - RECENT_MS));
   return {
     tenantId,
     contactId: conversation.contactId,
@@ -108,14 +122,17 @@ async function load(
       startsAt: one.startsAt,
       serviceName: one.service.name,
     })),
-    lines: await recentLines(tx, conversationId),
+    lines: await recentLines(tx, { conversationId, since }),
     tried: await triedTimes(tx, conversationId),
   };
 }
 
-async function recentLines(tx: Tx, conversationId: string) {
+async function recentLines(
+  tx: Tx,
+  { conversationId, since }: { conversationId: string; since: Date },
+) {
   const rows = await tx.message.findMany({
-    where: { conversationId, text: { not: null }, redactedAt: null },
+    where: { conversationId, text: { not: null }, redactedAt: null, createdAt: { gte: since } },
     orderBy: { createdAt: 'desc' },
     take: RECENT_MESSAGES,
     select: { author: true, text: true, createdAt: true, providerTimestamp: true },

@@ -10,6 +10,7 @@ import {
 import { withLogContext, type Alert } from '@app/observability';
 import type { PgBoss } from 'pg-boss';
 import * as z from 'zod';
+import { NotifyReason } from '../notify/reasons.ts';
 import { gatewayDecider } from './decide.ts';
 import { runChatReschedule } from './job.ts';
 
@@ -27,6 +28,8 @@ export interface ChatRescheduleWiring {
   alert: Alert;
   nodeEnv: string;
   source: Record<string, string | undefined>;
+  /** Tells the professional, by push, about one conversation. */
+  remind: (tenantId: string, reason: NotifyReason) => (conversationId: string) => void;
   /** Ids and the outcome only (RN-38): never message text. */
   log: {
     warn: (fields: object, message: string) => void;
@@ -47,6 +50,9 @@ export async function startChatReschedule(
   const google = googleCalendarConfig(googleCalendarEnvSchema.parse(source));
   const deps = {
     db,
+    tellFailed: (tenantId: string, conversationId: string) => {
+      wiring.remind(tenantId, NotifyReason.chatMoveFailed)(conversationId);
+    },
     decide: gatewayDecider(createEnvGateway({ db, env, nodeEnv })),
     calendar: google ? createCalendarResolver({ db, config: google, alert }) : undefined,
   };

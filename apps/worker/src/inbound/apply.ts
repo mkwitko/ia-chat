@@ -9,6 +9,8 @@ import { mediaToFetch } from './media-request.ts';
 import { recordMetaUsage } from './meta-usage.ts';
 import { takeOverOnEcho } from './automatic-echo.ts';
 import { patientTurn } from './journey.ts';
+import { applyStatus } from './status-apply.ts';
+import { reminderReaction } from './reminder-reaction.ts';
 import { reminderTap, type TapNotice } from './reminder-tap.ts';
 
 type LiveEvent = Exclude<InboundEvent, HistoryEvent>;
@@ -17,17 +19,6 @@ type ConversationEvent = Extract<
   InboundEvent,
   { kind: typeof InboundKind.message | typeof InboundKind.ownerEcho }
 >;
-type StatusEvent = Extract<InboundEvent, { kind: typeof InboundKind.status }>;
-
-// A status only moves forward; failed replaces a message not yet delivered.
-const STATUS_RANK: Readonly<Record<MessageStatus, number>> = {
-  [MessageStatus.received]: 0,
-  [MessageStatus.pending]: 0,
-  [MessageStatus.sent]: 1,
-  [MessageStatus.delivered]: 2,
-  [MessageStatus.read]: 3,
-  [MessageStatus.failed]: 2,
-};
 
 // RF-25: failures the operator must see. 131047: 24 h window expired; 131042: payment issue.
 const ALERT_ERROR_CODES = new Set(['131047', '131042']);
@@ -99,6 +90,10 @@ interface ApplyOne {
 async function applyOne(tx: Tx, { tenantId, channelId, event, result }: ApplyOne): Promise<void> {
   if (event.kind === InboundKind.channelState) {
     await applyStateEvent(tx, { channelId, state: event.state, result });
+    return;
+  }
+  if (event.kind === InboundKind.reaction) {
+    await reminderReaction(tx, { tenantId, channelId, event });
     return;
   }
   if (event.kind !== InboundKind.status) {
@@ -219,15 +214,4 @@ function messageRow({
     providerTimestamp: event.at,
     sentFromPhone: !fromPatient, // an echo: the owner wrote it in the Business app
   };
-}
-
-async function applyStatus(tx: Tx, channelId: string, event: StatusEvent): Promise<void> {
-  const status = MessageStatus[event.status];
-  const lower = (Object.keys(STATUS_RANK) as MessageStatus[]).filter(
-    (candidate) => STATUS_RANK[candidate] < STATUS_RANK[status],
-  );
-  await tx.message.updateMany({
-    where: { channelId, providerMessageId: event.providerMessageId, status: { in: lower } },
-    data: { status, errorCode: event.error?.code ?? null },
-  });
 }
