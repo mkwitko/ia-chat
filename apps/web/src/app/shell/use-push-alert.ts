@@ -19,7 +19,7 @@ export function usePushAlert(): ServiceAlert | null {
         (granted) => {
           if (!granted) notifyError(PushCopy.denied);
         },
-        () => notifyError(PushCopy.failed),
+        () => notifyError(PushCopy.failed, PushCopy.failedHint),
       );
     },
   };
