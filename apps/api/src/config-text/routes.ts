@@ -1,10 +1,10 @@
-import type { AiGateway } from '@app/ai';
+import { Task, type AiGateway } from '@app/ai';
 import { applyBodySchema, requestFor, type Change } from '@app/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
-import { requireConfigChat } from '../billing/ai-gate.ts';
+import { requireConfigChat, type ChatTask } from '../billing/config-chat-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
@@ -52,12 +52,15 @@ export function registerConfigTextRoutes(
   deps: { gateway: AiGateway | undefined },
 ): void {
   const owner = { preHandler: requireTenant(Permission.featuresManage) };
-  const ai = { preHandler: requireConfigChat(Permission.featuresManage) };
+  const ai = (task: ChatTask) => ({
+    preHandler: requireConfigChat(Permission.featuresManage, task),
+  });
   app.get(GAPS_PATH, owner, (request) => gaps(app, request));
-  app.post(CHAT_PATH, ai, (request, reply) => chat({ app, ...deps }, request, reply));
-  app.post(TRANSCRIBE_PATH, { ...ai, bodyLimit: MAX_AUDIO + BODY_SLACK }, (request, reply) =>
-    transcribe(deps.gateway, request, reply),
+  app.post(CHAT_PATH, ai(Task.configText), (request, reply) =>
+    chat({ app, ...deps }, request, reply),
   );
+  const speech = { ...ai(Task.transcribe), bodyLimit: MAX_AUDIO + BODY_SLACK };
+  app.post(TRANSCRIBE_PATH, speech, (request, reply) => transcribe(deps.gateway, request, reply));
   app.post(APPLY_PATH, owner, (request, reply) => apply(app, request, reply));
 }
 

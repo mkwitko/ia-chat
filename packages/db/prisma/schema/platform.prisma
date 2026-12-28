@@ -103,6 +103,8 @@ model Tenant {
   /// Setup fee (owner decision, 30/11/2026): due once, charged when the client chooses a plan,
   /// before the first month (owner, 03/12/2026); waived for tenants that existed before the decision.
   setupFee                SetupFee       @default(due) @map("setup_fee")
+  /// H-279: when the fee was confirmed; null when due, waived or paid before the column existed.
+  setupFeePaidAt          DateTime?      @map("setup_fee_paid_at") @db.Timestamptz
   /// The one-off Asaas charge of the fee's first installment; null until the client chooses a plan.
   setupFeePaymentId       String?        @unique @map("setup_fee_payment_id")
   /// The second installment of the fee, its own one-off charge due a month after the first.

@@ -247,11 +247,12 @@ Visual (decisão do dono, 03/12/2026, "melhorar todas telas do assistente"): o r
 - **Sem pendência**, o chat sugere uma melhoria por vez (formas de pagamento, convênio, estacionamento, público, preparo, perguntas), escolhida pelo código.
 - **Perguntas** sobre a configuração são respondidas com o que está cadastrado.
 - Antes e depois longos aparecem um embaixo do outro no cartão; curtos, na mesma linha.
-- **Teste grátis** (decisão do dono, 28/12/2026): o chat vem junto com os 7 dias grátis (H-266). Como eles começam ao ligar o assistente, o chat já responde desde a conta criada, com até 200 chamadas (mensagens e áudios) até ligar. Teste encerrado sem plano: 402.
+- **Teste grátis** (decisão do dono, 28/12/2026): o chat vem junto com os 7 dias grátis (H-266). Como eles começam ao ligar o assistente, o chat já responde desde a conta criada. Teste encerrado sem plano: 402.
+- **Limite (H-279)**: 200 mensagens por mês para quem comprou (zera no dia 1º), 200 no total para quem ainda não comprou, somando configuração e teste. Falar e enviar conta como uma mensagem. No limite, o chat diz quando volta e mostra os botões das telas (e dos planos, para quem não comprou).
 - **Travas em código**: todo número e nome de uma mudança precisa estar nas mensagens do dono (o que o próprio chat disse não vale); resposta com número que não está na conta nem nas mensagens, ou que afirme ter mudado algo, é trocada por um texto fixo. As telas continuam existindo.
 - A conversa fica só na memória da aba: sobrevive a abrir uma tela e voltar, some ao recarregar.
 
-Contrato: `GET /api/config-by-text/gaps` → `{ gaps: [{ text, ask?, blocker, link }] }`; `POST …/chat` `{ messages: [{ role, text }] }` (até 30, a última do dono) → `{ reply, changes: [{ change, title, before, after }], links }`; `POST …/transcribe` `{ audio }` (base64) → `{ text }`; `POST …/apply` `{ changes }` → `{ applied }` ou 422 `{ applied, error }`. 402 com o teste encerrado sem plano ou passado o limite antes de ligar, 503 sem gateway, 502 se o modelo falhar, 403 fora do dono.
+Contrato: `GET /api/config-by-text/gaps` → `{ gaps: [{ text, ask?, blocker, link }] }`; `POST …/chat` `{ messages: [{ role, text }] }` (até 30, a última do dono) → `{ reply, changes: [{ change, title, before, after }], links }`; `POST …/transcribe` `{ audio }` (base64) → `{ text }`; `POST …/apply` `{ changes }` → `{ applied }` ou 422 `{ applied, error }`. 402 com o teste encerrado sem plano, 429 no limite de mensagens (`chat_month_limit`, `chat_total_limit`), 503 sem gateway, 502 se o modelo falhar, 403 fora do dono.
 
 ### Avisos
 

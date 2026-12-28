@@ -1,7 +1,6 @@
 import type { ChatModelAdapter } from '@assistant-ui/react';
 import { ApiError } from '@/lib/api';
-import { queryClient } from '@/lib/query';
-import { askChat, gapsQuery, type ChatReply } from './config-chat-api';
+import { askChat, type ChatReply, type ScreenLink } from './config-chat-api';
 import { changesPart, linksPart, textPart, toLines } from './chat-model';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
@@ -15,21 +14,24 @@ function replyParts({ reply, changes, links }: ChatReply) {
   ];
 }
 
-/** 402: the assistant's plan is not on yet (H-114). */
-export const planIsOff = (error: unknown): boolean =>
-  error instanceof ApiError && error.status === PAYMENT_REQUIRED;
+/** Mirrors apps/api/src/http.ts (H-279). */
+const Limit = { month: 'chat_month_limit', total: 'chat_total_limit' } as const;
+const SCREENS: ScreenLink = { label: Copy.allScreens, to: '/mais' };
+const PLANS: ScreenLink = { label: Copy.plans, to: '/mais/conta/assinatura' };
+
+/** Why the chat is closed to this account now, or null when the failure is another. */
+export function closedReason(error: unknown): { text: string; links: ScreenLink[] } | null {
+  if (!(error instanceof ApiError)) return null;
+  if (error.code === Limit.month) return { text: Copy.monthLimit, links: [SCREENS] };
+  if (error.code === Limit.total) return { text: Copy.totalLimit, links: [PLANS, SCREENS] };
+  return error.status === PAYMENT_REQUIRED ? { text: Copy.locked, links: [PLANS, SCREENS] } : null;
+}
 
 /** Said in the chat, not in a toast: before the plan is on, the screens still work. */
-async function failureParts(error: unknown) {
-  if (!planIsOff(error)) return [textPart(Copy.failed)];
-  const links = await queryClient
-    .query(gapsQuery)
-    .then(({ gaps }) => gaps.map((gap) => gap.link))
-    .catch(() => []);
-  return [
-    textPart(`${Copy.locked} ${Copy.lockedHint}`),
-    ...(links.length > 0 ? [linksPart(links)] : []),
-  ];
+function failureParts(error: unknown) {
+  const closed = closedReason(error);
+  if (!closed) return [textPart(Copy.failed)];
+  return [textPart(`${closed.text} ${Copy.limitHint}`), linksPart(closed.links)];
 }
 
 /** H-276: assistant-ui's local runtime over our own route. */
@@ -38,7 +40,7 @@ export const configChatAdapter: ChatModelAdapter = {
     try {
       return { content: replyParts(await askChat(toLines(messages))) };
     } catch (error) {
-      return { content: await failureParts(error) };
+      return { content: failureParts(error) };
     }
   },
 };

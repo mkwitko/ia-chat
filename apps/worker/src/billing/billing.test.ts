@@ -97,7 +97,11 @@ describe('first charges (owner, 03/12/2026: the fee on choosing a plan, the mont
     });
     fake.setPaymentState(fee.id, PaymentState.paid);
     await run();
-    expect(await row()).toMatchObject({ status: 'setup', setupFee: 'paid' });
+    expect(await row()).toMatchObject({
+      status: 'setup',
+      setupFee: 'paid',
+      setupFeePaidAt: expect.any(Date) as Date,
+    });
     expect(await restricted()).toBe(true);
     const month = await charge(fake, `first-month:${tenant.id}`);
     await db.client.tenant.update({
