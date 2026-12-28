@@ -11,9 +11,12 @@ import {
   templateFor,
   templateParams,
   withPeople,
+  ownTextFor,
+  skipsArrival,
 } from '@app/core';
 import { AppointmentStatus, ScheduledMessageKind, resolveTemplate, type Tx } from '@app/db';
 import type { Message } from './deliver.ts';
+import { isReturning } from './returning.ts';
 
 type Appointment = NonNullable<Message['appointment']>;
 
@@ -39,6 +42,7 @@ const ANSWER_BUTTONS = [ReminderButton.confirm, ReminderButton.reschedule] as co
 interface ComposeInput {
   message: Message;
   appointment: Appointment;
+  now: Date;
   /** H-106: the Recursos switch, which only picks the template version outside the window. */
   templateButtons: boolean;
   /** The official channel: inside the window the reminder goes with buttons (H-212). */
@@ -53,35 +57,24 @@ const kindOf = (planned: PlannedKind, { message, appointment }: ComposeInput): A
 
 /** The two versions of the message, read now so a changed address or time is never stale. */
 export async function compose(tx: Tx, input: ComposeInput) {
-  const { message, appointment, templateButtons, official } = input;
-  const [tenant, contact] = await Promise.all([
-    tx.tenant.findUniqueOrThrow({
-      where: { id: message.tenantId },
-      select: { timezone: true, name: true, autoMessages: true },
-    }),
-    tx.contact.findUniqueOrThrow({ where: { id: message.contactId }, select: { name: true } }),
-  ]);
-  const { location } = appointment;
-  const params = templateParams({
-    serviceName: serviceLabel(appointment),
-    startsAt: appointment.startsAt,
-    timezone: tenant.timezone,
-    address:
-      location && [location.address, location.arrivalInstructions].filter(Boolean).join('. '),
-  });
+  const { message, templateButtons, official } = input;
   const planned = PLANNED_KIND[message.kind] ?? PlannedKind.reminder;
   const choice = templateFor(planned, message.sequence, templateButtons);
   const kind = kindOf(planned, input);
   const buttons = official && ASKS_ANSWER.has(kind);
-  const values = valuesOf({ params, contactName: contact.name, business: tenant.name });
+  const { reader, values, params } = await factsOf(tx, input, planned);
   const windowText = renderAutoMessage({
     kind,
-    custom: readAutoMessages(tenant.autoMessages)[kind],
-    values,
+    custom: ownTextFor({ kind, ...reader }),
+    values: values.inside,
     buttons,
   });
   // H-214: outside the window, the tenant's approved version of the template (else the default).
-  const sent = await resolveTemplate(tx, { template: choice.template, params, values });
+  const sent = await resolveTemplate(tx, {
+    template: choice.template,
+    params,
+    values: values.outside,
+  });
   return {
     ...choice,
     template: sent.template,
@@ -90,6 +83,39 @@ export async function compose(tx: Tx, input: ComposeInput) {
     windowButtons: buttons ? ANSWER_BUTTONS : undefined,
     templateText: renderTemplate(sent.template, sent.params),
   };
+}
+
+async function factsOf(tx: Tx, input: ComposeInput, planned: PlannedKind) {
+  const { message, appointment, now } = input;
+  const [tenant, contact] = await Promise.all([
+    tx.tenant.findUniqueOrThrow({
+      where: { id: message.tenantId },
+      select: { timezone: true, name: true, autoMessages: true },
+    }),
+    tx.contact.findUniqueOrThrow({
+      where: { id: message.contactId },
+      select: { name: true, returningClient: true },
+    }),
+  ]);
+  const address = appointment.location?.address;
+  const place = [address, appointment.location?.arrivalInstructions].filter(Boolean).join('. ');
+  // H-281: who is already a client can have another text, without how to arrive.
+  const reader = {
+    stored: readAutoMessages(tenant.autoMessages),
+    returning: await isReturning(tx, { appointment, marked: contact.returningClient, now }),
+  };
+  const direct = skipsArrival({ kind: AUTO_KIND[planned](message.sequence), ...reader });
+  const params = templateParams({
+    serviceName: serviceLabel(appointment),
+    startsAt: appointment.startsAt,
+    timezone: tenant.timezone,
+    address: direct ? address : place,
+  });
+  const outside = {
+    ...valuesOf({ params, contactName: contact.name, business: tenant.name }),
+    endereco: address,
+  };
+  return { reader, params, values: { outside, inside: { ...outside, local: place } } };
 }
 
 /** H-155: "Avaliação (para Ana)" when the appointment is for someone else. */

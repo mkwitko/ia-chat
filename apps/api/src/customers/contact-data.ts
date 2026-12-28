@@ -99,6 +99,7 @@ const BLANK = {
   callName: null,
   preferredPeriod: null,
   preferredWeekdays: [],
+  returningClient: false,
   tags: [],
 };
 

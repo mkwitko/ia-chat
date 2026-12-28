@@ -9,6 +9,8 @@ const message: AutoMessageView = {
   defaultText: 'Oi {nome}, {hora}',
   placeholders: ['nome', 'hora'],
   outsideText: 'Lembrete',
+  returningKind: 'reminderReturning',
+  commonKind: null,
   buttons: ['Confirmar', 'Remarcar'],
   answerLine: 'Responda CONFIRMAR',
   optOutLine: null,

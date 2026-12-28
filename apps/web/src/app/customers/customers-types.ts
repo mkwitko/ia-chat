@@ -107,6 +107,8 @@ export interface CustomerPreferences {
   preferredPeriod: DayPeriod | null;
   /** 0 = Sunday. */
   preferredWeekdays: number[];
+  /** H-281: already a client before the system; the automatic messages use it. */
+  returningClient: boolean;
 }
 
 export interface CustomerDetail extends CustomerSummary {

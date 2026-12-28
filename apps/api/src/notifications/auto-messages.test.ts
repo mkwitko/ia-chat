@@ -16,6 +16,7 @@ const UNPROCESSABLE = 422;
 interface Message {
   kind: string;
   custom: string | null;
+  defaultText: string;
   outsideText: string | null;
   buttons: string[] | null;
 }
@@ -58,6 +59,16 @@ describe('auto messages', () => {
     expect(audits).toHaveLength(1);
     const reset = await call('PUT', { kind: 'confirmation', text: null });
     expect(of(reset.json<View>(), 'confirmation')?.custom).toBeNull();
+  });
+
+  it('gives existing clients the common text until they have their own (H-281)', async () => {
+    const common = 'Oi {nome}, em {local}.';
+    const view = (await call('PUT', { kind: 'reminderNear', text: common })).json<View>();
+    expect(of(view, 'reminderNearReturning')).toMatchObject({ custom: null, defaultText: common });
+    const own = 'Oi {nome}, em {endereco}.';
+    const saved = await call('PUT', { kind: 'reminderNearReturning', text: own });
+    expect(of(saved.json<View>(), 'reminderNearReturning')?.custom).toBe(own);
+    expect(of(saved.json<View>(), 'reminderNear')?.custom).toBe(common);
   });
 
   it('answers 422 for an unknown placeholder, a link, a long text or an empty one', async () => {

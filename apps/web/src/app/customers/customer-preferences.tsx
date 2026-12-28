@@ -51,11 +51,31 @@ export function PreferencesSection({ customer }: Readonly<{ customer: CustomerDe
         />
         <PeriodChips value={prefs.preferredPeriod} onChange={set('preferredPeriod')} />
         <WeekdayChips days={prefs.preferredWeekdays} onChange={set('preferredWeekdays')} />
+        <ReturningChip on={prefs.returningClient} onChange={set('returningClient')} />
         <Button type="submit" variant="outline" pending={save.isPending}>
           {Copy.save}
         </Button>
       </form>
     </Section>
+  );
+}
+
+/** H-281: who was a client before the system gets the texts for existing clients. */
+function ReturningChip({
+  on,
+  onChange,
+}: Readonly<{ on: boolean; onChange: (on: boolean) => void }>) {
+  return (
+    <ChipGroup legend={Copy.returningLegend} hint={Copy.returningHint}>
+      <Chip
+        on={on}
+        onClick={() => {
+          onChange(!on);
+        }}
+      >
+        {Copy.returning}
+      </Chip>
+    </ChipGroup>
   );
 }
 

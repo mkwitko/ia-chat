@@ -9,8 +9,10 @@ import {
   ReminderButton,
   ReturnAlertTemplate,
   autoTextProblem,
+  commonKindOf,
   readAutoMessages,
   renderTemplate,
+  returningKindOf,
   type AutoMessages,
 } from '@app/core';
 import type { Tx } from '@app/db';
@@ -36,7 +38,8 @@ const EXAMPLE_VALUES = {
   servico: 'Consulta',
   data: '15/03/2027',
   hora: '14:30',
-  local: 'Rua das Flores, 100',
+  local: 'Rua das Flores, 100. Toque a campainha',
+  endereco: 'Rua das Flores, 100',
   consultorio: 'Espaço Vida',
 } as const;
 const EXAMPLE_PARAMS = [
@@ -49,13 +52,11 @@ const TEMPLATE_PARAMS = {
   returnAlert: [EXAMPLE_VALUES.nome, EXAMPLE_VALUES.servico, EXAMPLE_VALUES.consultorio],
 } as const;
 
-const OUTSIDE: Record<AutoMessageKind, string | null> = {
+const OUTSIDE: Partial<Record<AutoMessageKind, string>> = {
   confirmation: renderTemplate(MessageTemplates.confirmation, EXAMPLE_PARAMS),
   reminder: renderTemplate(MessageTemplates.reminder, EXAMPLE_PARAMS),
   riskReminder: renderTemplate(MessageTemplates.riskReminder, EXAMPLE_PARAMS),
-  reminderNear: null,
   returnAlert: renderTemplate(ReturnAlertTemplate, TEMPLATE_PARAMS.returnAlert),
-  satisfaction: null,
 };
 const BUTTONS: Partial<Record<AutoMessageKind, readonly string[]>> = {
   reminder: [ReminderButton.confirm, ReminderButton.reschedule],
@@ -71,17 +72,27 @@ const bodySchema = z.object({ kind: z.enum(KINDS), text: z.string().nullable() }
 function viewOf(stored: AutoMessages) {
   return {
     examples: EXAMPLE_VALUES,
-    messages: KINDS.map((kind) => ({
-      kind,
-      custom: stored[kind] ?? null,
-      defaultText: AUTO_MESSAGE_DEFAULTS[kind],
-      placeholders: AUTO_MESSAGE_PLACEHOLDERS[kind],
-      outsideText: OUTSIDE[kind],
-      buttons: BUTTONS[kind] ?? null,
-      /** Appended by the system after the text; not editable. */
-      answerLine: ANSWERS.has(kind) ? ANSWER_LINE : null,
-      optOutLine: kind === AutoMessageKind.returnAlert ? OPT_OUT_LINE : null,
-    })),
+    messages: KINDS.map((kind) => messageView(kind, stored)),
+  };
+}
+
+function messageView(kind: AutoMessageKind, stored: AutoMessages) {
+  const common = commonKindOf(kind);
+  const inherited = common === kind ? undefined : stored[common];
+  return {
+    kind,
+    custom: stored[kind] ?? null,
+    /** H-281: without a text for existing clients, they get the common one. */
+    defaultText: inherited ?? AUTO_MESSAGE_DEFAULTS[kind],
+    placeholders: AUTO_MESSAGE_PLACEHOLDERS[kind],
+    outsideText: OUTSIDE[kind] ?? null,
+    /** H-281: the same message for who is already a client, and the way back. */
+    returningKind: returningKindOf(kind),
+    commonKind: common === kind ? null : common,
+    buttons: BUTTONS[common] ?? null,
+    /** Appended by the system after the text; not editable. */
+    answerLine: ANSWERS.has(common) ? ANSWER_LINE : null,
+    optOutLine: kind === AutoMessageKind.returnAlert ? OPT_OUT_LINE : null,
   };
 }
 

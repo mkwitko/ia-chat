@@ -46,6 +46,8 @@ const base: HubData = {
         buttons: ['Confirmar', 'Remarcar'],
         answerLine: 'Responda CONFIRMAR',
         optOutLine: null,
+        returningKind: null,
+        commonKind: null,
       },
       {
         kind: 'riskReminder',
@@ -56,6 +58,8 @@ const base: HubData = {
         buttons: null,
         answerLine: null,
         optOutLine: null,
+        returningKind: null,
+        commonKind: null,
       },
       {
         kind: 'reminderNear',
@@ -66,6 +70,8 @@ const base: HubData = {
         buttons: null,
         answerLine: null,
         optOutLine: null,
+        returningKind: null,
+        commonKind: null,
       },
     ],
   },

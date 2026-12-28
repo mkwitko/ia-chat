@@ -55,9 +55,11 @@ export function After24hScreen() {
       )}
       {query.data && templates.data?.available && (
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {query.data.messages.map((message) => (
-            <Template key={message.kind} message={message} templates={templates.data} />
-          ))}
+          {query.data.messages
+            .filter((message) => message.commonKind === null)
+            .map((message) => (
+              <Template key={message.kind} message={message} templates={templates.data} />
+            ))}
         </ul>
       )}
     </EditorScreen>

@@ -156,6 +156,7 @@ export async function readCustomer(tx: Tx, id: string, query: Pick<CustomerQuery
       callName: contact.callName,
       preferredPeriod: contact.preferredPeriod,
       preferredWeekdays: contact.preferredWeekdays,
+      returningClient: contact.returningClient,
     },
     createdAt: contact.createdAt,
     ...(await history(tx, id)),

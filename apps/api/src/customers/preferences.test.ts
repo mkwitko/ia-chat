@@ -80,6 +80,14 @@ describe('client preferences', () => {
       callName: 'Zé',
       preferredPeriod: 'afternoon',
       preferredWeekdays: [1, 5],
+      returningClient: false,
+    });
+    // H-281: the mark is saved, and a save without it keeps it.
+    const marked = { ...PREFS, returningClient: true };
+    await call('PUT', `/api/customers/${id}/preferences`, { payload: marked });
+    await call('PUT', `/api/customers/${id}/preferences`, { payload: PREFS });
+    expect((await call('GET', `/api/customers/${id}`)).json()).toMatchObject({
+      preferences: { returningClient: true },
     });
   });
 

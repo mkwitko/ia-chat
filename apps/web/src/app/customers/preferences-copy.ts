@@ -15,6 +15,10 @@ export const PreferencesCopy = defineMessages({
     weekdaysHint: 'Nenhum marcado: qualquer dia.',
     weekdays: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
     weekdayNames: ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'],
+    returningLegend: 'Já conhece o consultório?',
+    returning: 'Já é meu cliente',
+    returningHint:
+      'Marque quem você já atendia antes do sistema. Vale para as mensagens automáticas com texto para quem já é cliente.',
     save: 'Salvar preferências',
     saved: 'Preferências salvas.',
     // JOR-03 (H-127): what the client said in the conversation.

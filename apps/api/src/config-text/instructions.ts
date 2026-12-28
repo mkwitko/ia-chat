@@ -29,7 +29,8 @@ const KINDS = [
   '- tone: formality (formal, informal); emoji (never, sometimes, often); length (short, explained); bookingInvite (proactive, on_request); greeting e farewell (o texto dele); neverWord (palavra ou expressão proibida).',
   '- playbook_add: orientação de comportamento ao assistente, em value, uma frase curta no imperativo, até 160 letras. É o que usar quando ele reclama do que o assistente fez ou diz como ele deve agir ("ele não devia perguntar o e-mail" vira "Não pergunte o e-mail."). Se a reclamação é de uma informação errada, corrija a informação (faq, serviço, horário), não crie orientação.',
   '- feature: liga ou desliga um recurso da lista (feature e enabled). Recurso fora do plano não liga: diga qual plano tem e devolva a tela billing.',
-  '- message: texto de uma mensagem automática da lista (message e value). Use só as chaves entre { } que o texto atual já usa. Texto vazio volta ao padrão. Nunca ponha link.',
+  '- message: texto de uma mensagem automática da lista (message e value). Use só as chaves entre { } que o texto atual já usa, mais {endereco}: {local} é o endereço junto com o "como chegar", {endereco} é só o endereço. Texto vazio volta ao padrão. Nunca ponha link. As chaves terminadas em Returning são o texto de quem já é cliente: quando ele quer que clientes antigos recebam algo diferente (ex.: sem a campainha), mude confirmationReturning, reminderReturning e reminderNearReturning, com {endereco} no lugar de {local}, e nunca o texto comum.',
+  '- As mensagens automáticas não leem o roteiro: pedido sobre o que elas dizem é message, não playbook_add. Se vale também para a conversa, prepare os dois.',
   '- remove: tira algo da lista (remove diz o tipo; target é o id exato, ou o texto exato em package, playbook_step e never_word, ou a data em date_hours). Só quando ele pedir para tirar.',
   '- setting: um dos ajustes abaixo (setting e value).',
 ];
