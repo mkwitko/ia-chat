@@ -1,18 +1,10 @@
 import { words } from '../agenda/name-match.ts';
-import { ChangeKind, MAX_CLIENTS, type Change } from './change.ts';
-import type { Ctx, Raw } from './model.ts';
+import type { Ctx } from './model.ts';
 import type { ClientRef } from './state.ts';
 
-// H-284: "Ana, João e Pedro já são meus clientes". The model only repeats the names or
-// phone numbers the owner wrote; who they are is found here, so the client list never goes to the model. A name nobody
-// has, or more than one person has, becomes a question instead of a guess.
-
-type ClientMark = Extract<Change, { kind: 'client_mark' }>;
-export interface ClientMarks {
-  changes: ClientMark[];
-  /** What the owner must know about the names left out. */
-  notes: string[];
-}
+// H-284: "Ana, João e Pedro já são meus clientes". The model only repeats the names or phone
+// numbers the owner wrote; who they are is found here, so the client list never goes to the
+// model. A name nobody has, or more than one person has, becomes a question instead of a guess.
 
 const NON_DIGITS = /\D/g;
 const LEADING_ZEROS = /^0+/;
@@ -63,30 +55,12 @@ const doubt = (said: string, found: readonly ClientRef[]): string => {
   return `Tem mais de uma pessoa com ${said}: ${shown}${more}. Qual delas? Pode dizer o sobrenome ou o final do telefone.`;
 };
 
-export function markClients(raws: readonly Raw[], { text, state }: Ctx): ClientMarks {
-  const picked = new Map<string, ClientMark>();
-  const missing = new Set<string>();
-  const notes: string[] = [];
-  const asked = raws.flatMap(({ kind, clients, enabled }) =>
-    kind === ChangeKind.clientMark && enabled !== null
-      ? (clients ?? []).map((said) => ({ said: said.trim(), returning: enabled }))
-      : [],
-  );
-  for (const { said, returning } of asked.filter((one) => one.said)) {
-    const found = saidByOwner(said, text) ? named(said, state.clients) : [];
-    const [client] = found;
-    if (!client) missing.add(said);
-    else if (found.length > 1) notes.push(doubt(said, found));
-    else if (client.returning === returning)
-      notes.push(`${clientLabel(client)} já está assim, não precisa mudar.`);
-    else picked.set(client.id, { kind: ChangeKind.clientMark, contactId: client.id, returning });
-  }
-  if (missing.size > 0)
-    notes.push(
-      `Não achei na sua lista de clientes: ${[...missing].join(', ')}. Confira o nome ou o número em Clientes.`,
-    );
-  const changes = [...picked.values()];
-  if (changes.length > MAX_CLIENTS)
-    notes.push(`Preparei os primeiros ${String(MAX_CLIENTS)}. Aplique e me mande os outros.`);
-  return { changes: changes.slice(0, MAX_CLIENTS), notes };
+/** The one client a name means, or what to tell the owner. */
+export type Found = { client: ClientRef } | { missing: string } | { doubt: string };
+
+export function findClient(said: string, { text, state }: Ctx): Found {
+  const found = saidByOwner(said, text) ? named(said, state.clients) : [];
+  const [client] = found;
+  if (!client) return { missing: said };
+  return found.length > 1 ? { doubt: doubt(said, found) } : { client };
 }

@@ -42,7 +42,13 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
   },
   {
     title: 'Clientes',
-    prompts: [CLIENTS, 'Tire a marca de cliente de '],
+    prompts: [
+      CLIENTS,
+      'Prefere ser atendido de manhã: ',
+      'Comprou um pacote: ',
+      'Usou uma sessão do pacote: ',
+      'Coloque a etiqueta ',
+    ],
   },
   {
     title: 'Dados do consultório',
@@ -75,6 +81,7 @@ export const SCREEN_PROMPT: Readonly<Record<string, string>> = {
 const AFTER: Readonly<Record<string, string>> = {
   client_mark:
     'Quem já é cliente também pode receber um lembrete diferente. É só me dizer o texto.',
+  client_package: 'Quando a pessoa vier, marque "Compareceu" e a sessão desconta sozinha.',
   service_add: 'Quer dizer o que a pessoa precisa levar ou vestir nesse atendimento?',
   time_off: 'Se tiver outro dia sem atender, pode me dizer também.',
   faq_add: 'Tem outra pergunta que sempre fazem? Posso cadastrar.',

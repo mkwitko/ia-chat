@@ -1,6 +1,7 @@
 import { Removable, ServiceDetail } from './change-account.ts';
 import type { Change } from './change.ts';
-import { clientLabel } from './client-mark.ts';
+import { describeClient } from './client-cards.ts';
+import { isClientChange, type ClientKind } from './change-client.ts';
 import type { Described } from './describe.ts';
 import { FEATURE_LABEL } from './feature-labels.ts';
 import { MESSAGE_TITLE, messageCleared, messageNow } from './message-texts.ts';
@@ -89,9 +90,6 @@ function packageAdd({ name, priceCents, sessions }: Of<'package_add'>): Describe
   return { title: `Novo pacote: ${name}`, before: NEW, after: after.filter(Boolean).join(' · ') };
 }
 
-const CLIENT = 'Cliente';
-const clientText = (returning: boolean): string => (returning ? 'já é cliente' : 'sem a marca');
-
 const ACCOUNT_DESCRIBE: {
   readonly [K in AccountKind]: (change: Of<K>, state: ConfigState) => Described;
 } = {
@@ -126,14 +124,6 @@ const ACCOUNT_DESCRIBE: {
   }),
   date_hours: dateHours,
   on_request: onRequest,
-  client_mark: ({ contactId, returning }, { clients }) => {
-    const client = clients.find((one) => one.id === contactId);
-    return {
-      title: client ? clientLabel(client) : CLIENT,
-      before: clientText(client?.returning ?? !returning),
-      after: clientText(returning),
-    };
-  },
   remove: ({ what, target }, state) => ({
     title: REMOVE_TITLE[what],
     before: entryOf(what, target, state)?.text ?? target,
@@ -151,12 +141,12 @@ export type AccountKind =
   | 'place_add'
   | 'date_hours'
   | 'on_request'
-  | 'client_mark'
   | 'remove';
-export type AccountChange = Extract<Change, { kind: AccountKind }>;
+export type AccountChange = Extract<Change, { kind: AccountKind | ClientKind }>;
 
 /** The entry of the change's own kind: the table is typed kind by kind, the lookup cannot be. */
 export function describeAccount(change: AccountChange, state: ConfigState): Described {
+  if (isClientChange(change)) return describeClient(change, state);
   const describe = ACCOUNT_DESCRIBE[change.kind] as (
     change: AccountChange,
     state: ConfigState,

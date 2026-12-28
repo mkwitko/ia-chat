@@ -1,3 +1,4 @@
+import type { DayPeriod } from '../agenda/spread.ts';
 import type { ToneAnswers } from '../tone/tone.ts';
 import type { DiscountRule } from '../discounts.ts';
 import type { FeatureState } from '../features.ts';
@@ -64,6 +65,21 @@ export interface ClientRef {
   phone: string | null;
   /** The "Já é meu cliente" mark (H-281). */
   returning: boolean;
+  email: string | null;
+  /** ContactOrigin (packages/db). */
+  origin: string;
+  callName: string | null;
+  preferredPeriod: DayPeriod | null;
+  /** 0 = Sunday. */
+  preferredWeekdays: number[];
+  /** Empty while the CRM feature is off. */
+  tags: string[];
+  /** Only while the client counts as lost. */
+  lostReason: string | null;
+  /** Asked to stop the automatic messages. */
+  optedOut: boolean;
+  /** What the client bought, oldest first. */
+  packages: { id: string; name: string; sessions: number; used: number }[];
 }
 
 /** Dates and weekdays that do not follow the weekly hours (spec 05). */

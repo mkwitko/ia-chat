@@ -64,6 +64,14 @@ const EXAMPLE: Readonly<Partial<Record<ChangeKind, { what: string; prompt: strin
     what: 'a marca de cliente',
     prompt: 'Já são meus clientes (nome completo ou telefone): ',
   },
+  [ChangeKind.clientEdit]: {
+    what: 'os dados do cliente',
+    prompt: 'Ana Souza prefere ser atendida de manhã',
+  },
+  [ChangeKind.clientPackage]: {
+    what: 'o pacote do cliente',
+    prompt: 'Ana Souza comprou o pacote de 10 sessões por R$ ',
+  },
   [ChangeKind.playbookAdd]: { what: 'a orientação', prompt: 'O assistente não deve ' },
 };
 

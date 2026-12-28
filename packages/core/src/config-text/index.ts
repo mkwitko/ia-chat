@@ -1,5 +1,7 @@
 export * from './change.ts';
-export * from './client-mark.ts';
+export * from './change-client.ts';
+export * from './client-changes.ts';
+export { CLIENT_ORIGIN, LOST_REASON } from './client-fields.ts';
 export * from './describe.ts';
 export * from './gaps.ts';
 export * from './model.ts';

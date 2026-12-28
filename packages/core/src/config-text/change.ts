@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { agendaChanges, BUSINESS_CHANGES } from './change-account.ts';
+import { CLIENT_CHANGES } from './change-client.ts';
 import { BookingInvite, EmojiUse, Formality, ReplyLength, TONE_LIMITS } from '../tone/tone.ts';
 
 // Research 09 #21 (H-109), "Configurar falando": the typed changes a sentence of the owner can
@@ -32,6 +33,10 @@ export const ChangeKind = {
   remove: 'remove',
   // H-284: "Já é meu cliente", one change per client.
   clientMark: 'client_mark',
+  // H-286: the rest of a client's file.
+  clientEdit: 'client_edit',
+  clientPackage: 'client_package',
+  clientSession: 'client_session',
 } as const;
 export type ChangeKind = (typeof ChangeKind)[keyof typeof ChangeKind];
 
@@ -68,7 +73,7 @@ export const TONE_TEXT_LIMIT: Readonly<Partial<Record<ToneField, number>>> = {
 };
 
 export const MAX_CHANGES = 10;
-/** Clients marked at once: each one is its own line of the card. */
+/** Changes about clients at once: each one is its own line of the card. */
 export const MAX_CLIENTS = 30;
 const LAST_WEEKDAY = 6;
 const MAX_WINDOWS = 4;
@@ -147,11 +152,7 @@ export const changeSchema = z.discriminatedUnion('kind', [
     field: z.enum(Object.values(ToneField)),
     value: z.string().trim().min(1).max(MAX_NAME),
   }),
-  z.object({
-    kind: z.literal(ChangeKind.clientMark),
-    contactId: z.uuid(),
-    returning: z.boolean(),
-  }),
+  ...CLIENT_CHANGES,
   ...BUSINESS_CHANGES,
   ...agendaChanges({ window, professionalId }),
 ]);

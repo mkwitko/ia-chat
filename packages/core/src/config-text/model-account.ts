@@ -5,6 +5,7 @@ import { PLAYBOOK_MAX_STEP_CHARS, PLAYBOOK_MAX_STEPS } from '../playbook/playboo
 import { parseBusinessProfile, PROFILE_LIMITS } from '../profile/business-profile.ts';
 import { SERVICE_DETAIL_MAX_CHARS } from '../profile/service-details.ts';
 import { Removable, ServiceDetail } from './change-account.ts';
+import { ClientField } from './change-client.ts';
 import type { Change } from './change.ts';
 import { MESSAGE_KEYS, messageAccepts } from './message-texts.ts';
 import type { Ctx, Raw } from './model.ts';
@@ -27,15 +28,18 @@ export const accountFields = {
   value: z
     .string()
     .nullable()
-    .describe('setting, message, playbook_add, service_detail, place_add: o valor ou texto novo'),
+    .describe(
+      'setting, message, playbook_add, service_detail, place_add, client_edit: o valor ou texto novo',
+    ),
   percent: z.int().nullable().describe('discount_add em porcentagem'),
-  sessions: z.int().nullable().describe('package_add: quantas sessões'),
+  sessions: z.int().nullable().describe('package_add, client_package: quantas sessões'),
   condition: z.string().nullable().describe('discount_add: a condição, nas palavras dele'),
   remove: z.enum(Removable).nullable(),
   clients: z
     .array(z.string())
     .nullable()
-    .describe('client_mark: os nomes ou telefones como ele escreveu, um por item'),
+    .describe('client_*: os nomes ou telefones como ele escreveu, um por item'),
+  clientField: z.enum(ClientField).nullable().describe('client_edit: o que muda'),
   target: z.string().nullable().describe('remove: o id exato, ou o texto exato se não tem id'),
 };
 

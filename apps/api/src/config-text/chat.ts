@@ -1,11 +1,11 @@
 import { Task, type AiGateway } from '@app/ai';
 import {
   acceptChanges,
-  ChangeKind,
   changeLink,
   chatTurnSchema,
+  clientChanges,
   describeChange,
-  markClients,
+  isClientChange,
   replyIsBacked,
   SCREEN_LINK,
   type ChatTurn,
@@ -64,28 +64,28 @@ interface Checks {
 
 function checked(raw: ChatTurn, { state, facts, text }: Checks) {
   const links = [...new Set(raw.screens)].map((screen) => SCREEN_LINK[screen]);
-  const others = raw.changes.filter((change) => change.kind !== ChangeKind.clientMark);
+  const others = raw.changes.filter((change) => !isClientChange(change));
   const accepted = acceptChanges(others, { text, state });
-  // H-284: the names the owner said, found in the client list by the code.
-  const marks = markClients(raw.changes, { text, state });
-  const changes = [...marks.changes, ...(accepted ?? [])];
+  // H-284, H-286: the names the owner said, found in the client list by the code.
+  const about = clientChanges(raw.changes, { text, state });
+  const changes = [...about.changes, ...(accepted ?? [])];
   const refused = others.length > 0 && !accepted;
-  const nothing = changes.length === 0 && marks.notes.length === 0;
+  const nothing = changes.length === 0 && about.notes.length === 0;
   if (refused || (raw.changes.length > 0 && nothing))
     return { reply: ASK_AGAIN, changes: [], links, refused: kindsOf(raw) };
   const backed = replyIsBacked(raw.reply, `${facts}\n${text}`);
   const fallback = changes.length > 0 ? CHECK_CARD : NOTHING_YET;
   const said = backed ? raw.reply : fallback;
   // Only notes left: the model's "confira o cartão" would point to a card that is not there.
-  const lead = changes.length > 0 || marks.notes.length === 0 ? [said] : [];
+  const lead = changes.length > 0 || about.notes.length === 0 ? [said] : [];
   const refusedKinds = raw.changes.length > 0 && changes.length === 0 ? kindsOf(raw) : [];
   const shown = changes.map((change) => ({
     change,
     ...describeChange(change, state),
-    link: changeLink(change),
+    link: changeLink(change, state),
   }));
   return {
-    reply: [...lead, ...marks.notes].join('\n\n'),
+    reply: [...lead, ...about.notes].join('\n\n'),
     changes: shown,
     // The card itself opens the screens of its changes.
     links: links.filter((link) => !shown.some((one) => one.link === link)),

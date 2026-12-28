@@ -5,7 +5,7 @@ import { RECOVERY_REASONS } from '../recovery/recovery.ts';
 import { AUTO_MESSAGE_DEFAULTS, AutoMessageKind } from '../reminders/auto-messages.ts';
 import { DEFAULT_ANSWERS } from '../tone/tone.ts';
 import type { Raw } from './model.ts';
-import type { ConfigState } from './state.ts';
+import type { ClientRef, ConfigState } from './state.ts';
 
 // Fictitious account of the settings chat, for tests and the live lab (apps/api/scripts).
 
@@ -73,6 +73,20 @@ export const EMPTY_ACCOUNT: ConfigState = {
   },
 };
 
+/** A client nobody filled in yet. */
+export const BLANK_CLIENT: Omit<ClientRef, 'id' | 'name' | 'phone'> = {
+  returning: false,
+  email: null,
+  origin: 'whatsapp_direct',
+  callName: null,
+  preferredPeriod: null,
+  preferredWeekdays: [],
+  tags: [],
+  lostReason: null,
+  optedOut: false,
+  packages: [],
+};
+
 /** A change as the model writes it, with every field it did not use. */
 export const BLANK_CHANGE: Omit<Raw, 'kind'> = {
   weekday: null,
@@ -108,4 +122,5 @@ export const BLANK_CHANGE: Omit<Raw, 'kind'> = {
   remove: null,
   target: null,
   clients: null,
+  clientField: null,
 };

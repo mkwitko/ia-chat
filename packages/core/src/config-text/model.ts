@@ -7,6 +7,7 @@ import {
   ToneField,
   type Change,
 } from './change.ts';
+import { isClientChange, type ClientKind } from './change-client.ts';
 import { nearVisits, place, serviceAdd, tone } from './model-extra.ts';
 import { ACCOUNT_BUILDERS, accountFields } from './model-account.ts';
 import { whose } from './whose.ts';
@@ -57,14 +58,16 @@ const rawChange = z.object({
   serviceName: z
     .string()
     .nullable()
-    .describe('service_add, package_add, place_add: o nome do que é novo'),
+    .describe(
+      'service_add, package_add, place_add: o nome do que é novo; client_package: o nome do pacote',
+    ),
   placeField: z.enum(Object.values(PlaceField)).nullable(),
   placeValue: z.string().nullable(),
   enabled: z
     .boolean()
     .nullable()
     .describe(
-      'near_visits, feature, on_request: true liga, false desliga; client_mark: true já é cliente',
+      'near_visits, feature, on_request: true liga, false desliga; client_mark: true já é cliente; client_package: true já pagou; client_session: true usou, false devolve',
     ),
   toneField: z.enum(Object.values(ToneField)).nullable(),
   toneValue: z.string().nullable(),
@@ -141,8 +144,8 @@ function profile(raw: Raw, { text }: Ctx): Change | null {
   return ok && minutesInText(minutes, text) ? { kind: ChangeKind.profile, field, value } : null;
 }
 
-/** Client marks are one change to many: client-mark.ts resolves them. */
-type BuiltKind = Exclude<ChangeKind, 'client_mark'>;
+/** What is about clients is one change to many: client-changes.ts resolves them. */
+type BuiltKind = Exclude<ChangeKind, ClientKind>;
 const BUILDERS: Record<BuiltKind, (raw: Raw, ctx: Ctx) => Change | null> = {
   [ChangeKind.availability]: availability,
   [ChangeKind.service]: service,
@@ -178,7 +181,7 @@ export type ChatTurn = z.infer<typeof chatTurnSchema>;
 export function acceptChanges(changes: readonly Raw[], ctx: Ctx): Change[] | null {
   if (changes.length === 0 || changes.length > MAX_CHANGES) return null;
   const built = changes.map((raw) =>
-    raw.kind === ChangeKind.clientMark ? null : BUILDERS[raw.kind](raw, ctx),
+    isClientChange(raw) ? null : BUILDERS[raw.kind as BuiltKind](raw, ctx),
   );
   return built.every((change) => change !== null) ? built : null;
 }
