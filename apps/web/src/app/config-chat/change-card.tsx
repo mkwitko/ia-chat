@@ -6,31 +6,77 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { notifyError } from '@/lib/notify';
 import { applyChanges, gapsQuery, type ProposedChange, type ScreenLink } from './config-chat-api';
-import { appliedParts, Role, type ChangeCardData } from './chat-model';
-import { CardState, cardStateOf, keepCardState } from './chat-session';
+import { ChangeRow } from './change-row';
+import {
+  appliedParts,
+  Role,
+  splitChanges,
+  type ChangeCardData,
+  type ChangeChoice,
+} from './chat-model';
+import { CardState, decisionOf, keepDecision } from './chat-session';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
 /** H-276: before and after in the conversation; nothing changes until "Aplicar". */
 export function ChangeCard({ data }: Readonly<{ data: ChangeCardData }>) {
-  const [state, setState] = useState(() => cardStateOf(data.id));
-  const decide = (next: CardState) => {
-    keepCardState(data.id, next);
-    setState(next);
+  const { changes } = data;
+  const [decision, setDecision] = useState(() => decisionOf(data.id));
+  const [left, setLeft] = useState<readonly number[]>(decision?.skipped ?? []);
+  const decide = (state: CardState) => {
+    const next = { state, skipped: left };
+    keepDecision(data.id, next);
+    setDecision(next);
   };
+  const toggle = (index: number) => {
+    setLeft(left.includes(index) ? left.filter((one) => one !== index) : [...left, index]);
+  };
+  const state = decision?.state;
+  const applied = state === CardState.applied;
+  const choice = splitChanges(changes, left);
   return (
     <section
       aria-label={Copy.cardHeading}
       className="grid gap-3 rounded-2xl bg-card p-4 shadow-card md:p-5"
     >
+      <ChangeList changes={changes} left={left} state={state} onToggle={toggle} />
+      {state && <Decided state={state} />}
+      {applied && <ScreenLinks data={linksOf(choice.picked)} />}
+      {!state && <Actions choice={choice} onDecide={decide} />}
+    </section>
+  );
+}
+
+interface ChangeListProps {
+  changes: readonly ProposedChange[];
+  left: readonly number[];
+  state: CardState | undefined;
+  onToggle: (index: number) => void;
+}
+
+/** H-282: with more than one change, each can be left out before "Aplicar". */
+function ChangeList({ changes, left, state, onToggle }: Readonly<ChangeListProps>) {
+  const choosing = !state && changes.length > 1;
+  return (
+    <>
+      {choosing && <p className="text-sm text-muted-foreground">{Copy.pickHint}</p>}
       <ul className="grid gap-3">
-        {data.changes.map((change) => (
-          <ChangeRow key={`${change.title}-${change.after}`} change={change} />
+        {changes.map((change, index) => (
+          <ChangeRow
+            key={`${change.title}-${change.after}`}
+            change={change}
+            picked={!left.includes(index)}
+            skipped={state === CardState.applied && left.includes(index)}
+            onToggle={
+              choosing
+                ? () => {
+                    onToggle(index);
+                  }
+                : undefined
+            }
+          />
         ))}
       </ul>
-      {state && <Decided state={state} />}
-      {state === CardState.applied && <ScreenLinks data={linksOf(data.changes)} />}
-      {!state && <Actions changes={data.changes} onDecide={decide} />}
-    </section>
+    </>
   );
 }
 
@@ -40,50 +86,6 @@ const linksOf = (changes: readonly ProposedChange[]): ScreenLink[] =>
     to,
     label: Copy.seeIn(label),
   }));
-
-/** Past this many letters the two values read better one under the other. */
-const ONE_LINE = 60;
-
-function ChangeRow({ change }: Readonly<{ change: ProposedChange }>) {
-  const long = change.before.length + change.after.length > ONE_LINE;
-  return (
-    <li className="grid gap-1">
-      <p className="font-semibold text-pretty">{change.title}</p>
-      {long ? <LongValues change={change} /> : <ShortValues change={change} />}
-    </li>
-  );
-}
-
-function LongValues({ change }: Readonly<{ change: ProposedChange }>) {
-  return (
-    <dl className="grid gap-2 whitespace-pre-line">
-      <div>
-        <dt className="text-sm text-muted-foreground">{Copy.before}</dt>
-        <dd className="text-pretty text-muted-foreground">{change.before}</dd>
-      </div>
-      <div className="rounded-lg bg-jade-soft px-3 py-2 text-jade-ink">
-        <dt className="text-sm">{Copy.after}</dt>
-        <dd className="font-medium text-pretty">{change.after}</dd>
-      </div>
-    </dl>
-  );
-}
-
-function ShortValues({ change }: Readonly<{ change: ProposedChange }>) {
-  return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-pretty">
-      <span className="sr-only">{Copy.before}: </span>
-      <span className="text-muted-foreground line-through decoration-line-strong">
-        {change.before}
-      </span>
-      <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <span className="sr-only">{Copy.after}: </span>
-      <span className="rounded-lg bg-jade-soft px-2 py-0.5 font-medium text-jade-ink">
-        {change.after}
-      </span>
-    </p>
-  );
-}
 
 function Decided({ state }: Readonly<{ state: CardState }>) {
   const applied = state === CardState.applied;
@@ -97,17 +99,17 @@ function Decided({ state }: Readonly<{ state: CardState }>) {
 }
 
 /** Applies, then the chat goes on by itself with the next point missing. */
-function useApply(changes: ProposedChange[], onApplied: () => void) {
+function useApply({ picked, skipped }: ChangeChoice, onApplied: () => void) {
   const client = useQueryClient();
   const chat = useAui();
   return useMutation({
-    mutationFn: () => applyChanges(changes),
+    mutationFn: () => applyChanges(picked),
     // Either way: a failure half-way still changed something, and every screen reads it again.
     onSettled: () => client.invalidateQueries(),
     onSuccess: async () => {
       onApplied();
       const missing = await client.query({ ...gapsQuery, staleTime: 0 }).catch(() => undefined);
-      const content = appliedParts(missing?.gaps);
+      const content = appliedParts(missing?.gaps, skipped);
       chat.thread.append({ role: Role.assistant, content, startRun: false });
     },
     onError: () => notifyError(Copy.applyFailed, Copy.applyFailedHint),
@@ -115,21 +117,22 @@ function useApply(changes: ProposedChange[], onApplied: () => void) {
 }
 
 function Actions({
-  changes,
+  choice,
   onDecide,
-}: Readonly<{ changes: ProposedChange[]; onDecide: (state: CardState) => void }>) {
-  const apply = useApply(changes, () => {
+}: Readonly<{ choice: ChangeChoice; onDecide: (state: CardState) => void }>) {
+  const apply = useApply(choice, () => {
     onDecide(CardState.applied);
   });
   return (
     <div className="flex flex-wrap gap-2">
       <Button
         pending={apply.isPending}
+        disabled={choice.picked.length === 0}
         onClick={() => {
           apply.mutate();
         }}
       >
-        {Copy.apply}
+        {choice.skipped.length > 0 ? Copy.applyPicked(choice.picked.length) : Copy.apply}
       </Button>
       <Button
         variant="ghost"

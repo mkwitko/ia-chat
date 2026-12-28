@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { appliedParts, openingParts, PartType, textPart, toLines } from './chat-model';
+import {
+  appliedParts,
+  openingParts,
+  PartType,
+  splitChanges,
+  textPart,
+  toLines,
+} from './chat-model';
 import type { ConfigGap } from './config-chat-api';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
@@ -30,6 +37,21 @@ describe('what the chat says on its own', () => {
     expect(textOf(appliedParts([gap]))).toContain('Defina os horários.');
     expect(textOf(appliedParts([]))).toContain(Copy.allDone);
     expect(textOf(appliedParts(undefined))).toBe(Copy.applied);
+  });
+});
+
+describe('choosing among the changes of a card', () => {
+  it('applies the ticked ones and names the others', () => {
+    const change = (title: string) => ({
+      change: {},
+      title,
+      before: '',
+      after: '',
+      link: gap.link,
+    });
+    const choice = splitChanges([change('Confirmação'), change('Lembrete')], [1]);
+    expect(choice.picked.map(({ title }) => title)).toEqual(['Confirmação']);
+    expect(textOf(appliedParts([], choice.skipped))).toContain('Não mudei: Lembrete.');
   });
 });
 
