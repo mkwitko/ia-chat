@@ -23,8 +23,6 @@ const ASK: Readonly<Partial<Record<SetupIssueCode, string>>> = {
   [SetupIssueCode.zeroPrice]: 'Quanto custa esse atendimento?',
   [SetupIssueCode.shortNoticePolicy]:
     'Com quanto tempo de antecedência a pessoa precisa avisar para desmarcar?',
-  [SetupIssueCode.firstVisitMissing]:
-    'Você tem uma primeira consulta ou avaliação? Me diga o nome, o preço e a duração.',
 };
 const ADDRESS_GAP: ConfigGap = {
   text: 'Falta o endereço do consultório, que o assistente passa a quem marca.',

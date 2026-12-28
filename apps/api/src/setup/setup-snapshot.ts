@@ -1,11 +1,5 @@
 import { centsIn } from '@app/ai';
-import {
-  parseBusinessProfile,
-  parsePolicy,
-  Sensitivity,
-  type SetupSnapshot,
-  type SnapshotKnowledge,
-} from '@app/core';
+import { parseBusinessProfile, type SetupSnapshot, type SnapshotKnowledge } from '@app/core';
 import { CalendarStatus, ChannelStatus, type Tx } from '@app/db';
 import { looksLikeHealth } from './tone-learn/select.ts';
 
@@ -48,7 +42,6 @@ function readRows(tx: Tx, tenantId: string) {
       select: {
         businessProfile: true,
         cancelNoticeMinutes: true,
-        specialtyPolicy: { select: { rules: true } },
       },
     }),
     tx.service.findMany({
@@ -106,6 +99,5 @@ export async function setupSnapshot(tx: Tx, tenantId: string): Promise<SetupSnap
       endMinute: minuteOf(rule.endTime) || MINUTES_PER_DAY,
     })),
     calendarError: broken > 0,
-    healthArea: parsePolicy(tenant.specialtyPolicy?.rules).sensitivity === Sensitivity.health,
   };
 }
