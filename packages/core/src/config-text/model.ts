@@ -44,7 +44,12 @@ const rawChange = z.object({
   fromTime: z.string().nullable().describe(TIME_NOTE),
   toTime: z.string().nullable().describe(TIME_NOTE),
   reason: z.string().nullable(),
-  knowledgeId: z.string().nullable().describe('faq_edit: o id exato da lista de perguntas'),
+  knowledgeId: z
+    .string()
+    .nullable()
+    .describe(
+      'faq_edit: o id exato da lista de perguntas; faq_add: o id da pergunta sem resposta que ela resolve, senão null',
+    ),
   question: z.string().nullable(),
   answer: z.string().nullable(),
   profileField: z.enum(Object.values(ProfileField)).nullable(),
@@ -112,10 +117,12 @@ function timeOff(raw: Raw, { state }: Ctx): Change | null {
 
 function faq(raw: Raw, { text, state }: Ctx): Change | null {
   if (!raw.answer || !digitsBacked(raw.answer, text)) return null;
-  if (raw.kind === ChangeKind.faqAdd)
-    return raw.question
-      ? { kind: ChangeKind.faqAdd, question: raw.question, answer: raw.answer }
-      : null;
+  if (raw.kind === ChangeKind.faqAdd) {
+    if (!raw.question) return null;
+    const pending = state.unanswered.find((one) => one.id === raw.knowledgeId);
+    const { question, answer } = raw;
+    return { kind: raw.kind, question, answer, ...(pending ? { pendingIds: pending.ids } : {}) };
+  }
   const known = state.knowledge.some((item) => item.id === raw.knowledgeId);
   return known && raw.knowledgeId
     ? { kind: ChangeKind.faqEdit, knowledgeId: raw.knowledgeId, answer: raw.answer }

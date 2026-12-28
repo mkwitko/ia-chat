@@ -16,6 +16,8 @@ import {
 
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'] as const;
 const SNIPPET = 300;
+const MOST_UNANSWERED = 5;
+const UNANSWERED_SNIPPET = 160;
 const MINUTES_PER_HOUR = 60;
 const NONE = '(nenhum)';
 
@@ -124,6 +126,14 @@ const questionFacts = ({ knowledge }: ConfigState): string =>
       text: `${question} → ${(answer ?? '').slice(0, SNIPPET)}`,
     })),
   );
+/** Clients' own words: cut short, and no tag of theirs closes a block. */
+const unansweredFacts = ({ unanswered }: ConfigState): string =>
+  ids(
+    unanswered.slice(0, MOST_UNANSWERED).map(({ id, question, count }) => ({
+      id,
+      text: `${question.replace(/[<>\s]+/g, ' ').slice(0, UNANSWERED_SNIPPET)} (${String(count)}x)`,
+    })),
+  );
 const placeFacts = ({ places }: ConfigState): string =>
   ids(places.map(({ id, name, address }) => ({ id, text: `${name}, ${address ?? ''}` })));
 const playbookFacts = ({ playbook }: ConfigState): string =>
@@ -143,6 +153,7 @@ export function configFacts(state: ConfigState, gaps: readonly ConfigGap[]): str
     `Folgas marcadas:\n${ids(state.timeOffs)}`,
     `Juntar com os horários já marcados: ${state.nearVisits ? 'ligado' : 'desligado'}`,
     `Perguntas e respostas:\n${questionFacts(state)}`,
+    `Perguntas de clientes que o assistente não soube responder:\n${unansweredFacts(state)}`,
     `Nome do consultório: ${name}. Aviso mínimo para desmarcar: ${String(notice)} min (${String(hours)} h).`,
     `Endereço: ${state.place?.address ?? NONE}. Como chegar: ${state.place?.arrivalInstructions ?? '(nada)'}`,
     `Todos os endereços:\n${placeFacts(state)}`,

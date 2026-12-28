@@ -12,7 +12,10 @@ export interface Fetched {
     nightlySummaryMinute: number;
     dailySummaryMinute: number;
   };
-  knowledge: { items: ConfigState['knowledge'] };
+  knowledge: {
+    items: ConfigState['knowledge'];
+    unanswered: { ids: string[]; question: string; count: number }[];
+  };
   profile: { name: string; cancelNoticeMinutes: number; profile: unknown };
   location: { location: ConfigState['place'] };
   locations: { locations: ConfigState['places'] };

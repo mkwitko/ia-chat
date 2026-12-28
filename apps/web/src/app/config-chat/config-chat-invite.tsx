@@ -10,7 +10,8 @@ import { ConfigChatCopy as Copy } from './config-chat-copy';
 /** H-276: the way in on Início, shaped like the chat's own field. Owner only. */
 export function ConfigChatInvite({ className }: Readonly<{ className?: string }>) {
   const owner = useActiveRole() === TeamRole.owner;
-  const missing = useConfigGaps(owner).data?.gaps.length ?? 0;
+  const { gaps = [], tips = [] } = useConfigGaps(owner).data ?? {};
+  const missing = gaps.length;
   if (!owner) return null;
   return (
     <Link
@@ -26,7 +27,7 @@ export function ConfigChatInvite({ className }: Readonly<{ className?: string }>
       <span className="grid min-w-0 flex-1">
         <span className="font-semibold">{Copy.inviteTitle}</span>
         <span className="text-sm text-pretty text-muted-foreground">
-          {missing > 0 ? Copy.missing(missing) : Copy.inviteExample}
+          {missing > 0 ? Copy.missing(missing) : (tips[0]?.text ?? Copy.inviteExample)}
         </span>
       </span>
       <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">

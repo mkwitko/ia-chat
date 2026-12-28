@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { useOnboarding } from '../onboarding/onboarding-api';
+import { AskChat } from '../config-chat/ask-chat';
 import { BackLink } from './back-link';
 import { FirstVisitHint, HelpLink, type HelpArticle } from './screen-help';
 
@@ -53,6 +54,7 @@ export function Screen(props: Readonly<ScreenProps>) {
         <h1 className="text-xl">{title}</h1>
         {help && <HelpLink article={help} />}
         {subtitle && <Subtitle text={subtitle} />}
+        <AskChat className={action ? undefined : 'sm:ml-auto'} />
         {action && (
           <div className="basis-full sm:ml-auto sm:basis-auto [&>*]:w-full sm:[&>*]:w-auto">
             {action}

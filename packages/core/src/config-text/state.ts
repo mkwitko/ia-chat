@@ -20,6 +20,8 @@ export interface ConfigState {
   /** The first professional's weekly windows (the panel's default agenda). */
   rules: ({ weekday: number } & Window)[];
   knowledge: { id: string; question: string; answer: string | null }[];
+  /** What clients asked and the assistant could not answer, alike ones together. */
+  unanswered: { id: string; ids: string[]; question: string; count: number }[];
   profile: { name: string; cancelNoticeMinutes: number; businessProfile: unknown };
   /** H-274: offers first the times beside the visits already booked. */
   nearVisits: boolean;

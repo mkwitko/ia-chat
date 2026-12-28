@@ -1,5 +1,5 @@
 import { Task, type AiGateway } from '@app/ai';
-import { applyBodySchema, ChangeKind, requestFor, type Change } from '@app/core';
+import { applyBodySchema, chatTips, ChangeKind, requestFor, type Change } from '@app/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -12,6 +12,8 @@ import { callerFor, loadGaps, succeeded, type ApiCaller } from './caller.ts';
 import { loadConfigState } from './state.ts';
 import { chatTurn } from './chat.ts';
 import { ChatRole } from './instructions.ts';
+import { note, registerFeedbackRoutes } from './feedback-routes.ts';
+import { CHAT_ENTITY, Outcome, tipSignals } from './signals.ts';
 
 // H-276 (owner, 28/12/2026; was "Configurar falando", H-109): the settings chat. GET /gaps lists
 // what is missing; POST /chat answers and prepares changes, writing nothing; POST /transcribe turns
@@ -22,7 +24,6 @@ export const GAPS_PATH = '/api/config-by-text/gaps';
 export const CHAT_PATH = '/api/config-by-text/chat';
 export const TRANSCRIBE_PATH = '/api/config-by-text/transcribe';
 export const APPLY_PATH = '/api/config-by-text/apply';
-const ENTITY = 'config_by_text';
 const UNKNOWN = 'unknown';
 const TARGET_MISSING = 'target_missing';
 
@@ -62,11 +63,17 @@ export function registerConfigTextRoutes(
   const speech = { ...ai(Task.transcribe), bodyLimit: MAX_AUDIO + BODY_SLACK };
   app.post(TRANSCRIBE_PATH, speech, (request, reply) => transcribe(deps.gateway, request, reply));
   app.post(APPLY_PATH, owner, (request, reply) => apply(app, request, reply));
+  registerFeedbackRoutes(app);
 }
 
 async function gaps(app: FastifyInstance, request: FastifyRequest) {
   const state = await loadConfigState(callerFor(app, request), new Date());
-  return { gaps: await loadGaps(request, state) };
+  const now = new Date();
+  const [missing, signals] = await Promise.all([
+    loadGaps(request, state),
+    tenantOf(request).withTenant((tx) => tipSignals(tx, now)),
+  ]);
+  return { gaps: missing, tips: chatTips(signals, state) };
 }
 
 async function chat(
@@ -82,7 +89,15 @@ async function chat(
   const missing = await loadGaps(request, state);
   try {
     const { messages: lines } = input.body;
-    return await chatTurn({ gateway, tenantId, state, gaps: missing, lines });
+    const { refused, ...answer } = await chatTurn({
+      gateway,
+      tenantId,
+      state,
+      gaps: missing,
+      lines,
+    });
+    if (refused.length > 0) await note(input.tenant, { outcome: Outcome.refused, kinds: refused });
+    return answer;
   } catch (error) {
     return failed(request, reply, error);
   }
@@ -137,7 +152,7 @@ async function apply(app: FastifyInstance, request: FastifyRequest, reply: Fasti
   const tenant = tenantOf(request);
   await tenant.withTenant((tx) =>
     audit(tx, tenant, {
-      entity: ENTITY,
+      entity: CHAT_ENTITY,
       entityId: tenant.tenantId,
       action: AuditAction.update,
       after: { kinds: input.body.changes.map((change) => change.kind), applied: result.applied },

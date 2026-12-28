@@ -64,12 +64,12 @@ export const ConfigChatCopy = defineMessages({
     limitHint: 'Até lá, tudo pode ser mudado pelas telas.',
     allScreens: 'Ver as telas',
     plans: 'Ver os planos',
-    suggestions: [
-      'O que falta configurar?',
-      'Quero mudar um preço',
-      'Vou tirar uns dias de folga',
-      'O assistente fez algo que eu não gostei',
-    ],
+    topics: 'O que posso pedir',
+    tipsTitle: 'Sugestões para você',
+    dismissTip: (text: string) => `Dispensar sugestão: ${text}`,
+    askHere: 'Mudar pelo chat',
+    discarded:
+      'Tudo bem, não mudei nada. Se quiser, me diga o que ficou diferente do que você queria.',
   },
   [Locale.enUS]: {},
 });

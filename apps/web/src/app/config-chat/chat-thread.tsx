@@ -6,13 +6,16 @@ import {
   type TextMessagePartProps,
 } from '@assistant-ui/react';
 import { ArrowDown, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { ScreenLink } from './config-chat-api';
 import { ChangeCard, ScreenLinks } from './change-card';
 import { ChatComposer } from './chat-composer';
+import { ChatTips, ChatTopics } from './chat-guide';
 import { DataPart, Role, type ChangeCardData } from './chat-model';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
+const TOPICS_ID = 'config-chat-topics';
 const COLUMN = 'mx-auto w-full max-w-3xl px-4';
 
 /** H-276: assistant-ui's thread in the panel's look: a quiet column, the field always at hand. */
@@ -43,28 +46,32 @@ export function ChatThread() {
             <ArrowDown aria-hidden="true" />
           </Button>
         </ThreadPrimitive.ScrollToBottom>
-        <ChatComposer />
+        <FieldWithTopics />
         <p className="text-center text-xs text-muted-foreground">{Copy.footer}</p>
       </div>
     </ThreadPrimitive.Root>
   );
 }
 
-/** Only while the owner has said nothing: examples of what the chat does, one tap each. */
+/** The field, and over it what the chat does, while the owner looks for a sentence. */
+function FieldWithTopics() {
+  const [open, setOpen] = useState(false);
+  const toggle = () => {
+    setOpen(!open);
+  };
+  return (
+    <>
+      {open && <ChatTopics id={TOPICS_ID} onPick={toggle} />}
+      <ChatComposer topics={{ id: TOPICS_ID, open, toggle }} />
+    </>
+  );
+}
+
+/** Only while the owner has said nothing. */
 function Suggestions() {
   return (
     <AuiIf condition={({ thread }) => thread.messages.length <= 1 && !thread.isRunning}>
-      <ul className="flex flex-wrap gap-2 md:pl-13">
-        {Copy.suggestions.map((prompt) => (
-          <li key={prompt}>
-            <ThreadPrimitive.Suggestion prompt={prompt} send asChild>
-              <Button variant="outline" className="h-auto min-h-11 text-left whitespace-normal">
-                {prompt}
-              </Button>
-            </ThreadPrimitive.Suggestion>
-          </li>
-        ))}
-      </ul>
+      <ChatTips />
     </AuiIf>
   );
 }

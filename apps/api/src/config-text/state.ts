@@ -59,6 +59,7 @@ async function businessOf(read: Read) {
   return {
     services: services.services,
     knowledge: knowledge.items,
+    unanswered: knowledge.unanswered.map((one) => ({ ...one, id: one.ids[0] ?? '' })),
     profile: { name, cancelNoticeMinutes, businessProfile: profile.profile },
     place: location.location,
     places: places.locations,

@@ -6,6 +6,7 @@ import {
   type ProposedChange,
   type ScreenLink,
 } from './config-chat-api';
+import { hintAfter } from './chat-topics';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
 // H-276: the chat's messages as assistant-ui parts. The opening and the "next point" are written
@@ -57,13 +58,16 @@ export function openingParts(gaps: readonly ConfigGap[] | undefined): Part[] {
 /** What was left out is said by name: the model reads it and does not take it as applied. */
 export function appliedParts(
   gaps: readonly ConfigGap[] | undefined,
-  skipped: readonly ProposedChange[] = [],
+  { picked, skipped }: ChangeChoice = { picked: [], skipped: [] },
 ): Part[] {
   const done =
     skipped.length > 0 ? Copy.appliedSome(skipped.map(({ title }) => title)) : Copy.applied;
   if (!gaps) return [textPart(done)];
   const [first] = gaps;
-  return first ? gapParts(`${done} ${Copy.next}`, first) : [textPart(`${done} ${Copy.allDone}`)];
+  const hint = hintAfter(picked.map(({ change }) => change.kind));
+  return first
+    ? gapParts(`${done} ${Copy.next}`, first)
+    : [textPart(`${done} ${hint ?? Copy.allDone}`)];
 }
 
 interface MessageLike {

@@ -74,6 +74,7 @@ const LAST_WEEKDAY = 6;
 const MAX_WINDOWS = 4;
 const MAX_MINUTES = 600;
 const MAX_QUESTION = 300;
+const MAX_PENDING = 200;
 const MAX_ANSWER = 2000;
 const MAX_REASON = 120;
 const MAX_NAME = 120;
@@ -116,6 +117,8 @@ export const changeSchema = z.discriminatedUnion('kind', [
     kind: z.literal(ChangeKind.faqAdd),
     question: z.string().trim().min(1).max(MAX_QUESTION),
     answer: z.string().trim().min(1).max(MAX_ANSWER),
+    /** The clients' unanswered questions this one settles (H-285): they leave the list. */
+    pendingIds: z.array(z.uuid()).min(1).max(MAX_PENDING).optional(),
   }),
   z.object({
     kind: z.literal(ChangeKind.faqEdit),

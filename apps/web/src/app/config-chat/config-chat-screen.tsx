@@ -1,7 +1,7 @@
 import { AssistantRuntimeProvider, useLocalRuntime, type ThreadMessage } from '@assistant-ui/react';
 import { ChevronLeft, SquarePen } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { ThreadSkeleton } from '@/components/ui/skeleton';
 import { useActiveRole } from '@/lib/active-role';
@@ -11,6 +11,7 @@ import { TeamRole } from '../team/team-copy';
 import { configChatAdapter } from './chat-adapter';
 import { openingParts, Role } from './chat-model';
 import { resetSession, sessionOf } from './chat-session';
+import { focusField } from './chat-field';
 import { ChatThread } from './chat-thread';
 import { useConfigGaps, type ConfigGap } from './config-chat-api';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
@@ -56,6 +57,10 @@ function Header({ onRestart }: Readonly<{ onRestart: () => void }>) {
   );
 }
 
+/** The sentence a settings screen sent along ("Mudar pelo chat"). */
+const draftOf = (state: unknown): string | undefined =>
+  state instanceof Object && 'draft' in state ? String(state.draft) : undefined;
+
 /** A reply cut by leaving the screen is dropped; the question stays. */
 const finished = (messages: readonly ThreadMessage[]) =>
   messages
@@ -68,6 +73,7 @@ function Chat({ account, gaps }: Readonly<{ account: string; gaps: ConfigGap[] |
     const kept = sessionOf(account).messages;
     return kept.length > 0 ? kept : [{ role: Role.assistant, content: openingParts(gaps) }];
   });
+  const draft = draftOf(useLocation().state);
   const runtime = useLocalRuntime(configChatAdapter, {
     initialMessages,
     ...(dictation ? { adapters: { dictation } } : {}),
@@ -78,6 +84,11 @@ function Chat({ account, gaps }: Readonly<{ account: string; gaps: ConfigGap[] |
       session.messages = finished(runtime.thread.getState().messages);
     });
   }, [runtime, account]);
+  useEffect(() => {
+    if (!draft) return;
+    runtime.thread.composer.setText(draft);
+    focusField();
+  }, [runtime, draft]);
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <ChatThread />

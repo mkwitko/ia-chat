@@ -43,6 +43,7 @@ const ENTRIES: Readonly<Record<Removable, (state: ConfigState) => Entry[]>> = {
       target: date,
       text: date.split('-').toReversed().join('/'),
     })),
+  unanswered: (state) => state.unanswered.map((one) => ({ target: one.id, text: one.question })),
 };
 
 export const entryOf = (what: Removable, target: string, state: ConfigState): Entry | undefined =>
@@ -72,6 +73,11 @@ const REQUESTS: Readonly<Record<Removable, (target: string, state: ConfigState) 
     const kept = overrides.filter((one) => one.date !== target);
     return put('/api/availability/exceptions', { weekdays, dates, overrides: kept });
   },
+  unanswered: (target, { unanswered }) => ({
+    method: 'POST',
+    url: '/api/knowledge/unanswered/dismiss',
+    payload: { ids: unanswered.find((one) => one.id === target)?.ids ?? [target] },
+  }),
 };
 
 export const removeRequest = (what: Removable, target: string, state: ConfigState) =>

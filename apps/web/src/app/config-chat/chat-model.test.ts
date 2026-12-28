@@ -51,7 +51,7 @@ describe('choosing among the changes of a card', () => {
     });
     const choice = splitChanges([change('Confirmação'), change('Lembrete')], [1]);
     expect(choice.picked.map(({ title }) => title)).toEqual(['Confirmação']);
-    expect(textOf(appliedParts([], choice.skipped))).toContain('Não mudei: Lembrete.');
+    expect(textOf(appliedParts([], choice))).toContain('Não mudei: Lembrete.');
   });
 });
 
