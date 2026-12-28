@@ -16,9 +16,21 @@ const NEVER = 'O assistente não deve ';
 const WHEN = 'Quando perguntarem ';
 const ADDRESS = 'O endereço agora é ';
 const PAYMENT = 'Aceito pagamento em ';
+const BOOK = 'Marque um horário para ';
 const CLIENTS = 'Já são meus clientes: ';
 
 export const CHAT_TOPICS: readonly ChatTopic[] = [
+  {
+    title: 'Agenda',
+    prompts: [
+      'Quem vem hoje?',
+      'Que horários tenho livres amanhã?',
+      BOOK,
+      'Remarque ',
+      'Cancele o horário de ',
+      'Faltou hoje: ',
+    ],
+  },
   {
     title: 'Horários e folgas',
     prompts: ['Sexta eu paro às ', DAYS_OFF, 'Sábado só sob consulta', 'Horário só de uma data: '],
@@ -75,6 +87,7 @@ export const SCREEN_PROMPT: Readonly<Record<string, string>> = {
   [Route.growth]: 'Mude a mensagem de ',
   [Route.accountNotifications]: 'Mude a hora do resumo para ',
   [Route.customers]: CLIENTS,
+  [Route.agenda]: BOOK,
 };
 
 /** What usually comes after a change: the first one that fits is offered. */
@@ -82,6 +95,7 @@ const AFTER: Readonly<Record<string, string>> = {
   client_mark:
     'Quem já é cliente também pode receber um lembrete diferente. É só me dizer o texto.',
   client_package: 'Quando a pessoa vier, marque "Compareceu" e a sessão desconta sozinha.',
+  visit_cancel: 'A pessoa não recebe aviso do cancelamento. Vale falar com ela.',
   service_add: 'Quer dizer o que a pessoa precisa levar ou vestir nesse atendimento?',
   time_off: 'Se tiver outro dia sem atender, pode me dizer também.',
   faq_add: 'Tem outra pergunta que sempre fazem? Posso cadastrar.',

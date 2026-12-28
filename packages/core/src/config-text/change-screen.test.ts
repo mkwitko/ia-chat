@@ -27,7 +27,7 @@ describe('where each change shows up (H-280)', () => {
     const change = { kind: 'client_edit', contactId: ID, field: 'name', value: 'Ana' } as const;
     const clients = [{ ...BLANK_CLIENT, id: ID, name: 'Ana Fictícia', phone: null }];
     const link = { label: 'Ficha de Ana Fictícia', to: `/clientes/${ID}` };
-    expect(changeLink(change, { clients })).toEqual(link);
+    expect(changeLink(change, { ...EMPTY_ACCOUNT, clients })).toEqual(link);
   });
 
   it('every address is a route of the panel', () => {

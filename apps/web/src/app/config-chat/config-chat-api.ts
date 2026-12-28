@@ -29,10 +29,16 @@ export interface ProposedChange {
   /** The screen where the change shows up (H-280). */
   link: ScreenLink;
 }
+/** Part of the agenda, shown and never sent back to the chat (H-287). */
+export interface ChatList {
+  title: string;
+  lines: string[];
+}
 export interface ChatReply {
   reply: string;
   changes: ProposedChange[];
   links: ScreenLink[];
+  lists: ChatList[];
 }
 export const ChatRole = { owner: 'owner', assistant: 'assistant' } as const;
 export interface ChatLine {

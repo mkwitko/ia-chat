@@ -17,8 +17,13 @@ const MOST_SHOWN = 5;
 const NAMELESS = 'Sem nome';
 
 const digitsOf = (text: string): string => text.replace(NON_DIGITS, '');
-const national = (text: string): string =>
-  digitsOf(text).replace(LEADING_ZEROS, '').replace(COUNTRY, '').replace(NINTH, '$1');
+const withArea = (text: string): string =>
+  digitsOf(text).replace(LEADING_ZEROS, '').replace(COUNTRY, '');
+const national = (text: string): string => withArea(text).replace(NINTH, '$1');
+
+/** By digits alone: "(11) 90000-8888" comes back from the model as "+5511900008888". */
+export const phoneSaid = (phone: string, text: string): boolean =>
+  withArea(phone).length > 0 && digitsOf(text).includes(withArea(phone));
 
 /** The whole number, without the area code, or just how it ends. */
 function hasNumber(phone: string | null, said: string): boolean {
@@ -26,6 +31,14 @@ function hasNumber(phone: string | null, said: string): boolean {
   if (!wanted) return true;
   if (!phone || wanted.length < ENDING) return false;
   return national(phone).endsWith(national(said));
+}
+
+const PHONE = /(?<!\d)(?:\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}[\s-]?\d{4}(?!\d)/g;
+/** The phone the owner wrote, when there is only one: the model forgets to repeat it at times. */
+export function onlyPhoneIn(text: string): string | null {
+  const found = new Set((text.match(PHONE) ?? []).map(withArea));
+  const [only] = found;
+  return found.size === 1 && only ? only : null;
 }
 
 export const clientLabel = ({ name, phone }: ClientRef): string =>

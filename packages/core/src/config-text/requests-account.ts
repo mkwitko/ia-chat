@@ -2,6 +2,8 @@ import { parseBusinessProfile } from '../profile/business-profile.ts';
 import { ServiceDetail } from './change-account.ts';
 import { isClientChange } from './change-client.ts';
 import type { Change } from './change.ts';
+import { isVisitChange } from './change-visit.ts';
+import { visitRequest } from './visit-cards.ts';
 import { clientRequest } from './client-cards.ts';
 import type { AccountChange, AccountKind } from './describe-account.ts';
 import { messageRequest } from './message-texts.ts';
@@ -82,6 +84,7 @@ const REQUESTS: {
 
 /** Null when the target no longer exists (the account moved since the proposal). */
 export function accountRequest(change: AccountChange, state: ConfigState): ApiRequest | null {
+  if (isVisitChange(change)) return visitRequest(change);
   if (isClientChange(change)) return clientRequest(change, state);
   // The table is typed kind by kind; the lookup cannot be.
   const request = REQUESTS[change.kind] as (

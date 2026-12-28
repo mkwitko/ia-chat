@@ -38,7 +38,13 @@ export const accountFields = {
   clients: z
     .array(z.string())
     .nullable()
-    .describe('client_*: os nomes ou telefones como ele escreveu, um por item'),
+    .describe(
+      'client_*, visit_*, waitlist_leave: os nomes ou telefones como ele escreveu, um por item',
+    ),
+  newPhone: z
+    .string()
+    .nullable()
+    .describe('visit_book: o telefone de quem ainda não é cliente, como ele escreveu'),
   clientField: z.enum(ClientField).nullable().describe('client_edit: o que muda'),
   target: z.string().nullable().describe('remove: o id exato, ou o texto exato se não tem id'),
 };

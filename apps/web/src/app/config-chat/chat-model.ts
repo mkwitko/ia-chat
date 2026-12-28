@@ -1,6 +1,7 @@
 import type { ThreadMessageLike } from '@assistant-ui/react';
 import {
   ChatRole,
+  type ChatList,
   type ChatLine,
   type ConfigGap,
   type ProposedChange,
@@ -13,7 +14,7 @@ import { ConfigChatCopy as Copy } from './config-chat-copy';
 // here from the list the server computes, never by the model. Pure, so tested.
 
 export const PartType = { text: 'text', data: 'data' } as const;
-export const DataPart = { changes: 'changes', links: 'links' } as const;
+export const DataPart = { changes: 'changes', links: 'links', lists: 'lists' } as const;
 export const Role = { user: 'user', assistant: 'assistant' } as const;
 
 export interface ChangeCardData {
@@ -38,6 +39,8 @@ export const splitChanges = (
 export const textPart = (text: string) => ({ type: PartType.text, text }) as const;
 export const linksPart = (links: ScreenLink[]) =>
   ({ type: PartType.data, name: DataPart.links, data: links }) as const;
+export const listsPart = (lists: ChatList[]) =>
+  ({ type: PartType.data, name: DataPart.lists, data: lists }) as const;
 export const changesPart = (data: ChangeCardData) =>
   ({ type: PartType.data, name: DataPart.changes, data }) as const;
 type Part = ReturnType<typeof textPart | typeof linksPart | typeof changesPart>;
