@@ -31,3 +31,7 @@ createRoot(root).render(
   </StrictMode>,
 );
 registerServiceWorker();
+// A tab from before a deploy asks for a screen file that is gone: load the new version.
+window.addEventListener('vite:preloadError', () => {
+  window.location.reload();
+});

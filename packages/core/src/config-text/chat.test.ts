@@ -157,14 +157,17 @@ describe('configGaps', () => {
     fix: FixTarget.calendar,
   };
 
-  it('blockers, then the address, then the warnings; only the screen fixes some', () => {
-    const gaps = configGaps([hours, calendar], STATE);
+  const whatsapp = { ...hours, code: SetupIssueCode.whatsappMissing, fix: FixTarget.whatsapp };
+
+  it('what a message settles first, blockers before the rest; then what only a screen fixes', () => {
+    const gaps = configGaps([calendar, whatsapp, hours], STATE);
     expect(gaps.map((gap) => gap.link.label)).toEqual([
       'Horários de atendimento',
       'Endereço',
+      'WhatsApp',
       'Google Agenda',
     ]);
-    expect(gaps.map((gap) => Boolean(gap.ask))).toEqual([true, true, false]);
+    expect(gaps.map((gap) => Boolean(gap.ask))).toEqual([true, true, false, false]);
   });
 
   it('no address asked when there is one, or when all the work is online', () => {

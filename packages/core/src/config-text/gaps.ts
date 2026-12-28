@@ -4,7 +4,8 @@ import { ConfigScreen, SCREEN_LINK, type ScreenLink } from './screens.ts';
 import type { ConfigState } from './state.ts';
 
 // H-276: what is missing, as the settings chat says it. The list comes from the setup check
-// (H-128) plus the address, never from the model; one gap is asked at a time, blockers first.
+// (H-128) plus the address, never from the model; one gap is asked at a time, first
+// what a message settles.
 
 export interface ConfigGap {
   text: string;
@@ -45,7 +46,13 @@ export function configGaps(issues: readonly SetupIssue[], state: ConfigState): C
     const blocker = severity === Severity.blocker;
     return { text, blocker, link: SCREEN_LINK[fix], ...(ask ? { ask } : {}) };
   });
-  if (!needsAddress(state)) return gaps;
-  const firstWarning = gaps.findIndex((gap) => !gap.blocker);
-  return gaps.toSpliced(firstWarning === -1 ? gaps.length : firstWarning, 0, ADDRESS_GAP);
+  const all = needsAddress(state) ? [...gaps, ADDRESS_GAP] : gaps;
+  return all.toSorted((one, other) => rank(one) - rank(other));
+}
+
+/** What the chat settles by itself comes first; what only a screen settles, after. */
+const RANK = { askedBlocker: 0, asked: 1, screenBlocker: 2, screen: 3 } as const;
+function rank({ ask, blocker }: ConfigGap): number {
+  if (ask) return blocker ? RANK.askedBlocker : RANK.asked;
+  return blocker ? RANK.screenBlocker : RANK.screen;
 }

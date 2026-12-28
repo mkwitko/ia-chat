@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react';
+import { ThreadSkeleton } from '@/components/ui/skeleton';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { ForgotPasswordPage } from './app/account/forgot-password-page';
 import { ResetPasswordPage } from './app/account/reset-password-page';
@@ -60,6 +62,10 @@ import { TeamScreen } from './app/team/team-screen';
 import { BillingScreen } from './app/billing/billing-screen';
 import { AppShell } from './app/shell/app-shell';
 import { Route } from './routes';
+
+const ConfigChatScreen = lazy(async () => ({
+  default: (await import('./app/config-chat/config-chat-screen')).ConfigChatScreen,
+}));
 
 export const router = createBrowserRouter([
   { path: Route.login, element: <LoginPage /> },
@@ -128,9 +134,11 @@ export const router = createBrowserRouter([
           {
             // On its own chunk: only this screen needs the chat library.
             path: Route.configChat,
-            lazy: async () => ({
-              Component: (await import('./app/config-chat/config-chat-screen')).ConfigChatScreen,
-            }),
+            element: (
+              <Suspense fallback={<ThreadSkeleton />}>
+                <ConfigChatScreen />
+              </Suspense>
+            ),
           },
           { path: Route.importReview, element: <ReviewScreen /> },
           { path: Route.usage, element: <UsageScreen /> },

@@ -10,7 +10,7 @@ const MAX_LENGTH = 1_000; // same limit as the API
 /** One rounded field with the microphone and the send button inside, as people know from ChatGPT. */
 export function ChatComposer() {
   return (
-    <ComposerPrimitive.Root className="grid gap-1 rounded-3xl border border-line-strong bg-card p-2 shadow-card focus-within:border-ring focus-within:ring-3 focus-within:ring-ring">
+    <ComposerPrimitive.Root className="grid gap-1 rounded-3xl border border-line-strong bg-card p-2 shadow-card focus-within:border-ring">
       <AuiIf condition={({ composer }) => composer.dictation == null}>
         <ComposerPrimitive.Input
           aria-label={Copy.inputLabel}

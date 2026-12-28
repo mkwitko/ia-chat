@@ -51,7 +51,8 @@ export const ConfigChatCopy = defineMessages({
     applyFailed: 'Não deu para aplicar tudo.',
     applyFailedHint: 'Confira nas telas o que já mudou e peça de novo por aqui.',
     failed: 'Não consegui responder agora. Tente de novo em instantes ou use as telas.',
-    locked: 'A conversa libera quando seu plano estiver ativo. Até lá, use os botões abaixo.',
+    locked: 'A conversa libera quando seu plano estiver ativo.',
+    lockedHint: 'Até lá, configure pelas telas.',
     suggestions: [
       'O que falta configurar?',
       'Quero mudar um preço',

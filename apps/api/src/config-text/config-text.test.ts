@@ -2,6 +2,7 @@ import { dbUsageStore } from '@app/ai';
 import { createDb } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Role } from '../auth/access.ts';
+import { ACT_AS_HEADER } from '../auth/operator-tenant.ts';
 import { fakeGateway, type Step } from '../simulator/fake-gateway.ts';
 import {
   createTenant,
@@ -9,6 +10,7 @@ import {
   joinAs,
   signUpVerified,
   startTestApp,
+  uniqueEmail,
   type TestContext,
 } from '../test-support.ts';
 
@@ -47,6 +49,7 @@ const BLANK = {
 };
 const REPLY = 'Confira e toque em Aplicar.';
 
+const operatorEmail = uniqueEmail();
 const steps: Step[] = [];
 let ctx: TestContext;
 let owner: string;
@@ -56,7 +59,7 @@ let serviceId: string;
 
 beforeAll(async () => {
   const store = dbUsageStore(createDb(process.env.DATABASE_URL ?? ''));
-  ctx = await startTestApp(undefined, { simulatorGateway: fakeGateway(steps, store).gateway });
+  ctx = await startTestApp(undefined, { simulatorGateway: fakeGateway(steps, store).gateway, env: { OPERATOR_EMAILS: operatorEmail } });
   owner = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, owner);
   await grantAi(ctx, tenantId);
@@ -175,7 +178,7 @@ describe('gaps', () => {
   it('lists what is missing, with the question or the screen that settles it', async () => {
     const { gaps } = (await get(GAPS)).json<{ gaps: { link: { to: string }; ask?: string }[] }>();
     const to = gaps.map((gap) => gap.link.to);
-    expect(to[0]).toBe('/mais/consultorio/whatsapp');
+    expect(to).toContain('/mais/consultorio/whatsapp');
     expect(to).toContain('/mais/consultorio/endereco');
   });
 
@@ -184,6 +187,27 @@ describe('gaps', () => {
     expect((await post(APPLY, { changes })).json()).toEqual({ applied: 1 });
     const { gaps } = (await get(GAPS)).json<{ gaps: { link: { to: string } }[] }>();
     expect(gaps.map((gap) => gap.link.to)).not.toContain('/mais/consultorio/endereco');
+  });
+});
+
+describe('the operator inside a client panel (H-209)', () => {
+  it("applies to the client's account, not to the operator's own", async () => {
+    const cookie = await signUpVerified(ctx, operatorEmail);
+    const own = await createTenant(ctx, cookie);
+    const changes = [{ kind: 'faq_add', question: 'Aceita cartão?', answer: 'Sim.' }];
+    const headers = { cookie, [ACT_AS_HEADER]: tenantId };
+    const response = await ctx.app.inject({
+      method: 'POST',
+      url: APPLY,
+      payload: { changes },
+      headers,
+    });
+    expect(response.json()).toEqual({ applied: 1 });
+    const count = (id: string) =>
+      ctx.db.withTenant(id, (tx) =>
+        tx.knowledgeItem.count({ where: { question: 'Aceita cartão?' } }),
+      );
+    expect([await count(tenantId), await count(own)]).toEqual([1, 0]);
   });
 });
 

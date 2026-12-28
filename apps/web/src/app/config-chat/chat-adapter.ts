@@ -15,15 +15,21 @@ function replyParts({ reply, changes, links }: ChatReply) {
   ];
 }
 
+/** 402: the assistant's plan is not on yet (H-114). */
+export const planIsOff = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === PAYMENT_REQUIRED;
+
 /** Said in the chat, not in a toast: before the plan is on, the screens still work. */
 async function failureParts(error: unknown) {
-  if (!(error instanceof ApiError) || error.status !== PAYMENT_REQUIRED)
-    return [textPart(Copy.failed)];
+  if (!planIsOff(error)) return [textPart(Copy.failed)];
   const links = await queryClient
     .query(gapsQuery)
     .then(({ gaps }) => gaps.map((gap) => gap.link))
     .catch(() => []);
-  return [textPart(Copy.locked), ...(links.length > 0 ? [linksPart(links)] : [])];
+  return [
+    textPart(`${Copy.locked} ${Copy.lockedHint}`),
+    ...(links.length > 0 ? [linksPart(links)] : []),
+  ];
 }
 
 /** H-276: assistant-ui's local runtime over our own route. */
