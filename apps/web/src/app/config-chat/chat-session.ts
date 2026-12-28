@@ -7,11 +7,17 @@ import { readActAs } from '@/lib/act-as';
 export const CardState = { applied: 'applied', discarded: 'discarded' } as const;
 export type CardState = (typeof CardState)[keyof typeof CardState];
 
+export interface CardDecision {
+  state: CardState;
+  /** Positions of the changes left out of "Aplicar". */
+  skipped: readonly number[];
+}
+
 interface ChatSession {
   owner: string;
   messages: ThreadMessageLike[];
   /** Decided cards: an applied one must not be applied again after coming back. */
-  cards: Map<string, CardState>;
+  cards: Map<string, CardDecision>;
 }
 
 const fresh = (owner: string): ChatSession => ({ owner, messages: [], cards: new Map() });
@@ -28,7 +34,7 @@ export function resetSession(): void {
   session = fresh(session.owner);
 }
 
-export const cardStateOf = (id: string): CardState | undefined => session.cards.get(id);
-export const keepCardState = (id: string, state: CardState): void => {
-  session.cards.set(id, state);
+export const decisionOf = (id: string): CardDecision | undefined => session.cards.get(id);
+export const keepDecision = (id: string, decision: CardDecision): void => {
+  session.cards.set(id, decision);
 };

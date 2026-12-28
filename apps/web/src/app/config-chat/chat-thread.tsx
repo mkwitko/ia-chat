@@ -19,7 +19,9 @@ const COLUMN = 'mx-auto w-full max-w-3xl px-4';
 export function ChatThread() {
   return (
     <ThreadPrimitive.Root className="flex min-h-0 flex-1 flex-col">
+      {/* The answer starts at the top, under the question: read down, never scroll back up. */}
       <ThreadPrimitive.Viewport
+        turnAnchor="top"
         aria-label={Copy.threadLabel}
         className="relative flex min-h-0 flex-1 flex-col overflow-y-auto"
       >

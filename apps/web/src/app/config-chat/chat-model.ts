@@ -20,6 +20,20 @@ export interface ChangeCardData {
   changes: ProposedChange[];
 }
 
+export interface ChangeChoice {
+  picked: ProposedChange[];
+  skipped: ProposedChange[];
+}
+
+/** `left`: positions the owner unticked. */
+export const splitChanges = (
+  changes: readonly ProposedChange[],
+  left: readonly number[],
+): ChangeChoice => ({
+  picked: changes.filter((_, index) => !left.includes(index)),
+  skipped: changes.filter((_, index) => left.includes(index)),
+});
+
 export const textPart = (text: string) => ({ type: PartType.text, text }) as const;
 export const linksPart = (links: ScreenLink[]) =>
   ({ type: PartType.data, name: DataPart.links, data: links }) as const;
@@ -40,12 +54,16 @@ export function openingParts(gaps: readonly ConfigGap[] | undefined): Part[] {
   return first ? gapParts(Copy.helloMissing(gaps.length), first) : [textPart(Copy.helloReady)];
 }
 
-export function appliedParts(gaps: readonly ConfigGap[] | undefined): Part[] {
-  if (!gaps) return [textPart(Copy.applied)];
+/** What was left out is said by name: the model reads it and does not take it as applied. */
+export function appliedParts(
+  gaps: readonly ConfigGap[] | undefined,
+  skipped: readonly ProposedChange[] = [],
+): Part[] {
+  const done =
+    skipped.length > 0 ? Copy.appliedSome(skipped.map(({ title }) => title)) : Copy.applied;
+  if (!gaps) return [textPart(done)];
   const [first] = gaps;
-  return first
-    ? gapParts(`${Copy.applied} ${Copy.next}`, first)
-    : [textPart(`${Copy.applied} ${Copy.allDone}`)];
+  return first ? gapParts(`${done} ${Copy.next}`, first) : [textPart(`${done} ${Copy.allDone}`)];
 }
 
 interface MessageLike {

@@ -24,6 +24,8 @@ export const ConfigChatCopy = defineMessages({
         : `Oi! Eu configuro o assistente com você, um ponto por vez. Faltam ${String(count)}. O primeiro:`,
     helloPlain: 'Oi! Me diga o que você quer ajustar no assistente ou no consultório.',
     applied: 'Pronto, já está valendo.',
+    appliedSome: (left: readonly string[]) =>
+      `Pronto, o que você marcou já está valendo. Não mudei: ${left.join('; ')}.`,
     next: 'Próximo ponto:',
     allDone: 'Não falta mais nada. Quer mudar outra coisa?',
     placeholder: 'Escreva ou fale o que quer mudar',
@@ -45,6 +47,10 @@ export const ConfigChatCopy = defineMessages({
     before: 'Antes',
     after: 'Depois',
     apply: 'Aplicar',
+    applyPicked: (count: number) =>
+      count === 1 ? 'Aplicar 1 marcada' : `Aplicar ${String(count)} marcadas`,
+    pickHint: 'Desmarque o que não quer mudar.',
+    skipped: 'Não aplicado, ficou como estava.',
     discard: 'Descartar',
     appliedBadge: 'Aplicado',
     seeIn: (screen: string) => `Ver em ${screen}`,
