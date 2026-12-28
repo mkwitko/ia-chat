@@ -101,7 +101,13 @@ const appointmentSchema = z.strictObject({
 export const initialStateSchema = z.strictObject({
   /** Lab cell switches over the acting cell (auto, Pro). */
   clinic: labCellSchema.partial().default({}),
-  patient: z.strictObject({ name: z.string().nullable().default(null) }).default({ name: null }),
+  patient: z
+    .strictObject({
+      name: z.string().nullable().default(null),
+      /** H-283: a client from before the system, marked by the professional. */
+      marked: z.boolean().default(false),
+    })
+    .default({ name: null, marked: false }),
   appointments: z.array(appointmentSchema).default([]),
   /** H-247: what the system already sent here (a reminder, a waitlist offer), oldest first. */
   automaticMessages: z.array(z.string().min(1)).default([]),

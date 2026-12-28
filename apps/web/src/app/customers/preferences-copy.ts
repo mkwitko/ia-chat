@@ -18,7 +18,7 @@ export const PreferencesCopy = defineMessages({
     returningLegend: 'Já conhece o consultório?',
     returning: 'Já é meu cliente',
     returningHint:
-      'Marque quem você já atendia antes do sistema. Vale para as mensagens automáticas com texto para quem já é cliente.',
+      'Marque quem você já atendia antes do sistema. O assistente não trata a pessoa como nova, e ela recebe as mensagens automáticas de quem já é cliente.',
     save: 'Salvar preferências',
     saved: 'Preferências salvas.',
     // JOR-03 (H-127): what the client said in the conversation.

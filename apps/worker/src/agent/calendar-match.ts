@@ -1,6 +1,6 @@
 import { whenLabel } from '@app/agent';
 import { namesClient, words, type TitledInterval } from '@app/core';
-import { MessageAuthor, readOnly, type CalendarLink, type Tx } from '@app/db';
+import { isKnownClient, MessageAuthor, readOnly, type CalendarLink, type Tx } from '@app/db';
 import type { ToolContext } from './tools.ts';
 
 // H-222 (owner, 22/12/2026): "está marcado?" with no booking in the system also looks at the
@@ -66,14 +66,13 @@ export async function calendarMentions(context: MentionContext): Promise<Mention
 /**
  * H-239: a name is what the person typed or their WhatsApp profile, so it proves nothing. The
  * event of "Maria" is only this contact's when the professional has dealt with them: an earlier
- * appointment, or a message of the professional's own in this conversation.
+ * appointment, the client mark (H-283), or a message of the professional's own in this conversation.
  */
 async function knownToProfessional(
   tx: Tx,
   { contactId, conversationId }: Pick<ToolContext, 'contactId' | 'conversationId'>,
 ): Promise<boolean> {
-  const booked = await tx.appointment.count({ where: { contactId } });
-  if (booked > 0) return true;
+  if (await isKnownClient(tx, contactId)) return true;
   const written = await tx.message.count({
     where: { conversationId, author: MessageAuthor.human },
   });

@@ -87,6 +87,7 @@ export {
 } from './conversation/send-lock.ts';
 export { findPendingDraft, type PendingDraft } from './conversation/draft.ts';
 export * from './agenda/appointments.ts';
+export { isKnownClient } from './customers/known-client.ts';
 export { adoptCalendarEvent, type AdoptRequest } from './agenda/adopt.ts';
 export { followCalendarTime, type FollowRequest } from './agenda/follow-calendar.ts';
 export { bookFromChat, type ChatBookRequest } from './agenda/chat-booking.ts';

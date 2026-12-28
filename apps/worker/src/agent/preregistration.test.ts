@@ -135,6 +135,17 @@ describe('what the prompt may ask', () => {
     expect((await loaded(scope)).state.preregistration).toBeUndefined();
   });
 
+  it('treats a client the professional marked as known, on every turn (H-283)', async () => {
+    const scope = await world();
+    expect((await loaded(scope)).state.preferences?.markedClient).toBeUndefined();
+    await db.withTenant(scope.tenantId, (tx) =>
+      tx.contact.update({ where: { id: scope.contactId }, data: { returningClient: true } }),
+    );
+    const { state } = await loaded(scope);
+    expect(state.preregistration).toBeUndefined();
+    expect(state.preferences?.markedClient).toBe(true);
+  });
+
   it('skips what the record already has', async () => {
     const scope = await world();
     await db.withTenant(scope.tenantId, (tx) =>
