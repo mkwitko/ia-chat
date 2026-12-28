@@ -10,6 +10,7 @@ import {
 import { withLogContext, type Alert } from '@app/observability';
 import type { PgBoss } from 'pg-boss';
 import * as z from 'zod';
+import { healthGuard } from '../agent/health-guard.ts';
 import type { NotifyReason } from '../notify/reasons.ts';
 import { gatewayDecider } from './decide.ts';
 import { runChatReschedule, type RescheduleTarget } from './job.ts';
@@ -48,12 +49,14 @@ export async function startChatReschedule(
     return undefined;
   }
   const google = googleCalendarConfig(googleCalendarEnvSchema.parse(source));
+  const gateway = createEnvGateway({ db, env, nodeEnv });
   const deps = {
     db,
+    health: (scope: RescheduleTarget) => healthGuard({ gateway, log: log.warn, scope }),
     tell: ({ tenantId, conversationId }: RescheduleTarget, reason: NotifyReason) => {
       wiring.remind(tenantId, reason)(conversationId);
     },
-    decide: gatewayDecider(createEnvGateway({ db, env, nodeEnv })),
+    decide: gatewayDecider(gateway),
     calendar: google ? createCalendarResolver({ db, config: google, alert }) : undefined,
   };
   await boss.work(CHAT_RESCHEDULE_QUEUE.name, async (jobs) => {

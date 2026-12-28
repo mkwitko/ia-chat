@@ -30,6 +30,8 @@ export interface ChatBookRequest {
   conversationId: string;
   contactId: string;
   startsAt: Date;
+  /** H-275: who is attended when it is not the contact. Name only. */
+  attendeeName?: string | undefined;
   now: Date;
   calendar?: Calendars | undefined;
 }
@@ -110,6 +112,7 @@ async function bookIn(
       startsAt: req.startsAt,
       endsAt,
       createdBy,
+      attendeeName: req.attendeeName ?? null,
       calendarSync: req.calendar?.(professionalId)
         ? CalendarSyncState.failed
         : CalendarSyncState.none,
