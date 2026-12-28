@@ -1,6 +1,7 @@
 import { Task, type AiGateway } from '@app/ai';
 import {
   acceptChanges,
+  changeLink,
   chatTurnSchema,
   describeChange,
   replyIsBacked,
@@ -63,9 +64,15 @@ function checked(raw: ChatTurn, { state, facts, text }: Checks) {
   if (raw.changes.length > 0 && !changes) return { reply: ASK_AGAIN, changes: [], links };
   const backed = replyIsBacked(raw.reply, `${facts}\n${text}`);
   const fallback = changes ? CHECK_CARD : NOTHING_YET;
+  const shown = (changes ?? []).map((change) => ({
+    change,
+    ...describeChange(change, state),
+    link: changeLink(change),
+  }));
   return {
     reply: backed ? raw.reply : fallback,
-    changes: (changes ?? []).map((change) => ({ change, ...describeChange(change, state) })),
-    links,
+    changes: shown,
+    // The card itself opens the screens of its changes.
+    links: links.filter((link) => !shown.some((one) => one.link === link)),
   };
 }

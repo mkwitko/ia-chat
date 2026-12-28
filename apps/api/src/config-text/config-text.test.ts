@@ -93,6 +93,7 @@ describe('chat', () => {
           title: 'Serviço Sessão',
           before: 'R$ 180,00',
           after: 'R$ 200,00',
+          link: { label: 'Serviços e preços', to: '/mais/consultorio/servicos' },
         },
       ],
       links: [],

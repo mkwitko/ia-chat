@@ -125,6 +125,7 @@ describe('behaviour, features and messages', () => {
     expect(request('ele não devia perguntar o e-mail', change)?.payload).toEqual({
       steps: [...STATE.playbook, { text: 'Não pergunte o e-mail.', enabled: true }],
     });
+    expect(shown('ele não devia perguntar o e-mail', change)?.before).toContain('1 no roteiro');
     const full = Array.from({ length: 8 }, () => ({ text: 'x', enabled: true }));
     expect(accept('não pergunta o e-mail', change, { ...STATE, playbook: full })).toBeNull();
   });

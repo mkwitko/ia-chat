@@ -27,10 +27,19 @@ export function ChangeCard({ data }: Readonly<{ data: ChangeCardData }>) {
           <ChangeRow key={`${change.title}-${change.after}`} change={change} />
         ))}
       </ul>
-      {state ? <Decided state={state} /> : <Actions changes={data.changes} onDecide={decide} />}
+      {state && <Decided state={state} />}
+      {state === CardState.applied && <ScreenLinks data={linksOf(data.changes)} />}
+      {!state && <Actions changes={data.changes} onDecide={decide} />}
     </section>
   );
 }
+
+/** One button per screen, however many changes landed on it (H-280). */
+const linksOf = (changes: readonly ProposedChange[]): ScreenLink[] =>
+  [...new Map(changes.map(({ link }) => [link.to, link])).values()].map(({ label, to }) => ({
+    to,
+    label: Copy.seeIn(label),
+  }));
 
 /** Past this many letters the two values read better one under the other. */
 const ONE_LINE = 60;
