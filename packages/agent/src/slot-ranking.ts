@@ -13,7 +13,7 @@ import { conversationPreferences } from './preferences.ts';
 
 const NO_REASON = 'Não explique o motivo nem fale de outros atendimentos.';
 /** H-274: one visit after the other is worth more to the professional than visits spread apart. */
-const NEAR_FIRST = `Se vier uma opção com horario_pedido, é a hora que a pessoa pediu: ofereça essa. Senão, ofereça primeiro só as com oferecer_primeiro; as outras, só se ela não puder nessas. ${NO_REASON}`;
+const NEAR_FIRST = `Se a hora que a pessoa pediu ou escolheu está nas opções, é essa que vale. Senão, ofereça primeiro só as com oferecer_primeiro; as outras, só se ela não puder nessas. ${NO_REASON}`;
 /** The times come first (H-100, proactivity) and the question goes in the same message. */
 const ASK_TURN = `Cite estes horários e, na mesma mensagem, pergunte qual dia e turno é melhor para a pessoa (manhã ou tarde, começo ou fim); com a resposta, consulte de novo com periodo. ${NO_REASON}`;
 
@@ -59,7 +59,7 @@ export async function rankForClient<T extends NearSlot>(
       flags: { ...flag, ...(hasPreference(preference) ? { preferido: preferred } : {}) },
     }));
   const asked = slots.filter((slot) => timeOf(slot.start, timezone) === query.horario_pedido);
-  const near = besideVisits(slots).filter((slot) => !asked.includes(slot));
+  const near = besideVisits(slots, timezone).filter((slot) => !asked.includes(slot));
   // Over several days only the times beside a visit are shown, unless there is none.
   const fill = query.apenas_esse_dia === true || near.length === 0;
   const others = fill ? slots.filter((slot) => !near.includes(slot) && !asked.includes(slot)) : [];

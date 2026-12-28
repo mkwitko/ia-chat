@@ -11,9 +11,10 @@ const at = (hour: number) => {
 };
 const near = (free: readonly number[], booked: readonly number[]) => {
   const dayVisits = booked.map((hour) => at(hour));
-  return besideVisits(free.map((hour) => ({ ...at(hour), dayVisits }))).map((slot) =>
-    slot.start.getUTCHours(),
-  );
+  return besideVisits(
+    free.map((hour) => ({ ...at(hour), dayVisits })),
+    'UTC',
+  ).map((slot) => slot.start.getUTCHours());
 };
 
 describe('besideVisits (H-274)', () => {
@@ -33,12 +34,18 @@ describe('besideVisits (H-274)', () => {
     { name: 'a full block: its ends', free: [9, 12, 16, 17], booked: [13, 14, 15], want: [12, 16] },
     { name: 'only far times: the closest', free: [9, 10], booked: [17], want: [10] },
     { name: 'a far visit and a near one', free: [10, 11, 12], booked: [9, 17], want: [10] },
+    {
+      name: 'morning and afternoon: no pair',
+      free: [11, 15, 16],
+      booked: [10, 14],
+      want: [11, 15],
+    },
     { name: 'nobody booked: none', free: [9, 10], booked: [], want: [] },
   ])('$name', ({ free, booked, want }) => {
     expect(near(free, booked)).toEqual(want);
   });
 
   it('marks nothing when the setting is off', () => {
-    expect(besideVisits([at(9)])).toEqual([]);
+    expect(besideVisits([at(9)], 'UTC')).toEqual([]);
   });
 });
