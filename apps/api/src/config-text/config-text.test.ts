@@ -1,4 +1,5 @@
 import { dbUsageStore } from '@app/ai';
+import { BLANK_CHANGE } from '../../../../packages/core/src/config-text/fixture.ts';
 import { createDb } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Role } from '../auth/access.ts';
@@ -24,29 +25,6 @@ const APPLY = '/api/config-by-text/apply';
 const FRIDAY = 5;
 const SATURDAY = 6;
 const DAYS_AHEAD = 20;
-const BLANK = {
-  weekday: null,
-  windows: null,
-  serviceId: null,
-  priceCents: null,
-  durationMinutes: null,
-  fromDay: null,
-  toDay: null,
-  fromTime: null,
-  toTime: null,
-  reason: null,
-  knowledgeId: null,
-  question: null,
-  answer: null,
-  profileField: null,
-  profileValue: null,
-  serviceName: null,
-  placeField: null,
-  placeValue: null,
-  enabled: null,
-  toneField: null,
-  toneValue: null,
-};
 const REPLY = 'Confira e toque em Aplicar.';
 
 const operatorEmail = uniqueEmail();
@@ -86,7 +64,7 @@ const put = (url: string, payload: object, cookie = owner) =>
   ctx.app.inject({ method: 'PUT', url, headers: { cookie }, payload });
 const owner1 = (text: string) => ({ messages: [{ role: 'owner', text }] });
 const turn = (answer: { reply?: string; changes?: object[]; screens?: string[] }) => {
-  const changes = (answer.changes ?? []).map((change) => ({ ...BLANK, ...change }));
+  const changes = (answer.changes ?? []).map((change) => ({ ...BLANK_CHANGE, ...change }));
   steps.push({
     text: JSON.stringify({ reply: answer.reply ?? REPLY, changes, screens: answer.screens ?? [] }),
   });

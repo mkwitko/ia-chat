@@ -19,6 +19,10 @@ export const ConfigScreen = {
   team: 'team',
   simulator: 'simulator',
   support: 'support',
+  professionals: 'professionals',
+  receivables: 'receivables',
+  anamnesis: 'anamnesis',
+  area: 'area',
 } as const;
 export type ConfigScreen = (typeof ConfigScreen)[keyof typeof ConfigScreen];
 
@@ -52,4 +56,8 @@ export const SCREEN_LINK: Readonly<Record<ConfigScreen, ScreenLink>> = {
   team: { label: 'Equipe', to: '/mais/equipe' },
   simulator: { label: 'Testar o assistente', to: '/mais/assistente/simulador' },
   support: { label: 'Ajuda', to: '/mais/ajuda' },
+  professionals: { label: 'Quem atende', to: '/mais/consultorio/quem-atende' },
+  receivables: { label: 'Recebimentos', to: '/mais/consultorio/recebimentos' },
+  anamnesis: { label: 'Anamnese', to: '/mais/assistente/anamnese' },
+  area: { label: 'Sua área', to: '/mais/consultorio/area' },
 };

@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { agendaChanges, BUSINESS_CHANGES } from './change-account.ts';
 import { BookingInvite, EmojiUse, Formality, ReplyLength, TONE_LIMITS } from '../tone/tone.ts';
 
 // Research 09 #21 (H-109), "Configurar falando": the typed changes a sentence of the owner can
@@ -17,6 +18,18 @@ export const ChangeKind = {
   place: 'place',
   nearVisits: 'near_visits',
   tone: 'tone',
+  // H-277, the complete chat.
+  setting: 'setting',
+  feature: 'feature',
+  message: 'message',
+  playbookAdd: 'playbook_add',
+  serviceDetail: 'service_detail',
+  discountAdd: 'discount_add',
+  packageAdd: 'package_add',
+  placeAdd: 'place_add',
+  dateHours: 'date_hours',
+  onRequest: 'on_request',
+  remove: 'remove',
 } as const;
 export type ChangeKind = (typeof ChangeKind)[keyof typeof ChangeKind];
 
@@ -68,6 +81,8 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const timeText = z.string().regex(TIME);
 export const dayText = z.iso.date();
 const window = z.object({ start: timeText, end: timeText }).strict();
+/** Absent: the first professional, as on the screens. */
+const professionalId = z.uuid().optional();
 
 export const changeSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -75,6 +90,7 @@ export const changeSchema = z.discriminatedUnion('kind', [
     weekday: z.int().min(0).max(LAST_WEEKDAY),
     /** The NEW windows of that weekday; empty closes the day. */
     windows: z.array(window).max(MAX_WINDOWS),
+    professionalId,
   }),
   z.object({
     kind: z.literal(ChangeKind.service),
@@ -90,6 +106,7 @@ export const changeSchema = z.discriminatedUnion('kind', [
     fromTime: timeText.optional(),
     toTime: timeText.optional(),
     reason: z.string().trim().max(MAX_REASON).optional(),
+    professionalId,
   }),
   z.object({
     kind: z.literal(ChangeKind.faqAdd),
@@ -123,6 +140,8 @@ export const changeSchema = z.discriminatedUnion('kind', [
     field: z.enum(Object.values(ToneField)),
     value: z.string().trim().min(1).max(MAX_NAME),
   }),
+  ...BUSINESS_CHANGES,
+  ...agendaChanges({ window, professionalId }),
 ]);
 export type Change = z.infer<typeof changeSchema>;
 

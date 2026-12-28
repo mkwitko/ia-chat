@@ -8,6 +8,8 @@ import {
   type Change,
 } from './change.ts';
 import { nearVisits, place, serviceAdd, tone } from './model-extra.ts';
+import { ACCOUNT_BUILDERS, accountFields } from './model-account.ts';
+import { whose } from './whose.ts';
 import { ConfigScreen } from './screens.ts';
 import { digitsBacked, minutesInText, priceInText } from './numbers.ts';
 import type { ConfigState } from './state.ts';
@@ -28,9 +30,14 @@ const rawChange = z.object({
   windows: z
     .array(z.object({ start: z.string().describe(TIME_NOTE), end: z.string().describe(TIME_NOTE) }))
     .nullable()
-    .describe('availability: as faixas NOVAS desse dia da semana; lista vazia fecha o dia'),
-  serviceId: z.string().nullable().describe('service: o id exato da lista de serviços'),
-  priceCents: z.int().nullable().describe('service: novo preço em centavos'),
+    .describe(
+      'availability e date_hours: as faixas NOVAS; em availability, lista vazia fecha o dia',
+    ),
+  serviceId: z
+    .string()
+    .nullable()
+    .describe('service, service_detail, discount_add: o id exato da lista de serviços'),
+  priceCents: z.int().nullable().describe('preço ou desconto fixo, em centavos'),
   durationMinutes: z.int().nullable(),
   fromDay: z.string().nullable().describe(DAY_NOTE),
   toDay: z.string().nullable().describe(`time_off: último dia, incluído (${DAY_NOTE})`),
@@ -42,12 +49,19 @@ const rawChange = z.object({
   answer: z.string().nullable(),
   profileField: z.enum(Object.values(ProfileField)).nullable(),
   profileValue: z.string().nullable(),
-  serviceName: z.string().nullable().describe('service_add: o nome do serviço novo'),
+  serviceName: z
+    .string()
+    .nullable()
+    .describe('service_add, package_add, place_add: o nome do que é novo'),
   placeField: z.enum(Object.values(PlaceField)).nullable(),
   placeValue: z.string().nullable(),
-  enabled: z.boolean().nullable().describe('near_visits: true liga, false desliga'),
+  enabled: z
+    .boolean()
+    .nullable()
+    .describe('near_visits, feature, on_request: true liga, false desliga'),
   toneField: z.enum(Object.values(ToneField)).nullable(),
   toneValue: z.string().nullable(),
+  ...accountFields,
 });
 
 export type Raw = z.infer<typeof rawChange>;
@@ -57,10 +71,11 @@ export interface Ctx {
   state: ConfigState;
 }
 
-function availability(raw: Raw): Change | null {
-  if (raw.weekday === null || raw.windows === null) return null;
+function availability(raw: Raw, { state }: Ctx): Change | null {
+  const agenda = whose(raw, state);
+  if (!agenda || raw.weekday === null || raw.windows === null) return null;
   if (!windowsAreValid(raw.windows)) return null;
-  return { kind: ChangeKind.availability, weekday: raw.weekday, windows: raw.windows };
+  return { kind: ChangeKind.availability, weekday: raw.weekday, windows: raw.windows, ...agenda };
 }
 
 function service(raw: Raw, { text, state }: Ctx): Change | null {
@@ -79,6 +94,8 @@ function service(raw: Raw, { text, state }: Ctx): Change | null {
 
 function timeOff(raw: Raw, { state }: Ctx): Change | null {
   const { fromDay, toDay, fromTime, toTime } = raw;
+  const agenda = whose(raw, state);
+  if (!agenda) return null;
   if (!fromDay || !toDay || toDay < fromDay || fromDay < state.today) return null;
   if ((fromTime === null) !== (toTime === null)) return null;
   return {
@@ -87,6 +104,7 @@ function timeOff(raw: Raw, { state }: Ctx): Change | null {
     toDay,
     ...(fromTime && toTime ? { fromTime, toTime } : {}),
     ...(raw.reason ? { reason: raw.reason } : {}),
+    ...agenda,
   };
 }
 
@@ -125,12 +143,20 @@ const BUILDERS: Record<ChangeKind, (raw: Raw, ctx: Ctx) => Change | null> = {
   [ChangeKind.place]: place,
   [ChangeKind.nearVisits]: nearVisits,
   [ChangeKind.tone]: tone,
+  ...ACCOUNT_BUILDERS,
 };
+
+/** A field left out reads as null: the fallback model skips one now and then (H-277). */
+const NO_FIELDS = Object.fromEntries(Object.keys(rawChange.shape).map((key) => [key, null]));
+const withBlanks = (raw: unknown): unknown =>
+  raw instanceof Object ? Object.assign({}, NO_FIELDS, raw) : raw;
 
 /** H-276: one answer of the settings chat. */
 export const chatTurnSchema = z.object({
   reply: z.string().describe('o que o chat diz ao profissional, em português do Brasil'),
-  changes: z.array(rawChange).describe('vazio quando só responde ou ainda falta um dado'),
+  changes: z
+    .array(z.preprocess(withBlanks, rawChange))
+    .describe('vazio quando só responde ou ainda falta um dado'),
   screens: z
     .array(z.enum(Object.values(ConfigScreen)))
     .describe('telas para abrir, só quando o pedido se resolve nelas'),

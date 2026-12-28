@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ChangeKind, ProfileField, applyBodySchema, type Change } from './change.ts';
 import { describeChange } from './describe.ts';
+import { BLANK_CHANGE, EMPTY_ACCOUNT } from './fixture.ts';
 import { acceptChanges, type Raw } from './model.ts';
-import { DEFAULT_ANSWERS } from '../tone/tone.ts';
 import { priceInText } from './numbers.ts';
 import { requestFor } from './requests.ts';
 import type { ConfigState } from './state.ts';
@@ -13,6 +13,7 @@ import type { ConfigState } from './state.ts';
 const SERVICE = '11111111-1111-4111-8111-111111111111';
 const FAQ = '22222222-2222-4222-8222-222222222222';
 const STATE: ConfigState = {
+  ...EMPTY_ACCOUNT,
   today: '2027-01-04',
   services: [
     {
@@ -29,35 +30,9 @@ const STATE: ConfigState = {
   ],
   knowledge: [{ id: FAQ, question: 'Tem estacionamento?', answer: 'Não.' }],
   profile: { name: 'Consultório Exemplo', cancelNoticeMinutes: 120, businessProfile: { a: 1 } },
-  nearVisits: false,
-  place: null,
-  tone: { professionalName: 'Dr. Exemplo', answers: DEFAULT_ANSWERS, examples: [] },
 };
 
-const BLANK: Omit<Raw, 'kind'> = {
-  weekday: null,
-  windows: null,
-  serviceId: null,
-  priceCents: null,
-  durationMinutes: null,
-  fromDay: null,
-  toDay: null,
-  fromTime: null,
-  toTime: null,
-  reason: null,
-  knowledgeId: null,
-  question: null,
-  answer: null,
-  profileField: null,
-  profileValue: null,
-  serviceName: null,
-  placeField: null,
-  placeValue: null,
-  enabled: null,
-  toneField: null,
-  toneValue: null,
-};
-const raw = (change: Partial<Raw> & Pick<Raw, 'kind'>): Raw => ({ ...BLANK, ...change });
+const raw = (change: Partial<Raw> & Pick<Raw, 'kind'>): Raw => ({ ...BLANK_CHANGE, ...change });
 const accept = (text: string, ...changes: Raw[]) => acceptChanges(changes, { text, state: STATE });
 
 describe('numbers backed by the owner words', () => {

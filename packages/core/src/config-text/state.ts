@@ -1,17 +1,22 @@
 import type { ToneAnswers } from '../tone/tone.ts';
+import type { DiscountRule } from '../discounts.ts';
+import type { FeatureState } from '../features.ts';
+import type { PlaybookStep } from '../playbook/playbook.ts';
+import type { ServiceDetails } from '../profile/service-details.ts';
+import type { MessageKey } from './message-texts.ts';
 import type { Window } from './windows.ts';
 
 /** What the owner's account holds now, read through the same GET routes the screens use. */
 export interface ConfigState {
   /** Today on the clinic's wall clock, AAAA-MM-DD. */
   today: string;
-  services: {
+  services: ({
     id: string;
     name: string;
     durationMinutes: number;
     priceCents: number;
     visibleToPatient: boolean;
-  }[];
+  } & ServiceDetails)[];
   /** The first professional's weekly windows (the panel's default agenda). */
   rules: ({ weekday: number } & Window)[];
   knowledge: { id: string; question: string; answer: string | null }[];
@@ -21,4 +26,53 @@ export interface ConfigState {
   /** The main place; null when none is registered. */
   place: { address: string | null; arrivalInstructions: string | null } | null;
   tone: { professionalName: string; answers: ToneAnswers; examples: string[] };
+  /** Who serves, each with their own agenda; one in most accounts. */
+  professionals: ProfessionalAgenda[];
+  timeOffs: { id: string; text: string; professionalId: string }[];
+  /** Every registered place; the first is the main one. */
+  places: { id: string; name: string; address: string | null }[];
+  agenda: { slotStep: number; nightlySummaryMinute: number; dailySummaryMinute: number };
+  assistant: {
+    autonomy: string;
+    identityMode: string;
+    assistantName: string;
+    resumeAfterMinutes: number | null;
+  };
+  /** The owner's roteiro (H-77). */
+  playbook: PlaybookStep[];
+  preregistration: string[];
+  features: FeatureState[];
+  discounts: DiscountRule[];
+  messages: {
+    reminderOffsets: number[];
+    returnAfterDays: number;
+    reviewDelayHours: number;
+    weeklyReport: boolean;
+    leadFollowUp: { days: number; text: string | null; defaultText: string };
+    /** `custom` is the owner's own text, null when there is none. */
+    texts: { key: MessageKey; custom: string | null; defaultText: string }[];
+  };
 }
+
+/** Dates and weekdays that do not follow the weekly hours (spec 05). */
+export interface AgendaExceptions {
+  /** Weekdays and dates arranged case by case ("sob consulta"). */
+  weekdays: number[];
+  dates: string[];
+  overrides: { date: string; windows: Window[] }[];
+}
+export interface ProfessionalAgenda {
+  id: string;
+  name: string;
+  rules: ({ weekday: number } & Window)[];
+  exceptions: AgendaExceptions;
+}
+
+/** The weekly windows of one professional; without one, the first's. */
+export const rulesOf = (state: ConfigState, id: string | undefined): ConfigState['rules'] =>
+  state.professionals.find((one) => one.id === id)?.rules ?? state.rules;
+export const agendaOf = (
+  state: ConfigState,
+  id: string | undefined,
+): ProfessionalAgenda | undefined =>
+  id ? state.professionals.find((one) => one.id === id) : state.professionals[0];
