@@ -1,10 +1,41 @@
-import { localParts, MINUTES_PER_DAY, MS_PER_MINUTE, zonedToUtc } from '@app/core';
+import { type Interval, localParts, MINUTES_PER_DAY, MS_PER_MINUTE, zonedToUtc } from '@app/core';
 
 // The window and the notes of `consultar_horarios` (agenda-availability.ts).
 
-export const Period = { morning: 'manha', afternoon: 'tarde', evening: 'noite' } as const;
-const NOON_MINUTE = 720;
-const EVENING_MINUTE = 1_080;
+const EARLY_MORNING_END = 600;
+const NOON = 720;
+const EARLY_AFTERNOON_END = 900;
+const EVENING = 1_080;
+
+/** H-274: the turn the person prefers, down to its beginning or end. */
+export const Period = {
+  morning: 'manha',
+  earlyMorning: 'comeco_da_manha',
+  lateMorning: 'fim_da_manha',
+  afternoon: 'tarde',
+  earlyAfternoon: 'comeco_da_tarde',
+  lateAfternoon: 'fim_da_tarde',
+  evening: 'noite',
+} as const;
+export type Period = (typeof Period)[keyof typeof Period];
+
+/** Local minutes of the day, [from, to). */
+const RANGE: Readonly<Record<Period, readonly [number, number]>> = {
+  [Period.morning]: [0, NOON],
+  [Period.earlyMorning]: [0, EARLY_MORNING_END],
+  [Period.lateMorning]: [EARLY_MORNING_END, NOON],
+  [Period.afternoon]: [NOON, EVENING],
+  [Period.earlyAfternoon]: [NOON, EARLY_AFTERNOON_END],
+  [Period.lateAfternoon]: [EARLY_AFTERNOON_END, EVENING],
+  [Period.evening]: [EVENING, MINUTES_PER_DAY],
+};
+/** The whole turn, when its beginning or end has nothing free. */
+const WHOLE: Readonly<Partial<Record<Period, Period>>> = {
+  [Period.earlyMorning]: Period.morning,
+  [Period.lateMorning]: Period.morning,
+  [Period.earlyAfternoon]: Period.afternoon,
+  [Period.lateAfternoon]: Period.afternoon,
+};
 export const ONE_DAY = 1;
 
 /**
@@ -43,11 +74,20 @@ export function searchWindow(day: string, { timezone, now, days }: WindowOptions
   return { from, to: new Date(base.getTime() + days * MINUTES_PER_DAY * MS_PER_MINUTE) };
 }
 
-export function periodMatches(start: Date, timezone: string, period: string | undefined): boolean {
-  if (!period) return true;
-  const { minuteOfDay } = localParts(start, timezone);
-  if (period === Period.morning) return minuteOfDay < NOON_MINUTE;
-  if (period === Period.afternoon)
-    return minuteOfDay >= NOON_MINUTE && minuteOfDay < EVENING_MINUTE;
-  return minuteOfDay >= EVENING_MINUTE;
+/** The slots of the turn asked for; with none at its beginning or end, the whole turn. */
+export function inPeriod<T extends Interval>(
+  slots: readonly T[],
+  { timezone, period }: { timezone: string; period: Period | undefined },
+): readonly T[] {
+  if (!period) return slots;
+  const within = (wanted: Period) => {
+    const [from, to] = RANGE[wanted];
+    return slots.filter(({ start }) => {
+      const { minuteOfDay } = localParts(start, timezone);
+      return minuteOfDay >= from && minuteOfDay < to;
+    });
+  };
+  const found = within(period);
+  const whole = WHOLE[period];
+  return found.length === 0 && whole ? within(whole) : found;
 }

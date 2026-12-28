@@ -104,6 +104,16 @@ describe('availability rules', () => {
     expect(forbidden.statusCode).toBe(403);
     await call('PUT', '/api/agenda/slot-step', { minutes: 0 });
   });
+
+  it('saves "beside the visits booked" for the owner only (H-274)', async () => {
+    const path = '/api/agenda/near-visits';
+    expect((await call('PUT', path, { enabled: true })).statusCode).toBe(200);
+    expect((await call('GET', '/api/availability')).json()).toMatchObject({
+      offerNearVisits: true,
+    });
+    expect((await call('PUT', path, { enabled: false }, receptionist)).statusCode).toBe(403);
+    await call('PUT', path, { enabled: false });
+  });
 });
 
 describe('manual booking (RF-48)', () => {

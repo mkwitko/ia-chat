@@ -5,6 +5,7 @@ import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { notFound, parsed, tenantOf } from '../setup/guarded.ts';
+import { registerNearVisitsRoute, TENANT_ENTITY } from './near-visits-route.ts';
 import {
   endMinuteOfColumn,
   minuteOfColumn,
@@ -23,7 +24,6 @@ const SUMMARY_PATH = '/api/agenda/summary-time';
 const DAILY_PATH = '/api/agenda/daily-summary-time';
 const STEP_PATH = '/api/agenda/slot-step';
 const ENTITY = 'availability';
-const TENANT_ENTITY = 'tenant_agenda';
 const LAST_WEEKDAY = 6;
 const MAX_RULES = 28;
 
@@ -75,6 +75,7 @@ export function registerAvailabilityRoutes(app: FastifyInstance): void {
   app.put(SUMMARY_PATH, manage, saveSummaryTime);
   app.put(DAILY_PATH, manage, saveDailyTime);
   app.put(STEP_PATH, manage, saveSlotStep);
+  registerNearVisitsRoute(app);
 }
 
 const at = (minute: number) => new Date(minute * MS_PER_MINUTE);
@@ -94,6 +95,7 @@ function readAvailability(request: FastifyRequest, reply: FastifyReply) {
           nightlySummaryMinute: true,
           dailySummaryMinute: true,
           slotStartStepMinutes: true,
+          offerNearVisits: true,
         },
       }),
       professional
@@ -108,6 +110,7 @@ function readAvailability(request: FastifyRequest, reply: FastifyReply) {
       nightlySummaryMinute: tenant.nightlySummaryMinute,
       dailySummaryMinute: tenant.dailySummaryMinute,
       slotStartStepMinutes: tenant.slotStartStepMinutes,
+      offerNearVisits: tenant.offerNearVisits,
       professionalId: professional?.id ?? null,
       rules: rules.map((rule) => ({
         weekday: rule.weekday,
