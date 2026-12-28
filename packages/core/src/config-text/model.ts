@@ -1,12 +1,20 @@
 import * as z from 'zod';
-import { ChangeKind, ProfileField, type Change } from './change.ts';
-import { numberInText, numbersIn, priceInText } from './numbers.ts';
+import {
+  ChangeKind,
+  MAX_CHANGES,
+  PlaceField,
+  ProfileField,
+  ToneField,
+  type Change,
+} from './change.ts';
+import { nearVisits, place, serviceAdd, tone } from './model-extra.ts';
+import { ConfigScreen } from './screens.ts';
+import { digitsBacked, minutesInText, priceInText } from './numbers.ts';
 import type { ConfigState } from './state.ts';
 import { windowsAreValid } from './windows.ts';
 
-// What the model returns and how the code accepts it. The model only reads the owner's sentence;
-// every number must be backed by that sentence, every id by the owner's own lists, and any doubt
-// becomes "não entendi" (nothing is proposed). The owner still sees and approves each change.
+// What the model returns and how the code accepts it. Every number must be backed by the owner's
+// own words, every id by the owner's own lists, and any doubt means nothing is proposed. The owner still sees and approves each change.
 
 const LAST_WEEKDAY = 6;
 const MAX_NOTICE_MINUTES = 10_080;
@@ -34,16 +42,17 @@ const rawChange = z.object({
   answer: z.string().nullable(),
   profileField: z.enum(Object.values(ProfileField)).nullable(),
   profileValue: z.string().nullable(),
+  serviceName: z.string().nullable().describe('service_add: o nome do serviço novo'),
+  placeField: z.enum(Object.values(PlaceField)).nullable(),
+  placeValue: z.string().nullable(),
+  enabled: z.boolean().nullable().describe('near_visits: true liga, false desliga'),
+  toneField: z.enum(Object.values(ToneField)).nullable(),
+  toneValue: z.string().nullable(),
 });
 
-export const modelProposalSchema = z.object({
-  changes: z.array(rawChange),
-  unsupported: z.boolean().describe('true se o pedido não cabe nos tipos acima ou é ambíguo'),
-});
-export type ModelProposal = z.infer<typeof modelProposalSchema>;
-type Raw = z.infer<typeof rawChange>;
+export type Raw = z.infer<typeof rawChange>;
 
-interface Ctx {
+export interface Ctx {
   text: string;
   state: ConfigState;
 }
@@ -57,7 +66,7 @@ function availability(raw: Raw): Change | null {
 function service(raw: Raw, { text, state }: Ctx): Change | null {
   if (!state.services.some((one) => one.id === raw.serviceId) || !raw.serviceId) return null;
   const priceOk = raw.priceCents === null || priceInText(raw.priceCents, text);
-  const minutesOk = raw.durationMinutes === null || numberInText(raw.durationMinutes, text);
+  const minutesOk = raw.durationMinutes === null || minutesInText(raw.durationMinutes, text);
   const any = raw.priceCents !== null || raw.durationMinutes !== null;
   if (!priceOk || !minutesOk || !any) return null;
   return {
@@ -81,12 +90,6 @@ function timeOff(raw: Raw, { state }: Ctx): Change | null {
   };
 }
 
-/** Digits in a written answer must come from the owner's sentence (the model never invents a price or time). */
-const digitsBacked = (answer: string, text: string): boolean => {
-  const known = numbersIn(text);
-  return [...numbersIn(answer)].every((value) => known.has(value));
-};
-
 function faq(raw: Raw, { text, state }: Ctx): Change | null {
   if (!raw.answer || !digitsBacked(raw.answer, text)) return null;
   if (raw.kind === ChangeKind.faqAdd)
@@ -108,7 +111,7 @@ function profile(raw: Raw, { text }: Ctx): Change | null {
       : null;
   const minutes = Number(value);
   const ok = Number.isInteger(minutes) && minutes <= MAX_NOTICE_MINUTES;
-  return ok && numberInText(minutes, text) ? { kind: ChangeKind.profile, field, value } : null;
+  return ok && minutesInText(minutes, text) ? { kind: ChangeKind.profile, field, value } : null;
 }
 
 const BUILDERS: Record<ChangeKind, (raw: Raw, ctx: Ctx) => Change | null> = {
@@ -118,11 +121,25 @@ const BUILDERS: Record<ChangeKind, (raw: Raw, ctx: Ctx) => Change | null> = {
   [ChangeKind.faqAdd]: faq,
   [ChangeKind.faqEdit]: faq,
   [ChangeKind.profile]: profile,
+  [ChangeKind.serviceAdd]: serviceAdd,
+  [ChangeKind.place]: place,
+  [ChangeKind.nearVisits]: nearVisits,
+  [ChangeKind.tone]: tone,
 };
 
-/** The accepted changes, or null ("não entendi") when the model gave up or any change fails a check. */
-export function acceptChanges(proposal: ModelProposal, ctx: Ctx): Change[] | null {
-  if (proposal.unsupported || proposal.changes.length === 0) return null;
-  const built = proposal.changes.map((raw) => BUILDERS[raw.kind](raw, ctx));
+/** H-276: one answer of the settings chat. */
+export const chatTurnSchema = z.object({
+  reply: z.string().describe('o que o chat diz ao profissional, em português do Brasil'),
+  changes: z.array(rawChange).describe('vazio quando só responde ou ainda falta um dado'),
+  screens: z
+    .array(z.enum(Object.values(ConfigScreen)))
+    .describe('telas para abrir, só quando o pedido se resolve nelas'),
+});
+export type ChatTurn = z.infer<typeof chatTurnSchema>;
+
+/** The accepted changes, or null when there is none, too many or any of them fails a check. */
+export function acceptChanges(changes: readonly Raw[], ctx: Ctx): Change[] | null {
+  if (changes.length === 0 || changes.length > MAX_CHANGES) return null;
+  const built = changes.map((raw) => BUILDERS[raw.kind](raw, ctx));
   return built.every((change) => change !== null) ? built : null;
 }

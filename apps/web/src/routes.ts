@@ -52,7 +52,7 @@ export const Route = {
   importReview: '/mais/consultorio/whatsapp/revisar-importacao',
   account: '/mais/conta',
   accountNotifications: '/mais/conta/avisos',
-  configText: '/mais/conta/falar',
+  configChat: '/mais/conversar',
   referral: '/mais/conta/indique-e-ganhe',
   usage: '/mais/conta/plano-e-uso',
   billing: '/mais/conta/assinatura',
@@ -77,6 +77,8 @@ export const LegacyRoute = {
   referral: '/mais/indicacao',
   /** The theme left this screen for the shell toggle (owner, 03/12/2026). */
   notifications: '/mais/conta/avisos-e-aparencia',
+  /** "Configurar falando" became the chat (H-276). */
+  configText: '/mais/conta/falar',
 } as const;
 export type LegacyRoute = (typeof LegacyRoute)[keyof typeof LegacyRoute];
 
@@ -84,6 +86,8 @@ export const invitePath = (token: string) => `/convite/${token}`;
 export const teamInvitePath = (id: string) => `/convite-equipe/${id}`;
 /** An open conversation: on the phone the thread owns the whole screen (no bottom bar). */
 export const inThread = (pathname: string) => pathname.startsWith(`${Route.conversations}/`);
+/** The screens that own the whole height, their own field at the bottom (no bottom bar). */
+export const ownsHeight = (pathname: string) => inThread(pathname) || pathname === Route.configChat;
 
 export const conversationPath = (id: string) => `${Route.conversations}/${id}`;
 export const customerPath = (id: string) => `${Route.customers}/${id}`;

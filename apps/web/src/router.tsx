@@ -43,7 +43,6 @@ import { KnowledgeScreen } from './app/setup/knowledge-screen';
 import { PlaybookScreen } from './app/assistant/playbook-screen';
 import { AnamnesisScreen } from './app/assistant/anamnesis-screen';
 import { PreregScreen } from './app/assistant/prereg-screen';
-import { ConfigTextScreen } from './app/config-text/config-text-screen';
 import { AnamnesisPage } from './app/anamnesis/anamnesis-page';
 import { BookingPage } from './app/booking-link/booking-page';
 import { ReviewScreen } from './app/whatsapp/review-screen';
@@ -126,7 +125,13 @@ export const router = createBrowserRouter([
           { path: Route.clinicWhatsapp, element: <WhatsappEditor /> },
           { path: Route.account, element: <AccountScreen /> },
           { path: Route.accountNotifications, element: <NotificationsScreen /> },
-          { path: Route.configText, element: <ConfigTextScreen /> },
+          {
+            // On its own chunk: only this screen needs the chat library.
+            path: Route.configChat,
+            lazy: async () => ({
+              Component: (await import('./app/config-chat/config-chat-screen')).ConfigChatScreen,
+            }),
+          },
           { path: Route.importReview, element: <ReviewScreen /> },
           { path: Route.usage, element: <UsageScreen /> },
           { path: Route.billing, element: <BillingScreen /> },

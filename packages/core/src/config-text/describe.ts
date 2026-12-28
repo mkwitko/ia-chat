@@ -1,4 +1,5 @@
 import { ChangeKind, ProfileField, type Change } from './change.ts';
+import { place, tone } from './describe-extra.ts';
 import { formatReais } from './money.ts';
 import type { ConfigState } from './state.ts';
 import type { Window } from './windows.ts';
@@ -14,7 +15,17 @@ export interface Described {
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'] as const;
 const CLOSED = 'fechado';
 const NONE = 'nenhuma';
+const NONE_REGISTERED = 'não cadastrado';
+const onOff = (on: boolean): string => (on ? 'ligado' : 'desligado');
 const UNKNOWN = 'não encontrado';
+
+const MINUTES_PER_HOUR = 60;
+/** "24 horas", or minutes when it is not whole hours. */
+function durationText(minutes: number): string {
+  const hours = minutes / MINUTES_PER_HOUR;
+  if (!Number.isInteger(hours) || hours === 0) return `${String(minutes)} min`;
+  return hours === 1 ? '1 hora' : `${String(hours)} horas`;
+}
 
 const windowsText = (windows: readonly Window[]): string =>
   windows.length === 0 ? CLOSED : windows.map((one) => `${one.start} às ${one.end}`).join(' e ');
@@ -78,8 +89,8 @@ function profile(change: Extract<Change, { kind: 'profile' }>, state: ConfigStat
     return { title: 'Nome do consultório', before: state.profile.name, after: change.value };
   return {
     title: 'Aviso mínimo para cancelar',
-    before: `${String(state.profile.cancelNoticeMinutes)} min`,
-    after: `${change.value} min`,
+    before: durationText(state.profile.cancelNoticeMinutes),
+    after: durationText(Number(change.value)),
   };
 }
 
@@ -97,6 +108,22 @@ export function describeChange(change: Change, state: ConfigState): Described {
       return faqEdit(change, state);
     case ChangeKind.profile:
       return profile(change, state);
+    case ChangeKind.serviceAdd:
+      return {
+        title: `Novo serviço: ${change.name}`,
+        before: NONE_REGISTERED,
+        after: `${formatReais(change.priceCents)} · ${String(change.durationMinutes)} min`,
+      };
+    case ChangeKind.place:
+      return place(change, state);
+    case ChangeKind.nearVisits:
+      return {
+        title: 'Juntar com os horários já marcados',
+        before: onOff(state.nearVisits),
+        after: onOff(change.enabled),
+      };
+    case ChangeKind.tone:
+      return tone(change, state);
     default: {
       const unreachable: never = change;
       return unreachable;

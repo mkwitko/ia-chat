@@ -1,4 +1,5 @@
 import { ChangeKind, ProfileField, type Change } from './change.ts';
+import { placeRequest, toneRequest } from './requests-extra.ts';
 import type { ConfigState } from './state.ts';
 
 // Each change as the request the normal form would send. "Aplicar" runs exactly these through
@@ -83,6 +84,21 @@ export function requestFor(change: Change, state: ConfigState): ApiRequest | nul
       return faqEdit(change, state);
     case ChangeKind.profile:
       return profile(change, state);
+    case ChangeKind.serviceAdd: {
+      const { name, priceCents, durationMinutes } = change;
+      const payload = { name, priceCents, durationMinutes, visibleToPatient: true };
+      return { method: 'POST', url: '/api/services', payload };
+    }
+    case ChangeKind.place:
+      return placeRequest(change, state);
+    case ChangeKind.nearVisits:
+      return {
+        method: 'PUT',
+        url: '/api/agenda/near-visits',
+        payload: { enabled: change.enabled },
+      };
+    case ChangeKind.tone:
+      return toneRequest(change, state);
     default: {
       const unreachable: never = change;
       return unreachable;
