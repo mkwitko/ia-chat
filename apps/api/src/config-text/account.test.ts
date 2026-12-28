@@ -1,10 +1,11 @@
 import { createDb, SetupFee, TenantStatus } from '@app/db';
-import { dbUsageStore, Task } from '@app/ai';
+import { dbUsageStore, markedStore, Task } from '@app/ai';
 import { Feature, SETTING_KEYS, settingOf, type SettingKey } from '@app/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CHAT_MESSAGES } from '../billing/config-chat-gate.ts';
+import { CHAT_MESSAGES, usageTask } from '../billing/config-chat-gate.ts';
 import { ErrorCode } from '../http.ts';
 import { fakeGateway, type Step } from '../simulator/fake-gateway.ts';
+import { SIMULATOR_USAGE_PREFIX } from '../simulator/simulator-routes.ts';
 import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
 import { loadConfigState } from './state.ts';
 
@@ -21,7 +22,9 @@ let cookie: string;
 let tenantId: string;
 
 beforeAll(async () => {
-  const store = dbUsageStore(createDb(process.env.DATABASE_URL ?? ''));
+  // Tagged like in production (index.ts), so the limit counts the rows the chat really writes.
+  const db = createDb(process.env.DATABASE_URL ?? '');
+  const store = markedStore(dbUsageStore(db), SIMULATOR_USAGE_PREFIX);
   ctx = await startTestApp(undefined, { simulatorGateway: fakeGateway(steps, store).gateway });
   cookie = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, cookie);
@@ -162,7 +165,12 @@ describe('the chat, the free trial (H-266) and its 200 messages (H-279)', () => 
     setupFeePaidAt?: Date;
   }) => ctx.db.withTenant(tenantId, (tx) => tx.tenant.update({ where: { id: tenantId }, data }));
   const use = (createdAt: Date) => {
-    const row = { tenantId, task: Task.configText, provider: 'openai', model: 'exemplo' };
+    const row = {
+      tenantId,
+      task: usageTask(Task.configText),
+      provider: 'openai',
+      model: 'exemplo',
+    };
     const data = Array.from({ length: CHAT_MESSAGES }, () => ({ ...row, createdAt }));
     return ctx.db.withTenant(tenantId, (tx) => tx.aiUsage.createMany({ data }));
   };
@@ -173,6 +181,17 @@ describe('the chat, the free trial (H-266) and its 200 messages (H-279)', () => 
     expect(await ask()).toBe(200);
     await setTenant({ status: TenantStatus.restricted });
     expect(await ask()).toBe(ErrorCode.setupFeeUnpaid);
+  });
+
+  it('each message leaves a row the limit counts', async () => {
+    const count = () =>
+      ctx.db.withTenant(tenantId, (tx) =>
+        tx.aiUsage.count({ where: { task: usageTask(Task.configText) } }),
+      );
+    const before = await count();
+    await setTenant({ status: TenantStatus.trial });
+    expect(await ask()).toBe(200);
+    expect(await count()).toBe(before + 1);
   });
 
   it('before buying the 200 are a total, in the setup and in the trial', async () => {

@@ -4,6 +4,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { PermissionRequest } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
+import { SIMULATOR_USAGE_PREFIX } from '../simulator/simulator-routes.ts';
 import { aiAllowed } from './ai-gate.ts';
 
 /**
@@ -13,6 +14,8 @@ import { aiAllowed } from './ai-gate.ts';
  * same number, so a spoken message is one message.
  */
 export const CHAT_MESSAGES = 200;
+/** The panel's gateway tags its usage rows (index.ts): the bare task name counts nothing. */
+export const usageTask = (task: ChatTask): string => `${SIMULATOR_USAGE_PREFIX}:${task}`;
 export type ChatTask = typeof Task.configText | typeof Task.transcribe;
 
 const SELECT = { setupFee: true, setupFeePaidAt: true, status: true, trialEndsAt: true } as const;
@@ -31,7 +34,8 @@ async function refusal(tx: Tx, tenantId: string, task: ChatTask) {
     return { status: HttpStatus.paymentRequired, error: ErrorCode.setupFeeUnpaid };
   const bought = row.setupFee !== SetupFee.due || row.status === TenantStatus.active;
   const since = bought ? { createdAt: { gte: countedFrom(row.setupFeePaidAt, new Date()) } } : {};
-  const used = await tx.aiUsage.count({ where: { conversationId: null, task, ...since } });
+  const counted = { conversationId: null, task: usageTask(task), ...since };
+  const used = await tx.aiUsage.count({ where: counted });
   if (used < CHAT_MESSAGES) return null;
   const error = bought ? ErrorCode.chatMonthLimit : ErrorCode.chatTotalLimit;
   return { status: HttpStatus.tooManyRequests, error };
