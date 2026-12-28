@@ -39,6 +39,7 @@ export const SCENARIO_TAGS: Readonly<Record<string, readonly Tag[]>> = {
   'responde-lembrete-com-as-palavras-dela': [reschedule],
   'combinado-com-o-profissional': [booking],
   'sexta-quase-meia-noite': [booking],
+  'cliente-de-antes-do-sistema': [booking],
   'atrasado-para-a-consulta-que-comecou': [handoff],
   'cancelamento-no-prazo': [cancel, handoff],
   'cancela-logo-depois-de-marcar': [cancel],
