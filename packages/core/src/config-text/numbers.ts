@@ -29,11 +29,14 @@ export const digitsBacked = (written: string, text: string): boolean => {
 
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 1_440;
+const MINUTES_PER_WEEK = 10_080;
 const HALF_HOUR = 30;
 const SPOKEN: readonly (readonly [RegExp, number])[] = [
   [/(?<!\p{L})(?:uma|1) hora(?!s| e)/iu, MINUTES_PER_HOUR],
   [/(?<!\p{L}|e )meia hora/iu, HALF_HOUR],
   [/(?<!\p{L})(?:um|1) dia(?!s)/iu, MINUTES_PER_DAY],
+  [/(?<!\p{L})(?:uma|1) semana(?!s)/iu, MINUTES_PER_WEEK],
+  [/(?<!\p{L})(?:véspera|dia anterior)/iu, MINUTES_PER_DAY],
 ];
 const HOURS = /(\d{1,3}) ?h(?:oras?)?(?!\p{L})(?: ?e? ?(\d{1,2})(?!\d))?/giu;
 const DAYS = /(\d{1,2}) ?dias?(?!\p{L})/giu;

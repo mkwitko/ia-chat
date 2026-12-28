@@ -5,6 +5,7 @@ import { ChangeKind, PlaceField, ToneField, type Change } from './change.ts';
 import { replyIsBacked } from './chat-guard.ts';
 import { describeChange } from './describe.ts';
 import { configGaps } from './gaps.ts';
+import { BLANK_CHANGE, EMPTY_ACCOUNT } from './fixture.ts';
 import { acceptChanges, type Raw } from './model.ts';
 import { minutesInText } from './numbers.ts';
 import { requestFor } from './requests.ts';
@@ -12,45 +13,13 @@ import type { ConfigState } from './state.ts';
 
 // H-276: what the settings chat may say and change. Fictitious data.
 
-const STATE: ConfigState = {
-  today: '2027-01-04',
-  services: [],
-  rules: [],
-  knowledge: [],
-  profile: { name: 'Consultório Exemplo', cancelNoticeMinutes: 120, businessProfile: {} },
-  nearVisits: false,
-  place: null,
-  tone: { professionalName: 'Dr. Exemplo', answers: DEFAULT_ANSWERS, examples: ['oi'] },
-};
+const STATE: ConfigState = EMPTY_ACCOUNT;
 const WITH_PLACE: ConfigState = {
   ...STATE,
   place: { address: 'Rua Um, 10', arrivalInstructions: null },
 };
 const accept = (text: string, change: Partial<Raw> & Pick<Raw, 'kind'>, state = STATE) =>
-  acceptChanges([{ ...BLANK, ...change }], { text, state })?.[0] ?? null;
-const BLANK: Omit<Raw, 'kind'> = {
-  weekday: null,
-  windows: null,
-  serviceId: null,
-  priceCents: null,
-  durationMinutes: null,
-  fromDay: null,
-  toDay: null,
-  fromTime: null,
-  toTime: null,
-  reason: null,
-  knowledgeId: null,
-  question: null,
-  answer: null,
-  profileField: null,
-  profileValue: null,
-  serviceName: null,
-  placeField: null,
-  placeValue: null,
-  enabled: null,
-  toneField: null,
-  toneValue: null,
-};
+  acceptChanges([{ ...BLANK_CHANGE, ...change }], { text, state })?.[0] ?? null;
 
 describe('replyIsBacked', () => {
   const known = 'Sessão, 40 min, R$ 250,00 id 33333333-3333-4333-8333-333333333777';

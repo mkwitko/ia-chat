@@ -4,11 +4,12 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
-import { requireAi } from '../billing/ai-gate.ts';
+import { requireConfigChat } from '../billing/ai-gate.ts';
 import { ErrorCode, HttpStatus } from '../http.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
-import { callerFor, loadConfigState, loadGaps, succeeded, type ApiCaller } from './caller.ts';
+import { callerFor, loadGaps, succeeded, type ApiCaller } from './caller.ts';
+import { loadConfigState } from './state.ts';
 import { chatTurn } from './chat.ts';
 import { ChatRole } from './instructions.ts';
 
@@ -51,7 +52,7 @@ export function registerConfigTextRoutes(
   deps: { gateway: AiGateway | undefined },
 ): void {
   const owner = { preHandler: requireTenant(Permission.featuresManage) };
-  const ai = { preHandler: requireAi(Permission.featuresManage) };
+  const ai = { preHandler: requireConfigChat(Permission.featuresManage) };
   app.get(GAPS_PATH, owner, (request) => gaps(app, request));
   app.post(CHAT_PATH, ai, (request, reply) => chat({ app, ...deps }, request, reply));
   app.post(TRANSCRIBE_PATH, { ...ai, bodyLimit: MAX_AUDIO + BODY_SLACK }, (request, reply) =>

@@ -8,14 +8,10 @@ import {
   type ChatTurn,
   type ConfigGap,
   type ConfigState,
+  withDigits,
 } from '@app/core';
-import {
-  ChatRole,
-  CONFIG_INSTRUCTIONS,
-  configFacts,
-  configInput,
-  type ChatLine,
-} from './instructions.ts';
+import { configFacts } from './facts.ts';
+import { ChatRole, CONFIG_INSTRUCTIONS, configInput, type ChatLine } from './instructions.ts';
 
 // H-276: one turn of the settings chat. The model writes the reply and the changes; the code
 // drops any change the owner's words do not back and any reply with a number of its own.
@@ -36,10 +32,12 @@ export interface TurnInput {
 }
 
 const ownerWords = (lines: readonly ChatLine[]): string =>
-  lines
-    .filter((line) => line.role === ChatRole.owner)
-    .map((line) => line.text)
-    .join('\n');
+  withDigits(
+    lines
+      .filter((line) => line.role === ChatRole.owner)
+      .map((line) => line.text)
+      .join('\n'),
+  );
 
 export async function chatTurn({ gateway, tenantId, state, gaps, lines }: TurnInput) {
   const facts = configFacts(state, gaps);

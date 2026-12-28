@@ -29,64 +29,18 @@ export function callerFor(app: FastifyInstance, request: FastifyRequest): ApiCal
     ...(actAs === undefined ? {} : { [ACT_AS_HEADER]: actAs }),
     cookie: request.headers.cookie ?? '',
     authorization: request.headers.authorization ?? '',
-    'content-type': JSON_TYPE,
   };
+  const withBody = { ...headers, 'content-type': JSON_TYPE };
   return {
     get: async (url) => (await app.inject({ method: 'GET', url, headers })).json(),
-    send: async ({ method, url, payload }) =>
-      (await app.inject({ method, url, headers, payload })).statusCode,
+    send: async ({ method, url, payload }) => {
+      const call = payload ? { headers: withBody, payload } : { headers };
+      return (await app.inject({ method, url, ...call })).statusCode;
+    },
   };
 }
 
 export const succeeded = (status: number): boolean => status < HttpStatus.badRequest;
-
-interface Fetched {
-  services: { services: ConfigState['services'] };
-  availability: { timezone: string; rules: ConfigState['rules']; offerNearVisits: boolean };
-  knowledge: { items: ConfigState['knowledge'] };
-  profile: { name: string; cancelNoticeMinutes: number; profile: unknown };
-  location: { location: ConfigState['place'] };
-  tone: ConfigState['tone'];
-}
-
-const TODAY_LOCALE = 'en-CA'; // yields YYYY-MM-DD
-
-/** Today on the clinic's wall clock. */
-export const todayIn = (timezone: string, now: Date): string =>
-  new Intl.DateTimeFormat(TODAY_LOCALE, { timeZone: timezone }).format(now);
-
-/** What the account holds now, read through the GET routes the screens use. */
-export async function loadConfigState(caller: ApiCaller, now: Date): Promise<ConfigState> {
-  const [services, availability, knowledge, profile, location, tone] = (await Promise.all([
-    caller.get('/api/services'),
-    caller.get('/api/availability'),
-    caller.get('/api/knowledge'),
-    caller.get('/api/profile'),
-    caller.get('/api/location'),
-    caller.get('/api/tone'),
-  ])) as [
-    Fetched['services'],
-    Fetched['availability'],
-    Fetched['knowledge'],
-    Fetched['profile'],
-    Fetched['location'],
-    Fetched['tone'],
-  ];
-  return {
-    today: todayIn(availability.timezone, now),
-    services: services.services,
-    rules: availability.rules,
-    knowledge: knowledge.items,
-    profile: {
-      name: profile.name,
-      cancelNoticeMinutes: profile.cancelNoticeMinutes,
-      businessProfile: profile.profile,
-    },
-    nearVisits: availability.offerNearVisits,
-    place: location.location,
-    tone,
-  };
-}
 
 /** What is missing now, in the order the chat asks (H-276). */
 export async function loadGaps(request: FastifyRequest, state: ConfigState): Promise<ConfigGap[]> {

@@ -1,23 +1,29 @@
 import { ChangeKind, ProfileField, type Change } from './change.ts';
 import { placeRequest, toneRequest } from './requests-extra.ts';
-import type { ConfigState } from './state.ts';
+import { accountRequest } from './requests-account.ts';
+import { rulesOf, type ConfigState } from './state.ts';
 
 // Each change as the request the normal form would send. "Aplicar" runs exactly these through
 // the API (same validation, permission and audit), so there is no second write path.
 
 export interface ApiRequest {
-  method: 'POST' | 'PUT';
+  method: 'POST' | 'PUT' | 'DELETE';
   url: string;
-  payload: object;
+  payload?: object;
 }
 
 type Of<K extends ChangeKind> = Extract<Change, { kind: K }>;
 const TIME_OFF_BLOCK = 'block';
 
 function availability(change: Of<'availability'>, state: ConfigState): ApiRequest {
-  const others = state.rules.filter((rule) => rule.weekday !== change.weekday);
-  const mine = change.windows.map((one) => ({ weekday: change.weekday, ...one }));
-  return { method: 'PUT', url: '/api/availability', payload: { rules: [...others, ...mine] } };
+  const { weekday, professionalId } = change;
+  const others = rulesOf(state, professionalId).filter((rule) => rule.weekday !== weekday);
+  const mine = change.windows.map((one) => ({ weekday, ...one }));
+  return {
+    method: 'PUT',
+    url: '/api/availability',
+    payload: { rules: [...others, ...mine], professionalId },
+  };
 }
 
 function service(change: Of<'service'>, state: ConfigState): ApiRequest | null {
@@ -36,11 +42,12 @@ function service(change: Of<'service'>, state: ConfigState): ApiRequest | null {
 }
 
 function timeOff(change: Of<'time_off'>): ApiRequest {
-  const { fromDay, toDay, fromTime, toTime, reason } = change;
+  const { fromDay, toDay, fromTime, toTime, professionalId } = change;
+  const reason = change.reason ?? null;
   return {
     method: 'POST',
     url: '/api/time-offs',
-    payload: { kind: TIME_OFF_BLOCK, fromDay, toDay, fromTime, toTime, reason: reason ?? null },
+    payload: { kind: TIME_OFF_BLOCK, fromDay, toDay, fromTime, toTime, reason, professionalId },
   };
 }
 
@@ -99,9 +106,7 @@ export function requestFor(change: Change, state: ConfigState): ApiRequest | nul
       };
     case ChangeKind.tone:
       return toneRequest(change, state);
-    default: {
-      const unreachable: never = change;
-      return unreachable;
-    }
+    default:
+      return accountRequest(change, state);
   }
 }

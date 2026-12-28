@@ -1,0 +1,71 @@
+import type { AutoMessageKind, ConfigState, FeatureState, RecoveryReason } from '@app/core';
+
+// H-277: the answers of the GET routes the settings chat reads (state.ts), and their addresses.
+
+export interface Fetched {
+  services: { services: ConfigState['services'] };
+  availability: {
+    timezone: string;
+    rules: ConfigState['rules'];
+    offerNearVisits: boolean;
+    slotStartStepMinutes: number;
+    nightlySummaryMinute: number;
+    dailySummaryMinute: number;
+  };
+  knowledge: { items: ConfigState['knowledge'] };
+  profile: { name: string; cancelNoticeMinutes: number; profile: unknown };
+  location: { location: ConfigState['place'] };
+  locations: { locations: ConfigState['places'] };
+  tone: ConfigState['tone'];
+  professionals: { professionals: { id: string; name: string }[] };
+  timeOffs: { timeOffs: TimeOff[] };
+  settings: ConfigState['assistant'];
+  playbook: { steps: unknown };
+  preregistration: { fields: string[] };
+  features: { features: FeatureState[] };
+  discounts: { discounts: ConfigState['discounts'] };
+  reminders: { offsetsMinutes: number[] };
+  weeklyReport: { enabled: boolean };
+  autoMessages: {
+    messages: { kind: AutoMessageKind; custom: string | null; defaultText: string }[];
+  };
+  returnAlert: { days: number };
+  reviewRequest: { delayHours: number };
+  leadFollowUp: ConfigState['messages']['leadFollowUp'];
+  recovery: {
+    reasons: { reason: RecoveryReason; text: string | null; defaultText: string }[];
+  };
+}
+export type Path = keyof Fetched;
+
+export const PATH = {
+  services: '/api/services',
+  availability: '/api/availability',
+  knowledge: '/api/knowledge',
+  profile: '/api/profile',
+  location: '/api/location',
+  locations: '/api/locations',
+  tone: '/api/tone',
+  professionals: '/api/professionals',
+  timeOffs: '/api/time-offs',
+  settings: '/api/assistant/settings',
+  playbook: '/api/assistant/playbook',
+  preregistration: '/api/assistant/preregistration',
+  features: '/api/features',
+  discounts: '/api/discounts',
+  reminders: '/api/notifications/reminders',
+  weeklyReport: '/api/notifications/weekly-report',
+  autoMessages: '/api/notifications/auto-messages',
+  returnAlert: '/api/growth/return-alert',
+  reviewRequest: '/api/growth/review-request',
+  leadFollowUp: '/api/growth/lead-follow-up',
+  recovery: '/api/growth/recovery',
+} as const satisfies Record<Path, string>;
+
+export interface TimeOff {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  reason: string | null;
+  professionalId: string;
+}
