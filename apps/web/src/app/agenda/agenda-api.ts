@@ -87,6 +87,7 @@ export interface AvailabilityView {
   nightlySummaryMinute: number;
   dailySummaryMinute: number;
   slotStartStepMinutes: number;
+  offerNearVisits: boolean;
   professionalId: string | null;
   rules: RuleWindow[];
 }

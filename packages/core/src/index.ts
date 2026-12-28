@@ -9,6 +9,7 @@ export {
 } from './env.ts';
 export { IMPORT_STAGING_DAYS, MESSAGE_TEXT_RETENTION_DAYS } from './retention.ts';
 export { attendedLabel, firstName } from './agenda/attended.ts';
+export { besideVisits, type NearSlot } from './agenda/near-visits.ts';
 export { ONE_PERSON, TWO_PEOPLE, withPeople } from './agenda/people.ts';
 export { availableSlots, overlaps } from './agenda/slots.ts';
 export { isNationalHoliday } from './agenda/holidays.ts';

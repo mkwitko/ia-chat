@@ -1,4 +1,4 @@
-import type { Interval } from '@app/core';
+import type { NearSlot } from '@app/core';
 import type { Tx } from '../index.ts';
 import { slotsIn, type SlotWindow } from './availability.ts';
 
@@ -34,7 +34,7 @@ export function performersOf(
   });
 }
 
-export interface ProfessionalSlot extends Interval {
+export interface ProfessionalSlot extends NearSlot {
   professionalId: string;
   professionalName: string;
 }

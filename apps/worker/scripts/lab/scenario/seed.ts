@@ -77,6 +77,8 @@ export async function seedInitial(
   const cell = scenarioCell(initial);
   return db.withTenant(seeded.tenantId, async (tx) => {
     const refs = new Map<string, string>();
+    if (initial.offerNearVisits)
+      await tx.tenant.update({ where: { id: seeded.tenantId }, data: { offerNearVisits: true } });
     for (const item of initial.appointments)
       refs.set(item.ref, await appointment(tx, { seeded, cell, item }));
     const before = [

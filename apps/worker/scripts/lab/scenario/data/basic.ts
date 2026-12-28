@@ -15,6 +15,7 @@ import { AGREED_WITH_PROFESSIONAL, LATE_ON_FRIDAY } from './history.ts';
 import { COUPLE } from './couple.ts';
 import { JUST_BOOKED } from './just-booked.ts';
 import { RUNNING_LATE } from './running-late.ts';
+import { BESIDE_BOOKED } from './beside-booked.ts';
 import { HAND_BACK } from './handback.ts';
 import { PAY_LATER } from './pay-later.ts';
 import { modelTape, say, use } from './model-tape.ts';
@@ -190,4 +191,5 @@ export const BASIC_SCENARIOS = [
   RUNNING_LATE,
   JUST_BOOKED,
   COUPLE,
+  BESIDE_BOOKED,
 ];

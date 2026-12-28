@@ -1,4 +1,4 @@
-import { MAX_OPTIONS, hasPreference, type Interval, pickPreferred } from '@app/core';
+import type { Interval } from '@app/core';
 import {
   AgendaFailure,
   dayOnRequest,
@@ -30,14 +30,14 @@ import {
 import { moreOnTheDay } from './availability-day.ts';
 import {
   fullDayNote,
+  inPeriod,
   NO_PAIR,
   ON_REQUEST,
   ONE_DAY,
   Period,
-  periodMatches,
   searchWindow,
 } from './availability-window.ts';
-import { conversationPreferences } from './preferences.ts';
+import { nearNote, rankForClient } from './slot-ranking.ts';
 import { visitGate } from './first-visit-gate.ts';
 
 const SEARCH_DAYS = 14;
@@ -50,7 +50,14 @@ export function availabilityTool(context: OfferContext, record = true) {
     inputSchema: z.object({
       servico: z.string().min(1),
       a_partir_de: z.iso.date().describe('AAAA-MM-DD, no fuso do consultório'),
-      periodo: z.enum(Object.values(Period)).optional(),
+      periodo: z
+        .enum(Object.values(Period))
+        .optional()
+        .describe('o turno que é melhor para a pessoa, se ela disse'),
+      horario_pedido: z.iso
+        .time({ precision: -1 })
+        .optional()
+        .describe('HH:MM, só se a pessoa pediu uma hora: se estiver livre, vem com horario_pedido'),
       apenas_esse_dia: z
         .boolean()
         .optional()
@@ -101,7 +108,8 @@ interface OfferRun {
 interface AvailabilityQuery {
   servico: string;
   a_partir_de: string;
-  periodo?: string | undefined;
+  periodo?: Period | undefined;
+  horario_pedido?: string | undefined;
   apenas_esse_dia?: boolean | undefined;
   para_duas_pessoas?: boolean | undefined;
   profissional?: string | undefined;
@@ -153,20 +161,20 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
     calendar: run.calendar,
     now,
     forContactId: run.context.contactId,
+    nearVisits: true,
   });
-  const inPeriod = onePerTime(slots).filter((slot) =>
-    periodMatches(slot.start, timezone, query.periodo),
-  );
-  const ranked = await rankForClient(tx, { conversationId, timezone, query, now }, inPeriod);
+  const free = inPeriod(onePerTime(slots), { timezone, period: query.periodo });
+  const ranked = await rankForClient(tx, { conversationId, timezone, query, now }, free);
   const options = ranked.map((item) => item.slot);
   run.offers.push({ conversationId, serviceId: service.id, now, slots: options, people });
   const back = await soleVacation(tx, { ...scope, ...window });
   return {
-    ...moreOnTheDay(inPeriod, options, { query, timezone }),
-    opcoes: ranked.map(({ slot, preferred }) => ({
+    ...nearNote(ranked, query),
+    ...moreOnTheDay(free, options, { query, timezone }),
+    opcoes: ranked.map(({ slot, flags }) => ({
       ...slotOutput(slot, timezone),
       profissional: slot.professionalName,
-      ...(preferred === undefined ? {} : { preferido: preferred }),
+      ...flags,
     })),
     ...(back ? vacationOutput(back, timezone) : {}),
   };
@@ -175,26 +183,6 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
 /** One option per time: with nobody named, the oldest free professional takes it. */
 const onePerTime = <T extends Interval>(slots: readonly T[]): T[] =>
   slots.filter((slot, index) => slots[index - 1]?.start.getTime() !== slot.start.getTime());
-
-/**
- * H-80: the client's saved preferences rank the slots (a period asked now wins over the saved
- * one); `preferred` is left out when the client has none.
- */
-async function rankForClient<T extends Interval>(
-  tx: Tx,
-  {
-    conversationId,
-    timezone,
-    query,
-    now,
-  }: { conversationId: string; timezone: string; query: AvailabilityQuery; now: Date },
-  slots: readonly T[],
-): Promise<{ slot: T; preferred?: boolean }[]> {
-  const saved = await conversationPreferences(tx, { conversationId, now });
-  const preference = query.periodo ? { weekdays: saved.weekdays } : saved;
-  const ranked = pickPreferred(slots, preference, { timezone, max: MAX_OPTIONS });
-  return hasPreference(preference) ? ranked : ranked.map(({ slot }) => ({ slot }));
-}
 
 /** RF-14 per professional: the notice only when one professional is in play (named or the only one). */
 async function soleVacation(

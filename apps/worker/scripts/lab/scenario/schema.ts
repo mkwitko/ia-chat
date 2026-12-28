@@ -107,6 +107,8 @@ export const initialStateSchema = z.strictObject({
   automaticMessages: z.array(z.string().min(1)).default([]),
   /** H-263: what was already said here before the first turn, oldest first. */
   earlier: z.array(z.strictObject({ from: z.enum(Said), text: z.string().min(1) })).default([]),
+  /** H-274: the owner turned on "Juntar com os horários já marcados". */
+  offerNearVisits: z.boolean().default(false),
   /** H-263: when the first message arrives; default: the lab clinic's Monday morning. */
   now: start.optional(),
 });

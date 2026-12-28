@@ -12,3 +12,11 @@ export const SlotStepCopy = defineMessages({
   },
   [Locale.enUS]: {},
 });
+
+export const NearVisitsCopy = defineMessages({
+  [Locale.ptBR]: {
+    label: 'Juntar com os horários já marcados',
+    hint: 'O assistente oferece primeiro os horários colados em quem já está marcado, para você atender um cliente depois do outro. Se a pessoa pedir uma hora que está livre, ele marca nela.',
+  },
+  [Locale.enUS]: {},
+});

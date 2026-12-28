@@ -4,7 +4,9 @@ import {
   ONE_PERSON,
   availableSlots,
   type AvailabilityRule,
-  type Interval,
+  localParts,
+  type NearSlot,
+  zonedToUtc,
 } from '@app/core';
 import { AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
@@ -55,14 +57,21 @@ export interface SlotWindow {
    * holds its slot. Absent (panel): nothing is held here; booking warns instead.
    */
   forContactId?: string | undefined;
+  /** H-274: the assistant is offering: apply the tenant's "beside the visits booked" setting. */
+  nearVisits?: boolean | undefined;
 }
 
+/** H-274: today's earlier visits count too: a day already under way is not an empty one. */
+const dayStart = (from: Date, timezone: string): Date =>
+  zonedToUtc(localParts(from, timezone), 0, timezone);
+
 /** Reads the inputs of `availableSlots` for one professional. */
-export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
-  const { professionalId, from, to, calendar, forContactId, ...query } = window;
+export async function slotsIn(tx: Tx, window: SlotWindow): Promise<NearSlot[]> {
+  const { professionalId, from, to, calendar, forContactId, nearVisits, ...query } = window;
+  const since = nearVisits ? dayStart(from, window.timezone) : from;
   const longest = window.durationMinutes * (window.people ?? ONE_PERSON) * MS_PER_MINUTE;
   const end = new Date(to.getTime() + longest);
-  const [rules, timeOffs, booked, externalBusy, held, exceptions, step] = await Promise.all([
+  const [rules, timeOffs, booked, externalBusy, held, exceptions, settings] = await Promise.all([
     tx.availabilityRule.findMany({ where: { professionalId } }),
     tx.timeOff.findMany({ where: { professionalId, startsAt: { lt: to }, endsAt: { gt: from } } }),
     tx.appointment.findMany({
@@ -70,39 +79,47 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
         professionalId,
         status: NOT_CANCELLED,
         startsAt: { lt: new Date(to.getTime() + longest) },
-        endsAt: { gt: from },
+        endsAt: { gt: since },
       },
     }),
-    externalBusyOf(calendar?.(professionalId), { from, to: end }),
+    externalBusyOf(calendar?.(professionalId), { from: since, to: end }),
     forContactId
       ? heldSlots(tx, { from, to: end, now: window.now, exceptContactId: forContactId })
       : [],
     loadExceptions(tx, { professionalId, from, to }),
-    startStepOf(tx, professionalId),
+    slotSettingsOf(tx, professionalId),
   ]);
   return availableSlots({
     rules: rules.map(toRule),
-    timeOffs: timeOffs.map((off) => ({ start: off.startsAt, end: off.endsAt })),
-    appointments: [
-      ...booked.map((one) => ({ start: one.startsAt, end: one.endsAt })),
+    timeOffs: [
+      ...timeOffs.map(spanOf),
       ...held.map(({ start, end: until }) => ({ start, end: until })),
     ],
+    appointments: booked.map(spanOf),
     externalBusy,
     ...exceptions,
-    startStepMinutes: step,
+    startStepMinutes: settings.slotStartStepMinutes,
+    nearVisits: nearVisits && settings.offerNearVisits,
     from,
     to,
     ...query,
   });
 }
 
-/** H-226: the tenant's start step (0 = follow the service duration). */
-async function startStepOf(tx: Tx, professionalId: string): Promise<number> {
+const spanOf = ({ startsAt, endsAt }: { startsAt: Date; endsAt: Date }) => ({
+  start: startsAt,
+  end: endsAt,
+});
+
+const DEFAULTS = { slotStartStepMinutes: 0, offerNearVisits: false };
+
+/** H-226 (start step, 0 = follow the service duration) and H-274, of the professional's tenant. */
+async function slotSettingsOf(tx: Tx, professionalId: string): Promise<typeof DEFAULTS> {
   const found = await tx.professional.findUnique({
     where: { id: professionalId },
-    select: { tenant: { select: { slotStartStepMinutes: true } } },
+    select: { tenant: { select: { slotStartStepMinutes: true, offerNearVisits: true } } },
   });
-  return found?.tenant.slotStartStepMinutes ?? 0;
+  return found?.tenant ?? DEFAULTS;
 }
 
 function toRule(rule: {
