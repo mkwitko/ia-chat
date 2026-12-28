@@ -14,6 +14,13 @@ export interface ConfigGap {
   blocker: boolean;
   link: ScreenLink;
 }
+/** What the server suggests from what is going wrong (H-285). */
+export interface ChatTip {
+  key: string;
+  text: string;
+  prompt?: string;
+  link?: ScreenLink;
+}
 export interface ProposedChange {
   change: Record<string, unknown>;
   title: string;
@@ -39,7 +46,7 @@ const POST = 'POST';
 
 export const gapsQuery = {
   queryKey: [GAPS],
-  queryFn: () => api<{ gaps: ConfigGap[] }>(GAPS),
+  queryFn: () => api<{ gaps: ConfigGap[]; tips: ChatTip[] }>(GAPS),
 };
 export const useConfigGaps = (enabled = true) => useQuery({ ...gapsQuery, enabled });
 
@@ -50,6 +57,15 @@ export const applyChanges = (changes: ProposedChange[]) =>
   api<{ applied: number }>(`${BASE}/apply`, {
     method: POST,
     body: { changes: changes.map((one) => one.change) },
+  });
+
+export const dismissTip = (key: string) =>
+  api(`${BASE}/tips/dismiss`, { method: POST, body: { key } });
+
+export const reportDiscard = (changes: readonly ProposedChange[]) =>
+  api(`${BASE}/discard`, {
+    method: POST,
+    body: { kinds: changes.map((one) => one.change.kind) },
   });
 
 export const transcribe = (audio: string) =>

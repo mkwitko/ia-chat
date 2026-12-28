@@ -51,6 +51,13 @@ function timeOff(change: Of<'time_off'>): ApiRequest {
   };
 }
 
+function faqAdd({ question, answer, pendingIds: ids }: Of<'faq_add'>): ApiRequest {
+  const payload = { question, answer };
+  return ids
+    ? { method: 'POST', url: '/api/knowledge/unanswered/approve', payload: { ...payload, ids } }
+    : { method: 'POST', url: '/api/knowledge', payload };
+}
+
 function faqEdit(change: Of<'faq_edit'>, state: ConfigState): ApiRequest | null {
   const found = state.knowledge.find((item) => item.id === change.knowledgeId);
   if (!found) return null;
@@ -82,11 +89,7 @@ export function requestFor(change: Change, state: ConfigState): ApiRequest | nul
     case ChangeKind.timeOff:
       return timeOff(change);
     case ChangeKind.faqAdd:
-      return {
-        method: 'POST',
-        url: '/api/knowledge',
-        payload: { question: change.question, answer: change.answer },
-      };
+      return faqAdd(change);
     case ChangeKind.faqEdit:
       return faqEdit(change, state);
     case ChangeKind.profile:

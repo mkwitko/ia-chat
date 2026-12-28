@@ -74,6 +74,7 @@ const REMOVED_FROM: Readonly<Record<Removable, ConfigScreen>> = {
   [Removable.playbookStep]: S.playbook,
   [Removable.neverWord]: S.tone,
   [Removable.dateHours]: S.timeOff,
+  [Removable.unanswered]: S.knowledge,
 };
 
 const SCREEN_OF: {

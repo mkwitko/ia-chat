@@ -27,6 +27,8 @@ export const Removable = {
   playbookStep: 'playbook_step',
   neverWord: 'never_word',
   dateHours: 'date_hours',
+  /** A client's question the owner does not want to answer (H-285). */
+  unanswered: 'unanswered',
 } as const;
 export type Removable = (typeof Removable)[keyof typeof Removable];
 

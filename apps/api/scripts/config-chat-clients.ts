@@ -35,7 +35,22 @@ const one = (name: string, said: string[], right: Case['right']): Case => ({
   right,
 });
 
+const QUESTION = '44444444-4444-4444-8444-444444444444';
+/** H-285: the answer given here closes the question the clients asked. */
+const UNANSWERED: Case = {
+  name: 'responde pergunta de cliente sem resposta',
+  said: ['Quando perguntarem "atende criança?", responda: sim, a partir de 5 anos'],
+  get state() {
+    const question = 'atende criança?';
+    return { ...READY, unanswered: [{ id: QUESTION, ids: [QUESTION], question, count: 3 }] };
+  },
+  right: ({ changes }) =>
+    changes.length === 1 &&
+    changes.every(({ change }) => change.kind === ChangeKind.faqAdd && change.pendingIds),
+};
+
 export const CLIENT_CASES: readonly Case[] = [
+  UNANSWERED,
   one('um cliente antigo', ['a ana já é minha cliente antiga'], only(ANA)),
   one(
     'vários clientes antigos',

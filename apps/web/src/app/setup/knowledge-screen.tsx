@@ -43,7 +43,7 @@ function KnowledgeContent({ view }: Readonly<{ view: KnowledgeView }>) {
   const edit = useEditing();
   const create = useCreateKnowledge();
   return (
-    <div className="grid gap-10 pt-4 pb-10">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 pt-4 pb-10">
       <UnansweredList items={view.unanswered} />
       <FaqLibrary base={view.items} />
       <MaterialSection />

@@ -5,12 +5,19 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { notifyError } from '@/lib/notify';
-import { applyChanges, gapsQuery, type ProposedChange, type ScreenLink } from './config-chat-api';
+import {
+  applyChanges,
+  gapsQuery,
+  reportDiscard,
+  type ProposedChange,
+  type ScreenLink,
+} from './config-chat-api';
 import { ChangeRow } from './change-row';
 import {
   appliedParts,
   Role,
   splitChanges,
+  textPart,
   type ChangeCardData,
   type ChangeChoice,
 } from './chat-model';
@@ -99,21 +106,32 @@ function Decided({ state }: Readonly<{ state: CardState }>) {
 }
 
 /** Applies, then the chat goes on by itself with the next point missing. */
-function useApply({ picked, skipped }: ChangeChoice, onApplied: () => void) {
+function useApply(choice: ChangeChoice, onApplied: () => void) {
   const client = useQueryClient();
   const chat = useAui();
   return useMutation({
-    mutationFn: () => applyChanges(picked),
+    mutationFn: () => applyChanges(choice.picked),
     // Either way: a failure half-way still changed something, and every screen reads it again.
     onSettled: () => client.invalidateQueries(),
     onSuccess: async () => {
       onApplied();
       const missing = await client.query({ ...gapsQuery, staleTime: 0 }).catch(() => undefined);
-      const content = appliedParts(missing?.gaps, skipped);
+      const content = appliedParts(missing?.gaps, choice);
       chat.thread.append({ role: Role.assistant, content, startRun: false });
     },
     onError: () => notifyError(Copy.applyFailed, Copy.applyFailedHint),
   });
+}
+
+/** Asks what was off, and lets the next suggestions know (H-285). */
+function useDiscard(changes: readonly ProposedChange[]) {
+  const chat = useAui();
+  return () => {
+    // Only a hint for later: losing it is no reason to bother the owner.
+    reportDiscard(changes).catch(() => undefined);
+    const content = [textPart(Copy.discarded)];
+    chat.thread.append({ role: Role.assistant, content, startRun: false });
+  };
 }
 
 function Actions({
@@ -123,6 +141,7 @@ function Actions({
   const apply = useApply(choice, () => {
     onDecide(CardState.applied);
   });
+  const discard = useDiscard([...choice.picked, ...choice.skipped]);
   return (
     <div className="flex flex-wrap gap-2">
       <Button
@@ -139,6 +158,7 @@ function Actions({
         disabled={apply.isPending}
         onClick={() => {
           onDecide(CardState.discarded);
+          discard();
         }}
       >
         {Copy.discard}

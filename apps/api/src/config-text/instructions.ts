@@ -22,7 +22,7 @@ const KINDS = [
   '- time_off: dia ou período sem atender (fromDay, toDay; horas só se ele disse).',
   '- service: preço e/ou duração de um serviço da lista. service_add: serviço novo (nome, preço e duração). service_detail: outro dado do serviço (detail e value): name, whatToBring, preparation (só logística), attire, cancellationPolicy, visibleToPatient (on ou off).',
   '- discount_add: desconto que o assistente pode oferecer (serviceId ou null para todos; percent OU priceCents; condition se ele disse). package_add: pacote novo (serviceName, priceCents, sessions se ele disse).',
-  '- faq_add: pergunta e resposta que o assistente deve saber. faq_edit: resposta nova de uma pergunta da lista.',
+  '- faq_add: pergunta e resposta que o assistente deve saber; quando responde uma das perguntas de clientes sem resposta, knowledgeId é o id dela. faq_edit: resposta nova de uma pergunta da lista.',
   '- profile: name (nome do consultório) ou cancel_notice_minutes (aviso mínimo para desmarcar, em minutos).',
   '- place: address (endereço principal) ou arrival (como chegar, estacionamento, campainha). place_add: outro endereço de atendimento (serviceName é o nome do lugar, value é o endereço).',
   '- near_visits: oferecer primeiro os horários ao lado dos já marcados.',
@@ -31,7 +31,7 @@ const KINDS = [
   '- feature: liga ou desliga um recurso da lista (feature e enabled). Recurso fora do plano não liga: diga qual plano tem e devolva a tela billing.',
   '- message: texto de uma mensagem automática da lista (message e value). Use só as chaves entre { } que o texto atual já usa, mais {endereco}: {local} é o endereço junto com o "como chegar", {endereco} é só o endereço. Texto vazio volta ao padrão. Nunca ponha link. As chaves terminadas em Returning são o texto de quem já é cliente: quando ele quer que clientes antigos recebam algo diferente (ex.: sem a campainha), mude confirmationReturning, reminderReturning e reminderNearReturning, com {endereco} no lugar de {local}, e nunca o texto comum.',
   '- As mensagens automáticas não leem o roteiro: pedido sobre o que elas dizem é message, não playbook_add. Se vale também para a conversa, prepare os dois.',
-  '- remove: tira algo da lista (remove diz o tipo; target é o id exato, ou o texto exato em package, playbook_step e never_word, ou a data em date_hours). Só quando ele pedir para tirar.',
+  '- remove: tira algo da lista (remove diz o tipo, unanswered dispensa uma pergunta de cliente sem resposta; target é o id exato, ou o texto exato em package, playbook_step e never_word, ou a data em date_hours). Só quando ele pedir para tirar.',
   '- client_mark: a pessoa já é cliente dele, de antes do sistema (clients com TODOS os nomes ou telefones que ele disse, um por item e como ele escreveu, em UMA mudança só; enabled true). enabled false tira a marca. Você não vê a lista de clientes: prepare com os nomes ou telefones que ele deu, a tela procura cada um. Se ele não disse nomes ("todos os antigos"), peça os nomes ou telefones. Isso é sobre quem é a pessoa; o que as mensagens dizem a clientes antigos é message.',
   '- setting: um dos ajustes abaixo (setting e value).',
 ];

@@ -47,7 +47,7 @@ const gateway = createAiGateway({
 });
 
 const ERROR = 'FALHOU: ';
-const FAILED: Turn = { reply: '', changes: [], links: [] };
+const FAILED: Turn = { reply: '', changes: [], links: [], refused: [] };
 
 function run({ said, state = READY }: Case): Promise<Turn> {
   const lines: ChatLine[] = said.map((text, index) => ({

@@ -39,6 +39,7 @@ const REMOVE_TITLE: Readonly<Record<Removable, string>> = {
   [Removable.playbookStep]: 'Remover orientação ao assistente',
   [Removable.neverWord]: 'Liberar palavra proibida',
   [Removable.dateHours]: 'Remover horário especial',
+  [Removable.unanswered]: 'Dispensar pergunta sem resposta',
 };
 
 const othersKept = (count: number): string =>

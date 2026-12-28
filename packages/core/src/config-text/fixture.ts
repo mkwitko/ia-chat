@@ -19,6 +19,7 @@ export const EMPTY_ACCOUNT: ConfigState = {
   services: [],
   rules: [],
   knowledge: [],
+  unanswered: [],
   profile: { name: 'Consultório Exemplo', cancelNoticeMinutes: 120, businessProfile: {} },
   nearVisits: false,
   place: null,
