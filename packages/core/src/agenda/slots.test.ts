@@ -66,6 +66,17 @@ describe('availableSlots', () => {
     expect(starts(late)).toEqual(['2027-01-05T01:00:00.000Z', '2027-01-05T02:00:00.000Z']);
   });
 
+  // H-273: 30-minute visits; a couple needs two in a row, starting on the same 30-minute grid.
+  it('offers a couple only the starts with two consecutive free visits', () => {
+    const couple = { durationMinutes: 30, people: 2 };
+    const appointments = [at('2027-01-04T13:00:00Z', '2027-01-04T13:30:00Z')];
+    expect(starts(query({ ...couple, appointments }))).toEqual([
+      '2027-01-04T12:00:00.000Z',
+      '2027-01-04T13:30:00.000Z',
+      '2027-01-04T14:00:00.000Z',
+    ]);
+  });
+
   it('offers nothing when the service is longer than the window', () => {
     expect(starts(query({ durationMinutes: 4 * 60 }))).toEqual([]);
     expect(starts(query({ durationMinutes: 3 * 60 }))).toEqual(['2027-01-04T12:00:00.000Z']);

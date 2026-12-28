@@ -33,6 +33,7 @@ describe('EvalScenario schema', () => {
       'sexta-quase-meia-noite',
       'atrasado-para-a-consulta-que-comecou',
       'cancela-logo-depois-de-marcar',
+      'casal-dois-horarios-seguidos',
     ]);
   });
 

@@ -1,5 +1,5 @@
 import { AgendaToolName } from '@app/agent';
-import { templateParams } from '@app/core';
+import { templateParams, withPeople } from '@app/core';
 import type { AppointmentView } from '@app/db';
 
 // H-248: the agenda write commits before the reply is checked. When the reply is blocked (or the
@@ -14,10 +14,11 @@ const VERB: Readonly<Record<string, string>> = {
 
 export function doneText(
   tool: string,
-  { serviceName, startsAt }: AppointmentView,
+  { serviceName: name, startsAt, people }: AppointmentView,
   timezone: string,
 ): string | undefined {
   const verb = VERB[tool];
+  const serviceName = withPeople(name, people);
   const [service = '', date = '', time = ''] = templateParams({ serviceName, startsAt, timezone });
   return verb && `Prontinho! Seu horário de ${service} ${verb} ${date} às ${time}.`;
 }

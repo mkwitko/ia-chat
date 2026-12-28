@@ -16,6 +16,8 @@ model Appointment {
   createdBy         AppointmentCreator @default(human) @map("created_by")
   /// H-155: who is attended when it is not the contact who writes ("minha mãe Ana"). Name only.
   attendeeName      String?            @map("attendee_name")
+  /// H-273: a couple is one appointment of two consecutive slots (1 or 2).
+  people            Int                @default(1) @db.SmallInt
   /// One tool call per turn and action: a retried call returns the first result (E-20).
   idempotencyKey    String?            @map("idempotency_key")
   googleEventId     String?            @map("google_event_id")

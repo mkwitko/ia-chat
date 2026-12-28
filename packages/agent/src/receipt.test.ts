@@ -24,6 +24,7 @@ const view: AppointmentView = {
   professionalName: 'Dr. Exemplo',
   status: 'scheduled',
   calendarSync: CalendarSyncState.none,
+  people: 1,
 };
 const ok = { ok: true, value: view } as const;
 const failed = (error: AgendaError) => ({ ok: false, error }) as const;

@@ -1,4 +1,5 @@
 import { AgendaError, AppointmentCreator, rescheduleAppointment } from '@app/db';
+import { withPeople } from '@app/core';
 import { tool } from 'ai';
 import * as z from 'zod';
 import { AgendaToolName, calendarOf, failure, professionalArg, whenLabel } from '@app/agent';
@@ -53,7 +54,7 @@ async function rescheduleOnce(context: ToolContext, args: z.infer<typeof resched
       professionalId: gate.professionalId,
       attendeeName: attendee,
       startsAt: startsAt.toISOString(),
-      service: current.service.name,
+      service: withPeople(current.service.name, current.people),
       when: whenLabel(startsAt, context.timezone),
     });
   const move = {

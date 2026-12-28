@@ -11,7 +11,7 @@ export const attendeeArg = z
   .max(MAX_NAME_LENGTH)
   .optional()
   .describe(
-    'Nome de quem será atendido, quando não é quem escreve (ex.: a mãe de quem escreve). Só o nome; omita quando a pessoa marca para si.',
+    'Nome de quem será atendido, quando não é quem escreve (ex.: a mãe de quem escreve). Só o nome; omita quando a pessoa marca para si. Com para_duas_pessoas, os dois nomes (ex.: "Carlos e Ana").',
   );
 
 const norm = (name: string): string => name.trim().toLowerCase();

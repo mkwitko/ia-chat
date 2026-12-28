@@ -1,4 +1,4 @@
-import { addDays, attendedLabel } from '@app/core';
+import { addDays, attendedLabel, withPeople } from '@app/core';
 import {
   AgendaFailure,
   AppointmentStatus,
@@ -114,7 +114,7 @@ async function agendaBetween(tx: Tx, { start, end }: { start: Date; end: Date })
       createdBy: row.createdBy,
       calendarSync: row.calendarSync,
       serviceId: row.serviceId,
-      serviceName: row.service.name,
+      serviceName: withPeople(row.service.name, row.people),
       professionalId: row.professionalId,
       contactId: row.contactId,
       patientName: attendedLabel({ contact: row.contact.name, attendee: row.attendeeName }),

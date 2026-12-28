@@ -35,6 +35,7 @@ export function act(context: DryContext, proposal: Proposal, done: object): obje
 interface SlotQuery {
   serviceId: string;
   durationMinutes: number;
+  people?: number | undefined;
   professionalId: string | undefined;
   startsAt: Date;
 }
@@ -52,6 +53,7 @@ export async function freeAt(
     to: new Date(slot.startsAt.getTime() + margin),
     timezone: context.timezone,
     durationMinutes: slot.durationMinutes,
+    people: slot.people,
     now: context.now,
   });
   return slots.find((one) => one.start.getTime() === slot.startsAt.getTime()) ?? null;

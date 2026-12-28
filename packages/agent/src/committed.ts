@@ -1,4 +1,5 @@
 import { AppointmentStatus, latestOffers, WaitlistStatus, type Tx } from '@app/db';
+import { withPeople } from '@app/core';
 import { whenLabel, windowLabel } from './proposal.ts';
 
 // Spec 04, "Contexto do prompt": what the agenda says now, read from the appointments table
@@ -31,6 +32,7 @@ interface Row {
   endsAt: Date;
   status: AppointmentStatus;
   rescheduledFromId: string | null;
+  people: number;
   service: { name: string };
 }
 
@@ -141,7 +143,7 @@ async function offerLines(tx: Tx, scope: CommittedScope): Promise<string[]> {
 }
 
 function line(row: Row, timezone: string): string {
-  return `${row.service.name}, ${whenLabel(row.startsAt, timezone)} (${STATUS[row.status]})`;
+  return `${withPeople(row.service.name, row.people)}, ${whenLabel(row.startsAt, timezone)} (${STATUS[row.status]})`;
 }
 
 /**

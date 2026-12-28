@@ -3,12 +3,14 @@ import {
   type AutoMessageValues,
   ReminderButton,
   firstName,
+  ONE_PERSON,
   PlannedKind,
   readAutoMessages,
   renderAutoMessage,
   renderTemplate,
   templateFor,
   templateParams,
+  withPeople,
 } from '@app/core';
 import { AppointmentStatus, ScheduledMessageKind, resolveTemplate, type Tx } from '@app/db';
 import type { Message } from './deliver.ts';
@@ -91,7 +93,8 @@ export async function compose(tx: Tx, input: ComposeInput) {
 }
 
 /** H-155: "Avaliação (para Ana)" when the appointment is for someone else. */
-function serviceLabel({ service, attendeeName }: Appointment): string {
+function serviceLabel({ service, attendeeName, people }: Appointment): string {
+  if (people > ONE_PERSON) return withPeople(service.name, people);
   return attendeeName ? `${service.name} (para ${firstName(attendeeName)})` : service.name;
 }
 

@@ -5,6 +5,7 @@ export function toView(row: {
   startsAt: Date;
   endsAt: Date;
   status: string;
+  people: number;
   calendarSync: AppointmentView['calendarSync'];
   service: { name: string };
   professional?: { name: string };
@@ -16,6 +17,7 @@ export function toView(row: {
     serviceName: row.service.name,
     professionalName: row.professional?.name,
     status: row.status,
+    people: row.people,
     calendarSync: row.calendarSync,
   };
 }

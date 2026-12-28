@@ -9,6 +9,8 @@ export {
   confirmedSlot,
   failure,
   findService,
+  forTwoArg,
+  peopleOf,
   professionalArg,
   serviceMissing,
   NOT_OFFERED_REFUSAL,

@@ -30,6 +30,7 @@ Implementação (E-20, 25/11/2026): o intervalo é `starts_at`/`ends_at` (`times
 - Limite de agendamentos futuros por paciente (RF-45): 2, constante `MAX_FUTURE_APPOINTMENTS`; configurável fica para depois.
 - Profissional: cada agendamento grava o seu; a constraint é por profissional, então dois profissionais podem atender no mesmo horário. Ver "Agenda por profissional".
 
+- **Duas pessoas juntas (H-273):** um casal ocupa dois horários seguidos, um por pessoa (serviço de 30 minutos ocupa 1 hora). `consultar_horarios` e `agendar` aceitam `para_duas_pessoas`; `availableSlots` recebe `people` e só devolve inícios da grade normal com os dois atendimentos livres em sequência. É **um agendamento só**, com `appointments.people = 2` e o dobro da duração: um lembrete, um evento no Google e uma vaga no limite de agendamentos; remarcar e cancelar valem para os dois. A oferta guarda para quantas pessoas foi feita, então `agendar` não perde a segunda pessoa se o modelo esquecer. Sem dois horários seguidos, a ferramenta diz isso e o assistente oferece horários separados. O link de agendamento, a lista de espera e o painel continuam para uma pessoa.
 - Não há bloqueio de horário enquanto o assistente apenas lista opções. Não existe horário segurado (o sinal Pix foi removido, H-154).
 
 ### Agenda por profissional

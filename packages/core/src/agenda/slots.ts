@@ -1,3 +1,4 @@
+import { ONE_PERSON } from './people.ts';
 import { isOnRequest, overrideFor, type DayOverride, type OnRequest } from './day-rules.ts';
 import {
   MS_PER_DAY,
@@ -35,7 +36,10 @@ export interface SlotQuery {
   appointments: readonly Interval[];
   /** Read-only input from the Google sync (E-21). */
   externalBusy: readonly Interval[];
+  /** Of one person's visit; the grid follows it, whatever `people` is. */
   durationMinutes: number;
+  /** H-273: consecutive visits that must fit from the same start (a couple: 2). */
+  people?: number | undefined;
   /** H-226: starts every N minutes from the window start; 0/absent = follow the service duration. */
   startStepMinutes?: number;
   /** Slots start inside [from, to). */
@@ -107,13 +111,14 @@ function rulesOf(query: SlotQuery, day: LocalDate): AvailabilityRule[] {
  */
 function ruleSlots(query: SlotQuery, { rule, day }: { rule: AvailabilityRule; day: LocalDate }) {
   const { timezone, durationMinutes, now } = query;
-  const length = durationMinutes * MS_PER_MINUTE;
+  const visit = durationMinutes * MS_PER_MINUTE;
+  const length = visit * (query.people ?? ONE_PERSON);
   const earliest = now.getTime() + rule.minNoticeMinutes * MS_PER_MINUTE;
   const latest = now.getTime() + rule.maxAdvanceDays * MS_PER_DAY;
   const windowEnd = zonedToUtc(day, rule.endMinute, timezone).getTime();
   const step = query.startStepMinutes
     ? query.startStepMinutes * MS_PER_MINUTE
-    : length + rule.slotIntervalMinutes * MS_PER_MINUTE;
+    : visit + rule.slotIntervalMinutes * MS_PER_MINUTE;
   const slots: Interval[] = [];
   for (
     let start = zonedToUtc(day, rule.startMinute, timezone).getTime();

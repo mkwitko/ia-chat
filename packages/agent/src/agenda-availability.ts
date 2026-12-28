@@ -1,13 +1,4 @@
-import {
-  MAX_OPTIONS,
-  MINUTES_PER_DAY,
-  MS_PER_MINUTE,
-  hasPreference,
-  localParts,
-  type Interval,
-  pickPreferred,
-  zonedToUtc,
-} from '@app/core';
+import { MAX_OPTIONS, hasPreference, type Interval, pickPreferred } from '@app/core';
 import {
   AgendaFailure,
   dayOnRequest,
@@ -26,7 +17,9 @@ import {
   calendarOf,
   handedOver,
   findService,
+  forTwoArg,
   needsProfessional,
+  peopleOf,
   professionalArg,
   serviceMissing,
   slotOutput,
@@ -35,14 +28,19 @@ import {
   type OfferContext,
 } from './agenda-support.ts';
 import { moreOnTheDay } from './availability-day.ts';
+import {
+  fullDayNote,
+  NO_PAIR,
+  ON_REQUEST,
+  ONE_DAY,
+  Period,
+  periodMatches,
+  searchWindow,
+} from './availability-window.ts';
 import { conversationPreferences } from './preferences.ts';
 import { visitGate } from './first-visit-gate.ts';
 
-const Period = { morning: 'manha', afternoon: 'tarde', evening: 'noite' } as const;
-const NOON_MINUTE = 720;
-const EVENING_MINUTE = 1_080;
 const SEARCH_DAYS = 14;
-const ONE_DAY = 1;
 
 /** `record: false` (simulator) searches without leaving offered slots behind. */
 export function availabilityTool(context: OfferContext, record = true) {
@@ -57,6 +55,7 @@ export function availabilityTool(context: OfferContext, record = true) {
         .boolean()
         .optional()
         .describe('true: só o dia de a_partir_de, com até 6 horários dele'),
+      para_duas_pessoas: forTwoArg,
       profissional: professionalArg,
     }),
     execute: (query) => offered(context, { record, query }),
@@ -104,28 +103,25 @@ interface AvailabilityQuery {
   a_partir_de: string;
   periodo?: string | undefined;
   apenas_esse_dia?: boolean | undefined;
+  para_duas_pessoas?: boolean | undefined;
   profissional?: string | undefined;
 }
 
-/**
- * H-119 (lab horario-inexistente, so-interrogacao): a day with nothing free ("domingo 7h",
- * "sábado") ended the turn with no option; the next days come back instead, with the note.
- */
-const DAY_FULL =
-  'O dia pedido não tem horário livre. Diga isso e ofereça estas opções dos próximos dias, sem perguntar o serviço de novo.';
-
-/** Spec 05: a day the professional arranges case by case offers no slot and is never invented. */
-const ON_REQUEST =
-  'O profissional combina esse dia caso a caso, por isso não há horário para oferecer. Diga isso, sem inventar horário. Se a pessoa quiser esse dia mesmo assim, use transferir_para_humano; senão ofereça estas opções de outros dias.';
-
 async function offerSlots(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
-  const found = await offerSlotsOnce(tx, run, query);
+  const found = await offerForPeople(tx, run, query);
   if (!query.apenas_esse_dia || !('opcoes' in found) || found.opcoes.length > 0) return found;
   const onRequest = await asksOnRequestDay(tx, query);
-  const next = await offerSlotsOnce(tx, run, { ...query, apenas_esse_dia: false });
-  const note = onRequest ? ON_REQUEST : DAY_FULL;
+  const next = await offerForPeople(tx, run, { ...query, apenas_esse_dia: false });
+  const note = onRequest ? ON_REQUEST : fullDayNote(query.para_duas_pessoas);
   if ('opcoes' in next && next.opcoes.length > 0) return { ...next, instrucao: note };
   return onRequest ? { ...found, sob_consulta: true, instrucao: ON_REQUEST } : found;
+}
+
+/** A couple with no pair of slots hears why, instead of "nothing free" (H-273). */
+async function offerForPeople(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
+  const found = await offerSlotsOnce(tx, run, query);
+  const none = 'opcoes' in found && found.opcoes.length === 0;
+  return none && query.para_duas_pessoas ? { ...found, instrucao: NO_PAIR } : found;
 }
 
 async function asksOnRequestDay(tx: Tx, query: AvailabilityQuery): Promise<boolean> {
@@ -145,6 +141,7 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
   if (!wanted.ok) return wanted.refusal;
   const { timezone } = await loadScope(tx);
   const days = query.apenas_esse_dia ? ONE_DAY : SEARCH_DAYS;
+  const people = peopleOf(query.para_duas_pessoas);
   const window = searchWindow(query.a_partir_de, { timezone, now, days });
   const scope = { serviceId: service.id, professionalId: wanted.id };
   const slots = await slotsAcross(tx, {
@@ -152,6 +149,7 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
     ...window,
     timezone,
     durationMinutes: service.durationMinutes,
+    people,
     calendar: run.calendar,
     now,
     forContactId: run.context.contactId,
@@ -161,7 +159,7 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
   );
   const ranked = await rankForClient(tx, { conversationId, timezone, query, now }, inPeriod);
   const options = ranked.map((item) => item.slot);
-  run.offers.push({ conversationId, serviceId: service.id, now, slots: options });
+  run.offers.push({ conversationId, serviceId: service.id, now, slots: options, people });
   const back = await soleVacation(tx, { ...scope, ...window });
   return {
     ...moreOnTheDay(inPeriod, options, { query, timezone }),
@@ -198,21 +196,6 @@ async function rankForClient<T extends Interval>(
   return hasPreference(preference) ? ranked : ranked.map(({ slot }) => ({ slot }));
 }
 
-interface WindowOptions {
-  timezone: string;
-  now: Date;
-  days: number;
-}
-
-/** H-91: `days` from the local midnight of `day` (from now, if later); one day ends at midnight. */
-function searchWindow(day: string, { timezone, now, days }: WindowOptions) {
-  const [year = 0, month = 0, date = 0] = day.split('-').map(Number);
-  const start = zonedToUtc({ year, month, day: date }, 0, timezone);
-  const from = start > now ? start : now;
-  const base = days === ONE_DAY ? start : from;
-  return { from, to: new Date(base.getTime() + days * MINUTES_PER_DAY * MS_PER_MINUTE) };
-}
-
 /** RF-14 per professional: the notice only when one professional is in play (named or the only one). */
 async function soleVacation(
   tx: Tx,
@@ -222,13 +205,4 @@ async function soleVacation(
   const [only] = performers;
   if (performers.length !== 1 || !only) return null;
   return vacationReturn(tx, { from: query.from, to: query.to, professionalId: only.id });
-}
-
-function periodMatches(start: Date, timezone: string, period: string | undefined): boolean {
-  if (!period) return true;
-  const { minuteOfDay } = localParts(start, timezone);
-  if (period === Period.morning) return minuteOfDay < NOON_MINUTE;
-  if (period === Period.afternoon)
-    return minuteOfDay >= NOON_MINUTE && minuteOfDay < EVENING_MINUTE;
-  return minuteOfDay >= EVENING_MINUTE;
 }
