@@ -98,6 +98,7 @@ describe('chat', () => {
       ],
       links: [],
       lists: [],
+      answers: [],
     });
     expect(await priceNow()).toBe(18_000);
   });
@@ -131,6 +132,7 @@ describe('chat', () => {
       changes: [],
       links: [{ label: 'Google Agenda', to: '/mais/consultorio/google-agenda' }],
       lists: [],
+      answers: [],
     });
     for (const reply of ['A sessão custa R$ 199,00.', 'Pronto, mudei o preço.']) {
       turn({ reply });
@@ -247,7 +249,8 @@ describe('apply', () => {
         { kind: 'service', serviceId: gone, priceCents: 1 },
       ],
     });
-    expect(response.statusCode).toBe(422);
+    // Part of it went in, so the card is settled and says what was left out (H-289).
+    expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ applied: 1, error: 'target_missing' });
   });
 

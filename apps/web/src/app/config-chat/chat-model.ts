@@ -7,6 +7,7 @@ import {
   type ProposedChange,
   type ScreenLink,
 } from './config-chat-api';
+import type { Answered } from '../results/insights-api';
 import { hintAfter } from './chat-topics';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
@@ -14,7 +15,12 @@ import { ConfigChatCopy as Copy } from './config-chat-copy';
 // here from the list the server computes, never by the model. Pure, so tested.
 
 export const PartType = { text: 'text', data: 'data' } as const;
-export const DataPart = { changes: 'changes', links: 'links', lists: 'lists' } as const;
+export const DataPart = {
+  changes: 'changes',
+  links: 'links',
+  lists: 'lists',
+  answers: 'answers',
+} as const;
 export const Role = { user: 'user', assistant: 'assistant' } as const;
 
 export interface ChangeCardData {
@@ -36,11 +42,19 @@ export const splitChanges = (
   skipped: changes.filter((_, index) => left.includes(index)),
 });
 
+/** What went in and what did not, when "Aplicar" stopped half-way (H-289). */
+export const afterApply = ({ picked, skipped }: ChangeChoice, applied: number): ChangeChoice => ({
+  picked: picked.slice(0, applied),
+  skipped: [...skipped, ...picked.slice(applied)],
+});
+
 export const textPart = (text: string) => ({ type: PartType.text, text }) as const;
 export const linksPart = (links: ScreenLink[]) =>
   ({ type: PartType.data, name: DataPart.links, data: links }) as const;
 export const listsPart = (lists: ChatList[]) =>
   ({ type: PartType.data, name: DataPart.lists, data: lists }) as const;
+export const answersPart = (answers: Answered[]) =>
+  ({ type: PartType.data, name: DataPart.answers, data: answers }) as const;
 export const changesPart = (data: ChangeCardData) =>
   ({ type: PartType.data, name: DataPart.changes, data }) as const;
 type Part = ReturnType<typeof textPart | typeof linksPart | typeof changesPart>;

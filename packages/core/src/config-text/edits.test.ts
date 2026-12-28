@@ -72,6 +72,9 @@ describe('edit (H-288)', () => {
       question: 'Onde paro o carro?',
       answer: 'Não.',
     });
+    // The answer it already has would be a card that changes nothing.
+    const same = { kind: 'faq_edit', knowledgeId: id(4), answer: 'Não.' } as const;
+    expect(propose('Não.', same, now)).toBeUndefined();
   });
 
   it('a discount goes from a percentage to a price', () => {

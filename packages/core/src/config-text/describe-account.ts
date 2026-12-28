@@ -1,6 +1,8 @@
 import { Removable, ServiceDetail } from './change-account.ts';
 import type { Change } from './change.ts';
 import { isVisitChange, type VisitKind } from './change-visit.ts';
+import { isTalkChange, type TalkKind } from './change-talk.ts';
+import { describeTalk } from './talk-cards.ts';
 import { describeVisit } from './visit-cards.ts';
 import { describeClient } from './client-cards.ts';
 import { isClientChange, type ClientKind } from './change-client.ts';
@@ -162,10 +164,14 @@ export type AccountKind =
   | 'edit'
   | 'who_does'
   | 'remove';
-export type AccountChange = Extract<Change, { kind: AccountKind | ClientKind | VisitKind }>;
+export type AccountChange = Extract<
+  Change,
+  { kind: AccountKind | ClientKind | VisitKind | TalkKind }
+>;
 
 /** The entry of the change's own kind: the table is typed kind by kind, the lookup cannot be. */
 export function describeAccount(change: AccountChange, state: ConfigState): Described {
+  if (isTalkChange(change)) return describeTalk(change, state);
   if (isVisitChange(change)) return describeVisit(change, state);
   if (isClientChange(change)) return describeClient(change, state);
   const describe = ACCOUNT_DESCRIBE[change.kind] as (

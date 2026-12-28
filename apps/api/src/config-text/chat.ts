@@ -6,7 +6,9 @@ import {
   clientChanges,
   describeChange,
   isClientChange,
+  isTalkChange,
   isVisitChange,
+  talkChanges,
   withOfficial,
   replyIsBacked,
   SCREEN_LINK,
@@ -15,9 +17,11 @@ import {
   type ChatTurn,
   type ConfigGap,
   type ConfigState,
+  type ScreenLink,
   withDigits,
 } from '@app/core';
-import { lookUp, visitChanges, type FreeTimes } from './visits.ts';
+import { seen, type Answered, type Results } from './looks.ts';
+import { visitChanges, type FreeTimes } from './visits.ts';
 import { configFacts } from './facts.ts';
 import { ChatRole, CONFIG_INSTRUCTIONS, configInput, type ChatLine } from './instructions.ts';
 
@@ -40,7 +44,12 @@ export interface TurnInput {
   lines: readonly ChatLine[];
   /** The free times of a day, from the real agenda. */
   free: FreeTimes;
+  results: Results;
 }
+
+/** A CPF is typed in the card (H-289); one typed in the conversation does not reach the model. */
+const CPF = /\d{3}\.\d{3}\.\d{3}-\d{2}|(?<=cpf\D{0,12})\d{11}(?!\d)/gi;
+const withoutCpf = (text: string): string => text.replace(CPF, '(CPF)');
 
 const ownerWords = (lines: readonly ChatLine[]): string =>
   withDigits(
@@ -50,7 +59,9 @@ const ownerWords = (lines: readonly ChatLine[]): string =>
       .join('\n'),
   );
 
-export async function chatTurn({ gateway, tenantId, state, gaps, lines, free }: TurnInput) {
+export async function chatTurn(input: TurnInput) {
+  const { gateway, tenantId, state, gaps, free, results } = input;
+  const lines = input.lines.map((line) => ({ ...line, text: withoutCpf(line.text) }));
   const facts = configFacts(state, gaps);
   const raw = await gateway.extract({
     tenantId,
@@ -59,7 +70,7 @@ export async function chatTurn({ gateway, tenantId, state, gaps, lines, free }: 
     input: configInput(facts, lines),
     schema: chatTurnSchema,
   });
-  return checked(raw, { state, facts, free, text: ownerWords(lines) });
+  return checked(raw, { state, facts, free, results, text: ownerWords(lines) });
 }
 
 const kindsOf = ({ changes }: ChatTurn): string[] => changes.map((change) => change.kind);
@@ -69,49 +80,64 @@ interface Checks {
   facts: string;
   text: string;
   free: FreeTimes;
+  results: Results;
 }
 
-/** Clients and appointments the owner named, found by the code (H-284, H-286, H-287). */
-async function resolved({ changes, look }: ChatTurn, { state, text, free }: Checks) {
+/** Clients, appointments, conversations and charges the owner named, found by the code. */
+async function resolved({ changes, look }: ChatTurn, checks: Checks) {
+  const { state, text, free } = checks;
   const about = clientChanges(changes, { text, state });
   const visits = await visitChanges(changes, { text, state, free });
-  const seen = await lookUp(look, { state, free });
+  const talks = talkChanges(changes, { text, state });
+  const { notes, links, ...shown } = await seen(look, checks);
   return {
-    changes: [...about.changes, ...visits.changes],
-    notes: [...about.notes, ...visits.notes, ...seen.notes],
-    lists: seen.lists,
+    changes: [...about.changes, ...visits.changes, ...talks.changes],
+    notes: [...about.notes, ...visits.notes, ...talks.notes, ...notes],
+    links: [...talks.links, ...links],
+    ...shown,
   };
 }
 
 interface Answer {
   changes: Change[];
   notes: string[];
+  links: ScreenLink[];
   lists: ChatList[];
+  answers: Answered[];
 }
 
 /** The model's words only when the numbers are backed and there is something they can point to. */
-function replyText(raw: ChatTurn, { changes, notes, lists }: Answer, known: string): string {
-  const something = changes.length > 0 || lists.length > 0;
+function replyText(
+  raw: ChatTurn,
+  { changes, notes, links, lists, answers }: Answer,
+  known: string,
+): string {
+  const below = links.length + lists.length + answers.length > 0;
+  const something = changes.length > 0 || below;
   const plain = changes.length > 0 ? CHECK_CARD : NOTHING_YET;
-  const fallback = lists.length > 0 && changes.length === 0 ? SEE_BELOW : plain;
+  const fallback = below && changes.length === 0 ? SEE_BELOW : plain;
   const said = replyIsBacked(raw.reply, known) ? raw.reply : fallback;
   // Only notes left: the model's "confira o cartão" would point to a card that is not there.
   return [...(something || notes.length === 0 ? [said] : []), ...notes].join('\n\n');
 }
 
+const isFoundByName = (change: ChatTurn['changes'][number]): boolean =>
+  isClientChange(change) || isVisitChange(change) || isTalkChange(change);
+
 async function checked(raw: ChatTurn, checks: Checks) {
   const { state, facts, text } = checks;
-  const links = [...new Set(raw.screens)].map((screen) => SCREEN_LINK[screen]);
-  const others = raw.changes.filter((change) => !isClientChange(change) && !isVisitChange(change));
+  const others = raw.changes.filter((change) => !isFoundByName(change));
   const accepted = acceptChanges(others, { text, state });
   const found = await resolved(raw, checks);
+  const screens = raw.screens.map((screen) => SCREEN_LINK[screen]);
+  const links = [...new Set([...found.links, ...screens])];
   const official = withOfficial(accepted ?? [], state);
   const changes = [...found.changes, ...official.changes];
   const notes = [...found.notes, ...official.notes];
   const refused = others.length > 0 && !accepted;
   const nothing = changes.length === 0 && notes.length === 0;
   if (refused || (raw.changes.length > 0 && nothing))
-    return { reply: ASK_AGAIN, changes: [], links, lists: [], refused: kindsOf(raw) };
+    return { reply: ASK_AGAIN, changes: [], links, lists: [], answers: [], refused: kindsOf(raw) };
   const shown = changes.map((change) => ({
     change,
     ...describeChange(change, state),
@@ -123,6 +149,7 @@ async function checked(raw: ChatTurn, checks: Checks) {
     // The card itself opens the screens of its changes.
     links: links.filter((link) => !shown.some((one) => one.link === link)),
     lists: found.lists,
+    answers: found.answers,
     /** What was asked and could not be prepared: counted, never shown (H-285). */
     refused: raw.changes.length > 0 && changes.length === 0 ? kindsOf(raw) : [],
   };

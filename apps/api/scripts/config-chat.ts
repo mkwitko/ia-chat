@@ -9,7 +9,7 @@ import {
 import { configGaps } from '@app/core';
 import { chatTurn } from '../src/config-text/chat.ts';
 import { ChatRole, type ChatLine } from '../src/config-text/instructions.ts';
-import { freeInLab } from './config-chat-free.ts';
+import { freeInLab, resultsInLab } from './config-chat-free.ts';
 import { CASES as ALL, READY, type Case, type Turn } from './config-chat-cases.ts';
 
 // H-276: does the real model ask for what is missing, prepare only what was said and point to the
@@ -36,6 +36,8 @@ const routes =
     ? { ...DEFAULT_ROUTES, config_text: { primary: fallback } }
     : DEFAULT_ROUTES;
 let spent = 0n;
+let calls = 0;
+let reserve = 0;
 const gateway = createAiGateway({
   routes,
   resolver: gatewayModelResolver(aiEnvSchema.parse(process.env)),
@@ -44,6 +46,8 @@ const gateway = createAiGateway({
   store: {
     record: (entry) => {
       spent += entry.costMicroUsd;
+      calls += 1;
+      if (entry.usedFallback) reserve += 1;
       return Promise.resolve();
     },
     spend: () => Promise.resolve({ turn: 0n, conversation: 0n, tenantMonth: 0n }),
@@ -52,7 +56,7 @@ const gateway = createAiGateway({
 });
 
 const ERROR = 'FALHOU: ';
-const FAILED: Turn = { reply: '', changes: [], links: [], lists: [], refused: [] };
+const FAILED: Turn = { reply: '', changes: [], links: [], lists: [], answers: [], refused: [] };
 
 function run({ said, state = READY }: Case): Promise<Turn> {
   const lines: ChatLine[] = said.map((text, index) => ({
@@ -60,16 +64,27 @@ function run({ said, state = READY }: Case): Promise<Turn> {
     text,
   }));
   const about = { state, gaps: configGaps([], state), lines };
-  const turn = chatTurn({ gateway, tenantId: 'lab', free: freeInLab, ...about });
+  const turn = chatTurn({
+    gateway,
+    tenantId: 'lab',
+    free: freeInLab,
+    results: resultsInLab,
+    ...about,
+  });
   return turn.catch((error: unknown) => ({ ...FAILED, reply: `${ERROR}${String(error)}` }));
 }
 
-const results = await Promise.all(
-  CASES.map(async (one) => ({
-    one,
-    turns: await Promise.all(Array.from({ length: REPEAT }, () => run(one))),
-  })),
-);
+/** A few at a time: all at once is refused by the provider and measures the reserve model. */
+const AT_ONCE = 12;
+const waiting = [...CASES];
+const results: { one: Case; turns: Turn[] }[] = [];
+async function work(): Promise<void> {
+  for (let one = waiting.shift(); one; one = waiting.shift()) {
+    const turns = await Promise.all(Array.from({ length: REPEAT }, () => run(one)));
+    results.push({ one, turns });
+  }
+}
+await Promise.all(Array.from({ length: AT_ONCE }, work));
 let wrong = 0;
 for (const { one, turns } of results) {
   const isRight = (turn: Turn) => !turn.reply.startsWith(ERROR) && one.right(turn);
@@ -79,5 +94,6 @@ for (const { one, turns } of results) {
   for (const turn of turns.filter((each) => !isRight(each)))
     console.log(`   ERRADO: ${JSON.stringify(turn)}`);
 }
+console.log(`${String(reserve)} de ${String(calls)} respostas do modelo reserva`);
 console.log(`US$ ${(Number(spent) / MICRO).toFixed(CENT_DIGITS)}`);
 if (wrong > 0) process.exitCode = 1;

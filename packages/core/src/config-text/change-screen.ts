@@ -2,6 +2,8 @@ import { Feature } from '../features.ts';
 import { Removable } from './change-account.ts';
 import { isClientChange } from './change-client.ts';
 import { ChangeKind, ProfileField, type Change } from './change.ts';
+import { isTalkChange } from './change-talk.ts';
+import { talkLink } from './talk-cards.ts';
 import { isVisitChange, type VisitChange } from './change-visit.ts';
 import { visitDay } from './visit-cards.ts';
 import type { EditKey } from './edits.ts';
@@ -140,15 +142,22 @@ const SCREEN_OF: {
   visit_cancel: S.agenda,
   visit_mark: S.agenda,
   waitlist_leave: S.agenda,
+  talk_reply: S.conversations,
+  talk_take: S.conversations,
+  talk_return: S.conversations,
+  charge_add: S.receivables,
+  charge_cancel: S.receivables,
   edit: ({ field }) => EDIT_SCREEN[field],
   who_does: S.professionalServices,
   remove: ({ what }) => REMOVED_FROM[what],
 };
 
-type LinkState = Pick<ConfigState, 'clients' | 'visits' | 'timezone'>;
+type LinkState = Pick<ConfigState, 'clients' | 'visits' | 'timezone' | 'conversations'>;
 
 export function changeLink(change: Change, state: LinkState): ScreenLink {
   if (isVisitChange(change)) return agendaLink(change, state);
+  if (isTalkChange(change) && 'conversationId' in change)
+    return talkLink(change.conversationId, state);
   // A mark is one of many; any other change is about one person, whose file shows it (H-286).
   if (isClientChange(change) && change.kind !== ChangeKind.clientMark) {
     const client = state.clients.find(({ id }) => id === change.contactId);

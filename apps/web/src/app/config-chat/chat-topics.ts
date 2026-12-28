@@ -20,6 +20,9 @@ const BOOK = 'Marque um horário para ';
 const EXAMPLE = 'Eu escrevo assim: ';
 const CLIENTS = 'Já são meus clientes: ';
 
+const REPLY = 'Fale para ';
+const CHARGE = 'Cobre ';
+
 export const CHAT_TOPICS: readonly ChatTopic[] = [
   {
     title: 'Agenda',
@@ -30,6 +33,34 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
       'Remarque ',
       'Cancele o horário de ',
       'Faltou hoje: ',
+    ],
+  },
+  {
+    title: 'Conversas',
+    prompts: [
+      'Quem está esperando resposta?',
+      REPLY,
+      'Eu mesmo falo com ',
+      'Devolva ao assistente a conversa de ',
+      'É contato pessoal, não responda: ',
+    ],
+  },
+  {
+    title: 'Cobranças e pacotes',
+    prompts: [
+      'Quem está me devendo?',
+      CHARGE,
+      'Cancele a cobrança de ',
+      'Quantas sessões ainda tem ',
+    ],
+  },
+  {
+    title: 'Resultados',
+    prompts: [
+      'Como foi o mês?',
+      'Quem perguntou o preço e não marcou?',
+      'Qual dia tem mais atendimento?',
+      'O que o assistente não soube responder?',
     ],
   },
   {
@@ -107,6 +138,8 @@ export const SCREEN_PROMPT: Readonly<Record<string, string>> = {
   [Route.accountNotifications]: 'Mude a hora do resumo para ',
   [Route.customers]: CLIENTS,
   [Route.agenda]: BOOK,
+  [Route.conversations]: REPLY,
+  [Route.clinicReceivables]: CHARGE,
 };
 
 /** What usually comes after a change: the first one that fits is offered. */
@@ -115,6 +148,8 @@ const AFTER: Readonly<Record<string, string>> = {
     'Quem já é cliente também pode receber um lembrete diferente. É só me dizer o texto.',
   client_package: 'Quando a pessoa vier, marque "Compareceu" e a sessão desconta sozinha.',
   visit_cancel: 'A pessoa não recebe aviso do cancelamento. Vale falar com ela.',
+  charge_add: 'O link para pagar está em Recebimentos, pronto para copiar e mandar.',
+  talk_take: 'O assistente não responde essa pessoa até você devolver a conversa.',
   service_add: 'Quer dizer o que a pessoa precisa levar ou vestir nesse atendimento?',
   time_off: 'Se tiver outro dia sem atender, pode me dizer também.',
   faq_add: 'Tem outra pergunta que sempre fazem? Posso cadastrar.',

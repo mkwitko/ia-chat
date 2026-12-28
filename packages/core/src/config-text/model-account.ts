@@ -34,7 +34,7 @@ export const accountFields = {
     .string()
     .nullable()
     .describe(
-      'setting, edit, message, playbook_add, service_detail, place_add, client_edit: o valor ou texto novo',
+      'setting, edit, message, playbook_add, service_detail, place_add, client_edit, talk_reply: o valor ou texto novo',
     ),
   percent: z.int().nullable().describe('discount_add em porcentagem'),
   sessions: z.int().nullable().describe('package_add, client_package: quantas sessões'),
@@ -45,7 +45,7 @@ export const accountFields = {
     .array(z.string())
     .nullable()
     .describe(
-      'client_*, visit_*, waitlist_leave: os nomes ou telefones como ele escreveu, um por item',
+      'client_*, visit_*, waitlist_leave, talk_*, charge_*: os nomes ou telefones como ele escreveu, um por item',
     ),
   newPhone: z
     .string()

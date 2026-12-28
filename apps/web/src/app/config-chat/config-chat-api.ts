@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import type { Answered } from '../results/insights-api';
 
 // H-276. Mirrors apps/api/src/config-text/routes.ts; the change objects are opaque here: they go
 // back to "Aplicar" exactly as the chat sent them.
@@ -29,7 +30,7 @@ export interface ProposedChange {
   /** The screen where the change shows up (H-280). */
   link: ScreenLink;
 }
-/** Part of the agenda, shown and never sent back to the chat (H-287). */
+/** Part of the agenda, conversations or charges, shown and never sent back to the chat (H-287). */
 export interface ChatList {
   title: string;
   lines: string[];
@@ -39,6 +40,8 @@ export interface ChatReply {
   changes: ProposedChange[];
   links: ScreenLink[];
   lists: ChatList[];
+  /** Answers of Resultados, worded by its own view (H-289). */
+  answers: Answered[];
 }
 export const ChatRole = { owner: 'owner', assistant: 'assistant' } as const;
 export interface ChatLine {
@@ -59,11 +62,13 @@ export const useConfigGaps = (enabled = true) => useQuery({ ...gapsQuery, enable
 export const askChat = (messages: ChatLine[]) =>
   api<ChatReply>(`${BASE}/chat`, { method: POST, body: { messages } });
 
-export const applyChanges = (changes: ProposedChange[]) =>
-  api<{ applied: number }>(`${BASE}/apply`, {
-    method: POST,
-    body: { changes: changes.map((one) => one.change) },
-  });
+/** With an `error`, only the first `applied` ones went in. */
+export interface Applied {
+  applied: number;
+  error?: string;
+}
+export const applyChanges = (changes: Record<string, unknown>[]) =>
+  api<Applied>(`${BASE}/apply`, { method: POST, body: { changes } });
 
 export const dismissTip = (key: string) =>
   api(`${BASE}/tips/dismiss`, { method: POST, body: { key } });

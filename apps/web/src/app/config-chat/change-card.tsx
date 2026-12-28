@@ -1,43 +1,24 @@
 import { useAui } from '@assistant-ui/react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { ApiError } from '@/lib/api';
-import { notifyError } from '@/lib/notify';
-import {
-  applyChanges,
-  gapsQuery,
-  reportDiscard,
-  type ProposedChange,
-  type ScreenLink,
-} from './config-chat-api';
+import { reportDiscard, type ProposedChange, type ScreenLink } from './config-chat-api';
 import { ChangeRow } from './change-row';
-import {
-  appliedParts,
-  Role,
-  splitChanges,
-  textPart,
-  type ChangeCardData,
-  type ChangeChoice,
-} from './chat-model';
+import { DocumentFields, lacksDocument, withDocument, type Documents } from './charge-document';
+import { useApply } from './use-apply';
+import { Role, splitChanges, textPart, type ChangeCardData, type ChangeChoice } from './chat-model';
 import { CardState, decisionOf, keepDecision } from './chat-session';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
-
-/** Mirrors apps/api/src/config-text/routes.ts. */
-const HINTS: Readonly<Record<string, string>> = {
-  time_taken: Copy.timeTakenHint,
-  busy: Copy.busyHint,
-};
 
 /** H-276: before and after in the conversation; nothing changes until "Aplicar". */
 export function ChangeCard({ data }: Readonly<{ data: ChangeCardData }>) {
   const { changes } = data;
   const [decision, setDecision] = useState(() => decisionOf(data.id));
   const [left, setLeft] = useState<readonly number[]>(decision?.skipped ?? []);
-  const decide = (state: CardState) => {
-    const next = { state, skipped: left };
+  const decide = (state: CardState, out = left) => {
+    const next = { state, skipped: out };
+    setLeft(out);
     keepDecision(data.id, next);
     setDecision(next);
   };
@@ -55,7 +36,18 @@ export function ChangeCard({ data }: Readonly<{ data: ChangeCardData }>) {
       <ChangeList changes={changes} left={left} state={state} onToggle={toggle} />
       {state && <Decided state={state} />}
       {applied && <ScreenLinks data={linksOf(choice.picked)} />}
-      {!state && <Actions choice={choice} onDecide={decide} />}
+      {!state && (
+        <Actions
+          choice={choice}
+          onApplied={({ skipped }) => {
+            const out = skipped.map((one) => changes.indexOf(one));
+            decide(CardState.applied, out);
+          }}
+          onDiscarded={() => {
+            decide(CardState.discarded);
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -112,27 +104,6 @@ function Decided({ state }: Readonly<{ state: CardState }>) {
   );
 }
 
-/** Applies, then the chat goes on by itself with the next point missing. */
-function useApply(choice: ChangeChoice, onApplied: () => void) {
-  const client = useQueryClient();
-  const chat = useAui();
-  return useMutation({
-    mutationFn: () => applyChanges(choice.picked),
-    // Either way: a failure half-way still changed something, and every screen reads it again.
-    onSettled: () => client.invalidateQueries(),
-    onSuccess: async () => {
-      onApplied();
-      const missing = await client.query({ ...gapsQuery, staleTime: 0 }).catch(() => undefined);
-      const content = appliedParts(missing?.gaps, choice);
-      chat.thread.append({ role: Role.assistant, content, startRun: false });
-    },
-    onError: (error) => {
-      const code = error instanceof ApiError ? error.code : undefined;
-      notifyError(Copy.applyFailed, HINTS[code ?? ''] ?? Copy.applyFailedHint);
-    },
-  });
-}
-
 /** Asks what was off, and lets the next suggestions know (H-285). */
 function useDiscard(changes: readonly ProposedChange[]) {
   const chat = useAui();
@@ -144,36 +115,42 @@ function useDiscard(changes: readonly ProposedChange[]) {
   };
 }
 
-function Actions({
-  choice,
-  onDecide,
-}: Readonly<{ choice: ChangeChoice; onDecide: (state: CardState) => void }>) {
-  const apply = useApply(choice, () => {
-    onDecide(CardState.applied);
-  });
+interface ActionsProps {
+  choice: ChangeChoice;
+  onApplied: (done: ChangeChoice) => void;
+  onDiscarded: () => void;
+}
+
+function Actions({ choice, onApplied, onDiscarded }: Readonly<ActionsProps>) {
+  const [documents, setDocuments] = useState<Documents>({});
+  const apply = useApply(choice, onApplied);
+  const ready = choice.picked.map((one) => withDocument(one, documents));
   const discard = useDiscard([...choice.picked, ...choice.skipped]);
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        pending={apply.isPending}
-        disabled={choice.picked.length === 0}
-        onClick={() => {
-          apply.mutate();
-        }}
-      >
-        {choice.skipped.length > 0 ? Copy.applyPicked(choice.picked.length) : Copy.apply}
-      </Button>
-      <Button
-        variant="ghost"
-        disabled={apply.isPending}
-        onClick={() => {
-          onDecide(CardState.discarded);
-          discard();
-        }}
-      >
-        {Copy.discard}
-      </Button>
-    </div>
+    <>
+      <DocumentFields changes={choice.picked} documents={documents} onChange={setDocuments} />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          pending={apply.isPending}
+          disabled={ready.length === 0 || ready.some(lacksDocument)}
+          onClick={() => {
+            apply.mutate(ready);
+          }}
+        >
+          {choice.skipped.length > 0 ? Copy.applyPicked(choice.picked.length) : Copy.apply}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={apply.isPending}
+          onClick={() => {
+            onDiscarded();
+            discard();
+          }}
+        >
+          {Copy.discard}
+        </Button>
+      </div>
+    </>
   );
 }
 
@@ -182,8 +159,13 @@ export function ScreenLinks({ data }: Readonly<{ data: ScreenLink[] }>) {
   return (
     <ul className="flex flex-wrap gap-2">
       {data.map((link) => (
-        <li key={link.to}>
-          <Button asChild variant="outline">
+        <li key={link.to} className="max-w-full">
+          {/* A long name wraps: on one line it made the whole chat wider than the phone. */}
+          <Button
+            asChild
+            variant="outline"
+            className="h-auto min-h-11 max-w-full whitespace-normal"
+          >
             <Link to={link.to}>
               {link.label}
               <ArrowRight aria-hidden="true" />

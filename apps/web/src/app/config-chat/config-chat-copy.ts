@@ -57,6 +57,10 @@ export const ConfigChatCopy = defineMessages({
     discardedBadge: 'Descartado',
     applyFailed: 'Não deu para aplicar tudo.',
     timeTakenHint: 'Um horário acabou de ser ocupado ou reservado. Peça outro por aqui.',
+    notSentHint:
+      'O WhatsApp não aceitou a mensagem. Se a pessoa escreveu há mais de 24 horas, é preciso esperar ela escrever de novo.',
+    documentLabel: 'CPF do cliente',
+    documentHint: 'Só o Asaas recebe. Nós não guardamos.',
     busyHint: 'Está em uso ou em análise na Meta, por isso não muda agora.',
     applyFailedHint: 'Confira nas telas o que já mudou e peça de novo por aqui.',
     failed: 'Não consegui responder agora. Tente de novo em instantes ou use as telas.',
