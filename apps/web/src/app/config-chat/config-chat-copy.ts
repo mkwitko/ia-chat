@@ -52,7 +52,11 @@ export const ConfigChatCopy = defineMessages({
     applyFailedHint: 'Confira nas telas o que já mudou e peça de novo por aqui.',
     failed: 'Não consegui responder agora. Tente de novo em instantes ou use as telas.',
     locked: 'A conversa volta quando você ligar o assistente ou escolher um plano.',
-    lockedHint: 'Até lá, configure pelas telas.',
+    monthLimit: 'Você usou as 200 mensagens deste mês. A conversa volta no dia 1º.',
+    totalLimit: 'Você usou as 200 mensagens de antes do plano. Com um plano, são 200 por mês.',
+    limitHint: 'Até lá, tudo pode ser mudado pelas telas.',
+    allScreens: 'Ver as telas',
+    plans: 'Ver os planos',
     suggestions: [
       'O que falta configurar?',
       'Quero mudar um preço',

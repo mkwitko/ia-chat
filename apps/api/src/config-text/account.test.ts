@@ -1,8 +1,9 @@
-import { createDb, TenantStatus } from '@app/db';
+import { createDb, SetupFee, TenantStatus } from '@app/db';
 import { dbUsageStore, Task } from '@app/ai';
 import { Feature, SETTING_KEYS, settingOf, type SettingKey } from '@app/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SETUP_CHAT_CALLS } from '../billing/ai-gate.ts';
+import { CHAT_MESSAGES } from '../billing/config-chat-gate.ts';
+import { ErrorCode } from '../http.ts';
 import { fakeGateway, type Step } from '../simulator/fake-gateway.ts';
 import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
 import { loadConfigState } from './state.ts';
@@ -146,30 +147,48 @@ describe('apply', () => {
   );
 });
 
-describe('the chat and the free trial (H-266)', () => {
+describe('the chat, the free trial (H-266) and its 200 messages (H-279)', () => {
   const ask = async () => {
     steps.push({ text: JSON.stringify({ reply: 'Oi.', changes: [], screens: [] }) });
     const response = await post(CHAT, { messages: [{ role: 'owner', text: 'oi' }] });
     steps.length = 0;
-    return response.statusCode;
+    const { error } = response.json<{ error?: string }>();
+    return error ?? response.statusCode;
   };
-  const setTenant = (data: { status: TenantStatus; trialEndsAt: Date | null }) =>
-    ctx.db.withTenant(tenantId, (tx) => tx.tenant.update({ where: { id: tenantId }, data }));
+  const setTenant = (data: {
+    status?: TenantStatus;
+    trialEndsAt?: Date | null;
+    setupFee?: SetupFee;
+    setupFeePaidAt?: Date;
+  }) => ctx.db.withTenant(tenantId, (tx) => tx.tenant.update({ where: { id: tenantId }, data }));
+  const use = (createdAt: Date) => {
+    const row = { tenantId, task: Task.configText, provider: 'openai', model: 'exemplo' };
+    const data = Array.from({ length: CHAT_MESSAGES }, () => ({ ...row, createdAt }));
+    return ctx.db.withTenant(tenantId, (tx) => tx.aiUsage.createMany({ data }));
+  };
 
   it('answers while the account is set up and during the trial, not after it', async () => {
     expect(await ask()).toBe(200);
     await setTenant({ status: TenantStatus.trial, trialEndsAt: new Date() });
     expect(await ask()).toBe(200);
-    await setTenant({ status: TenantStatus.restricted, trialEndsAt: new Date() });
-    expect(await ask()).toBe(402);
+    await setTenant({ status: TenantStatus.restricted });
+    expect(await ask()).toBe(ErrorCode.setupFeeUnpaid);
   });
 
-  it('is capped before the assistant is turned on', async () => {
+  it('before buying the 200 are a total, in the setup and in the trial', async () => {
+    await use(new Date('2026-01-10T12:00:00Z'));
+    await setTenant({ status: TenantStatus.trial });
+    expect(await ask()).toBe(ErrorCode.chatTotalLimit);
     await setTenant({ status: TenantStatus.setup, trialEndsAt: null });
-    const row = { tenantId, task: Task.configText, provider: 'openai', model: 'exemplo' };
-    await ctx.db.withTenant(tenantId, (tx) =>
-      tx.aiUsage.createMany({ data: Array.from({ length: SETUP_CHAT_CALLS }, () => row) }),
-    );
-    expect(await ask()).toBe(402);
+    expect(await ask()).toBe(ErrorCode.chatTotalLimit);
+  });
+
+  it('after buying they are a month, and start over at the purchase', async () => {
+    await setTenant({ setupFee: SetupFee.paid });
+    expect(await ask()).toBe(200);
+    await use(new Date());
+    expect(await ask()).toBe(ErrorCode.chatMonthLimit);
+    await setTenant({ setupFeePaidAt: new Date() });
+    expect(await ask()).toBe(200);
   });
 });

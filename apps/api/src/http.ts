@@ -62,6 +62,10 @@ export const ErrorCode = {
   planRequired: 'plan_required',
   /** Activation: the setup fee's first installment is not confirmed yet. */
   setupFeeUnpaid: 'setup_fee_unpaid',
+  /** The settings chat's messages of the month are used up (H-279). */
+  chatMonthLimit: 'chat_month_limit',
+  /** Its messages before a plan is bought are used up (H-279). */
+  chatTotalLimit: 'chat_total_limit',
   /** The activation step is marked through the billing route, which charges the first month. */
   firstMonthRequired: 'first_month_required',
   billingFailed: 'billing_failed',

@@ -1,6 +1,6 @@
 import type { DictationAdapter } from '@assistant-ui/react';
 import { notifyError } from '@/lib/notify';
-import { planIsOff } from './chat-adapter';
+import { closedReason } from './chat-adapter';
 import { transcribe } from './config-chat-api';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
@@ -108,7 +108,8 @@ class Recording implements DictationAdapter.Session {
       if (text) this.speech.emit({ transcript: text, isFinal: true });
       else notifyError(Copy.notHeard, Copy.notHeardHint);
     } catch (error) {
-      if (planIsOff(error)) notifyError(Copy.locked, Copy.lockedHint);
+      const closed = closedReason(error);
+      if (closed) notifyError(closed.text, Copy.limitHint);
       else notifyError(Copy.notHeard, Copy.notHeardHint);
     }
     this.finish('stopped');
