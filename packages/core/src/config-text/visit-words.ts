@@ -33,8 +33,9 @@ export function daysBetween(from: string, to: string, most: number): string[] {
   return days;
 }
 const MS_PER_DAY = 86_400_000;
-const nextDay = (day: string): string =>
-  new Date(dateOf(day).getTime() + MS_PER_DAY).toISOString().slice(0, DAY_END);
+export const addDays = (day: string, count: number): string =>
+  new Date(dateOf(day).getTime() + count * MS_PER_DAY).toISOString().slice(0, DAY_END);
+const nextDay = (day: string): string => addDays(day, 1);
 
 export const withWhom = ({ professionals }: ConfigState, id: string): string => {
   const name = professionals.find((one) => one.id === id)?.name;

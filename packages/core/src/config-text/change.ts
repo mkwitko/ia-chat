@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import { agendaChanges, BUSINESS_CHANGES } from './change-account.ts';
 import { CLIENT_CHANGES } from './change-client.ts';
+import { TALK_CHANGES } from './change-talk.ts';
 import { VISIT_CHANGES } from './change-visit.ts';
 import {
   BookingInvite,
@@ -54,6 +55,12 @@ export const ChangeKind = {
   visitCancel: 'visit_cancel',
   visitMark: 'visit_mark',
   waitlistLeave: 'waitlist_leave',
+  // H-289: conversations and charges.
+  talkReply: 'talk_reply',
+  talkTake: 'talk_take',
+  talkReturn: 'talk_return',
+  chargeAdd: 'charge_add',
+  chargeCancel: 'charge_cancel',
 } as const;
 export type ChangeKind = (typeof ChangeKind)[keyof typeof ChangeKind];
 
@@ -181,6 +188,7 @@ export const changeSchema = z.discriminatedUnion('kind', [
   }),
   ...CLIENT_CHANGES,
   ...VISIT_CHANGES,
+  ...TALK_CHANGES,
   ...BUSINESS_CHANGES,
   ...agendaChanges({ window, professionalId }),
 ]);

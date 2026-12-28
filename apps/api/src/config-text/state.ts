@@ -6,6 +6,7 @@ import {
   type ProfessionalAgenda,
 } from '@app/core';
 import type { ApiCaller } from './caller.ts';
+import { talkOf } from './state-talk.ts';
 import { PATH, type Fetched, type Path, type TimeOff } from './fetched.ts';
 
 // H-277: the whole account as the settings chat sees it, read through the GET routes the screens
@@ -182,12 +183,13 @@ async function messagesOf(read: Read): Promise<ConfigState['messages']> {
 
 export async function loadConfigState(caller: ApiCaller, now: Date): Promise<ConfigState> {
   const read: Read = async (path) => (await caller.get(PATH[path])) as Fetched[typeof path];
-  const [business, agenda, assistant, account, messages] = await Promise.all([
+  const [business, agenda, assistant, account, talk, messages] = await Promise.all([
     businessOf(read),
     agendaOf(caller, read, now),
     assistantOf(read),
     accountOf(read),
+    talkOf(read),
     messagesOf(read),
   ]);
-  return { ...business, ...agenda, ...assistant, ...account, messages };
+  return { ...business, ...agenda, ...assistant, ...account, ...talk, messages };
 }

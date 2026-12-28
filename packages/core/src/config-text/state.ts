@@ -59,6 +59,12 @@ export interface ConfigState {
   waitlist: { id: string; contactId: string; who: string; service: string }[];
   /** H-284: read to find who the owner named; never written in the prompt. */
   clients: ClientRef[];
+  /** H-289: the latest conversations, who needs the owner first; no text of a message in here. */
+  conversations: ConversationRef[];
+  /** Newest first. */
+  charges: ChargeRef[];
+  /** The account that receives from clients is approved. */
+  paymentsReady: boolean;
   /** The main area (onboarding step 1). */
   specialty: string | null;
   /** H-81: the form itself, never an answer. `questions` is null until the owner saves them. */
@@ -99,6 +105,29 @@ export interface ClientRef {
   optedOut: boolean;
   /** What the client bought, oldest first. */
   packages: { id: string; name: string; sessions: number; used: number }[];
+}
+
+export interface ConversationRef {
+  id: string;
+  contactId: string;
+  /** The owner has it; otherwise the assistant answers. */
+  withYou: boolean;
+  personal: boolean;
+  /** Waiting for the owner to answer or to approve a draft. */
+  waiting: boolean;
+  urgent: boolean;
+  /** The last message, as an instant. */
+  since: string | null;
+}
+
+export interface ChargeRef {
+  id: string;
+  contactId: string;
+  amountCents: number;
+  description: string;
+  dueDate: string;
+  /** ChargeState. */
+  status: string;
 }
 
 export interface VisitRef {

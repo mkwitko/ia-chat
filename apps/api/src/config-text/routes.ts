@@ -3,6 +3,7 @@ import {
   applyBodySchema,
   chatTips,
   ChangeKind,
+  isTalkChange,
   isVisitChange,
   requestFor,
   type Change,
@@ -18,6 +19,7 @@ import { parsed, tenantOf } from '../setup/guarded.ts';
 import { callerFor, loadGaps, succeeded, type ApiCaller } from './caller.ts';
 import { loadConfigState } from './state.ts';
 import { chatTurn } from './chat.ts';
+import { resultsOf } from './looks.ts';
 import { freeTimesOf } from './visits.ts';
 import { ChatRole } from './instructions.ts';
 import { note, registerFeedbackRoutes } from './feedback-routes.ts';
@@ -36,6 +38,7 @@ const UNKNOWN = 'unknown';
 const TARGET_MISSING = 'target_missing';
 const TIME_TAKEN = 'time_taken';
 const BUSY = 'busy';
+const NOT_SENT = 'not_sent';
 
 const BASE64 = 'base64';
 const MAX_MESSAGE = 1_000;
@@ -107,6 +110,7 @@ async function chat(
       gaps: missing,
       lines,
       free: freeTimesOf(caller, state.timezone),
+      results: resultsOf(caller),
     });
     if (refused.length > 0) await note(input.tenant, { outcome: Outcome.refused, kinds: refused });
     return answer;
@@ -142,21 +146,28 @@ function failed(request: FastifyRequest, reply: FastifyReply, error: unknown) {
 
 /** 409: the time was taken since the card, or the thing is in use or in review at Meta. */
 const conflictOf = (change: Change): string => (isVisitChange(change) ? TIME_TAKEN : BUSY);
+function errorOf(change: Change, status: number): string {
+  // WhatsApp refused the message, most often because the person last wrote over 24 h ago.
+  if (change.kind === ChangeKind.talkReply && status === HttpStatus.badGateway) return NOT_SENT;
+  const conflict = status === HttpStatus.conflict && !isTalkChange(change);
+  return conflict ? conflictOf(change) : ErrorCode.invalidRequest;
+}
+/** Everything they need is in the change itself: thirty do not re-read the account thirty times. */
+const standsAlone = (change: Change): boolean =>
+  change.kind === ChangeKind.clientMark || isVisitChange(change) || isTalkChange(change);
 
 /**
  * One at a time, state re-read before each: two changes to the week must not undo each other.
- * A client mark and an appointment read nothing from it: thirty do not re-read it thirty times.
+ * What went in before a failure stays in, and the answer says how many did.
  */
 async function applyAll(caller: ApiCaller, changes: readonly Change[]) {
   let state = await loadConfigState(caller, new Date());
   for (const [index, change] of changes.entries()) {
-    if (index > 0 && change.kind !== ChangeKind.clientMark && !isVisitChange(change))
-      state = await loadConfigState(caller, new Date());
+    if (index > 0 && !standsAlone(change)) state = await loadConfigState(caller, new Date());
     const call = requestFor(change, state);
     if (!call) return { applied: index, error: TARGET_MISSING };
     const status = await caller.send(call);
-    const error = status === HttpStatus.conflict ? conflictOf(change) : ErrorCode.invalidRequest;
-    if (!succeeded(status)) return { applied: index, error, status };
+    if (!succeeded(status)) return { applied: index, error: errorOf(change, status), status };
   }
   return { applied: changes.length };
 }
@@ -174,5 +185,8 @@ async function apply(app: FastifyInstance, request: FastifyRequest, reply: Fasti
       after: { kinds: input.body.changes.map((change) => change.kind), applied: result.applied },
     }),
   );
-  return 'error' in result ? reply.code(HttpStatus.unprocessable).send(result) : result;
+  // Part of it went in: the card must not offer all of it again (a message would go out twice).
+  return 'error' in result && result.applied === 0
+    ? reply.code(HttpStatus.unprocessable).send(result)
+    : result;
 }

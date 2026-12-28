@@ -28,6 +28,8 @@ export const ConfigScreen = {
   preregistration: 'preregistration',
   customers: 'customers',
   agenda: 'agenda',
+  conversations: 'conversations',
+  results: 'results',
   home: 'home',
 } as const;
 export type ConfigScreen = (typeof ConfigScreen)[keyof typeof ConfigScreen];
@@ -71,5 +73,7 @@ export const SCREEN_LINK: Readonly<Record<ConfigScreen, ScreenLink>> = {
   preregistration: { label: 'Cadastro do paciente novo', to: '/mais/assistente/cadastro' },
   customers: { label: 'Clientes', to: '/clientes' },
   agenda: { label: 'Agenda', to: '/agenda' },
+  conversations: { label: 'Conversas', to: '/conversas' },
+  results: { label: 'Resultados', to: '/resultados' },
   home: { label: 'Início', to: '/inicio' },
 };

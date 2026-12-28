@@ -50,6 +50,9 @@ export interface MessageView {
 
 export interface ConversationSummary {
   id: string;
+  contactId: string;
+  /** H-221: the professional marked the contact personal. */
+  personal: boolean;
   name: string | null;
   phone: string | null;
   control: ConversationControl;
@@ -74,6 +77,11 @@ const URGENT_RANK = 2;
 const rank = (item: ConversationSummary) =>
   item.handoffReason === HandoffReason.urgent ? URGENT_RANK : Number(NEEDS_YOU.has(item.state));
 
+function preview(last: MessageRow, author: Author): ConversationSummary['lastMessage'] {
+  const text = last.text?.slice(0, PREVIEW_CHARS) ?? null;
+  return { author, type: last.type, text, redacted: last.redactedAt !== null, at: last.createdAt };
+}
+
 /** Urgent first, then needs-you, then the most recent. */
 export async function listConversations(tx: Tx): Promise<ConversationSummary[]> {
   const rows = await tx.conversation.findMany({
@@ -95,22 +103,15 @@ export async function listConversations(tx: Tx): Promise<ConversationSummary[]> 
     const state = stateOf({ control: row.control, hasDraft, lastAuthor });
     return {
       id: row.id,
+      contactId: row.contactId,
+      personal: row.contact.personal,
       name: row.contact.name,
       phone: row.contact.phoneE164,
       control: row.control,
       state,
       handoffReason: handoffReasonOf({ ...row, needsYou: state === InboxState.needsYou }),
       unreadCount: row.unreadCount,
-      lastMessage:
-        last && lastAuthor
-          ? {
-              author: lastAuthor,
-              type: last.type,
-              text: last.text?.slice(0, PREVIEW_CHARS) ?? null,
-              redacted: last.redactedAt !== null,
-              at: last.createdAt,
-            }
-          : null,
+      lastMessage: last && lastAuthor ? preview(last, lastAuthor) : null,
     } satisfies ConversationSummary;
   });
   // Array.sort is stable: the recency order above is kept inside each group.

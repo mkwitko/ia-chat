@@ -45,6 +45,17 @@ export interface Fetched {
   discounts: { discounts: ConfigState['discounts'] };
   clients: { clients: ConfigState['clients'] };
   visits: Pick<ConfigState, 'visits' | 'waitlist'>;
+  conversations: {
+    id: string;
+    contactId: string;
+    personal: boolean;
+    control: string;
+    state: string;
+    handoffReason: string | null;
+    lastMessage: { at: string } | null;
+  }[];
+  charges: { charges: ConfigState['charges'] };
+  payments: { enabled: boolean; status: string | null };
   reminders: { offsetsMinutes: number[] };
   weeklyReport: { enabled: boolean };
   autoMessages: {
@@ -81,6 +92,9 @@ export const PATH = {
   discounts: '/api/discounts',
   clients: '/api/customers/returning',
   visits: '/api/agenda/visits',
+  conversations: '/api/conversations',
+  charges: '/api/payments/charges',
+  payments: '/api/payments',
   reminders: '/api/notifications/reminders',
   weeklyReport: '/api/notifications/weekly-report',
   autoMessages: '/api/notifications/auto-messages',

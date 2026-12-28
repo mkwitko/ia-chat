@@ -1,15 +1,16 @@
 import type { ChatModelAdapter } from '@assistant-ui/react';
 import { ApiError } from '@/lib/api';
 import { askChat, type ChatReply, type ScreenLink } from './config-chat-api';
-import { changesPart, linksPart, listsPart, textPart, toLines } from './chat-model';
+import { answersPart, changesPart, linksPart, listsPart, textPart, toLines } from './chat-model';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
 const PAYMENT_REQUIRED = 402;
 
-function replyParts({ reply, changes, links, lists }: ChatReply) {
+function replyParts({ reply, changes, links, lists, answers }: ChatReply) {
   return [
     textPart(reply),
     ...(lists.length > 0 ? [listsPart(lists)] : []),
+    ...(answers.length > 0 ? [answersPart(answers)] : []),
     ...(changes.length > 0 ? [changesPart({ id: crypto.randomUUID(), changes })] : []),
     ...(links.length > 0 ? [linksPart(links)] : []),
   ];

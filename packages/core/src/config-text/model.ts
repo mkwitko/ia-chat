@@ -8,8 +8,9 @@ import {
   type Change,
 } from './change.ts';
 import { isClientChange, type ClientKind } from './change-client.ts';
+import { isTalkChange, type TalkKind } from './change-talk.ts';
 import { isVisitChange, type VisitKind } from './change-visit.ts';
-import { lookSchema } from './visit-look.ts';
+import { lookSchema, withLookBlanks } from './visit-look.ts';
 import { nearVisits, place, serviceAdd, tone } from './model-extra.ts';
 import { ACCOUNT_BUILDERS, accountFields } from './model-account.ts';
 import { whose } from './whose.ts';
@@ -49,10 +50,12 @@ const rawChange = z.object({
   toDay: z
     .string()
     .nullable()
-    .describe(`time_off: último dia, incluído; visit_book, visit_move: o dia NOVO (${DAY_NOTE})`),
+    .describe(
+      `time_off: último dia, incluído; visit_book, visit_move: o dia NOVO; charge_add: o vencimento (${DAY_NOTE})`,
+    ),
   fromTime: z.string().nullable().describe(`${TIME_NOTE}; visit_*: a hora atual, só se ele disse`),
   toTime: z.string().nullable().describe(`${TIME_NOTE}; visit_book, visit_move: a hora NOVA`),
-  reason: z.string().nullable(),
+  reason: z.string().nullable().describe('time_off: o motivo; charge_add: do que é a cobrança'),
   knowledgeId: z
     .string()
     .nullable()
@@ -75,7 +78,7 @@ const rawChange = z.object({
     .boolean()
     .nullable()
     .describe(
-      'near_visits, feature, on_request: true liga, false desliga; client_mark: true já é cliente; client_package: true já pagou; client_session: true usou, false devolve; visit_mark: true veio, false faltou',
+      'near_visits, feature, on_request: true liga, false desliga; client_mark: true já é cliente; client_package: true já pagou; client_session: true usou, false devolve; visit_mark: true veio, false faltou; talk_take: true só se é contato pessoal',
     ),
   toneField: z.enum(Object.values(ToneField)).nullable(),
   toneValue: z.string().nullable(),
@@ -148,7 +151,10 @@ function faq(raw: Raw, ctx: Ctx): Change | null {
     const { question, answer } = raw;
     return { kind: raw.kind, question, answer, ...(pending ? { pendingIds: pending.ids } : {}) };
   }
-  const known = state.knowledge.some((item) => item.id === raw.knowledgeId);
+  // The answer it already has is no change: better to ask again than a card that does nothing.
+  const known = state.knowledge.some(
+    ({ id, answer }) => id === raw.knowledgeId && answer !== raw.answer,
+  );
   return known && raw.knowledgeId
     ? { kind: ChangeKind.faqEdit, knowledgeId: raw.knowledgeId, answer: raw.answer }
     : null;
@@ -166,8 +172,9 @@ function profile(raw: Raw, { text }: Ctx): Change | null {
   return ok && minutesInText(minutes, text) ? { kind: ChangeKind.profile, field, value } : null;
 }
 
-/** Clients and the agenda are one change to many: client-changes.ts and visit-changes.ts. */
-type BuiltKind = Exclude<ChangeKind, ClientKind | VisitKind>;
+/** Found by name, one change to many: client-changes.ts, visit-changes.ts, talk-changes.ts. */
+type BuiltKind = Exclude<ChangeKind, ClientKind | VisitKind | TalkKind>;
+const foundByName = (raw: Raw) => isClientChange(raw) || isVisitChange(raw) || isTalkChange(raw);
 const BUILDERS: Record<BuiltKind, (raw: Raw, ctx: Ctx) => Change | null> = {
   [ChangeKind.availability]: availability,
   [ChangeKind.service]: service,
@@ -193,7 +200,7 @@ export const chatTurnSchema = z.object({
   changes: z
     .array(z.preprocess(withBlanks, rawChange))
     .describe('vazio quando só responde ou ainda falta um dado'),
-  look: z.preprocess((value) => value ?? null, lookSchema),
+  look: z.preprocess(withLookBlanks, lookSchema),
   screens: z
     .array(z.enum(Object.values(ConfigScreen)))
     .describe('telas para abrir, só quando o pedido se resolve nelas'),
@@ -204,7 +211,7 @@ export type ChatTurn = z.infer<typeof chatTurnSchema>;
 export function acceptChanges(changes: readonly Raw[], ctx: Ctx): Change[] | null {
   if (changes.length === 0 || changes.length > MAX_CHANGES) return null;
   const built = changes.map((raw) =>
-    isClientChange(raw) || isVisitChange(raw) ? null : BUILDERS[raw.kind as BuiltKind](raw, ctx),
+    foundByName(raw) ? null : BUILDERS[raw.kind as BuiltKind](raw, ctx),
   );
   return built.every((change) => change !== null) ? built : null;
 }
