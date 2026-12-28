@@ -13,6 +13,10 @@ interface ProfileText {
   accepts?: Accepts;
 }
 
+/** The packages on sale. */
+export const packagesOf = ({ profile }: ConfigState): BusinessProfile['packages'] =>
+  parseBusinessProfile(profile.businessProfile).packages;
+
 /** The business profile saved whole with some fields replaced. */
 export function profileRequest(state: ConfigState, changed: Partial<BusinessProfile>): ApiRequest {
   const { name: business, cancelNoticeMinutes, businessProfile } = state.profile;

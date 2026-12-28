@@ -7,7 +7,7 @@ import { rulesOf, type ConfigState } from './state.ts';
 // the API (same validation, permission and audit), so there is no second write path.
 
 export interface ApiRequest {
-  method: 'POST' | 'PUT' | 'DELETE';
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   url: string;
   payload?: object;
 }

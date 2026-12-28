@@ -1,8 +1,11 @@
 import { Feature } from '../features.ts';
 import { Removable } from './change-account.ts';
+import { isClientChange } from './change-client.ts';
 import { ChangeKind, ProfileField, type Change } from './change.ts';
+import { clientLabel } from './client-find.ts';
 import { ConfigScreen, SCREEN_LINK, type ScreenLink } from './screens.ts';
 import type { SettingKey } from './settings.ts';
+import type { ConfigState } from './state.ts';
 
 // H-280: the panel screen where each change of the settings chat shows up, so the owner can go and
 // see it. Decided here, never by the model; a new kind or setting without a screen does not compile.
@@ -102,10 +105,19 @@ const SCREEN_OF: {
   discount_add: S.discounts,
   package_add: S.packages,
   client_mark: S.customers,
+  client_edit: S.customers,
+  client_package: S.customers,
+  client_session: S.customers,
   remove: ({ what }) => REMOVED_FROM[what],
 };
 
-export function changeLink(change: Change): ScreenLink {
+export function changeLink(change: Change, { clients }: Pick<ConfigState, 'clients'>): ScreenLink {
+  // A mark is one of many; any other change is about one person, whose file shows it (H-286).
+  if (isClientChange(change) && change.kind !== ChangeKind.clientMark) {
+    const client = clients.find(({ id }) => id === change.contactId);
+    const label = client ? `Ficha de ${clientLabel(client)}` : SCREEN_LINK.customers.label;
+    return { label, to: `${SCREEN_LINK.customers.to}/${change.contactId}` };
+  }
   // The table is typed kind by kind; the lookup cannot be.
   const screen = SCREEN_OF[change.kind] as ConfigScreen | ((change: Change) => ConfigScreen);
   return SCREEN_LINK[screen instanceof Function ? screen(change) : screen];

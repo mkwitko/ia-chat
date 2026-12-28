@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { changeLink } from './change-screen.ts';
 import type { Change } from './change.ts';
+import { BLANK_CLIENT, EMPTY_ACCOUNT } from './fixture.ts';
 import { SCREEN_LINK } from './screens.ts';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -19,7 +20,14 @@ describe('where each change shows up (H-280)', () => {
     [{ kind: 'remove', what: 'discount', target: ID }, 'discounts'],
     [{ kind: 'client_mark', contactId: ID, returning: true }, 'customers'],
   ] as const satisfies [Change, keyof typeof SCREEN_LINK][])('%j', (change, screen) => {
-    expect(changeLink(change)).toBe(SCREEN_LINK[screen]);
+    expect(changeLink(change, EMPTY_ACCOUNT)).toBe(SCREEN_LINK[screen]);
+  });
+
+  it('a change in one client opens that client', () => {
+    const change = { kind: 'client_edit', contactId: ID, field: 'name', value: 'Ana' } as const;
+    const clients = [{ ...BLANK_CLIENT, id: ID, name: 'Ana Fictícia', phone: null }];
+    const link = { label: 'Ficha de Ana Fictícia', to: `/clientes/${ID}` };
+    expect(changeLink(change, { clients })).toEqual(link);
   });
 
   it('every address is a route of the panel', () => {

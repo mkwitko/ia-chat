@@ -1,6 +1,8 @@
 import { parseBusinessProfile } from '../profile/business-profile.ts';
 import { ServiceDetail } from './change-account.ts';
+import { isClientChange } from './change-client.ts';
 import type { Change } from './change.ts';
+import { clientRequest } from './client-cards.ts';
 import type { AccountChange, AccountKind } from './describe-account.ts';
 import { messageRequest } from './message-texts.ts';
 import { removeRequest } from './removable.ts';
@@ -75,13 +77,12 @@ const REQUESTS: {
   place_add: ({ name, address }) => post('/api/locations', { name, address }),
   date_hours: dateHours,
   on_request: onRequest,
-  client_mark: ({ contactId, returning }) =>
-    put('/api/customers/returning', { contactId, returning }),
   remove: ({ what, target }, state) => removeRequest(what, target, state),
 };
 
 /** Null when the target no longer exists (the account moved since the proposal). */
 export function accountRequest(change: AccountChange, state: ConfigState): ApiRequest | null {
+  if (isClientChange(change)) return clientRequest(change, state);
   // The table is typed kind by kind; the lookup cannot be.
   const request = REQUESTS[change.kind] as (
     change: AccountChange,

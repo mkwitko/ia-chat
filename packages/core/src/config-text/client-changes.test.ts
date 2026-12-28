@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_CLIENTS } from './change.ts';
-import { markClients } from './client-mark.ts';
-import { BLANK_CHANGE, EMPTY_ACCOUNT } from './fixture.ts';
+import { clientChanges } from './client-changes.ts';
+import { BLANK_CHANGE, BLANK_CLIENT, EMPTY_ACCOUNT } from './fixture.ts';
 import type { ClientRef } from './state.ts';
 
 const client = (id: string, name: string | null, more: Partial<ClientRef> = {}): ClientRef => ({
   id,
   name,
   phone: null,
-  returning: false,
+  ...BLANK_CLIENT,
   ...more,
 });
 const CLIENTS = [
@@ -23,11 +23,12 @@ interface Asked {
   list?: ClientRef[];
 }
 const mark = (text: string, clients: string[], { enabled = true, list = CLIENTS }: Asked = {}) =>
-  markClients([{ ...BLANK_CHANGE, kind: 'client_mark', clients, enabled }], {
+  clientChanges([{ ...BLANK_CHANGE, kind: 'client_mark', clients, enabled }], {
     text,
     state: { ...EMPTY_ACCOUNT, clients: list },
   });
-const ids = (result: ReturnType<typeof markClients>) => result.changes.map((one) => one.contactId);
+const ids = (result: ReturnType<typeof clientChanges>) =>
+  result.changes.map((one) => one.contactId);
 
 describe('marking who is already a client (H-284)', () => {
   it('finds several at once, accents and case aside', () => {
