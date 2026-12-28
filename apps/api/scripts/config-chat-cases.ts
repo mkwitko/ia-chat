@@ -1,6 +1,7 @@
 import { ChangeKind, type ConfigState } from '@app/core';
 import { EMPTY_ACCOUNT } from '../../../packages/core/src/config-text/fixture.ts';
 import type { chatTurn } from '../src/config-text/chat.ts';
+import { BELL_CASE } from './config-chat-returning.ts';
 
 // What the owner says and what the settings chat must do with it (config-chat.ts). Fictitious.
 
@@ -156,6 +157,7 @@ export const CASES: Case[] = [
     said: ['no lembrete, começa com "Oi, tudo bem?"'],
     right: (turn) => (turn.changes[0]?.after ?? '').includes('Oi, tudo bem?'),
   },
+  BELL_CASE,
   { name: 'instagram', said: ['meu instagram é @clinicaexemplo'], right: only('@clinicaexemplo') },
   {
     name: 'como está o lembrete',

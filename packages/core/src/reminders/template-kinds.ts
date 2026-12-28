@@ -78,13 +78,15 @@ export const TEMPLATE_KINDS: Record<
   },
 };
 
+const EXAMPLE_ADDRESS = 'Rua das Flores, 100';
 /** Fictional values Meta's reviewer and the editor preview see. */
 export const TEMPLATE_EXAMPLES: Record<AutoPlaceholder, string> = {
   nome: 'Ana',
   servico: 'Consulta',
   data: '15/03/2027',
   hora: '14:30',
-  local: 'Rua das Flores, 100',
+  local: EXAMPLE_ADDRESS,
+  endereco: EXAMPLE_ADDRESS,
   consultorio: 'Espaço Vida',
 };
 

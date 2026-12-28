@@ -13,6 +13,10 @@ export const AutoKind = {
   reminderNear: 'reminderNear',
   returnAlert: 'returnAlert',
   satisfaction: 'satisfaction',
+  confirmationReturning: 'confirmationReturning',
+  reminderReturning: 'reminderReturning',
+  riskReminderReturning: 'riskReminderReturning',
+  reminderNearReturning: 'reminderNearReturning',
 } as const;
 export type AutoKind = (typeof AutoKind)[keyof typeof AutoKind];
 
@@ -25,6 +29,10 @@ export interface AutoMessageView {
   placeholders: string[];
   /** The standard template sent outside the 24 h window; null = only inside it. */
   outsideText: string | null;
+  /** H-281: this same message for who is already a client; null = it has none. */
+  returningKind: AutoKind | null;
+  /** H-281: set on the text for existing clients: the message everyone else gets. */
+  commonKind: AutoKind | null;
   buttons: string[] | null;
   answerLine: string | null;
   optOutLine: string | null;

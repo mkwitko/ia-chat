@@ -79,6 +79,7 @@ export * from './reminders/plan.ts';
 export * from './reminders/risk.ts';
 export * from './reminders/templates.ts';
 export * from './reminders/auto-messages.ts';
+export * from './reminders/returning-messages.ts';
 export * from './reminders/template-kinds.ts';
 export * from './reminders/template-rules.ts';
 export * from './billing/index.ts';

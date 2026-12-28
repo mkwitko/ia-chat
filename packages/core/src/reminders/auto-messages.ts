@@ -12,6 +12,11 @@ export const AutoMessageKind = {
   reminderNear: 'reminderNear',
   returnAlert: 'returnAlert',
   satisfaction: 'satisfaction',
+  // H-281: the text for who is already a client; without one, the common text goes out.
+  confirmationReturning: 'confirmationReturning',
+  reminderReturning: 'reminderReturning',
+  riskReminderReturning: 'riskReminderReturning',
+  reminderNearReturning: 'reminderNearReturning',
 } as const;
 export type AutoMessageKind = (typeof AutoMessageKind)[keyof typeof AutoMessageKind];
 
@@ -20,13 +25,24 @@ export const AutoPlaceholder = {
   service: 'servico',
   date: 'data',
   time: 'hora',
+  /** The address and how to arrive, together. */
   place: 'local',
+  /** H-281: the address alone. */
+  address: 'endereco',
   business: 'consultorio',
 } as const;
 export type AutoPlaceholder = (typeof AutoPlaceholder)[keyof typeof AutoPlaceholder];
 
-const { name, service, date, time, place, business } = AutoPlaceholder;
-const APPOINTMENT: readonly AutoPlaceholder[] = [name, service, date, time, place, business];
+const { name, service, date, time, place, address, business } = AutoPlaceholder;
+const APPOINTMENT: readonly AutoPlaceholder[] = [
+  name,
+  service,
+  date,
+  time,
+  place,
+  address,
+  business,
+];
 
 export const AUTO_MESSAGE_PLACEHOLDERS: Record<AutoMessageKind, readonly AutoPlaceholder[]> = {
   confirmation: APPOINTMENT,
@@ -35,9 +51,13 @@ export const AUTO_MESSAGE_PLACEHOLDERS: Record<AutoMessageKind, readonly AutoPla
   reminderNear: APPOINTMENT,
   returnAlert: [name, service, business],
   satisfaction: [name, business],
+  confirmationReturning: APPOINTMENT,
+  reminderReturning: APPOINTMENT,
+  riskReminderReturning: APPOINTMENT,
+  reminderNearReturning: APPOINTMENT,
 };
 
-export const AUTO_MESSAGE_DEFAULTS: Record<AutoMessageKind, string> = {
+const DEFAULTS = {
   confirmation:
     '✅ *Agendamento confirmado*\n\n{servico}\n{data} às {hora}\n📍 {local}\n\nQualquer dúvida, estou à disposição.',
   reminder:
@@ -48,6 +68,13 @@ export const AUTO_MESSAGE_DEFAULTS: Record<AutoMessageKind, string> = {
   returnAlert:
     'Olá, {nome}! 👋\n\nJá faz um tempo desde o seu último atendimento de {servico} no {consultorio}.\n\nQue tal deixar o próximo combinado? É só responder aqui.',
   satisfaction: 'Oi, {nome}! 👋\n\nComo foi o seu atendimento hoje no {consultorio}?',
+} as const;
+export const AUTO_MESSAGE_DEFAULTS: Record<AutoMessageKind, string> = {
+  ...DEFAULTS,
+  confirmationReturning: DEFAULTS.confirmation,
+  reminderReturning: DEFAULTS.reminder,
+  riskReminderReturning: DEFAULTS.riskReminder,
+  reminderNearReturning: DEFAULTS.reminderNear,
 };
 
 /** Added by the system after the text; the professional never edits it. */
@@ -61,13 +88,15 @@ const WITH_ANSWER_LINE: ReadonlySet<AutoMessageKind> = new Set([
 ]);
 const WITH_OPT_OUT: ReadonlySet<AutoMessageKind> = new Set([AutoMessageKind.returnAlert]);
 
+const NO_ADDRESS = 'o endereço combinado';
 /** Same fallbacks the Meta templates use for a missing value. */
 const FALLBACK: Record<AutoPlaceholder, string> = {
   nome: 'tudo bem',
   servico: '',
   data: '',
   hora: '',
-  local: 'o endereço combinado',
+  local: NO_ADDRESS,
+  endereco: NO_ADDRESS,
   consultorio: 'nosso consultório',
 };
 

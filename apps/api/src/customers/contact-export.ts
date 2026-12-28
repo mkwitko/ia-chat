@@ -69,6 +69,7 @@ function recordLines(contact: Contact, at: (date: Date) => string): string[] {
   const fields: [string, string | null][] = [
     ['Nome', contact.name],
     ['Como prefere ser chamado', contact.callName],
+    ['Já era cliente antes do sistema', contact.returningClient ? 'Sim' : null],
     ['Telefone', contact.phoneE164],
     ['E-mail', contact.email],
     ['CPF', contact.document],

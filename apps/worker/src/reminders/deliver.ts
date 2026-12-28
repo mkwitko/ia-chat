@@ -66,6 +66,7 @@ export async function deliverScheduled(tx: Tx, request: DeliverRequest): Promise
   const content = await compose(tx, {
     message,
     appointment: message.appointment,
+    now,
     templateButtons: buttons,
     official,
   });

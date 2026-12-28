@@ -27,13 +27,18 @@ export const AutoMessageCopy = defineMessages({
       reminderNear: 'Lembrete de última hora',
       returnAlert: 'Lembrar de voltar',
       satisfaction: 'Pesquisa de satisfação',
+      confirmationReturning: 'Confirmação para quem já é cliente',
+      reminderReturning: 'Lembrete para quem já é cliente',
+      riskReminderReturning: 'Lembrete reforçado para quem já é cliente',
+      reminderNearReturning: 'Lembrete de última hora para quem já é cliente',
     },
     placeholderLabels: {
       nome: 'Nome do cliente',
       servico: 'Serviço',
       data: 'Data',
       hora: 'Hora',
-      local: 'Local',
+      local: 'Endereço e como chegar',
+      endereco: 'Só o endereço',
       consultorio: 'Nome do consultório',
     },
     after24: {
@@ -64,6 +69,15 @@ export const AutoMessageCopy = defineMessages({
       systemLines: 'Estas linhas o sistema acrescenta sozinho e você não edita.',
       save: 'Salvar texto',
       reset: 'Voltar ao texto padrão',
+      returning: {
+        row: 'Texto para quem já é cliente',
+        same: 'Hoje recebe o mesmo texto. Toque para escrever outro.',
+        own: 'Recebe um texto próprio.',
+        who: 'Vai para quem já foi atendido aqui e para quem você marcou como “Já é meu cliente” na ficha. Os outros continuam com o texto comum.',
+        outside:
+          'Depois de 24 horas sai o modelo aprovado pelo WhatsApp. Se este texto não usar “Endereço e como chegar”, o modelo também vai só com o endereço.',
+        reset: 'Usar o mesmo texto de todos',
+      },
       invalid: {
         empty: 'Escreva alguma coisa antes de salvar.',
         too_long: 'O texto está longo demais. Deixe até 600 letras.',

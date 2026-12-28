@@ -6,10 +6,11 @@ import { Route } from '@/routes';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { MessagePreview } from '../account-settings/notice-card';
 import { LoadError } from '../inbox/query-states';
-import { EditorScreen } from '../screens/editor-screen';
+import { EditorScreen, SubPages } from '../screens/editor-screen';
 import { feedback, notifySaveError } from '../setup/feedback';
 import { AreaField } from '../setup/fields';
 import { AutoMessageCopy as Copy, MAX_AUTO_TEXT } from './auto-message-copy';
+import { editText } from './auto-card-text';
 import { messageOf, previewOf, withPlaceholder } from './auto-message-model';
 import {
   useAutoMessages,
@@ -32,22 +33,36 @@ export function AutoTextScreen({ kind }: Readonly<{ kind: string }>) {
   return (
     <EditorScreen
       title={LABELS[kind] ?? kind}
-      back={{ to: Route.growth, label: Copy.editor.back }}
+      back={{
+        to: message?.commonKind ? editText(message.commonKind) : Route.growth,
+        label: Copy.editor.back,
+      }}
       bare
     >
       {query.isPending && <CardSkeleton />}
       {query.isError && (
         <LoadError message={GrowthCopy.loadFailed} onRetry={() => void query.refetch()} />
       )}
-      {query.data && message && <Editor message={message} view={query.data} />}
+      {query.data && message && (
+        <div className="grid gap-5">
+          {/* Keyed: the text for existing clients opens over the common one on the same route. */}
+          <Editor key={message.kind} message={message} view={query.data} />
+          <ReturningRow message={message} view={query.data} />
+        </div>
+      )}
     </EditorScreen>
   );
 }
 
-function Editor({ message, view }: Readonly<{ message: AutoMessageView; view: AutoMessagesView }>) {
+interface EditorProps {
+  message: AutoMessageView;
+  view: AutoMessagesView;
+}
+
+function Editor({ message, view }: Readonly<EditorProps>) {
   const save = useSaveAutoMessage();
   const [text, setText] = useState(message.custom ?? message.defaultText);
-  const { kind, outsideText } = message;
+  const { kind, commonKind } = message;
   return (
     <form
       className="grid gap-5 rounded-2xl bg-card p-5 shadow-card md:p-6"
@@ -57,6 +72,7 @@ function Editor({ message, view }: Readonly<{ message: AutoMessageView; view: Au
         save.mutate({ kind, text: text.trim() }, SAVE_FEEDBACK);
       }}
     >
+      {commonKind && <p className="text-sm text-muted-foreground">{Copy.editor.returning.who}</p>}
       <AreaField
         id="auto-text"
         label={Copy.editor.label}
@@ -77,9 +93,21 @@ function Editor({ message, view }: Readonly<{ message: AutoMessageView; view: Au
         text={previewOf(message, { text, examples: view.examples })}
       />
       <Buttons message={message} />
-      {outsideText && <MessagePreview label={Copy.editor.outsideLabel} text={outsideText} />}
+      <Outside message={message} />
       <Actions message={message} text={text} save={save} onReset={setText} />
     </form>
+  );
+}
+
+/** H-281: the way to the text of who is already a client, on its own page. */
+function ReturningRow({ message, view }: Readonly<EditorProps>) {
+  const other = message.returningKind && messageOf(view, message.returningKind);
+  if (!other) return null;
+  const { row, own, same } = Copy.editor.returning;
+  return (
+    <SubPages
+      rows={[{ label: row, hint: other.custom === null ? same : own, to: editText(other.kind) }]}
+    />
   );
 }
 
@@ -89,6 +117,19 @@ function onSaveError(error: Error) {
     error instanceof ApiError && error.status === UNPROCESSABLE ? error.reason : undefined;
   if (problem && INVALID[problem]) notifyError(INVALID[problem]);
   else notifySaveError(error);
+}
+
+/** What goes after the 24 h; a text for existing clients changes only the address there (H-281). */
+function Outside({ message }: Readonly<{ message: AutoMessageView }>) {
+  const { commonKind, outsideText } = message;
+  return (
+    <>
+      {commonKind && (
+        <p className="text-sm text-muted-foreground">{Copy.editor.returning.outside}</p>
+      )}
+      {outsideText && <MessagePreview label={Copy.editor.outsideLabel} text={outsideText} />}
+    </>
+  );
 }
 
 function Buttons({ message }: Readonly<{ message: AutoMessageView }>) {
@@ -150,7 +191,7 @@ function Actions({ message, text, save, onReset }: Readonly<ActionsProps>) {
           save.mutate({ kind: message.kind, text: null }, feedback);
         }}
       >
-        {Copy.editor.reset}
+        {message.commonKind ? Copy.editor.returning.reset : Copy.editor.reset}
       </Button>
     </div>
   );
