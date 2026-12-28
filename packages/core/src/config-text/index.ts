@@ -1,4 +1,5 @@
 export * from './change.ts';
+export * from './client-mark.ts';
 export * from './describe.ts';
 export * from './gaps.ts';
 export * from './model.ts';

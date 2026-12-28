@@ -1,5 +1,5 @@
 import { Task, type AiGateway } from '@app/ai';
-import { applyBodySchema, requestFor, type Change } from '@app/core';
+import { applyBodySchema, ChangeKind, requestFor, type Change } from '@app/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
@@ -113,10 +113,16 @@ function failed(request: FastifyRequest, reply: FastifyReply, error: unknown) {
   return reply.code(HttpStatus.badGateway).send({ error: ErrorCode.suggestFailed });
 }
 
-/** One at a time, state re-read before each: two changes to the week must not undo each other. */
+/**
+ * One at a time, state re-read before each: two changes to the week must not undo each other.
+ * A client mark reads nothing from the state, so thirty of them do not re-read it thirty times.
+ */
 async function applyAll(caller: ApiCaller, changes: readonly Change[]) {
+  let state = await loadConfigState(caller, new Date());
   for (const [index, change] of changes.entries()) {
-    const call = requestFor(change, await loadConfigState(caller, new Date()));
+    if (index > 0 && change.kind !== ChangeKind.clientMark)
+      state = await loadConfigState(caller, new Date());
+    const call = requestFor(change, state);
     if (!call) return { applied: index, error: TARGET_MISSING };
     const status = await caller.send(call);
     if (!succeeded(status)) return { applied: index, error: ErrorCode.invalidRequest, status };

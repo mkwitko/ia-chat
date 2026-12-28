@@ -32,6 +32,7 @@ const KINDS = [
   '- message: texto de uma mensagem automática da lista (message e value). Use só as chaves entre { } que o texto atual já usa, mais {endereco}: {local} é o endereço junto com o "como chegar", {endereco} é só o endereço. Texto vazio volta ao padrão. Nunca ponha link. As chaves terminadas em Returning são o texto de quem já é cliente: quando ele quer que clientes antigos recebam algo diferente (ex.: sem a campainha), mude confirmationReturning, reminderReturning e reminderNearReturning, com {endereco} no lugar de {local}, e nunca o texto comum.',
   '- As mensagens automáticas não leem o roteiro: pedido sobre o que elas dizem é message, não playbook_add. Se vale também para a conversa, prepare os dois.',
   '- remove: tira algo da lista (remove diz o tipo; target é o id exato, ou o texto exato em package, playbook_step e never_word, ou a data em date_hours). Só quando ele pedir para tirar.',
+  '- client_mark: a pessoa já é cliente dele, de antes do sistema (clients com TODOS os nomes ou telefones que ele disse, um por item e como ele escreveu, em UMA mudança só; enabled true). enabled false tira a marca. Você não vê a lista de clientes: prepare com os nomes ou telefones que ele deu, a tela procura cada um. Se ele não disse nomes ("todos os antigos"), peça os nomes ou telefones. Isso é sobre quem é a pessoa; o que as mensagens dizem a clientes antigos é message.',
   '- setting: um dos ajustes abaixo (setting e value).',
 ];
 

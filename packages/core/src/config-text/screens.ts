@@ -25,6 +25,7 @@ export const ConfigScreen = {
   area: 'area',
   assistant: 'assistant',
   preregistration: 'preregistration',
+  customers: 'customers',
 } as const;
 export type ConfigScreen = (typeof ConfigScreen)[keyof typeof ConfigScreen];
 
@@ -64,4 +65,5 @@ export const SCREEN_LINK: Readonly<Record<ConfigScreen, ScreenLink>> = {
   area: { label: 'Sua área', to: '/mais/consultorio/area' },
   assistant: { label: 'Assistente', to: '/mais/assistente' },
   preregistration: { label: 'Cadastro do paciente novo', to: '/mais/assistente/cadastro' },
+  customers: { label: 'Clientes', to: '/clientes' },
 };

@@ -24,6 +24,7 @@ export interface Fetched {
   preregistration: { fields: string[] };
   features: { features: FeatureState[] };
   discounts: { discounts: ConfigState['discounts'] };
+  clients: { clients: ConfigState['clients'] };
   reminders: { offsetsMinutes: number[] };
   weeklyReport: { enabled: boolean };
   autoMessages: {
@@ -53,6 +54,7 @@ export const PATH = {
   preregistration: '/api/assistant/preregistration',
   features: '/api/features',
   discounts: '/api/discounts',
+  clients: '/api/customers/returning',
   reminders: '/api/notifications/reminders',
   weeklyReport: '/api/notifications/weekly-report',
   autoMessages: '/api/notifications/auto-messages',

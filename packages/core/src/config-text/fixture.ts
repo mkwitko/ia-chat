@@ -49,6 +49,7 @@ export const EMPTY_ACCOUNT: ConfigState = {
     enabled: false,
   })),
   discounts: [],
+  clients: [],
   messages: {
     reminderOffsets: [DAY],
     returnAfterDays: 30,
@@ -105,4 +106,5 @@ export const BLANK_CHANGE: Omit<Raw, 'kind'> = {
   condition: null,
   remove: null,
   target: null,
+  clients: null,
 };

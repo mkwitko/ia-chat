@@ -75,6 +75,8 @@ const REQUESTS: {
   place_add: ({ name, address }) => post('/api/locations', { name, address }),
   date_hours: dateHours,
   on_request: onRequest,
+  client_mark: ({ contactId, returning }) =>
+    put('/api/customers/returning', { contactId, returning }),
   remove: ({ what, target }, state) => removeRequest(what, target, state),
 };
 
