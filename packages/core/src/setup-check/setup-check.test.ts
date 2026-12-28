@@ -32,7 +32,6 @@ const ready: SetupSnapshot = {
   knowledge: [],
   hours: [{ startMinute: MINUTE_8H, endMinute: MINUTE_18H }],
   calendarError: false,
-  healthArea: true,
 };
 
 const codes = (snapshot: Partial<SetupSnapshot>) =>
@@ -105,10 +104,9 @@ describe('checkSetup', () => {
     expect(codes({ calendarError: true })).toEqual([SetupIssueCode.calendarError]);
   });
 
-  it('warns a health area without a first-visit service', () => {
-    const services = [{ ...service, name: 'Sessão' }];
-    expect(codes({ services })).toEqual([SetupIssueCode.firstVisitMissing]);
-    expect(codes({ services, healthArea: false })).toEqual([]);
+  // H-278: one "Atendimento" for everyone is a complete setup.
+  it('a service with any name is enough: no separate first visit is asked for', () => {
+    expect(codes({ services: [{ ...service, name: 'Atendimento' }] })).toEqual([]);
   });
 
   it('lists blockers first, and the first blocker is what stops the activation', () => {

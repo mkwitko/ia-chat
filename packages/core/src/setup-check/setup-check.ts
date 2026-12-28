@@ -19,7 +19,6 @@ export const SetupIssueCode = {
   knowledgeTime: 'knowledge_time',
   healthPreparation: 'health_preparation',
   calendarError: 'calendar_error',
-  firstVisitMissing: 'first_visit_missing',
 } as const;
 export type SetupIssueCode = (typeof SetupIssueCode)[keyof typeof SetupIssueCode];
 
@@ -73,14 +72,10 @@ export interface SetupSnapshot {
   /** Weekly hours as minutes of the day. */
   hours: readonly { startMinute: number; endMinute: number }[];
   calendarError: boolean;
-  /** The area's policy is a health one (spec 11). */
-  healthArea: boolean;
 }
 
 const DAY_NOTICE_MINUTES = 1_440;
 const MINUTES_PER_HOUR = 60;
-/** Same reading as the first-visit gate (packages/agent first-visit.ts, H-118). */
-const FIRST_VISIT_SERVICE = /primeir|avalia|inicial/i;
 const TIME_PARTS = ':';
 
 const blocker = (code: SetupIssueCode, fix: FixTarget, text: string): SetupIssue => ({
@@ -117,21 +112,14 @@ function blockers(snapshot: SetupSnapshot): SetupIssue[] {
 }
 
 function serviceWarnings(snapshot: SetupSnapshot): SetupIssue[] {
-  const { zeroPrice, healthPreparation, firstVisitMissing } = SetupIssueCode;
+  const { zeroPrice, healthPreparation } = SetupIssueCode;
   const free = snapshot.services.filter((service) => service.priceCents === 0);
   const health = snapshot.services.filter((service) => service.preparationMentionsHealth);
-  const noFirstVisit =
-    snapshot.healthArea &&
-    snapshot.services.length > 0 &&
-    !snapshot.services.some((service) => FIRST_VISIT_SERVICE.test(service.name));
   return [
     ...free.map((one) => warning(zeroPrice, FixTarget.services, Copy.zeroPrice(one.name))),
     ...health.map((one) =>
       warning(healthPreparation, FixTarget.services, Copy.healthPreparation(one.name)),
     ),
-    ...(noFirstVisit
-      ? [warning(firstVisitMissing, FixTarget.services, Copy.firstVisitMissing)]
-      : []),
   ];
 }
 

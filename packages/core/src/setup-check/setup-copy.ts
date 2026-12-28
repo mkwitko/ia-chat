@@ -20,6 +20,4 @@ export const SetupCopy = {
     `O preparo de “${name}” fala de saúde. O assistente não dá orientação de saúde: deixe só a parte prática.`,
   calendarError:
     'O Google Agenda precisa ser conectado de novo para o assistente ver seus horários.',
-  firstVisitMissing:
-    'Sua área costuma começar por uma primeira consulta. Cadastre esse serviço (por exemplo, “Avaliação inicial”) para o assistente oferecer a quem vem pela primeira vez.',
 } as const;
