@@ -28,8 +28,14 @@ const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
 const day = toLocalIso(new Date(Date.now() + 2 * DAY_MS), 'America/Sao_Paulo').slice(0, 10);
 const at = (time: string) => new Date(`${day}T${time}:00-03:00`);
-const NO: Decision = { agreed: false, appointmentId: null, date: null, time: null };
-const YES: Decision = { agreed: true, appointmentId: null, date: day, time: '09:00' };
+const NO: Decision = { agreed: false, appointmentId: null, date: null, time: null, attendee: null };
+const YES: Decision = {
+  agreed: true,
+  appointmentId: null,
+  date: day,
+  time: '09:00',
+  attendee: null,
+};
 
 let tenantId = '';
 let conversationId = '';
@@ -95,10 +101,13 @@ function book(
 
 const fake = (decision: Decision) => vi.fn<ChatDecider>(() => Promise.resolve(decision));
 const tell = vi.fn();
-async function run(decide: ChatDecider, calendar?: CalendarResolver) {
+async function run(decide: ChatDecider, calendar?: CalendarResolver, flagged = false) {
   tell.mockClear();
   const target = { tenantId, conversationId, at: armedAt };
-  return runChatReschedule({ db, decide, tell, calendar }, target);
+  return runChatReschedule(
+    { db, decide, tell, calendar, health: () => () => Promise.resolve(flagged) },
+    target,
+  );
 }
 const live = () =>
   inTenant((tx) =>
@@ -119,7 +128,7 @@ function google(events: TitledInterval[]) {
     delete: write,
   };
   const link = { provider, calendarId: 'primary', onFailure: () => Promise.resolve() };
-  return () => Promise.resolve(() => link);
+  return Object.assign(() => Promise.resolve(() => link), { write });
 }
 const event = (title: string, time: string): TitledInterval => ({
   id: 'evento1',
@@ -143,6 +152,28 @@ describe('a visit agreed in the chat with none booked (H-265)', () => {
     expect(await live()).toEqual([]);
     await say(MessageAuthor.human, 'até quinta às 9h');
     expect(await run(fake(YES))).toBe(NOTHING);
+  });
+
+  it('for someone else: their name goes to the visit and to Google (H-275)', async () => {
+    await say(MessageAuthor.human, 'Qual o nome dele?');
+    await say(MessageAuthor.patient, 'Pedro');
+    const calendar = google([]);
+    await run(fake({ ...YES, attendee: 'Pedro' }), calendar);
+    expect(await live()).toMatchObject([{ contactId: ids.contactId, attendeeName: 'Pedro' }]);
+    const summary = 'Atendimento — Pedro (marcado por Júlia Teste)';
+    expect(calendar.write).toHaveBeenCalledWith(
+      expect.objectContaining({ event: expect.objectContaining({ summary }) as unknown }),
+    );
+  });
+
+  it.each([
+    ['never written in the conversation', 'Marcos', false],
+    ['the contact own name', 'Júlia', false],
+    ['flagged as health information', 'Pedro', true],
+  ])('a name %s is not stored, the visit is', async (_why, attendee, flagged) => {
+    await say(MessageAuthor.patient, 'Aqui é a Júlia, é para o Pedro');
+    await run(fake({ ...YES, attendee }), undefined, flagged);
+    expect(await live()).toMatchObject([{ attendeeName: null }]);
   });
 
   it('nothing agreed, or no hour said: nothing is booked', async () => {

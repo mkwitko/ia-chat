@@ -47,16 +47,24 @@ const gateway = createAiGateway({
 });
 const decide = gatewayDecider(gateway);
 
-async function run({ said, gap = HOUR, appointments = [VISIT], moves }: Case): Promise<boolean> {
+async function run({
+  said,
+  gap = HOUR,
+  appointments = [VISIT],
+  moves,
+  attendee,
+}: Case): Promise<boolean> {
   const lines: ChatLine[] = said.map(([author, text], index) => ({
     author,
     text,
     at: new Date(NOW.getTime() - (JUST_NOW + gap * (said.length - 1 - index)) * MS_PER_MINUTE),
   }));
   const input = { tenantId: 'lab', timezone: TIMEZONE, now: NOW, appointments, lines };
-  const move = acceptable(await decide(input), { ...input, contactId: 'lab', tried: new Set() });
+  const decision = await decide(input);
+  const move = acceptable(decision, { ...input, contactId: 'lab', tried: new Set() });
   const right = moves === null ? move === null : move?.startsAt.getTime() === Date.parse(moves);
   const whose = appointments.at(-1)?.id ?? null;
+  if (move && decision.attendee !== (attendee ?? null)) return false;
   return right && (move === null || move.appointmentId === whose);
 }
 

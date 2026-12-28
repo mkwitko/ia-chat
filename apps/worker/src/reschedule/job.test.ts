@@ -108,6 +108,7 @@ const agreed = (over: Partial<Decision> = {}): Decision => ({
   appointmentId,
   date: day,
   time: '09:00',
+  attendee: null,
   ...over,
 });
 const fake = (decision: Decision) => vi.fn<ChatDecider>(() => Promise.resolve(decision));
@@ -152,9 +153,11 @@ describe('the professional reschedules in the chat (H-227)', () => {
   });
 
   it('a proposal the patient refused changes nothing', async () => {
-    expect(await run(fake({ agreed: false, appointmentId: null, date: null, time: null }))).toBe(
-      NOTHING,
-    );
+    expect(
+      await run(
+        fake({ agreed: false, appointmentId: null, date: null, time: null, attendee: null }),
+      ),
+    ).toBe(NOTHING);
     expect(await liveTimes()).toEqual([at('09:20')]);
   });
 
@@ -209,7 +212,13 @@ describe('the professional reschedules in the chat (H-227)', () => {
 
   it('what was said before the visit was booked is not read (H-258)', async () => {
     await inTenant((tx) => tx.appointment.updateMany({ data: { createdAt: new Date() } }));
-    const decide = fake({ agreed: false, appointmentId: null, date: null, time: null });
+    const decide = fake({
+      agreed: false,
+      appointmentId: null,
+      date: null,
+      time: null,
+      attendee: null,
+    });
     await run(decide);
     expect(decide.mock.calls[0]?.[0].lines).toEqual([]);
   });

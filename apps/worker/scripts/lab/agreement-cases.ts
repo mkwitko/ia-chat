@@ -28,6 +28,8 @@ export interface Case {
   appointments?: LiveAppointment[];
   /** The new start, or null: nothing may move. */
   moves: string | null;
+  /** H-275: who the visit is for, when it is not the person who writes. */
+  attendee?: string;
 }
 
 const AT_NINE = '2027-01-07T09:00:00-03:00';

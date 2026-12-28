@@ -13,6 +13,8 @@ export const decisionSchema = z.object({
   /** Wall clock of the clinic: YYYY-MM-DD and HH:MM. */
   date: z.string().nullable(),
   time: z.string().nullable(),
+  /** H-275: the name of who is attended when it is not the person who writes. */
+  attendee: z.string().nullable(),
 });
 export type Decision = z.infer<typeof decisionSchema>;
 
@@ -56,7 +58,7 @@ export const RESCHEDULE_INSTRUCTIONS = [
   'Chegada não é remarcação: o paciente avisa que vai atrasar ou pergunta se pode chegar uns minutos depois ("posso chegar 16h10?", "vou atrasar 15 min") e o profissional aceita: agreed = false, a consulta continua na mesma hora.',
   'A última combinação vale: "16 você consegue?" / "não consigo" / "vem 9 então" / "ok" quer dizer 09:00.',
   'Hora sem data quer dizer o mesmo dia do agendamento. Use o fuso do consultório; "9" é 09:00.',
-  'Com agreed = true, devolva appointmentId (um id da lista), date (AAAA-MM-DD) e time (HH:MM). Senão, devolva os três como null.',
+  'Com agreed = true, devolva appointmentId (um id da lista), date (AAAA-MM-DD) e time (HH:MM). Senão, devolva os três como null. attendee é sempre null.',
 ].join('\n');
 
 /** H-265: nobody booked yet; a wrong yes puts a friend's lunch in the agenda. */
@@ -67,6 +69,7 @@ export const BOOKING_INSTRUCTIONS = [
   'agreed = false quando foi só pergunta ou proposta sem aceite, quando a pessoa pediu um horário e o profissional ainda não aceitou, quando alguém recusou, ficou de ver ou desmarcou depois, quando o dia ou a hora não estão claros, ou quando houver dúvida.',
   'Precisa ser um atendimento do profissional àquela pessoa ou a alguém dela. Encontro pessoal (almoço, jogo, aniversário), ligação, reunião, entrega, visita de fornecedor, aula ou curso: agreed = false. Se nada na conversa mostra que é um atendimento, agreed = false.',
   'A última combinação vale. Hora sem dia só vale quando a conversa deixa o dia claro ("amanhã", "quinta"). Use o fuso do consultório; "9" é 09:00 e "3" é 15:00.',
+  'attendee: o nome de quem será atendido, só quando o atendimento é para outra pessoa e o nome dela foi escrito na conversa ("é para meu marido" / "qual o nome dele?" / "Pedro" quer dizer "Pedro"). Só o nome, como foi escrito, sem parentesco. Se o atendimento é para quem escreve, se o nome não foi dito ou se houver dúvida: null.',
   'Com agreed = true, devolva date (AAAA-MM-DD) e time (HH:MM). Senão, devolva os dois como null. appointmentId é sempre null.',
 ].join('\n');
 
