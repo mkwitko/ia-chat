@@ -47,6 +47,7 @@ export const ConfigChatCopy = defineMessages({
     apply: 'Aplicar',
     discard: 'Descartar',
     appliedBadge: 'Aplicado',
+    seeIn: (screen: string) => `Ver em ${screen}`,
     discardedBadge: 'Descartado',
     applyFailed: 'Não deu para aplicar tudo.',
     applyFailedHint: 'Confira nas telas o que já mudou e peça de novo por aqui.',

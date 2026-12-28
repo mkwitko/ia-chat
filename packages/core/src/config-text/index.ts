@@ -10,6 +10,7 @@ export * from './chat-guard.ts';
 export * from './settings.ts';
 export * from './feature-labels.ts';
 export * from './spelled.ts';
+export { changeLink } from './change-screen.ts';
 export { MESSAGE_KEYS, MESSAGE_TITLE, messageNow } from './message-texts.ts';
 export { discountText } from './removable.ts';
 export type * from './state.ts';

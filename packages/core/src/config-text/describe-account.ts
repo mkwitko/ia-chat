@@ -40,6 +40,9 @@ const REMOVE_TITLE: Readonly<Record<Removable, string>> = {
   [Removable.dateHours]: 'Remover horário especial',
 };
 
+const othersKept = (count: number): string =>
+  count === 0 ? 'nenhuma orientação' : `${String(count)} no roteiro, que continuam`;
+
 function setting({ key, value }: Of<'setting'>, state: ConfigState): Described {
   const def = settingOf(key);
   const after = `${def.show(value)}${def.note?.(state) ?? ''}`;
@@ -98,9 +101,10 @@ const ACCOUNT_DESCRIBE: {
     before: messageNow(key, state),
     after: text || messageCleared(key, state),
   }),
-  playbook_add: ({ text }) => ({
-    title: 'Orientação ao assistente',
-    before: 'nenhuma',
+  // The others stay: "nenhuma" read as if the roteiro were empty.
+  playbook_add: ({ text }, { playbook }) => ({
+    title: 'Nova orientação no roteiro do assistente',
+    before: othersKept(playbook.length),
     after: text,
   }),
   service_detail: serviceDetail,

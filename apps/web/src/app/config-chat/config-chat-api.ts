@@ -19,6 +19,8 @@ export interface ProposedChange {
   title: string;
   before: string;
   after: string;
+  /** The screen where the change shows up (H-280). */
+  link: ScreenLink;
 }
 export interface ChatReply {
   reply: string;
