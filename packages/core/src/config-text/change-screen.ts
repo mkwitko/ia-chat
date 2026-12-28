@@ -4,6 +4,7 @@ import { isClientChange } from './change-client.ts';
 import { ChangeKind, ProfileField, type Change } from './change.ts';
 import { isVisitChange, type VisitChange } from './change-visit.ts';
 import { visitDay } from './visit-cards.ts';
+import type { EditKey } from './edits.ts';
 import { clientLabel } from './client-find.ts';
 import { ConfigScreen, SCREEN_LINK, type ScreenLink } from './screens.ts';
 import type { SettingKey } from './settings.ts';
@@ -45,6 +46,28 @@ const SETTING_SCREEN: Readonly<Record<SettingKey, ConfigScreen>> = {
   returnAfterDays: S.autoMessages,
   reviewDelayHours: S.autoMessages,
   leadFollowUpDays: S.autoMessages,
+  specialty: S.area,
+  anamnesis: S.anamnesis,
+  anamnesisWhen: S.anamnesis,
+  reactivationDays: S.autoMessages,
+  usageCap: S.usage,
+};
+
+const EDIT_SCREEN: Readonly<Record<EditKey, ConfigScreen>> = {
+  packageName: S.packages,
+  packagePrice: S.packages,
+  packageSessions: S.packages,
+  discountPercent: S.discounts,
+  discountPrice: S.discounts,
+  discountCondition: S.discounts,
+  discountActive: S.discounts,
+  placeName: S.address,
+  placeAddress: S.address,
+  placeArrival: S.address,
+  playbookText: S.playbook,
+  playbookActive: S.playbook,
+  faqQuestion: S.knowledge,
+  professionalName: S.professionals,
 };
 
 const FEATURE_SCREEN: Readonly<Record<Feature, ConfigScreen>> = {
@@ -78,6 +101,8 @@ const REMOVED_FROM: Readonly<Record<Removable, ConfigScreen>> = {
   [Removable.package]: S.packages,
   [Removable.playbookStep]: S.playbook,
   [Removable.neverWord]: S.tone,
+  [Removable.toneExample]: S.tone,
+  [Removable.toneExpression]: S.tone,
   [Removable.dateHours]: S.timeOff,
   [Removable.unanswered]: S.knowledge,
 };
@@ -115,6 +140,8 @@ const SCREEN_OF: {
   visit_cancel: S.agenda,
   visit_mark: S.agenda,
   waitlist_leave: S.agenda,
+  edit: ({ field }) => EDIT_SCREEN[field],
+  who_does: S.professionalServices,
   remove: ({ what }) => REMOVED_FROM[what],
 };
 

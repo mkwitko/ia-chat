@@ -57,6 +57,7 @@ export const ConfigChatCopy = defineMessages({
     discardedBadge: 'Descartado',
     applyFailed: 'Não deu para aplicar tudo.',
     timeTakenHint: 'Um horário acabou de ser ocupado ou reservado. Peça outro por aqui.',
+    busyHint: 'Está em uso ou em análise na Meta, por isso não muda agora.',
     applyFailedHint: 'Confira nas telas o que já mudou e peça de novo por aqui.',
     failed: 'Não consegui responder agora. Tente de novo em instantes ou use as telas.',
     locked: 'A conversa volta quando você ligar o assistente ou escolher um plano.',

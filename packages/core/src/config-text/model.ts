@@ -126,7 +126,21 @@ function timeOff(raw: Raw, { state }: Ctx): Change | null {
   };
 }
 
-function faq(raw: Raw, { text, state }: Ctx): Change | null {
+/** Only the question changes: the model asks for it as an answer now and then (H-288). */
+function faqQuestion({ kind, knowledgeId, question, answer }: Raw, { text, state }: Ctx) {
+  const known = state.knowledge.find((item) => item.id === knowledgeId);
+  if (kind !== ChangeKind.faqEdit || !known || !question || question === known.question)
+    return null;
+  const kept = !answer || answer === known.answer;
+  return kept && digitsBacked(question, text)
+    ? ({ kind: ChangeKind.edit, field: 'faqQuestion', target: known.id, value: question } as const)
+    : null;
+}
+
+function faq(raw: Raw, ctx: Ctx): Change | null {
+  const { text, state } = ctx;
+  const renamed = faqQuestion(raw, ctx);
+  if (renamed) return renamed;
   if (!raw.answer || !digitsBacked(raw.answer, text)) return null;
   if (raw.kind === ChangeKind.faqAdd) {
     if (!raw.question) return null;

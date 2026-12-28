@@ -26,7 +26,10 @@ import { CardState, decisionOf, keepDecision } from './chat-session';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
 /** Mirrors apps/api/src/config-text/routes.ts. */
-const TIME_TAKEN = 'time_taken';
+const HINTS: Readonly<Record<string, string>> = {
+  time_taken: Copy.timeTakenHint,
+  busy: Copy.busyHint,
+};
 
 /** H-276: before and after in the conversation; nothing changes until "Aplicar". */
 export function ChangeCard({ data }: Readonly<{ data: ChangeCardData }>) {
@@ -124,8 +127,8 @@ function useApply(choice: ChangeChoice, onApplied: () => void) {
       chat.thread.append({ role: Role.assistant, content, startRun: false });
     },
     onError: (error) => {
-      const taken = error instanceof ApiError && error.code === TIME_TAKEN;
-      notifyError(Copy.applyFailed, taken ? Copy.timeTakenHint : Copy.applyFailedHint);
+      const code = error instanceof ApiError ? error.code : undefined;
+      notifyError(Copy.applyFailed, HINTS[code ?? ''] ?? Copy.applyFailedHint);
     },
   });
 }

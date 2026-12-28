@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createDb, SetupFee, TenantStatus } from '@app/db';
 import { dbUsageStore, markedStore, Task } from '@app/ai';
 import { Feature, SETTING_KEYS, settingOf, type SettingKey } from '@app/core';
@@ -79,9 +80,25 @@ const SAMPLE: Record<SettingKey, string> = {
   reviewDelayHours: '5',
   leadFollowUpDays: '4',
   weeklyReport: 'off',
+  specialty: 'psicologia',
+  anamnesis: 'on',
+  anamnesisWhen: 'link_only',
+  reactivationDays: '90',
+  usageCap: '15000',
 };
 
 describe('apply', () => {
+  beforeAll(async () => {
+    const questions = [{ text: 'O que você espera?', kind: 'text', options: [], enabled: true }];
+    const url = '/api/assistant/anamnesis';
+    const payload = { enabled: false, trigger: 'after_first_booking', questions };
+    const saved = await ctx.app.inject({ method: 'PUT', url, headers: { cookie }, payload });
+    expect(saved.statusCode).toBe(200);
+    expect(await apply({ kind: 'feature', feature: 'reactivation', enabled: true })).toEqual({
+      applied: 1,
+    });
+  });
+
   it.each(SETTING_KEYS)('setting %s is saved and read back', async (key) => {
     const value = SAMPLE[key];
     expect(await apply({ kind: 'setting', key, value })).toEqual({ applied: 1 });
@@ -148,6 +165,95 @@ describe('apply', () => {
     },
     SLOW_MS,
   );
+});
+
+describe('edits of what is already there (H-288)', () => {
+  it(
+    'each one goes in through its own route and reads back',
+    async () => {
+      await apply(
+        { kind: 'service_add', name: 'Sessão', priceCents: 20_000, durationMinutes: 45 },
+        { kind: 'service_add', name: 'Avaliação', priceCents: 30_000, durationMinutes: 60 },
+        { kind: 'package_add', name: 'Pacote', priceCents: 80_000, sessions: 5 },
+        { kind: 'discount_add', serviceId: null, discount: 'percent', value: 10, condition: 'pix' },
+        { kind: 'place_add', name: 'Sala 2', address: 'Rua Fictícia, 20' },
+        { kind: 'playbook_add', text: 'Não pergunte o e-mail.' },
+        { kind: 'faq_add', question: 'Tem vaga?', answer: 'Tem.' },
+      );
+      const before = await state();
+      const [person] = before.professionals;
+      const [first, second] = before.services;
+      const target = {
+        package: 'Pacote',
+        discount: before.discounts[0]?.id,
+        place: before.places[0]?.id,
+        faq: before.knowledge[0]?.id,
+      };
+      const kind = 'edit';
+      const edit = (field: string, to: string | undefined, value: string) =>
+        ({ kind, field, target: to, value }) as const;
+      const changes = [
+        edit('packagePrice', target.package, '90000'),
+        edit('packageSessions', target.package, '6'),
+        edit('packageName', target.package, 'Pacote Novo'),
+        edit('discountPrice', target.discount, '2000'),
+        edit('discountCondition', target.discount, ''),
+        edit('discountActive', target.discount, 'off'),
+        edit('placeName', target.place, 'Sala 3'),
+        edit('placeAddress', target.place, 'Rua Fictícia, 30'),
+        edit('placeArrival', target.place, 'Portão azul'),
+        edit('playbookActive', 'Não pergunte o e-mail.', 'off'),
+        edit('playbookText', 'Não pergunte o e-mail.', 'Não peça o e-mail.'),
+        edit('faqQuestion', target.faq, 'Tem estacionamento?'),
+        edit('professionalName', person?.id, 'Dra. Nova'),
+        { kind: 'who_does', professionalId: person?.id, serviceId: second?.id, enabled: false },
+        { kind: 'tone', field: 'example', value: 'Oi! Tudo certo por aqui.' },
+        { kind: 'tone', field: 'signature', value: 'Dra. Nova' },
+      ];
+      expect(await apply(...changes)).toEqual({ applied: changes.length });
+      const now = await state();
+      expect(now.profile.businessProfile).toMatchObject({
+        packages: [{ name: 'Pacote Novo', priceCents: 90_000, sessions: 6 }],
+      });
+      expect(now.discounts[0]).toMatchObject({
+        kind: 'fixed',
+        value: 2_000,
+        condition: null,
+        active: false,
+      });
+      expect(now.places[0]).toMatchObject({
+        name: 'Sala 3',
+        address: 'Rua Fictícia, 30',
+        arrivalInstructions: 'Portão azul',
+      });
+      expect(now.playbook).toEqual([{ text: 'Não peça o e-mail.', enabled: false }]);
+      expect(now.knowledge[0]).toMatchObject({ question: 'Tem estacionamento?', answer: 'Tem.' });
+      expect(now.professionals[0]).toMatchObject({ name: 'Dra. Nova', serviceIds: [first?.id] });
+      expect(now.tone.examples).toContain('Oi! Tudo certo por aqui.');
+      expect(now.tone.answers.signatureName).toBe('Dra. Nova');
+    },
+    SLOW_MS,
+  );
+});
+
+it('the versions Meta approves are there only on the official WhatsApp (H-288)', async () => {
+  const official = async () =>
+    (await state()).messages.texts.filter(({ key }) => key.startsWith('official_'));
+  expect(await official()).toEqual([]);
+  await ctx.db.withTenant(tenantId, (tx) =>
+    tx.channel.create({
+      data: {
+        tenantId,
+        kind: 'cloud_api',
+        status: 'connected',
+        wabaId: `waba-${randomUUID()}`,
+        accessTokenEnc: 'ficticio',
+      },
+    }),
+  );
+  const now = await official();
+  expect(now.map(({ key }) => key)).toContain('official_reminder');
+  expect(now.every(({ defaultText }) => defaultText.length > 0)).toBe(true);
 });
 
 describe('the chat, the free trial (H-266) and its 200 messages (H-279)', () => {

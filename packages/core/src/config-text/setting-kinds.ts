@@ -18,6 +18,9 @@ export interface SettingDef {
   request: (value: string, state: ConfigState) => ApiRequest;
   /** What else saving does, shown with the new value. */
   note?: ((state: ConfigState) => string) | undefined;
+  noteFor?: ((value: string) => string) | undefined;
+  /** False when the account cannot take this setting yet: only its screen can. */
+  ready?: ((state: ConfigState) => boolean) | undefined;
 }
 
 type Save = SettingDef['request'];

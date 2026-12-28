@@ -1,4 +1,5 @@
 import {
+  officialKey,
   parsePlaybook,
   type AgendaExceptions,
   type ConfigState,
@@ -31,12 +32,19 @@ function timeOffText({ startsAt, endsAt, reason }: TimeOff, timezone: string): s
 function agendasOf(caller: ApiCaller, professionals: { id: string; name: string }[]) {
   return Promise.all(
     professionals.map(async ({ id, name }): Promise<ProfessionalAgenda> => {
-      const [hours, exceptions] = (await Promise.all([
+      const [hours, exceptions, { serviceIds }] = (await Promise.all([
         caller.get(`/api/availability?professionalId=${id}`),
         caller.get(`/api/availability/exceptions?professionalId=${id}`),
-      ])) as [Fetched['availability'], AgendaExceptions];
+        caller.get(`/api/professionals/${id}/services`),
+      ])) as [Fetched['availability'], AgendaExceptions, { serviceIds: string[] }];
       const { weekdays, dates, overrides } = exceptions;
-      return { id, name, rules: hours.rules, exceptions: { weekdays, dates, overrides } };
+      return {
+        id,
+        name,
+        serviceIds,
+        rules: hours.rules,
+        exceptions: { weekdays, dates, overrides },
+      };
     }),
   );
 }
@@ -114,16 +122,40 @@ async function assistantOf(read: Read) {
   };
 }
 
-async function messagesOf(read: Read): Promise<ConfigState['messages']> {
-  const [reminders, report, auto, returnAlert, review, lead, recovery] = await Promise.all([
-    read('reminders'),
-    read('weeklyReport'),
-    read('autoMessages'),
-    read('returnAlert'),
-    read('reviewRequest'),
-    read('leadFollowUp'),
-    read('recovery'),
+async function accountOf(read: Read) {
+  const [{ specialty }, { enabled, trigger, questions }, reactivation, usage] = await Promise.all([
+    read('onboarding'),
+    read('anamnesis'),
+    read('reactivation'),
+    read('usage'),
   ]);
+  return {
+    specialty,
+    anamnesis: { enabled, trigger, questions },
+    reactivationDays: reactivation.inactiveDays ?? null,
+    usageCapCents: usage.capCents,
+  };
+}
+
+const officialTexts = ({ available, messages }: Fetched['official']) =>
+  (available ? messages : []).map(({ kind, custom, currentText, defaultText }) => ({
+    key: officialKey(kind),
+    custom: custom ? currentText : null,
+    defaultText,
+  }));
+
+async function messagesOf(read: Read): Promise<ConfigState['messages']> {
+  const [reminders, report, auto, returnAlert, review, lead, recovery, official] =
+    await Promise.all([
+      read('reminders'),
+      read('weeklyReport'),
+      read('autoMessages'),
+      read('returnAlert'),
+      read('reviewRequest'),
+      read('leadFollowUp'),
+      read('recovery'),
+      read('official'),
+    ]);
   const { days, text, defaultText } = lead;
   return {
     reminderOffsets: reminders.offsetsMinutes,
@@ -137,6 +169,7 @@ async function messagesOf(read: Read): Promise<ConfigState['messages']> {
         custom: one.custom,
         defaultText: one.defaultText,
       })),
+      ...officialTexts(official),
       { key: 'lead', custom: text, defaultText },
       ...recovery.reasons.map((one) => ({
         key: `recovery_${one.reason}` as const,
@@ -149,11 +182,12 @@ async function messagesOf(read: Read): Promise<ConfigState['messages']> {
 
 export async function loadConfigState(caller: ApiCaller, now: Date): Promise<ConfigState> {
   const read: Read = async (path) => (await caller.get(PATH[path])) as Fetched[typeof path];
-  const [business, agenda, assistant, messages] = await Promise.all([
+  const [business, agenda, assistant, account, messages] = await Promise.all([
     businessOf(read),
     agendaOf(caller, read, now),
     assistantOf(read),
+    accountOf(read),
     messagesOf(read),
   ]);
-  return { ...business, ...agenda, ...assistant, messages };
+  return { ...business, ...agenda, ...assistant, ...account, messages };
 }

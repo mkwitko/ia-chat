@@ -1,4 +1,10 @@
-import type { AutoMessageKind, ConfigState, FeatureState, RecoveryReason } from '@app/core';
+import type {
+  AutoMessageKind,
+  ConfigState,
+  FeatureState,
+  RecoveryReason,
+  TemplateKind,
+} from '@app/core';
 
 // H-277: the answers of the GET routes the settings chat reads (state.ts), and their addresses.
 
@@ -26,6 +32,16 @@ export interface Fetched {
   playbook: { steps: unknown };
   preregistration: { fields: string[] };
   features: { features: FeatureState[] };
+  onboarding: { specialty: string | null };
+  anamnesis: ConfigState['anamnesis'];
+  /** Refused (no field) while the feature is off. */
+  reactivation: { inactiveDays?: number };
+  usage: { capCents: number | null };
+  /** Meta's templates: `available` only on the official WhatsApp. */
+  official: {
+    available: boolean;
+    messages: { kind: TemplateKind; custom: boolean; currentText: string; defaultText: string }[];
+  };
   discounts: { discounts: ConfigState['discounts'] };
   clients: { clients: ConfigState['clients'] };
   visits: Pick<ConfigState, 'visits' | 'waitlist'>;
@@ -57,6 +73,11 @@ export const PATH = {
   playbook: '/api/assistant/playbook',
   preregistration: '/api/assistant/preregistration',
   features: '/api/features',
+  onboarding: '/api/onboarding',
+  anamnesis: '/api/assistant/anamnesis',
+  reactivation: '/api/reactivation',
+  usage: '/api/usage',
+  official: '/api/notifications/message-templates',
   discounts: '/api/discounts',
   clients: '/api/customers/returning',
   visits: '/api/agenda/visits',

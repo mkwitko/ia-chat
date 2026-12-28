@@ -1,5 +1,14 @@
-import { BookingInvite, EmojiUse, Formality, ReplyLength } from '../tone/tone.ts';
+import {
+  BookingInvite,
+  EmojiUse,
+  Formality,
+  OutsideHours,
+  ReplyLength,
+  SignatureMode,
+  type ToneAnswers,
+} from '../tone/tone.ts';
 import { PlaceField, ToneField, type Change } from './change.ts';
+import { toneList, toneSignature } from './tone-lists.ts';
 import type { ConfigState } from './state.ts';
 
 // H-276: before and after of the kinds the settings chat added, in the owner's words (pt-BR).
@@ -14,6 +23,10 @@ const TONE_TITLE: Readonly<Record<ToneField, string>> = {
   [ToneField.greeting]: 'Cumprimento',
   [ToneField.farewell]: 'Despedida',
   [ToneField.neverWord]: 'Palavras que ele nunca usa',
+  [ToneField.outsideHours]: 'Fora do horário',
+  [ToneField.signature]: 'Assinatura no fim da mensagem',
+  [ToneField.expression]: 'Expressões que você usa',
+  [ToneField.example]: 'Novo exemplo de como você escreve',
 };
 const CHOICE_TEXT: Readonly<Record<string, string>> = {
   [Formality.formal]: 'formal',
@@ -25,6 +38,9 @@ const CHOICE_TEXT: Readonly<Record<string, string>> = {
   [ReplyLength.explained]: 'mais explicadas',
   [BookingInvite.proactive]: 'logo que a pessoa mostra interesse',
   [BookingInvite.onRequest]: 'só quando a pessoa pedir',
+  [OutsideHours.normal]: 'responde normalmente',
+  [OutsideHours.nextBusinessDay]: 'só diz que você responde no próximo dia de atendimento',
+  [SignatureMode.none]: 'sem assinatura',
 };
 
 export function place(change: Extract<Change, { kind: 'place' }>, state: ConfigState) {
@@ -38,20 +54,23 @@ export function place(change: Extract<Change, { kind: 'place' }>, state: ConfigS
 }
 
 export function tone(change: Extract<Change, { kind: 'tone' }>, state: ConfigState) {
-  const { answers } = state.tone;
-  const title = TONE_TITLE[change.field];
-  if (change.field === ToneField.neverWord) {
-    const before = answers.neverWords.join(', ');
-    return {
-      title,
-      before: before || EMPTY,
-      after: [before, change.value].filter(Boolean).join(', '),
-    };
+  const { field, value } = change;
+  const title = TONE_TITLE[field];
+  const list = toneList(field, state.tone);
+  if (field === ToneField.example) {
+    const count = list?.length ?? 0;
+    return { title, before: count ? `${String(count)}, que continuam` : EMPTY, after: value };
   }
-  const current = answers[change.field];
+  if (list) return { title, before: list.join(', ') || EMPTY, after: [...list, value].join(', ') };
+  const current = toneNow(field, state.tone.answers);
   return {
     title,
     before: CHOICE_TEXT[current] ?? (current || EMPTY),
-    after: CHOICE_TEXT[change.value] ?? change.value,
+    after: CHOICE_TEXT[value] ?? value,
   };
 }
+
+/** The other fields are one text each. */
+type OneText = Exclude<ToneField, 'neverWord' | 'expression' | 'example' | 'signature'>;
+const toneNow = (field: ToneField, answers: ToneAnswers): string =>
+  field === ToneField.signature ? toneSignature(answers) : answers[field as OneText];

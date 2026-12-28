@@ -7,12 +7,14 @@ import { SERVICE_DETAIL_MAX_CHARS } from '../profile/service-details.ts';
 import { Removable, ServiceDetail } from './change-account.ts';
 import { ClientField } from './change-client.ts';
 import type { Change } from './change.ts';
+import { EDIT_KEYS, editDef } from './edits.ts';
 import { MESSAGE_KEYS, messageAccepts } from './message-texts.ts';
 import type { Ctx, Raw } from './model.ts';
 import { digitsBacked, numberInText, priceInText } from './numbers.ts';
 import { exists } from './removable.ts';
 import { said, Switch } from './setting-kinds.ts';
 import { SETTING_KEYS, settingOf } from './settings.ts';
+import { serviceIdsAfter } from './who-does.ts';
 import { whose } from './whose.ts';
 import { windowsAreValid } from './windows.ts';
 
@@ -20,7 +22,10 @@ import { windowsAreValid } from './windows.ts';
 // numbers from the owner's words, ids and names from the owner's lists, doubt means no card.
 
 export const accountFields = {
-  professionalId: z.string().nullable().describe('de quem é a agenda: o id exato da lista'),
+  professionalId: z
+    .string()
+    .nullable()
+    .describe('de quem é a agenda ou o serviço: o id exato da lista'),
   setting: z.enum(SETTING_KEYS).nullable(),
   feature: z.enum(Feature).nullable(),
   message: z.enum(MESSAGE_KEYS).nullable(),
@@ -29,12 +34,13 @@ export const accountFields = {
     .string()
     .nullable()
     .describe(
-      'setting, message, playbook_add, service_detail, place_add, client_edit: o valor ou texto novo',
+      'setting, edit, message, playbook_add, service_detail, place_add, client_edit: o valor ou texto novo',
     ),
   percent: z.int().nullable().describe('discount_add em porcentagem'),
   sessions: z.int().nullable().describe('package_add, client_package: quantas sessões'),
   condition: z.string().nullable().describe('discount_add: a condição, nas palavras dele'),
   remove: z.enum(Removable).nullable(),
+  edit: z.enum(EDIT_KEYS).nullable().describe('edit: o campo que muda'),
   clients: z
     .array(z.string())
     .nullable()
@@ -46,15 +52,35 @@ export const accountFields = {
     .nullable()
     .describe('visit_book: o telefone de quem ainda não é cliente, como ele escreveu'),
   clientField: z.enum(ClientField).nullable().describe('client_edit: o que muda'),
-  target: z.string().nullable().describe('remove: o id exato, ou o texto exato se não tem id'),
+  target: z
+    .string()
+    .nullable()
+    .describe('remove, edit: o id exato, ou o texto exato se não tem id'),
 };
 
 type Build = (raw: Raw, ctx: Ctx) => Change | null;
 
-const setting: Build = ({ setting: key, value }, { text }) =>
-  key && value !== null && settingOf(key).accepts(value.trim(), text)
-    ? { kind: 'setting', key, value: value.trim() }
+const setting: Build = ({ setting: key, value }, { text, state }) => {
+  if (!key || value === null) return null;
+  const { ready, accepts } = settingOf(key);
+  const ok = (ready?.(state) ?? true) && accepts(value.trim(), text);
+  return ok ? { kind: 'setting', key, value: value.trim() } : null;
+};
+
+const edit: Build = ({ edit: field, target: named, value }, { text, state }) => {
+  if (!field || !named || value === null) return null;
+  const def = editDef(field);
+  const target = def.resolve(named, state);
+  return target !== undefined && def.accepts(value.trim(), text)
+    ? { kind: 'edit', field, target, value: value.trim() }
     : null;
+};
+
+const whoDoes: Build = ({ professionalId, serviceId, enabled }, { state }) => {
+  if (!professionalId || !serviceId || enabled === null) return null;
+  const change = { kind: 'who_does', professionalId, serviceId, enabled } as const;
+  return serviceIdsAfter(change, state) ? change : null;
+};
 
 const feature: Build = ({ feature: key, enabled }, { state }) => {
   const known = state.features.find((one) => one.feature === key);
@@ -140,5 +166,7 @@ export const ACCOUNT_BUILDERS = {
   place_add: placeAdd,
   date_hours: dateHours,
   on_request: onRequest,
+  edit,
+  who_does: whoDoes,
   remove,
 } as const satisfies Partial<Record<Change['kind'], Build>>;

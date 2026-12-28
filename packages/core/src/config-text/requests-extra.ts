@@ -1,6 +1,7 @@
 import { toneAnswersSchema } from '../tone/tone.ts';
-import { PlaceField, ToneField, type Change } from './change.ts';
+import { PlaceField, type Change } from './change.ts';
 import type { ApiRequest } from './requests.ts';
+import { toneWith } from './tone-lists.ts';
 import type { ConfigState } from './state.ts';
 
 export function placeRequest(
@@ -19,11 +20,8 @@ export function toneRequest(
   { field, value }: Extract<Change, { kind: 'tone' }>,
   { tone }: ConfigState,
 ): ApiRequest | null {
-  const changed =
-    field === ToneField.neverWord
-      ? { neverWords: [...tone.answers.neverWords, value] }
-      : { [field]: value };
-  const answers = toneAnswersSchema.safeParse({ ...tone.answers, ...changed });
+  const next = toneWith(field, value, tone);
+  const answers = toneAnswersSchema.safeParse(next.answers);
   if (!answers.success || !tone.professionalName) return null;
-  return { method: 'PUT', url: '/api/tone', payload: { ...tone, answers: answers.data } };
+  return { method: 'PUT', url: '/api/tone', payload: { ...next, answers: answers.data } };
 }

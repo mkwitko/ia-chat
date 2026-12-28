@@ -2,7 +2,14 @@ import * as z from 'zod';
 import { agendaChanges, BUSINESS_CHANGES } from './change-account.ts';
 import { CLIENT_CHANGES } from './change-client.ts';
 import { VISIT_CHANGES } from './change-visit.ts';
-import { BookingInvite, EmojiUse, Formality, ReplyLength, TONE_LIMITS } from '../tone/tone.ts';
+import {
+  BookingInvite,
+  EmojiUse,
+  Formality,
+  OutsideHours,
+  ReplyLength,
+  TONE_LIMITS,
+} from '../tone/tone.ts';
 
 // Research 09 #21 (H-109), "Configurar falando": the typed changes a sentence of the owner can
 // become. This is the contract between the proposal, the panel and "Aplicar"; applying runs the
@@ -32,6 +39,9 @@ export const ChangeKind = {
   dateHours: 'date_hours',
   onRequest: 'on_request',
   remove: 'remove',
+  // H-288: a field of something already registered, and who performs each service.
+  edit: 'edit',
+  whoDoes: 'who_does',
   // H-284: "Já é meu cliente", one change per client.
   clientMark: 'client_mark',
   // H-286: the rest of a client's file.
@@ -54,7 +64,7 @@ export type ProfileField = (typeof ProfileField)[keyof typeof ProfileField];
 export const PlaceField = { address: 'address', arrival: 'arrival' } as const;
 export type PlaceField = (typeof PlaceField)[keyof typeof PlaceField];
 
-/** The tone answers the chat may change; the example messages stay on their screen. */
+/** The tone answers the chat may change. */
 export const ToneField = {
   formality: 'formality',
   emoji: 'emoji',
@@ -63,6 +73,12 @@ export const ToneField = {
   greeting: 'greeting',
   farewell: 'farewell',
   neverWord: 'neverWord',
+  outsideHours: 'outsideHours',
+  /** The name at the end of each message; `none` stops signing. */
+  signature: 'signature',
+  /** H-288: something the owner always says, and a whole message in their own words. */
+  expression: 'expression',
+  example: 'example',
 } as const;
 export type ToneField = (typeof ToneField)[keyof typeof ToneField];
 
@@ -72,11 +88,15 @@ export const TONE_CHOICES: Readonly<Partial<Record<ToneField, readonly string[]>
   [ToneField.emoji]: Object.values(EmojiUse),
   [ToneField.length]: Object.values(ReplyLength),
   [ToneField.bookingInvite]: Object.values(BookingInvite),
+  [ToneField.outsideHours]: Object.values(OutsideHours),
 };
 export const TONE_TEXT_LIMIT: Readonly<Partial<Record<ToneField, number>>> = {
   [ToneField.greeting]: TONE_LIMITS.short,
   [ToneField.farewell]: TONE_LIMITS.short,
   [ToneField.neverWord]: TONE_LIMITS.word,
+  [ToneField.signature]: TONE_LIMITS.name,
+  [ToneField.expression]: TONE_LIMITS.word,
+  [ToneField.example]: TONE_LIMITS.example,
 };
 
 export const MAX_CHANGES = 10;
@@ -157,7 +177,7 @@ export const changeSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal(ChangeKind.tone),
     field: z.enum(Object.values(ToneField)),
-    value: z.string().trim().min(1).max(MAX_NAME),
+    value: z.string().trim().min(1).max(TONE_LIMITS.example),
   }),
   ...CLIENT_CHANGES,
   ...VISIT_CHANGES,

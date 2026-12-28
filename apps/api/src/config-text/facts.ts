@@ -2,9 +2,10 @@ import {
   discountText,
   FEATURE_LABEL,
   formatReais,
-  MESSAGE_TITLE,
+  messageTitle,
   parseBusinessProfile,
   SETTING_KEYS,
+  SignatureMode,
   settingOf,
   type AgendaExceptions,
   type ConfigGap,
@@ -38,18 +39,28 @@ function exceptionsOf({ weekdays, dates, overrides }: AgendaExceptions): string 
   return `Sob consulta: ${onRequest.join(', ') || NONE}. Datas com horário próprio: ${special.join('; ') || NONE}`;
 }
 
+/** An empty list means every service (H-45). */
+function servicesOf({ serviceIds }: ConfigState['professionals'][number], state: ConfigState) {
+  const names = state.services.filter(({ id }) => serviceIds.includes(id)).map(({ name }) => name);
+  return `Serviços que faz: ${names.join(', ') || 'todos'}`;
+}
+
 function agendaFacts(state: ConfigState): string {
   const each = state.professionals.map((one) => {
     const who = `Agenda de ${one.name} (id ${one.id})`;
-    return `${who}:\n${hoursOf(one.rules)}\n${exceptionsOf(one.exceptions)}`;
+    return `${who}:\n${hoursOf(one.rules)}\n${exceptionsOf(one.exceptions)}\n${servicesOf(one, state)}`;
   });
   return each.join('\n\n') || `Horários de atendimento:\n${hoursOf(state.rules)}`;
 }
 
 function toneFacts({ tone }: ConfigState): string {
   const { formality, emoji, length, bookingInvite, greeting, farewell, neverWords } = tone.answers;
+  const { expressions, outsideHours, signature, signatureName } = tone.answers;
+  const samples = lines(tone.examples.map((one) => `- ${one}`));
   return [
-    `formality ${formality}, emoji ${emoji}, length ${length}, bookingInvite ${bookingInvite}`,
+    `formality ${formality}, emoji ${emoji}, length ${length}, bookingInvite ${bookingInvite}, outsideHours ${outsideHours}`,
+    `assinatura: ${signature === SignatureMode.name ? signatureName : NONE}; expressões que ele usa: ${expressions.join(', ') || NONE}`,
+    `exemplos de como ele escreve:\n${samples}`,
     `cumprimento: ${greeting || NONE}; despedida: ${farewell || NONE}`,
     `palavras proibidas: ${neverWords.join(', ') || NONE}`,
   ].join('\n');
@@ -92,7 +103,7 @@ const featureFacts = (state: ConfigState): string[] =>
 const messageFacts = (state: ConfigState): string[] =>
   state.messages.texts.map(({ key, custom, defaultText }) => {
     const text = custom ?? `(padrão) ${defaultText}`;
-    return `- ${key} (${MESSAGE_TITLE[key]}): ${JSON.stringify(text)}`;
+    return `- ${key} (${messageTitle(key)}): ${JSON.stringify(text)}`;
   });
 
 const settingFacts = (state: ConfigState): string[] =>
@@ -118,7 +129,12 @@ function tipFacts(state: ConfigState): string[] {
 const ids = (list: readonly { id: string; text: string }[]): string =>
   lines(list.map((one) => `- id ${one.id}: ${one.text}`));
 const discountFacts = (state: ConfigState): string =>
-  ids(state.discounts.map((one) => ({ id: one.id, text: discountText(one, state) })));
+  ids(
+    state.discounts.map((one) => ({
+      id: one.id,
+      text: `${discountText(one, state)}${one.active ? '' : ' (desligado)'}`,
+    })),
+  );
 const questionFacts = ({ knowledge }: ConfigState): string =>
   ids(
     knowledge.map(({ id, question, answer }) => ({
@@ -135,7 +151,17 @@ const unansweredFacts = ({ unanswered }: ConfigState): string =>
     })),
   );
 const placeFacts = ({ places }: ConfigState): string =>
-  ids(places.map(({ id, name, address }) => ({ id, text: `${name}, ${address ?? ''}` })));
+  ids(
+    places.map(({ id, name, address, arrivalInstructions }) => {
+      const arrival = arrivalInstructions ? [`Como chegar: ${arrivalInstructions}`] : [];
+      return { id, text: [`${name}, ${address ?? ''}`, ...arrival].join('. ') };
+    }),
+  );
+/** The form's state only: an answer never comes near here (H-81). */
+const anamnesisFacts = ({ anamnesis: { questions } }: ConfigState): string =>
+  questions?.length
+    ? `${String(questions.length)} perguntas salvas`
+    : 'nenhuma pergunta salva; para ligar, ele escolhe as perguntas na tela anamnesis';
 const playbookFacts = ({ playbook }: ConfigState): string =>
   lines(playbook.map(({ text, enabled }) => `- ${text}${enabled ? '' : ' (desligada)'}`));
 
@@ -159,6 +185,7 @@ export function configFacts(state: ConfigState, gaps: readonly ConfigGap[]): str
     `Todos os endereços:\n${placeFacts(state)}`,
     `Tom de voz:\n${toneFacts(state)}`,
     `Orientações ao assistente (até 8):\n${playbookFacts(state)}`,
+    `Anamnese: ${anamnesisFacts(state)}`,
     `Recursos:\n${lines(featureFacts(state))}`,
     `Mensagens automáticas:\n${lines(messageFacts(state))}`,
     `Ajustes:\n${lines(settingFacts(state))}`,
