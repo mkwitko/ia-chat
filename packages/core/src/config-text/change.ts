@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { BookingInvite, EmojiUse, Formality, ReplyLength, TONE_LIMITS } from '../tone/tone.ts';
 
 // Research 09 #21 (H-109), "Configurar falando": the typed changes a sentence of the owner can
 // become. This is the contract between the proposal, the panel and "Aplicar"; applying runs the
@@ -11,6 +12,11 @@ export const ChangeKind = {
   faqAdd: 'faq_add',
   faqEdit: 'faq_edit',
   profile: 'profile',
+  // H-276, the settings chat.
+  serviceAdd: 'service_add',
+  place: 'place',
+  nearVisits: 'near_visits',
+  tone: 'tone',
 } as const;
 export type ChangeKind = (typeof ChangeKind)[keyof typeof ChangeKind];
 
@@ -18,8 +24,35 @@ export type ChangeKind = (typeof ChangeKind)[keyof typeof ChangeKind];
 export const ProfileField = { name: 'name', cancelNoticeMinutes: 'cancel_notice_minutes' } as const;
 export type ProfileField = (typeof ProfileField)[keyof typeof ProfileField];
 
-export const MAX_CHANGES = 5;
-export const MAX_SENTENCE = 500;
+export const PlaceField = { address: 'address', arrival: 'arrival' } as const;
+export type PlaceField = (typeof PlaceField)[keyof typeof PlaceField];
+
+/** The tone answers the chat may change; the example messages stay on their screen. */
+export const ToneField = {
+  formality: 'formality',
+  emoji: 'emoji',
+  length: 'length',
+  bookingInvite: 'bookingInvite',
+  greeting: 'greeting',
+  farewell: 'farewell',
+  neverWord: 'neverWord',
+} as const;
+export type ToneField = (typeof ToneField)[keyof typeof ToneField];
+
+/** The values of the closed answers; the other fields are the owner's own words. */
+export const TONE_CHOICES: Readonly<Partial<Record<ToneField, readonly string[]>>> = {
+  [ToneField.formality]: Object.values(Formality),
+  [ToneField.emoji]: Object.values(EmojiUse),
+  [ToneField.length]: Object.values(ReplyLength),
+  [ToneField.bookingInvite]: Object.values(BookingInvite),
+};
+export const TONE_TEXT_LIMIT: Readonly<Partial<Record<ToneField, number>>> = {
+  [ToneField.greeting]: TONE_LIMITS.short,
+  [ToneField.farewell]: TONE_LIMITS.short,
+  [ToneField.neverWord]: TONE_LIMITS.word,
+};
+
+export const MAX_CHANGES = 10;
 const LAST_WEEKDAY = 6;
 const MAX_WINDOWS = 4;
 const MAX_MINUTES = 600;
@@ -27,6 +60,9 @@ const MAX_QUESTION = 300;
 const MAX_ANSWER = 2000;
 const MAX_REASON = 120;
 const MAX_NAME = 120;
+const MAX_SERVICE_NAME = 80;
+const MAX_ARRIVAL = 1000;
+export const MAX_ADDRESS = 300;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const timeText = z.string().regex(TIME);
@@ -68,6 +104,23 @@ export const changeSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal(ChangeKind.profile),
     field: z.enum(Object.values(ProfileField)),
+    value: z.string().trim().min(1).max(MAX_NAME),
+  }),
+  z.object({
+    kind: z.literal(ChangeKind.serviceAdd),
+    name: z.string().trim().min(1).max(MAX_SERVICE_NAME),
+    priceCents: z.int().nonnegative(),
+    durationMinutes: z.int().positive().max(MAX_MINUTES),
+  }),
+  z.object({
+    kind: z.literal(ChangeKind.place),
+    field: z.enum(Object.values(PlaceField)),
+    value: z.string().trim().min(1).max(MAX_ARRIVAL),
+  }),
+  z.object({ kind: z.literal(ChangeKind.nearVisits), enabled: z.boolean() }),
+  z.object({
+    kind: z.literal(ChangeKind.tone),
+    field: z.enum(Object.values(ToneField)),
     value: z.string().trim().min(1).max(MAX_NAME),
   }),
 ]);

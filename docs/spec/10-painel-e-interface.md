@@ -233,9 +233,19 @@ Visual (decisão do dono, 03/12/2026, "melhorar todas telas do assistente"): o r
 
 `/mais/conta`, resumo com Plano e uso, Assinatura e Avisos.
 
-### Configurar falando
+### Configurar por conversa
 
-`/mais/conta/falar` (H-109, pesquisa 09 #21; só o dono vê a linha em Conta e a tela). Uma caixa de texto "Diga o que quer mudar" (até 500 caracteres) e o botão "Ver o que vai mudar". A resposta é uma lista, uma linha por mudança, com o título, "Antes" e "Depois" em palavras simples ("Horário de sexta: 08:00 às 17:00 → 08:00 às 18:00") e dois botões, "Aplicar" e "Descartar". Nada muda até "Aplicar"; aplicar usa as mesmas rotas das telas de Meu consultório e Assistente, então as alterações aparecem nelas e na auditoria como se tivessem sido feitas à mão. Pedido que não cabe ou é ambíguo: "Não entendi", sem mudar nada, com os links das telas (Horários, Folgas, Serviços e preços, Perguntas e respostas, Dados do consultório). Contrato: `POST /api/config-by-text/propose` `{ text }` → `{ changes: [{ change, title, before, after }] }` ou `{ unsupported: { message, links } }` (503 sem gateway, 502 se o modelo falhar, 403 fora do dono); `POST /api/config-by-text/apply` `{ changes }` (as mesmas `change` devolvidas) → `{ applied }` ou 422 `{ applied, error }`.
+`/mais/conversar` (H-276, substitui "Configurar falando", H-109; `/mais/conta/falar` redireciona; só o dono). Um chat no formato que as pessoas conhecem do ChatGPT: uma coluna centrada, o campo arredondado sempre no rodapé, com microfone e enviar dentro, sem a barra de baixo no celular. A entrada fica em Início, num cartão com a forma do próprio campo ("O que você quer ajustar?", com quantos itens faltam), e na primeira linha de Mais.
+
+- **Abre dizendo o que falta**, um ponto por vez: o texto do problema, a pergunta que o resolve ali mesmo e o botão da tela, para quem preferir. A lista vem do código (conferência da conta, H-128, mais o endereço, dispensado de quem não atende presencialmente), nunca do modelo. Sem pendência: "Está tudo configurado". Com a conversa ainda vazia aparecem quatro sugestões de um toque.
+- **Texto ou voz**: o áudio (até 2 minutos) vira texto no campo, para ler antes de enviar. Não é guardado.
+- **Mudança**: um cartão com "Antes" e "Depois" e os botões "Aplicar" e "Descartar". Nada muda sem o toque. Depois de aplicar, o chat passa ao próximo ponto que falta. Cartão já decidido não volta a ter botões.
+- **O que muda por ali**: horário por dia da semana, serviço (preço, duração, novo), folga, perguntas e respostas, nome do consultório, aviso mínimo para desmarcar, endereço e como chegar, juntar horários, tom de voz (formalidade, emoji, tamanho, convite para marcar, cumprimento, despedida, palavra proibida).
+- **Perguntas** sobre a configuração são respondidas com o que está cadastrado. O que só se resolve numa tela (WhatsApp, Google, pagamento, equipe, pacotes) volta com o botão que a abre.
+- **Travas em código**: todo número e nome de uma mudança precisa estar nas mensagens do dono (o que o próprio chat disse não vale); resposta com número que não está na conta nem nas mensagens, ou que afirme ter mudado algo, é trocada por um texto fixo. As telas continuam existindo.
+- A conversa fica só na memória da aba: sobrevive a abrir uma tela e voltar, some ao recarregar.
+
+Contrato: `GET /api/config-by-text/gaps` → `{ gaps: [{ text, ask?, blocker, link }] }`; `POST …/chat` `{ messages: [{ role, text }] }` (até 30, a última do dono) → `{ reply, changes: [{ change, title, before, after }], links }`; `POST …/transcribe` `{ audio }` (base64) → `{ text }`; `POST …/apply` `{ changes }` → `{ applied }` ou 422 `{ applied, error }`. 402 antes do plano ativo, 503 sem gateway, 502 se o modelo falhar, 403 fora do dono.
 
 ### Avisos
 

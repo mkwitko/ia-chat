@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ChangeKind, ProfileField, applyBodySchema, type Change } from './change.ts';
 import { describeChange } from './describe.ts';
-import { acceptChanges, type ModelProposal } from './model.ts';
+import { acceptChanges, type Raw } from './model.ts';
+import { DEFAULT_ANSWERS } from '../tone/tone.ts';
 import { priceInText } from './numbers.ts';
 import { requestFor } from './requests.ts';
 import type { ConfigState } from './state.ts';
@@ -28,9 +29,11 @@ const STATE: ConfigState = {
   ],
   knowledge: [{ id: FAQ, question: 'Tem estacionamento?', answer: 'Não.' }],
   profile: { name: 'Consultório Exemplo', cancelNoticeMinutes: 120, businessProfile: { a: 1 } },
+  nearVisits: false,
+  place: null,
+  tone: { professionalName: 'Dr. Exemplo', answers: DEFAULT_ANSWERS, examples: [] },
 };
 
-type Raw = ModelProposal['changes'][number];
 const BLANK: Omit<Raw, 'kind'> = {
   weekday: null,
   windows: null,
@@ -47,14 +50,15 @@ const BLANK: Omit<Raw, 'kind'> = {
   answer: null,
   profileField: null,
   profileValue: null,
+  serviceName: null,
+  placeField: null,
+  placeValue: null,
+  enabled: null,
+  toneField: null,
+  toneValue: null,
 };
 const raw = (change: Partial<Raw> & Pick<Raw, 'kind'>): Raw => ({ ...BLANK, ...change });
-const proposal = (...changes: Raw[]): ModelProposal => ({
-  changes,
-  unsupported: false,
-});
-const accept = (text: string, ...changes: Raw[]) =>
-  acceptChanges(proposal(...changes), { text, state: STATE });
+const accept = (text: string, ...changes: Raw[]) => acceptChanges(changes, { text, state: STATE });
 
 describe('numbers backed by the owner words', () => {
   it('reais or cents both count, a invented value does not', () => {
@@ -134,14 +138,12 @@ describe('acceptChanges', () => {
       profileValue: '1440',
     });
     expect(accept('cancelar só com 1440 minutos de aviso', notice)).toHaveLength(1);
+    expect(accept('só com 24 horas de aviso', notice)).toHaveLength(1);
     expect(accept('cancelar com antecedência', notice)).toBeNull();
   });
 
-  it('"não entendi" when the model gives up, returns nothing, or any change fails', () => {
-    expect(
-      acceptChanges({ changes: [], unsupported: true }, { text: 'x', state: STATE }),
-    ).toBeNull();
-    expect(acceptChanges(proposal(), { text: 'x', state: STATE })).toBeNull();
+  it('nothing when there is no change, or any change fails', () => {
+    expect(accept('x')).toBeNull();
     const good = raw({ kind: ChangeKind.timeOff, fromDay: '2027-01-24', toDay: '2027-01-24' });
     const bad = raw({ kind: ChangeKind.service, serviceId: SERVICE, priceCents: 1 });
     expect(accept('dia 24', good, bad)).toBeNull();

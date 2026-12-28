@@ -1,0 +1,72 @@
+import type { ThreadMessageLike } from '@assistant-ui/react';
+import {
+  ChatRole,
+  type ChatLine,
+  type ConfigGap,
+  type ProposedChange,
+  type ScreenLink,
+} from './config-chat-api';
+import { ConfigChatCopy as Copy } from './config-chat-copy';
+
+// H-276: the chat's messages as assistant-ui parts. The opening and the "next point" are written
+// here from the list the server computes, never by the model. Pure, so tested.
+
+export const PartType = { text: 'text', data: 'data' } as const;
+export const DataPart = { changes: 'changes', links: 'links' } as const;
+export const Role = { user: 'user', assistant: 'assistant' } as const;
+
+export interface ChangeCardData {
+  id: string;
+  changes: ProposedChange[];
+}
+
+export const textPart = (text: string) => ({ type: PartType.text, text }) as const;
+export const linksPart = (links: ScreenLink[]) =>
+  ({ type: PartType.data, name: DataPart.links, data: links }) as const;
+export const changesPart = (data: ChangeCardData) =>
+  ({ type: PartType.data, name: DataPart.changes, data }) as const;
+type Part = ReturnType<typeof textPart | typeof linksPart | typeof changesPart>;
+
+/** One gap: what is wrong, the question that settles it here, and the screen as the other way. */
+const gapParts = (intro: string, gap: ConfigGap): Part[] => [
+  textPart([intro, gap.text, gap.ask].filter(Boolean).join('\n\n')),
+  linksPart([gap.link]),
+];
+
+/** `undefined`: the list could not be read, so nothing is claimed about it. */
+export function openingParts(gaps: readonly ConfigGap[] | undefined): Part[] {
+  if (!gaps) return [textPart(Copy.helloPlain)];
+  const [first] = gaps;
+  return first ? gapParts(Copy.helloMissing(gaps.length), first) : [textPart(Copy.helloReady)];
+}
+
+export function appliedParts(gaps: readonly ConfigGap[] | undefined): Part[] {
+  if (!gaps) return [textPart(Copy.applied)];
+  const [first] = gaps;
+  return first
+    ? gapParts(`${Copy.applied} ${Copy.next}`, first)
+    : [textPart(`${Copy.applied} ${Copy.allDone}`)];
+}
+
+interface MessageLike {
+  role: ThreadMessageLike['role'];
+  content: readonly { type: string; text?: string }[];
+}
+
+const MAX_LINES = 30; // same limits as the API
+const MAX_TEXT = 1_000;
+
+/** What the server reads: the words of both sides, the oldest dropped first. */
+export function toLines(messages: readonly MessageLike[]): ChatLine[] {
+  return messages
+    .map(({ role, content }) => ({
+      role: role === Role.user ? ChatRole.owner : ChatRole.assistant,
+      text: content
+        .flatMap((part) => (part.type === PartType.text && part.text ? [part.text] : []))
+        .join('\n')
+        .trim()
+        .slice(0, MAX_TEXT),
+    }))
+    .filter((line) => line.text.length > 0)
+    .slice(-MAX_LINES);
+}

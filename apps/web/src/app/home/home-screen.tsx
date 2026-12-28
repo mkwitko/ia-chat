@@ -1,5 +1,6 @@
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { useBilling } from '../billing/billing-api';
+import { ConfigChatInvite } from '../config-chat/config-chat-invite';
 import { LoadError } from '../inbox/query-states';
 import { useOnboarding } from '../onboarding/onboarding-api';
 import { EmptyState } from '../screens/empty-state';
@@ -98,6 +99,7 @@ function Setup({ status }: Readonly<{ status: TopStatus }>) {
   return (
     <>
       {status.kind === StatusKind.problem && <StatusCard status={status} />}
+      <ConfigChatInvite className="mb-6" />
       <SetupCard path={path} />
       <SetupCheckCard skip={SETUP_PATH_CODES} className="mt-6" />
     </>
@@ -109,6 +111,7 @@ function Waiting({ status }: Readonly<{ status: TopStatus }>) {
   return (
     <>
       {isUrgent(status) && <StatusCard status={status} />}
+      <ConfigChatInvite className="mb-6" />
       <EmptyState {...Copy.empty} art={EmptyArt.home} action={<SimulatorLink />} />
       <SetupCheckCard className="mt-6" />
       <div className="pt-6">
@@ -130,6 +133,7 @@ function Day({
   return (
     <>
       <NextActionCard next={next} timezone={home.timezone} others={others.total} />
+      <ConfigChatInvite className="mt-4" />
       <AttentionSection home={home} skipId={skipConversation} />
       <FirstBookingMoment home={home} />
       <ToMarkSection

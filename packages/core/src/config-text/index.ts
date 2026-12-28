@@ -1,7 +1,10 @@
 export * from './change.ts';
 export * from './describe.ts';
+export * from './gaps.ts';
 export * from './model.ts';
 export * from './money.ts';
 export * from './numbers.ts';
 export * from './requests.ts';
+export * from './screens.ts';
+export * from './chat-guard.ts';
 export type { ConfigState } from './state.ts';

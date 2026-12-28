@@ -1,0 +1,64 @@
+import { Locale } from '@/i18n/locale';
+import { defineMessages } from '@/i18n/messages';
+
+// H-276: the settings chat. pt-BR, for a professional who does not like settings screens.
+
+export const ConfigChatCopy = defineMessages({
+  [Locale.ptBR]: {
+    title: 'Configurar por conversa',
+    hint: 'Peça a mudança ou pergunte o que falta',
+    back: 'Voltar',
+    restart: 'Nova conversa',
+    threadLabel: 'Conversa de configuração',
+    inviteTitle: 'O que você quer ajustar?',
+    inviteExample: 'Ex.: "sexta eu paro às 17h"',
+    missing: (count: number) =>
+      count === 1
+        ? 'Falta 1 item. Resolva conversando.'
+        : `Faltam ${String(count)} itens. Resolva conversando.`,
+    helloReady:
+      'Oi! Está tudo configurado. Me diga o que quer mudar ou pergunte como está alguma coisa.',
+    helloMissing: (count: number) =>
+      count === 1
+        ? 'Oi! Eu configuro o assistente com você. Falta só um ponto:'
+        : `Oi! Eu configuro o assistente com você, um ponto por vez. Faltam ${String(count)}. O primeiro:`,
+    helloPlain: 'Oi! Me diga o que você quer ajustar no assistente ou no consultório.',
+    applied: 'Pronto, já está valendo.',
+    next: 'Próximo ponto:',
+    allDone: 'Não falta mais nada. Quer mudar outra coisa?',
+    placeholder: 'Escreva ou fale o que quer mudar',
+    inputLabel: 'Sua mensagem',
+    send: 'Enviar',
+    stop: 'Parar resposta',
+    speak: 'Falar em vez de escrever',
+    listening: 'Ouvindo. Toque no quadrado quando terminar.',
+    writing: 'Escrevendo o que você disse',
+    stopSpeaking: 'Terminar de falar',
+    micBlocked: 'Não consegui usar o microfone.',
+    micBlockedHint: 'Permita o microfone para este site no navegador, ou escreva a mensagem.',
+    notHeard: 'Não entendi o áudio.',
+    notHeardHint: 'Tente de novo, mais perto do celular, ou escreva a mensagem.',
+    thinking: 'Pensando',
+    footer: 'Nada muda até você tocar em Aplicar.',
+    toEnd: 'Ir para o fim da conversa',
+    cardHeading: 'Isto vai mudar',
+    before: 'Antes',
+    after: 'Depois',
+    apply: 'Aplicar',
+    discard: 'Descartar',
+    appliedBadge: 'Aplicado',
+    discardedBadge: 'Descartado',
+    applyFailed: 'Não deu para aplicar tudo.',
+    applyFailedHint: 'Confira nas telas o que já mudou e peça de novo por aqui.',
+    failed: 'Não consegui responder agora. Tente de novo em instantes ou use as telas.',
+    locked: 'A conversa libera quando seu plano estiver ativo.',
+    lockedHint: 'Até lá, configure pelas telas.',
+    suggestions: [
+      'O que falta configurar?',
+      'Quero mudar um preço',
+      'Vou tirar uns dias de folga',
+      'Como o assistente fala com as pessoas?',
+    ],
+  },
+  [Locale.enUS]: {},
+});
