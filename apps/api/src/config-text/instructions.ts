@@ -1,4 +1,5 @@
 import { MAX_CHANGES, SETTING_KEYS, settingOf } from '@app/core';
+import { AGENDA_KINDS } from './instructions-agenda.ts';
 import { CLIENT_KINDS } from './instructions-clients.ts';
 
 // H-276 (was H-109): the prompt of the `config_text` task, now a chat. The conversation and the
@@ -34,6 +35,7 @@ const KINDS = [
   '- As mensagens automáticas não leem o roteiro: pedido sobre o que elas dizem é message, não playbook_add. Se vale também para a conversa, prepare os dois.',
   '- remove: tira algo da lista (remove diz o tipo, unanswered dispensa uma pergunta de cliente sem resposta; target é o id exato, ou o texto exato em package, playbook_step e never_word, ou a data em date_hours). Só quando ele pedir para tirar.',
   ...CLIENT_KINDS,
+  ...AGENDA_KINDS,
   '- setting: um dos ajustes abaixo (setting e value).',
 ];
 

@@ -9,13 +9,18 @@ import {
 import { configGaps } from '@app/core';
 import { chatTurn } from '../src/config-text/chat.ts';
 import { ChatRole, type ChatLine } from '../src/config-text/instructions.ts';
-import { CASES, READY, type Case, type Turn } from './config-chat-cases.ts';
+import { freeInLab } from './config-chat-free.ts';
+import { CASES as ALL, READY, type Case, type Turn } from './config-chat-cases.ts';
 
 // H-276: does the real model ask for what is missing, prepare only what was said and point to the
 // right screen? Fictitious account and conversations, no database. PAID, about US$ 0.10:
 //   node --env-file=.env apps/api/scripts/config-chat.ts --yes
+// With --only=agenda, just the cases whose name starts so.
 // With --fallback the same cases run on the route's fallback model.
 
+const ONLY = '--only=';
+const only = process.argv.find((arg) => arg.startsWith(ONLY))?.slice(ONLY.length);
+const CASES = ALL.filter(({ name }) => !only || name.startsWith(only));
 const REPEAT = 2;
 const SPEAKERS = 2;
 const MICRO = 1_000_000;
@@ -47,14 +52,15 @@ const gateway = createAiGateway({
 });
 
 const ERROR = 'FALHOU: ';
-const FAILED: Turn = { reply: '', changes: [], links: [], refused: [] };
+const FAILED: Turn = { reply: '', changes: [], links: [], lists: [], refused: [] };
 
 function run({ said, state = READY }: Case): Promise<Turn> {
   const lines: ChatLine[] = said.map((text, index) => ({
     role: (said.length - index) % SPEAKERS === 1 ? ChatRole.owner : ChatRole.assistant,
     text,
   }));
-  const turn = chatTurn({ gateway, tenantId: 'lab', state, gaps: configGaps([], state), lines });
+  const about = { state, gaps: configGaps([], state), lines };
+  const turn = chatTurn({ gateway, tenantId: 'lab', free: freeInLab, ...about });
   return turn.catch((error: unknown) => ({ ...FAILED, reply: `${ERROR}${String(error)}` }));
 }
 

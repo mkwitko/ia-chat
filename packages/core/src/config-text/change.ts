@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import { agendaChanges, BUSINESS_CHANGES } from './change-account.ts';
 import { CLIENT_CHANGES } from './change-client.ts';
+import { VISIT_CHANGES } from './change-visit.ts';
 import { BookingInvite, EmojiUse, Formality, ReplyLength, TONE_LIMITS } from '../tone/tone.ts';
 
 // Research 09 #21 (H-109), "Configurar falando": the typed changes a sentence of the owner can
@@ -37,6 +38,12 @@ export const ChangeKind = {
   clientEdit: 'client_edit',
   clientPackage: 'client_package',
   clientSession: 'client_session',
+  // H-287: the agenda.
+  visitBook: 'visit_book',
+  visitMove: 'visit_move',
+  visitCancel: 'visit_cancel',
+  visitMark: 'visit_mark',
+  waitlistLeave: 'waitlist_leave',
 } as const;
 export type ChangeKind = (typeof ChangeKind)[keyof typeof ChangeKind];
 
@@ -153,6 +160,7 @@ export const changeSchema = z.discriminatedUnion('kind', [
     value: z.string().trim().min(1).max(MAX_NAME),
   }),
   ...CLIENT_CHANGES,
+  ...VISIT_CHANGES,
   ...BUSINESS_CHANGES,
   ...agendaChanges({ window, professionalId }),
 ]);

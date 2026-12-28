@@ -4,6 +4,7 @@ import { ArrowRight, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { ApiError } from '@/lib/api';
 import { notifyError } from '@/lib/notify';
 import {
   applyChanges,
@@ -23,6 +24,9 @@ import {
 } from './chat-model';
 import { CardState, decisionOf, keepDecision } from './chat-session';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
+
+/** Mirrors apps/api/src/config-text/routes.ts. */
+const TIME_TAKEN = 'time_taken';
 
 /** H-276: before and after in the conversation; nothing changes until "Aplicar". */
 export function ChangeCard({ data }: Readonly<{ data: ChangeCardData }>) {
@@ -119,7 +123,10 @@ function useApply(choice: ChangeChoice, onApplied: () => void) {
       const content = appliedParts(missing?.gaps, choice);
       chat.thread.append({ role: Role.assistant, content, startRun: false });
     },
-    onError: () => notifyError(Copy.applyFailed, Copy.applyFailedHint),
+    onError: (error) => {
+      const taken = error instanceof ApiError && error.code === TIME_TAKEN;
+      notifyError(Copy.applyFailed, taken ? Copy.timeTakenHint : Copy.applyFailedHint);
+    },
   });
 }
 

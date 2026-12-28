@@ -46,6 +46,11 @@ export interface ConfigState {
   preregistration: string[];
   features: FeatureState[];
   discounts: DiscountRule[];
+  /** The clinic's timezone, for the times of the agenda. */
+  timezone: string;
+  /** H-287: the live appointments around today, earliest first; never written in the prompt. */
+  visits: VisitRef[];
+  waitlist: { id: string; contactId: string; who: string; service: string }[];
   /** H-284: read to find who the owner named; never written in the prompt. */
   clients: ClientRef[];
   messages: {
@@ -80,6 +85,24 @@ export interface ClientRef {
   optedOut: boolean;
   /** What the client bought, oldest first. */
   packages: { id: string; name: string; sessions: number; used: number }[];
+}
+
+export interface VisitRef {
+  id: string;
+  contactId: string;
+  /** "Ana", or "Ana (marcado por Carlos)" when the booking is for someone else. */
+  who: string;
+  /** The booking is for someone other than the contact. */
+  attendee: boolean;
+  serviceId: string;
+  service: string;
+  professionalId: string;
+  /** Local day (AAAA-MM-DD) and time (HH:MM). */
+  day: string;
+  time: string;
+  started: boolean;
+  /** AppointmentStatus (packages/db). */
+  status: string;
 }
 
 /** Dates and weekdays that do not follow the weekly hours (spec 05). */

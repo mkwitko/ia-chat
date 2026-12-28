@@ -70,14 +70,18 @@ async function businessOf(read: Read) {
 }
 
 async function agendaOf(caller: ApiCaller, read: Read, now: Date) {
-  const [availability, timeOffs, { professionals }] = await Promise.all([
+  const [availability, timeOffs, { professionals }, { visits, waitlist }] = await Promise.all([
     read('availability'),
     read('timeOffs'),
     read('professionals'),
+    read('visits'),
   ]);
   const { timezone, rules, nightlySummaryMinute, dailySummaryMinute } = availability;
   return {
     today: todayIn(timezone, now),
+    timezone,
+    visits,
+    waitlist,
     rules,
     nearVisits: availability.offerNearVisits,
     agenda: {

@@ -97,6 +97,7 @@ describe('chat', () => {
         },
       ],
       links: [],
+      lists: [],
     });
     expect(await priceNow()).toBe(18_000);
   });
@@ -129,6 +130,7 @@ describe('chat', () => {
       reply: 'A sessão custa R$ 180,00.',
       changes: [],
       links: [{ label: 'Google Agenda', to: '/mais/consultorio/google-agenda' }],
+      lists: [],
     });
     for (const reply of ['A sessão custa R$ 199,00.', 'Pronto, mudei o preço.']) {
       turn({ reply });

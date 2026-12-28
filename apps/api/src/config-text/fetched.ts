@@ -28,6 +28,7 @@ export interface Fetched {
   features: { features: FeatureState[] };
   discounts: { discounts: ConfigState['discounts'] };
   clients: { clients: ConfigState['clients'] };
+  visits: Pick<ConfigState, 'visits' | 'waitlist'>;
   reminders: { offsetsMinutes: number[] };
   weeklyReport: { enabled: boolean };
   autoMessages: {
@@ -58,6 +59,7 @@ export const PATH = {
   features: '/api/features',
   discounts: '/api/discounts',
   clients: '/api/customers/returning',
+  visits: '/api/agenda/visits',
   reminders: '/api/notifications/reminders',
   weeklyReport: '/api/notifications/weekly-report',
   autoMessages: '/api/notifications/auto-messages',

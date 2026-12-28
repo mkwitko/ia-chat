@@ -2,6 +2,8 @@ import { Feature } from '../features.ts';
 import { Removable } from './change-account.ts';
 import { isClientChange } from './change-client.ts';
 import { ChangeKind, ProfileField, type Change } from './change.ts';
+import { isVisitChange, type VisitChange } from './change-visit.ts';
+import { visitDay } from './visit-cards.ts';
 import { clientLabel } from './client-find.ts';
 import { ConfigScreen, SCREEN_LINK, type ScreenLink } from './screens.ts';
 import type { SettingKey } from './settings.ts';
@@ -108,17 +110,32 @@ const SCREEN_OF: {
   client_edit: S.customers,
   client_package: S.customers,
   client_session: S.customers,
+  visit_book: S.agenda,
+  visit_move: S.agenda,
+  visit_cancel: S.agenda,
+  visit_mark: S.agenda,
+  waitlist_leave: S.agenda,
   remove: ({ what }) => REMOVED_FROM[what],
 };
 
-export function changeLink(change: Change, { clients }: Pick<ConfigState, 'clients'>): ScreenLink {
+type LinkState = Pick<ConfigState, 'clients' | 'visits' | 'timezone'>;
+
+export function changeLink(change: Change, state: LinkState): ScreenLink {
+  if (isVisitChange(change)) return agendaLink(change, state);
   // A mark is one of many; any other change is about one person, whose file shows it (H-286).
   if (isClientChange(change) && change.kind !== ChangeKind.clientMark) {
-    const client = clients.find(({ id }) => id === change.contactId);
+    const client = state.clients.find(({ id }) => id === change.contactId);
     const label = client ? `Ficha de ${clientLabel(client)}` : SCREEN_LINK.customers.label;
     return { label, to: `${SCREEN_LINK.customers.to}/${change.contactId}` };
   }
   // The table is typed kind by kind; the lookup cannot be.
   const screen = SCREEN_OF[change.kind] as ConfigScreen | ((change: Change) => ConfigScreen);
   return SCREEN_LINK[screen instanceof Function ? screen(change) : screen];
+}
+
+/** Opens on the day of the appointment. */
+function agendaLink(change: VisitChange, state: LinkState): ScreenLink {
+  const { label, to } = SCREEN_LINK.agenda;
+  const day = visitDay(change, state);
+  return { label, to: day ? `${to}?dia=${day}` : to };
 }

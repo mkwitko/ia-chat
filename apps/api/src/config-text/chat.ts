@@ -6,13 +6,17 @@ import {
   clientChanges,
   describeChange,
   isClientChange,
+  isVisitChange,
   replyIsBacked,
   SCREEN_LINK,
+  type Change,
+  type ChatList,
   type ChatTurn,
   type ConfigGap,
   type ConfigState,
   withDigits,
 } from '@app/core';
+import { lookUp, visitChanges, type FreeTimes } from './visits.ts';
 import { configFacts } from './facts.ts';
 import { ChatRole, CONFIG_INSTRUCTIONS, configInput, type ChatLine } from './instructions.ts';
 
@@ -24,6 +28,7 @@ const ASK_AGAIN =
   'Quero ter certeza antes de preparar essa mudança. Pode me dizer de novo, com o dia, o serviço ou o valor exato?';
 const NOTHING_YET =
   'Ainda não mudei nada. Me diga o que você quer ajustar e eu preparo para você conferir.';
+const SEE_BELOW = 'Está logo abaixo.';
 const CHECK_CARD = 'Preparei a mudança. Confira abaixo e toque em Aplicar.';
 
 export interface TurnInput {
@@ -32,6 +37,8 @@ export interface TurnInput {
   state: ConfigState;
   gaps: readonly ConfigGap[];
   lines: readonly ChatLine[];
+  /** The free times of a day, from the real agenda. */
+  free: FreeTimes;
 }
 
 const ownerWords = (lines: readonly ChatLine[]): string =>
@@ -42,7 +49,7 @@ const ownerWords = (lines: readonly ChatLine[]): string =>
       .join('\n'),
   );
 
-export async function chatTurn({ gateway, tenantId, state, gaps, lines }: TurnInput) {
+export async function chatTurn({ gateway, tenantId, state, gaps, lines, free }: TurnInput) {
   const facts = configFacts(state, gaps);
   const raw = await gateway.extract({
     tenantId,
@@ -51,7 +58,7 @@ export async function chatTurn({ gateway, tenantId, state, gaps, lines }: TurnIn
     input: configInput(facts, lines),
     schema: chatTurnSchema,
   });
-  return checked(raw, { state, facts, text: ownerWords(lines) });
+  return checked(raw, { state, facts, free, text: ownerWords(lines) });
 }
 
 const kindsOf = ({ changes }: ChatTurn): string[] => changes.map((change) => change.kind);
@@ -60,36 +67,60 @@ interface Checks {
   state: ConfigState;
   facts: string;
   text: string;
+  free: FreeTimes;
 }
 
-function checked(raw: ChatTurn, { state, facts, text }: Checks) {
-  const links = [...new Set(raw.screens)].map((screen) => SCREEN_LINK[screen]);
-  const others = raw.changes.filter((change) => !isClientChange(change));
-  const accepted = acceptChanges(others, { text, state });
-  // H-284, H-286: the names the owner said, found in the client list by the code.
-  const about = clientChanges(raw.changes, { text, state });
-  const changes = [...about.changes, ...(accepted ?? [])];
-  const refused = others.length > 0 && !accepted;
-  const nothing = changes.length === 0 && about.notes.length === 0;
-  if (refused || (raw.changes.length > 0 && nothing))
-    return { reply: ASK_AGAIN, changes: [], links, refused: kindsOf(raw) };
-  const backed = replyIsBacked(raw.reply, `${facts}\n${text}`);
-  const fallback = changes.length > 0 ? CHECK_CARD : NOTHING_YET;
-  const said = backed ? raw.reply : fallback;
+/** Clients and appointments the owner named, found by the code (H-284, H-286, H-287). */
+async function resolved({ changes, look }: ChatTurn, { state, text, free }: Checks) {
+  const about = clientChanges(changes, { text, state });
+  const visits = await visitChanges(changes, { text, state, free });
+  const seen = await lookUp(look, { state, free });
+  return {
+    changes: [...about.changes, ...visits.changes],
+    notes: [...about.notes, ...visits.notes, ...seen.notes],
+    lists: seen.lists,
+  };
+}
+
+interface Answer {
+  changes: Change[];
+  notes: string[];
+  lists: ChatList[];
+}
+
+/** The model's words only when the numbers are backed and there is something they can point to. */
+function replyText(raw: ChatTurn, { changes, notes, lists }: Answer, known: string): string {
+  const something = changes.length > 0 || lists.length > 0;
+  const plain = changes.length > 0 ? CHECK_CARD : NOTHING_YET;
+  const fallback = lists.length > 0 && changes.length === 0 ? SEE_BELOW : plain;
+  const said = replyIsBacked(raw.reply, known) ? raw.reply : fallback;
   // Only notes left: the model's "confira o cartão" would point to a card that is not there.
-  const lead = changes.length > 0 || about.notes.length === 0 ? [said] : [];
-  const refusedKinds = raw.changes.length > 0 && changes.length === 0 ? kindsOf(raw) : [];
+  return [...(something || notes.length === 0 ? [said] : []), ...notes].join('\n\n');
+}
+
+async function checked(raw: ChatTurn, checks: Checks) {
+  const { state, facts, text } = checks;
+  const links = [...new Set(raw.screens)].map((screen) => SCREEN_LINK[screen]);
+  const others = raw.changes.filter((change) => !isClientChange(change) && !isVisitChange(change));
+  const accepted = acceptChanges(others, { text, state });
+  const found = await resolved(raw, checks);
+  const changes = [...found.changes, ...(accepted ?? [])];
+  const refused = others.length > 0 && !accepted;
+  const nothing = changes.length === 0 && found.notes.length === 0;
+  if (refused || (raw.changes.length > 0 && nothing))
+    return { reply: ASK_AGAIN, changes: [], links, lists: [], refused: kindsOf(raw) };
   const shown = changes.map((change) => ({
     change,
     ...describeChange(change, state),
     link: changeLink(change, state),
   }));
   return {
-    reply: [...lead, ...about.notes].join('\n\n'),
+    reply: replyText(raw, { ...found, changes }, `${facts}\n${text}`),
     changes: shown,
     // The card itself opens the screens of its changes.
     links: links.filter((link) => !shown.some((one) => one.link === link)),
+    lists: found.lists,
     /** What was asked and could not be prepared: counted, never shown (H-285). */
-    refused: refusedKinds,
+    refused: raw.changes.length > 0 && changes.length === 0 ? kindsOf(raw) : [],
   };
 }

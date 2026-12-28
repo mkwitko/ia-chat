@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { ScreenLink } from './config-chat-api';
 import { ChangeCard, ScreenLinks } from './change-card';
+import { ChatLists } from './chat-lists';
 import { ChatComposer } from './chat-composer';
 import { ChatTips, ChatTopics } from './chat-guide';
 import { DataPart, Role, type ChangeCardData } from './chat-model';
@@ -89,7 +90,13 @@ function UserMessage() {
 const PARTS = {
   Text: PlainText,
   Empty: Thinking,
-  data: { by_name: { [DataPart.changes]: ChangesPart, [DataPart.links]: LinksPart } },
+  data: {
+    by_name: {
+      [DataPart.changes]: ChangesPart,
+      [DataPart.links]: LinksPart,
+      [DataPart.lists]: ChatLists,
+    },
+  },
 };
 
 function AssistantMessage() {

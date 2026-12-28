@@ -51,6 +51,9 @@ export const EMPTY_ACCOUNT: ConfigState = {
   })),
   discounts: [],
   clients: [],
+  timezone: 'America/Sao_Paulo',
+  visits: [],
+  waitlist: [],
   messages: {
     reminderOffsets: [DAY],
     returnAfterDays: 30,
@@ -123,4 +126,5 @@ export const BLANK_CHANGE: Omit<Raw, 'kind'> = {
   target: null,
   clients: null,
   clientField: null,
+  newPhone: null,
 };

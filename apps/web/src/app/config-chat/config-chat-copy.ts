@@ -56,6 +56,7 @@ export const ConfigChatCopy = defineMessages({
     seeIn: (screen: string) => `Ver em ${screen}`,
     discardedBadge: 'Descartado',
     applyFailed: 'Não deu para aplicar tudo.',
+    timeTakenHint: 'Um horário acabou de ser ocupado ou reservado. Peça outro por aqui.',
     applyFailedHint: 'Confira nas telas o que já mudou e peça de novo por aqui.',
     failed: 'Não consegui responder agora. Tente de novo em instantes ou use as telas.',
     locked: 'A conversa volta quando você ligar o assistente ou escolher um plano.',
