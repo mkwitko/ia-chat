@@ -59,7 +59,10 @@ let serviceId: string;
 
 beforeAll(async () => {
   const store = dbUsageStore(createDb(process.env.DATABASE_URL ?? ''));
-  ctx = await startTestApp(undefined, { simulatorGateway: fakeGateway(steps, store).gateway, env: { OPERATOR_EMAILS: operatorEmail } });
+  ctx = await startTestApp(undefined, {
+    simulatorGateway: fakeGateway(steps, store).gateway,
+    env: { OPERATOR_EMAILS: operatorEmail },
+  });
   owner = await signUpVerified(ctx);
   tenantId = await createTenant(ctx, owner);
   await grantAi(ctx, tenantId);
