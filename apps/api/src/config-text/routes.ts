@@ -35,6 +35,7 @@ export const APPLY_PATH = '/api/config-by-text/apply';
 const UNKNOWN = 'unknown';
 const TARGET_MISSING = 'target_missing';
 const TIME_TAKEN = 'time_taken';
+const BUSY = 'busy';
 
 const BASE64 = 'base64';
 const MAX_MESSAGE = 1_000;
@@ -139,6 +140,9 @@ function failed(request: FastifyRequest, reply: FastifyReply, error: unknown) {
   return reply.code(HttpStatus.badGateway).send({ error: ErrorCode.suggestFailed });
 }
 
+/** 409: the time was taken since the card, or the thing is in use or in review at Meta. */
+const conflictOf = (change: Change): string => (isVisitChange(change) ? TIME_TAKEN : BUSY);
+
 /**
  * One at a time, state re-read before each: two changes to the week must not undo each other.
  * A client mark and an appointment read nothing from it: thirty do not re-read it thirty times.
@@ -151,8 +155,7 @@ async function applyAll(caller: ApiCaller, changes: readonly Change[]) {
     const call = requestFor(change, state);
     if (!call) return { applied: index, error: TARGET_MISSING };
     const status = await caller.send(call);
-    // 409: the time was taken, or is held for someone, since the card.
-    const error = status === HttpStatus.conflict ? TIME_TAKEN : ErrorCode.invalidRequest;
+    const error = status === HttpStatus.conflict ? conflictOf(change) : ErrorCode.invalidRequest;
     if (!succeeded(status)) return { applied: index, error, status };
   }
   return { applied: changes.length };

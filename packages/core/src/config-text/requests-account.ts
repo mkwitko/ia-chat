@@ -6,6 +6,8 @@ import { isVisitChange } from './change-visit.ts';
 import { visitRequest } from './visit-cards.ts';
 import { clientRequest } from './client-cards.ts';
 import type { AccountChange, AccountKind } from './describe-account.ts';
+import { editDef } from './edits.ts';
+import { whoDoesRequest } from './who-does.ts';
 import { messageRequest } from './message-texts.ts';
 import { removeRequest } from './removable.ts';
 import type { ApiRequest } from './requests.ts';
@@ -79,6 +81,8 @@ const REQUESTS: {
   place_add: ({ name, address }) => post('/api/locations', { name, address }),
   date_hours: dateHours,
   on_request: onRequest,
+  edit: ({ field, ...edit }, state) => editDef(field).request(edit, state),
+  who_does: whoDoesRequest,
   remove: ({ what, target }, state) => removeRequest(what, target, state),
 };
 

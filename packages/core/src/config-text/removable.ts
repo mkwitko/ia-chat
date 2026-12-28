@@ -38,6 +38,8 @@ const ENTRIES: Readonly<Record<Removable, (state: ConfigState) => Entry[]>> = {
   playbook_step: (state) => state.playbook.map(({ text }) => ({ target: text, text })),
   never_word: (state) =>
     state.tone.answers.neverWords.map((word) => ({ target: word, text: word })),
+  tone_example: ({ tone }) => tone.examples.map((text) => ({ target: text, text })),
+  tone_expression: ({ tone }) => tone.answers.expressions.map((text) => ({ target: text, text })),
   date_hours: (state) =>
     (state.professionals[0]?.exceptions.overrides ?? []).map(({ date }) => ({
       target: date,
@@ -67,6 +69,12 @@ const REQUESTS: Readonly<Record<Removable, (target: string, state: ConfigState) 
   never_word: (target, { tone }) => {
     const neverWords = tone.answers.neverWords.filter((word) => word !== target);
     return put('/api/tone', { ...tone, answers: { ...tone.answers, neverWords } });
+  },
+  tone_example: (target, { tone }) =>
+    put('/api/tone', { ...tone, examples: tone.examples.filter((one) => one !== target) }),
+  tone_expression: (target, { tone }) => {
+    const expressions = tone.answers.expressions.filter((one) => one !== target);
+    return put('/api/tone', { ...tone, answers: { ...tone.answers, expressions } });
   },
   date_hours: (target, { professionals }) => {
     const { weekdays = [], dates = [], overrides = [] } = professionals[0]?.exceptions ?? {};

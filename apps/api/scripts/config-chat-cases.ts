@@ -3,6 +3,7 @@ import { EMPTY_ACCOUNT } from '../../../packages/core/src/config-text/fixture.ts
 import type { chatTurn } from '../src/config-text/chat.ts';
 import { BELL_CASE } from './config-chat-returning.ts';
 import { AGENDA_CASES } from './config-chat-agenda.ts';
+import { EDIT_CASES } from './config-chat-edits.ts';
 import { CLIENT_CASES } from './config-chat-clients.ts';
 
 // What the owner says and what the settings chat must do with it (config-chat.ts). Fictitious.
@@ -162,6 +163,7 @@ export const CASES: Case[] = [
   BELL_CASE,
   ...CLIENT_CASES,
   ...AGENDA_CASES,
+  ...EDIT_CASES,
   { name: 'instagram', said: ['meu instagram é @clinicaexemplo'], right: only('@clinicaexemplo') },
   {
     name: 'como está o lembrete',

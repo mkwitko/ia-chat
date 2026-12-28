@@ -22,6 +22,7 @@ import {
   type SettingDef,
 } from './setting-kinds.ts';
 import { BUSINESS_SETTINGS } from './settings-business.ts';
+import { MORE_SETTINGS } from './settings-more.ts';
 import type { ConfigState } from './state.ts';
 
 // H-277: every single-value setting the chat may change, one line of data each. The same table
@@ -179,6 +180,7 @@ export const SETTINGS = {
   ...ASSISTANT_SETTINGS,
   ...AGENDA_SETTINGS,
   ...MESSAGE_SETTINGS,
+  ...MORE_SETTINGS,
 } as const satisfies Record<string, SettingDef>;
 export type SettingKey = keyof typeof SETTINGS;
 export const SETTING_KEYS = Object.keys(SETTINGS) as SettingKey[];

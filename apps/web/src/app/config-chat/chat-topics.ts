@@ -17,6 +17,7 @@ const WHEN = 'Quando perguntarem ';
 const ADDRESS = 'O endereço agora é ';
 const PAYMENT = 'Aceito pagamento em ';
 const BOOK = 'Marque um horário para ';
+const EXAMPLE = 'Eu escrevo assim: ';
 const CLIENTS = 'Já são meus clientes: ';
 
 export const CHAT_TOPICS: readonly ChatTopic[] = [
@@ -37,7 +38,13 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
   },
   {
     title: 'Serviços e preços',
-    prompts: [PRICE, 'Novo serviço: nome, preço e duração: ', PACKAGE, DISCOUNT],
+    prompts: [
+      PRICE,
+      'Novo serviço: nome, preço e duração: ',
+      PACKAGE,
+      'Mude o preço do pacote ',
+      DISCOUNT,
+    ],
   },
   {
     title: 'Mensagens automáticas',
@@ -50,7 +57,13 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
   },
   {
     title: 'Jeito de atender',
-    prompts: [NEVER, WHEN, 'Quero respostas mais curtas', 'Quero que ele se apresente como '],
+    prompts: [
+      NEVER,
+      WHEN,
+      EXAMPLE,
+      'Quero respostas mais curtas',
+      'Quero que ele se apresente como ',
+    ],
   },
   {
     title: 'Clientes',
@@ -64,7 +77,13 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
   },
   {
     title: 'Dados do consultório',
-    prompts: [ADDRESS, 'Como chegar: ', PAYMENT, 'Atendo convênio: '],
+    prompts: [
+      ADDRESS,
+      'Como chegar: ',
+      PAYMENT,
+      'Atendo convênio: ',
+      'Meu limite de gasto extra por mês é ',
+    ],
   },
 ];
 

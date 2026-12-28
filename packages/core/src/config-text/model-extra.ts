@@ -7,7 +7,9 @@ import {
   ToneField,
   type Change,
 } from './change.ts';
+import { SignatureMode } from '../tone/tone.ts';
 import type { Ctx, Raw } from './model.ts';
+import { toneFits } from './tone-lists.ts';
 import { digitsBacked, minutesInText, priceInText } from './numbers.ts';
 
 // H-276: the kinds the settings chat added, checked like the first ones: numbers and names only
@@ -37,13 +39,16 @@ export function nearVisits(raw: Raw): Change | null {
   return raw.enabled === null ? null : { kind: ChangeKind.nearVisits, enabled: raw.enabled };
 }
 
+const unsigned = (field: ToneField, value: string): boolean =>
+  field === ToneField.signature && value === SignatureMode.none;
+
 export function tone(raw: Raw, { text, state }: Ctx): Change | null {
   const { toneField: field, toneValue: value } = raw;
   if (!field || !value || !state.tone.professionalName) return null;
   const choices = TONE_CHOICES[field];
   const limit = TONE_TEXT_LIMIT[field] ?? 0;
-  const ok = choices ? choices.includes(value) : value.length <= limit && said(value, text);
-  if (!ok || (field === ToneField.neverWord && state.tone.answers.neverWords.includes(value)))
-    return null;
+  const written = value.length <= limit && (said(value, text) || unsigned(field, value));
+  const ok = choices ? choices.includes(value) : written;
+  if (!ok || !toneFits(field, value, state.tone)) return null;
   return { kind: ChangeKind.tone, field, value };
 }

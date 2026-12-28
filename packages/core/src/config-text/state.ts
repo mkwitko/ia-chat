@@ -4,7 +4,8 @@ import type { DiscountRule } from '../discounts.ts';
 import type { FeatureState } from '../features.ts';
 import type { PlaybookStep } from '../playbook/playbook.ts';
 import type { ServiceDetails } from '../profile/service-details.ts';
-import type { MessageKey } from './message-texts.ts';
+import type { AnamnesisQuestion } from '../anamnesis/questions.ts';
+import type { AnyMessageKey } from './message-texts.ts';
 import type { Window } from './windows.ts';
 
 /** What the owner's account holds now, read through the same GET routes the screens use. */
@@ -33,7 +34,12 @@ export interface ConfigState {
   professionals: ProfessionalAgenda[];
   timeOffs: { id: string; text: string; professionalId: string }[];
   /** Every registered place; the first is the main one. */
-  places: { id: string; name: string; address: string | null }[];
+  places: {
+    id: string;
+    name: string;
+    address: string | null;
+    arrivalInstructions: string | null;
+  }[];
   agenda: { slotStep: number; nightlySummaryMinute: number; dailySummaryMinute: number };
   assistant: {
     autonomy: string;
@@ -53,6 +59,14 @@ export interface ConfigState {
   waitlist: { id: string; contactId: string; who: string; service: string }[];
   /** H-284: read to find who the owner named; never written in the prompt. */
   clients: ClientRef[];
+  /** The main area (onboarding step 1). */
+  specialty: string | null;
+  /** H-81: the form itself, never an answer. `questions` is null until the owner saves them. */
+  anamnesis: { enabled: boolean; trigger: string; questions: AnamnesisQuestion[] | null };
+  /** Null while the feature is off. */
+  reactivationDays: number | null;
+  /** The limit of extra spending; null = none. */
+  usageCapCents: number | null;
   messages: {
     reminderOffsets: number[];
     returnAfterDays: number;
@@ -60,7 +74,7 @@ export interface ConfigState {
     weeklyReport: boolean;
     leadFollowUp: { days: number; text: string | null; defaultText: string };
     /** `custom` is the owner's own text, null when there is none. */
-    texts: { key: MessageKey; custom: string | null; defaultText: string }[];
+    texts: { key: AnyMessageKey; custom: string | null; defaultText: string }[];
   };
 }
 
@@ -115,6 +129,8 @@ export interface AgendaExceptions {
 export interface ProfessionalAgenda {
   id: string;
   name: string;
+  /** What they perform; empty = every service (H-45). */
+  serviceIds: string[];
   rules: ({ weekday: number } & Window)[];
   exceptions: AgendaExceptions;
 }

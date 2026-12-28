@@ -6,7 +6,9 @@ import { describeClient } from './client-cards.ts';
 import { isClientChange, type ClientKind } from './change-client.ts';
 import type { Described } from './describe.ts';
 import { FEATURE_LABEL } from './feature-labels.ts';
-import { MESSAGE_TITLE, messageCleared, messageNow } from './message-texts.ts';
+import { editDef } from './edits.ts';
+import { describeWhoDoes } from './who-does.ts';
+import { messageCleared, messageNote, messageNow, messageTitle } from './message-texts.ts';
 import { formatReais } from './money.ts';
 import { discountText, entryOf } from './removable.ts';
 import { onOffText, Switch } from './setting-kinds.ts';
@@ -41,6 +43,8 @@ const REMOVE_TITLE: Readonly<Record<Removable, string>> = {
   [Removable.package]: 'Remover pacote',
   [Removable.playbookStep]: 'Remover orientação ao assistente',
   [Removable.neverWord]: 'Liberar palavra proibida',
+  [Removable.toneExample]: 'Remover exemplo de como você escreve',
+  [Removable.toneExpression]: 'Remover expressão',
   [Removable.dateHours]: 'Remover horário especial',
   [Removable.unanswered]: 'Dispensar pergunta sem resposta',
 };
@@ -50,8 +54,18 @@ const othersKept = (count: number): string =>
 
 function setting({ key, value }: Of<'setting'>, state: ConfigState): Described {
   const def = settingOf(key);
-  const after = `${def.show(value)}${def.note?.(state) ?? ''}`;
+  const after = `${def.show(value)}${def.note?.(state) ?? ''}${def.noteFor?.(value) ?? ''}`;
   return { title: def.title, before: def.show(def.current(state)), after };
+}
+
+function edit({ field, target, value }: Of<'edit'>, state: ConfigState): Described {
+  const { title, label, now, show } = editDef(field);
+  const which = label(target, state);
+  return {
+    title: which ? `${title}: ${which}` : title,
+    before: show(now(target, state)),
+    after: show(value),
+  };
 }
 
 function serviceDetail({ serviceId, field, value }: Of<'service_detail'>, state: ConfigState) {
@@ -102,9 +116,9 @@ const ACCOUNT_DESCRIBE: {
     after: onOffText(enabled),
   }),
   message: ({ key, text }, state) => ({
-    title: MESSAGE_TITLE[key],
+    title: messageTitle(key),
     before: messageNow(key, state),
-    after: text || messageCleared(key, state),
+    after: `${text || messageCleared(key, state)}${messageNote(key)}`,
   }),
   // The others stay: "nenhuma" read as if the roteiro were empty.
   playbook_add: ({ text }, { playbook }) => ({
@@ -126,6 +140,8 @@ const ACCOUNT_DESCRIBE: {
   }),
   date_hours: dateHours,
   on_request: onRequest,
+  edit,
+  who_does: describeWhoDoes,
   remove: ({ what, target }, state) => ({
     title: REMOVE_TITLE[what],
     before: entryOf(what, target, state)?.text ?? target,
@@ -143,6 +159,8 @@ export type AccountKind =
   | 'place_add'
   | 'date_hours'
   | 'on_request'
+  | 'edit'
+  | 'who_does'
   | 'remove';
 export type AccountChange = Extract<Change, { kind: AccountKind | ClientKind | VisitKind }>;
 

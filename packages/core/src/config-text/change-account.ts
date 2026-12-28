@@ -4,7 +4,8 @@ import { PLAYBOOK_MAX_STEP_CHARS } from '../playbook/playbook.ts';
 import { packageSchema, PROFILE_LIMITS } from '../profile/business-profile.ts';
 import { SERVICE_DETAIL_MAX_CHARS, ServiceDetailKey } from '../profile/service-details.ts';
 import { DiscountKind } from '../discounts.ts';
-import { MESSAGE_KEYS } from './message-texts.ts';
+import { EDIT_KEYS } from './edits.ts';
+import { MESSAGE_KEYS, OFFICIAL_KEYS } from './message-texts.ts';
 import { SETTING_KEYS } from './settings.ts';
 
 // H-277: the changes that make the settings chat complete, part of the union in change.ts.
@@ -26,6 +27,8 @@ export const Removable = {
   package: 'package',
   playbookStep: 'playbook_step',
   neverWord: 'never_word',
+  toneExample: 'tone_example',
+  toneExpression: 'tone_expression',
   dateHours: 'date_hours',
   /** A client's question the owner does not want to answer (H-285). */
   unanswered: 'unanswered',
@@ -37,7 +40,8 @@ const MAX_WINDOWS = 4;
 const MAX_CONDITION = 120;
 const MAX_PLACE_NAME = 80;
 const MAX_PLACE_ADDRESS = 300;
-const MAX_TARGET = 300;
+const MAX_TARGET = 500;
+const MAX_EDIT = 1000;
 
 const LINE = z.string().trim();
 const date = z.iso.date();
@@ -52,7 +56,7 @@ export const BUSINESS_CHANGES = [
   z.object({ kind: z.literal('feature'), feature: z.enum(Feature), enabled: z.boolean() }),
   z.object({
     kind: z.literal('message'),
-    key: z.enum(MESSAGE_KEYS),
+    key: z.enum([...MESSAGE_KEYS, ...OFFICIAL_KEYS]),
     text: LINE.max(PROFILE_LIMITS.welcome),
   }),
   z.object({
@@ -81,6 +85,19 @@ export const BUSINESS_CHANGES = [
     kind: z.literal('place_add'),
     name: LINE.min(1).max(MAX_PLACE_NAME),
     address: LINE.min(1).max(MAX_PLACE_ADDRESS),
+  }),
+  z.object({
+    kind: z.literal('edit'),
+    field: z.enum(EDIT_KEYS),
+    /** The id, or the exact name or text where there is none. */
+    target: LINE.min(1).max(MAX_TARGET),
+    value: LINE.max(MAX_EDIT),
+  }),
+  z.object({
+    kind: z.literal('who_does'),
+    professionalId: z.uuid(),
+    serviceId: z.uuid(),
+    enabled: z.boolean(),
   }),
   z.object({
     kind: z.literal('remove'),

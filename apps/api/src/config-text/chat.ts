@@ -7,6 +7,7 @@ import {
   describeChange,
   isClientChange,
   isVisitChange,
+  withOfficial,
   replyIsBacked,
   SCREEN_LINK,
   type Change,
@@ -104,9 +105,11 @@ async function checked(raw: ChatTurn, checks: Checks) {
   const others = raw.changes.filter((change) => !isClientChange(change) && !isVisitChange(change));
   const accepted = acceptChanges(others, { text, state });
   const found = await resolved(raw, checks);
-  const changes = [...found.changes, ...(accepted ?? [])];
+  const official = withOfficial(accepted ?? [], state);
+  const changes = [...found.changes, ...official.changes];
+  const notes = [...found.notes, ...official.notes];
   const refused = others.length > 0 && !accepted;
-  const nothing = changes.length === 0 && found.notes.length === 0;
+  const nothing = changes.length === 0 && notes.length === 0;
   if (refused || (raw.changes.length > 0 && nothing))
     return { reply: ASK_AGAIN, changes: [], links, lists: [], refused: kindsOf(raw) };
   const shown = changes.map((change) => ({
@@ -115,7 +118,7 @@ async function checked(raw: ChatTurn, checks: Checks) {
     link: changeLink(change, state),
   }));
   return {
-    reply: replyText(raw, { ...found, changes }, `${facts}\n${text}`),
+    reply: replyText(raw, { ...found, notes, changes }, `${facts}\n${text}`),
     changes: shown,
     // The card itself opens the screens of its changes.
     links: links.filter((link) => !shown.some((one) => one.link === link)),

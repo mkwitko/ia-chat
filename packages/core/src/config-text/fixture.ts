@@ -29,6 +29,7 @@ export const EMPTY_ACCOUNT: ConfigState = {
     {
       id: PROFESSIONAL_ID,
       name: PROFESSIONAL_NAME,
+      serviceIds: [],
       rules: [],
       exceptions: { weekdays: [], dates: [], overrides: [] },
     },
@@ -54,6 +55,10 @@ export const EMPTY_ACCOUNT: ConfigState = {
   timezone: 'America/Sao_Paulo',
   visits: [],
   waitlist: [],
+  specialty: null,
+  anamnesis: { enabled: false, trigger: 'after_first_booking', questions: null },
+  reactivationDays: null,
+  usageCapCents: null,
   messages: {
     reminderOffsets: [DAY],
     returnAfterDays: 30,
@@ -123,6 +128,7 @@ export const BLANK_CHANGE: Omit<Raw, 'kind'> = {
   sessions: null,
   condition: null,
   remove: null,
+  edit: null,
   target: null,
   clients: null,
   clientField: null,
