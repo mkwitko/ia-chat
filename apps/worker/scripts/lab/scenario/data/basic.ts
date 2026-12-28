@@ -11,6 +11,7 @@ import {
   type EvalScenarioInput,
 } from '../schema.ts';
 import { AFTER_INVITATION, AFTER_REMINDER } from './after-reminder.ts';
+import { MARKED_CLIENT } from './marked-client.ts';
 import { AGREED_WITH_PROFESSIONAL, LATE_ON_FRIDAY } from './history.ts';
 import { COUPLE } from './couple.ts';
 import { JUST_BOOKED } from './just-booked.ts';
@@ -188,6 +189,7 @@ export const BASIC_SCENARIOS = [
   AFTER_REMINDER,
   AGREED_WITH_PROFESSIONAL,
   LATE_ON_FRIDAY,
+  MARKED_CLIENT,
   RUNNING_LATE,
   JUST_BOOKED,
   COUPLE,

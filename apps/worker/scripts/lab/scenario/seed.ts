@@ -79,6 +79,11 @@ export async function seedInitial(
     const refs = new Map<string, string>();
     if (initial.offerNearVisits)
       await tx.tenant.update({ where: { id: seeded.tenantId }, data: { offerNearVisits: true } });
+    if (initial.patient.marked)
+      await tx.contact.updateMany({
+        where: { bsuid: seeded.bsuid },
+        data: { returningClient: true },
+      });
     for (const item of initial.appointments)
       refs.set(item.ref, await appointment(tx, { seeded, cell, item }));
     const before = [

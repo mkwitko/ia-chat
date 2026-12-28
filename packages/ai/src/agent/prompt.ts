@@ -221,7 +221,7 @@ function firstAnswerLine(profile: AgentProfile, state: AgentState): string {
 }
 
 const RETURNING_NO_WELCOME =
-  'A pessoa já tem agendamento no histórico: não use a mensagem de boas-vindas nem peça o nome como a quem chega pela primeira vez, mesmo que o roteiro peça.';
+  'A pessoa já é conhecida do consultório: não use a mensagem de boas-vindas nem peça o nome como a quem chega pela primeira vez, mesmo que o roteiro peça.';
 
 // Every mode keeps the platform rule: asked directly, tell the truth.
 function identityLine(profile: AgentProfile): string {

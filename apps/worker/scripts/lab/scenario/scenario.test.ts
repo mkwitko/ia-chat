@@ -31,6 +31,7 @@ describe('EvalScenario schema', () => {
       'responde-lembrete-com-as-palavras-dela',
       'combinado-com-o-profissional',
       'sexta-quase-meia-noite',
+      'cliente-de-antes-do-sistema',
       'atrasado-para-a-consulta-que-comecou',
       'cancela-logo-depois-de-marcar',
       'casal-dois-horarios-seguidos',
