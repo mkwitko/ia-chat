@@ -30,6 +30,8 @@ export const ChangeKind = {
   dateHours: 'date_hours',
   onRequest: 'on_request',
   remove: 'remove',
+  // H-284: "Já é meu cliente", one change per client.
+  clientMark: 'client_mark',
 } as const;
 export type ChangeKind = (typeof ChangeKind)[keyof typeof ChangeKind];
 
@@ -66,6 +68,8 @@ export const TONE_TEXT_LIMIT: Readonly<Partial<Record<ToneField, number>>> = {
 };
 
 export const MAX_CHANGES = 10;
+/** Clients marked at once: each one is its own line of the card. */
+export const MAX_CLIENTS = 30;
 const LAST_WEEKDAY = 6;
 const MAX_WINDOWS = 4;
 const MAX_MINUTES = 600;
@@ -140,11 +144,21 @@ export const changeSchema = z.discriminatedUnion('kind', [
     field: z.enum(Object.values(ToneField)),
     value: z.string().trim().min(1).max(MAX_NAME),
   }),
+  z.object({
+    kind: z.literal(ChangeKind.clientMark),
+    contactId: z.uuid(),
+    returning: z.boolean(),
+  }),
   ...BUSINESS_CHANGES,
   ...agendaChanges({ window, professionalId }),
 ]);
 export type Change = z.infer<typeof changeSchema>;
 
 export const applyBodySchema = z
-  .object({ changes: z.array(changeSchema).min(1).max(MAX_CHANGES) })
+  .object({
+    changes: z
+      .array(changeSchema)
+      .min(1)
+      .max(MAX_CHANGES + MAX_CLIENTS),
+  })
   .strict();

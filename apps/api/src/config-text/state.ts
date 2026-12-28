@@ -44,15 +44,17 @@ function agendasOf(caller: ApiCaller, professionals: { id: string; name: string 
 type Read = <P extends Path>(path: P) => Promise<Fetched[P]>;
 
 async function businessOf(read: Read) {
-  const [services, knowledge, profile, location, places, tone, discounts] = await Promise.all([
-    read('services'),
-    read('knowledge'),
-    read('profile'),
-    read('location'),
-    read('locations'),
-    read('tone'),
-    read('discounts'),
-  ]);
+  const [services, knowledge, profile, location, places, tone, discounts, people] =
+    await Promise.all([
+      read('services'),
+      read('knowledge'),
+      read('profile'),
+      read('location'),
+      read('locations'),
+      read('tone'),
+      read('discounts'),
+      read('clients'),
+    ]);
   const { name, cancelNoticeMinutes } = profile;
   return {
     services: services.services,
@@ -62,6 +64,7 @@ async function businessOf(read: Read) {
     places: places.locations,
     tone,
     discounts: discounts.discounts,
+    clients: people.clients,
   };
 }
 

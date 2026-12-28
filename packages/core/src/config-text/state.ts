@@ -43,6 +43,8 @@ export interface ConfigState {
   preregistration: string[];
   features: FeatureState[];
   discounts: DiscountRule[];
+  /** H-284: read to find who the owner named; never written in the prompt. */
+  clients: ClientRef[];
   messages: {
     reminderOffsets: number[];
     returnAfterDays: number;
@@ -52,6 +54,14 @@ export interface ConfigState {
     /** `custom` is the owner's own text, null when there is none. */
     texts: { key: MessageKey; custom: string | null; defaultText: string }[];
   };
+}
+
+export interface ClientRef {
+  id: string;
+  name: string | null;
+  phone: string | null;
+  /** The "Já é meu cliente" mark (H-281). */
+  returning: boolean;
 }
 
 /** Dates and weekdays that do not follow the weekly hours (spec 05). */

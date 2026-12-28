@@ -100,6 +100,7 @@ const SCREEN_OF: {
   playbook_add: S.playbook,
   discount_add: S.discounts,
   package_add: S.packages,
+  client_mark: S.customers,
   remove: ({ what }) => REMOVED_FROM[what],
 };
 

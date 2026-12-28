@@ -58,7 +58,9 @@ const rawChange = z.object({
   enabled: z
     .boolean()
     .nullable()
-    .describe('near_visits, feature, on_request: true liga, false desliga'),
+    .describe(
+      'near_visits, feature, on_request: true liga, false desliga; client_mark: true já é cliente',
+    ),
   toneField: z.enum(Object.values(ToneField)).nullable(),
   toneValue: z.string().nullable(),
   ...accountFields,
@@ -132,7 +134,9 @@ function profile(raw: Raw, { text }: Ctx): Change | null {
   return ok && minutesInText(minutes, text) ? { kind: ChangeKind.profile, field, value } : null;
 }
 
-const BUILDERS: Record<ChangeKind, (raw: Raw, ctx: Ctx) => Change | null> = {
+/** Client marks are one change to many: client-mark.ts resolves them. */
+type BuiltKind = Exclude<ChangeKind, 'client_mark'>;
+const BUILDERS: Record<BuiltKind, (raw: Raw, ctx: Ctx) => Change | null> = {
   [ChangeKind.availability]: availability,
   [ChangeKind.service]: service,
   [ChangeKind.timeOff]: timeOff,
@@ -166,6 +170,8 @@ export type ChatTurn = z.infer<typeof chatTurnSchema>;
 /** The accepted changes, or null when there is none, too many or any of them fails a check. */
 export function acceptChanges(changes: readonly Raw[], ctx: Ctx): Change[] | null {
   if (changes.length === 0 || changes.length > MAX_CHANGES) return null;
-  const built = changes.map((raw) => BUILDERS[raw.kind](raw, ctx));
+  const built = changes.map((raw) =>
+    raw.kind === ChangeKind.clientMark ? null : BUILDERS[raw.kind](raw, ctx),
+  );
   return built.every((change) => change !== null) ? built : null;
 }

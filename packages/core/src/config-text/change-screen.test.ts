@@ -17,6 +17,7 @@ describe('where each change shows up (H-280)', () => {
     [{ kind: 'on_request', weekday: null, date: '2027-01-09', enabled: true }, 'time_off'],
     [{ kind: 'profile', field: 'cancel_notice_minutes', value: '120' }, 'payments'],
     [{ kind: 'remove', what: 'discount', target: ID }, 'discounts'],
+    [{ kind: 'client_mark', contactId: ID, returning: true }, 'customers'],
   ] as const satisfies [Change, keyof typeof SCREEN_LINK][])('%j', (change, screen) => {
     expect(changeLink(change)).toBe(SCREEN_LINK[screen]);
   });

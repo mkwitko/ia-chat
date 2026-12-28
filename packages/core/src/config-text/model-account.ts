@@ -32,6 +32,10 @@ export const accountFields = {
   sessions: z.int().nullable().describe('package_add: quantas sessões'),
   condition: z.string().nullable().describe('discount_add: a condição, nas palavras dele'),
   remove: z.enum(Removable).nullable(),
+  clients: z
+    .array(z.string())
+    .nullable()
+    .describe('client_mark: os nomes ou telefones como ele escreveu, um por item'),
   target: z.string().nullable().describe('remove: o id exato, ou o texto exato se não tem id'),
 };
 
