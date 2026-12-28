@@ -47,6 +47,8 @@ export interface AppointmentView {
   /** Present when the query included the professional (assistant tools). */
   professionalName?: string | undefined;
   status: string;
+  /** H-273: 2 for a couple in consecutive slots. */
+  people: number;
 }
 
 /** RF-45: future appointments one patient may hold (hypothesis: 2; configurable later). */

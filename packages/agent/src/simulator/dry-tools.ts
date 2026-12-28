@@ -1,5 +1,5 @@
 import { AFTER_BOOKING } from '@app/ai';
-import { MS_PER_MINUTE } from '@app/core';
+import { MS_PER_MINUTE, ONE_PERSON, withPeople } from '@app/core';
 import { Autonomy, type Db } from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import { randomUUID } from 'node:crypto';
@@ -8,6 +8,8 @@ import { availabilityTool } from '../agenda-availability.ts';
 import {
   failure,
   findService,
+  forTwoArg,
+  peopleOf,
   professionalArg,
   serviceMissing,
   slotOutput,
@@ -42,40 +44,62 @@ const bookInput = z.object({
   inicio: instant,
   nome_paciente: z.string().min(1).max(MAX_NAME_LENGTH),
   confirmado: confirmed,
+  para_duas_pessoas: forTwoArg,
   profissional: professionalArg,
 });
+
+interface DryVisit {
+  service: { name: string; durationMinutes: number };
+  people: number;
+  startsAt: Date;
+  professionalName: string;
+}
+
+function bookedOutput(visit: DryVisit, timezone: string) {
+  const { service, people, startsAt, professionalName } = visit;
+  const end = new Date(startsAt.getTime() + service.durationMinutes * people * MS_PER_MINUTE);
+  return {
+    agendamento: {
+      id: randomUUID(),
+      servico: service.name,
+      profissional: professionalName,
+      status: SCHEDULED,
+      ...(people > ONE_PERSON ? { pessoas: people } : {}),
+      ...slotOutput({ start: startsAt, end }, timezone),
+    },
+    proximo_passo: AFTER_BOOKING,
+  };
+}
 
 async function dryBook(context: DryContext, args: z.infer<typeof bookInput>) {
   if (!args.confirmado) return failure(ToolError.notConfirmed);
   const startsAt = new Date(args.inicio);
+  const people = peopleOf(args.para_duas_pessoas);
   const checked = await context.db.withTenant(context.tenantId, async (tx) => {
     const service = await findService(tx, args.servico);
     if (!service) return { refusal: serviceMissing };
     const wanted = await wantedProfessional(tx, args.profissional);
     if (!wanted.ok) return { refusal: wanted.refusal };
-    const slot = { serviceId: service.id, durationMinutes: service.durationMinutes, startsAt };
+    const slot = {
+      serviceId: service.id,
+      durationMinutes: service.durationMinutes,
+      people,
+      startsAt,
+    };
     const free = await freeAt(tx, { context, slot: { ...slot, professionalId: wanted.id } });
     return free ? { service, free } : { refusal: NOT_OFFERED_REFUSAL };
   });
   if ('refusal' in checked) return checked.refusal;
   const { service, free } = checked;
-  const end = new Date(startsAt.getTime() + service.durationMinutes * MS_PER_MINUTE);
-  const done = {
-    agendamento: {
-      id: randomUUID(),
-      servico: service.name,
-      profissional: free.professionalName,
-      status: SCHEDULED,
-      ...slotOutput({ start: startsAt, end }, context.timezone),
-    },
-    proximo_passo: AFTER_BOOKING,
-  };
+  const visit = { service, people, startsAt, professionalName: free.professionalName };
+  const done = bookedOutput(visit, context.timezone);
   const proposal = {
     action: AgendaToolName.book,
     serviceId: service.id,
     professionalId: free.professionalId,
+    people,
     startsAt: startsAt.toISOString(),
-    service: service.name,
+    service: withPeople(service.name, people),
     when: whenLabel(startsAt, context.timezone),
   };
   return act(context, proposal, done);

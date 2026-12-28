@@ -1,4 +1,4 @@
-import { MINUTES_PER_DAY, MS_PER_MINUTE, parseBusinessProfile } from '@app/core';
+import { MINUTES_PER_DAY, MS_PER_MINUTE, ONE_PERSON, parseBusinessProfile } from '@app/core';
 import { AppointmentCreator, AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import { loadScope, slotsIn, type AgendaScope } from './availability.ts';
@@ -73,9 +73,18 @@ export async function assertBelowLimit(tx: Tx, { contactId, now }: BookRequest) 
   if (count >= MAX_FUTURE_APPOINTMENTS) throw new AgendaFailure(AgendaError.limitReached);
 }
 
+/** When the visit ends: one service duration per person, back to back (H-273). */
+export function visitEnd(
+  { startsAt, people = ONE_PERSON }: Pick<BookRequest, 'startsAt' | 'people'>,
+  durationMinutes: number,
+): Date {
+  return new Date(startsAt.getTime() + durationMinutes * people * MS_PER_MINUTE);
+}
+
 interface OfferedCheck {
   scope: AgendaScope;
   req: BookRequest;
+  /** One person's visit; `req.people` of them in a row (H-273). */
   durationMinutes: number;
   /** Who may take the slot, in order of preference (spec 05, "Agenda por profissional"). */
   candidates: readonly string[];
@@ -94,6 +103,7 @@ async function offeredProfessional(
       professionalId,
       timezone: scope.timezone,
       durationMinutes,
+      people: req.people,
       calendar: req.calendar,
       from: req.startsAt,
       to: new Date(req.startsAt.getTime() + ONE_MS),
@@ -106,7 +116,7 @@ async function offeredProfessional(
     where: {
       professionalId: { in: [...candidates] },
       status: { not: AppointmentStatus.cancelled },
-      startsAt: { lt: new Date(req.startsAt.getTime() + durationMinutes * MS_PER_MINUTE) },
+      startsAt: { lt: visitEnd(req, durationMinutes) },
       endsAt: { gt: req.startsAt },
     },
   });
@@ -123,7 +133,7 @@ export async function professionalFor(
     professionalId: req.professionalId,
   });
   if (candidates.length === 0) throw new AgendaFailure(AgendaError.professionalNotFound);
-  const endsAt = new Date(req.startsAt.getTime() + service.durationMinutes * MS_PER_MINUTE);
+  const endsAt = visitEnd(req, service.durationMinutes);
   await assertNotHeld(tx, { ...req, endsAt });
   return offeredProfessional(tx, {
     scope,

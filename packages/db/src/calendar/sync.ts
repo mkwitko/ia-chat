@@ -1,4 +1,4 @@
-import { eventIdFor, type CalendarEvent } from '@app/core';
+import { eventIdFor, withPeople, type CalendarEvent } from '@app/core';
 import { CalendarSyncState } from '../../generated/prisma/enums.ts';
 import { toView } from '../agenda/view.ts';
 import { AgendaError, type AgendaResult, type AppointmentView } from '../agenda/types.ts';
@@ -29,7 +29,9 @@ async function eventOf(
     const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } });
     const event = {
       id: eventIdFor(row.id),
-      summary: [row.service.name, row.contact.name].filter(Boolean).join(NAME_SEPARATOR),
+      summary: [withPeople(row.service.name, row.people), row.contact.name]
+        .filter(Boolean)
+        .join(NAME_SEPARATOR),
       startsAt: row.startsAt,
       endsAt: row.endsAt,
       timeZone: tenant.timezone,

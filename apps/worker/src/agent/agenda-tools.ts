@@ -1,11 +1,13 @@
 import { AFTER_BOOKING } from '@app/ai';
-import { Feature } from '@app/core';
+import { Feature, withPeople } from '@app/core';
 import { AppointmentCreator, bookAppointment, type BookRequest } from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import {
   calendarOf,
   findService,
+  forTwoArg,
+  peopleOf,
   professionalArg,
   serviceMissing,
   AgendaToolName,
@@ -60,6 +62,7 @@ const bookInput = z.object({
     ),
   para_quem: attendeeArg,
   confirmado: confirmed,
+  para_duas_pessoas: forTwoArg,
   profissional: professionalArg,
 });
 
@@ -75,6 +78,7 @@ function bookTool(context: ToolContext) {
 async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
   const { db, tenantId } = context;
   const { servico, inicio, nome_paciente, para_quem, confirmado, profissional } = args;
+  const forTwo = args.para_duas_pessoas;
   const service = await db.withTenant(tenantId, (tx) => findService(tx, servico));
   if (!service) return serviceMissing;
   const name = bookingName(nome_paciente, await nameScene(context));
@@ -84,6 +88,8 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
   const choice = { serviceId: service.id, startsAt, confirmado, profissional };
   const gate = await gateOf(context, choice);
   if (gate.refusal) return gate.refusal;
+  // H-273: a slot offered to the couple stays a couple's when the call forgets to say so.
+  const people = forTwo === undefined ? gate.people : peopleOf(forTwo);
   if (!(await rememberName(context, name))) return TURN_CHANGED;
   if (context.proposeOnly) {
     await bookingStarted(context);
@@ -93,8 +99,9 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
         serviceId: service.id,
         professionalId: gate.professionalId,
         attendeeName: attendee,
+        people,
         startsAt: startsAt.toISOString(),
-        service: service.name,
+        service: withPeople(service.name, people),
         when: whenLabel(startsAt, context.timezone),
       }),
     );
@@ -104,6 +111,7 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
     professionalId: gate.professionalId,
     startsAt,
     attendeeName: attendee,
+    people,
   };
   return booked(context, await book(context, slot));
 }
@@ -127,7 +135,10 @@ async function booked(context: ToolContext, written: Written) {
 }
 
 type Written = Awaited<ReturnType<typeof book>>;
-type BookSlot = Pick<BookRequest, 'serviceId' | 'professionalId' | 'startsAt' | 'attendeeName'>;
+type BookSlot = Pick<
+  BookRequest,
+  'serviceId' | 'professionalId' | 'startsAt' | 'attendeeName' | 'people'
+>;
 
 /** The booking itself, under the turn guard (the write re-checks turn_version, spec 03). */
 async function book(context: ToolContext, slot: BookSlot) {

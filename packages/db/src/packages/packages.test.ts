@@ -49,7 +49,10 @@ beforeEach(async () => {
 
 const inTenant = <T>(fn: (tx: Tx) => Promise<T>) => db.withTenant(world.tenantId, fn);
 
-async function pastAppointment(status: AppointmentStatus = AppointmentStatus.scheduled) {
+async function pastAppointment(
+  status: AppointmentStatus = AppointmentStatus.scheduled,
+  people = 1,
+) {
   slot += 1;
   const startsAt = new Date(NOW.getTime() - DAY - slot * 2 * HOUR);
   const row = await inTenant((tx) =>
@@ -62,6 +65,7 @@ async function pastAppointment(status: AppointmentStatus = AppointmentStatus.sch
         startsAt,
         endsAt: new Date(startsAt.getTime() + HOUR),
         status,
+        people,
       },
     }),
   );
@@ -130,6 +134,24 @@ describe('package debit on attendance', () => {
     expect(await used()).toEqual([
       ['Pacote 1 sessões', 1],
       ['Pacote 4 sessões', 1],
+    ]);
+  });
+
+  // H-273: a couple is one appointment and two visits.
+  it('debits two sessions for a couple, across packages, and gives both back', async () => {
+    await buy(1, '2027-01-02');
+    await buy(4, '2027-01-10');
+    const id = await pastAppointment(AppointmentStatus.scheduled, 2);
+    await mark(id, Attendance.attended);
+    await mark(id, Attendance.attended);
+    expect(await used()).toEqual([
+      ['Pacote 1 sessões', 1],
+      ['Pacote 4 sessões', 1],
+    ]);
+    await mark(id, Attendance.noShow);
+    expect(await used()).toEqual([
+      ['Pacote 1 sessões', 0],
+      ['Pacote 4 sessões', 0],
     ]);
   });
 

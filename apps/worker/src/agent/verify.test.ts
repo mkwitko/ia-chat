@@ -54,6 +54,7 @@ beforeEach(async () => {
     professionalName: row.professional.name,
     status: row.status,
     calendarSync: CalendarSyncState.none,
+    people: 1,
   };
 });
 

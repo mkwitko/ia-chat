@@ -62,6 +62,7 @@ export async function markAttendance(
         contactId: found.contactId,
         appointmentId: found.id,
         attended: req.outcome === Attendance.attended,
+        people: found.people,
       });
       const byProfessional = { ...scope, createdBy: AppointmentCreator.human };
       await emitJourneyEvent(tx, agendaEvent(byProfessional, JOURNEY_OF[req.outcome], found));

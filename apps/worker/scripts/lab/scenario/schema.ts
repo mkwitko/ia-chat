@@ -1,6 +1,7 @@
 import { AgendaToolName, ToolName } from '@app/agent';
 import { ActionKind } from '@app/ai';
 import { AppointmentStatus, ConversationControl, DayPeriod, JourneyEventKind } from '@app/db';
+import { ONE_PERSON } from '@app/core';
 import * as z from 'zod';
 import { labCellSchema } from '../cell.ts';
 import { tapeDataSchema } from '../tape.ts';
@@ -113,7 +114,16 @@ export type InitialState = z.infer<typeof initialStateSchema>;
 
 /** Only what is given is checked; each list is the whole of the patient's rows, in start order. */
 export const expectedStateSchema = z.strictObject({
-  appointments: z.array(z.strictObject({ start, status: z.enum(AppointmentStatus) })).optional(),
+  appointments: z
+    .array(
+      z.strictObject({
+        start,
+        status: z.enum(AppointmentStatus),
+        /** H-273: 2 for a couple in consecutive slots. */
+        people: z.int().default(ONE_PERSON),
+      }),
+    )
+    .optional(),
   contactName: z.string().nullable().optional(),
   control: z.enum(ConversationControl).optional(),
   /** Journey kinds the patient's events must include. */

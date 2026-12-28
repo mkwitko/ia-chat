@@ -1,6 +1,7 @@
 import {
   MINUTES_PER_DAY,
   MS_PER_MINUTE,
+  ONE_PERSON,
   availableSlots,
   type AvailabilityRule,
   type Interval,
@@ -42,6 +43,8 @@ export interface SlotWindow {
   professionalId: string;
   timezone: string;
   durationMinutes: number;
+  /** H-273: consecutive visits from the same start; absent: one. */
+  people?: number | undefined;
   from: Date;
   to: Date;
   now: Date;
@@ -57,7 +60,7 @@ export interface SlotWindow {
 /** Reads the inputs of `availableSlots` for one professional. */
 export async function slotsIn(tx: Tx, window: SlotWindow): Promise<Interval[]> {
   const { professionalId, from, to, calendar, forContactId, ...query } = window;
-  const longest = window.durationMinutes * MS_PER_MINUTE;
+  const longest = window.durationMinutes * (window.people ?? ONE_PERSON) * MS_PER_MINUTE;
   const end = new Date(to.getTime() + longest);
   const [rules, timeOffs, booked, externalBusy, held, exceptions, step] = await Promise.all([
     tx.availabilityRule.findMany({ where: { professionalId } }),
