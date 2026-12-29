@@ -1,13 +1,14 @@
 import { AssistantRuntimeProvider, useLocalRuntime, type ThreadMessage } from '@assistant-ui/react';
 import { ChevronLeft, SquarePen } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { ThreadSkeleton } from '@/components/ui/skeleton';
 import { useActiveRole } from '@/lib/active-role';
 import { authClient } from '@/lib/auth-client';
 import { Route } from '@/routes';
 import { TeamRole } from '../team/team-copy';
+import type { AskState } from './ask-chat';
 import { configChatAdapter } from './chat-adapter';
 import { openingParts, Role } from './chat-model';
 import { resetSession, sessionOf } from './chat-session';
@@ -57,9 +58,8 @@ function Header({ onRestart }: Readonly<{ onRestart: () => void }>) {
   );
 }
 
-/** The sentence a settings screen sent along ("Mudar pelo chat"). */
-const draftOf = (state: unknown): string | undefined =>
-  state instanceof Object && 'draft' in state ? String(state.draft) : undefined;
+/** What a settings screen sent along ("Mudar pelo chat"). */
+const askedOf = (state: unknown): AskState => (state instanceof Object ? state : {});
 
 /** A reply cut by leaving the screen is dropped; the question stays. */
 const finished = (messages: readonly ThreadMessage[]) =>
@@ -73,7 +73,9 @@ function Chat({ account, gaps }: Readonly<{ account: string; gaps: ConfigGap[] |
     const kept = sessionOf(account).messages;
     return kept.length > 0 ? kept : [{ role: Role.assistant, content: openingParts(gaps) }];
   });
-  const draft = draftOf(useLocation().state);
+  const state: unknown = useLocation().state;
+  const { draft, topic } = askedOf(state);
+  const navigate = useNavigate();
   const runtime = useLocalRuntime(configChatAdapter, {
     initialMessages,
     ...(dictation ? { adapters: { dictation } } : {}),
@@ -89,9 +91,13 @@ function Chat({ account, gaps }: Readonly<{ account: string; gaps: ConfigGap[] |
     runtime.thread.composer.setText(draft);
     focusField();
   }, [runtime, draft]);
+  // Used once: a reload or "Nova conversa" must not open the same subject again.
+  useEffect(() => {
+    if (state) void navigate('.', { replace: true, state: null });
+  }, [navigate, state]);
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <ChatThread />
+      <ChatThread topic={topic} />
     </AssistantRuntimeProvider>
   );
 }

@@ -12,15 +12,19 @@ import type { ScreenLink } from './config-chat-api';
 import { ChangeCard, ScreenLinks } from './change-card';
 import { ChatAnswers, ChatLists } from './chat-lists';
 import { ChatComposer } from './chat-composer';
-import { ChatTips, ChatTopics } from './chat-guide';
+import { ChatTips } from './chat-guide';
+import { TemplateMenu, TopicTiles } from './template-menu';
+import { TemplateCopy } from './templates/template-copy';
 import { DataPart, Role, type ChangeCardData } from './chat-model';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
 
 const TOPICS_ID = 'config-chat-topics';
+const TILES_ID = 'config-chat-tiles';
 const COLUMN = 'mx-auto w-full max-w-3xl px-4';
 
 /** H-276: assistant-ui's thread in the panel's look: a quiet column, the field always at hand. */
-export function ChatThread() {
+export function ChatThread({ topic }: Readonly<{ topic: string | undefined }>) {
+  const [menu, setMenu] = useState<Menu>({ open: topic !== undefined, topic: topic ?? null });
   return (
     <ThreadPrimitive.Root className="flex min-h-0 flex-1 flex-col">
       {/* The answer starts at the top, under the question: read down, never scroll back up. */}
@@ -33,46 +37,82 @@ export function ChatThread() {
           <ThreadPrimitive.Messages>
             {({ message }) => (message.role === Role.user ? <UserMessage /> : <AssistantMessage />)}
           </ThreadPrimitive.Messages>
-          <Suggestions />
+          {!menu.open && (
+            <Suggestions
+              onTopic={(picked) => {
+                setMenu({ open: true, topic: picked });
+              }}
+            />
+          )}
         </div>
       </ThreadPrimitive.Viewport>
       <div className={`${COLUMN} relative grid gap-2 pb-3`}>
-        <ThreadPrimitive.ScrollToBottom asChild>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={Copy.toEnd}
-            className="absolute -top-14 left-1/2 -translate-x-1/2 bg-background disabled:invisible"
-          >
-            <ArrowDown aria-hidden="true" />
-          </Button>
-        </ThreadPrimitive.ScrollToBottom>
-        <FieldWithTopics />
+        {!menu.open && <ToEnd />}
+        <FieldOrMenu menu={menu} onChange={setMenu} />
         <p className="text-center text-xs text-muted-foreground">{Copy.footer}</p>
       </div>
     </ThreadPrimitive.Root>
   );
 }
 
-/** The field, and over it what the chat does, while the owner looks for a sentence. */
-function FieldWithTopics() {
-  const [open, setOpen] = useState(false);
-  const toggle = () => {
-    setOpen(!open);
-  };
+function ToEnd() {
   return (
-    <>
-      {open && <ChatTopics id={TOPICS_ID} onPick={toggle} />}
-      <ChatComposer topics={{ id: TOPICS_ID, open, toggle }} />
-    </>
+    <ThreadPrimitive.ScrollToBottom asChild>
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={Copy.toEnd}
+        className="absolute -top-14 left-1/2 -translate-x-1/2 bg-background disabled:invisible"
+      >
+        <ArrowDown aria-hidden="true" />
+      </Button>
+    </ThreadPrimitive.ScrollToBottom>
+  );
+}
+
+interface Menu {
+  open: boolean;
+  /** The subject it opens at; null shows them all. */
+  topic: string | null;
+}
+
+/** The field, or in its place the menu of what the chat does (H-291). */
+function FieldOrMenu({ menu, onChange }: Readonly<{ menu: Menu; onChange: (menu: Menu) => void }>) {
+  if (!menu.open)
+    return (
+      <ChatComposer
+        topics={{
+          id: TOPICS_ID,
+          open: false,
+          toggle: () => {
+            onChange({ open: true, topic: null });
+          },
+        }}
+      />
+    );
+  return (
+    <TemplateMenu
+      key={menu.topic}
+      id={TOPICS_ID}
+      start={menu.topic}
+      onClose={() => {
+        onChange({ open: false, topic: null });
+      }}
+    />
   );
 }
 
 /** Only while the owner has said nothing. */
-function Suggestions() {
+function Suggestions({ onTopic }: Readonly<{ onTopic: (topic: string) => void }>) {
   return (
     <AuiIf condition={({ thread }) => thread.messages.length <= 1 && !thread.isRunning}>
       <ChatTips />
+      <section aria-labelledby={TILES_ID} className="grid gap-2 md:pl-13">
+        <h2 id={TILES_ID} className="text-sm font-semibold text-muted-foreground">
+          {TemplateCopy.title}
+        </h2>
+        <TopicTiles onPick={onTopic} />
+      </section>
     </AuiIf>
   );
 }
