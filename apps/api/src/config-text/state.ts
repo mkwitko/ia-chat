@@ -146,8 +146,9 @@ const officialTexts = ({ available, messages }: Fetched['official']) =>
   }));
 
 async function messagesOf(read: Read): Promise<ConfigState['messages']> {
-  const [reminders, report, auto, returnAlert, review, lead, recovery, official] =
+  const [switches, reminders, report, auto, returnAlert, review, lead, recovery, official] =
     await Promise.all([
+      read('switches'),
       read('reminders'),
       read('weeklyReport'),
       read('autoMessages'),
@@ -159,6 +160,8 @@ async function messagesOf(read: Read): Promise<ConfigState['messages']> {
     ]);
   const { days, text, defaultText } = lead;
   return {
+    confirmationOn: switches.confirmation,
+    remindersOn: switches.reminders,
     reminderOffsets: reminders.offsetsMinutes,
     weeklyReport: report.enabled,
     returnAfterDays: returnAlert.days,

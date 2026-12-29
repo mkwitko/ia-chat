@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { createDb, SetupFee, TenantStatus } from '@app/db';
 import { dbUsageStore, markedStore, Task } from '@app/ai';
-import { Feature, SETTING_KEYS, settingOf, type SettingKey } from '@app/core';
+import { Feature, SETTING_KEYS, settingOf } from '@app/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CHAT_MESSAGES, usageTask } from '../billing/config-chat-gate.ts';
 import { ErrorCode } from '../http.ts';
 import { fakeGateway, type Step } from '../simulator/fake-gateway.ts';
 import { SIMULATOR_USAGE_PREFIX } from '../simulator/simulator-routes.ts';
 import { createTenant, signUpVerified, startTestApp, type TestContext } from '../test-support.ts';
+import { SAMPLE } from './setting-samples.ts';
 import { loadConfigState } from './state.ts';
 
 // H-277: every change the chat offers goes in through its real route and reads back; and the chat
@@ -49,50 +50,15 @@ const state = () =>
     new Date(),
   );
 
-const SAMPLE: Record<SettingKey, string> = {
-  professionalName: 'Dra. Fictícia',
-  description: 'Atendimento de coluna.',
-  phone: '(11) 99999-0000',
-  website: 'https://exemplo.com.br',
-  social: '@exemplo',
-  otherSocial: 'facebook.com/exemplo',
-  reviewLink: 'https://g.page/r/exemplo',
-  paymentMethods: 'pix,cash',
-  cancellationPolicy: 'Avise antes.',
-  serviceFormats: 'in_person,home',
-  homeArea: 'Zona sul',
-  insurances: 'Nenhum',
-  privateOnly: 'on',
-  reimbursementReceipt: 'on',
-  audience: 'Adultos',
-  preparation: 'Roupa leve',
-  welcomeMessage: 'Olá!',
-  autonomy: 'auto',
-  identityMode: 'clinic',
-  assistantName: 'Bia',
-  resumeAfter: '60',
-  preregistration: 'full_name,heard_from',
-  slotStep: '30',
-  nightlySummary: '20:30',
-  dailySummary: '06:30',
-  reminders: '2880,120',
-  returnAfterDays: '45',
-  reviewDelayHours: '5',
-  leadFollowUpDays: '4',
-  weeklyReport: 'off',
-  specialty: 'psicologia',
-  anamnesis: 'on',
-  anamnesisWhen: 'link_only',
-  reactivationDays: '90',
-  usageCap: '15000',
-};
-
 describe('apply', () => {
   beforeAll(async () => {
     const questions = [{ text: 'O que você espera?', kind: 'text', options: [], enabled: true }];
-    const url = '/api/assistant/anamnesis';
-    const payload = { enabled: false, trigger: 'after_first_booking', questions };
-    const saved = await ctx.app.inject({ method: 'PUT', url, headers: { cookie }, payload });
+    const saved = await ctx.app.inject({
+      method: 'PUT',
+      url: '/api/assistant/anamnesis',
+      headers: { cookie },
+      payload: { enabled: false, trigger: 'after_first_booking', questions },
+    });
     expect(saved.statusCode).toBe(200);
     expect(await apply({ kind: 'feature', feature: 'reactivation', enabled: true })).toEqual({
       applied: 1,

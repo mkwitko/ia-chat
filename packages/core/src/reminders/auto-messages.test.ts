@@ -55,6 +55,14 @@ describe('renderAutoMessage', () => {
     );
   });
 
+  it('keeps the system line and the opt-out whatever the own text says (H-290)', () => {
+    const systemLine = 'https://g.page/r/exemplo';
+    const kind = AutoMessageKind.reviewRequest;
+    const text = renderAutoMessage({ kind, custom: 'Conte como foi, {nome}', values, systemLine });
+    expect(text).toContain('Conte como foi');
+    expect(text.endsWith(`${systemLine}\n\n${OPT_OUT_LINE}`)).toBe(true);
+  });
+
   it('keeps every default valid for its own kind', () => {
     for (const kind of Object.values(AutoMessageKind))
       expect(autoTextProblem(kind, AUTO_MESSAGE_DEFAULTS[kind])).toBeNull();
@@ -71,6 +79,12 @@ describe('validation', () => {
     expect(autoTextProblem(kind, 'Oi {cpf}')).toBe(AutoTextProblem.placeholder);
     expect(autoTextProblem(kind, 'Oi {hora}')).toBe(AutoTextProblem.placeholder);
     expect(autoTextProblem(kind, 'Oi {nome}')).toBeNull();
+  });
+
+  it('the freed slot must say its date and time (H-290)', () => {
+    const kind = AutoMessageKind.waitlistOffer;
+    expect(autoTextProblem(kind, 'Abriu uma vaga, quer?')).toBe(AutoTextProblem.missing);
+    expect(autoTextProblem(kind, 'Vaga em {data} às {hora}, quer?')).toBeNull();
   });
 
   it('parses the stored object and ignores an invalid one on read', () => {

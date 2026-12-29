@@ -1,3 +1,4 @@
+import { ReactivationTemplate } from '../growth/reactivation.ts';
 import { ReturnAlertTemplate } from '../growth/return-alert.ts';
 import {
   AUTO_MESSAGE_PLACEHOLDERS,
@@ -22,6 +23,8 @@ export const TemplateKind = {
   reminder: AutoMessageKind.reminder,
   riskReminder: AutoMessageKind.riskReminder,
   returnAlert: AutoMessageKind.returnAlert,
+  /** H-290: always goes as a template, so it has no text of its own inside the window. */
+  reactivation: 'reactivation',
 } as const;
 export type TemplateKind = (typeof TemplateKind)[keyof typeof TemplateKind];
 
@@ -49,7 +52,12 @@ const variant = (source: MessageTemplate, suffix: string): TemplateVariant => ({
 
 export const TEMPLATE_KINDS: Record<
   TemplateKind,
-  { order: readonly AutoPlaceholder[]; variants: readonly TemplateVariant[] }
+  {
+    order: readonly AutoPlaceholder[];
+    variants: readonly TemplateVariant[];
+    /** Meta reviews and charges it as MARKETING; the others are UTILITY. */
+    marketing?: true;
+  }
 > = {
   confirmation: {
     order: APPOINTMENT_ORDER,
@@ -76,6 +84,11 @@ export const TEMPLATE_KINDS: Record<
     order: [name, service, business],
     variants: [variant(ReturnAlertTemplate, `${SPACE}${OPT_OUT_LINE}`)],
   },
+  reactivation: {
+    order: [name, business],
+    variants: [variant(ReactivationTemplate, `${SPACE}${OPT_OUT_LINE}`)],
+    marketing: true,
+  },
 };
 
 const EXAMPLE_ADDRESS = 'Rua das Flores, 100';
@@ -91,7 +104,7 @@ export const TEMPLATE_EXAMPLES: Record<AutoPlaceholder, string> = {
 };
 
 export const allowedPlaceholders = (kind: TemplateKind): readonly AutoPlaceholder[] =>
-  AUTO_MESSAGE_PLACEHOLDERS[kind];
+  kind === TemplateKind.reactivation ? TEMPLATE_KINDS[kind].order : AUTO_MESSAGE_PLACEHOLDERS[kind];
 
 /** The default text in {servico} form, without the lines the system adds. */
 export function defaultText(kind: TemplateKind): string {

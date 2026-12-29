@@ -30,11 +30,3 @@ export function readLinkToken(token: string): { tenantId: string; secret: string
 /** The token goes in the fragment: browsers never send it, so no server or preview logs it. */
 export const anamnesisUrl = (webOrigin: string, token: string) =>
   `${webOrigin}${ANAMNESIS_PAGE}#${token}`;
-
-/**
- * The one message the assistant sends after a first booking (H-81): what it is for, that every
- * question can be skipped and that the answers go only to the professional. Fixed in code.
- */
-export function anamnesisLinkText(businessName: string, url: string): string {
-  return `${businessName} preparou algumas perguntas para se preparar para a sua primeira consulta. Responder é opcional e você pode pular qualquer pergunta; as respostas vão só para o profissional. ${url}`;
-}

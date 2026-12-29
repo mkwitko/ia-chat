@@ -11,7 +11,7 @@ import type { ConfigState } from './state.ts';
 const CANNOT =
   'Esse texto não serve para a versão oficial do WhatsApp, a que vai para quem não escreve há mais de 24 horas: ela não aceita link nem preço e não começa nem termina com um dado da consulta. Essa versão continua como está.';
 
-const isTemplate = (key: AnyMessageKey): key is TemplateKind =>
+const isTemplate = (key: AnyMessageKey): key is Extract<AnyMessageKey, TemplateKind> =>
   Object.values<string>(TemplateKind).includes(key);
 const available = (key: AnyMessageKey, { messages }: ConfigState): boolean =>
   messages.texts.some((one) => one.key === key);

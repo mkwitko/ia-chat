@@ -1,6 +1,11 @@
 import type { ChannelSendTemplate } from '@app/channels';
 import type { TenantContext } from '../auth/tenant-guard.ts';
-import { ReactivationTemplate, reactivationParams, renderTemplate } from '@app/core';
+import {
+  ReactivationTemplate,
+  reactivationParams,
+  renderTemplate,
+  type MessageTemplate,
+} from '@app/core';
 import {
   ChannelKind,
   ConversationControl,
@@ -10,6 +15,7 @@ import {
   proactiveGate,
   reactivationCandidates,
   recordOutbound,
+  resolveTemplate,
   type Tx,
 } from '@app/db';
 
@@ -58,17 +64,14 @@ export async function sendReactivation(
   const [candidate] = await reactivationCandidates(tx, { ...input, now });
   const gate = await proactiveGate(tx, { contactId, now, category: MessageCategory.marketing });
   if (!candidate || !gate.ok) return ReactivationOutcome.notEligible;
-  const params = reactivationParams({
-    contactName: candidate.name,
-    businessName: input.businessName,
-  });
-  const sent = await trySend(input, { conversationId: conversation.id, tx, params });
+  const { template, params } = await messageFor(tx, candidate.name, input.businessName);
+  const sent = await trySend(input, { conversationId: conversation.id, tx, template, params });
   if (!sent) return ReactivationOutcome.failed;
   await recordOutbound(tx, {
     tenantId,
     conversationId: conversation.id,
     author: MessageAuthor.system,
-    text: renderTemplate(ReactivationTemplate, params),
+    text: renderTemplate(template, params),
     providerMessageId: sent.providerMessageId,
   });
   await tx.reactivationSend.create({
@@ -77,14 +80,25 @@ export async function sendReactivation(
   return ReactivationOutcome.sent;
 }
 
+/** H-290: the professional's approved version, or the default. */
+function messageFor(tx: Tx, contactName: string | null, businessName: string) {
+  const params = reactivationParams({ contactName, businessName });
+  const [nome] = params;
+  return resolveTemplate(tx, {
+    template: ReactivationTemplate,
+    params,
+    values: { nome, consultorio: businessName },
+  });
+}
+
 async function trySend(
   input: ReactivationSendInput,
-  target: { tx: Tx; conversationId: string; params: string[] },
+  target: { tx: Tx; conversationId: string; template: MessageTemplate; params: string[] },
 ): Promise<{ providerMessageId: string } | null> {
   try {
     return await input.sendTemplate(target.tx, {
       conversationId: target.conversationId,
-      template: ReactivationTemplate,
+      template: target.template,
       vars: target.params,
     });
   } catch {

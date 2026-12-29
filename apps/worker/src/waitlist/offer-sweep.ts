@@ -1,4 +1,4 @@
-import { Feature } from '@app/core';
+import { AutoMessageKind, Feature, waitlistLine } from '@app/core';
 import {
   OFFER_TTL_MINUTES,
   featureEnabled,
@@ -8,14 +8,13 @@ import {
   freedSlots,
   recordOffers,
   skipSlotOffer,
-  type ClaimedOffer,
   type Db,
   type Tx,
 } from '@app/db';
 import type { Alert } from '@app/observability';
 import { NotifyReason, type Notifier } from '../notify/index.ts';
 import type { ReminderChannel } from '../reminders/deliver.ts';
-import { WaitlistCopy } from './copy.ts';
+import { autoText } from './auto-text.ts';
 import { forEachTenant } from './tenants.ts';
 import { ProactiveOutcome, sendProactive, tellsProfessional } from './proactive.ts';
 
@@ -91,7 +90,13 @@ function raceLost(error: unknown): null {
 async function offerOnce(tx: Tx, deps: WaitlistDeps, run: SlotRun) {
   const offer = await claimSlotOffer(tx, { startsAt: run.startsAt, now: deps.now });
   if (!offer) return null;
-  const text = await textOf(tx, { offer, tenantId: run.tenantId });
+  const text = await autoText(tx, {
+    kind: AutoMessageKind.waitlistOffer,
+    tenantId: run.tenantId,
+    contactId: offer.contactId,
+    slot: offer,
+    systemLine: waitlistLine(OFFER_TTL_MINUTES),
+  });
   const sent = await sendProactive(tx, {
     message: { tenantId: run.tenantId, contactId: offer.contactId, text, now: deps.now },
     channel: deps.channel,
@@ -110,12 +115,4 @@ async function offerOnce(tx: Tx, deps: WaitlistDeps, run: SlotRun) {
       dropEntry: sent.outcome === ProactiveOutcome.optOut,
     });
   return sent;
-}
-
-async function textOf(tx: Tx, { offer, tenantId }: { offer: ClaimedOffer; tenantId: string }) {
-  const { timezone } = await tx.tenant.findUniqueOrThrow({
-    where: { id: tenantId },
-    select: { timezone: true },
-  });
-  return WaitlistCopy.offer({ ...offer, timezone, minutes: OFFER_TTL_MINUTES });
 }

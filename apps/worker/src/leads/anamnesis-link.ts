@@ -1,13 +1,15 @@
-import { MS_PER_DAY, anamnesisLinkText, anamnesisUrl } from '@app/core';
+import { AutoMessageKind, MS_PER_DAY, anamnesisLine, anamnesisUrl } from '@app/core';
 import { AnamnesisTrigger, AppointmentStatus, Prisma, createAnamnesisForm, type Tx } from '@app/db';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
+import { autoText } from '../waitlist/auto-text.ts';
 import { ProactiveOutcome, sendProactive } from '../waitlist/proactive.ts';
 import { forEachTenant } from '../waitlist/tenants.ts';
 
 // H-81 (spec 06 "Anamnese"): with the questionnaire on and set to "after the first booking", one
 // message with the link goes out once per client, after a booking, when the client has never
 // been seen. Same path as the other proactive sends (opt-out gate, AI
-// control, 24 h window). The text is fixed in code; the answers never pass through the chat.
+// control, 24 h window). The professional edits the opening (H-290); that it is optional
+// and private, and the link, are the system's. The answers never pass through the chat.
 
 const MAX_PER_RUN = 5;
 /** Bookings older than this are left alone: turning the questionnaire on reaches back one day. */
@@ -67,11 +69,12 @@ async function ask(tx: Tx, { deps, tenantId, appointment }: Ask) {
   if ((await tx.anamnesisForm.count({ where: { contactId } })) > 0) return null;
   const form = await createAnamnesisForm(tx, { tenantId, contactId, appointmentId, now: deps.now });
   if (!form) return null;
-  const { name } = await tx.tenant.findUniqueOrThrow({
-    where: { id: tenantId },
-    select: { name: true },
+  const text = await autoText(tx, {
+    kind: AutoMessageKind.anamnesisLink,
+    tenantId,
+    contactId,
+    systemLine: anamnesisLine(anamnesisUrl(deps.webOrigin, form.token)),
   });
-  const text = anamnesisLinkText(name, anamnesisUrl(deps.webOrigin, form.token));
   const result = await sendProactive(tx, {
     message: { tenantId, contactId, text, now: deps.now },
     channel: deps.channel,

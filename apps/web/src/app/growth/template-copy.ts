@@ -43,6 +43,7 @@ export const TemplateCopy = defineMessages({
       'Na conexão por QR code não há modelo aprovado: sai sempre o texto que você escreveu, a qualquer hora.',
     chip: {
       current: 'Aprovado, em uso',
+      none: 'Falta aprovação: ainda não sai',
       pending: 'Em análise pelo WhatsApp',
       paused: 'Pausado pelo WhatsApp',
       rejected: (reason: string) => `Recusado: ${reason}`,

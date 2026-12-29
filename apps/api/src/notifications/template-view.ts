@@ -1,11 +1,10 @@
 import {
-  AUTO_MESSAGE_PLACEHOLDERS,
   TEMPLATE_EXAMPLES,
   TEMPLATE_KINDS,
   TemplateKind,
+  allowedPlaceholders,
   defaultText,
   fromMetaBody,
-  type AutoMessageKind,
 } from '@app/core';
 import { TemplateStatus, SUBMIT_COOLDOWN_MS, type Tx } from '@app/db';
 
@@ -43,7 +42,7 @@ function kindView(kind: TemplateKind, rows: Row[]) {
     /** What goes out now: the active version, or the default when there is none. */
     currentText: active ? fromMetaBody(active, suffix) : defaultText(kind),
     custom: active !== undefined,
-    placeholders: AUTO_MESSAGE_PLACEHOLDERS[kind as AutoMessageKind],
+    placeholders: allowedPlaceholders(kind),
     systemLine: suffix.trim() || null,
     buttons: first?.source.buttons ?? null,
     attempt: attempt && {

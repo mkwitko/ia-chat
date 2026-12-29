@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { AppointmentStatus, createDb } from '@app/db';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compose } from './compose.ts';
+import { sweepScheduledMessages } from './sweep.ts';
 
 // H-281: the text for who is already a client, inside and outside the 24 h window. Fictitious data.
 
@@ -116,5 +117,45 @@ describe('text for who is already a client', () => {
     await book(new Date(PAST.getTime() + 2 * HOUR), { status: AppointmentStatus.cancelled });
     await book(new Date(NOW.getTime() + 2 * HOUR));
     expect((await composed()).windowText).toContain(BELL);
+  });
+});
+
+describe('switches of the confirmation and the reminders (H-290)', () => {
+  const schedule = async (kind: 'confirmation' | 'reminder', startsAt = NEXT) => {
+    const { id: appointmentId } = await book(startsAt);
+    const ids = { tenantId, contactId: base.contactId, appointmentId, conversationId };
+    await db.withTenant(tenantId, (tx) =>
+      tx.scheduledMessage.create({ data: { ...ids, kind, sendAt: NOW } }),
+    );
+  };
+  const sweep = async () => {
+    const names: string[] = [];
+    const providerMessageId = () => Promise.resolve({ providerMessageId: randomUUID() });
+    const channel = {
+      send: providerMessageId,
+      sendTemplate: (_tx: unknown, { template }: { template: { name: string } }) => {
+        names.push(template.name);
+        return providerMessageId();
+      },
+    };
+    await sweepScheduledMessages({ db, channel, alert: vi.fn(), now: NOW, onlyTenantId: tenantId });
+    return names;
+  };
+  const set = (data: { confirmationEnabled?: boolean; remindersEnabled?: boolean }) =>
+    db.client.tenant.update({ where: { id: tenantId }, data });
+
+  it('each one holds only its own message', async () => {
+    await set({ remindersEnabled: false });
+    await schedule('reminder');
+    expect(await sweep()).toEqual([]);
+    await schedule('confirmation', new Date(NEXT.getTime() + 2 * HOUR));
+    expect(await sweep()).toEqual(['agendamento_confirmado']);
+  });
+
+  it('what was booked while it was off goes out when it is back on in time', async () => {
+    await set({ remindersEnabled: false });
+    await schedule('reminder');
+    await set({ remindersEnabled: true });
+    expect(await sweep()).toEqual(['lembrete_agendamento']);
   });
 });

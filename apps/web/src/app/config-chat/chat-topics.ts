@@ -84,6 +84,8 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
       'Quem já é cliente deve receber outro lembrete: ',
       'Avise a pessoa quantas horas antes: ',
       'Ligue o pedido de avaliação',
+      'Desligue a mensagem de confirmação',
+      'Quais mensagens automáticas estão ligadas?',
     ],
   },
   {
