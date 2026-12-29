@@ -34,6 +34,8 @@ export interface SlotSearch {
   day: string;
   serviceId: string;
   professionalId?: string | undefined;
+  /** H-292: the visit being moved. */
+  moving?: string | undefined;
 }
 
 export interface Field {

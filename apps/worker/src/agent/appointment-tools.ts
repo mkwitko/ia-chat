@@ -1,4 +1,10 @@
-import { cancelAppointment, confirmAppointment, listUpcoming, readOnly } from '@app/db';
+import {
+  cancelAppointment,
+  confirmAppointment,
+  listUpcoming,
+  readOnly,
+  type UpcomingView,
+} from '@app/db';
 import { toLocalIso } from '@app/core';
 import { tool } from 'ai';
 import * as z from 'zod';
@@ -8,6 +14,7 @@ import {
   calendarOf,
   failure,
   HANDOFF_AFTER_CANCEL_ASK,
+  HANDOFF_BEFORE_MOVE,
   type HandoffGuard,
   isDone,
   ToolError,
@@ -41,6 +48,9 @@ export const POLICY_FIRST =
  * in H-141, with no readable text in the turn the guard does not act.
  */
 const CANCEL_WORD = /cancel|desmarc/;
+/** H-292: a move handed off over the deadline; with another reason (no time suits) it may go. */
+const MOVE_WORD = /remarc|reagend|troca|mudar|mudanca/;
+const DEADLINE_WORD = /prazo|anteceden|\bhoras\b|politica/;
 export const CONFIRM_CANCEL_FIRST = {
   erro: 'cancelamento_nao_confirmado',
   instrucao:
@@ -130,7 +140,7 @@ export function listTool(context: ToolContext) {
       const listed = async () =>
         (await listUpcoming(db, { tenantId, contactId, now })).map((one) => ({
           ...appointmentOutput(one, timezone),
-          ...deadlineOutput(one.cancelUntil, { now, timezone }),
+          ...deadlineOutput(one, { now, timezone }),
           ...(one.startsAt <= now ? { ja_comecou: true } : {}),
         }));
       const agendamentos = await listed();
@@ -152,10 +162,15 @@ export function listTool(context: ToolContext) {
 }
 
 /** H-177: the deadline is computed here; the model never works it out from dates. */
-function deadlineOutput(cancelUntil: Date, { now, timezone }: { now: Date; timezone: string }) {
+function deadlineOutput(
+  { cancelUntil, moveUntil }: UpcomingView,
+  { now, timezone }: { now: Date; timezone: string },
+) {
   return {
     dentro_do_prazo_de_cancelamento: now <= cancelUntil,
     prazo_de_cancelamento_ate: toLocalIso(cancelUntil, timezone),
+    dentro_do_prazo_para_remarcar: now <= moveUntil,
+    prazo_para_remarcar_ate: toLocalIso(moveUntil, timezone),
   };
 }
 
@@ -166,9 +181,13 @@ function deadlineOutput(cancelUntil: Date, { now, timezone }: { now: Date; timez
 export function cancelHandoffGuard(context: ToolContext): HandoffGuard {
   const { db, tenantId, contactId, now } = context;
   return async (motivo) => {
-    if (!CANCEL_WORD.test(plain(motivo))) return undefined;
+    const reason = plain(motivo);
+    const late = MOVE_WORD.test(reason) && DEADLINE_WORD.test(reason);
+    if (!late && !CANCEL_WORD.test(reason)) return undefined;
     const upcoming = await listUpcoming(readOnly(db), { tenantId, contactId, now });
-    const inside = upcoming.length > 0 && upcoming.every((one) => now <= one.cancelUntil);
-    return inside ? HANDOFF_AFTER_CANCEL_ASK : undefined;
+    if (upcoming.length === 0) return undefined;
+    if (late)
+      return upcoming.every((one) => now <= one.moveUntil) ? HANDOFF_BEFORE_MOVE : undefined;
+    return upcoming.every((one) => now <= one.cancelUntil) ? HANDOFF_AFTER_CANCEL_ASK : undefined;
   };
 }

@@ -99,7 +99,7 @@ const move: Template = {
       when: (_, { visit }) => Boolean(visit),
       slots: (options, values) => {
         const { serviceId = '', professionalId } = visitOf(options, values) ?? {};
-        return { day: values.day ?? '', serviceId, professionalId };
+        return { day: values.day ?? '', serviceId, professionalId, moving: values.visit };
       },
     },
   ],

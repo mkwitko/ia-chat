@@ -133,7 +133,7 @@ async function loadProfile(
     services: services.map(serviceOf),
     pricesForbidden: policy.pricesForbidden,
     hours: hoursLines(rules),
-    cancellationRule: cancellationText(tenant.cancelNoticeMinutes),
+    cancellationRule: noticeRule(tenant),
     address: location?.address,
     arrival: location?.arrivalInstructions ?? undefined,
     knowledge: knowledge.map((item) => ({ question: item.question, answer: item.answer ?? '' })),
@@ -142,6 +142,13 @@ async function loadProfile(
   };
   return { profile, availability: rules, tone: parseToneAnswers(professional?.toneAnswers) };
 }
+
+/** The minimum notices, in words; moving a visit may have its own (H-292). */
+const noticeRule = (tenant: ProfileSources['tenant']): string | undefined =>
+  cancellationText(
+    tenant.cancelNoticeMinutes,
+    parseBusinessProfile(tenant.businessProfile).rescheduleNoticeMinutes,
+  );
 
 function serviceOf(
   service: { id: string; name: string; durationMinutes: number; priceCents: number } & Required<

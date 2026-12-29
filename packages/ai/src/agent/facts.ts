@@ -32,7 +32,11 @@ const CENTS_KEYS = new Set([
 /** H-112: a whole percent the discount tool returned; the only one a reply may call a discount. */
 const PERCENT_KEY = 'desconto_percentual';
 /** H-178: listar_agendamentos_do_paciente says, per appointment, whether the cancel deadline holds. */
-const WITHIN_DEADLINE_KEY = 'dentro_do_prazo_de_cancelamento';
+const WITHIN_DEADLINE_KEYS = new Set([
+  'dentro_do_prazo_de_cancelamento',
+  // H-292: late to cancel and in time to move: a reply may say either.
+  'dentro_do_prazo_para_remarcar',
+]);
 const ERROR_KEY = 'erro';
 const PROFESSIONAL_KEY = 'profissional';
 /** H-84, approve mode: the tool only proposed; nothing is done until the professional approves. */
@@ -127,7 +131,7 @@ function collectEntry(key: string, item: unknown, facts: Required<ToolFacts>): v
     facts.names.push(String(item));
     return;
   }
-  if (key === WITHIN_DEADLINE_KEY && (item === true || item === false)) {
+  if (WITHIN_DEADLINE_KEYS.has(key) && (item === true || item === false)) {
     facts.cancelWithin.push(item);
     return;
   }

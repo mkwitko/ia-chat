@@ -3,16 +3,15 @@ import { Button } from '@/components/ui/button';
 import { LoadingFrame, Skeleton } from '@/components/ui/skeleton';
 import { BookingCopy as Copy } from './agenda-copy';
 import { compactDayTitle, timeLabel } from './agenda-dates';
-import { useSlots, type Slot } from './agenda-api';
+import type { Slot } from './agenda-api';
+import { useSlots, type SlotsOf } from './slots-api';
 import { groupByPeriod } from './booking-model';
 import { ofProfessional } from './day-strip';
 import { Initials } from './professional-controls';
 
 type SlotKey = Pick<Slot, 'startsAt' | 'professionalId'>;
 
-interface SlotPickerProps {
-  day: string;
-  serviceId: string;
+interface SlotPickerProps extends SlotsOf {
   professionalId?: string | undefined;
   timezone: string;
   value: SlotKey | null;
@@ -28,8 +27,8 @@ const same = (a: SlotKey | null, b: Slot) =>
 
 /** The free slots of the day (same `availableSlots` the assistant uses) in Manhã / Tarde / Noite. */
 export function SlotPicker(props: Readonly<SlotPickerProps>) {
-  const { day, serviceId, professionalId, timezone, nextDay, onDay } = props;
-  const slots = useSlots(day, serviceId);
+  const { day, serviceId, moving, professionalId, timezone, nextDay, onDay } = props;
+  const slots = useSlots({ day, serviceId, moving });
   if (slots.isError)
     return <LoadError message={Copy.slotsFailed} onRetry={() => void slots.refetch()} />;
   if (!slots.data) return <SlotsSkeleton />;

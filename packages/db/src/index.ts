@@ -105,7 +105,8 @@ export * from './calendar/reconcile.ts';
 export { restoreEvent } from './calendar/sync.ts';
 export * from './diagnosis/index.ts';
 export { listUpcoming, type UpcomingView } from './agenda/upcoming.ts';
-export { loadScope, slotsIn } from './agenda/availability.ts';
+export { loadScope, slotsIn, type MovingVisit } from './agenda/availability.ts';
+export { liveVisit, upcomingVisit } from './agenda/guards.ts';
 export { closedOn, dayOnRequest } from './agenda/exceptions.ts';
 export {
   findProfessional,

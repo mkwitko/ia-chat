@@ -68,14 +68,28 @@ function localWeekday(now: Date, timezone: string): number {
   return new Date(Date.UTC(local.year, local.month - 1, local.day)).getUTCDay();
 }
 
-export function cancellationText(noticeMinutes: number): string | undefined {
-  if (noticeMinutes <= 0) return undefined;
+export function cancellationText(
+  noticeMinutes: number,
+  moveMinutes: number = noticeMinutes,
+): string | undefined {
+  if (moveMinutes === noticeMinutes)
+    return noticeMinutes > 0
+      ? `Cancelamento ou remarcação com pelo menos ${spanText(noticeMinutes)} de antecedência.`
+      : undefined;
+  // H-292: the clinic gave moving a visit its own notice.
+  return `${noticeLine('Cancelamento', noticeMinutes)} ${noticeLine('Remarcação', moveMinutes)} O prazo para remarcar é esse, mesmo que a política de cancelamento peça mais.`;
+}
+
+const noticeLine = (what: string, minutes: number): string =>
+  minutes > 0
+    ? `${what} com pelo menos ${spanText(minutes)} de antecedência.`
+    : `${what} a qualquer momento antes do horário.`;
+
+function spanText(noticeMinutes: number): string {
   const hours = Math.round(noticeMinutes / MINUTES_PER_HOUR);
-  const span =
-    hours % HOURS_PER_DAY === 0 && hours > HOURS_PER_DAY
-      ? `${String(hours / HOURS_PER_DAY)} dias`
-      : `${String(hours)} horas`;
-  return `Cancelamento ou remarcação com pelo menos ${span} de antecedência.`;
+  return hours % HOURS_PER_DAY === 0 && hours > HOURS_PER_DAY
+    ? `${String(hours / HOURS_PER_DAY)} dias`
+    : `${String(hours)} horas`;
 }
 
 /** Whether the local clock of `timezone` is inside one of the weekly windows at `now`. */

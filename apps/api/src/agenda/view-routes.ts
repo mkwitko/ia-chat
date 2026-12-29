@@ -3,6 +3,7 @@ import {
   AgendaFailure,
   AppointmentStatus,
   dayBounds,
+  liveVisit,
   loadScope,
   localDayRange,
   slotsAcross,
@@ -38,6 +39,8 @@ const slotsQuery = z.object({
   day: daySchema,
   serviceId: z.uuid(),
   professionalId: z.uuid().optional(),
+  /** H-292: the visit being moved; its own time does not block the others. */
+  moving: z.uuid().optional(),
 });
 const patientsQuery = z.object({ q: z.string().trim().max(MAX_QUERY).default('') });
 
@@ -162,7 +165,9 @@ async function slotsOfDay(
   if (!service) return null;
   const { start, end } = dayBounds(toLocalDate(query.day), scope.timezone);
   const now = new Date();
+  const moving = query.moving ? await liveVisit(tx, { id: query.moving, now }) : null;
   return slotsAcross(tx, {
+    moving: moving ?? undefined,
     serviceId: service.id,
     professionalId: query.professionalId,
     timezone: scope.timezone,

@@ -7,7 +7,16 @@ import {
   ServiceFormat,
   type BusinessProfile,
 } from '../profile/business-profile.ts';
-import { choices, name, onOff, put, said, Switch, type SettingDef } from './setting-kinds.ts';
+import {
+  choice,
+  choices,
+  name,
+  onOff,
+  put,
+  said,
+  Switch,
+  type SettingDef,
+} from './setting-kinds.ts';
 import { profileRequest, profileText } from './profile-setting.ts';
 import type { ConfigState } from './state.ts';
 
@@ -17,6 +26,18 @@ const MAX_PROFESSIONAL_NAME = 80;
 const PROTOCOL = /^https?:\/\/(?:www\.)?/i;
 const NON_DIGITS = /\D/g;
 const { text: long, short, url, welcome } = PROFILE_LIMITS;
+
+/** H-292: moving a visit has its own notice, or follows the cancellation's. */
+const SAME_NOTICE = 'same';
+const RESCHEDULE_NOTICE = {
+  [SAME_NOTICE]: 'o mesmo prazo de desmarcar',
+  '0': 'sem prazo',
+  '120': 'até 2 horas antes',
+  '240': 'até 4 horas antes',
+  '720': 'até 12 horas antes',
+  '1440': 'até 24 horas antes',
+  '2880': 'até 48 horas antes',
+} as const;
 
 const profileOf = (state: ConfigState): BusinessProfile =>
   parseBusinessProfile(state.profile.businessProfile);
@@ -68,6 +89,14 @@ export const BUSINESS_SETTINGS = {
   cancellationPolicy: profileText('cancellationPolicy', {
     title: 'Regra de cancelamento e falta',
     max: long,
+  }),
+  rescheduleNotice: choice(RESCHEDULE_NOTICE, {
+    title: 'Até quando a pessoa pode remarcar',
+    current: (state) => String(profileOf(state).rescheduleNoticeMinutes ?? SAME_NOTICE),
+    request: (value, state) =>
+      profileRequest(state, {
+        rescheduleNoticeMinutes: value === SAME_NOTICE ? undefined : Number(value),
+      }),
   }),
   serviceFormats: choices(SERVICE_FORMAT_LABEL, {
     title: 'Onde você atende',
