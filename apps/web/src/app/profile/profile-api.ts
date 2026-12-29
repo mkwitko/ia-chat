@@ -36,6 +36,8 @@ export interface BusinessProfile {
   reviewLink?: string | undefined;
   paymentMethods: PaymentMethod[];
   cancellationPolicy?: string | undefined;
+  /** H-292: absent: the same notice as `cancelNoticeMinutes`. */
+  rescheduleNoticeMinutes?: number | undefined;
   welcomeMessage?: string | undefined;
   packages: BusinessPackage[];
   serviceFormats?: ServiceFormat[] | undefined;

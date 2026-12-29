@@ -76,6 +76,13 @@ export const HANDOFF_AFTER_CANCEL_ASK = {
     'Não passe a conversa agora: um pedido de cancelamento dentro do prazo não é assunto para o profissional. Diga qual agendamento é (dia e hora) e pergunte se a pessoa confirma o cancelamento.',
 } as const;
 
+/** H-292: "8h para 9h" went to the professional over a deadline that had not passed. */
+export const HANDOFF_BEFORE_MOVE = {
+  erro: 'remarcacao_dentro_do_prazo',
+  instrucao:
+    'Não passe a conversa agora: ainda dá tempo de remarcar. Consulte os horários com remarcando, confirme o novo horário com a pessoa e chame remarcar.',
+} as const;
+
 /** H-191: a handoff whose reason is a placeholder ("Não aplicável") was no real handoff: the model
  * called it by habit and then answered normally (live run 11/12). */
 const PLACEHOLDER_REASON = /^\s*(?:n[ãa]o\s+aplic|n\/?a\b|nenhum|sem\s+motivo)/i;

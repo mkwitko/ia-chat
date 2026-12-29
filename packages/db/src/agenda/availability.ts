@@ -5,6 +5,9 @@ import {
   availableSlots,
   type AvailabilityRule,
   localParts,
+  busyOutsideOwn,
+  parseBusinessProfile,
+  type Interval,
   type NearSlot,
   zonedToUtc,
 } from '@app/core';
@@ -21,6 +24,8 @@ const NOT_CANCELLED = { not: AppointmentStatus.cancelled };
 export interface AgendaScope {
   timezone: string;
   cancelNoticeMinutes: number;
+  /** H-292: the clinic's own notice to move a visit; undefined: the cancellation's. */
+  rescheduleNoticeMinutes: number | undefined;
   locationId: string | null;
 }
 
@@ -34,12 +39,21 @@ export async function loadScope(tx: Tx): Promise<AgendaScope> {
   return {
     timezone: tenant.timezone,
     cancelNoticeMinutes: tenant.cancelNoticeMinutes,
+    rescheduleNoticeMinutes: parseBusinessProfile(tenant.businessProfile).rescheduleNoticeMinutes,
     locationId: location?.id ?? null,
   };
 }
 
 const minuteOf = (time: Date): number =>
   time.getUTCHours() * MINUTES_PER_HOUR + time.getUTCMinutes();
+
+/** H-292: the visit being moved; it does not block the times it frees. */
+export interface MovingVisit {
+  id: string;
+  professionalId: string;
+  startsAt: Date;
+  endsAt: Date;
+}
 
 export interface SlotWindow {
   professionalId: string;
@@ -59,6 +73,7 @@ export interface SlotWindow {
   forContactId?: string | undefined;
   /** H-274: the assistant is offering: apply the tenant's "beside the visits booked" setting. */
   nearVisits?: boolean | undefined;
+  moving?: MovingVisit | undefined;
 }
 
 /** H-274: today's earlier visits count too: a day already under way is not an empty one. */
@@ -67,7 +82,7 @@ const dayStart = (from: Date, timezone: string): Date =>
 
 /** Reads the inputs of `availableSlots` for one professional. */
 export async function slotsIn(tx: Tx, window: SlotWindow): Promise<NearSlot[]> {
-  const { professionalId, from, to, calendar, forContactId, nearVisits, ...query } = window;
+  const { professionalId, from, to, calendar, forContactId, nearVisits, moving, ...query } = window;
   const since = nearVisits ? dayStart(from, window.timezone) : from;
   const longest = window.durationMinutes * (window.people ?? ONE_PERSON) * MS_PER_MINUTE;
   const end = new Date(to.getTime() + longest);
@@ -78,6 +93,7 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<NearSlot[]> {
       where: {
         professionalId,
         status: NOT_CANCELLED,
+        ...(moving ? { id: { not: moving.id } } : {}),
         startsAt: { lt: new Date(to.getTime() + longest) },
         endsAt: { gt: since },
       },
@@ -96,7 +112,7 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<NearSlot[]> {
       ...held.map(({ start, end: until }) => ({ start, end: until })),
     ],
     appointments: booked.map(spanOf),
-    externalBusy,
+    externalBusy: withoutMoving(externalBusy, window),
     ...exceptions,
     startStepMinutes: settings.slotStartStepMinutes,
     nearVisits: nearVisits && settings.offerNearVisits,
@@ -105,6 +121,11 @@ export async function slotsIn(tx: Tx, window: SlotWindow): Promise<NearSlot[]> {
     ...query,
   });
 }
+
+/** The visit's own Google event comes back as busy time too. */
+// ponytail: a private event on top of the visit is freed with it; per-event reads if it happens.
+const withoutMoving = (busy: Interval[], { moving, professionalId }: SlotWindow): Interval[] =>
+  moving?.professionalId === professionalId ? busyOutsideOwn(busy, [spanOf(moving)]) : busy;
 
 const spanOf = ({ startsAt, endsAt }: { startsAt: Date; endsAt: Date }) => ({
   start: startsAt,

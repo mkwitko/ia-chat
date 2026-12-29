@@ -9,6 +9,7 @@ import {
   vacationReturn,
   withTenantReadOnly,
   type Calendars,
+  type ProfessionalSlot,
   type Tx,
 } from '@app/db';
 import { tool } from 'ai';
@@ -37,7 +38,8 @@ import {
   Period,
   searchWindow,
 } from './availability-window.ts';
-import { nearNote, rankForClient } from './slot-ranking.ts';
+import { movingArg, movingVisit, ownVisitWarning } from './moving-visit.ts';
+import { nearNote, rankForClient, type Ranked } from './slot-ranking.ts';
 import { visitGate } from './first-visit-gate.ts';
 
 const SEARCH_DAYS = 14;
@@ -64,6 +66,7 @@ export function availabilityTool(context: OfferContext, record = true) {
         .describe('true: só o dia de a_partir_de, com até 6 horários dele'),
       para_duas_pessoas: forTwoArg,
       profissional: professionalArg,
+      remarcando: movingArg,
     }),
     execute: (query) => offered(context, { record, query }),
   });
@@ -113,6 +116,7 @@ interface AvailabilityQuery {
   apenas_esse_dia?: boolean | undefined;
   para_duas_pessoas?: boolean | undefined;
   profissional?: string | undefined;
+  remarcando?: string | undefined;
 }
 
 async function offerSlots(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
@@ -152,6 +156,7 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
   const people = peopleOf(query.para_duas_pessoas);
   const window = searchWindow(query.a_partir_de, { timezone, now, days });
   const scope = { serviceId: service.id, professionalId: wanted.id };
+  const moving = await movingVisit(tx, run.context, query.remarcando);
   const slots = await slotsAcross(tx, {
     ...scope,
     ...window,
@@ -162,6 +167,7 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
     now,
     forContactId: run.context.contactId,
     nearVisits: true,
+    moving,
   });
   const free = inPeriod(onePerTime(slots), { timezone, period: query.periodo });
   const ranked = await rankForClient(tx, { conversationId, timezone, query, now }, free);
@@ -170,15 +176,18 @@ async function offerSlotsOnce(tx: Tx, run: OfferRun, query: AvailabilityQuery) {
   const back = await soleVacation(tx, { ...scope, ...window });
   return {
     ...nearNote(ranked, query),
+    ...(moving ? {} : await ownVisitWarning(tx, run.context, service.id)),
     ...moreOnTheDay(free, options, { query, timezone }),
-    opcoes: ranked.map(({ slot, flags }) => ({
-      ...slotOutput(slot, timezone),
-      profissional: slot.professionalName,
-      ...flags,
-    })),
+    opcoes: ranked.map((item) => optionOutput(item, timezone)),
     ...(back ? vacationOutput(back, timezone) : {}),
   };
 }
+
+const optionOutput = ({ slot, flags }: Ranked<ProfessionalSlot>, timezone: string) => ({
+  ...slotOutput(slot, timezone),
+  profissional: slot.professionalName,
+  ...flags,
+});
 
 /** One option per time: with nobody named, the oldest free professional takes it. */
 const onePerTime = <T extends Interval>(slots: readonly T[]): T[] =>

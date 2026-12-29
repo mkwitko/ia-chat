@@ -11,6 +11,7 @@ export const SAMPLE: Record<SettingKey, string> = {
   reviewLink: 'https://g.page/r/exemplo',
   paymentMethods: 'pix,cash',
   cancellationPolicy: 'Avise antes.',
+  rescheduleNotice: '120',
   serviceFormats: 'in_person,home',
   homeArea: 'Zona sul',
   insurances: 'Nenhum',

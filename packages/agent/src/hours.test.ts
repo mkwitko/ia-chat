@@ -54,6 +54,14 @@ describe('cancellationText', () => {
     );
     expect(cancellationText(0)).toBeUndefined();
   });
+
+  it('gives moving a visit its own notice (H-292)', () => {
+    const text = cancellationText(1440, 120);
+    expect(text).toContain('Cancelamento com pelo menos 24 horas de antecedência.');
+    expect(text).toContain('Remarcação com pelo menos 2 horas de antecedência.');
+    expect(cancellationText(1440, 0)).toContain('Remarcação a qualquer momento antes do horário.');
+    expect(cancellationText(120, 120)).toBe(cancellationText(120));
+  });
 });
 
 describe('outside the business hours (H-70)', () => {

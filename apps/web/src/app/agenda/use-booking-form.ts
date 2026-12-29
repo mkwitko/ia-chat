@@ -151,6 +151,7 @@ export function useBookingForm({
   return {
     ...when,
     moving,
+    movingId: moving ? target.appointment.id : undefined,
     /** A move stays with the same professional; a new booking follows the Agenda filter. */
     professionalId: moving ? target.appointment.professionalId : target.professionalId,
     ready: Boolean(slot && serviceId && (moving || patient)),

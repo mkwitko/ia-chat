@@ -12,8 +12,16 @@ import { finishBook, removeEvent } from '../calendar/sync.ts';
 import type { Calendars } from '../calendar/link.ts';
 import type { TurnRef } from '../conversation/send-lock.ts';
 import { lockKey, synced } from './turn-write.ts';
-import { assertBelowLimit, assertNotice, ownedLive, professionalFor, visitEnd } from './guards.ts';
-import { loadScope } from './availability.ts';
+import {
+  assertBefore,
+  assertBelowLimit,
+  cancelDeadline,
+  ownedLive,
+  professionalFor,
+  rescheduleDeadline,
+  visitEnd,
+} from './guards.ts';
+import { loadScope, type MovingVisit } from './availability.ts';
 import { toView } from './view.ts';
 import { rebookSource, settleWaitlist } from './waitlist.ts';
 import { cancelPendingMessages, scheduleMessages } from '../reminders/schedule.ts';
@@ -52,6 +60,8 @@ export interface BookRequest {
   overrideHold?: boolean | undefined;
   /** H-234: booked inside a chat turn that already tells the patient; no confirmation message. */
   inChat?: boolean | undefined;
+  /** H-292: the visit this booking replaces; its own time (and Google event) does not block it. */
+  moving?: MovingVisit | undefined;
 }
 
 export interface MoveRequest extends Omit<BookRequest, 'serviceId'> {
@@ -174,7 +184,8 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
   });
   if (done) return toView(done);
   const old = await ownedLive(tx, req);
-  if (req.createdBy !== AppointmentCreator.human) await assertNotice(tx, old, req.now);
+  if (req.createdBy !== AppointmentCreator.human)
+    assertBefore(await rescheduleDeadline(tx, old), req.now);
   await tx.appointment.update({
     where: { id: old.id },
     data: { status: AppointmentStatus.cancelled },
@@ -186,6 +197,7 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
     professionalId: req.professionalId ?? old.professionalId,
     attendeeName: req.attendeeName ?? old.attendeeName ?? undefined,
     people: old.people,
+    moving: old,
   });
 }
 
@@ -196,7 +208,8 @@ async function cancelIn(tx: Tx, req: CancelRequest): Promise<AppointmentView> {
   });
   if (!found) throw new AgendaFailure(AgendaError.appointmentNotFound);
   if (found.status === AppointmentStatus.cancelled) return toView(found);
-  if (req.createdBy !== AppointmentCreator.human) await assertNotice(tx, found, req.now);
+  if (req.createdBy !== AppointmentCreator.human)
+    assertBefore(await cancelDeadline(tx, found), req.now);
   const updated = await tx.appointment.update({
     where: { id: found.id },
     data: { status: AppointmentStatus.cancelled },

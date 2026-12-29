@@ -178,6 +178,12 @@ describe('manual booking (RF-48)', () => {
       contactId: patient.id,
     });
     const { id } = booked.json<{ id: string }>();
+    // H-292: the visit being moved does not block the day; its own time is no new time.
+    const free = async (extra: string) =>
+      (await call('GET', `/api/agenda/slots?day=${MONDAY_DAY}&serviceId=${serviceId}${extra}`))
+        .json<{ slots: { startsAt: string }[] }>()
+        .slots.map((slot) => slot.startsAt);
+    expect(await free(`&moving=${id}`)).toEqual(await free(''));
     const moved = await call('POST', `/api/agenda/appointments/${id}/reschedule`, {
       ...newKey(),
       startsAt: at('11:00'),

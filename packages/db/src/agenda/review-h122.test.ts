@@ -102,6 +102,26 @@ describe('a written cancellation policy within 24 hours (review item 9)', () => 
     expect(moved).toEqual({ ok: false, error: AgendaError.tooLateToCancel });
   });
 
+  it('moving a visit may have its own, shorter notice (H-292)', async () => {
+    const id = await booked();
+    const own = { cancellationPolicy: POLICY, rescheduleNoticeMinutes: NOTICE_TWO_HOURS };
+    await db.client.tenant.update({ where: { id: tenantId }, data: { businessProfile: own } });
+    const [seen] = await listUpcoming(db, { tenantId, contactId, now: SUNDAY });
+    expect(seen?.moveUntil).toEqual(new Date(MONDAY_9.getTime() - NOTICE_TWO_HOURS * 60_000));
+    expect(await cancel(id)).toEqual({ ok: false, error: AgendaError.tooLateToCancel });
+    const move = { ...request(), appointmentId: id, startsAt: MONDAY_10 };
+    // Old bookings only: this one was made more than 30 minutes ago (H-268).
+    await db.withTenant(tenantId, (tx) =>
+      tx.appointment.update({ where: { id }, data: { createdAt: NOW } }),
+    );
+    const late = new Date(MONDAY_9.getTime() - 60 * 60_000);
+    expect(await rescheduleAppointment(db, { ...move, now: late })).toEqual({
+      ok: false,
+      error: AgendaError.tooLateToCancel,
+    });
+    expect((await rescheduleAppointment(db, { ...move, now: SUNDAY })).ok).toBe(true);
+  });
+
   it("a service's own policy counts too", async () => {
     const id = await booked();
     await db.withTenant(tenantId, (tx) =>

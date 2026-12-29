@@ -37,6 +37,7 @@ export {
   AgendaToolName,
   handoffTool,
   HANDOFF_AFTER_CANCEL_ASK,
+  HANDOFF_BEFORE_MOVE,
   OK,
   ToolName,
   unansweredTool,

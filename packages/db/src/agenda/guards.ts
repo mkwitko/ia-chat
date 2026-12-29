@@ -31,12 +31,21 @@ interface BookedVisit {
 
 /** H-177: the last instant a cancellation is still the assistant's; later it is the professional's. */
 export async function cancelDeadline(tx: Tx, visit: BookedVisit): Promise<Date> {
-  const { startsAt, serviceId } = visit;
   const { cancelNoticeMinutes } = await loadScope(tx);
-  const notice = (await hasWrittenPolicy(tx, serviceId))
+  const notice = (await hasWrittenPolicy(tx, visit.serviceId))
     ? Math.max(cancelNoticeMinutes, WRITTEN_POLICY_NOTICE_MINUTES)
     : cancelNoticeMinutes;
-  const byNotice = startsAt.getTime() - notice * MS_PER_MINUTE;
+  return deadlineOf(visit, notice);
+}
+
+/** H-292: the last instant the assistant may move a visit; without its own notice, the cancellation's. */
+export async function rescheduleDeadline(tx: Tx, visit: BookedVisit): Promise<Date> {
+  const { rescheduleNoticeMinutes: notice } = await loadScope(tx);
+  return notice === undefined ? cancelDeadline(tx, visit) : deadlineOf(visit, notice);
+}
+
+function deadlineOf(visit: BookedVisit, noticeMinutes: number): Date {
+  const byNotice = visit.startsAt.getTime() - noticeMinutes * MS_PER_MINUTE;
   return new Date(Math.max(byNotice, graceEnd(visit)));
 }
 
@@ -48,8 +57,8 @@ function graceEnd({ startsAt, createdAt, createdBy }: BookedVisit): number {
 }
 
 /** RF-44: inside the notice window the patient is handed to the professional instead. */
-export async function assertNotice(tx: Tx, visit: BookedVisit, now: Date) {
-  if (now > (await cancelDeadline(tx, visit))) throw new AgendaFailure(AgendaError.tooLateToCancel);
+export function assertBefore(deadline: Date, now: Date): void {
+  if (now > deadline) throw new AgendaFailure(AgendaError.tooLateToCancel);
 }
 
 /** The service's own cancellation policy or, without it, the clinic-wide one (H-80). */
@@ -108,6 +117,7 @@ async function offeredProfessional(
       from: req.startsAt,
       to: new Date(req.startsAt.getTime() + ONE_MS),
       now: req.now,
+      moving: req.moving,
     });
     if (slots.some((slot) => slot.start.getTime() === req.startsAt.getTime()))
       return professionalId;
@@ -148,16 +158,37 @@ interface ServiceRow {
   durationMinutes: number;
 }
 
-/** The patient's live future appointment being moved. */
-export async function ownedLive(tx: Tx, req: MoveRequest) {
-  const found = await tx.appointment.findFirst({
+/** A live future appointment, of this contact when one is given (the panel moves anyone's). */
+export function liveVisit(
+  tx: Tx,
+  { id, contactId, now }: { id: string; contactId?: string | undefined; now: Date },
+) {
+  return tx.appointment.findFirst({
     where: {
-      id: req.appointmentId,
-      contactId: req.contactId,
+      id,
+      ...(contactId ? { contactId } : {}),
       status: { in: LIVE },
-      startsAt: { gte: req.now },
+      startsAt: { gte: now },
     },
   });
+}
+
+/** H-292: the contact's next live visit of a service, if any. */
+export function upcomingVisit(
+  tx: Tx,
+  { contactId, serviceId, now }: { contactId: string; serviceId: string; now: Date },
+) {
+  return tx.appointment.findFirst({
+    where: { contactId, serviceId, status: { in: LIVE }, startsAt: { gte: now } },
+    orderBy: { startsAt: 'asc' },
+    select: { id: true },
+  });
+}
+
+/** The patient's live future appointment being moved. */
+export async function ownedLive(tx: Tx, req: MoveRequest) {
+  const { appointmentId: id, contactId, now } = req;
+  const found = await liveVisit(tx, { id, contactId, now });
   if (!found) throw new AgendaFailure(AgendaError.appointmentNotFound);
   return found;
 }
