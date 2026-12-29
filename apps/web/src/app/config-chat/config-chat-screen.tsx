@@ -12,7 +12,6 @@ import type { AskState } from './ask-chat';
 import { configChatAdapter } from './chat-adapter';
 import { openingParts, Role } from './chat-model';
 import { resetSession, sessionOf } from './chat-session';
-import { focusField } from './chat-field';
 import { ChatThread } from './chat-thread';
 import { useConfigGaps, type ConfigGap } from './config-chat-api';
 import { ConfigChatCopy as Copy } from './config-chat-copy';
@@ -74,7 +73,7 @@ function Chat({ account, gaps }: Readonly<{ account: string; gaps: ConfigGap[] |
     return kept.length > 0 ? kept : [{ role: Role.assistant, content: openingParts(gaps) }];
   });
   const state: unknown = useLocation().state;
-  const { draft, topic } = askedOf(state);
+  const { topic } = askedOf(state);
   const navigate = useNavigate();
   const runtime = useLocalRuntime(configChatAdapter, {
     initialMessages,
@@ -86,11 +85,6 @@ function Chat({ account, gaps }: Readonly<{ account: string; gaps: ConfigGap[] |
       session.messages = finished(runtime.thread.getState().messages);
     });
   }, [runtime, account]);
-  useEffect(() => {
-    if (!draft) return;
-    runtime.thread.composer.setText(draft);
-    focusField();
-  }, [runtime, draft]);
   // Used once: a reload or "Nova conversa" must not open the same subject again.
   useEffect(() => {
     if (state) void navigate('.', { replace: true, state: null });

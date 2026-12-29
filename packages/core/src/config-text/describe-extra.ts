@@ -28,7 +28,7 @@ const TONE_TITLE: Readonly<Record<ToneField, string>> = {
   [ToneField.expression]: 'Expressões que você usa',
   [ToneField.example]: 'Novo exemplo de como você escreve',
 };
-const CHOICE_TEXT: Readonly<Record<string, string>> = {
+export const CHOICE_TEXT: Readonly<Record<string, string>> = {
   [Formality.formal]: 'formal',
   [Formality.informal]: 'informal',
   [EmojiUse.never]: 'nunca',

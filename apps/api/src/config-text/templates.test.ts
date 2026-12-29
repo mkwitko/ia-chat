@@ -78,7 +78,7 @@ describe('templates of the settings chat', () => {
     );
     const after = await options();
     expect(after.services.find((one) => one.id === serviceId)?.priceCents).toBe(20_000);
-    expect(after.packages).toEqual([{ name: 'Pacote 10', priceCents: 160_000 }]);
+    expect(after.packages).toEqual([{ name: 'Pacote 10', priceCents: 160_000, sessions: 10 }]);
     expect(after.discounts[0]?.active).toBe(false);
   });
 

@@ -1,66 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { CHAT_TOPICS } from '../chat-topics';
-import { isReady, matches, shownFields, toggled, valuesOf, withValue } from './template-model';
-import type { Values } from './template-types';
-import type { ChatOptions } from './templates-api';
+import { fill, OPTIONS, templateOf, templates } from './template-fixtures';
+import { matches, toggled, valuesOf, withValue } from './template-model';
 
 // H-291: what the owner fills becomes the typed change. Fictitious data.
-
-const OPTIONS: ChatOptions = {
-  today: '2027-01-04',
-  services: [
-    { id: 's1', name: 'Consulta', durationMinutes: 60, priceCents: 18_000, visibleToPatient: true },
-    {
-      id: 's2',
-      name: 'Avaliação',
-      durationMinutes: 30,
-      priceCents: 9_050,
-      visibleToPatient: false,
-    },
-  ],
-  packages: [{ name: 'Pacote 10', priceCents: 150_000 }],
-  discounts: [{ id: 'd1', title: '10% em tudo', active: true }],
-  professionals: [
-    {
-      id: 'p1',
-      name: 'Dr. Exemplo',
-      rules: [
-        { weekday: 1, start: '14:00', end: '18:00' },
-        { weekday: 1, start: '08:00', end: '12:00' },
-      ],
-      onRequest: [6],
-    },
-  ],
-  timeOffs: [],
-  switches: [
-    { kind: 'setting', key: 'confirmationOn', title: 'Confirmação', on: true },
-    { kind: 'feature', key: 'review_request', title: 'Pedir avaliação', on: false },
-  ],
-  texts: [{ key: 'noShow', title: 'Falta', text: 'Oi {nome}', placeholders: ['nome'] }],
-  settings: { reminders: '1440', returnAfterDays: '30', reviewDelayHours: '3' },
-};
-const templates = CHAT_TOPICS.flatMap((topic) => topic.templates ?? []);
-const templateOf = (id: string) => {
-  const found = templates.find((one) => one.id === id);
-  if (!found) throw new Error(`no template ${id}`);
-  return found;
-};
-/** Fills the form one field at a time, as the owner does. */
-function fill(id: string, answers: Values) {
-  const template = templateOf(id);
-  let typed: Values = {};
-  for (const field of template.fields) {
-    const value = answers[field.id];
-    if (value !== undefined) typed = withValue(template, typed, [field, value]);
-  }
-  const values = valuesOf(template, typed, OPTIONS);
-  const shown = shownFields(template, values, OPTIONS).map((field) => field.id);
-  return {
-    ...{ values, shown, ready: isReady(template, values, OPTIONS) },
-    problem: template.problem?.(values),
-    changes: template.build(values, OPTIONS),
-  };
-}
 
 describe('the templates', () => {
   it('have one id each', () => {

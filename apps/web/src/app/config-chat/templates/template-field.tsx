@@ -2,19 +2,25 @@ import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { maskReais } from '@/lib/money';
+import { maskPhone } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 import { AutoMessageCopy } from '../../growth/auto-message-copy';
 import { withPlaceholder } from '../../growth/auto-message-model';
 import { AreaField, MaskedField, TextField } from '../../setup/fields';
 import { TemplateCopy as Copy } from './template-copy';
 import { listOf, toggled } from './template-model';
+import { PersonField } from './person-field';
+import { SlotField, type SlotsAt } from './slot-field';
 import { FieldKind, type Choice, type Field } from './template-types';
+import type { ClientOption } from './templates-api';
 
 interface FieldViewProps {
   field: Field;
   value: string;
   choices: readonly Choice[];
   names: readonly string[];
+  people: readonly ClientOption[];
+  slots: SlotsAt | undefined;
   onChange: (value: string) => void;
 }
 
@@ -33,6 +39,12 @@ export function FieldView(props: Readonly<FieldViewProps>) {
       return <Long {...props} id={id} />;
     case FieldKind.money:
       return <MaskedField {...basics} mask={maskReais} inputMode="decimal" />;
+    case FieldKind.phone:
+      return <MaskedField {...basics} mask={maskPhone} inputMode="tel" />;
+    case FieldKind.person:
+      return <PersonField {...props} />;
+    case FieldKind.slot:
+      return <SlotField {...props} />;
     case FieldKind.number:
       return <TextField {...basics} type="number" inputMode="numeric" min={min} max={max} />;
     case FieldKind.text:

@@ -9,6 +9,8 @@ export interface SettingDef {
   title: string;
   /** For the model: what the value looks like. */
   format: string;
+  /** The answers of a closed list, for the fields of a template (H-291). */
+  options?: Readonly<Record<string, string>>;
   /** Is this value valid and backed by what the owner wrote? */
   accepts: (value: string, text: string) => boolean;
   /** The value now, in the same form as `value`; empty when there is none. */
@@ -55,6 +57,7 @@ export function choice(options: Readonly<Record<string, string>>, basics: Basics
   const keys = Object.keys(options);
   return {
     ...basics,
+    options,
     format: listing(options).join(' | '),
     accepts: (value) => keys.includes(value),
     show: (value) => options[value] ?? EMPTY,
@@ -71,6 +74,7 @@ export function choices(options: Readonly<Record<string, string>>, basics: Basic
   const keys = Object.keys(options);
   return {
     ...basics,
+    options,
     format: `a lista nova inteira, separada por vírgula, de: ${listing(options).join(', ')}`,
     accepts: (value) => itemsOf(value).every((item) => keys.includes(item)),
     show: (value) =>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TOPIC_ICONS } from '../screens/topic-icons';
-import { CHAT_TOPICS, hintAfter, promptLabel, SCREEN_PROMPT } from './chat-topics';
+import { CHAT_TOPICS, hintAfter, promptLabel, SCREEN_TOPIC } from './chat-topics';
 
 const MAX_LENGTH = 1_000;
 
@@ -19,7 +19,7 @@ describe('what the chat offers (H-285)', () => {
 
   it('screens only the owner settles by hand have no shortcut', () => {
     expect(Object.keys(TOPIC_ICONS)).toContain('/mais/conta/assinatura');
-    expect(SCREEN_PROMPT['/mais/conta/assinatura']).toBeUndefined();
+    expect(SCREEN_TOPIC['/mais/conta/assinatura']).toBeUndefined();
   });
 
   it('after a change, the hint of the first kind that has one', () => {
