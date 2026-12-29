@@ -8,20 +8,22 @@ import { groupByPeriod } from './booking-model';
 import { ofProfessional } from './day-strip';
 import { Initials } from './professional-controls';
 
+type SlotKey = Pick<Slot, 'startsAt' | 'professionalId'>;
+
 interface SlotPickerProps {
   day: string;
   serviceId: string;
   professionalId?: string | undefined;
   timezone: string;
-  value: Slot | null;
+  value: SlotKey | null;
   onChange: (slot: Slot) => void;
   /** The next day with free slots, offered when this one has none. */
   nextDay?: string | undefined;
-  onDay: (day: string) => void;
+  onDay?: ((day: string) => void) | undefined;
 }
 
 const SKELETON_SLOTS = 6;
-const same = (a: Slot | null, b: Slot) =>
+const same = (a: SlotKey | null, b: Slot) =>
   a?.startsAt === b.startsAt && a.professionalId === b.professionalId;
 
 /** The free slots of the day (same `availableSlots` the assistant uses) in Manhã / Tarde / Noite. */
@@ -80,14 +82,11 @@ function SlotButton({
   );
 }
 
-function EmptyDay({
-  nextDay,
-  onDay,
-}: Readonly<{ nextDay?: string | undefined; onDay: (day: string) => void }>) {
+function EmptyDay({ nextDay, onDay }: Readonly<Pick<SlotPickerProps, 'nextDay' | 'onDay'>>) {
   return (
     <div className="grid justify-items-center gap-3 rounded-xl bg-muted/50 px-4 py-6 text-center">
       <p className="text-sm">{Copy.noSlots}</p>
-      {nextDay && (
+      {nextDay && onDay && (
         <Button
           type="button"
           variant="outline"

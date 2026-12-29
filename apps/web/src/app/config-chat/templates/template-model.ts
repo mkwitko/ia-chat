@@ -1,5 +1,8 @@
 import { parseReais } from '@/lib/money';
-import type { ChatOptions } from './templates-api';
+import { phoneComplete } from '@/lib/phone';
+import type { Slot } from '../../agenda/agenda-api';
+import { TemplateCopy as Copy } from './template-copy';
+import type { ChatOptions, ClientOption } from './templates-api';
 import { FieldKind, type Field, type Template, type Values } from './template-types';
 
 const LIST = ',';
@@ -21,11 +24,14 @@ function startOf(field: Field, options: ChatOptions, values: Values): string {
   return only && others.length === 0 ? only.value : '';
 }
 
+const startsOver = ({ kind, resets }: Field): boolean =>
+  kind === FieldKind.select || kind === FieldKind.person || resets === true;
+
 /** Another choice in a list starts the fields below it over: they were about the one before. */
 export function withValue(template: Template, typed: Values, change: [Field, string]): Values {
   const [field, value] = change;
   const next = { ...typed, [field.id]: value };
-  if (field.kind !== FieldKind.select) return next;
+  if (!startsOver(field)) return next;
   const below = template.fields.slice(template.fields.indexOf(field) + 1).map(({ id }) => id);
   return Object.fromEntries(Object.entries(next).filter(([id]) => !below.includes(id)));
 }
@@ -44,6 +50,7 @@ export const shownFields = (template: Template, values: Values, options: ChatOpt
 function filled(field: Field, value: string): boolean {
   if (!value.trim()) return field.optional === true;
   if (field.kind === FieldKind.money) return parseReais(value) !== null;
+  if (field.kind === FieldKind.phone) return phoneComplete(value);
   if (field.kind !== FieldKind.number) return true;
   const { min = 1, max = Infinity } = field;
   return Number.isInteger(Number(value)) && Number(value) >= min && Number(value) <= max;
@@ -51,7 +58,7 @@ function filled(field: Field, value: string): boolean {
 
 export const isReady = (template: Template, values: Values, options: ChatOptions): boolean =>
   shownFields(template, values, options).every((field) => filled(field, values[field.id] ?? '')) &&
-  template.problem?.(values) === undefined;
+  template.problem?.(values, options) === undefined;
 
 const MARKS = /\p{M}/gu;
 const plain = (text: string): string => text.normalize('NFD').replace(MARKS, '').toLowerCase();
@@ -62,3 +69,28 @@ export const matches = (search: string, ...texts: readonly string[]): boolean =>
     .split(/\s+/)
     .every((word) => all.includes(word));
 };
+
+const PHONE_END = 4;
+const NON_DIGITS = /\D/g;
+export function personLabel({ name, phone }: ClientOption): string {
+  const own = name ?? Copy.nameless;
+  return phone ? Copy.phoneEnd(own, phone.slice(-PHONE_END)) : own;
+}
+/** By any part of the name, or by the digits of the number. */
+export const found = (search: string, people: readonly ClientOption[]): ClientOption[] => {
+  const digits = search.replace(NON_DIGITS, '');
+  return people.filter(
+    ({ name, phone }) =>
+      matches(search.trim(), name ?? Copy.nameless) ||
+      (digits.length >= PHONE_END && (phone ?? '').includes(digits)),
+  );
+};
+
+type SlotKey = Pick<Slot, 'startsAt' | 'professionalId'>;
+const SLOT_MARK = '|';
+export const slotValue = ({ startsAt, professionalId }: SlotKey): string =>
+  [startsAt, professionalId].join(SLOT_MARK);
+export function slotOf(value: string | undefined): SlotKey | null {
+  const [startsAt, professionalId] = (value ?? '').split(SLOT_MARK);
+  return startsAt && professionalId ? { startsAt, professionalId } : null;
+}

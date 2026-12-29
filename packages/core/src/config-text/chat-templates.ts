@@ -1,18 +1,15 @@
 import { Feature } from '../features.ts';
 import { parseBusinessProfile } from '../profile/business-profile.ts';
-import {
-  AUTO_MESSAGE_PLACEHOLDERS,
-  AutoMessageKind,
-  autoTextProblem,
-} from '../reminders/auto-messages.ts';
+import { AUTO_MESSAGE_PLACEHOLDERS, AutoMessageKind } from '../reminders/auto-messages.ts';
+import { templateRefusal } from './chat-template-checks.ts';
+import { accountLists, answersNow, peopleLists } from './chat-template-lists.ts';
 import { ChangeKind, type Change } from './change.ts';
 import { changeLink } from './change-screen.ts';
 import { describeChange } from './describe.ts';
 import { FEATURE_LABEL } from './feature-labels.ts';
-import { messageAccepts, messageNow, messageTitle, officialKind } from './message-texts.ts';
+import { messageNow, messageTitle } from './message-texts.ts';
 import { withOfficial } from './official-texts.ts';
 import { discountText } from './removable.ts';
-import { requestFor } from './requests.ts';
 import { Switch } from './setting-kinds.ts';
 import { settingOf, type SettingKey } from './settings.ts';
 import type { ConfigState } from './state.ts';
@@ -35,11 +32,6 @@ const MESSAGE_SETTINGS = [
   'remindersOn',
   'anamnesis',
 ] as const satisfies readonly SettingKey[];
-const TIMING_SETTINGS = [
-  'reminders',
-  'returnAfterDays',
-  'reviewDelayHours',
-] as const satisfies readonly SettingKey[];
 const AUTO_KINDS = Object.values(AutoMessageKind);
 
 function switches(state: ConfigState) {
@@ -59,7 +51,10 @@ function switches(state: ConfigState) {
   ];
 }
 
-/** What the fields of the templates offer. No client, conversation or appointment in here. */
+/**
+ * What the fields of the templates offer. The client list is not in here: the panel reads it only
+ * for the templates that ask for a person.
+ */
 export function templateOptions(state: ConfigState) {
   return {
     today: state.today,
@@ -67,7 +62,7 @@ export function templateOptions(state: ConfigState) {
       ...{ id, name, durationMinutes, priceCents, visibleToPatient },
     })),
     packages: parseBusinessProfile(state.profile.businessProfile).packages.map(
-      ({ name, priceCents }) => ({ name, priceCents }),
+      ({ name, priceCents, sessions }) => ({ name, priceCents, sessions: sessions ?? null }),
     ),
     discounts: state.discounts.map((rule) => ({
       ...{ id: rule.id, active: rule.active, title: discountText(rule, state) },
@@ -81,39 +76,16 @@ export function templateOptions(state: ConfigState) {
       ...{ key, title: messageTitle(key), text: messageNow(key, state) },
       placeholders: AUTO_MESSAGE_PLACEHOLDERS[key],
     })),
-    settings: Object.fromEntries(
-      TIMING_SETTINGS.map((key) => [key, settingOf(key).current(state)]),
-    ) as Record<(typeof TIMING_SETTINGS)[number], string>,
+    ...answersNow(state),
+    ...accountLists(state),
+    ...peopleLists(state),
   };
 }
 export type ChatTemplateOptions = ReturnType<typeof templateOptions>;
 
-export const TemplateRefusal = { missing: 'target_missing', invalid: 'invalid' } as const;
-
-function textRefusal({ key, text }: Extract<Change, { kind: 'message' }>): string | null {
-  // An empty text goes back to the default.
-  if (officialKind(key) || !text) return null;
-  const kind = AUTO_KINDS.find((one) => one === key);
-  if (kind) return autoTextProblem(kind, text);
-  // Its own words back its own numbers: the owner typed the text itself.
-  return messageAccepts(key as Parameters<typeof messageAccepts>[0], text, text)
-    ? null
-    : TemplateRefusal.invalid;
-}
-
-function refusalOf(change: Change, state: ConfigState): string | null {
-  if (change.kind === ChangeKind.setting) {
-    const { ready, accepts, show } = settingOf(change.key);
-    const fits = (ready?.(state) ?? true) && accepts(change.value, show(change.value));
-    return fits ? null : TemplateRefusal.invalid;
-  }
-  const refused = change.kind === ChangeKind.message ? textRefusal(change) : null;
-  return refused ?? (requestFor(change, state) ? null : TemplateRefusal.missing);
-}
-
 /** The card of a filled template: only what really changes, or why it cannot be done. */
 export function templateCard(changes: readonly Change[], state: ConfigState) {
-  const reason = changes.map((one) => refusalOf(one, state)).find((one) => one !== null);
+  const reason = changes.map((one) => templateRefusal(one, state)).find((one) => one !== null);
   if (reason) return { reason };
   const official = withOfficial(changes, state);
   const shown = official.changes

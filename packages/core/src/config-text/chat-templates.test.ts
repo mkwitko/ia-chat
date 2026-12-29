@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Feature } from '../features.ts';
-import { templateCard, templateOptions, TemplateRefusal } from './chat-templates.ts';
+import { TemplateRefusal } from './chat-template-checks.ts';
+import { templateCard, templateOptions } from './chat-templates.ts';
 import { ChangeKind, type Change } from './change.ts';
 import { EMPTY_ACCOUNT } from './fixture.ts';
 

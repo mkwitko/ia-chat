@@ -5,7 +5,7 @@ import { LoadError } from '../../inbox/query-states';
 import { TemplateCopy as Copy } from './template-copy';
 import { FieldView } from './template-field';
 import { isReady, shownFields, valuesOf, withValue } from './template-model';
-import type { Template, Values } from './template-types';
+import { FieldKind, type Field, type Template, type Values } from './template-types';
 import { useChatOptions, type ChatOptions } from './templates-api';
 import { usePreview } from './use-preview';
 
@@ -14,7 +14,7 @@ export function TemplateForm({
   template,
   onDone,
 }: Readonly<{ template: Template; onDone: () => void }>) {
-  const options = useChatOptions();
+  const options = useChatOptions(template.fields.some((field) => field.kind === FieldKind.person));
   // A refetch in the background must not move the fields under the owner's hands.
   if (options.isPending || !options.isFetchedAfterMount) return <CardSkeleton />;
   if (!options.data)
@@ -23,6 +23,12 @@ export function TemplateForm({
   if (empty) return <p className="text-pretty text-muted-foreground">{empty}</p>;
   return <Fields template={template} options={options.data} onDone={onDone} />;
 }
+
+const everyone = () => true;
+const slotsOf = (field: Field, options: ChatOptions, values: Values) => {
+  const search = field.slots?.(options, values);
+  return search && { ...search, timezone: options.timezone };
+};
 
 interface FieldsProps {
   template: Template;
@@ -34,7 +40,7 @@ function Fields({ template, options, onDone }: Readonly<FieldsProps>) {
   const [typed, setTyped] = useState<Values>({});
   const values = valuesOf(template, typed, options);
   const { send, refused, pending } = usePreview(template, onDone);
-  const wrong = template.problem?.(values) ?? refused;
+  const wrong = template.problem?.(values, options) ?? refused;
   return (
     <form
       className="grid gap-5"
@@ -51,6 +57,8 @@ function Fields({ template, options, onDone }: Readonly<FieldsProps>) {
           value={values[field.id] ?? ''}
           choices={field.choices?.(options, values) ?? []}
           names={field.names?.(options, values) ?? []}
+          people={options.clients.filter(field.people ?? everyone)}
+          slots={slotsOf(field, options, values)}
           onChange={(value) => {
             setTyped(withValue(template, typed, [field, value]));
           }}

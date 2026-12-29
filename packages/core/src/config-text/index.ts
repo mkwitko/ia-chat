@@ -27,4 +27,5 @@ export { EDIT_KEYS, editDef, type EditKey } from './edits.ts';
 export { withOfficial } from './official-texts.ts';
 export { discountText } from './removable.ts';
 export * from './chat-templates.ts';
+export { TemplateRefusal } from './chat-template-checks.ts';
 export type * from './state.ts';

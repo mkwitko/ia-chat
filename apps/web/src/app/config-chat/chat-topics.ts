@@ -12,13 +12,19 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Route } from '@/routes';
+import { AGENDA_TEMPLATES } from './templates/agenda-templates';
+import { BUSINESS_TEMPLATES } from './templates/business-templates';
+import { CHARGE_TEMPLATES } from './templates/charge-templates';
+import { CLIENT_TEMPLATES } from './templates/client-templates';
 import { HOURS_TEMPLATES } from './templates/hours-templates';
+import { MANNER_TEMPLATES } from './templates/manner-templates';
 import { MESSAGE_TEMPLATES } from './templates/message-templates';
 import { SERVICE_TEMPLATES } from './templates/service-templates';
+import { TALK_TEMPLATES } from './templates/talk-templates';
 import type { Template } from './templates/template-types';
 
-// H-285: what the chat does, as ready sentences by subject, and the sentence each settings screen
-// starts with. pt-BR; ending in a space, the owner completes it in the field.
+// H-285, H-291: what the chat does, by subject: templates to fill, and the questions and requests
+// that need the owner's words. pt-BR; ending in a space, the owner completes it in the field.
 
 export interface ChatTopic {
   id: string;
@@ -30,53 +36,27 @@ export interface ChatTopic {
   prompts: readonly string[];
 }
 
-const NEVER = 'O assistente não deve ';
-const WHEN = 'Quando perguntarem ';
-const ADDRESS = 'O endereço agora é ';
-const PAYMENT = 'Aceito pagamento em ';
-const BOOK = 'Marque um horário para ';
-const EXAMPLE = 'Eu escrevo assim: ';
-const CLIENTS = 'Já são meus clientes: ';
-
-const REPLY = 'Fale para ';
-const CHARGE = 'Cobre ';
-
 export const CHAT_TOPICS: readonly ChatTopic[] = [
   {
     id: 'agenda',
     title: 'Agenda',
     icon: CalendarDays,
-    prompts: [
-      'Quem vem hoje?',
-      'Que horários tenho livres amanhã?',
-      BOOK,
-      'Remarque ',
-      'Cancele o horário de ',
-      'Faltou hoje: ',
-    ],
+    templates: AGENDA_TEMPLATES,
+    prompts: ['Quem vem hoje?', 'Que horários tenho livres amanhã?'],
   },
   {
     id: 'talks',
     title: 'Conversas',
     icon: MessageCircle,
-    prompts: [
-      'Quem está esperando resposta?',
-      REPLY,
-      'Eu mesmo falo com ',
-      'Devolva ao assistente a conversa de ',
-      'É contato pessoal, não responda: ',
-    ],
+    templates: TALK_TEMPLATES,
+    prompts: ['Quem está esperando resposta?'],
   },
   {
     id: 'charges',
     title: 'Cobranças e pacotes',
     icon: Banknote,
-    prompts: [
-      'Quem está me devendo?',
-      CHARGE,
-      'Cancele a cobrança de ',
-      'Quantas sessões ainda tem ',
-    ],
+    templates: CHARGE_TEMPLATES,
+    prompts: ['Quem está me devendo?', 'Quantas sessões ainda tem '],
   },
   {
     id: 'results',
@@ -117,59 +97,26 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
     id: 'manner',
     title: 'Jeito de atender',
     icon: Sparkles,
-    prompts: [
-      NEVER,
-      WHEN,
-      EXAMPLE,
-      'Quero respostas mais curtas',
-      'Quero que ele se apresente como ',
-    ],
+    templates: MANNER_TEMPLATES,
+    prompts: ['Quero respostas mais curtas', 'O assistente errou nisto: '],
   },
   {
     id: 'clients',
     title: 'Clientes',
     icon: Users,
-    prompts: [
-      CLIENTS,
-      'Prefere ser atendido de manhã: ',
-      'Comprou um pacote: ',
-      'Usou uma sessão do pacote: ',
-      'Coloque a etiqueta ',
-    ],
+    templates: CLIENT_TEMPLATES,
+    prompts: ['Já são meus clientes: ', 'Prefere ser atendido de manhã: '],
   },
   {
     id: 'business',
     title: 'Dados do consultório',
     icon: Store,
-    prompts: [
-      ADDRESS,
-      'Como chegar: ',
-      PAYMENT,
-      'Atendo convênio: ',
-      'Meu limite de gasto extra por mês é ',
-    ],
+    templates: BUSINESS_TEMPLATES,
+    prompts: ['O endereço agora é ', 'Atendo convênio: '],
   },
 ];
 
-/** The chat opened from a screen starts with that screen's subject in the field. */
-export const SCREEN_PROMPT: Readonly<Record<string, string>> = {
-  [Route.clinicAddress]: ADDRESS,
-  [Route.clinicBusiness]: 'Nos dados do consultório, mude ',
-  [Route.clinicArea]: 'Quem eu atendo: ',
-  [Route.clinicPayments]: PAYMENT,
-  [Route.tone]: 'O jeito de falar deve ser ',
-  [Route.knowledge]: WHEN,
-  [Route.assistantPlaybook]: NEVER,
-  [Route.assistantAutonomy]: 'Quero que o assistente ',
-  [Route.assistantPrereg]: 'A quem é novo, pergunte ',
-  [Route.accountNotifications]: 'Mude a hora do resumo para ',
-  [Route.customers]: CLIENTS,
-  [Route.agenda]: BOOK,
-  [Route.conversations]: REPLY,
-  [Route.clinicReceivables]: CHARGE,
-};
-
-/** H-291: the screens whose subject has templates open the menu there, with nothing to write. */
+/** H-291: "Mudar pelo chat" opens the menu at the subject of the screen. */
 export const SCREEN_TOPIC: Readonly<Record<string, string>> = {
   [Route.clinicServices]: 'services',
   [Route.clinicPackages]: 'services',
@@ -177,6 +124,20 @@ export const SCREEN_TOPIC: Readonly<Record<string, string>> = {
   [Route.clinicHours]: 'hours',
   [Route.clinicDates]: 'hours',
   [Route.growth]: 'messages',
+  [Route.clinicAddress]: 'business',
+  [Route.clinicBusiness]: 'business',
+  [Route.clinicArea]: 'business',
+  [Route.clinicPayments]: 'business',
+  [Route.tone]: 'manner',
+  [Route.knowledge]: 'manner',
+  [Route.assistantPlaybook]: 'manner',
+  [Route.assistantAutonomy]: 'manner',
+  [Route.assistantPrereg]: 'manner',
+  [Route.accountNotifications]: 'agenda',
+  [Route.customers]: 'clients',
+  [Route.agenda]: 'agenda',
+  [Route.conversations]: 'talks',
+  [Route.clinicReceivables]: 'charges',
 };
 
 /** What usually comes after a change: the first one that fits is offered. */

@@ -6,16 +6,16 @@ import {
 import { MAX_AUTO_TEXT } from '../../growth/auto-message-copy';
 import type { ChatOptions, SwitchOption } from './templates-api';
 import { FieldKind, type Template, type Values } from './template-types';
+import { SETTING, setting } from './setting-fields';
 import { listOf } from './template-model';
 
 // H-291: Mensagens automáticas.
 
-const SETTING = 'setting';
 const ON = 'on';
 const OFF = 'off';
 const MAX_RETURN_DAYS = 365;
 const MAX_REVIEW_HOURS = 48;
-const setting = (key: string, value: string) => ({ kind: SETTING, key, value });
+
 const textOf = (options: ChatOptions, { message }: Values) =>
   options.texts.find((one) => one.key === message);
 
@@ -83,7 +83,7 @@ const reminders: Template = {
       kind: FieldKind.checks,
       optional: true,
       max: MAX_REMINDERS,
-      start: ({ settings }) => settings.reminders,
+      start: ({ settings }) => settings.reminders ?? '',
       choices: ({ settings }) =>
         reminderChoices(listOf(settings.reminders).map(Number)).map(({ minutes }) => ({
           value: String(minutes),
@@ -108,7 +108,7 @@ const timing = (input: {
       label: input.ask,
       kind: FieldKind.number,
       max: input.max,
-      start: ({ settings }) => settings[input.key],
+      start: ({ settings }) => settings[input.key] ?? '',
     },
   ],
   build: ({ amount = '' }) => [setting(input.key, String(Number(amount)))],

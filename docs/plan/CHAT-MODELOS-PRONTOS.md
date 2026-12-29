@@ -16,7 +16,7 @@ Desenho aprovado pelo dono em 29/12/2026.
 
 ## Como funciona
 
-- `GET /api/config-by-text/options`: o que os campos mostram, lido do mesmo estado da conta que o chat usa. Sem lista de clientes.
+- `GET /api/config-by-text/options`: o que os campos mostram, lido do mesmo estado da conta que o chat usa. Traz só o nome de quem tem atendimento sem marcação, conversa ou cobrança em aberto; nunca texto de mensagem. A lista de clientes não vai aqui: o painel lê `GET /api/customers/returning` só nos modelos que perguntam por uma pessoa.
 - `POST /api/config-by-text/preview`: recebe mudanças tipadas (`changeSchema`), recusa alvo inexistente e texto inválido, tira o que não muda nada e devolve o cartão. Não grava e não chama IA. `POST /apply` segue igual.
 - No painel, um modelo é dado (campos e a função que monta as mudanças), e um formulário só desenha todos.
 - O menu aparece em blocos na conversa vazia e, depois, pelo botão do campo, no lugar do campo. Tem busca. "Mudar pelo chat", numa tela com modelos, abre o menu no assunto.
@@ -24,7 +24,7 @@ Desenho aprovado pelo dono em 29/12/2026.
 ## Etapas
 
 - [x] **1.** Servidor (opções e prévia), menu, busca, formulário. Modelos de mensagens automáticas, serviços e preços, horários e folgas. Os outros assuntos entram no menu com as frases atuais.
-- [ ] **2.** Agenda, clientes, conversas, cobranças, jeito de atender, dados do consultório.
+- [x] **2.** Agenda, clientes, conversas, cobranças e pacotes, jeito de atender, dados do consultório. Campos novos: pessoa (busca por nome ou número), telefone e horário livre (a mesma lista do formulário de marcar). O que é só pergunta ("Quem vem hoje?", "Como foi o mês?") continua com frase.
 
 ## Casos que precisam funcionar
 
@@ -33,3 +33,7 @@ Desenho aprovado pelo dono em 29/12/2026.
 - Fim antes do começo, ou pausa pela metade: explica antes de enviar.
 - Dia com três ou mais períodos: o cartão mostra o "Antes" completo.
 - Mais de um profissional: o formulário pergunta de quem é. Com um só, a pergunta não aparece.
+- Pessoa de outro consultório, atendimento, conversa ou cobrança que não existe mais: recusa e explica.
+- Horário ocupado depois do cartão: "Aplicar" recusa, como no chat.
+- Recurso desligado (saldo de pacotes, etiquetas) ou recebimentos sem aprovação: o modelo diz o que falta no lugar do formulário.
+- Outro dia ou outro serviço escolhido: o horário marcado antes é esquecido.

@@ -1,21 +1,13 @@
 import type { ChatOptions, ProfessionalOption } from './templates-api';
 import { listOf } from './template-model';
 import { FieldKind, type Field, type Template, type Values } from './template-types';
+import { WEEKDAYS } from './weekdays';
 
 // H-291: Horários e folgas.
 
 const OPEN = 'open';
 const CLOSED = 'closed';
 const MAX_REASON = 120;
-const WEEKDAYS = [
-  { value: '1', label: 'Segunda' },
-  { value: '2', label: 'Terça' },
-  { value: '3', label: 'Quarta' },
-  { value: '4', label: 'Quinta' },
-  { value: '5', label: 'Sexta' },
-  { value: '6', label: 'Sábado' },
-  { value: '0', label: 'Domingo' },
-];
 const Problem = {
   order: 'O fim precisa ser depois do começo.',
   pause: 'A pausa precisa de começo e fim, dentro do horário.',
