@@ -8,6 +8,7 @@ import {
   OPT_OUT_LINE,
   ReminderButton,
   ReturnAlertTemplate,
+  SYSTEM_LINE_EXAMPLES,
   autoTextProblem,
   commonKindOf,
   readAutoMessages,
@@ -66,6 +67,10 @@ const ANSWERS: ReadonlySet<AutoMessageKind> = new Set([
   AutoMessageKind.reminder,
   AutoMessageKind.riskReminder,
 ]);
+const OPT_OUT: ReadonlySet<AutoMessageKind> = new Set([
+  AutoMessageKind.returnAlert,
+  AutoMessageKind.reviewRequest,
+]);
 
 const bodySchema = z.object({ kind: z.enum(KINDS), text: z.string().nullable() }).strict();
 
@@ -91,8 +96,8 @@ function messageView(kind: AutoMessageKind, stored: AutoMessages) {
     commonKind: common === kind ? null : common,
     buttons: BUTTONS[common] ?? null,
     /** Appended by the system after the text; not editable. */
-    answerLine: ANSWERS.has(common) ? ANSWER_LINE : null,
-    optOutLine: kind === AutoMessageKind.returnAlert ? OPT_OUT_LINE : null,
+    answerLine: ANSWERS.has(common) ? ANSWER_LINE : (SYSTEM_LINE_EXAMPLES[kind] ?? null),
+    optOutLine: OPT_OUT.has(kind) ? OPT_OUT_LINE : null,
   };
 }
 

@@ -23,6 +23,10 @@ export const MESSAGE_TITLE = {
   [AutoMessageKind.reminderNear]: 'Lembrete perto da hora',
   [AutoMessageKind.returnAlert]: 'Mensagem para a pessoa voltar',
   [AutoMessageKind.satisfaction]: 'Pergunta de como foi o atendimento',
+  [AutoMessageKind.noShow]: 'Mensagem depois de uma falta',
+  [AutoMessageKind.reviewRequest]: 'Pedido de avaliação',
+  [AutoMessageKind.waitlistOffer]: 'Vaga da lista de espera',
+  [AutoMessageKind.anamnesisLink]: 'Convite para responder a anamnese',
   [AutoMessageKind.confirmationReturning]: 'Agendamento confirmado, para quem já é cliente',
   [AutoMessageKind.reminderReturning]: 'Lembrete, para quem já é cliente',
   [AutoMessageKind.riskReminderReturning]: 'Lembrete reforçado, para quem já é cliente',
@@ -48,8 +52,11 @@ export const OFFICIAL_KEYS: OfficialKey[] = Object.values(TemplateKind).map(offi
 export const officialKind = (key: AnyMessageKey): TemplateKind | undefined =>
   Object.values(TemplateKind).find((kind) => officialKey(kind) === key);
 
+/** H-290: it only exists in the version Meta approves. */
+const REACTIVATION_TITLE = 'Convite para reativar clientes';
 export function messageTitle(key: AnyMessageKey): string {
   const kind = officialKind(key);
+  if (kind === TemplateKind.reactivation) return REACTIVATION_TITLE;
   return kind
     ? `${MESSAGE_TITLE[kind]}, versão oficial do WhatsApp`
     : MESSAGE_TITLE[key as MessageKey];

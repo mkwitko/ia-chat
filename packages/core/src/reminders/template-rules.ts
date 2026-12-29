@@ -1,5 +1,9 @@
-import { AUTO_MESSAGE_PLACEHOLDERS, type AutoMessageKind } from './auto-messages.ts';
-import { TEMPLATE_KINDS, toMetaBody, type TemplateKind } from './template-kinds.ts';
+import {
+  allowedPlaceholders,
+  TEMPLATE_KINDS,
+  toMetaBody,
+  type TemplateKind,
+} from './template-kinds.ts';
 
 // H-214: what Meta rejects (checked 21/12/2026 in the template guidelines) plus our own limits,
 // so a text that would be refused never leaves the panel.
@@ -41,7 +45,7 @@ export function templateProblems(kind: TemplateKind, text: string): TemplateProb
   const trimmed = text.trim();
   if (trimmed.length === 0) return [TemplateProblem.empty];
   const found = new Set<TemplateProblem>();
-  const allowed: readonly string[] = AUTO_MESSAGE_PLACEHOLDERS[kind as AutoMessageKind];
+  const allowed: readonly string[] = allowedPlaceholders(kind);
   const names = [...trimmed.matchAll(BRACES)].map((match) => match[1] ?? '');
   const stray = STRAY_BRACE.test(trimmed.replace(BRACES, ''));
   if (stray || names.some((one) => !allowed.includes(one)))

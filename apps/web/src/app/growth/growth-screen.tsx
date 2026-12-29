@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Route } from '@/routes';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { RemindersCard } from '../account-settings/reminders-card';
+import { useAnamnesis } from '../assistant/anamnesis-api';
 import { useReminders } from '../account-settings/reminders-api';
 import { useFeatures } from '../features/features-api';
 import { LoadError } from '../inbox/query-states';
@@ -18,6 +19,8 @@ import { After24hScreen } from './after-24h-screen';
 import { AutoMessageCopy } from './auto-message-copy';
 import { AutoTextScreen } from './auto-text-screen';
 import { useAutoMessages } from './auto-messages-api';
+import { useMessageSwitches } from './message-switches-api';
+import { useMessageTemplates } from './template-api';
 import { LeadFollowUpSection } from './lead-follow-up-section';
 import { ReturnAlertSection } from './return-alert-section';
 import { ReviewRequestSection } from './review-request-section';
@@ -61,10 +64,15 @@ function Hub() {
     useReminders(),
     useReturnAlert(),
     useAutoMessages(),
+    useMessageSwitches(),
+    useAnamnesis(),
+    useMessageTemplates(),
   ] as const;
-  const [features, followUp, review, reminders, returnAlert, autoMessages] = queries;
+  const [features, followUp, review, reminders, returnAlert, autoMessages, ...rest] = queries;
+  const [switches, anamnesis, templates] = rest;
   if (queries.some((query) => query.isError)) return <HubError retry={queries} />;
   if (!features.data || !followUp.data || !review.data || !reminders.data) return <CardSkeleton />;
+  if (!switches.data || !anamnesis.data || !templates.data) return <CardSkeleton />;
   if (!returnAlert.data || !autoMessages.data) return <CardSkeleton />;
   const cards = automationCards({
     features: features.data.features,
@@ -73,6 +81,9 @@ function Hub() {
     reminders: reminders.data,
     returnAlert: returnAlert.data,
     autoMessages: autoMessages.data,
+    switches: switches.data,
+    anamnesis: anamnesis.data,
+    templates: templates.data,
   });
   return (
     <ul className="grid auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">

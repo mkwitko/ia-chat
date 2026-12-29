@@ -81,11 +81,12 @@ async function submitVariant(
   const latest = Math.max(1, ...rows.filter((r) => r.baseName === baseName).map((r) => r.version));
   const version = Math.max(FIRST_EDIT, latest + 1);
   const name = versionedName(baseName, version);
+  const { marketing } = TEMPLATE_KINDS[input.kind];
   const made = toMetaBody(input.text, suffix);
   const buttons = source.buttons ? [...source.buttons] : [];
   const created = await createOrAdopt(input, {
     remote,
-    draft: { name, body: made.body, example: made.example, buttons },
+    draft: { name, body: made.body, example: made.example, buttons, marketing },
   });
   await tx.messageTemplateVersion.create({
     data: {

@@ -5,6 +5,7 @@ import * as z from 'zod';
 import { Permission } from '../auth/access.ts';
 import { requireTenant } from '../auth/tenant-guard.ts';
 import { registerAutoMessageRoutes } from './auto-message-routes.ts';
+import { registerSwitchRoutes } from './switch-routes.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
 
@@ -31,6 +32,7 @@ async function viewIn(tx: Tx, tenantId: string) {
 
 export function registerReminderRoutes(app: FastifyInstance): void {
   registerAutoMessageRoutes(app);
+  registerSwitchRoutes(app);
   app.get(PATH, { preHandler: requireTenant(Permission.assistantRead) }, read);
   app.put(PATH, { preHandler: requireTenant(Permission.assistantManage) }, save);
 }
@@ -51,7 +53,11 @@ async function save(request: FastifyRequest, reply: FastifyReply) {
     });
     await tx.tenant.update({
       where: { id: tenant.tenantId },
-      data: { reminderOffsetsMinutes: body.offsetsMinutes },
+      data: {
+        reminderOffsetsMinutes: body.offsetsMinutes,
+        // H-290: choosing a time is asking for the reminder.
+        ...(body.offsetsMinutes.length > 0 && { remindersEnabled: true }),
+      },
     });
     await audit(tx, tenant, {
       entity: ENTITY,

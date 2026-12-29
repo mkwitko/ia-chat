@@ -21,7 +21,7 @@ import { compose } from './compose.ts';
 
 export const DeliveryOutcome = {
   sent: 'sent',
-  /** Opt-out, or the appointment is cancelled, moved or past. */
+  /** Opt-out, switched off (H-290), or the appointment is cancelled, moved or past. */
   refused: 'refused',
   /** Outside the 24 h window and no template allowed for this message (RF-47). */
   windowClosed: 'window_closed',
@@ -56,7 +56,8 @@ export async function deliverScheduled(tx: Tx, request: DeliverRequest): Promise
     appointmentId: message.appointmentId ?? undefined,
     now,
   });
-  if (!gate.ok || !message.appointment || alreadyConfirmed(message))
+  const quiet = alreadyConfirmed(message) || !(await switchedOn(tx, message));
+  if (!gate.ok || !message.appointment || quiet)
     return close(ScheduledMessageState.cancelled, DeliveryOutcome.refused);
   const conversation = await findConversation(tx, message);
   if (!conversation) return close(ScheduledMessageState.failed, DeliveryOutcome.noConversation);
@@ -115,6 +116,15 @@ async function hold(tx: Tx, messageId: string) {
     where: { id: messageId },
     include: { appointment: { include: { service: true, location: true } } },
   });
+}
+
+/** H-290: read when it is due, not when booked: back on in time, the message goes out. */
+async function switchedOn(tx: Tx, { tenantId, kind }: Message): Promise<boolean> {
+  const { confirmationEnabled, remindersEnabled } = await tx.tenant.findUniqueOrThrow({
+    where: { id: tenantId },
+    select: { confirmationEnabled: true, remindersEnabled: true },
+  });
+  return kind === ScheduledMessageKind.confirmation ? confirmationEnabled : remindersEnabled;
 }
 
 /** H-105: the explicit-reply reminder has nothing to ask once the patient confirmed. */

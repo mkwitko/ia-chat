@@ -57,6 +57,7 @@ export interface Fetched {
   charges: { charges: ConfigState['charges'] };
   payments: { enabled: boolean; status: string | null };
   reminders: { offsetsMinutes: number[] };
+  switches: { confirmation: boolean; reminders: boolean };
   weeklyReport: { enabled: boolean };
   autoMessages: {
     messages: { kind: AutoMessageKind; custom: string | null; defaultText: string }[];
@@ -96,6 +97,7 @@ export const PATH = {
   charges: '/api/payments/charges',
   payments: '/api/payments',
   reminders: '/api/notifications/reminders',
+  switches: '/api/notifications/message-switches',
   weeklyReport: '/api/notifications/weekly-report',
   autoMessages: '/api/notifications/auto-messages',
   returnAlert: '/api/growth/return-alert',

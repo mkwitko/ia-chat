@@ -63,6 +63,8 @@ export const EMPTY_ACCOUNT: ConfigState = {
   reactivationDays: null,
   usageCapCents: null,
   messages: {
+    confirmationOn: true,
+    remindersOn: true,
     reminderOffsets: [DAY],
     returnAfterDays: 30,
     reviewDelayHours: 3,

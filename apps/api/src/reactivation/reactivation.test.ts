@@ -191,6 +191,34 @@ describe('reactivation send', () => {
     expect(rows).toBe(1);
   });
 
+  it('goes in the version the professional had approved (H-290)', async () => {
+    calls = [];
+    const id = await client();
+    const baseName = ReactivationTemplate.name;
+    const row = await ctx.db.withTenant(tenantId, (tx) =>
+      tx.messageTemplateVersion.create({
+        data: {
+          tenantId,
+          baseName,
+          version: 2,
+          name: `${baseName}_v2`,
+          language: 'pt_BR',
+          body: 'Aqui é do {{1}}. Vamos marcar, {{2}}?',
+          params: ['consultorio', 'nome'],
+          source: 'user',
+          status: 'approved',
+          active: true,
+        },
+      }),
+    );
+    expect(await sendTo([id])).toMatchObject({ sent: 1 });
+    expect(calls[0]).toMatchObject({ template: row.name });
+    expect(calls[0]?.vars[1]).toBe('Maria');
+    await ctx.db.withTenant(tenantId, (tx) =>
+      tx.messageTemplateVersion.delete({ where: { id: row.id } }),
+    );
+  });
+
   it('checks opt-out and consent again at send time', async () => {
     calls = [];
     const stale = await client();

@@ -74,6 +74,9 @@ export interface ConfigState {
   /** The limit of extra spending; null = none. */
   usageCapCents: number | null;
   messages: {
+    /** H-290: the switches of the messages that are not a feature. */
+    confirmationOn: boolean;
+    remindersOn: boolean;
     reminderOffsets: number[];
     returnAfterDays: number;
     reviewDelayHours: number;

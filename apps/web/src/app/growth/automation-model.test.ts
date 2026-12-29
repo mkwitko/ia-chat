@@ -75,6 +75,9 @@ const base: HubData = {
       },
     ],
   },
+  switches: { confirmation: true, reminders: true },
+  anamnesis: { enabled: false, trigger: 'after_first_booking', questions: null },
+  templates: { available: true, examples: {}, messages: [] },
 };
 
 const card = (data: HubData, key: Automation) => {
@@ -97,12 +100,12 @@ describe('automationCards', () => {
   });
 
   it('shows the state of a feature in the plan, with the feature to switch', () => {
-    const on = { kind: ControlKind.status, on: true, feature: FeatureKey.leadFollowUp };
+    const on = { kind: ControlKind.status, on: true, target: FeatureKey.leadFollowUp };
     expect(card(base, Automation.followUp).control).toEqual(on);
     expect(card(base, Automation.noShow).control).toEqual({
       kind: ControlKind.status,
       on: false,
-      feature: FeatureKey.noShowFollowUp,
+      target: FeatureKey.noShowFollowUp,
     });
   });
 
@@ -114,14 +117,28 @@ describe('automationCards', () => {
     expect(card(approved, Automation.followUp).warning).toBeUndefined();
   });
 
-  it('describes reminders in words and turns them off with none', () => {
+  it('switches the confirmation and the reminders on the card (H-290)', () => {
     expect(card(base, Automation.reminders).when).toBe('1 dia antes');
-    const none = { ...base, reminders: { ...base.reminders, offsetsMinutes: [] } };
-    expect(card(none, Automation.reminders).control).toEqual({
+    const off = { ...base, switches: { confirmation: true, reminders: false } };
+    expect(card(off, Automation.reminders).control).toEqual({
       kind: ControlKind.status,
       on: false,
-      feature: null,
+      target: 'reminders',
     });
+    expect(card(off, Automation.confirmation).control).toMatchObject({ on: true });
+  });
+
+  it('waits for the questions before the anamnesis can be switched', () => {
+    expect(card(base, Automation.anamnesis)).toMatchObject({ control: { target: null } });
+    const question = {
+      text: 'O que você espera?',
+      kind: 'text' as const,
+      options: [],
+      enabled: true,
+    };
+    const ready = { ...base, anamnesis: { ...base.anamnesis, questions: [question] } };
+    expect(card(ready, Automation.anamnesis).control).toMatchObject({ target: 'anamnesis' });
+    expect(card(ready, Automation.anamnesis).warning).toBeUndefined();
   });
 
   it('opens the forms of this screen in place', () => {

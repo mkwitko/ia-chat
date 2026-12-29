@@ -4,16 +4,6 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
 
-/** Fictitious values for the previews, the same the reminders preview uses on the server. */
-const EXAMPLE = {
-  firstName: 'Ana',
-  business: 'Espaço Vida',
-  service: 'Consulta',
-  date: '15/03',
-  time: '14:30',
-  minutes: 30,
-} as const;
-
 const days = (count: number) => (count === 1 ? '1 dia' : `${String(count)} dias`);
 const hours = (count: number) => (count === 1 ? '1 hora' : `${String(count)} horas`);
 
@@ -34,7 +24,6 @@ export const AutomationCopy = defineMessages({
     edit: 'Editar',
     seePlans: 'Ver planos',
     planTag: (plan: string) => `Plano ${plan}`,
-    always: 'Sempre ligada',
     on: 'Ligada',
     off: 'Desligada',
     needsApproval: 'Falta confirmar o texto. Até lá, nada sai.',
@@ -42,6 +31,12 @@ export const AutomationCopy = defineMessages({
     back: 'Mensagens automáticas',
     items: {
       confirmation: { title: 'Confirmação do agendamento', when: 'Logo depois de marcar' },
+      anamnesis: {
+        title: 'Convite para a anamnese',
+        when: 'Depois do primeiro agendamento',
+        onlyLink: 'Só quando você manda o link',
+        needsQuestions: 'Falta escolher as perguntas. Toque em “Editar”.',
+      },
       reminders: {
         title: 'Lembretes antes do horário',
         when: (labels: readonly string[]) =>
@@ -66,15 +61,6 @@ export const AutomationCopy = defineMessages({
         title: 'Convite para quem sumiu',
         when: 'Só quando você escolhe quem convidar',
       },
-    },
-    // Mirrors the texts the worker sends (packages/core, apps/worker), with EXAMPLE filled in.
-    preview: {
-      noShow: `Oi! Sentimos sua falta no horário de ${EXAMPLE.date} às ${EXAMPLE.time}. Quer remarcar? Me diga um dia e um período que fiquem bons para você.`,
-      review: (link: string) =>
-        `Oi! Foi um prazer te atender. Se puder, deixe uma avaliação rápida para ajudar outras pessoas a nos encontrar: ${link} Obrigado! Para não receber mais avisos como este, responda PARAR.`,
-      reviewLink: 'g.page/r/seu-link',
-      waitlist: `Abriu um horário que você pediu: ${EXAMPLE.service} em ${EXAMPLE.date} às ${EXAMPLE.time}. Quer ficar com ele? Responda SIM em até ${String(EXAMPLE.minutes)} minutos. Ele fica com quem confirmar primeiro.`,
-      reactivation: `Olá, ${EXAMPLE.firstName}! Aqui é do ${EXAMPLE.business}. Faz um tempo que não nos vemos. Se quiser voltar a agendar, é só responder esta mensagem. Para não receber mais avisos como este, responda PARAR.`,
     },
   },
   [Locale.enUS]: {},

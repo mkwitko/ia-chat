@@ -16,6 +16,7 @@ const CENTS = /^\d+$/;
 
 const anamnesisPut = ({ anamnesis }: ConfigState, changed: object) =>
   put('/api/assistant/anamnesis', { ...anamnesis, ...changed });
+const switchPut = (changed: object) => put('/api/notifications/message-switches', changed);
 /** The owner reads the questions on the screen before any client gets them. */
 const hasQuestions = ({ anamnesis }: ConfigState): boolean =>
   activeQuestions(anamnesis.questions ?? []).length > 0;
@@ -53,6 +54,16 @@ export const MORE_SETTINGS = {
     ),
     ready: hasQuestions,
   },
+  confirmationOn: onOff({
+    title: 'Mensagem automática de confirmação do agendamento',
+    current: ({ messages }) => (messages.confirmationOn ? Switch.on : Switch.off),
+    request: (value) => switchPut({ confirmation: value === Switch.on }),
+  }),
+  remindersOn: onOff({
+    title: 'Lembretes automáticos antes do horário (todos)',
+    current: ({ messages }) => (messages.remindersOn ? Switch.on : Switch.off),
+    request: (value) => switchPut({ reminders: value === Switch.on }),
+  }),
   reactivationDays: {
     ...count(
       { min: REACTIVATION_MIN_DAYS, max: REACTIVATION_MAX_DAYS, unit: 'dias' },

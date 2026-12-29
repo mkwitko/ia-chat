@@ -25,10 +25,13 @@ const OUTCOME = {
 
 const clientOf = ({ clients }: ConfigState, id: string | undefined) =>
   clients.find((one) => one.id === id);
-const noticeTo = (state: ConfigState, contactId: string | undefined): string =>
-  clientOf(state, contactId)?.optedOut
-    ? 'A pessoa pediu para não receber mensagens: avise você'
-    : 'A confirmação vai pelo WhatsApp';
+function noticeTo(state: ConfigState, contactId: string | undefined): string {
+  if (clientOf(state, contactId)?.optedOut)
+    return 'A pessoa pediu para não receber mensagens: avise você';
+  return state.messages.confirmationOn
+    ? 'A confirmação vai pelo WhatsApp'
+    : 'A confirmação automática está desligada: avise você';
+}
 
 function whoOf(patient: VisitPatient, state: ConfigState): string {
   if (!('contactId' in patient)) return `${patient.name} (cliente novo, ${patient.phone})`;
