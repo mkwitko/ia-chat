@@ -70,7 +70,7 @@ export const ConfigChatCopy = defineMessages({
     limitHint: 'Até lá, tudo pode ser mudado pelas telas.',
     allScreens: 'Ver as telas',
     plans: 'Ver os planos',
-    topics: 'O que posso pedir',
+    topics: 'O que posso fazer',
     tipsTitle: 'Sugestões para você',
     dismissTip: (text: string) => `Dispensar sugestão: ${text}`,
     askHere: 'Mudar pelo chat',

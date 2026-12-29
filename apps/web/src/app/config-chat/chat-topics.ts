@@ -1,17 +1,35 @@
+import {
+  Banknote,
+  CalendarDays,
+  ChartColumn,
+  Clock,
+  ListChecks,
+  MessageCircle,
+  Send,
+  Sparkles,
+  Store,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { Route } from '@/routes';
+import { HOURS_TEMPLATES } from './templates/hours-templates';
+import { MESSAGE_TEMPLATES } from './templates/message-templates';
+import { SERVICE_TEMPLATES } from './templates/service-templates';
+import type { Template } from './templates/template-types';
 
 // H-285: what the chat does, as ready sentences by subject, and the sentence each settings screen
 // starts with. pt-BR; ending in a space, the owner completes it in the field.
 
 export interface ChatTopic {
+  id: string;
   title: string;
+  icon: LucideIcon;
+  /** H-291: filled in a form and turned into the card without a model. */
+  templates?: readonly Template[];
+  /** What is asked in the owner's words. */
   prompts: readonly string[];
 }
 
-const PRICE = 'Quero mudar o preço de ';
-const DAYS_OFF = 'Vou tirar folga de ';
-const PACKAGE = 'Novo pacote: ';
-const DISCOUNT = 'Novo desconto: ';
 const NEVER = 'O assistente não deve ';
 const WHEN = 'Quando perguntarem ';
 const ADDRESS = 'O endereço agora é ';
@@ -25,7 +43,9 @@ const CHARGE = 'Cobre ';
 
 export const CHAT_TOPICS: readonly ChatTopic[] = [
   {
+    id: 'agenda',
     title: 'Agenda',
+    icon: CalendarDays,
     prompts: [
       'Quem vem hoje?',
       'Que horários tenho livres amanhã?',
@@ -36,7 +56,9 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
     ],
   },
   {
+    id: 'talks',
     title: 'Conversas',
+    icon: MessageCircle,
     prompts: [
       'Quem está esperando resposta?',
       REPLY,
@@ -46,7 +68,9 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
     ],
   },
   {
+    id: 'charges',
     title: 'Cobranças e pacotes',
+    icon: Banknote,
     prompts: [
       'Quem está me devendo?',
       CHARGE,
@@ -55,7 +79,9 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
     ],
   },
   {
+    id: 'results',
     title: 'Resultados',
+    icon: ChartColumn,
     prompts: [
       'Como foi o mês?',
       'Quem perguntou o preço e não marcou?',
@@ -64,32 +90,33 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
     ],
   },
   {
+    id: 'hours',
     title: 'Horários e folgas',
-    prompts: ['Sexta eu paro às ', DAYS_OFF, 'Sábado só sob consulta', 'Horário só de uma data: '],
+    icon: Clock,
+    templates: HOURS_TEMPLATES,
+    prompts: ['Sábado só sob consulta'],
   },
   {
+    id: 'services',
     title: 'Serviços e preços',
-    prompts: [
-      PRICE,
-      'Novo serviço: nome, preço e duração: ',
-      PACKAGE,
-      'Mude o preço do pacote ',
-      DISCOUNT,
-    ],
+    icon: ListChecks,
+    templates: SERVICE_TEMPLATES,
+    prompts: ['Mude o nome do serviço ', 'O que a pessoa precisa levar: '],
   },
   {
+    id: 'messages',
     title: 'Mensagens automáticas',
+    icon: Send,
+    templates: MESSAGE_TEMPLATES,
     prompts: [
-      'Mude o texto do lembrete para ',
+      'Escreva um lembrete mais simpático',
       'Quem já é cliente deve receber outro lembrete: ',
-      'Avise a pessoa quantas horas antes: ',
-      'Ligue o pedido de avaliação',
-      'Desligue a mensagem de confirmação',
-      'Quais mensagens automáticas estão ligadas?',
     ],
   },
   {
+    id: 'manner',
     title: 'Jeito de atender',
+    icon: Sparkles,
     prompts: [
       NEVER,
       WHEN,
@@ -99,7 +126,9 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
     ],
   },
   {
+    id: 'clients',
     title: 'Clientes',
+    icon: Users,
     prompts: [
       CLIENTS,
       'Prefere ser atendido de manhã: ',
@@ -109,7 +138,9 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
     ],
   },
   {
+    id: 'business',
     title: 'Dados do consultório',
+    icon: Store,
     prompts: [
       ADDRESS,
       'Como chegar: ',
@@ -122,11 +153,6 @@ export const CHAT_TOPICS: readonly ChatTopic[] = [
 
 /** The chat opened from a screen starts with that screen's subject in the field. */
 export const SCREEN_PROMPT: Readonly<Record<string, string>> = {
-  [Route.clinicServices]: PRICE,
-  [Route.clinicPackages]: PACKAGE,
-  [Route.clinicDiscounts]: DISCOUNT,
-  [Route.clinicHours]: 'Mude meu horário de ',
-  [Route.clinicDates]: DAYS_OFF,
   [Route.clinicAddress]: ADDRESS,
   [Route.clinicBusiness]: 'Nos dados do consultório, mude ',
   [Route.clinicArea]: 'Quem eu atendo: ',
@@ -136,12 +162,21 @@ export const SCREEN_PROMPT: Readonly<Record<string, string>> = {
   [Route.assistantPlaybook]: NEVER,
   [Route.assistantAutonomy]: 'Quero que o assistente ',
   [Route.assistantPrereg]: 'A quem é novo, pergunte ',
-  [Route.growth]: 'Mude a mensagem de ',
   [Route.accountNotifications]: 'Mude a hora do resumo para ',
   [Route.customers]: CLIENTS,
   [Route.agenda]: BOOK,
   [Route.conversations]: REPLY,
   [Route.clinicReceivables]: CHARGE,
+};
+
+/** H-291: the screens whose subject has templates open the menu there, with nothing to write. */
+export const SCREEN_TOPIC: Readonly<Record<string, string>> = {
+  [Route.clinicServices]: 'services',
+  [Route.clinicPackages]: 'services',
+  [Route.clinicDiscounts]: 'services',
+  [Route.clinicHours]: 'hours',
+  [Route.clinicDates]: 'hours',
+  [Route.growth]: 'messages',
 };
 
 /** What usually comes after a change: the first one that fits is offered. */

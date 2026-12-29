@@ -23,6 +23,7 @@ import { resultsOf } from './looks.ts';
 import { freeTimesOf } from './visits.ts';
 import { ChatRole } from './instructions.ts';
 import { note, registerFeedbackRoutes } from './feedback-routes.ts';
+import { registerTemplateRoutes } from './template-routes.ts';
 import { CHAT_ENTITY, Outcome, tipSignals } from './signals.ts';
 
 // H-276 (owner, 28/12/2026; was "Configurar falando", H-109): the settings chat. GET /gaps lists
@@ -77,6 +78,7 @@ export function registerConfigTextRoutes(
   app.post(TRANSCRIBE_PATH, speech, (request, reply) => transcribe(deps.gateway, request, reply));
   app.post(APPLY_PATH, owner, (request, reply) => apply(app, request, reply));
   registerFeedbackRoutes(app);
+  registerTemplateRoutes(app);
 }
 
 async function gaps(app: FastifyInstance, request: FastifyRequest) {
