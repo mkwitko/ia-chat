@@ -327,6 +327,7 @@ Bateria de 80 casos por modelo, simulador `google/gemini-3.1-flash-lite`, avalia
 | frustracao | 0,65 | 100% | |
 | fora_do_consultorio | 0,30 | 54 de 56 | H-270, medido em 26/12/2026 junto com a de baixo; nenhum dos 32 casos de paciente foi tomado por contato pessoal |
 | profissional_e_cliente | 0,70 | | O profissional procurou a outra empresa (dentista, oficina) |
+| pedido_em_aberto | 0,30 | 19 de 20 | H-295, medido em 30/12/2026 em casos que não serviram para escolher o limiar; o erro foi um aviso à toa, nenhum pedido perdido |
 
 O limiar é o meio da faixa de maior acerto (mais margem dos dois lados). Com 10 a 12 casos por pergunta, recalibrar com dados do piloto.
 

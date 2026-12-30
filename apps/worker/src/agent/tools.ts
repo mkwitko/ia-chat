@@ -21,6 +21,7 @@ import { factTool } from './fact-tool.ts';
 import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
+import type { OpenRequestJudge } from './open-request.ts';
 import { nothingPending } from './side-request.ts';
 import { guardWithdrawal } from './tool-policy.ts';
 import { recordToolCalls } from './record-tools.ts';
@@ -46,6 +47,8 @@ export interface ToolContext {
   effects: ToolEffects;
   /** M-03: true means the text holds health information (or could not be checked): drop it. */
   health: HealthGuard;
+  /** H-295: whether a request is still open after a booking; absent: the word rules decide. */
+  openRequest?: OpenRequestJudge | undefined;
   /** Google Calendar of the tenant (E-21); absent or without a calendar: our own rules. */
   calendar?: CalendarResolver | undefined;
   /** Recursos (H-51) on for the tenant now; absent (tests): the plan's defaults. */

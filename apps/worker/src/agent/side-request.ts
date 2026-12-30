@@ -1,3 +1,4 @@
+import { AFTER_BOOKING, OPEN_AFTER_BOOKING } from '@app/ai';
 import { joined, plain, recentSaid, turnMessages, type Said } from './turn-text.ts';
 import type { ToolContext } from './tools.ts';
 
@@ -41,19 +42,28 @@ export function onlyAccepts(text: string): boolean {
   return words.length > 0 && words.every((word) => ACCEPTANCE.has(word) || CLOCK.test(word));
 }
 
-export const sideRequestOpen = async (context: ToolContext): Promise<boolean> =>
-  promisePending(await recentSaid(context), context.now);
+/** H-295: what to do next about another request of the person's, if one is still open. */
+export async function sideRequestStep(context: ToolContext): Promise<{ proximo_passo?: string }> {
+  const said = await recentSaid(context);
+  const judged = await context.openRequest?.(said);
+  if (judged) return { proximo_passo: OPEN_AFTER_BOOKING };
+  if (judged === false) return {};
+  return promisePending(said, context.now) ? { proximo_passo: AFTER_BOOKING } : {};
+}
 
 export const NOTHING_PENDING = {
   erro: 'sem_duvida_pendente',
   instrucao:
-    'Nada foi registrado: a pessoa só aceitou o horário e não há pedido em aberto. O que o profissional escreveu antes já está resolvido. Confirme o agendamento e não fale de pendência, de remanejamento nem de resposta futura.',
+    'Nada foi registrado: não há pedido da pessoa em aberto. O que o profissional escreveu antes já está resolvido. Confirme o agendamento e não fale de pendência, de remanejamento nem de resposta futura.',
 } as const;
 
 /** The refusal for a question registered right after a booking when nobody asked one. */
 export async function nothingPending(context: ToolContext): Promise<object | undefined> {
   if (!context.effects.booking) return undefined;
   const said = await recentSaid(context);
+  const judged = await context.openRequest?.(said);
+  if (judged) return undefined;
+  if (judged === false) return NOTHING_PENDING;
   if (promisePending(said, context.now)) return undefined;
   return onlyAccepts(joined(turnMessages(said))) ? NOTHING_PENDING : undefined;
 }
