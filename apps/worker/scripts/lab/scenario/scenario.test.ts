@@ -34,6 +34,9 @@ describe('EvalScenario schema', () => {
       'cliente-de-antes-do-sistema',
       'atrasado-para-a-consulta-que-comecou',
       'cancela-logo-depois-de-marcar',
+      'vai-trabalhar-naquela-semana',
+      'profissional-e-o-cliente',
+      'responde-citando-a-mensagem',
       'casal-dois-horarios-seguidos',
       'encaixa-ao-lado-dos-marcados',
     ]);

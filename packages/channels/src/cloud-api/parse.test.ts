@@ -79,6 +79,37 @@ describe('Cloud API webhook normalization', () => {
     ]);
   });
 
+  it('reads a correction, the quoted message and a deleted one (H-271)', () => {
+    const base = { from: '5541999990001', timestamp: '1798000000' };
+    const messages = [
+      {
+        ...base,
+        id: 'wamid.E1',
+        type: 'edit',
+        edit: {
+          message: { type: 'text', text: { body: 'terça às 18h' } },
+          original_message_id: 'wamid.IN1',
+        },
+      },
+      {
+        ...base,
+        id: 'wamid.Q1',
+        type: 'text',
+        text: { body: 'esse' },
+        context: { id: 'wamid.OUT1' },
+      },
+      { ...base, id: 'wamid.D1', type: 'revoke', revoke: { original_message_id: 'wamid.IN2' } },
+    ];
+    expect(parseCloudChanges([{ field: 'messages', value: { messages } }])).toMatchObject([
+      {
+        providerMessageId: 'wamid.E1',
+        content: { type: 'text', text: 'terça às 18h', edited: true },
+      },
+      { providerMessageId: 'wamid.Q1', quotedId: 'wamid.OUT1' },
+      { kind: InboundKind.deleted, providerMessageId: 'wamid.IN2' },
+    ]);
+  });
+
   it('reads delivery statuses with the error code and skips ones we do not track', () => {
     expect(eventsOf(statuses)).toEqual([
       {

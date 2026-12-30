@@ -46,6 +46,10 @@ export interface MessageView {
   sentFromPhone: boolean;
   /** H-34: text and media were erased by the retention job. */
   redacted: boolean;
+  /** H-271: its author deleted it on WhatsApp; the assistant no longer reads it. */
+  deleted: boolean;
+  /** H-271: the text corrects an earlier message. */
+  edited: boolean;
 }
 
 export interface ConversationSummary {
@@ -146,6 +150,8 @@ function messageView(m: MessageRow, conversationId: string): MessageView {
     imported: m.imported,
     sentFromPhone: m.sentFromPhone,
     redacted: m.redactedAt !== null,
+    deleted: m.deletedAt !== null,
+    edited: m.edited,
   };
 }
 

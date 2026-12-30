@@ -66,6 +66,7 @@ async function messagesOf(tx: Tx, conversationId: string, range: TimeRange) {
       conversationId,
       imported: false,
       redactedAt: null,
+      deletedAt: null,
       text: { not: null },
       createdAt: { lt: range.end },
     },

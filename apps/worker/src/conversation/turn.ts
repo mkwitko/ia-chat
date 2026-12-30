@@ -15,7 +15,7 @@ import { notifyProfessional } from './turn-notice.ts';
 
 import { realClock } from './clock.ts';
 import { pacedDelayMs } from './pacing.ts';
-import { mediaPending, turnMessage, unansweredMessages } from './turn-media.ts';
+import { allDeleted, mediaPending, turnMessage, unansweredMessages } from './turn-media.ts';
 import { recordConsentWords } from '../agent/client-consent.ts';
 import { Restriction, restrictedReply, restrictionOf, waitingAlreadySent } from './restricted.ts';
 import { generateInTime } from './timing.ts';
@@ -136,6 +136,7 @@ async function claim(tx: Tx, job: TurnJob): Promise<Claimed | null> {
     return null;
   if (await alreadyRunning(tx, job)) return null;
   const messages = await unansweredMessages(tx, job.conversationId, conversation.pendingSince);
+  if (await allDeleted(tx, conversation, messages)) return null;
   // E-10: the media job asks for a new turn when the transcript (or the failure) is in.
   if (mediaPending(messages, new Date())) return null;
   if (await botLoopDetected(tx, job.conversationId)) {

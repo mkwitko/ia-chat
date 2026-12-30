@@ -25,6 +25,12 @@ export const inboundMessageSchema = z.looseObject({
     })
     .optional(),
   reaction: z.object({ message_id: z.string(), emoji: z.string().optional() }).optional(),
+  context: z.object({ id: z.string().optional() }).optional(),
+  // Shapes seen in production (22 and 25/12/2026).
+  edit: z
+    .object({ message: z.object({ text: z.object({ body: z.string() }).optional() }).optional() })
+    .optional(),
+  revoke: z.object({ original_message_id: z.string() }).optional(),
   button: z.object({ payload: z.string(), text: z.string() }).optional(),
   unsupported: z.object({ raw_type: z.string().optional() }).optional(),
   errors: z.array(z.object({ code: z.number() })).optional(),

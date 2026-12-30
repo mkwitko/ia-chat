@@ -8,6 +8,7 @@ const MEDIA_TYPES: readonly MediaType[] = [
   ContentType.sticker,
 ];
 const VIDEO = 'video';
+const EDIT = 'edit';
 const INTERACTIVE = 'interactive';
 const BUTTON = 'button';
 
@@ -15,6 +16,9 @@ const BUTTON = 'button';
 export function toContent(message: InboundMessage): MessageContent {
   if (message.type === ContentType.text && message.text)
     return { type: ContentType.text, text: message.text.body };
+  // ponytail: a corrected caption has no text here and stays "unsupported"; none seen so far.
+  const corrected = message.type === EDIT ? message.edit?.message?.text : undefined;
+  if (corrected) return { type: ContentType.text, text: corrected.body, edited: true };
   const media = mediaOf(message);
   if (media) return media;
   if (message.type === ContentType.location && message.location) {

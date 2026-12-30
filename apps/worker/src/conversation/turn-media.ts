@@ -42,6 +42,7 @@ export function unansweredMessages(tx: Tx, conversationId: string, pendingSince:
       conversationId,
       imported: false,
       author: MessageAuthor.patient,
+      deletedAt: null, // H-271
       createdAt: { gte: pendingSince },
     },
     orderBy: [{ providerTimestamp: 'asc' }, { createdAt: 'asc' }],
@@ -54,4 +55,17 @@ export function unansweredMessages(tx: Tx, conversationId: string, pendingSince:
       providerMessageId: true,
     },
   });
+}
+
+/** H-271: the person deleted all she had written since the last reply: nothing to answer. */
+export async function allDeleted(
+  tx: Tx,
+  { id, pendingSince }: { id: string; pendingSince: Date | null },
+  messages: readonly Row[],
+): Promise<boolean> {
+  if (messages.length > 0 || !pendingSince) return false;
+  const gone = { conversationId: id, deletedAt: { not: null }, createdAt: { gte: pendingSince } };
+  if ((await tx.message.count({ where: gone })) === 0) return false;
+  await tx.conversation.update({ where: { id }, data: { pendingSince: null } });
+  return true;
 }

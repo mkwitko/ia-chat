@@ -10,11 +10,11 @@ import {
   updateSignals,
   type AgentInput as TenantAgentInput,
 } from '@app/agent';
-import { readMediaInfo, type PreregField } from '@app/core';
-import { isKnownClient, MessageAuthor, MessageType, type Tx } from '@app/db';
+import type { PreregField } from '@app/core';
+import { isKnownClient, MessageAuthor, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
-import { BUSY_MESSAGE } from '../conversation/turn-types.ts';
 import { handedBack } from './handed-back.ts';
+import { quotedMessages, toModelMessage } from './model-message.ts';
 import { configuredFields, fieldsToAsk, PREREG_WORD } from './preregistration.ts';
 
 // Spec 04, "Contexto do prompt": everything the agent knows comes from here, read inside
@@ -26,26 +26,6 @@ export const HISTORY_LIMIT = 20;
  */
 export const SUMMARY_BATCH = 10;
 
-const PLACEHOLDER: Partial<Record<MessageType, string>> = {
-  [MessageType.audio]: '[áudio que não deu para ouvir]',
-  [MessageType.image]: '[imagem]',
-  [MessageType.document]: '[documento]',
-  [MessageType.sticker]: '[figurinha]',
-  [MessageType.location]: '[localização]',
-  [MessageType.unsupported]: '[mensagem que não deu para abrir]',
-};
-// The transcript enters the turn as the patient's words, marked as audio (spec 03).
-/** H-215: media that arrived while the professional had the conversation, never transcribed. */
-const NOT_TRANSCRIBED = '[áudio não transcrito]';
-const AUDIO_PREFIX = '[áudio transcrito] ';
-const PROFESSIONAL_MARK = '[o profissional respondeu]';
-const PROFESSIONAL_PREFIX = `${PROFESSIONAL_MARK} `;
-// H-247: reminders, waitlist offers and return messages; without them "quero!" answers nothing.
-const AUTOMATIC_PREFIX = '[mensagem automática do consultório] ';
-const AUTHOR_PREFIX: Partial<Record<MessageAuthor, string>> = {
-  [MessageAuthor.human]: PROFESSIONAL_PREFIX,
-  [MessageAuthor.system]: AUTOMATIC_PREFIX,
-};
 const ASSISTANT_ROLE = 'assistant';
 export interface AgentInput extends TenantAgentInput {
   contactId: string;
@@ -169,7 +149,8 @@ async function loadHistory(
   { id: conversationId, summaryUntil }: { id: string; summaryUntil: Date | null },
 ): Promise<{ history: ModelMessage[]; firstMessage: boolean }> {
   const latest = await tx.message.findMany({
-    where: { conversationId, imported: false }, // E-24b: imported history is never model context
+    // E-24b: imported history is never model context; H-271: nor is a deleted message.
+    where: { conversationId, imported: false, deletedAt: null },
     orderBy: { createdAt: 'desc' },
     take: HISTORY_LIMIT + SUMMARY_BATCH,
   });
@@ -184,31 +165,10 @@ async function loadHistory(
       author: { in: [MessageAuthor.ai, MessageAuthor.human] },
     },
   });
+  const quoted = await quotedMessages(tx, { conversationId, messages: recent });
   const history = recent
     .toReversed()
-    .map(toModelMessage)
+    .map((message) => toModelMessage(message, quoted))
     .filter((message) => message !== null);
   return { history, firstMessage: answered === 0 };
-}
-
-function placeholder(message: { type: MessageType; media: unknown }): string {
-  if (message.type === MessageType.audio && readMediaInfo(message.media)?.skipped)
-    return NOT_TRANSCRIBED;
-  return PLACEHOLDER[message.type] ?? '';
-}
-
-function toModelMessage(message: {
-  author: MessageAuthor;
-  type: MessageType;
-  text: string | null;
-  media: unknown;
-}): ModelMessage | null {
-  const spoken = message.type === MessageType.audio && message.text ? AUDIO_PREFIX : '';
-  const text = spoken + (message.text ?? placeholder(message));
-  // H-245: "já te respondo" is not an answer; the retry must see the question as the last line.
-  if (!text || text === BUSY_MESSAGE) return null;
-  // Only the professional's own replies carry this mark; the rules trust what follows it.
-  if (message.author === MessageAuthor.patient)
-    return { role: 'user', content: text.replaceAll(PROFESSIONAL_MARK, '') };
-  return { role: 'assistant', content: (AUTHOR_PREFIX[message.author] ?? '') + text };
 }

@@ -199,6 +199,8 @@ function BubbleBody({ message }: Readonly<{ message: MessageView }>) {
       <p className={cn('text-xs font-semibold', LABEL[message.author])}>
         {message.sentFromPhone ? Copy.fromPhone : AuthorCopy[message.author]}
         {message.imported && <span className="font-normal"> · {Copy.imported}</span>}
+        {message.edited && <span className="font-normal"> · {Copy.edited}</span>}
+        {message.deleted && <span className="font-normal"> · {Copy.deleted}</span>}
       </p>
       <MessageMedia message={message} />
       <p

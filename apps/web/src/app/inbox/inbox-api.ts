@@ -80,6 +80,10 @@ export interface MessageView {
   sentFromPhone: boolean;
   /** H-34: erased by the retention policy. */
   redacted: boolean;
+  /** H-271: its author deleted it on WhatsApp. */
+  deleted: boolean;
+  /** H-271: the text corrects an earlier message. */
+  edited: boolean;
 }
 
 export interface ControlEvent {

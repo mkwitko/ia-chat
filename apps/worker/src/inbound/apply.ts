@@ -1,4 +1,10 @@
-import { InboundKind, resolveContact, type ChannelState, type InboundEvent } from '@app/channels';
+import {
+  ContentType,
+  InboundKind,
+  resolveContact,
+  type ChannelState,
+  type InboundEvent,
+} from '@app/channels';
 import { MessageAuthor, MessageDirection, MessageStatus, syncStage, type Tx } from '@app/db';
 import type { TurnRequest } from '../conversation/schedule.ts';
 import { applyChannelState } from './channel-state.ts';
@@ -6,6 +12,7 @@ import { applyHistoryEvents, isHistoryEvent, type HistoryEvent } from './history
 import { countMessage, MessageCategory, type UsageNotice } from '../usage/counters.ts';
 import { contentColumns } from './message-row.ts';
 import { mediaToFetch } from './media-request.ts';
+import { markDeleted } from './mark-deleted.ts';
 import { recordMetaUsage } from './meta-usage.ts';
 import { takeOverOnEcho } from './automatic-echo.ts';
 import { patientTurn } from './journey.ts';
@@ -94,6 +101,10 @@ async function applyOne(tx: Tx, { tenantId, channelId, event, result }: ApplyOne
   }
   if (event.kind === InboundKind.reaction) {
     await reminderReaction(tx, { tenantId, channelId, event });
+    return;
+  }
+  if (event.kind === InboundKind.deleted) {
+    result.turns.push(...(await markDeleted(tx, { channelId, event })));
     return;
   }
   if (event.kind !== InboundKind.status) {
@@ -211,6 +222,8 @@ function messageRow({
     author: fromPatient ? MessageAuthor.patient : MessageAuthor.human,
     status: fromPatient ? MessageStatus.received : MessageStatus.sent,
     providerMessageId: event.providerMessageId,
+    quotedProviderId: event.quotedId ?? null,
+    edited: event.content.type === ContentType.text && event.content.edited === true,
     providerTimestamp: event.at,
     sentFromPhone: !fromPatient, // an echo: the owner wrote it in the Business app
   };

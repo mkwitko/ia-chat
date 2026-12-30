@@ -7,6 +7,10 @@ packages:
 # Urgent security fix younger than that (pnpm audit failing in CI): list only that
 # exact version under minimumReleaseAgeExclude, e.g. `- some-pkg@1.2.4`, and remove it later.
 minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  # GHSA-p9q2-3w37-w9wr: the fix and the dependency it needs, both of 25/12/2026. Remove after 01/01/2027.
+  - minimatch@11.0.25
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
 # Fail if a package's publishing trust level drops (e.g. lost provenance).
 trustPolicy: no-downgrade
 # Transitive deps may not come from git or tarball URLs.
@@ -25,8 +29,8 @@ overrides:
   mysql2: 3.25.0
   effect: 3.22.1
   deepmerge-ts: 8.0.2
-  # Lint-only path (pnpm audit).
-  eslint-plugin-sonarjs>minimatch: 11.0.9
+  # GHSA-p9q2-3w37-w9wr via eslint and @sentry/node > @sentry/bundler-plugins > glob (pnpm audit).
+  minimatch: 11.0.25
   # GHSA-ghv9-86vm-4v8m via prisma > @prisma/dev > foreground-child (pnpm audit).
   cross-spawn: 7.1.2
   # Site build only: astro > svgo > css-select/css-what (pnpm audit, GHSA-2xp8-p559-r942 and two more).

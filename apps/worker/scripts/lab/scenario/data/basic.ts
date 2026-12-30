@@ -15,6 +15,7 @@ import { MARKED_CLIENT } from './marked-client.ts';
 import { AGREED_WITH_PROFESSIONAL, LATE_ON_FRIDAY } from './history.ts';
 import { COUPLE } from './couple.ts';
 import { JUST_BOOKED } from './just-booked.ts';
+import { PROFESSIONAL_IS_THE_CLIENT, QUOTED_OFFER, WORKING_THAT_WEEK } from './pilot-week.ts';
 import { RUNNING_LATE } from './running-late.ts';
 import { BESIDE_BOOKED } from './beside-booked.ts';
 import { HAND_BACK } from './handback.ts';
@@ -192,6 +193,9 @@ export const BASIC_SCENARIOS = [
   MARKED_CLIENT,
   RUNNING_LATE,
   JUST_BOOKED,
+  WORKING_THAT_WEEK,
+  PROFESSIONAL_IS_THE_CLIENT,
+  QUOTED_OFFER,
   COUPLE,
   BESIDE_BOOKED,
 ];

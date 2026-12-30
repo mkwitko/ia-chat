@@ -86,7 +86,7 @@ async function linesToJudge(
   if (await isKnownClient(tx, contactId)) return [];
   if (await personalSuggested(tx, conversationId)) return [];
   const rows = await tx.message.findMany({
-    where: { conversationId, imported: false, text: { not: null } },
+    where: { conversationId, imported: false, deletedAt: null, text: { not: null } },
     orderBy: { createdAt: 'desc' },
     take: RECENT_LINES,
     select: { author: true, text: true },

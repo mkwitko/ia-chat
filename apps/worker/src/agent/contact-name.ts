@@ -133,7 +133,7 @@ export function nameScene(context: NameContext): Promise<NameScene> {
       select: { name: true },
     });
     const messages = await tx.message.findMany({
-      where: { conversationId, imported: false, author: { in: SPOKEN } },
+      where: { conversationId, imported: false, deletedAt: null, author: { in: SPOKEN } },
       orderBy: { createdAt: 'asc' },
       select: { author: true, text: true },
     });

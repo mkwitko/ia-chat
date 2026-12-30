@@ -48,8 +48,15 @@ export async function refreshSummary(deps: SummaryDeps, scope: Scope): Promise<v
   const blocked = await healthGuard({ gateway, log: deps.log, scope })(text, SUMMARY_TARGET);
   const until = older.messages.at(-1)?.createdAt ?? null;
   await db.withTenant(scope.tenantId, (tx) =>
-    tx.conversation.update({
-      where: { id: scope.conversationId },
+    // H-271: a message deleted while the model wrote drops this summary; the next turn redoes it.
+    tx.conversation.updateMany({
+      where: {
+        id: scope.conversationId,
+        summaryUntil: older.previousUntil,
+        messages: {
+          none: { id: { in: older.messages.map(({ id }) => id) }, deletedAt: { not: null } },
+        },
+      },
       data: { summary: blocked ? older.previous : text, summaryUntil: until },
     }),
   );
@@ -58,7 +65,7 @@ export async function refreshSummary(deps: SummaryDeps, scope: Scope): Promise<v
 async function messagesOutOfWindow(tx: Tx, conversationId: string) {
   const conversation = await tx.conversation.findUniqueOrThrow({ where: { id: conversationId } });
   const window = await tx.message.findMany({
-    where: { conversationId, imported: false },
+    where: { conversationId, imported: false, deletedAt: null },
     orderBy: { createdAt: 'desc' },
     take: HISTORY_LIMIT,
     select: { createdAt: true },
@@ -67,10 +74,17 @@ async function messagesOutOfWindow(tx: Tx, conversationId: string) {
   if (window.length < HISTORY_LIMIT || !oldestKept) return null;
   const after = conversation.summaryUntil ?? new Date(0);
   const messages = await tx.message.findMany({
-    where: { conversationId, imported: false, createdAt: { gt: after, lt: oldestKept } },
+    where: {
+      conversationId,
+      imported: false,
+      deletedAt: null,
+      createdAt: { gt: after, lt: oldestKept },
+    },
     orderBy: { createdAt: 'asc' },
   });
-  return messages.length >= SUMMARY_BATCH ? { messages, previous: conversation.summary } : null;
+  if (messages.length < SUMMARY_BATCH) return null;
+  const { summary: previous, summaryUntil: previousUntil } = conversation;
+  return { messages, previous, previousUntil };
 }
 
 /** One message is one line: nobody can write a line with another author's name. */

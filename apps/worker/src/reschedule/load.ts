@@ -105,7 +105,13 @@ async function recentLines(
   { conversationId, since }: { conversationId: string; since: Date },
 ) {
   const rows = await tx.message.findMany({
-    where: { conversationId, text: { not: null }, redactedAt: null, createdAt: { gte: since } },
+    where: {
+      conversationId,
+      text: { not: null },
+      redactedAt: null,
+      deletedAt: null,
+      createdAt: { gte: since },
+    },
     orderBy: { createdAt: 'desc' },
     take: RECENT_MESSAGES,
     select: { author: true, text: true, createdAt: true, providerTimestamp: true },
