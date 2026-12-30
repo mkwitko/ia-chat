@@ -24,6 +24,7 @@ import { PgBoss } from 'pg-boss';
 import { startTurnWorker } from './agent/wiring.ts';
 import { remindDraft, remindHandoff, tenantOf } from './conversation/reminder-job.ts';
 import { NotifyReason, startDelivery, startNotifier } from './notify/index.ts';
+import { startConversationScore } from './report/score-wiring.ts';
 import { startQualityReview, startWeeklyReport } from './report/wiring.ts';
 import { startNightlySummary } from './agenda/wiring.ts';
 import { turnScheduler } from './conversation/turn-scheduler.ts';
@@ -157,6 +158,9 @@ await startWeeklyReport({ boss, db, email, deliver, panelUrl: webOrigin });
 // H-79: the judge grades yesterday's answers of the tenants the operator turned on (capped), then
 // the operators get one daily e-mail.
 await startQualityReview({ boss, db, log: appLog.info, email, panelUrl: webOrigin });
+
+// H-299: the score of yesterday's conversations, for the operator area.
+await startConversationScore({ boss, db, nodeEnv: env.NODE_ENV, log: appLog.info });
 
 // H-249: alerts and access requests reach the operators, at most one e-mail an hour.
 await startOperatorDigest({ boss, db, email, panelUrl: webOrigin, source: process.env });

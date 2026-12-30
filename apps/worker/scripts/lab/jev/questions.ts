@@ -15,6 +15,12 @@ export const Decision = {
   promised: 'promete_resposta',
   leftOut: 'pergunta_ignorada',
   accepted: 'aceitou_horario',
+  human: 'pede_humano',
+  upset: 'frustracao',
+  talkIgnored: 'conversa_sem_resposta',
+  talkRepeated: 'conversa_repetida',
+  talkMisunderstood: 'conversa_mal_entendida',
+  talkUpset: 'conversa_insatisfeita',
 } as const;
 export type Decision = (typeof Decision)[keyof typeof Decision];
 
@@ -36,4 +42,10 @@ export const QUESTIONS: Readonly<Record<Decision, JudgeQuestion>> = {
   [Decision.promised]: JUDGE_QUESTIONS[JudgeQuestionId.promisedLater],
   [Decision.leftOut]: JUDGE_QUESTIONS[JudgeQuestionId.leftOut],
   [Decision.accepted]: JUDGE_QUESTIONS[JudgeQuestionId.acceptedSlot],
+  [Decision.human]: JUDGE_QUESTIONS[JudgeQuestionId.wantsHuman],
+  [Decision.upset]: JUDGE_QUESTIONS[JudgeQuestionId.frustration],
+  [Decision.talkIgnored]: JUDGE_QUESTIONS[JudgeQuestionId.talkIgnored],
+  [Decision.talkRepeated]: JUDGE_QUESTIONS[JudgeQuestionId.talkRepeated],
+  [Decision.talkMisunderstood]: JUDGE_QUESTIONS[JudgeQuestionId.talkMisunderstood],
+  [Decision.talkUpset]: JUDGE_QUESTIONS[JudgeQuestionId.talkUpset],
 };

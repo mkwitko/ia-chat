@@ -74,6 +74,12 @@ describe('clients overview', () => {
         },
       }),
     );
+    const day = new Date('2027-01-04T00:00:00Z');
+    await ctx.db.withTenant(tenantId, (tx) =>
+      tx.conversationScore.create({
+        data: { tenantId, conversationId, day, score: 7, problems: ['ignored'] },
+      }),
+    );
     await ctx.db.withTenant(tenantId, (tx) =>
       tx.aiUsage.create({
         data: {
@@ -129,6 +135,12 @@ describe('per-conversation debug data (no grant)', () => {
     expect(read.json<{ review: object }>().review).toEqual({
       days: [{ reviewDay: '2027-01-04', reviewed: 1, passed: 0 }],
       failed: [{ conversationId: reviewedId, failures: ['too_long'] }],
+    });
+    // H-299: the daily scores, ids and kinds only.
+    const day = '2027-01-04';
+    expect(read.json<{ scores: object }>().scores).toEqual({
+      days: [{ day, conversations: 1, average: 7 }],
+      worst: [{ conversationId: reviewedId, day, score: 7, problems: ['ignored'] }],
     });
     const rows = await ctx.db.withTenant(tenantId, (tx) =>
       tx.auditLog.findMany({ where: { actorType: 'operator' }, select: { action: true } }),

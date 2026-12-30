@@ -218,6 +218,8 @@ Campos: `control`, `control_reason` (owner_echo, dashboard, agent_handoff, safet
 
 **Parece contato pessoal (H-270):** o número do profissional costuma ser também o pessoal. No modo automático, ao lado da resposta, o Jev lê as últimas 12 mensagens com texto e diz se é assunto particular, de outra empresa ou de um lugar em que o profissional é o cliente. Se for, o profissional recebe um aviso e a conversa mostra a sugestão com o botão "Contato pessoal" (H-221). Quem decide é ele: até tocar, o assistente continua respondendo. A sugestão aparece uma vez por conversa, nunca para quem tem ou já teve consulta no sistema, e não atrasa a resposta.
 
+**Cliente irritado ou que pede uma pessoa (H-299):** no modo automático, ao lado da resposta, o Jev lê a mensagem. Irritação ou insatisfação com o consultório: o assistente responde como sempre, o profissional recebe o aviso "Um cliente parece insatisfeito" (no máximo um por conversa a cada 24 horas) e a conversa mostra a marca "O cliente pareceu insatisfeito". Pedido de falar com alguém de verdade: a resposta sai com a frase de passagem no fim e a conversa vai para o profissional, como em qualquer transferência.
+
 ### Trava de envio
 
 Impede resposta atrasada depois que o humano assumiu ou que o paciente escreveu de novo.

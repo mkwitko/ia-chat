@@ -23,6 +23,8 @@ export const NotifyReason = {
   unhappyVisit: 'unhappy_visit',
   /** H-270: the assistant answered someone who does not look like a patient. */
   looksPersonal: 'looks_personal',
+  /** H-299: the client sounds irritated or let down; the assistant goes on answering. */
+  clientUpset: 'client_upset',
 } as const;
 export type NotifyReason = (typeof NotifyReason)[keyof typeof NotifyReason];
 
@@ -113,6 +115,10 @@ const COPY: Record<NotifyReason, Copy> = {
   looks_personal: {
     title: 'Parece um contato pessoal',
     body: 'O assistente respondeu alguém que não parece paciente. Toque para marcar como contato pessoal, se for.',
+  },
+  client_upset: {
+    title: 'Um cliente parece insatisfeito',
+    body: 'O assistente continua respondendo. Toque para ler a conversa e, se quiser, assumir.',
   },
   no_show: {
     title: 'Cliente faltou',

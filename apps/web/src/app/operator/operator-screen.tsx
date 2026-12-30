@@ -56,7 +56,7 @@ function ClientActions({ client }: Readonly<{ client: ClientRow }>) {
     <div className="grid gap-4">
       <ClientHeader client={client} />
       <CourtesyPanel client={client} />
-      <ClientDebug tenantId={client.id} />
+      <ClientDebug tenantId={client.id} name={client.name} />
     </div>
   );
 }

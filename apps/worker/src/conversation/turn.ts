@@ -1,7 +1,6 @@
 import {
   ConversationControl,
   lockConversation,
-  notePersonalSuggestion,
   turnMayDeliver,
   TurnState,
   type Db,
@@ -11,7 +10,7 @@ import { AlertEvent } from '@app/observability';
 import { handOff } from './handoff.ts';
 import { NotifyReason } from '../notify/reasons.ts';
 import { sendFinalPart } from './turn-send.ts';
-import { notifyProfessional } from './turn-notice.ts';
+import { notifyProfessional, noteSigns } from './turn-notice.ts';
 
 import { realClock } from './clock.ts';
 import { pacedDelayMs } from './pacing.ts';
@@ -195,7 +194,7 @@ async function deliver(tx: Tx, { job, turnId, reply, deps }: Delivery): Promise<
       conversationId: job.conversationId,
       urgent: reply.urgent === true,
     });
-  if (reply.looksPersonal) await notePersonalSuggestion(tx, job);
+  await noteSigns(tx, job, reply);
   await finish(tx, turnId, { state: TurnState.sent, reply });
   return TurnOutcome.sent;
 }

@@ -21,6 +21,7 @@ import { judgedMessage } from './judged-message.ts';
 import { openRequestJudge } from './open-request.ts';
 import { slotChoiceJudge } from './slot-choice.ts';
 import { looksPersonal } from './looks-personal.ts';
+import { watchMessage, withWatched } from './watch-message.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
 import { replyText } from './reply-text.ts';
@@ -61,12 +62,15 @@ export function createConversationAgent(
     const input = await deps.db.withTenant(turn.tenantId, (tx) =>
       loadAgentInput(tx, turn.conversationId, now),
     );
-    // Side by side: the suggestion (H-270) never delays the answer.
-    const [reply, personal] = await Promise.all([
+    // Side by side: what Jev notices (H-270, H-299) never delays the answer.
+    const [reply, personal, watched] = await Promise.all([
       answer(deps, turn, { input, now }),
       looksPersonal(deps, turn, input),
+      watchMessage({ ...deps, now }, turn, input),
     ]);
-    return reply && personal ? { ...reply, looksPersonal: true } : reply;
+    if (!reply) return reply;
+    const noted = withWatched(reply, watched, input);
+    return personal ? { ...noted, looksPersonal: true } : noted;
   };
 }
 

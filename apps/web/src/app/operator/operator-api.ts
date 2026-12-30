@@ -68,8 +68,16 @@ export interface ReviewRecord {
   failed: { conversationId: string; failures: string[] }[];
 }
 
+/** H-299: the daily score of every conversation, 0 to 10 (operator area only). */
+export interface ScoreRecord {
+  days: { day: string; conversations: number; average: number }[];
+  worst: { conversationId: string; day: string; score: number; problems: ConversationProblem[] }[];
+}
+export type ConversationProblem = 'ignored' | 'repeated' | 'misunderstood' | 'upset';
+
 export interface TenantConversations {
   review: ReviewRecord;
+  scores: ScoreRecord;
   costs: { conversationId: string; costCents: number }[];
   issues: { conversationId: string; state: string; turns: number }[];
   handoffs: { conversationId: string; reason: string | null }[];

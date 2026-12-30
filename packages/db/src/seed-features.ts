@@ -162,6 +162,9 @@ async function seedAnswerQuality(tx: Tx, ids: { tenantId: string; contactId: str
       neurons: 90,
     },
   });
+  await tx.conversationScore.create({
+    data: { tenantId, conversationId, day: new Date('2027-01-04T00:00:00Z'), score: 10 },
+  });
 }
 
 /** Rows of the Recursos, image reading, reactivation, referral, roteiro, material, quality, anamnesis and booking link tables for the isolation test. */
