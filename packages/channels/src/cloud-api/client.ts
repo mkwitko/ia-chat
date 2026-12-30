@@ -108,6 +108,17 @@ function templateBody(template: TemplateRef, vars: readonly string[]) {
   return { name: template.name, language: { code: template.language }, components };
 }
 
+interface GraphError {
+  code?: number;
+  message?: string;
+  error_subcode?: number;
+  error_user_title?: string;
+}
+
+/** "Invalid parameter" alone says nothing: Meta's own title tells what was refused. */
+const reasonOf = ({ message, error_subcode, error_user_title }: GraphError = {}): string =>
+  [message ?? 'graph request failed', error_subcode, error_user_title].filter(Boolean).join(' | ');
+
 export function graphCaller(config: Pick<CloudClientConfig, 'accessToken' | 'fetch'>): GraphCall {
   return async (path: string, body?: object, method?: string): Promise<unknown> => {
     const init: RequestInit = body
@@ -121,12 +132,12 @@ export function graphCaller(config: Pick<CloudClientConfig, 'accessToken' | 'fet
       ...init,
       signal: AbortSignal.timeout(HttpTimeout.callMs),
     });
-    const payload = (await response.json()) as { error?: { code?: number; message?: string } };
+    const payload = (await response.json()) as { error?: GraphError };
     if (!response.ok) {
       throw new CloudApiError(
         response.status,
         payload.error?.code?.toString(),
-        payload.error?.message ?? 'graph request failed',
+        reasonOf(payload.error),
       );
     }
     return payload;

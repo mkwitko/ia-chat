@@ -25,6 +25,8 @@ export interface MessageTemplate {
 /** H-106: the patient's tap arrives as this text. H-293: a reminder no longer offers to move. */
 export const REMINDER_BUTTONS = ['Confirmar'] as const;
 
+/** Meta refuses two templates with the same body: the one with the button says so. */
+export const BUTTON_LINE = ' Se preferir, toque no botão.';
 const REMINDER_BODY =
   'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar.';
 const RISK_BODY =
@@ -41,11 +43,11 @@ export const MessageTemplates = {
     language: TEMPLATE_LANGUAGE,
     body: REMINDER_BODY,
   },
-  /** H-106: same reminder, with a button. H-293: same text, since the professional edits one. */
+  /** H-106: same reminder, with a button. H-293: same text, since the professional edits one, plus the line above. */
   reminderButtons: {
     name: 'lembrete_agendamento_botoes',
     language: TEMPLATE_LANGUAGE,
-    body: REMINDER_BODY,
+    body: `${REMINDER_BODY}${BUTTON_LINE}`,
     buttons: REMINDER_BUTTONS,
   },
   /** H-105: the extra reminder for a booking at risk of a no-show; asks for an explicit reply. */
@@ -57,7 +59,7 @@ export const MessageTemplates = {
   riskReminderButtons: {
     name: 'lembrete_confirmacao_reforcado_botoes',
     language: TEMPLATE_LANGUAGE,
-    body: RISK_BODY,
+    body: `${RISK_BODY}${BUTTON_LINE}`,
     buttons: REMINDER_BUTTONS,
   },
   reminderNear: {

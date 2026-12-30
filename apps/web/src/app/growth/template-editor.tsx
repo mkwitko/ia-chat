@@ -8,7 +8,7 @@ import { notifySaveError } from '../setup/feedback';
 import { AreaField } from '../setup/fields';
 import { AutoMessageCopy as AutoCopy } from './auto-message-copy';
 import { withPlaceholder } from './auto-message-model';
-import { useSubmitTemplate, type TemplateMessage } from './template-api';
+import { useSubmitTemplate, type TemplateMessage, type TemplatesView } from './template-api';
 import { TemplateCopy as Copy } from './template-copy';
 import { previewOf, problemLines, startText } from './template-model';
 
@@ -85,6 +85,10 @@ function EditorActions(props: Readonly<{ pending: boolean; empty: boolean; onClo
   );
 }
 
+/** H-298: a text already approved goes back into use, with nothing in review. */
+export const sentLine = (view: TemplatesView, kind: string): string =>
+  view.messages.find((one) => one.kind === kind)?.attempt ? Copy.sent : Copy.reused;
+
 /** Sends the text; a 422 leaves the list of what Meta would refuse, other failures a toast. */
 function useSend(kind: string, onClose: () => void) {
   const submit = useSubmitTemplate();
@@ -93,9 +97,9 @@ function useSend(kind: string, onClose: () => void) {
     submit.mutate(
       { kind, text },
       {
-        onSuccess: () => {
+        onSuccess: (view) => {
           setProblems([]);
-          toast.success(Copy.sent);
+          toast.success(sentLine(view, kind));
           onClose();
         },
         onError: (error) => {
@@ -125,7 +129,7 @@ function refusal(error: ApiError): string[] {
   return error.status === UNPROCESSABLE ? problemLines(error.reason) : [];
 }
 
-function reportFailure(error: Error) {
+export function reportFailure(error: Error) {
   const line = error instanceof ApiError && error.code ? Copy.errors[error.code] : undefined;
   if (line) notifyError(line);
   else notifySaveError(error);
