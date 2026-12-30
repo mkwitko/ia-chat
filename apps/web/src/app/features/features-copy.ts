@@ -66,8 +66,8 @@ export const FeaturesCopy = defineMessages({
         hint: 'Primeira consulta, quem já faltou ou horário marcado com mais de 7 dias de antecedência recebe um lembrete a mais, 2 dias antes, pedindo para responder confirmando.',
       },
       [FeatureKey.reminderButtons]: {
-        label: 'Botões Confirmar e Remarcar no lembrete',
-        hint: 'No WhatsApp oficial, o cliente toca em um botão em vez de digitar. No WhatsApp por QR code, o lembrete continua pedindo para digitar CONFIRMAR ou REMARCAR.',
+        label: 'Botão Confirmar no lembrete',
+        hint: 'No WhatsApp oficial, o cliente toca no botão em vez de digitar. No WhatsApp por QR code, o lembrete continua pedindo para digitar CONFIRMAR.',
       },
       [FeatureKey.patientPreregistration]: {
         label: 'Cadastro do paciente novo',

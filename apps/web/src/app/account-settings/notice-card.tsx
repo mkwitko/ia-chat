@@ -55,13 +55,21 @@ export function NoticeGroup({
   );
 }
 
+/** WhatsApp shows *this* in bold. */
+const BOLD = /(\*[^*\n]+\*)/;
+const MARK = '*';
+
 /** What the patient reads, drawn as the assistant's WhatsApp bubble. */
 export function MessagePreview({ label, text }: Readonly<{ label: string; text: string }>) {
   return (
     <figure className="grid gap-1.5">
       <figcaption className="text-xs font-medium text-muted-foreground">{label}</figcaption>
-      <blockquote className="max-w-md rounded-2xl rounded-tr-md bg-jade-soft px-4 py-3 text-sm text-pretty">
-        {text}
+      <blockquote className="max-w-md rounded-2xl rounded-tr-md bg-jade-soft px-4 py-3 text-sm text-pretty whitespace-pre-line">
+        {text
+          .split(BOLD)
+          .map((part) =>
+            BOLD.test(part) ? <strong key={part}>{part.replaceAll(MARK, '')}</strong> : part,
+          )}
       </blockquote>
     </figure>
   );

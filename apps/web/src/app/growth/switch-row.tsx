@@ -10,7 +10,7 @@ interface SwitchRowProps {
 }
 
 // A real switch (owner, 02/12/2026: the screens looked plain): the track slides, the thumb follows.
-const TRACK =
+export const TRACK =
   'relative h-6 w-11 shrink-0 rounded-full bg-line-strong transition-colors duration-200 peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:opacity-50 motion-reduce:transition-none after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-card after:shadow-sm after:transition-transform after:duration-200 peer-checked:after:translate-x-5 motion-reduce:after:transition-none';
 
 /** One owner switch: label and explanation on the left, the switch on the right. */

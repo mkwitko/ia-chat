@@ -4,26 +4,27 @@ import type { RemindersView } from '../account-settings/reminders-api';
 import { Trigger, type AnamnesisView } from '../assistant/anamnesis-api';
 import { FeatureKey, type FeatureState } from '../features/features-api';
 import { AutomationCopy as Copy } from './automation-copy';
-import { editHere, textPart } from './auto-card-text';
-import { AutoKind, type AutoMessagesView } from './auto-messages-api';
+import { editHere, messagePage, textPreview } from './auto-card-text';
+import type { AutoKind, AutoMessagesView } from './auto-messages-api';
 import { EditTarget } from './edit-target';
 import type { MessageSwitches } from './message-switches-api';
 import type { TemplatesView } from './template-api';
 import { REACTIVATION, templatePreview } from './template-model';
 import type { LeadFollowUpView, ReturnAlertView, ReviewRequestView } from './growth-api';
 
-export { EDIT_PARAM, EditTarget, KIND_PARAM } from './edit-target';
-
+/** One row per message the client may get; a key with its own text is the server's `AutoKind`. */
 export const Automation = {
   confirmation: 'confirmation',
-  anamnesis: 'anamnesis',
-  reminders: 'reminders',
-  followUp: 'followUp',
+  anamnesisLink: 'anamnesisLink',
+  reminder: 'reminder',
+  reminderNear: 'reminderNear',
+  riskReminder: 'riskReminder',
   noShow: 'noShow',
-  returnAlert: 'returnAlert',
-  review: 'review',
+  reviewRequest: 'reviewRequest',
   satisfaction: 'satisfaction',
-  waitlist: 'waitlist',
+  returnAlert: 'returnAlert',
+  followUp: 'followUp',
+  waitlistOffer: 'waitlistOffer',
   reactivation: 'reactivation',
 } as const;
 export type Automation = (typeof Automation)[keyof typeof Automation];
@@ -55,15 +56,10 @@ export interface AutomationCard {
   control: Control;
   /** Something missing before anything goes out. */
   warning?: string;
-  /** The business has its own text for the first message of this card (H-212). */
-  own?: boolean;
-  /** The own-text editors this card has (one, or the three reminders). */
-  texts?: { kind: AutoKind | typeof REACTIVATION; to: string }[];
-  /** What goes outside the 24 h window; null = nothing, only inside it. */
-  outside?: string | null;
-  buttons?: readonly string[] | null;
-  /** `?editar=` for the forms on this screen, else the screen where it is set up. */
-  edit?: string;
+  /** Where the row leads: the page of the message, or its own form. */
+  to: string;
+  /** Where the rest is set up (days, link, questions), besides the texts. */
+  setup?: string;
 }
 
 export interface HubData {
@@ -93,61 +89,118 @@ const ownControl = (target: OwnSwitch, on: boolean): Control => ({
   target,
 });
 
+/** The part every message with its own text shares. */
+const textCard = (data: HubData, key: Automation & AutoKind) => ({
+  key,
+  preview: textPreview(data.autoMessages, key),
+  to: messagePage(key),
+});
+
 /** H-81: without questions there is nothing to send, so the switch waits for them. */
 function anamnesisCard(data: HubData): AutomationCard {
   const { enabled, trigger, questions } = data.anamnesis;
   const ready = Boolean(questions?.some((question) => question.enabled));
-  const { title, when, onlyLink, needsQuestions } = items.anamnesis;
+  const { title, when, onlyLink, needsQuestions } = items.anamnesisLink;
   return {
-    key: Automation.anamnesis,
+    ...textCard(data, Automation.anamnesisLink),
     title,
     when: trigger === Trigger.afterFirstBooking ? when : onlyLink,
-    ...textPart(data, AutoKind.anamnesisLink),
     control: { kind: ControlKind.status, on: enabled, target: ready ? OwnSwitch.anamnesis : null },
     ...(!ready && { warning: needsQuestions }),
-    edit: Route.assistantAnamnesis,
+    setup: Route.assistantAnamnesis,
   };
 }
 
-/** Always a template of Meta's: the text is edited where the approvals are. */
-function reactivationText({ templates }: HubData) {
-  const template = templates.messages.find((one) => one.kind === REACTIVATION);
-  const preview = template ? templatePreview(template, templates.examples) : '';
-  const texts: AutomationCard['texts'] = templates.available
-    ? [{ kind: REACTIVATION, to: editHere(EditTarget.after24h) }]
-    : [];
-  return { preview, texts };
-}
-
-function appointmentCards(data: HubData): AutomationCard[] {
-  const { reminders } = data;
-  const reminder = textPart(data, AutoKind.reminder);
-  const more = [AutoKind.riskReminder, AutoKind.reminderNear].flatMap(
-    (kind) => textPart(data, kind).texts,
-  );
+export function bookingCards(data: HubData): AutomationCard[] {
   return [
     {
-      key: Automation.confirmation,
-      title: items.confirmation.title,
-      when: items.confirmation.when,
-      ...textPart(data, AutoKind.confirmation),
+      ...textCard(data, Automation.confirmation),
+      ...items.confirmation,
       control: ownControl(OwnSwitch.confirmation, data.switches.confirmation),
     },
     anamnesisCard(data),
+  ];
+}
+
+/** One row per time chosen. The first asks for the answer; the ones after it share a shorter text. */
+export function reminderCards(data: HubData, feature: Find): AutomationCard[] {
+  const [first, ...later] = data.reminders.offsetsMinutes.map(offsetLabel);
+  // One switch for all of them, on the group: the rows only show the state.
+  const control: Control = {
+    kind: ControlKind.status,
+    on: data.switches.reminders,
+    target: null,
+  };
+  const { reminder, reminderNear, riskReminder } = items;
+  const chosen: AutomationCard[] = [];
+  if (first)
+    chosen.push({
+      ...textCard(data, Automation.reminder),
+      title: reminder.title(first),
+      when: reminder.when,
+      control,
+    });
+  if (later.length > 0)
+    chosen.push({
+      ...textCard(data, Automation.reminderNear),
+      title: reminderNear.title(later),
+      when: reminderNear.when,
+      control,
+    });
+  const risk = {
+    ...textCard(data, Automation.riskReminder),
+    ...riskReminder,
+    control: featureControl(feature(FeatureKey.noShowRiskReminder)),
+  };
+  return [...chosen, risk];
+}
+
+export function visitCards(data: HubData, feature: Find): AutomationCard[] {
+  const { review, returnAlert } = data;
+  return [
     {
-      key: Automation.reminders,
-      title: items.reminders.title,
-      when: items.reminders.when(reminders.offsetsMinutes.map(offsetLabel)),
-      ...reminder,
-      texts: [...reminder.texts, ...more],
-      control: ownControl(OwnSwitch.reminders, data.switches.reminders),
-      edit: editHere(EditTarget.reminders),
+      ...textCard(data, Automation.noShow),
+      ...items.noShow,
+      control: featureControl(feature(FeatureKey.noShowFollowUp)),
+    },
+    {
+      ...textCard(data, Automation.reviewRequest),
+      title: items.reviewRequest.title,
+      when: items.reviewRequest.when(review.delayHours),
+      control: featureControl(feature(FeatureKey.reviewRequest)),
+      ...(review.reviewLink === null && { warning: Copy.needsLink }),
+      setup: editHere(EditTarget.review),
+    },
+    {
+      ...textCard(data, Automation.satisfaction),
+      ...items.satisfaction,
+      control: featureControl(feature(FeatureKey.satisfactionSurvey)),
+    },
+    {
+      ...textCard(data, Automation.returnAlert),
+      title: items.returnAlert.title,
+      when: items.returnAlert.when(returnAlert.days),
+      control: featureControl(feature(FeatureKey.returnAlert)),
+      setup: editHere(EditTarget.returnAlert),
     },
   ];
 }
 
-function growthCards(data: HubData, feature: Find): AutomationCard[] {
-  const { followUp, returnAlert } = data;
+/** Always a template of Meta's: there is no text for inside the 24 h. */
+function reactivationCard({ templates }: HubData, feature: Find): AutomationCard {
+  const template = templates.messages.find((one) => one.kind === REACTIVATION);
+  return {
+    key: Automation.reactivation,
+    ...items.reactivation,
+    preview: template ? templatePreview(template, templates.examples) : '',
+    control: featureControl(feature(FeatureKey.reactivation)),
+    to: messagePage(Automation.reactivation),
+    setup: Route.reactivation,
+  };
+}
+
+export function comeBackCards(data: HubData, feature: Find): AutomationCard[] {
+  const { followUp } = data;
   return [
     {
       key: Automation.followUp,
@@ -156,71 +209,13 @@ function growthCards(data: HubData, feature: Find): AutomationCard[] {
       preview: followUp.text ?? followUp.defaultText,
       control: featureControl(feature(FeatureKey.leadFollowUp)),
       ...(followUp.text === null && { warning: Copy.needsApproval }),
-      edit: editHere(EditTarget.followUp),
+      to: editHere(EditTarget.followUp),
     },
     {
-      key: Automation.noShow,
-      title: items.noShow.title,
-      when: items.noShow.when,
-      ...textPart(data, AutoKind.noShow),
-      control: featureControl(feature(FeatureKey.noShowFollowUp)),
-    },
-    {
-      key: Automation.returnAlert,
-      title: items.returnAlert.title,
-      when: items.returnAlert.when(returnAlert.days),
-      ...textPart(data, AutoKind.returnAlert),
-      control: featureControl(feature(FeatureKey.returnAlert)),
-      edit: editHere(EditTarget.returnAlert),
-    },
-    ...afterVisitCards(data, feature),
-  ];
-}
-
-function afterVisitCards(data: HubData, feature: Find): AutomationCard[] {
-  const { review } = data;
-  return [
-    {
-      key: Automation.review,
-      title: items.review.title,
-      when: items.review.when(review.delayHours),
-      ...textPart(data, AutoKind.reviewRequest),
-      control: featureControl(feature(FeatureKey.reviewRequest)),
-      ...(review.reviewLink === null && { warning: Copy.needsLink }),
-      edit: editHere(EditTarget.review),
-    },
-    {
-      key: Automation.satisfaction,
-      title: items.satisfaction.title,
-      when: items.satisfaction.when,
-      ...textPart(data, AutoKind.satisfaction),
-      control: featureControl(feature(FeatureKey.satisfactionSurvey)),
-    },
-  ];
-}
-
-function slotCards(data: HubData, feature: Find): AutomationCard[] {
-  return [
-    {
-      key: Automation.waitlist,
-      title: items.waitlist.title,
-      when: items.waitlist.when,
-      ...textPart(data, AutoKind.waitlistOffer),
+      ...textCard(data, Automation.waitlistOffer),
+      ...items.waitlistOffer,
       control: featureControl(feature(FeatureKey.waitlist)),
     },
-    {
-      key: Automation.reactivation,
-      title: items.reactivation.title,
-      when: items.reactivation.when,
-      ...reactivationText(data),
-      control: featureControl(feature(FeatureKey.reactivation)),
-      edit: Route.reactivation,
-    },
+    reactivationCard(data, feature),
   ];
-}
-
-/** Every automatic message, in the order a client meets them. */
-export function automationCards(data: HubData): AutomationCard[] {
-  const feature: Find = (key) => data.features.find((state) => state.feature === key);
-  return [...appointmentCards(data), ...growthCards(data, feature), ...slotCards(data, feature)];
 }

@@ -8,7 +8,7 @@ export const EditTarget = {
   reminders: 'lembretes',
   returnAlert: 'voltar',
   text: 'texto',
-  /** H-212: the read-only list of the templates sent after 24 h. */
-  after24h: 'depois-24h',
+  /** H-293: one message with everything about it (`?tipo=reminder`). */
+  message: 'mensagem',
 } as const;
 export type EditTarget = (typeof EditTarget)[keyof typeof EditTarget];

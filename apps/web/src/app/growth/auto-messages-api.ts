@@ -39,6 +39,8 @@ export interface AutoMessageView {
   commonKind: AutoKind | null;
   buttons: string[] | null;
   answerLine: string | null;
+  /** The line above is "how to confirm": the text can say it instead (H-293). */
+  asksToConfirm: boolean;
   optOutLine: string | null;
 }
 

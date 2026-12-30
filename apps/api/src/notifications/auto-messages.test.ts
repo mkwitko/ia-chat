@@ -43,7 +43,7 @@ describe('auto messages', () => {
   it('lists every message with its template outside the window and its buttons', async () => {
     const view = (await call('GET')).json<View>();
     expect(view.messages.map((item) => item.kind)).toContain('confirmation');
-    expect(of(view, 'reminder')?.buttons).toEqual(['Confirmar', 'Remarcar']);
+    expect(of(view, 'reminder')?.buttons).toEqual(['Confirmar']);
     expect(of(view, 'reminder')?.outsideText).toContain('Lembrete');
     expect(of(view, 'reminderNear')?.outsideText).toBeNull();
     expect(of(view, 'confirmation')?.custom).toBeNull();

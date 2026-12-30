@@ -6,7 +6,7 @@ import {
   AutoTextProblem,
   MessageTemplates,
   OPT_OUT_LINE,
-  ReminderButton,
+  REMINDER_BUTTONS,
   ReturnAlertTemplate,
   SYSTEM_LINE_EXAMPLES,
   autoTextProblem,
@@ -60,8 +60,8 @@ const OUTSIDE: Partial<Record<AutoMessageKind, string>> = {
   returnAlert: renderTemplate(ReturnAlertTemplate, TEMPLATE_PARAMS.returnAlert),
 };
 const BUTTONS: Partial<Record<AutoMessageKind, readonly string[]>> = {
-  reminder: [ReminderButton.confirm, ReminderButton.reschedule],
-  riskReminder: [ReminderButton.confirm, ReminderButton.reschedule],
+  reminder: REMINDER_BUTTONS,
+  riskReminder: REMINDER_BUTTONS,
 };
 const ANSWERS: ReadonlySet<AutoMessageKind> = new Set([
   AutoMessageKind.reminder,
@@ -96,6 +96,7 @@ function messageView(kind: AutoMessageKind, stored: AutoMessages) {
     commonKind: common === kind ? null : common,
     buttons: BUTTONS[common] ?? null,
     /** Appended by the system after the text; not editable. */
+    asksToConfirm: ANSWERS.has(common),
     answerLine: ANSWERS.has(common) ? ANSWER_LINE : (SYSTEM_LINE_EXAMPLES[kind] ?? null),
     optOutLine: OPT_OUT.has(kind) ? OPT_OUT_LINE : null,
   };

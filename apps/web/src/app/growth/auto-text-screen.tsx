@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { notifyError } from '@/lib/notify';
-import { Route } from '@/routes';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { MessagePreview } from '../account-settings/notice-card';
 import { LoadError } from '../inbox/query-states';
-import { EditorScreen, SubPages } from '../screens/editor-screen';
+import { EditorScreen } from '../screens/editor-screen';
 import { feedback, notifySaveError } from '../setup/feedback';
 import { AreaField } from '../setup/fields';
 import { AutoMessageCopy as Copy, MAX_AUTO_TEXT } from './auto-message-copy';
-import { editText } from './auto-card-text';
+import { messagePage } from './auto-card-text';
 import { messageOf, previewOf, withPlaceholder } from './auto-message-model';
 import {
   useAutoMessages,
@@ -34,7 +33,7 @@ export function AutoTextScreen({ kind }: Readonly<{ kind: string }>) {
     <EditorScreen
       title={LABELS[kind] ?? kind}
       back={{
-        to: message?.commonKind ? editText(message.commonKind) : Route.growth,
+        to: messagePage(message?.commonKind ?? kind),
         label: Copy.editor.back,
       }}
       bare
@@ -44,11 +43,8 @@ export function AutoTextScreen({ kind }: Readonly<{ kind: string }>) {
         <LoadError message={GrowthCopy.loadFailed} onRetry={() => void query.refetch()} />
       )}
       {query.data && message && (
-        <div className="grid gap-5">
-          {/* Keyed: the text for existing clients opens over the common one on the same route. */}
-          <Editor key={message.kind} message={message} view={query.data} />
-          <ReturningRow message={message} view={query.data} />
-        </div>
+        // Keyed: the text for existing clients opens over the common one on the same route.
+        <Editor key={message.kind} message={message} view={query.data} />
       )}
     </EditorScreen>
   );
@@ -72,7 +68,7 @@ function Editor({ message, view }: Readonly<EditorProps>) {
         save.mutate({ kind, text: text.trim() }, SAVE_FEEDBACK);
       }}
     >
-      {commonKind && <p className="text-sm text-muted-foreground">{Copy.editor.returning.who}</p>}
+      {commonKind && <Note text={Copy.editor.returning.who} />}
       <AreaField
         id="auto-text"
         label={Copy.editor.label}
@@ -93,21 +89,9 @@ function Editor({ message, view }: Readonly<EditorProps>) {
         text={previewOf(message, { text, examples: view.examples })}
       />
       <Buttons message={message} />
-      <Outside message={message} />
+      {commonKind && <Note text={Copy.editor.returning.outside} />}
       <Actions message={message} text={text} save={save} onReset={setText} />
     </form>
-  );
-}
-
-/** H-281: the way to the text of who is already a client, on its own page. */
-function ReturningRow({ message, view }: Readonly<EditorProps>) {
-  const other = message.returningKind && messageOf(view, message.returningKind);
-  if (!other) return null;
-  const { row, own, same } = Copy.editor.returning;
-  return (
-    <SubPages
-      rows={[{ label: row, hint: other.custom === null ? same : own, to: editText(other.kind) }]}
-    />
   );
 }
 
@@ -119,26 +103,18 @@ function onSaveError(error: Error) {
   else notifySaveError(error);
 }
 
-/** What goes after the 24 h; a text for existing clients changes only the address there (H-281). */
-function Outside({ message }: Readonly<{ message: AutoMessageView }>) {
-  const { commonKind, outsideText } = message;
-  return (
-    <>
-      {commonKind && (
-        <p className="text-sm text-muted-foreground">{Copy.editor.returning.outside}</p>
-      )}
-      {outsideText && <MessagePreview label={Copy.editor.outsideLabel} text={outsideText} />}
-    </>
-  );
-}
+const Note = ({ text }: Readonly<{ text: string }>) => (
+  <p className="text-sm text-muted-foreground">{text}</p>
+);
 
 function Buttons({ message }: Readonly<{ message: AutoMessageView }>) {
   const lines = [
     message.buttons && Copy.buttons(message.buttons),
-    message.answerLine && Copy.editor.systemLines,
+    message.answerLine && !message.buttons && Copy.editor.systemLines,
+    message.asksToConfirm && !message.buttons && Copy.editor.confirmLine,
   ];
   const note = lines.filter(Boolean).join(' ');
-  return note ? <p className="text-sm text-muted-foreground">{note}</p> : null;
+  return note ? <Note text={note} /> : null;
 }
 
 function Chips({
