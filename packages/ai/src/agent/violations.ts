@@ -43,6 +43,8 @@ export const Violation = {
   deniedDay: 'denied_day',
   /** H-256: a Pix key, phone, document, e-mail or site that nothing in the turn holds. */
   unknownContact: 'unknown_contact',
+  /** H-296: a question or request of the person's got no answer; asks for one retry, never blocks. */
+  leftOut: 'left_out',
   /** H-256 (advisory): "quinta às 15h" when that time was offered only on another weekday. */
   wrongWeekday: 'wrong_weekday',
 } as const;

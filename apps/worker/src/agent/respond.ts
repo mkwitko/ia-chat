@@ -17,7 +17,7 @@ import { recordConsentWords } from './client-consent.ts';
 import { blockedReply, fixed, handedOver } from './fixed-reply.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
-import { judgedUrgency } from './judged-urgency.ts';
+import { judgedMessage } from './judged-message.ts';
 import { openRequestJudge } from './open-request.ts';
 import { looksPersonal } from './looks-personal.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
@@ -84,9 +84,7 @@ async function answer(
   const off = input.autonomy === Autonomy.off;
   // null (nothing to answer) is a decision too; only undefined goes on to the judge.
   const filtered =
-    prefiltered === undefined && !off
-      ? await judgedUrgency(deps.gateway, turn, urgent)
-      : prefiltered;
+    prefiltered === undefined && !off ? await judgedMessage(deps, turn, urgent) : prefiltered;
   if (filtered !== undefined)
     return (
       filtered && (PLAIN_FIXED.has(filtered.text) ? filtered : introducedReply(filtered, input))

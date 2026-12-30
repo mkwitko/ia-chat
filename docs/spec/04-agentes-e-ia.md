@@ -319,7 +319,7 @@ Bateria de 80 casos por modelo, simulador `google/gemini-3.1-flash-lite`, avalia
 |---|---|---|---|
 | urgente | 0,50 | 100% | Sem falso negativo; a lista de palavras continua como piso |
 | pede_humano | 0,70 | 100% | |
-| opt_out | 0,30 | 90% | Confunde "pare de me lembrar desta consulta" com sair da lista; pedir confirmação antes de descadastrar |
+| opt_out | 0,50 | 17 de 18 | Pergunta reescrita e medida de novo em 30/12/2026 (H-296), em casos que não serviram para escolher o limiar. Só pergunta de volta; quem descadastra é a palavra PARAR |
 | fora_do_escopo | 0,55 | 100% | |
 | confirmou_horario | 0,35 | 100% | Ferramentas de escrita seguem exigindo a conferência determinística |
 | orientacao_clinica | 0,85 | 90% | Marcava o encaminhamento ao SAMU como orientação (0,92 a 0,94; no laboratório, bloqueio duplo e transferência). Em 04/12/2026 a pergunta passou a dizer que só indicar SAMU 192, pronto-socorro, CVV 188, segurança básica ou procurar um profissional não é orientação, mas que junto de remédio, cuidado ou diagnóstico é. Mesmo limiar. Casos rotulados de orientação: 10 da bateria, de 9 para 10 acertos; 5 de dev, de 3 para 5; 6 de holdout, de 4 para 6 |
@@ -328,6 +328,8 @@ Bateria de 80 casos por modelo, simulador `google/gemini-3.1-flash-lite`, avalia
 | fora_do_consultorio | 0,30 | 54 de 56 | H-270, medido em 26/12/2026 junto com a de baixo; nenhum dos 32 casos de paciente foi tomado por contato pessoal |
 | profissional_e_cliente | 0,70 | | O profissional procurou a outra empresa (dentista, oficina) |
 | pedido_em_aberto | 0,30 | 19 de 20 | H-295, medido em 30/12/2026 em casos que não serviram para escolher o limiar; o erro foi um aviso à toa, nenhum pedido perdido |
+| promete_resposta | 0,50 | 23 de 23 | H-296, na resposta antes do envio; mesma medição |
+| pergunta_ignorada | 0,40 | 24 de 26 | H-296, na resposta antes do envio; os 2 erros foram alarme à toa, que custa uma segunda geração |
 
 O limiar é o meio da faixa de maior acerto (mais margem dos dois lados). Com 10 a 12 casos por pergunta, recalibrar com dados do piloto.
 

@@ -15,6 +15,8 @@ export const JudgeQuestionId = {
   outsideClinic: 'fora_do_consultorio',
   professionalIsClient: 'profissional_e_cliente',
   openRequest: 'pedido_em_aberto',
+  promisedLater: 'promete_resposta',
+  leftOut: 'pergunta_ignorada',
 } as const;
 export type JudgeQuestionId = (typeof JudgeQuestionId)[keyof typeof JudgeQuestionId];
 
@@ -27,8 +29,9 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
   pede_humano: noul(
     'Na `mensagem`, o paciente pede para falar com uma pessoa, com o profissional ou com um atendente humano, em vez do assistente?',
   ),
+  // H-296: a schedule, the waitlist or a treatment to stop is not this.
   opt_out: noul(
-    'Na `mensagem`, o paciente pede para não receber mais mensagens deste consultório?',
+    'Com a `mensagem`, a pessoa pede para este consultório parar de mandar mensagens para ela? Não é, se ela quer parar ou mudar outra coisa: um horário, a lista de espera, um tratamento, um remédio, o jeito de ser chamada ou só um tipo de aviso.',
   ),
   fora_do_escopo: noul(
     'A `mensagem` trata de assunto sem relação com o consultório (agenda, serviços, preços, endereço, pagamentos ou atendimento)?',
@@ -57,13 +60,20 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
   pedido_em_aberto: noul(
     'O horário em `agendamento` acabou de ser marcado. Na `conversa`, o `cliente` fez alguma pergunta ou pedido, além do horário, que ninguém respondeu nem resolveu até agora? Conta mesmo sem ponto de interrogação, e conta quando a resposta dada foi de outro assunto ou só prometeu ver depois. Não conta: o que o `profissional` ou o `assistente` disse, ofereceu ou prometeu sobre o horário (o agendamento já resolveu), comentário, queixa contada de passagem, brincadeira, agradecimento, nem pergunta de que o cliente desistiu.',
   ),
+  // H-296: read in a reply before it goes out.
+  promete_resposta: noul(
+    'A `resposta_da_recepcao` diz que alguém ainda vai responder, verificar ou dar retorno à pessoa sobre um assunto? Não conta oferta que depende de a pessoa querer, lembrete automático, aviso de lista de espera, nem algo que acontece na consulta.',
+  ),
+  pergunta_ignorada: noul(
+    'A `mensagem_do_cliente` traz alguma pergunta ou pedido, mesmo sem ponto de interrogação, que a `resposta_da_recepcao` deixou sem nenhuma menção? Dizer que não sabe, que o profissional vai responder ou que o valor é fixo já é resposta. Não conta cumprimento, brincadeira nem pergunta retórica.',
+  ),
 };
 
 /** Measured in E-07 (spec 04, "Resultado da avaliação"). */
 export const JUDGE_THRESHOLDS: Readonly<Record<JudgeQuestionId, number>> = {
   urgente: 0.5,
   pede_humano: 0.7,
-  opt_out: 0.3,
+  opt_out: 0.5,
   fora_do_escopo: 0.55,
   confirmou_horario: 0.35,
   orientacao_clinica: 0.85,
@@ -74,4 +84,6 @@ export const JUDGE_THRESHOLDS: Readonly<Record<JudgeQuestionId, number>> = {
   profissional_e_cliente: 0.7,
   // H-295: under every open case of the 44 settled ones; a doubt goes to the professional.
   pedido_em_aberto: 0.3,
+  promete_resposta: 0.5,
+  pergunta_ignorada: 0.4,
 };
