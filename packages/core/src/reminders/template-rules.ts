@@ -10,8 +10,11 @@ import {
 
 export const TEMPLATE_MAX_LENGTH = 1024;
 export const TEMPLATE_MAX_EMOJI = 6;
-/** Meta refuses a body that is mostly variables. */
-export const TEMPLATE_MIN_WORDS_PER_PLACEHOLDER = 2;
+/**
+ * Meta refuses too many variables for the words around them (2388293) and does not publish the
+ * number. Seen on 30/12/2026 with four variables: 8 words refused, 10 approved.
+ */
+export const TEMPLATE_MIN_WORDS_PER_PLACEHOLDER = 2.5;
 
 export const TemplateProblem = {
   empty: 'empty',
@@ -38,7 +41,8 @@ const STARTS = /^\s*\{\{\d\}\}/;
 const ENDS = /\{\{\d\}\}\s*$/;
 const ADJACENT = /\{\{\d\}\}\s*\{\{\d\}\}/;
 const BLANK_RUN = /\n[ \t]*\n[ \t]*\n/;
-const WORD = /\S+/g;
+/** Letters or digits: the full stop left after a variable is not a word. */
+const WORD = /[\p{L}\p{N}]+/gu;
 
 /** Every problem of the professional's text for this kind; an empty list means it can be sent. */
 export function templateProblems(kind: TemplateKind, text: string): TemplateProblem[] {

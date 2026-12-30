@@ -78,6 +78,12 @@ describe('template rules', () => {
     expect(problems(text)).toContain(problem);
   });
 
+  it('refuses the reminder Meta refused on 30/12/2026 (four variables, eight words)', () => {
+    const refused =
+      'Lembrete: {servico} em {data} às {hora}. Local: {local}. Responda CONFIRMAR para confirmar.';
+    expect(problems(refused, TemplateKind.reminder)).toEqual([TemplateProblem.tooManyPlaceholders]);
+  });
+
   it('only allows the placeholders of the kind', () => {
     expect(
       problems('Olá, {nome}, sua consulta em {data} segue de pé.', TemplateKind.confirmation),

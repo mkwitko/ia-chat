@@ -28,7 +28,7 @@ export const REMINDER_BUTTONS = ['Confirmar'] as const;
 /** Meta refuses two templates with the same body: the one with the button says so. */
 export const BUTTON_LINE = ' Se preferir, toque no botão.';
 const REMINDER_BODY =
-  'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar.';
+  'Lembrete do seu horário: {{1}} em {{2}} às {{3}}. Local: {{4}}. Para confirmar a sua presença, responda CONFIRMAR.';
 const RISK_BODY =
   'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar.';
 
