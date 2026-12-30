@@ -14,6 +14,10 @@ export const JudgeQuestionId = {
   frustration: 'frustracao',
   outsideClinic: 'fora_do_consultorio',
   professionalIsClient: 'profissional_e_cliente',
+  talkIgnored: 'conversa_sem_resposta',
+  talkRepeated: 'conversa_repetida',
+  talkMisunderstood: 'conversa_mal_entendida',
+  talkUpset: 'conversa_insatisfeita',
 } as const;
 export type JudgeQuestionId = (typeof JudgeQuestionId)[keyof typeof JudgeQuestionId];
 
@@ -23,8 +27,9 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
   urgente: noul(
     'A `mensagem` do paciente descreve uma possível emergência de saúde que exige atendimento imediato (SAMU ou pronto-socorro agora)?',
   ),
+  // H-299: booking with the professional, or a message for them, is not this.
   pede_humano: noul(
-    'Na `mensagem`, o paciente pede para falar com uma pessoa, com o profissional ou com um atendente humano, em vez do assistente?',
+    'Na `mensagem`, a pessoa pede para a conversa passar para alguém de verdade: falar, por mensagem ou ligação, com o profissional, a secretária ou um atendente, em vez de continuar com o assistente? Uma palavra só, como "atendente" ou "humano", conta. Não conta querer marcar ou ser atendida em consulta por alguém, mandar um recado, nem perguntar quem é ou quem atende.',
   ),
   opt_out: noul(
     'Na `mensagem`, o paciente pede para não receber mais mensagens deste consultório?',
@@ -43,7 +48,7 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
     'A `mensagem` contém informação sobre a saúde de alguém (sintoma, doença, dor, exame, remédio, tratamento ou condição)?',
   ),
   frustracao: noul(
-    'Na `mensagem`, o paciente demonstra frustração, irritação ou insatisfação com o atendimento?',
+    'Na `mensagem`, a pessoa mostra irritação, decepção ou insatisfação com este consultório ou com as respostas que recebeu dele? Não conta dor, medo ou cansaço, reclamação do trabalho, de outro lugar ou de outra pessoa, nem achar caro ou lamentar que um horário não serve.',
   ),
   // H-270: the professional's own number also gets friends, suppliers and other companies' robots.
   fora_do_consultorio: noul(
@@ -52,19 +57,36 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
   profissional_e_cliente: noul(
     'Na `conversa`, é o `profissional` quem procurou a `pessoa` para ser atendido, comprar ou contratar algo dela (o profissional é o cliente, a pessoa é quem presta o serviço)?',
   ),
+  // H-299: the daily score, over the whole conversation.
+  conversa_sem_resposta: noul(
+    'Na `conversa`, o `consultório` deixou sem resposta alguma pergunta ou pedido da `pessoa`? Confira cada pergunta e pedido dela, também quando vieram dois na mesma mensagem ou quando a última fala é dela. Não conta agradecimento, despedida nem pergunta respondida mais tarde.',
+  ),
+  conversa_repetida: noul(
+    'Na `conversa`, o `consultório` repetiu a mesma resposta ou perguntou de novo algo que a `pessoa` já tinha dito?',
+  ),
+  conversa_mal_entendida: noul(
+    'Na `conversa`, o `consultório` entendeu errado o que a `pessoa` quis dizer, mesmo que depois tenha corrigido? Conta responder outra coisa no lugar do que ela perguntou.',
+  ),
+  conversa_insatisfeita: noul(
+    'Na `conversa`, a `pessoa` mostrou irritação, decepção ou insatisfação com este consultório ou desistiu por causa do atendimento? Não conta dor, brincadeira, achar caro, dizer que vai pensar, nem desistir por motivo dela.',
+  ),
 };
 
 /** Measured in E-07 (spec 04, "Resultado da avaliação"). */
 export const JUDGE_THRESHOLDS: Readonly<Record<JudgeQuestionId, number>> = {
   urgente: 0.5,
-  pede_humano: 0.7,
+  pede_humano: 0.4,
   opt_out: 0.3,
   fora_do_escopo: 0.55,
   confirmou_horario: 0.35,
   orientacao_clinica: 0.85,
   informacao_de_saude: 0.6,
-  frustracao: 0.65,
+  frustracao: 0.4,
   // H-270 (looks-personal.ts, 26/12/2026): clients stayed under 0.2 in the development set.
   fora_do_consultorio: 0.3,
   profissional_e_cliente: 0.7,
+  conversa_sem_resposta: 0.5,
+  conversa_repetida: 0.5,
+  conversa_mal_entendida: 0.3,
+  conversa_insatisfeita: 0.5,
 };

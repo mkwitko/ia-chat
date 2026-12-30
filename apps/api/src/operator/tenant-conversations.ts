@@ -1,5 +1,6 @@
 import { TurnState, type Tx } from '@app/db';
 import { reviewRecord } from './review-record.ts';
+import { scoreRecord } from './score-record.ts';
 import { handoffsIn, microUsdToCents, monthRange, NO_COST } from './overview.ts';
 
 const LIST_LIMIT = 50;
@@ -22,7 +23,7 @@ export interface Handoff {
 export async function tenantConversations(tx: Tx, now: Date) {
   const { from, to } = monthRange(now);
   const inMonth = { gte: from, lt: to };
-  const [costs, issues, handoffs, review] = await Promise.all([
+  const [costs, issues, handoffs, review, scores] = await Promise.all([
     tx.aiUsage.groupBy({
       by: ['conversationId'],
       where: { createdAt: inMonth, conversationId: { not: null } },
@@ -39,9 +40,11 @@ export async function tenantConversations(tx: Tx, now: Date) {
       take: LIST_LIMIT,
     }),
     reviewRecord(tx),
+    scoreRecord(tx),
   ]);
   return {
     review,
+    scores,
     costs: costsOf(costs),
     issues: issues.slice(0, LIST_LIMIT).map(({ conversationId, state, _count }): TurnIssue => ({
       conversationId,
