@@ -26,6 +26,8 @@ const CLAIMS = [
   ),
   // "ele vai te responder", "ela irá entrar em contato"
   /(?<!\p{L})(?:ele|ela)\s+(?:vai|ir[áa])\s+(?:te\s+)?(?:responder|retornar|entrar\s+em\s+contato)/iu,
+  // H-294, answering as the professional: "sobre isso, te respondo com calma por aqui"
+  /(?<!\p{L})te\s+(?:respondo|responder)(?!\p{L})[^.!?\n]{0,20}(?<!\p{L})(?:com\s+calma|depois|mais\s+tarde|assim\s+que)(?!\p{L})/iu,
   // "o Dr. Rafael responde esse pedido por aqui"
   new RegExp(
     String.raw`(?<!\p{L})${WHO}(?!\p{L})[^.!?\n]{0,30}(?<!\p{L})${ANSWER_VERB}(?!\p{L})`,

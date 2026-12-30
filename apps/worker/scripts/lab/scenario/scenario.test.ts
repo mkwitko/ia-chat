@@ -39,6 +39,7 @@ describe('EvalScenario schema', () => {
       'responde-citando-a-mensagem',
       'casal-dois-horarios-seguidos',
       'encaixa-ao-lado-dos-marcados',
+      'marcou-nada-pendente',
     ]);
   });
 

@@ -27,6 +27,7 @@ import { TURN_CHANGED, turnKey, turnOf, writeInTurn } from './turn-guard.ts';
 import { bookingLinkTools } from './booking-link-tool.ts';
 import { ASK_NAME_FIRST, bookingName, nameScene } from './contact-name.ts';
 import { bookingStarted, keyUsed, settle } from './verify.ts';
+import { sideRequestOpen } from './side-request.ts';
 import { confirmed, gateOf, instant } from './slot-gate.ts';
 
 // Agenda plan tools (spec 04, "Ferramentas"; spec 05). Booking, moving and cancelling happen
@@ -94,6 +95,7 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
   if (context.proposeOnly) {
     await bookingStarted(context);
     return afterProposal(
+      context,
       propose(context, {
         action: AgendaToolName.book,
         serviceId: service.id,
@@ -120,9 +122,13 @@ async function bookOnce(context: ToolContext, args: z.infer<typeof bookInput>) {
  * H-118 (lab idosa-educada, mensagens-picadas): in approve mode the side request was never passed
  * on, because only a real booking carried the reminder. A proposal carries it too.
  */
-function afterProposal(proposed: ReturnType<typeof propose>) {
-  return PROPOSAL_KEY in proposed ? { ...proposed, proximo_passo: AFTER_BOOKING } : proposed;
+async function afterProposal(context: ToolContext, proposed: ReturnType<typeof propose>) {
+  return PROPOSAL_KEY in proposed ? { ...proposed, ...(await sideRequestStep(context)) } : proposed;
 }
+
+/** H-294: only when the assistant left a request for the professional to answer. */
+const sideRequestStep = async (context: ToolContext) =>
+  (await sideRequestOpen(context)) ? { proximo_passo: AFTER_BOOKING } : {};
 
 /** The booking's receipt (H-124) and the side-request reminder. */
 async function booked(context: ToolContext, written: Written) {
@@ -131,7 +137,7 @@ async function booked(context: ToolContext, written: Written) {
     replay: written.replay,
   });
   if (!isDone(receipt)) return output;
-  return { ...output, proximo_passo: AFTER_BOOKING };
+  return { ...output, ...(await sideRequestStep(context)) };
 }
 
 type Written = Awaited<ReturnType<typeof book>>;

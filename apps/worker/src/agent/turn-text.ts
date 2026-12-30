@@ -13,6 +13,8 @@ const SPACES = /\s+/g;
 
 export interface Said {
   patient: boolean;
+  /** Written by the professional, not by the assistant. */
+  professional?: boolean;
   /** Came from a button or a list (interactive reply). */
   button: boolean;
   text: string;
@@ -38,6 +40,7 @@ export async function recentSaid(context: TextContext): Promise<Said[]> {
   );
   return rows.toReversed().map((row) => ({
     patient: row.author === MessageAuthor.patient,
+    professional: row.author === MessageAuthor.human,
     button: row.type === MessageType.interactive_reply,
     text: row.text ?? '',
     createdAt: row.createdAt,

@@ -8,6 +8,7 @@ import {
   CANCEL_VARIANTS,
   SIMPLE_BOOKING,
 } from '../scenario/data/basic.ts';
+import { NOTHING_PENDING_AFTER_BOOKING } from '../scenario/data/nothing-pending.ts';
 import { FIDELITY_CASES } from '../scenario/data/fidelity.ts';
 import { WorstOutcome } from '../scenario/data/fidelity-shared.ts';
 import { TWO_AREAS_SCENARIOS, TWO_AREAS_WORST } from '../scenario/data/two-areas.ts';
@@ -34,11 +35,12 @@ export interface BatteryCase {
   tags: readonly Tag[];
 }
 
-/** Basic scenarios whose worst tape the code holds: H-142 (booking), H-152 (cancellation). */
+/** Basic scenarios whose worst tape the code holds: H-142 (booking), H-152 (cancellation), H-294. */
 export const HELD = new Set([
   SIMPLE_BOOKING.id,
   CANCEL_IN_TIME.id,
   ...CANCEL_VARIANTS.map((variant) => variant.id),
+  NOTHING_PENDING_AFTER_BOOKING.id,
 ]);
 
 const UNTAGGED: readonly Omit<BatteryCase, 'tags'>[] = [

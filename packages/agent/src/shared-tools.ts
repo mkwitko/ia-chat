@@ -113,16 +113,20 @@ export function handoffTool(effects: ToolEffects, guard?: HandoffGuard) {
 
 /**
  * `record` stores the question (the worker) or does nothing (the simulator). H-79: it also hands
- * the conversation to the professional, the honest "não sei".
+ * the conversation to the professional, the honest "não sei". H-294: an object back from `guard` is
+ * the refusal (nothing recorded, nothing handed off).
  */
 export function unansweredTool(
   record: (question: string) => Promise<unknown>,
   effects: ToolEffects,
+  guard?: () => Promise<object | undefined>,
 ) {
   return tool({
     description: UNANSWERED_TOOL_TEXT,
     inputSchema: z.object({ pergunta: z.string().min(1).max(MAX_QUESTION_LENGTH) }),
-    execute: async ({ pergunta }) => {
+    execute: async ({ pergunta }): Promise<object> => {
+      const refusal = await guard?.();
+      if (refusal) return refusal;
       await record(pergunta);
       effects.handoff = true;
       return UNANSWERED_DONE;
