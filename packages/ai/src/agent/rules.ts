@@ -80,6 +80,10 @@ export const UNANSWERED_TOOL_TEXT =
 export const AFTER_BOOKING =
   'Só se você mesma disse antes, nesta conversa, que o profissional responderia um pedido à parte da pessoa, e ele ainda não respondeu: chame registrar_duvida_sem_resposta agora, antes de responder. Senão, não registre nada nem fale de pendência.';
 
+/** H-295: the client asked something else and it still waits for an answer (judged, not guessed). */
+export const OPEN_AFTER_BOOKING =
+  'A pessoa fez outra pergunta ou pedido nesta conversa que ainda não teve resposta. Se o perfil, a base de conhecimento ou uma ferramenta responde, responda agora, junto com a confirmação. Se não, chame registrar_duvida_sem_resposta com esse pedido antes de responder.';
+
 /** H-83: what enviar_link_agendamento is for and what its result tells the model to do. */
 export const BOOKING_LINK_TOOL_TEXT =
   'Gera o link pessoal da pessoa para ver os horários livres dos próximos 14 dias e marcar sozinha. Use quando ela pedir mais horários ou nenhum dos oferecidos servir.';

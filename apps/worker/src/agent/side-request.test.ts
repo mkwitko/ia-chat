@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { AgendaToolName, ToolName } from '@app/agent';
-import { AFTER_BOOKING } from '@app/ai';
+import { AFTER_BOOKING, OPEN_AFTER_BOOKING } from '@app/ai';
 import { MessageAuthor, MessageDirection, MessageStatus, MessageType } from '@app/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { NOTHING_PENDING, onlyAccepts } from './side-request.ts';
@@ -49,9 +49,13 @@ async function say(lines: readonly [MessageAuthor, string][]) {
 }
 
 /** Offers Monday 9h, plays the conversation, books, then tries to register a question. */
-async function bookAndRegister(lines: readonly [MessageAuthor, string][], proposeOnly = false) {
+async function bookAndRegister(
+  lines: readonly [MessageAuthor, string][],
+  { proposeOnly = false, judged }: { proposeOnly?: boolean; judged?: boolean | null } = {},
+) {
+  const tools = { ...base, openRequest: () => Promise.resolve(judged ?? null) };
   const offer = { servico: 'sessao', a_partir_de: '2027-01-01' };
-  await runTool(base, { name: AgendaToolName.availability, input: offer }, { now: OFFER_TIME });
+  await runTool(tools, { name: AgendaToolName.availability, input: offer }, { now: OFFER_TIME });
   await say(lines);
   const options = { turnId: randomUUID(), effects: { handoff: false }, proposeOnly };
   const input = {
@@ -60,10 +64,10 @@ async function bookAndRegister(lines: readonly [MessageAuthor, string][], propos
     nome_paciente: 'Paciente Fictício',
     confirmado: true,
   };
-  const booked = await runTool(base, { name: AgendaToolName.book, input }, options);
+  const booked = await runTool(tools, { name: AgendaToolName.book, input }, options);
   expect(booked).toHaveProperty(proposeOnly ? 'proposta' : 'agendamento');
   const question = { pergunta: 'Pode remanejar o horário?' };
-  const registered = await runTool(base, { name: ToolName.unanswered, input: question }, options);
+  const registered = await runTool(tools, { name: ToolName.unanswered, input: question }, options);
   const stored = await db.withTenant(base.tenantId, (tx) => tx.knowledgeItem.count());
   return { booked, registered, handoff: options.effects.handoff, stored };
 }
@@ -88,7 +92,10 @@ describe('the side request after a booking (H-294)', () => {
 
   it('approve mode carries the open request on the proposal too (H-118)', async () => {
     const lines = [PROMISE, [ai, OFFER], [patient, 'Sim']] satisfies [MessageAuthor, string][];
-    expect((await bookAndRegister(lines, true)).booked).toHaveProperty(STEP, AFTER_BOOKING);
+    expect((await bookAndRegister(lines, { proposeOnly: true })).booked).toHaveProperty(
+      STEP,
+      AFTER_BOOKING,
+    );
   });
 
   it('a request the professional already answered is closed', async () => {
@@ -107,6 +114,30 @@ describe('the side request after a booking (H-294)', () => {
       [ai, OFFER],
       [patient, 'Sim. Tem estacionamento?'],
     ]);
+    expect(result).toMatchObject({ handoff: true, stored: 1 });
+  });
+});
+
+describe('the judged request (H-295)', () => {
+  it('a comment with the acceptance is no request, whatever the words', async () => {
+    const lines = [
+      [ai, OFFER],
+      [patient, 'Sim, vou direto do trabalho'],
+    ] satisfies [MessageAuthor, string][];
+    const result = await bookAndRegister(lines, { judged: false });
+    expect(result.booked).not.toHaveProperty(STEP);
+    expect(result).toMatchObject({ registered: NOTHING_PENDING, handoff: false, stored: 0 });
+  });
+
+  it('a request the professional talked past is still open', async () => {
+    const lines = [
+      PROMISE,
+      [human, 'Que bom que voltou'],
+      [ai, OFFER],
+      [patient, 'Sim'],
+    ] satisfies [MessageAuthor, string][];
+    const result = await bookAndRegister(lines, { judged: true });
+    expect(result.booked).toHaveProperty(STEP, OPEN_AFTER_BOOKING);
     expect(result).toMatchObject({ handoff: true, stored: 1 });
   });
 });

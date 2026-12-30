@@ -14,6 +14,7 @@ export const JudgeQuestionId = {
   frustration: 'frustracao',
   outsideClinic: 'fora_do_consultorio',
   professionalIsClient: 'profissional_e_cliente',
+  openRequest: 'pedido_em_aberto',
 } as const;
 export type JudgeQuestionId = (typeof JudgeQuestionId)[keyof typeof JudgeQuestionId];
 
@@ -52,6 +53,10 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
   profissional_e_cliente: noul(
     'Na `conversa`, é o `profissional` quem procurou a `pessoa` para ser atendido, comprar ou contratar algo dela (o profissional é o cliente, a pessoa é quem presta o serviço)?',
   ),
+  // H-295: after a booking; the professional's own words about the time are no request.
+  pedido_em_aberto: noul(
+    'O horário em `agendamento` acabou de ser marcado. Na `conversa`, o `cliente` fez alguma pergunta ou pedido, além do horário, que ninguém respondeu nem resolveu até agora? Conta mesmo sem ponto de interrogação, e conta quando a resposta dada foi de outro assunto ou só prometeu ver depois. Não conta: o que o `profissional` ou o `assistente` disse, ofereceu ou prometeu sobre o horário (o agendamento já resolveu), comentário, queixa contada de passagem, brincadeira, agradecimento, nem pergunta de que o cliente desistiu.',
+  ),
 };
 
 /** Measured in E-07 (spec 04, "Resultado da avaliação"). */
@@ -67,4 +72,6 @@ export const JUDGE_THRESHOLDS: Readonly<Record<JudgeQuestionId, number>> = {
   // H-270 (looks-personal.ts, 26/12/2026): clients stayed under 0.2 in the development set.
   fora_do_consultorio: 0.3,
   profissional_e_cliente: 0.7,
+  // H-295: under every open case of the 44 settled ones; a doubt goes to the professional.
+  pedido_em_aberto: 0.3,
 };
