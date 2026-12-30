@@ -40,6 +40,10 @@ describe('EvalScenario schema', () => {
       'casal-dois-horarios-seguidos',
       'encaixa-ao-lado-dos-marcados',
       'marcou-nada-pendente',
+      'cheguei-no-portao',
+      'nao-vem-sem-agendamento',
+      'so-agradece',
+      'remarca-em-cima-da-hora',
     ]);
   });
 

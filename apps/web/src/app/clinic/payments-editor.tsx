@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { Route } from '@/routes';
 import { ListSkeleton, LoadError } from '../inbox/query-states';
-import { MoveNoticeSelect, NoticeSelect, PaymentPills } from '../profile/payment-section';
+import {
+  LateMoveSelect,
+  MoveNoticeSelect,
+  NoticeSelect,
+  PaymentPills,
+} from '../profile/payment-section';
 import type { ProfileView } from '../profile/profile-api';
 import { ProfileCopy } from '../profile/profile-copy';
 import { EditorActions, EditorScreen, MoreOptions } from '../screens/editor-screen';
@@ -60,6 +65,12 @@ function PaymentsForm({ initial, pending, onSave }: Readonly<FormProps>) {
         value={profile.rescheduleNoticeMinutes}
         onChange={(rescheduleNoticeMinutes) => {
           setView({ ...view, profile: { ...profile, rescheduleNoticeMinutes } });
+        }}
+      />
+      <LateMoveSelect
+        value={profile.lateMove}
+        onChange={(lateMove) => {
+          setView({ ...view, profile: { ...profile, lateMove } });
         }}
       />
       <PaymentsMore view={view} onChange={setView} />

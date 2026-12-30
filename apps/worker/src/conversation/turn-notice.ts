@@ -12,6 +12,9 @@ import {
 const NO_REMINDER: ReadonlySet<NotifyReason> = new Set([
   NotifyReason.looksPersonal,
   NotifyReason.clientUpset,
+  NotifyReason.visitMoved,
+  NotifyReason.clientAbsent,
+  NotifyReason.clientArrived,
 ]);
 
 /** After the commit, so a notice never announces an answer that was discarded. */
@@ -27,7 +30,7 @@ export async function notifyProfessional(input: {
   if (!reason) return;
   const { tenantId, conversationId } = job;
   deps.notify?.({ tenantId, conversationId, reason });
-  if (NO_REMINDER.has(reason)) return;
+  if (NO_REMINDER.has(reason) && !reply?.handoff) return;
   // Nobody answers a handoff or approves a draft: the reminder jobs ask again later.
   const kind = reason === NotifyReason.draftPending ? ReminderKind.draft : ReminderKind.handoff;
   await deps.scheduleReminder?.({ tenantId, conversationId, turnId, kind });
@@ -36,7 +39,10 @@ export async function notifyProfessional(input: {
 function noticeReason(outcome: TurnOutcome, reply: TurnReply | null): NotifyReason | null {
   if (outcome === TurnOutcome.draft) return NotifyReason.draftPending;
   if (outcome !== TurnOutcome.sent || !reply) return null;
-  if (reply.handoff) return reply.urgent ? NotifyReason.urgency : NotifyReason.handoff;
+  if (reply.handoff && reply.urgent) return NotifyReason.urgency;
+  // H-301: marking a friend as personal is what stops the next handoffs, so that notice comes first.
+  if (reply.handoff && !reply.looksPersonal) return NotifyReason.handoff;
+  if (reply.visitNotice) return reply.visitNotice;
   if (reply.looksPersonal) return NotifyReason.looksPersonal;
   return reply.upset ? NotifyReason.clientUpset : null;
 }

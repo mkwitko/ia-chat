@@ -1,8 +1,13 @@
 import { Check } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { PaymentMethod } from './profile-api';
-import { NOTICE_OPTIONS, PAYMENT_LABEL, ProfileCopy as Copy } from './profile-copy';
+import { LateMove, PaymentMethod } from './profile-api';
+import {
+  LATE_MOVE_LABEL,
+  NOTICE_OPTIONS,
+  PAYMENT_LABEL,
+  ProfileCopy as Copy,
+} from './profile-copy';
 
 const CHIP =
   'flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors hover:border-line-strong has-focus-visible:outline-2 has-focus-visible:outline-ring';
@@ -106,6 +111,37 @@ export function MoveNoticeSelect({
       </select>
       <p id="profile-move-notice-hint" className="text-sm text-muted-foreground">
         {Copy.moveNoticeHint}
+      </p>
+    </div>
+  );
+}
+
+/** H-301: a move asked for after that notice. */
+export function LateMoveSelect({
+  value = LateMove.no,
+  onChange,
+}: Readonly<{ value: LateMove | undefined; onChange: (value: LateMove) => void }>) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor="profile-late-move">{Copy.lateMove}</Label>
+      <select
+        id="profile-late-move"
+        aria-describedby="profile-late-move-hint"
+        className="h-11 rounded-lg border border-input bg-card px-3 text-base"
+        value={value}
+        onChange={(event) => {
+          const chosen = Object.values(LateMove).find((one) => one === event.target.value);
+          if (chosen) onChange(chosen);
+        }}
+      >
+        {Object.values(LateMove).map((one) => (
+          <option key={one} value={one}>
+            {LATE_MOVE_LABEL[one]}
+          </option>
+        ))}
+      </select>
+      <p id="profile-late-move-hint" className="text-sm text-muted-foreground">
+        {Copy.lateMoveHint}
       </p>
     </div>
   );

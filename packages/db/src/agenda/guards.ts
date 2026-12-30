@@ -1,8 +1,15 @@
-import { MINUTES_PER_DAY, MS_PER_MINUTE, ONE_PERSON, parseBusinessProfile } from '@app/core';
+import {
+  LateMove,
+  MINUTES_PER_DAY,
+  MS_PER_MINUTE,
+  ONE_PERSON,
+  parseBusinessProfile,
+} from '@app/core';
 import { AppointmentCreator, AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import { loadScope, slotsIn, type AgendaScope } from './availability.ts';
 import type { BookRequest, MoveRequest } from './appointments.ts';
+import { localDayRange } from './day.ts';
 import { performersOf } from './professionals.ts';
 import { assertNotHeld } from './holds.ts';
 import { AgendaError, AgendaFailure, MAX_FUTURE_APPOINTMENTS } from './types.ts';
@@ -27,21 +34,48 @@ interface BookedVisit {
   serviceId: string;
   createdAt: Date;
   createdBy: AppointmentCreator;
+  rescheduledFromId: string | null;
 }
 
 /** H-177: the last instant a cancellation is still the assistant's; later it is the professional's. */
 export async function cancelDeadline(tx: Tx, visit: BookedVisit): Promise<Date> {
-  const { cancelNoticeMinutes } = await loadScope(tx);
+  const { cancelNoticeMinutes, lateMove } = await loadScope(tx);
   const notice = (await hasWrittenPolicy(tx, visit.serviceId))
     ? Math.max(cancelNoticeMinutes, WRITTEN_POLICY_NOTICE_MINUTES)
     : cancelNoticeMinutes;
-  return deadlineOf(visit, notice);
+  // H-301: a late move is a new row; its 30 minutes of grace would be a way to cancel late.
+  const moved = lateMove !== LateMove.no && visit.rescheduledFromId !== null;
+  return deadlineOf(moved ? { ...visit, createdBy: AppointmentCreator.human } : visit, notice);
 }
 
 /** H-292: the last instant the assistant may move a visit; without its own notice, the cancellation's. */
-export async function rescheduleDeadline(tx: Tx, visit: BookedVisit): Promise<Date> {
+async function rescheduleDeadline(tx: Tx, visit: BookedVisit): Promise<Date> {
   const { rescheduleNoticeMinutes: notice } = await loadScope(tx);
   return notice === undefined ? cancelDeadline(tx, visit) : deadlineOf(visit, notice);
+}
+
+export interface MoveLimit {
+  until: Date;
+  /** Past the notice, and only another time on the visit's own day is allowed. */
+  sameDayOnly: boolean;
+}
+
+/** H-301: past the notice, the clinic may still allow the move, on the same day or on any day. */
+export async function moveLimit(tx: Tx, visit: BookedVisit, now: Date): Promise<MoveLimit> {
+  const until = await rescheduleDeadline(tx, visit);
+  const { lateMove } = await loadScope(tx);
+  if (now <= until || lateMove === LateMove.no) return { until, sameDayOnly: false };
+  return { until: visit.startsAt, sameDayOnly: lateMove === LateMove.sameDay };
+}
+
+export async function assertMovable(tx: Tx, visit: BookedVisit, req: MoveRequest): Promise<void> {
+  const { until, sameDayOnly } = await moveLimit(tx, visit, req.now);
+  assertBefore(until, req.now);
+  if (!sameDayOnly) return;
+  const { timezone } = await loadScope(tx);
+  const day = localDayRange(visit.startsAt, timezone);
+  if (req.startsAt < day.start || req.startsAt >= day.end)
+    throw new AgendaFailure(AgendaError.sameDayOnly);
 }
 
 function deadlineOf(visit: BookedVisit, noticeMinutes: number): Date {

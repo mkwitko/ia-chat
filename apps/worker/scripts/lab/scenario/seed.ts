@@ -9,6 +9,7 @@ import {
   type Db,
   type Tx,
 } from '@app/db';
+import { parseBusinessProfile, type LateMove } from '@app/core';
 import { labCellSchema, type LabCell } from '../cell.ts';
 import { clinicOf } from '../clinic.ts';
 import { BEFORE } from '../snapshot.ts';
@@ -79,6 +80,7 @@ export async function seedInitial(
     const refs = new Map<string, string>();
     if (initial.offerNearVisits)
       await tx.tenant.update({ where: { id: seeded.tenantId }, data: { offerNearVisits: true } });
+    if (initial.lateMove) await allowLateMove(tx, seeded.tenantId, initial.lateMove);
     if (initial.patient.marked)
       await tx.contact.updateMany({
         where: { bsuid: seeded.bsuid },
@@ -93,6 +95,12 @@ export async function seedInitial(
     if (before.length > 0) await earlierMessages(tx, { seeded, messages: before });
     return refs;
   });
+}
+
+async function allowLateMove(tx: Tx, tenantId: string, lateMove: LateMove): Promise<void> {
+  const { businessProfile } = await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } });
+  const profile = { ...parseBusinessProfile(businessProfile), lateMove };
+  await tx.tenant.update({ where: { id: tenantId }, data: { businessProfile: profile } });
 }
 
 const AUTHOR: Readonly<Record<Said, MessageAuthor>> = {

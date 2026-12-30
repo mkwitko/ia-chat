@@ -25,6 +25,10 @@ export const NotifyReason = {
   looksPersonal: 'looks_personal',
   /** H-299: the client sounds irritated or let down; the assistant goes on answering. */
   clientUpset: 'client_upset',
+  /** H-301: the assistant goes on answering; the professional only needs to know. */
+  visitMoved: 'visit_moved',
+  clientAbsent: 'client_absent',
+  clientArrived: 'client_arrived',
 } as const;
 export type NotifyReason = (typeof NotifyReason)[keyof typeof NotifyReason];
 
@@ -119,6 +123,18 @@ const COPY: Record<NotifyReason, Copy> = {
   client_upset: {
     title: 'Um cliente parece insatisfeito',
     body: 'O assistente continua respondendo. Toque para ler a conversa e, se quiser, assumir.',
+  },
+  visit_moved: {
+    title: 'Um horário mudou em cima da hora',
+    body: 'O assistente remarcou um atendimento e a agenda já está atualizada. Toque para conferir.',
+  },
+  client_absent: {
+    title: 'Um cliente avisou que não vem',
+    body: 'O horário não estava na agenda do sistema. O assistente continua respondendo. Toque para ler.',
+  },
+  client_arrived: {
+    title: 'Um cliente chegou',
+    body: 'O assistente já explicou como entrar. Toque para abrir a conversa.',
   },
   no_show: {
     title: 'Cliente faltou',

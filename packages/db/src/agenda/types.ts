@@ -10,6 +10,8 @@ export const AgendaError = {
   serviceNotFound: 'servico_nao_encontrado',
   appointmentNotFound: 'agendamento_nao_encontrado',
   tooLateToCancel: 'cancelamento_fora_do_prazo',
+  /** H-301: past the notice, only another time on the same day. */
+  sameDayOnly: 'remarcar_so_no_mesmo_dia',
   limitReached: 'limite_de_agendamentos',
   noProfessional: 'sem_profissional',
   /** The named professional does not exist or does not perform the service. */

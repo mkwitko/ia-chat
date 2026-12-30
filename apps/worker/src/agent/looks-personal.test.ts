@@ -39,7 +39,7 @@ describe('looks like a personal contact (H-270)', () => {
   });
 
   it('never in doubt or with Jev down', async () => {
-    expect(await suggested(await said(), { outside: 0.25 })).toBe(false);
+    expect(await suggested(await said(), { outside: 0.2 })).toBe(false);
     expect(await suggested(await said())).toBe(false);
   });
 

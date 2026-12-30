@@ -2,7 +2,14 @@ import { AgendaError, AppointmentCreator, rescheduleAppointment } from '@app/db'
 import { withPeople } from '@app/core';
 import { tool } from 'ai';
 import * as z from 'zod';
-import { AgendaToolName, calendarOf, failure, professionalArg, whenLabel } from '@app/agent';
+import {
+  AgendaToolName,
+  calendarOf,
+  failure,
+  professionalArg,
+  VisitNotice,
+  whenLabel,
+} from '@app/agent';
 import { attendeeArg, attendeeName } from './attendee.ts';
 import { propose } from './propose.ts';
 import { confirmed, gateOf, instant } from './slot-gate.ts';
@@ -14,7 +21,7 @@ import { keyUsed, settle } from './verify.ts';
 
 /** H-292: moving has its own deadline, computed by the listing. */
 const DEADLINE_FIRST =
-  ' Antes de chamar, confira dentro_do_prazo_para_remarcar em listar_agendamentos_do_paciente: true, remarque, mesmo que o prazo para cancelar já tenha passado; false, não chame, explique a regra com gentileza e ofereça transferir_para_humano. Se o perfil não disser um prazo próprio para remarcar, vale também a política de cancelamento escrita.';
+  ' Antes de chamar, confira dentro_do_prazo_para_remarcar em listar_agendamentos_do_paciente: true, remarque, mesmo que o prazo para cancelar já tenha passado (com remarcar_so_no_mesmo_dia, só para outro horário livre do mesmo dia: consulte com apenas_esse_dia e, se nenhum servir, ofereça transferir_para_humano); false, não chame, explique a regra com gentileza e ofereça transferir_para_humano. Se o perfil não disser um prazo próprio para remarcar, vale também a política de cancelamento escrita.';
 
 const rescheduleInput = z.object({
   agendamento: z.uuid(),
@@ -67,8 +74,15 @@ async function rescheduleOnce(context: ToolContext, args: z.infer<typeof resched
     attendeeName: attendee,
   };
   const { result, replay } = await moveTo(context, move);
+  // H-301: the professional counted on that time, or did not expect this one.
+  if (result.ok && soon(context.now, current.startsAt, startsAt))
+    context.effects.visitNotice = VisitNotice.moved;
   return (await settle(context, result, { tool: AgendaToolName.reschedule, replay })).output;
 }
+
+const SOON_MS = 86_400_000;
+const soon = (now: Date, ...times: Date[]): boolean =>
+  times.some((time) => time.getTime() - now.getTime() < SOON_MS);
 
 interface Move {
   attendeeName: string | undefined;

@@ -12,6 +12,7 @@ export const SAMPLE: Record<SettingKey, string> = {
   paymentMethods: 'pix,cash',
   cancellationPolicy: 'Avise antes.',
   rescheduleNotice: '120',
+  lateMove: 'same_day',
   serviceFormats: 'in_person,home',
   homeArea: 'Zona sul',
   insurances: 'Nenhum',

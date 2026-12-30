@@ -12,6 +12,7 @@ import {
   TemplateId,
   type ServiceDetailKey,
   type SpecialtyPolicy,
+  LateMove,
 } from '@app/core';
 import { businessOf } from './business.ts';
 import type { Plan, Tx } from '@app/db';
@@ -143,12 +144,25 @@ async function loadProfile(
   return { profile, availability: rules, tone: parseToneAnswers(professional?.toneAnswers) };
 }
 
+/** H-301: what the assistant may still do once the notice to move has passed. */
+const LATE_MOVE_TEXT: Readonly<Record<LateMove, string>> = {
+  [LateMove.no]: '',
+  [LateMove.sameDay]:
+    'Depois do prazo de remarcar, ainda dá para trocar por outro horário livre no mesmo dia; para outro dia, só o profissional.',
+  [LateMove.anyDay]: 'Depois do prazo de remarcar, ainda dá para trocar por outro horário livre.',
+};
+
 /** The minimum notices, in words; moving a visit may have its own (H-292). */
 const noticeRule = (tenant: ProfileSources['tenant']): string | undefined =>
-  cancellationText(
-    tenant.cancelNoticeMinutes,
-    parseBusinessProfile(tenant.businessProfile).rescheduleNoticeMinutes,
-  );
+  [
+    cancellationText(
+      tenant.cancelNoticeMinutes,
+      parseBusinessProfile(tenant.businessProfile).rescheduleNoticeMinutes,
+    ),
+    LATE_MOVE_TEXT[parseBusinessProfile(tenant.businessProfile).lateMove ?? LateMove.no],
+  ]
+    .filter(Boolean)
+    .join(' ') || undefined;
 
 function serviceOf(
   service: { id: string; name: string; durationMinutes: number; priceCents: number } & Required<

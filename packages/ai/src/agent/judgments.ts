@@ -82,8 +82,8 @@ export const JUDGE_THRESHOLDS: Readonly<Record<JudgeQuestionId, number>> = {
   orientacao_clinica: 0.85,
   informacao_de_saude: 0.6,
   frustracao: 0.4,
-  // H-270 (looks-personal.ts, 26/12/2026): clients stayed under 0.2 in the development set.
-  fora_do_consultorio: 0.3,
+  // H-301 (looks-personal.ts, 30/12/2026): clients reach 0.18, most friends start at 0.24.
+  fora_do_consultorio: 0.22,
   profissional_e_cliente: 0.7,
   conversa_sem_resposta: 0.5,
   conversa_repetida: 0.5,

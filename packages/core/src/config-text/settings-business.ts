@@ -1,4 +1,6 @@
+import * as z from 'zod';
 import {
+  LateMove,
   parseBusinessProfile,
   PAYMENT_METHOD_LABEL,
   PaymentMethod,
@@ -38,6 +40,14 @@ const RESCHEDULE_NOTICE = {
   '1440': 'até 24 horas antes',
   '2880': 'até 48 horas antes',
 } as const;
+
+/** H-301: a move asked for after that deadline. */
+const LATE_MOVE = {
+  [LateMove.no]: 'não, o pedido vem para mim',
+  [LateMove.sameDay]: 'sim, só para outro horário no mesmo dia',
+  [LateMove.anyDay]: 'sim, para qualquer dia',
+} as const satisfies Record<LateMove, string>;
+const lateMoves = z.enum(LateMove);
 
 const profileOf = (state: ConfigState): BusinessProfile =>
   parseBusinessProfile(state.profile.businessProfile);
@@ -97,6 +107,11 @@ export const BUSINESS_SETTINGS = {
       profileRequest(state, {
         rescheduleNoticeMinutes: value === SAME_NOTICE ? undefined : Number(value),
       }),
+  }),
+  lateMove: choice(LATE_MOVE, {
+    title: 'Remarcar em cima da hora, depois do prazo',
+    current: (state) => profileOf(state).lateMove ?? LateMove.no,
+    request: (value, state) => profileRequest(state, { lateMove: lateMoves.parse(value) }),
   }),
   serviceFormats: choices(SERVICE_FORMAT_LABEL, {
     title: 'Onde você atende',

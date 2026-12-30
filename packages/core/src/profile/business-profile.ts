@@ -22,6 +22,10 @@ export const PAYMENT_METHOD_LABEL: Readonly<Record<PaymentMethod, string>> = {
   [PaymentMethod.transfer]: 'transferência bancária',
 };
 
+/** H-301: what the assistant may do with a move asked for after its deadline; absent: nothing. */
+export const LateMove = { no: 'no', sameDay: 'same_day', anyDay: 'any_day' } as const;
+export type LateMove = (typeof LateMove)[keyof typeof LateMove];
+
 /** Owner, 02/12/2026 (H-70): where the work happens. */
 export const ServiceFormat = {
   inPerson: 'in_person',
@@ -90,6 +94,7 @@ export const businessProfileSchema = z
     cancellationPolicy: optionalText(PROFILE_LIMITS.text),
     /** H-292: how late a visit may still be moved; absent: the same notice as a cancellation. */
     rescheduleNoticeMinutes: z.int().min(0).max(PROFILE_LIMITS.noticeMinutes).optional(),
+    lateMove: z.enum(LateMove).optional(),
     /** The welcome message the owner uses today; Meta does not import it (spec 09). */
     welcomeMessage: optionalText(PROFILE_LIMITS.welcome),
     packages: z.array(packageSchema).max(PROFILE_LIMITS.packages).default([]),

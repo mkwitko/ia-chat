@@ -66,6 +66,23 @@ export const DEV: OutsideCase[] = [
     person,
     'Olá, tudo bem? Trabalho com marketing para clínicas e queria apresentar uma proposta para aumentar seus pacientes',
   ]),
+  outside(
+    'amigo agradece um evento',
+    [pro, 'Foi demais tocar com vocês sábado'],
+    [person, 'Gratidão mais uma vez, irmão! Bora marcar outro encontro, traz o teu moleque'],
+  ),
+  outside(
+    'acerto entre amigos',
+    [pro, 'Fechou, depois a gente acerta a parte do som'],
+    [person, 'Bom dia irmão! Tá feito 🙏'],
+    [person, 'Gratidão mais uma vez'],
+  ),
+  clinic(
+    'paciente agradece e acerta',
+    [pro, 'São 250 a sessão, pode ser no pix'],
+    [person, 'Tá feito irmão, gratidão 🙏'],
+  ),
+  clinic('não consegue ir', [person, 'Cara, não vou conseguir hoje de novo, muita correria']),
   clinic('oi', [person, 'Oi']),
   clinic('bom dia pelo nome', [person, 'Bom dia Rafael. Tudo bem?']),
   clinic('preço', [person, 'Quais os valores dos serviços?']),

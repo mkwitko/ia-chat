@@ -14,18 +14,22 @@ import {
   calendarOf,
   failure,
   HANDOFF_AFTER_CANCEL_ASK,
+  HANDOFF_ABSENCE,
   HANDOFF_BEFORE_MOVE,
+  HANDOFF_ON_ARRIVAL,
   type HandoffGuard,
   isDone,
   ToolError,
 } from '@app/agent';
+import { isAbsenceReason } from './absence-tool.ts';
+import { saysArrived } from './arrival.ts';
 import { adoptMentions } from './calendar-adopt.ts';
 import { calendarMentions, mentionLabels } from './calendar-match.ts';
 import { proposeOn } from './propose.ts';
 import { saidByProfessional } from './said-by-professional.ts';
 import type { ToolContext } from './tools.ts';
 import { turnOf } from './turn-guard.ts';
-import { plain, recentSaid, turnMessages } from './turn-text.ts';
+import { joined, plain, recentSaid, turnMessages } from './turn-text.ts';
 import { settle } from './verify.ts';
 
 // Agenda tools on an existing appointment: cancel, confirm, list (spec 04, "Ferramentas").
@@ -126,7 +130,7 @@ export function confirmTool(context: ToolContext) {
 }
 
 const NO_BOOKING_NOTE =
-  'Nenhum agendamento no sistema. Pode ter sido combinado direto com o profissional antes do assistente: não diga que não existe, que não está marcado nem que não há atendimento nesse dia; se a pessoa quer marcar, trocar ou remarcar, siga o fluxo normal: ofereça os horários livres no dia ou período que ela pediu (consultar_horarios) e agende o que ela escolher; se só pergunta se está marcado ou quer confirmar e na_agenda_do_profissional trouxer dia e hora, diga que está na agenda nesse dia e hora (sem chamar confirmar_presenca nem cancelar); senão, se dito_pelo_profissional (ou uma mensagem "[o profissional respondeu]" do histórico) trouxer o horário combinado, responda com ele, sem transferir; sem isso, ou para cancelar, diga que vai confirmar com o profissional e chame transferir_para_humano.';
+  'Nenhum agendamento no sistema. Pode ter sido combinado direto com o profissional antes do assistente: não diga que não existe, que não está marcado nem que não há atendimento nesse dia; se a pessoa quer marcar, trocar ou remarcar, siga o fluxo normal: ofereça os horários livres no dia ou período que ela pediu (consultar_horarios) e agende o que ela escolher; se só pergunta se está marcado ou quer confirmar e na_agenda_do_profissional trouxer dia e hora, diga que está na agenda nesse dia e hora (sem chamar confirmar_presenca nem cancelar); senão, se dito_pelo_profissional (ou uma mensagem "[o profissional respondeu]" do histórico) trouxer o horário combinado, responda com ele, sem transferir; sem isso, diga que vai confirmar com o profissional e chame transferir_para_humano; se ela avisa que não vem ou quer cancelar, chame avisar_ausencia e ofereça outros horários, sem transferir.';
 
 /** H-125: a read tool; every query it runs is read-only. */
 export function listTool(context: ToolContext) {
@@ -163,7 +167,7 @@ export function listTool(context: ToolContext) {
 
 /** H-177: the deadline is computed here; the model never works it out from dates. */
 function deadlineOutput(
-  { cancelUntil, moveUntil }: UpcomingView,
+  { cancelUntil, moveUntil, sameDayOnly }: UpcomingView,
   { now, timezone }: { now: Date; timezone: string },
 ) {
   return {
@@ -171,6 +175,8 @@ function deadlineOutput(
     prazo_de_cancelamento_ate: toLocalIso(cancelUntil, timezone),
     dentro_do_prazo_para_remarcar: now <= moveUntil,
     prazo_para_remarcar_ate: toLocalIso(moveUntil, timezone),
+    // H-301: past the notice, the clinic still takes another time on that day.
+    ...(sameDayOnly ? { remarcar_so_no_mesmo_dia: true } : {}),
   };
 }
 
@@ -181,13 +187,33 @@ function deadlineOutput(
 export function cancelHandoffGuard(context: ToolContext): HandoffGuard {
   const { db, tenantId, contactId, now } = context;
   return async (motivo) => {
-    const reason = plain(motivo);
-    const late = MOVE_WORD.test(reason) && DEADLINE_WORD.test(reason);
-    if (!late && !CANCEL_WORD.test(reason)) return undefined;
+    if (saysArrived(joined(turnMessages(await recentSaid(context))))) return HANDOFF_ON_ARRIVAL;
+    const kind = handoffKind(plain(motivo));
+    if (!kind) return undefined;
     const upcoming = await listUpcoming(readOnly(db), { tenantId, contactId, now });
-    if (upcoming.length === 0) return undefined;
-    if (late)
-      return upcoming.every((one) => now <= one.moveUntil) ? HANDOFF_BEFORE_MOVE : undefined;
-    return upcoming.every((one) => now <= one.cancelUntil) ? HANDOFF_AFTER_CANCEL_ASK : undefined;
+    return REFUSALS[kind](upcoming, now);
   };
 }
+
+const HandoffKind = { late: 'late', cancel: 'cancel', absent: 'absent' } as const;
+type HandoffKind = (typeof HandoffKind)[keyof typeof HandoffKind];
+
+function handoffKind(reason: string): HandoffKind | undefined {
+  if (MOVE_WORD.test(reason) && DEADLINE_WORD.test(reason)) return HandoffKind.late;
+  if (CANCEL_WORD.test(reason)) return HandoffKind.cancel;
+  return isAbsenceReason(reason) ? HandoffKind.absent : undefined;
+}
+
+type Refusal = (upcoming: readonly UpcomingView[], now: Date) => object | undefined;
+/** H-301: with nothing booked here, a cancellation or an absence never stops the assistant. */
+const REFUSALS: Readonly<Record<HandoffKind, Refusal>> = {
+  [HandoffKind.late]: (upcoming, now) =>
+    upcoming.length > 0 && upcoming.every((one) => now <= one.moveUntil && !one.sameDayOnly)
+      ? HANDOFF_BEFORE_MOVE
+      : undefined,
+  [HandoffKind.cancel]: (upcoming, now) => {
+    if (upcoming.length === 0) return HANDOFF_ABSENCE;
+    return upcoming.every((one) => now <= one.cancelUntil) ? HANDOFF_AFTER_CANCEL_ASK : undefined;
+  },
+  [HandoffKind.absent]: (upcoming) => (upcoming.length === 0 ? HANDOFF_ABSENCE : undefined),
+};

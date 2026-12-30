@@ -3,6 +3,7 @@ import { Feature, PlanId, enabledFeatures, type PreregField } from '@app/core';
 import { KnowledgeSource, Plan, type CalendarResolver, type Db } from '@app/db';
 import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
+import { absenceTool } from './absence-tool.ts';
 import { agendaTools } from './agenda-tools.ts';
 import { cancelHandoffGuard } from './appointment-tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
@@ -79,6 +80,7 @@ export function conversationTools(
 function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): ToolSet {
   return {
     [ToolName.handoff]: handoffTool(context.effects, cancelHandoffGuard(context)),
+    [ToolName.absence]: absenceTool(context), // H-301
     [ToolName.unanswered]: unansweredTool(recordUnanswered(context), context.effects, () =>
       nothingPending(context),
     ),

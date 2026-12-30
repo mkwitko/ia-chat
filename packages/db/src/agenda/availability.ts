@@ -1,4 +1,5 @@
 import {
+  LateMove,
   MINUTES_PER_DAY,
   MS_PER_MINUTE,
   ONE_PERSON,
@@ -26,6 +27,8 @@ export interface AgendaScope {
   cancelNoticeMinutes: number;
   /** H-292: the clinic's own notice to move a visit; undefined: the cancellation's. */
   rescheduleNoticeMinutes: number | undefined;
+  /** H-301: moves asked for after that notice. */
+  lateMove: LateMove;
   locationId: string | null;
 }
 
@@ -36,10 +39,14 @@ export async function loadScope(tx: Tx): Promise<AgendaScope> {
   // `tenants` has no RLS: the row is picked by the (RLS-filtered) professional's tenant, never "the first".
   const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: professional.tenantId } });
   const location = await tx.location.findFirst({ orderBy: { createdAt: 'asc' } });
+  const { rescheduleNoticeMinutes, lateMove = LateMove.no } = parseBusinessProfile(
+    tenant.businessProfile,
+  );
   return {
     timezone: tenant.timezone,
     cancelNoticeMinutes: tenant.cancelNoticeMinutes,
-    rescheduleNoticeMinutes: parseBusinessProfile(tenant.businessProfile).rescheduleNoticeMinutes,
+    rescheduleNoticeMinutes,
+    lateMove,
     locationId: location?.id ?? null,
   };
 }

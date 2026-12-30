@@ -32,6 +32,8 @@ export interface AdoptRequest {
   eventId: string;
   startsAt: Date;
   endsAt: Date;
+  /** H-301: who is attended when it is not the contact. */
+  attendeeName?: string | undefined;
   now: Date;
 }
 
@@ -77,6 +79,7 @@ async function adoptIn(tx: Tx, req: AdoptRequest): Promise<AppointmentView> {
       locationId,
       startsAt: req.startsAt,
       endsAt: req.endsAt,
+      attendeeName: req.attendeeName ?? null,
       createdBy: AppointmentCreator.human,
       googleEventId: req.eventId,
       calendarSync: CalendarSyncState.synced,

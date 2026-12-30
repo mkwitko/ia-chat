@@ -212,6 +212,29 @@ describe('a visit agreed in the chat with none booked (H-265)', () => {
     expect(await lastRow()).toMatchObject({ fromStartsAt: at('14:00') });
   });
 
+  it('their own event under the name of who comes enters the agenda, no clash (H-301)', async () => {
+    await say(MessageAuthor.patient, 'é para o Pedro');
+    const calendar = google([event('Pedro', '09:00')]);
+    expect(await run(fake({ ...YES, attendee: 'Pedro' }), calendar)).toBe(NOTHING);
+    expect(await live()).toMatchObject([
+      { startsAt: at('09:00'), attendeeName: 'Pedro', googleEventId: 'evento1' },
+    ]);
+    expect(tell).not.toHaveBeenCalled();
+  });
+
+  it('somebody this contact brought before is found by name, with no attendee said', async () => {
+    const past = await book('07:00', ids.contactId, AppointmentStatus.completed);
+    const before = new Date(Date.now() - DAY_MS);
+    await inTenant((tx) =>
+      tx.appointment.update({
+        where: { id: past.id },
+        data: { attendeeName: 'Pedro', updatedAt: before },
+      }),
+    );
+    expect(await run(fake(NO), google([event('Pedro', '09:00')]))).toBe(NOTHING);
+    expect(await live()).toMatchObject([{ startsAt: at('09:00'), attendeeName: 'Pedro' }]);
+  });
+
   it('what was agreed before the visit was cancelled does not book it again', async () => {
     await book('09:00', ids.contactId, AppointmentStatus.cancelled);
     const decide = fake(YES);

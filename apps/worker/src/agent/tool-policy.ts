@@ -7,7 +7,8 @@ import { AUTHORIZATION_WITHDRAWN, turnWithdrawn, type SignalContext } from './wi
 // - read: only reads, in a read-only transaction (`withTenantReadOnly`);
 // - effect: writes only under the turn guard (control 'ai', same turn_version), else nothing;
 // - proposal: the agenda actions; in approve mode (H-84) they only propose on the draft;
-// - intent: marks what the turn applies under the send lock (the handoff, RF-35).
+// - intent: marks what the turn applies under the send lock (the handoff, RF-35) or tells the
+//   professional after it (an absence, H-301).
 
 export const READ_TOOLS = [
   AgendaToolName.availability,
@@ -37,7 +38,7 @@ const RECORD_TOOLS = [
 
 export const EFFECT_TOOLS: readonly string[] = [...PROPOSAL_TOOLS, ...RECORD_TOOLS];
 
-export const INTENT_TOOLS = [ToolName.handoff] as const;
+export const INTENT_TOOLS = [ToolName.handoff, ToolName.absence] as const;
 
 /**
  * FID-03 (H-142): when this turn's messages withdrew the go-ahead, every effect tool refuses with

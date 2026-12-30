@@ -1,7 +1,7 @@
 import { AgendaToolName, ToolName } from '@app/agent';
 import { ActionKind } from '@app/ai';
 import { AppointmentStatus, ConversationControl, DayPeriod, JourneyEventKind } from '@app/db';
-import { ONE_PERSON } from '@app/core';
+import { ONE_PERSON, LateMove } from '@app/core';
 import * as z from 'zod';
 import { labCellSchema } from '../cell.ts';
 import { tapeDataSchema } from '../tape.ts';
@@ -115,6 +115,8 @@ export const initialStateSchema = z.strictObject({
   earlier: z.array(z.strictObject({ from: z.enum(Said), text: z.string().min(1) })).default([]),
   /** H-274: the owner turned on "Juntar com os horários já marcados". */
   offerNearVisits: z.boolean().default(false),
+  /** H-301: what the clinic allows once the notice to move has passed. */
+  lateMove: z.enum(LateMove).optional(),
   /** H-263: when the first message arrives; default: the lab clinic's Monday morning. */
   now: start.optional(),
 });

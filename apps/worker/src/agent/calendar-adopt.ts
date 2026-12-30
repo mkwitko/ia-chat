@@ -40,6 +40,7 @@ export async function adoptMentions(
       eventId: mention.eventId,
       startsAt: mention.start,
       endsAt: mention.end,
+      attendeeName: mention.attendee,
       now,
     });
     adopted ||= result.ok;
