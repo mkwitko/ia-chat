@@ -39,7 +39,7 @@ describe('reminder settings', () => {
     const view = (await call('GET')).json<View>();
     expect(view.offsetsMinutes).toEqual(DEFAULT_REMINDER_OFFSETS_MINUTES);
     expect(view.preview.confirmation).toContain('Agendamento confirmado');
-    expect(view.preview.first).toContain('Responda CONFIRMAR');
+    expect(view.preview.first).toContain('responda CONFIRMAR');
     expect(view.preview.near).toContain('Seu horário está chegando');
   });
 
