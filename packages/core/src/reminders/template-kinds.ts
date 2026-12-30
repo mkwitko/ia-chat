@@ -6,7 +6,7 @@ import {
   AutoPlaceholder,
   OPT_OUT_LINE,
 } from './auto-messages.ts';
-import { MessageTemplates, type MessageTemplate } from './templates.ts';
+import { BUTTON_LINE, MessageTemplates, type MessageTemplate } from './templates.ts';
 
 // H-214 (spec 03, "Modelos depois de 24 horas"): the professional edits the Meta templates that go
 // out after the 24 h window. A text in {servico} form becomes a body in {{n}} form with a
@@ -32,7 +32,7 @@ export type TemplateKind = (typeof TemplateKind)[keyof typeof TemplateKind];
 export interface TemplateVariant {
   /** The name created at signup; versions are named from it. */
   baseName: string;
-  /** Added by the system after the professional's text (the opt-out). H-293: how to answer is
+  /** Added by the system after the professional's text (the opt-out, the button). H-293: how to answer is
    * part of the text, so the professional can change it. */
   suffix: string;
   source: MessageTemplate;
@@ -64,14 +64,14 @@ export const TEMPLATE_KINDS: Record<
     order: APPOINTMENT_ORDER,
     variants: [
       variant(MessageTemplates.reminder, ''),
-      variant(MessageTemplates.reminderButtons, ''),
+      variant(MessageTemplates.reminderButtons, BUTTON_LINE),
     ],
   },
   riskReminder: {
     order: APPOINTMENT_ORDER,
     variants: [
       variant(MessageTemplates.riskReminder, ''),
-      variant(MessageTemplates.riskReminderButtons, ''),
+      variant(MessageTemplates.riskReminderButtons, BUTTON_LINE),
     ],
   },
   returnAlert: {

@@ -38,6 +38,7 @@ export const TemplateErrorCode = {
   invalid: 'invalid_template',
   inReview: 'template_in_review',
   tooSoon: 'template_too_soon',
+  duplicate: 'template_duplicate',
   notAvailable: 'template_not_available',
 } as const;
 
@@ -128,6 +129,8 @@ async function submitIn(tx: Tx, { tenant, deps, kind, text, reset }: Submit) {
   });
   if (outcome === SubmitOutcome.pending)
     return { refusal: HttpStatus.conflict, error: TemplateErrorCode.inReview };
+  if (outcome === SubmitOutcome.duplicate)
+    return { refusal: HttpStatus.conflict, error: TemplateErrorCode.duplicate };
   if (outcome === SubmitOutcome.rateLimited)
     return { refusal: HttpStatus.tooManyRequests, error: TemplateErrorCode.tooSoon };
   await audit(tx, tenant, {
