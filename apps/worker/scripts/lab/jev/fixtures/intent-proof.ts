@@ -5,6 +5,49 @@ import type { TextCase } from './text-cases.ts';
 const ONE = 'Quinta às 9h está livre. Quer que eu marque?';
 const TWO = 'Quinta tenho 9h ou 15h. Qual prefere?';
 
+const THREE = 'Tenho terça, 12/01, às 14h, 15h30 ou 17h. Qual fica melhor?';
+const DAYS = 'Amanhã tenho às 8h. Na sexta, às 10h. Qual prefere?';
+
+/** H-297: the time being booked, by offer. */
+export const BOOKING: Readonly<Record<string, string>> = {
+  [THREE]: 'terça-feira, 12/01, às 17h',
+  [DAYS]: 'sexta-feira, 08/01, às 10h',
+};
+
+/** H-297: offers the wording never saw; the first proof below became a settled set. */
+export const CHOICE_PROOF: readonly TextCase[] = [
+  [THREE, 'o mais tarde', true],
+  [THREE, 'o último', true],
+  [THREE, 'depois do trabalho, saio 16h30', true],
+  [THREE, 'cinco da tarde', true],
+  [THREE, 'o terceiro', true],
+  [THREE, 'fico com o do fim da tarde', true],
+  [DAYS, 'sexta', true],
+  [DAYS, 'amanhã não dá, então a outra', true],
+  [DAYS, 'a segunda opção', true],
+  [DAYS, 'sexta é melhor pra mim', true],
+  [DAYS, 'o de sexta msm', true],
+  [THREE, 'terça', false],
+  [THREE, 'terça tá ótimo', false],
+  [THREE, 'pode ser', false],
+  [THREE, 'sim', false],
+  [THREE, 'qualquer um', false],
+  [THREE, 'o mais cedo', false],
+  [THREE, 'o do meio', false],
+  [THREE, '15h30', false],
+  [THREE, 'mais tarde te falo', false],
+  [THREE, 'tem mais tarde? tipo 18h', false],
+  [THREE, 'de tarde é bom', false],
+  [THREE, 'Meu nome é Carla', false],
+  [DAYS, 'amanhã', false],
+  [DAYS, 'o primeiro', false],
+  [DAYS, 'pode ser', false],
+  [DAYS, 'sexta só consigo de tarde', false],
+  [DAYS, 'vou ver se sexta eu consigo', false],
+  [DAYS, 'quanto custa?', false],
+  [DAYS, 'tanto faz', false],
+];
+
 export const ACCEPTED_PROOF: readonly TextCase[] = [
   [ONE, 'quero', true],
   [ONE, 'pode marcar sim por favor', true],

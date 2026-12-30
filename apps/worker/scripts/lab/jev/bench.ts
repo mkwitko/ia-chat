@@ -8,7 +8,7 @@ import { Decision, QUESTIONS } from './questions.ts';
 // H-295: does Jev beat the word lists that decide today? Fictitious texts, no database. The
 // wording and the thresholds are chosen on the settled cases; `--proof` only measures.
 // PAID, under US$ 0.02:
-//   node --env-file=.env apps/worker/scripts/lab/jev/bench.ts --yes [--proof]
+//   node --env-file=.env apps/worker/scripts/lab/jev/bench.ts --yes [--proof] [--only=<decision>]
 
 const JEV_MODEL = 'typesafe/jev-latest';
 const TIMEOUT_MS = 10_000;
@@ -30,13 +30,15 @@ const THRESHOLDS: Readonly<Record<Decision, number>> = {
   [Decision.specialDeal]: 0.5,
   [Decision.promised]: 0.5,
   [Decision.leftOut]: 0.4,
-  [Decision.accepted]: 0.2,
+  [Decision.accepted]: 0.5,
 };
 const DEFAULT = 0.5;
+const ONLY = '--only=';
 const HALF = 0.5;
 
 const proof = process.argv.includes('--proof');
-const cases = benchCases(proof);
+const only = process.argv.find((arg) => arg.startsWith(ONLY))?.slice(ONLY.length);
+const cases = benchCases(proof).filter(({ decision }) => !only || decision === only);
 if (!process.argv.includes('--yes')) {
   console.log(`${String(cases.length)} chamadas pagas ao Jev. Rode de novo com --yes.`);
   process.exit();
@@ -80,7 +82,13 @@ const missesOf = (all: readonly Scored[], said: (one: Scored) => boolean) => ({
 });
 
 for (const decision of Object.values(Decision)) {
-  const all = scored.filter((one) => one.decision === decision);
+  const asked = scored.filter((one) => one.decision === decision);
+  const all = asked.filter(({ probability }) => probability !== null);
+  if (asked.length > all.length)
+    console.log(
+      `\n${decision}: ${String(asked.length - all.length)} sem resposta do Jev, fora da conta`,
+    );
+  if (all.length === 0) continue;
   const threshold = proof ? THRESHOLDS[decision] : best(all);
   const jev = above(threshold);
   const rule = (one: Scored) => one.rule;
@@ -94,6 +102,11 @@ for (const decision of Object.values(Decision)) {
   );
   const sure = all.filter(({ probability: p }) => p !== null && Math.abs(p - threshold) >= MARGIN);
   console.log(`  com folga: ${String(hits(sure, jev))}/${String(sure.length)}`);
+  const at = (label: boolean) =>
+    all.filter((one) => one.label === label).map(({ probability: p }) => p ?? 0);
+  console.log(
+    `  menor "sim" ${Math.min(...at(true)).toFixed(DIGITS)}, maior "não" ${Math.max(...at(false)).toFixed(DIGITS)}`,
+  );
   for (const one of all.filter((item) => jev(item) !== item.label))
     console.log(
       `  jev errou ${one.probability?.toFixed(DIGITS) ?? 'nulo'} certo=${String(one.label)}: ${one.name}`,

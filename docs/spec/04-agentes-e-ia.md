@@ -330,6 +330,7 @@ Bateria de 80 casos por modelo, simulador `google/gemini-3.1-flash-lite`, avalia
 | pedido_em_aberto | 0,30 | 19 de 20 | H-295, medido em 30/12/2026 em casos que não serviram para escolher o limiar; o erro foi um aviso à toa, nenhum pedido perdido |
 | promete_resposta | 0,50 | 23 de 23 | H-296, na resposta antes do envio; mesma medição |
 | pergunta_ignorada | 0,40 | 24 de 26 | H-296, na resposta antes do envio; os 2 erros foram alarme à toa, que custa uma segunda geração |
+| aceitou_horario | 0,50 | 30 de 30 | H-297; só consultado quando as regras de palavras recusam a escolha |
 
 O limiar é o meio da faixa de maior acerto (mais margem dos dois lados). Com 10 a 12 casos por pergunta, recalibrar com dados do piloto.
 

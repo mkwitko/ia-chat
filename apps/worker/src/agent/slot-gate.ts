@@ -73,6 +73,15 @@ function pickRefusal(scene: PickScene) {
   return dayOnlyReply(scene) ? DAY_ONLY : undefined;
 }
 
+/** H-297: an answer the rules could not read goes to Jev; the waitlist and an unseen time do not. */
+async function refusalOf(context: ToolContext, scene: PickScene, startsAt: Date) {
+  const refusal = pickRefusal(scene);
+  if (refusal !== AMBIGUOUS_PICK && refusal !== DAY_ONLY) return refusal;
+  const { slotChoice, timezone } = context;
+  const { offer, turnText: answer } = scene;
+  return (await slotChoice?.({ offer, answer, startsAt, timezone })) ? undefined : refusal;
+}
+
 /** Who serves the confirmed slot, or the refusal to hand back (unknown name, not confirmed). */
 export async function gateOf(context: ToolContext, choice: SlotChoice) {
   const wanted = await context.db.withTenant(context.tenantId, (tx) =>
@@ -91,7 +100,7 @@ export async function gateOf(context: ToolContext, choice: SlotChoice) {
     };
   }
   const scene = await pickScene(context, choice.startsAt);
-  const refusal = scene && pickRefusal(scene);
+  const refusal = scene && (await refusalOf(context, scene, choice.startsAt));
   if (refusal) return { refusal };
   return { professionalId: gate.professionalId, people: gate.people };
 }
@@ -115,6 +124,7 @@ async function pickScene(context: ToolContext, startsAt: Date): Promise<PickScen
   if (said.length === 0) return undefined;
   const offers = await db.withTenant(tenantId, (tx) => latestOffers(tx, conversationId));
   const turn = turnMessages(said);
+  const offer = repliesBefore(said, turn.length);
   const starts = offers.map((offer) => new Date(offer.startsAt)).sort((a, b) => +a - +b);
   return {
     pick: localSlot(startsAt, timezone),
@@ -122,7 +132,8 @@ async function pickScene(context: ToolContext, startsAt: Date): Promise<PickScen
     patientText: joined(lastTurns(said, PICK_TURNS)),
     turnText: joined(turn),
     fromButton: turn.some((one) => one.button),
-    lastReplyTimes: timesIn(repliesBefore(said, turn.length)),
+    offer,
+    lastReplyTimes: timesIn(offer),
     replies: said
       .slice(0, said.length - turn.length)
       .filter((one) => !one.patient)

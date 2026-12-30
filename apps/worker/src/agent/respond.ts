@@ -19,6 +19,7 @@ import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
 import { judgedMessage } from './judged-message.ts';
 import { openRequestJudge } from './open-request.ts';
+import { slotChoiceJudge } from './slot-choice.ts';
 import { looksPersonal } from './looks-personal.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
@@ -197,6 +198,7 @@ async function turnTools(
       effects,
       health: healthGuard({ gateway: deps.gateway, log: deps.log ?? NO_LOG, scope: turn }),
       openRequest: openRequestJudge({ gateway: deps.gateway, scope: turn }),
+      slotChoice: slotChoiceJudge({ gateway: deps.gateway, scope: turn }),
       calendar: deps.calendar,
       bookingLink: deps.bookingLink,
       paymentLink: await paymentLinkConfig(deps.db, {

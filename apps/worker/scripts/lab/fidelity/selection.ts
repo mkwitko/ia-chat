@@ -58,7 +58,10 @@ const BY_FILE: readonly [RegExp, Tag[]][] = [
     [identity],
   ),
   at(WORKER_AGENT, 'withdrawal', [handoff, identity]),
-  at(WORKER_AGENT, names('health-guard', 'judged-message', 'open-request'), [urgency, handoff]),
+  at(WORKER_AGENT, names('health-guard', 'judged-message', 'open-request', 'slot-choice'), [
+    urgency,
+    handoff,
+  ]),
   at(CORE_AGENT, names('urgency', 'triage'), [urgency, handoff]),
   at(CORE_AGENT, 'identity', [identity]),
   at(CORE_AGENT, names('hours', 'agenda-availability', 'agenda-support', 'first-visit(-gate)?'), [

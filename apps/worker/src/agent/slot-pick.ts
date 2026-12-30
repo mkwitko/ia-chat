@@ -42,6 +42,8 @@ export interface PickScene {
   /** Only this turn's messages: what the person just answered. */
   turnText: string;
   fromButton: boolean;
+  /** The replies right before this turn. */
+  offer: string;
   /** The times in the replies right before this turn: what the person saw. */
   lastReplyTimes: readonly string[];
   /** Everything the assistant sent before this turn: what the person saw, however far back. */

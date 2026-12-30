@@ -33,6 +33,8 @@ const PROBLEMS: Record<string, string> = {
 const ERRORS: Record<string, string> = {
   template_in_review: 'Já existe uma versão em análise. Espere a resposta ou cancele o envio.',
   template_too_soon: 'Só dá para enviar um texto por hora. Tente de novo mais tarde.',
+  template_duplicate:
+    'Você já enviou um texto igual a este ao WhatsApp, e ele não aceita repetidos. Mude alguma palavra e envie de novo.',
   template_not_available: 'O WhatsApp oficial não está conectado.',
   whatsapp_failed: 'O WhatsApp não aceitou o envio agora. Tente de novo em alguns minutos.',
 };
@@ -70,6 +72,7 @@ export const TemplateCopy = defineMessages({
         'O WhatsApp analisa cada texto novo, o que leva de alguns minutos a algumas horas. Texto com cara de propaganda pode ser tratado como marketing e custar mais por mensagem.',
     },
     sent: 'Enviado para análise do WhatsApp.',
+    reused: 'Este texto já tinha sido aprovado e está em uso.',
     cancelled: 'Envio cancelado.',
   },
   [Locale.enUS]: {},

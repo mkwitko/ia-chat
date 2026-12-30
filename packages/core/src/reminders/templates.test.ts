@@ -35,4 +35,9 @@ describe('templates', () => {
     expect(templateFor(PlannedKind.riskReminder, 0, true).template.buttons).toEqual(['Confirmar']);
     expect(templateFor(PlannedKind.confirmation, 0, true).template.buttons).toBeUndefined();
   });
+
+  it('never has two templates with the same body: Meta refuses the second (H-293)', () => {
+    const bodies = Object.values(MessageTemplates).map(({ body }) => body);
+    expect(new Set(bodies).size).toBe(bodies.length);
+  });
 });

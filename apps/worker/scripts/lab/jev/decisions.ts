@@ -79,6 +79,7 @@ function accepts(before: string, text: string): boolean {
     patientText: text,
     turnText: text,
     fromButton: false,
+    offer: before,
     lastReplyTimes: shown,
     replies: [before],
   };
@@ -90,6 +91,8 @@ interface TextDecision {
   decision: Decision;
   set: texts.TextSet;
   proof: readonly texts.TextCase[];
+  /** More state, from the text before. */
+  extra?: (before: string) => Record<string, string>;
   rule: (before: string, text: string) => boolean;
   /** The names of the two texts in the state. */
   fields: readonly [before: string, text: string];
@@ -153,8 +156,9 @@ const TEXT_DECISIONS: readonly TextDecision[] = [
   },
   {
     decision: Decision.accepted,
-    set: texts.ACCEPTED,
-    proof: intents.ACCEPTED_PROOF,
+    set: { dev: [...texts.ACCEPTED.dev, ...intents.ACCEPTED_PROOF], check: texts.ACCEPTED.check },
+    proof: intents.CHOICE_PROOF,
+    extra: (offer) => ({ horario: intents.BOOKING[offer] ?? 'quinta-feira, às 9h' }),
     rule: accepts,
     fields: ['recepcao', 'resposta_do_cliente'],
   },
@@ -165,14 +169,15 @@ export function benchCases(proof: boolean): BenchCase[] {
   const conversations = proof ? PENDING_PROOF : [...PENDING_DEV, ...PENDING_CHECK];
   return [
     ...conversations.flatMap(pending),
-    ...TEXT_DECISIONS.flatMap(({ decision, set, proof: kept, rule, fields: [first, second] }) =>
-      (proof ? kept : [...set.dev, ...set.check]).map(([before, text, label]) => ({
-        decision,
-        name: before ? `${before} / ${text}` : text,
-        state: { ...(before ? { [first]: before } : {}), [second]: text },
-        label,
-        rule: rule(before, text),
-      })),
+    ...TEXT_DECISIONS.flatMap(
+      ({ decision, set, proof: kept, rule, extra, fields: [first, second] }) =>
+        (proof ? kept : [...set.dev, ...set.check]).map(([before, text, label]) => ({
+          decision,
+          name: before ? `${before} / ${text}` : text,
+          state: { ...(before ? { [first]: before } : {}), [second]: text, ...extra?.(before) },
+          label,
+          rule: rule(before, text),
+        })),
     ),
   ];
 }

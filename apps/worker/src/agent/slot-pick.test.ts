@@ -21,6 +21,7 @@ const offered = [
 
 const scene = (patientText: string, extra: Partial<PickScene> = {}): PickScene => ({
   pick: { day: THU, time: '09:00' },
+  offer: '',
   offered,
   patientText,
   turnText: patientText,
