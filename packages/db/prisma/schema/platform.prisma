@@ -172,6 +172,7 @@ model Tenant {
   featureSettings        FeatureSetting[]
   qualityWeeks           QualityWeek[]
   qualityReviews         QualityReview[]
+  conversationScores     ConversationScore[]
   answerRatings          AnswerRating[]
   assistantPlaybook      AssistantPlaybook?
   anamnesisSettings      AnamnesisSettings?

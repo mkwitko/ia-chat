@@ -67,16 +67,7 @@ export {
   type DeadLetter,
   type TenantJob,
 } from './queue/tenant-job.ts';
-export {
-  ActorType,
-  CONTROL_CHANGED_ACTION,
-  LOOKS_PERSONAL_ACTION,
-  notePersonalSuggestion,
-  personalSuggested,
-  ControlReason,
-  setControl,
-  type ControlChange,
-} from './conversation/control.ts';
+export * from './conversation/control.ts';
 export {
   lockConversation,
   turnStillCurrent,

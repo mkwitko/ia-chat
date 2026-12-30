@@ -31,6 +31,12 @@ const THRESHOLDS: Readonly<Record<Decision, number>> = {
   [Decision.promised]: 0.5,
   [Decision.leftOut]: 0.4,
   [Decision.accepted]: 0.5,
+  [Decision.human]: 0.4,
+  [Decision.upset]: 0.4,
+  [Decision.talkIgnored]: 0.5,
+  [Decision.talkRepeated]: 0.5,
+  [Decision.talkMisunderstood]: 0.3,
+  [Decision.talkUpset]: 0.5,
 };
 const DEFAULT = 0.5;
 const ONLY = '--only=';
@@ -38,7 +44,7 @@ const HALF = 0.5;
 
 const proof = process.argv.includes('--proof');
 const only = process.argv.find((arg) => arg.startsWith(ONLY))?.slice(ONLY.length);
-const cases = benchCases(proof).filter(({ decision }) => !only || decision === only);
+const cases = benchCases(proof).filter(({ decision }) => !only || decision.startsWith(only));
 if (!process.argv.includes('--yes')) {
   console.log(`${String(cases.length)} chamadas pagas ao Jev. Rode de novo com --yes.`);
   process.exit();

@@ -1,4 +1,4 @@
-import { timesIn } from '@app/ai';
+import { ConversationProblem, timesIn } from '@app/ai';
 import { MessageType } from '@app/db';
 import { handoffClaims } from '../../../../../packages/ai/src/agent/handoff-claims.ts';
 import { InsistenceKind } from '../../../../../packages/ai/src/index.ts';
@@ -17,9 +17,11 @@ import type { Said } from '../../../src/agent/turn-text.ts';
 import { PENDING_PROOF } from './fixtures/pending-proof.ts';
 import { PENDING_DEV, PENDING_CHECK, type PendingCase } from './fixtures/pending-cases.ts';
 import { Decision } from './questions.ts';
+import { SCORE_DEV, SCORE_PROOF, type ScoreCase } from './fixtures/score-cases.ts';
 import * as intents from './fixtures/intent-proof.ts';
 import { LEFT_OUT_PROOF, PROMISED_PROOF } from './fixtures/reply-proof.ts';
 import * as texts from './fixtures/text-cases.ts';
+import * as watch from './fixtures/watch-cases.ts';
 
 // H-295: each decision as the production code takes it today (`rule`) and as Jev would read it.
 
@@ -162,13 +164,45 @@ const TEXT_DECISIONS: readonly TextDecision[] = [
     rule: accepts,
     fields: ['recepcao', 'resposta_do_cliente'],
   },
+  // No code rule reads these two: only the prompt does.
+  {
+    decision: Decision.human,
+    set: watch.HUMAN,
+    proof: watch.HUMAN_PROOF,
+    rule: () => false,
+    fields: PLAIN,
+  },
+  {
+    decision: Decision.upset,
+    set: watch.UPSET,
+    proof: watch.UPSET_PROOF,
+    rule: () => false,
+    fields: PLAIN,
+  },
 ];
+
+const TALK: Readonly<Record<ConversationProblem, Decision>> = {
+  ignored: Decision.talkIgnored,
+  repeated: Decision.talkRepeated,
+  misunderstood: Decision.talkMisunderstood,
+  upset: Decision.talkUpset,
+};
+
+const talks = ({ name, lines, problems }: ScoreCase): BenchCase[] =>
+  Object.values(ConversationProblem).map((problem) => ({
+    decision: TALK[problem],
+    name,
+    state: { conversa: lines },
+    label: problems.includes(problem),
+    rule: false,
+  }));
 
 /** `settle`: the cases the wording and thresholds were chosen on. `proof`: written afterwards. */
 export function benchCases(proof: boolean): BenchCase[] {
   const conversations = proof ? PENDING_PROOF : [...PENDING_DEV, ...PENDING_CHECK];
   return [
     ...conversations.flatMap(pending),
+    ...(proof ? SCORE_PROOF : SCORE_DEV).flatMap(talks),
     ...TEXT_DECISIONS.flatMap(
       ({ decision, set, proof: kept, rule, extra, fields: [first, second] }) =>
         (proof ? kept : [...set.dev, ...set.check]).map(([before, text, label]) => ({

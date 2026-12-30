@@ -37,6 +37,9 @@ const HOURS_PER_DAY = 24;
 const PERCENT = 100;
 const SHORT_ID = 8;
 const STATE_LABELS: Record<string, string> = { failed: 'falhou', discarded: 'descartado' };
+/** 2027-01-10 as 10/01. */
+const shortDay = (day: string) => day.split('-').slice(1).toReversed().join('/');
+const score = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const shortId = (id: string) => id.slice(0, SHORT_ID);
 
 const daysLeft = (days: number) => (days === 1 ? 'falta 1 dia' : `faltam ${String(days)} dias`);
@@ -123,6 +126,21 @@ export const OperatorCopy = defineMessages({
     diagnosis: (count: number) => (count === 0 ? 'Sem alertas' : `${String(count)} alertas`),
     calendar: (on: boolean) => (on ? 'Conectada' : 'Não conectada'),
     setup: (count: number) => (count === 0 ? 'Completo' : `${String(count)} pendências`),
+    scores: {
+      heading: 'Nota das conversas',
+      none: 'Ainda não há notas. Elas saem toda manhã, sobre as conversas do dia anterior.',
+      day: (day: string, average: number, conversations: number) =>
+        `Em ${shortDay(day)}: média ${score(average)} em ${String(conversations)} ${conversations === 1 ? 'conversa' : 'conversas'}. Abaixo, as piores dos últimos 14 dias.`,
+      score: (value: number) => `Nota ${score(value)}`,
+      date: (day: string) => shortDay(day),
+      open: 'Abrir conversa',
+      problems: {
+        ignored: 'pergunta sem resposta',
+        repeated: 'resposta repetida',
+        misunderstood: 'entendeu errado',
+        upset: 'cliente insatisfeito',
+      },
+    },
     detail: {
       heading: 'Dados de depuração',
       costs: 'Custo por conversa neste mês',

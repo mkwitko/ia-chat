@@ -1,6 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { ContentType, InboundKind } from '@app/channels';
-import { ActorType, ControlReason, ConversationControl, createDb, setControl } from '@app/db';
+import {
+  ActorType,
+  ControlReason,
+  ConversationControl,
+  createDb,
+  setControl,
+  upsetNotedSince,
+} from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { applyInboundEvents } from '../inbound/apply.ts';
 import { NotifyReason } from '../notify/reasons.ts';
@@ -103,6 +110,16 @@ describe('notifying the professional', () => {
     const { notified, reminders } = await run(reply({ looksPersonal: true }));
     expect(notified).toEqual([NotifyReason.looksPersonal]);
     expect(reminders).toEqual([]);
+  });
+
+  it('an unhappy client is told without a reminder and shown in the conversation (H-299)', async () => {
+    const { notified, reminders, tenantId, conversationId } = await run(reply({ upset: true }));
+    expect(notified).toEqual([NotifyReason.clientUpset]);
+    expect(reminders).toEqual([]);
+    const since = new Date(0);
+    expect(await db.withTenant(tenantId, (tx) => upsetNotedSince(tx, conversationId, since))).toBe(
+      true,
+    );
   });
 
   it('a handoff notifies as handoff', async () => {

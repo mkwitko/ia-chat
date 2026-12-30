@@ -58,6 +58,12 @@ export {
   OPEN_AFTER_BOOKING,
 } from './agent/rules.ts';
 export type { AgentPreferences } from './agent/details.ts';
+export {
+  ConversationProblem,
+  PROBLEM_QUESTIONS,
+  problemsOf,
+  scoreOf,
+} from './agent/conversation-problems.ts';
 export { JUDGE_QUESTIONS, JUDGE_THRESHOLDS, JudgeQuestionId } from './agent/judgments.ts';
 export { ActionKind, BOOKING_LINK_KEY, PAYMENT_LINK_KEY } from './agent/facts.ts';
 export {
@@ -107,3 +113,4 @@ export { readExamples, type JudgeExample } from '../eval/verdict-judge.ts';
 export { profileFacts } from '../eval/golden-facts.ts';
 export { FAILURE_KINDS, failureKindSchema, FailureKind } from '../eval/taxonomy.ts';
 export type { Chat } from '../eval/chat.ts';
+export { Speaker } from '../eval/transcript.ts';

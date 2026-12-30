@@ -1,15 +1,19 @@
+import { ClientScores } from './client-scores';
 import { useTenantConversations, type TenantConversations } from './operator-api';
 import { OperatorCopy as Copy } from './operator-copy';
 
 /** Per-conversation debug data of the chosen client: ids and numbers only, never message text. */
-export function ClientDebug({ tenantId }: Readonly<{ tenantId: string }>) {
+export function ClientDebug({ tenantId, name }: Readonly<{ tenantId: string; name: string }>) {
   const detail = useTenantConversations(tenantId);
   if (!detail.data) return null;
   return (
-    <section className="grid gap-4 rounded-xl bg-card p-4 text-sm tabular-nums shadow-card">
-      <h2 className="text-lg">{Copy.detail.heading}</h2>
-      <Lists data={detail.data} />
-    </section>
+    <>
+      <ClientScores tenantId={tenantId} name={name} scores={detail.data.scores} />
+      <section className="grid gap-4 rounded-xl bg-card p-4 text-sm tabular-nums shadow-card">
+        <h2 className="text-lg">{Copy.detail.heading}</h2>
+        <Lists data={detail.data} />
+      </section>
+    </>
   );
 }
 

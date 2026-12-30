@@ -2,6 +2,7 @@ import {
   CONTROL_CHANGED_ACTION,
   ConversationControl,
   findPendingDraft,
+  CLIENT_UPSET_ACTION,
   LOOKS_PERSONAL_ACTION,
   MessageAuthor,
   TurnState,
@@ -30,7 +31,7 @@ const AUTHOR_BY_COLUMN: Readonly<Record<MessageAuthor, Author>> = {
 const LIST_LIMIT = 100;
 const PREVIEW_CHARS = 140;
 const AUDIT_ENTITY = 'conversation';
-const SHOWN_AUDIT = [CONTROL_CHANGED_ACTION, LOOKS_PERSONAL_ACTION];
+const SHOWN_AUDIT = [CONTROL_CHANGED_ACTION, LOOKS_PERSONAL_ACTION, CLIENT_UPSET_ACTION];
 
 export interface MessageView {
   id: string;

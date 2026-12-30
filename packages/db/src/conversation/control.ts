@@ -31,6 +31,9 @@ export const CONTROL_CHANGED_ACTION = 'conversation.control_changed';
 /** H-270: it looks like a friend or another company; only the professional marks it personal. */
 export const LOOKS_PERSONAL_ACTION = 'conversation.looks_personal';
 const LOOKS_PERSONAL_REASON = 'looks_personal';
+/** H-299: the client sounds unhappy; the assistant goes on and the professional is told. */
+export const CLIENT_UPSET_ACTION = 'conversation.client_upset';
+const CLIENT_UPSET_REASON = 'client_upset';
 const AUDIT_ENTITY = 'conversation';
 
 export interface ControlChange {
@@ -102,6 +105,35 @@ export async function notePersonalSuggestion(
       tenantId,
       actorType: ActorType.assistant,
       after: { control: ConversationControl.ai, reason: LOOKS_PERSONAL_REASON },
+    },
+  });
+}
+
+const upsetNote = (conversationId: string) => ({
+  entity: AUDIT_ENTITY,
+  entityId: conversationId,
+  action: CLIENT_UPSET_ACTION,
+});
+
+export const upsetNotedSince = async (
+  tx: Tx,
+  conversationId: string,
+  since: Date,
+): Promise<boolean> =>
+  (await tx.auditLog.count({
+    where: { ...upsetNote(conversationId), createdAt: { gte: since } },
+  })) > 0;
+
+export async function noteClientUpset(
+  tx: Tx,
+  { tenantId, conversationId }: { tenantId: string; conversationId: string },
+): Promise<void> {
+  await tx.auditLog.create({
+    data: {
+      ...upsetNote(conversationId),
+      tenantId,
+      actorType: ActorType.assistant,
+      after: { control: ConversationControl.ai, reason: CLIENT_UPSET_REASON },
     },
   });
 }
