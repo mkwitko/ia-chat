@@ -72,6 +72,8 @@ describe('handoff promised without transferir_para_humano (H-201)', () => {
       'Com certeza, Carlos. O horário não fica reservado e vou passar a sua conversa para o Dr. Rafael agora mesmo, ele responde por aqui.',
       'Tudo bem, entendo. Vou registrar sua dúvida e o Dr. Rafael entrará em contato por aqui para conversar com você.',
       'Vou avisar o Dr. Rafael e ele irá te responder.',
+      // H-294: the sentence the pilot's client got after the booking.
+      'Ficou marcado às 15h. Sobre o remanejamento, te respondo com calma por aqui.',
     ])
       expect(validateReply(text, rules()), text).toContain(Violation.unbackedHandoff);
   });

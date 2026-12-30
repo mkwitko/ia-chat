@@ -21,6 +21,7 @@ import { factTool } from './fact-tool.ts';
 import { packageTool } from './package-tool.ts';
 import type { HealthGuard } from './health-guard.ts';
 import { TURN_CHANGED, writeInTurn } from './turn-guard.ts';
+import { nothingPending } from './side-request.ts';
 import { guardWithdrawal } from './tool-policy.ts';
 import { recordToolCalls } from './record-tools.ts';
 
@@ -78,7 +79,9 @@ export function conversationTools(
 function essentialTools(context: ToolContext, features: ReadonlySet<Feature>): ToolSet {
   return {
     [ToolName.handoff]: handoffTool(context.effects, cancelHandoffGuard(context)),
-    [ToolName.unanswered]: unansweredTool(recordUnanswered(context), context.effects),
+    [ToolName.unanswered]: unansweredTool(recordUnanswered(context), context.effects, () =>
+      nothingPending(context),
+    ),
     [ToolName.rename]: renameTool(context),
     [ToolName.email]: emailTool(context),
     [ToolName.preference]: factTool(context), // JOR-03 (H-127)
