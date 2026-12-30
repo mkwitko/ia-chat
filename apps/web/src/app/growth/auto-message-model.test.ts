@@ -11,8 +11,9 @@ const message: AutoMessageView = {
   outsideText: 'Lembrete',
   returningKind: 'reminderReturning',
   commonKind: null,
-  buttons: ['Confirmar', 'Remarcar'],
+  buttons: ['Confirmar'],
   answerLine: 'Responda CONFIRMAR',
+  asksToConfirm: true,
   optOutLine: null,
 };
 
@@ -30,6 +31,11 @@ describe('auto message preview', () => {
   it('adds the answer line only when there are no buttons, and the opt-out always', () => {
     const qr = previewOf({ ...message, buttons: null, optOutLine: 'PARAR' }, { examples });
     expect(qr).toBe('Oi Ana, 14:30\n\nResponda CONFIRMAR\n\nPARAR');
+  });
+
+  it('drops the answer line when the own text says how to confirm (H-293)', () => {
+    const text = 'Para confirmar, responda SIM';
+    expect(previewOf({ ...message, buttons: null }, { examples, text })).toBe(text);
   });
 
   it('adds a chip at the end with one space', () => {

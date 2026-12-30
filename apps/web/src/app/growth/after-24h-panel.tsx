@@ -1,22 +1,11 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { CardSkeleton } from '@/components/ui/skeleton';
-import { Route } from '@/routes';
 import { MessagePreview } from '../account-settings/notice-card';
-import { LoadError } from '../inbox/query-states';
-import { EditorScreen } from '../screens/editor-screen';
 import { notifySaveError } from '../setup/feedback';
-import { AutoMessageCopy as Copy } from './auto-message-copy';
-import { useAutoMessages } from './auto-messages-api';
-import { GrowthCopy } from './growth-copy';
-import {
-  useCancelTemplate,
-  useMessageTemplates,
-  useSubmitTemplate,
-  type TemplateMessage,
-  type TemplatesView,
-} from './template-api';
+import { AutoMessageCopy } from './auto-message-copy';
+import { AutomationCopy } from './automation-copy';
+import { useCancelTemplate, useSubmitTemplate, type TemplateMessage } from './template-api';
 import { TemplateCopy } from './template-copy';
 import { TemplateEditor } from './template-editor';
 import {
@@ -25,81 +14,25 @@ import {
   chipsOf,
   ChipTone,
   hasApproved,
-  REACTIVATION,
+  previewOf,
+  templatePreview,
 } from './template-model';
 
-const LABELS: Record<string, string> = Copy.labels;
-const WHEN: Record<string, string> = Copy.after24.when;
+const PageCopy = AutomationCopy.page;
+const LABELS: Record<string, string> = AutoMessageCopy.labels;
 const TONE_CLASS: Record<ChipTone, string> = {
   [ChipTone.good]: 'bg-jade-soft text-foreground',
   [ChipTone.waiting]: 'bg-muted text-foreground',
   [ChipTone.bad]: 'bg-destructive/10 text-destructive',
 };
 
-/** H-212/H-214: the templates that go out after the 24 h window, with their approval and editing. */
-export function After24hScreen() {
-  const query = useAutoMessages();
-  const templates = useMessageTemplates();
-  return (
-    <EditorScreen
-      title={Copy.after24.title}
-      intro={Copy.after24.intro}
-      back={{ to: Route.growth, label: Copy.editor.back }}
-      bare
-    >
-      {(query.isPending || templates.isPending) && <CardSkeleton />}
-      {(query.isError || templates.isError) && (
-        <LoadError
-          message={GrowthCopy.loadFailed}
-          onRetry={() => {
-            void query.refetch();
-            void templates.refetch();
-          }}
-        />
-      )}
-      {query.data && templates.data && !templates.data.available && (
-        <p className="rounded-2xl bg-card p-5 text-sm shadow-card">{TemplateCopy.noTemplates}</p>
-      )}
-      {query.data && templates.data?.available && (
-        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {query.data.messages
-            .filter((message) => message.commonKind === null)
-            .map((message) => (
-              <Template key={message.kind} message={message} templates={templates.data} />
-            ))}
-          <Template message={REACTIVATION_ITEM} templates={templates.data} />
-        </ul>
-      )}
-    </EditorScreen>
-  );
-}
-
-/** H-290: it has no text inside the 24 h, so it is not among the automatic messages. */
-const REACTIVATION_ITEM = { kind: REACTIVATION, buttons: null };
-
-function Template({
-  message,
-  templates,
-}: Readonly<{ message: Pick<TemplateMessage, 'kind' | 'buttons'>; templates: TemplatesView }>) {
-  const editable = templates.messages.find((item) => item.kind === message.kind);
-  return (
-    <li className="grid content-start gap-3 rounded-2xl bg-card p-5 shadow-card">
-      <h3 className="text-sm font-semibold">{LABELS[message.kind]}</h3>
-      <p className="text-sm text-muted-foreground">{WHEN[message.kind]}</p>
-      {editable ? (
-        <Editable message={editable} buttons={message.buttons} examples={templates.examples} />
-      ) : null}
-    </li>
-  );
-}
-
-interface EditableProps {
+interface PanelProps {
   message: TemplateMessage;
-  buttons: string[] | null;
   examples: Record<string, string>;
 }
 
-function Editable({ message, buttons, examples }: Readonly<EditableProps>) {
+/** H-214: the template that goes out after the 24 h window, with its approval and editing. */
+export function After24hPanel({ message, examples }: Readonly<PanelProps>) {
   const [editing, setEditing] = useState(false);
   return (
     <>
@@ -114,13 +47,9 @@ function Editable({ message, buttons, examples }: Readonly<EditableProps>) {
         />
       ) : (
         <>
-          <MessagePreview label={Copy.after24.example} text={message.currentText} />
-          {message.attempt && (
-            <MessagePreview label={TemplateCopy.chip.pending} text={message.attempt.text} />
-          )}
-          {buttons && (
-            <p className="text-sm text-muted-foreground">{Copy.after24.buttonsNote(buttons)}</p>
-          )}
+          {/* The line the system adds is part of what the client reads (H-293). */}
+          <MessagePreview label={PageCopy.example} text={templatePreview(message, examples)} />
+          <Attempt message={message} examples={examples} />
           <Actions
             message={message}
             onEdit={() => {
@@ -130,6 +59,18 @@ function Editable({ message, buttons, examples }: Readonly<EditableProps>) {
         </>
       )}
     </>
+  );
+}
+
+/** The newer text, waiting for WhatsApp or refused by it. */
+function Attempt({ message, examples }: Readonly<PanelProps>) {
+  const { attempt, systemLine } = message;
+  if (!attempt) return null;
+  return (
+    <MessagePreview
+      label={TemplateCopy.newer}
+      text={previewOf({ text: attempt.text, systemLine, examples })}
+    />
   );
 }
 

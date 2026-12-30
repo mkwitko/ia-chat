@@ -1,10 +1,10 @@
 import {
   AutoMessageKind,
   type AutoMessageValues,
-  ReminderButton,
   firstName,
   ONE_PERSON,
   PlannedKind,
+  REMINDER_BUTTONS,
   readAutoMessages,
   renderAutoMessage,
   renderTemplate,
@@ -32,12 +32,11 @@ const AUTO_KIND: Record<PlannedKind, (sequence: number) => AutoMessageKind> = {
     sequence === 0 ? AutoMessageKind.reminder : AutoMessageKind.reminderNear,
 };
 
-/** H-212: reminders that ask for an answer carry the two quick-reply buttons inside the window. */
+/** H-212: reminders that ask for an answer carry the quick-reply button inside the window. */
 const ASKS_ANSWER: ReadonlySet<AutoMessageKind> = new Set([
   AutoMessageKind.reminder,
   AutoMessageKind.riskReminder,
 ]);
-const ANSWER_BUTTONS = [ReminderButton.confirm, ReminderButton.reschedule] as const;
 
 interface ComposeInput {
   message: Message;
@@ -80,7 +79,7 @@ export async function compose(tx: Tx, input: ComposeInput) {
     template: sent.template,
     params: sent.params,
     windowText,
-    windowButtons: buttons ? ANSWER_BUTTONS : undefined,
+    windowButtons: buttons ? REMINDER_BUTTONS : undefined,
     templateText: renderTemplate(sent.template, sent.params),
   };
 }

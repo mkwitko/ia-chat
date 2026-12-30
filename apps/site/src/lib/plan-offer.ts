@@ -54,7 +54,7 @@ const COPY = {
       { label: 'Saldo de pacotes' },
       { label: 'Descontos' },
       { label: 'Cadastro do cliente novo' },
-      { label: 'Botões de confirmar e remarcar no lembrete' },
+      { label: 'Botão de confirmar no lembrete' },
       { label: 'Lembrete extra para quem pode faltar' },
     ],
   },

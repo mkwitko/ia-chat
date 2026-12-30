@@ -55,6 +55,12 @@ describe('renderAutoMessage', () => {
     );
   });
 
+  it('leaves how to confirm to an own text that says it (H-293)', () => {
+    const custom = 'Oi {nome}! Para confirmar, é só responder SIM.';
+    const text = renderAutoMessage({ kind: AutoMessageKind.reminder, custom, values });
+    expect(text).not.toContain(ANSWER_LINE);
+  });
+
   it('keeps the system line and the opt-out whatever the own text says (H-290)', () => {
     const systemLine = 'https://g.page/r/exemplo';
     const kind = AutoMessageKind.reviewRequest;
