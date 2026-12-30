@@ -15,6 +15,7 @@ import { isKnownClient, MessageAuthor, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
 import { handedBack } from './handed-back.ts';
 import { quotedMessages, toModelMessage } from './model-message.ts';
+import { relativeSlots, withMoment, type Clock } from './said-when.ts';
 import { configuredFields, fieldsToAsk, PREREG_WORD } from './preregistration.ts';
 
 // Spec 04, "Contexto do prompt": everything the agent knows comes from here, read inside
@@ -40,7 +41,12 @@ export async function loadAgentInput(
 ): Promise<AgentInput> {
   const conversation = await loadConversation(tx, conversationId);
   const tenant = await loadTenantContext(tx, conversation.tenantId);
-  const { history, firstMessage } = await loadHistory(tx, conversation);
+  const clock = { now, timezone: tenant.timezone };
+  const { history, datedHistory, saidSlots, firstMessage } = await loadHistory(
+    tx,
+    conversation,
+    clock,
+  );
   const contactName = conversation.contact.name ?? undefined;
   const configured = await configuredFields(tx, conversation.tenantId);
   const parts = { conversation, tenant, history, firstMessage, now, configured };
@@ -51,6 +57,8 @@ export async function loadAgentInput(
     ...tenant,
     state,
     history,
+    datedHistory,
+    saidSlots,
     personalNames: [contactName, ...tenant.personalNames].filter((name): name is string =>
       Boolean(name),
     ),
@@ -143,11 +151,20 @@ export function awayReply<T>(
   return sent ? null : reply(away);
 }
 
+type LoadedHistory = Required<Pick<AgentInput, 'history' | 'datedHistory' | 'saidSlots'>> & {
+  firstMessage: boolean;
+};
+
+/** WhatsApp's own time; ours is later when the webhook was late. */
+const sentAt = (row: { providerTimestamp: Date | null; createdAt: Date }): Date =>
+  row.providerTimestamp ?? row.createdAt;
+
 /** H-94: any appointment on file, past or cancelled too: the welcome is for newcomers only. */
 async function loadHistory(
   tx: Tx,
   { id: conversationId, summaryUntil }: { id: string; summaryUntil: Date | null },
-): Promise<{ history: ModelMessage[]; firstMessage: boolean }> {
+  clock: Clock,
+): Promise<LoadedHistory> {
   const latest = await tx.message.findMany({
     // E-24b: imported history is never model context; H-271: nor is a deleted message.
     where: { conversationId, imported: false, deletedAt: null },
@@ -166,9 +183,19 @@ async function loadHistory(
     },
   });
   const quoted = await quotedMessages(tx, { conversationId, messages: recent });
-  const history = recent
-    .toReversed()
-    .map((message) => toModelMessage(message, quoted))
-    .filter((message) => message !== null);
-  return { history, firstMessage: answered === 0 };
+  const lines = recent.toReversed().flatMap((row) => {
+    const message = toModelMessage(row, quoted);
+    if (!message) return [];
+    const own = row.author === MessageAuthor.ai;
+    return [{ message, dated: withMoment(message, sentAt(row), { ...clock, own }) }];
+  });
+  return {
+    history: lines.map(({ message }) => message),
+    datedHistory: lines.map(({ dated }) => dated),
+    // Only our side's words: a time the patient writes is no fact of the agenda.
+    saidSlots: recent
+      .filter(({ author }) => author !== MessageAuthor.patient)
+      .flatMap((row) => relativeSlots(row.text ?? '', sentAt(row), clock.timezone)),
+    firstMessage: answered === 0,
+  };
 }

@@ -13,7 +13,9 @@ import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db }
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import { everWrote, PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
-import { withArrival } from './arrival.ts';
+import { atTheDoor, withArrival } from './arrival.ts';
+import { canWarn } from './can-warn.ts';
+import { farewellToSkip } from './farewell.ts';
 import { recordConsentWords } from './client-consent.ts';
 import { blockedReply, fixed, handedOver } from './fixed-reply.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
@@ -78,11 +80,8 @@ async function answer(
   turn: RespondInput,
   { input, now }: { input: AgentInput; now: Date },
 ): Promise<TurnReply | null> {
-  const urgent = urgentReply(
-    await canWarn(deps, turn.tenantId),
-    urgencyClass(turn.messages),
-    input,
-  );
+  const notified = await canWarn(deps, turn.tenantId);
+  const urgent = urgentReply(notified, urgencyClass(turn.messages), input);
   const prefiltered = await applyPrefilter(deps.db, turn, { input, urgent });
   // Off (E-18b, spec 04): no LLM at all, the judge included; only the word list and fixed copy run.
   const off = input.autonomy === Autonomy.off;
@@ -96,6 +95,9 @@ async function answer(
       filtered && (PLAIN_FIXED.has(filtered.text) ? filtered : introducedReply(filtered, input))
     );
   if (off) return awayReply(input, (away) => introducedReply(fixed(away, false), input));
+  const waiting = await atTheDoor({ db: deps.db, now }, turn, { input, notified });
+  if (waiting) return introducedReply(waiting, input);
+  if (await farewellToSkip(deps, turn)) return null;
   await refreshSummary({ db: deps.db, gateway: deps.gateway, log: deps.log ?? NO_LOG }, turn);
   const summarized = await deps.db.withTenant(turn.tenantId, (tx) =>
     loadAgentInput(tx, turn.conversationId, now),
@@ -229,11 +231,4 @@ function introducedReply(reply: TurnReply, input: AgentInput): TurnReply {
 function urgentReply(notified: boolean, urgency: UrgencyClass, { profile }: AgentInput): TurnReply {
   const text = AgentCopy.emergency(notified, urgency, profile.identity);
   return { ...fixed(text, true), urgent: true };
-}
-
-/** The emergency answer may only say "já avisei" when a push can really reach someone. */
-async function canWarn(deps: AgentDeps, tenantId: string): Promise<boolean> {
-  if (!deps.pushEnabled) return false;
-  const devices = await deps.db.withTenant(tenantId, (tx) => tx.pushSubscription.count());
-  return devices > 0;
 }

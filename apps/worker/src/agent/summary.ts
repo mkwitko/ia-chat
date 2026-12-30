@@ -2,9 +2,10 @@ import { Task, type AiGateway } from '@app/ai';
 import type { Db, Tx } from '@app/db';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { HISTORY_LIMIT, SUMMARY_BATCH } from './context.ts';
+import { dayLabel } from './said-when.ts';
 
 const INSTRUCTIONS =
-  'Resuma em até 5 frases o que já foi tratado nesta conversa de recepção de consultório: pedidos, horários combinados, dúvidas pendentes. Não inclua informação de saúde. Responda só com o resumo.';
+  'Resuma em até 5 frases o que já foi tratado nesta conversa de recepção de consultório: pedidos, horários combinados, dúvidas pendentes. Cada linha traz o dia em que foi escrita: escreva os dias combinados com a data (dd/mm), nunca "hoje", "ontem" ou "amanhã". Não inclua informação de saúde. Responda só com o resumo.';
 const SUMMARY_TARGET = 'conversations.summary';
 const PREVIOUS = 'Resumo anterior:';
 
@@ -29,7 +30,7 @@ export async function refreshSummary(deps: SummaryDeps, scope: Scope): Promise<v
     messagesOutOfWindow(tx, scope.conversationId),
   );
   if (!older) return;
-  const transcript = older.messages.map(lineOf).join('\n');
+  const transcript = older.messages.map((one) => lineOf(one, older.timezone)).join('\n');
   const { text } = await gateway.generate({
     task: Task.summarize,
     ...scope,
@@ -63,7 +64,10 @@ export async function refreshSummary(deps: SummaryDeps, scope: Scope): Promise<v
 }
 
 async function messagesOutOfWindow(tx: Tx, conversationId: string) {
-  const conversation = await tx.conversation.findUniqueOrThrow({ where: { id: conversationId } });
+  const conversation = await tx.conversation.findUniqueOrThrow({
+    where: { id: conversationId },
+    include: { tenant: { select: { timezone: true } } },
+  });
   const window = await tx.message.findMany({
     where: { conversationId, imported: false, deletedAt: null },
     orderBy: { createdAt: 'desc' },
@@ -84,10 +88,14 @@ async function messagesOutOfWindow(tx: Tx, conversationId: string) {
   });
   if (messages.length < SUMMARY_BATCH) return null;
   const { summary: previous, summaryUntil: previousUntil } = conversation;
-  return { messages, previous, previousUntil };
+  return { messages, previous, previousUntil, timezone: conversation.tenant.timezone };
 }
 
 /** One message is one line: nobody can write a line with another author's name. */
-function lineOf(message: { author: string; type: string; text: string | null }): string {
-  return message.author + ': ' + (message.text?.replace(/\s+/g, ' ') ?? '[' + message.type + ']');
+function lineOf(
+  message: { author: string; type: string; text: string | null; createdAt: Date },
+  timezone: string,
+): string {
+  const said = message.text?.replace(/\s+/g, ' ') ?? '[' + message.type + ']';
+  return `${message.author} (${dayLabel(message.createdAt, timezone)}): ${said}`;
 }

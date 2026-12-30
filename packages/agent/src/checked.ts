@@ -91,7 +91,7 @@ async function attempt(call: CheckedCall, previous: readonly Violation[]) {
     task: Task.conversation,
     ...turn,
     system: [...conversationBlocks(input.profile, input.state), ...feedback],
-    messages: input.history,
+    messages: input.datedHistory ?? input.history,
     tools,
   });
   const report = await check(gateway, { turn, input, result });

@@ -1,5 +1,6 @@
 import { timesIn } from '@app/ai';
 import { MessageAuthor } from '@app/db';
+import { saidLine } from './said-when.ts';
 import type { ToolContext } from './tools.ts';
 
 // H-263: a visit agreed with the professional in the chat is in no table. The rule already sent the
@@ -12,7 +13,7 @@ const KEPT = 3;
 
 /** The professional's latest messages here that name a clock time, oldest first. */
 export async function saidByProfessional(context: ToolContext): Promise<string[]> {
-  const { db, tenantId, conversationId, now } = context;
+  const { db, tenantId, conversationId, now, timezone } = context;
   const rows = await db.withTenant(tenantId, (tx) =>
     tx.message.findMany({
       where: {
@@ -25,12 +26,15 @@ export async function saidByProfessional(context: ToolContext): Promise<string[]
       },
       orderBy: { createdAt: 'desc' },
       take: READ,
-      select: { text: true },
+      select: { text: true, createdAt: true },
     }),
   );
-  return rows
-    .map(({ text }) => text ?? '')
-    .filter((text) => timesIn(text).length > 0)
-    .slice(0, KEPT)
-    .toReversed();
+  return (
+    rows
+      .filter(({ text }) => timesIn(text ?? '').length > 0)
+      .slice(0, KEPT)
+      // H-302: "amanhã às 13h" means nothing without the day it was said.
+      .map(({ text, createdAt }) => saidLine(text ?? '', createdAt, { now, timezone }))
+      .toReversed()
+  );
 }

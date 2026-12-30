@@ -5,7 +5,7 @@ import type { AgentInput } from './context.ts';
 
 // H-244: the history marks its lines ("[áudio transcrito]") and the model sometimes copies the mark;
 // WhatsApp bold has one asterisk and there are no headings.
-const HISTORY_MARK = /^\s*\[[^\]\n]{1,60}\]\s*/;
+const HISTORY_MARK = /^(?:\s*\[[^\]\n]{1,160}\])+\s*/;
 const DOUBLE_BOLD = /\*\*([^*\n]+)\*\*/g;
 const HEADING = /^#{1,6}\s+/gm;
 

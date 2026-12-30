@@ -52,6 +52,12 @@ export const AgentCopy = {
     if (identity === Identity.professional) return `${help} ${FIRST_PERSON_FOLLOW_UP}`;
     return `${help} ${notified ? WARNED : WILL_SEE}`;
   },
+  /** H-302: already inside or rang; no instruction again, no time promised. */
+  atTheDoor: (identity: Identity, notified: boolean) => {
+    if (identity === Identity.professional)
+      return 'Certo, vi que você já está aqui. Aguarda um pouquinho, por favor, que te respondo por aqui.';
+    return `Certo! ${notified ? WARNED : WILL_SEE} Aguarde um pouquinho, por favor.`;
+  },
   handoffNotice: ({ identity }: Persona) =>
     identity === Identity.professional
       ? 'Vou te responder com calma por aqui assim que puder.'

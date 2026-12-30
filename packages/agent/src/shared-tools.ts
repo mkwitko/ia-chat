@@ -57,6 +57,8 @@ export const VisitNotice = {
   moved: 'visit_moved',
   absent: 'client_absent',
   arrived: 'client_arrived',
+  /** H-302: inside, or rang and nobody came. */
+  waiting: 'client_waiting',
 } as const;
 export type VisitNotice = (typeof VisitNotice)[keyof typeof VisitNotice];
 
