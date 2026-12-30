@@ -31,8 +31,12 @@ class FakeGraph implements TemplateGraph {
   remote: RemoteTemplate[] = [];
   info = { status: 'PENDING', reason: undefined as string | undefined };
   failOn: string | null = null;
-  createTemplate(_waba: string, template: { name: string }) {
+  bodies = new Set<string>();
+  createTemplate(_waba: string, template: { name: string; body: string }) {
     if (template.name === this.failOn) return Promise.reject(new Error('boom'));
+    // Meta refuses a template with the body of another one.
+    if (this.bodies.has(template.body)) return Promise.reject(new Error('Invalid parameter'));
+    this.bodies.add(template.body);
     this.created.push(template.name);
     return Promise.resolve({ id: `meta-${template.name}`, status: 'PENDING' });
   }
