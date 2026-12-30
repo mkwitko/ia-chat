@@ -20,6 +20,8 @@ export const ToolName = {
   preference: 'registrar_preferencia_do_paciente',
   /** H-210 (E): the Asaas payment link of the contact's charge; only with an approved account. */
   paymentLink: 'enviar_link_pagamento',
+  /** H-301: not coming to a visit the system does not have (agreed straight with the professional). */
+  absence: 'avisar_ausencia',
 } as const;
 
 export const AgendaToolName = {
@@ -50,8 +52,18 @@ export const HANDOFF_DONE = {
 /** Free text the model writes is capped before it is stored (M-03). */
 export const MAX_QUESTION_LENGTH = 300;
 
+/** H-301: what the professional is told while the assistant goes on with the conversation. */
+export const VisitNotice = {
+  moved: 'visit_moved',
+  absent: 'client_absent',
+  arrived: 'client_arrived',
+} as const;
+export type VisitNotice = (typeof VisitNotice)[keyof typeof VisitNotice];
+
 export interface ToolEffects {
   handoff: boolean;
+  /** H-301: a late move or an absence of this turn. */
+  visitNotice?: VisitNotice;
   /** H-83: the booking link the tool made; the turn makes sure the reply carries it. */
   bookingLink?: string;
   /** H-210 (E): the payment link the tool returned; the turn makes sure the reply carries it. */
@@ -81,6 +93,20 @@ export const HANDOFF_BEFORE_MOVE = {
   erro: 'remarcacao_dentro_do_prazo',
   instrucao:
     'Não passe a conversa agora: ainda dá tempo de remarcar. Consulte os horários com remarcando, confirme o novo horário com a pessoa e chame remarcar.',
+} as const;
+
+/** H-301: somebody not coming is no reason to stop answering; the professional is told. */
+export const HANDOFF_ABSENCE = {
+  erro: 'ausencia_sem_transferir',
+  instrucao:
+    'Não passe a conversa. Chame avisar_ausencia (se ainda não chamou), consulte os horários e ofereça outros, na mesma resposta.',
+} as const;
+
+/** H-301: the person is at the door and the professional is told by the turn itself. */
+export const HANDOFF_ON_ARRIVAL = {
+  erro: 'pessoa_chegou',
+  instrucao:
+    'Não passe a conversa: o profissional já recebe um aviso da chegada. Responda agora como a pessoa entra (a orientação de chegada do perfil: campainha, portão, sala) e, se ajudar, o endereço, sem dizer que responde depois.',
 } as const;
 
 /** H-191: a handoff whose reason is a placeholder ("Não aplicável") was no real handoff: the model

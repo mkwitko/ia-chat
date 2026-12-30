@@ -1,6 +1,6 @@
 import { Locale } from '@/i18n/locale';
 import { defineMessages } from '@/i18n/messages';
-import { PaymentMethod } from './profile-api';
+import { LateMove, PaymentMethod } from './profile-api';
 
 // Panel copy in pt-BR for the business profile (M-04, spec 11): "cliente" and "negócio".
 
@@ -25,7 +25,10 @@ export const ProfileCopy = defineMessages({
     notice: 'Até quando o paciente pode desmarcar',
     noticeHint: 'Depois disso, o assistente não desmarca sozinho.',
     moveNotice: 'Até quando o paciente pode remarcar',
-    moveNoticeHint: 'Depois disso, o assistente passa o pedido para você.',
+    moveNoticeHint: 'Depois disso, vale a escolha de baixo.',
+    lateMove: 'E se pedirem para remarcar em cima da hora?',
+    lateMoveHint:
+      'O assistente só oferece horários livres e avisa você quando mudar. Em qualquer dia, a pessoa pode mudar para a semana que vem e depois desmarcar.',
     sameNotice: 'O mesmo prazo de desmarcar',
     policy: 'Regra de desmarcação, do seu jeito',
     policyHint: 'Ex.: consulta da manhã, avise até a noite anterior.',
@@ -90,6 +93,12 @@ export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
 
 const MINUTES_PER_HOUR = 60;
 const NoticeHours = { none: 0, two: 2, four: 4, half: 12, day: 24, twoDays: 48 } as const;
+/** H-301, in the order of the screen: the most conservative first. */
+export const LATE_MOVE_LABEL: Readonly<Record<LateMove, string>> = {
+  [LateMove.no]: 'Passar o pedido para mim',
+  [LateMove.sameDay]: 'Remarcar sozinho, só no mesmo dia',
+  [LateMove.anyDay]: 'Remarcar sozinho, em qualquer dia',
+};
 /** The cancellation notice choices, in minutes (conservative default stays 24 h). */
 export const NOTICE_OPTIONS = Object.values(NoticeHours).map((hours) => ({
   minutes: hours * MINUTES_PER_HOUR,

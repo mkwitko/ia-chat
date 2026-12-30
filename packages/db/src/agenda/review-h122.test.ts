@@ -9,6 +9,7 @@ import {
   rescheduleAppointment,
   type BookRequest,
 } from '../index.ts';
+import { LateMove } from '@app/core';
 import { AppointmentCreator } from '../../generated/prisma/enums.ts';
 
 // H-122 (external review, 08/12/2026): the side effect is guarded in the database, not in the
@@ -120,6 +121,59 @@ describe('a written cancellation policy within 24 hours (review item 9)', () => 
       error: AgendaError.tooLateToCancel,
     });
     expect((await rescheduleAppointment(db, { ...move, now: SUNDAY })).ok).toBe(true);
+  });
+
+  describe('a move asked for after its notice (H-301)', () => {
+    /** Monday 8:00: one hour before the visit, past the two hours of notice. */
+    const LATE = new Date('2027-01-04T11:00:00Z');
+    const MONDAY_11 = new Date('2027-01-04T14:00:00Z');
+    const NEXT_MONDAY = new Date('2027-01-11T12:00:00Z');
+    const late = async (lateMove?: LateMove) => {
+      const id = await booked();
+      const own = { rescheduleNoticeMinutes: NOTICE_TWO_HOURS, lateMove };
+      await db.client.tenant.update({ where: { id: tenantId }, data: { businessProfile: own } });
+      await db.withTenant(tenantId, (tx) =>
+        tx.availabilityRule.updateMany({ data: { minNoticeMinutes: 0 } }),
+      );
+      await db.withTenant(tenantId, (tx) =>
+        tx.appointment.update({ where: { id }, data: { createdAt: NOW } }),
+      );
+      const [seen] = await listUpcoming(db, { tenantId, contactId, now: LATE });
+      const move = (startsAt: Date) =>
+        rescheduleAppointment(db, { ...request(), appointmentId: id, startsAt, now: LATE });
+      return { seen, move };
+    };
+
+    it('goes to the professional unless the clinic says otherwise', async () => {
+      const { seen, move } = await late();
+      expect(seen).toMatchObject({ sameDayOnly: false });
+      expect(await move(MONDAY_11)).toEqual({ ok: false, error: AgendaError.tooLateToCancel });
+    });
+
+    it('same day: another time that day, never another day, and no late cancel after it', async () => {
+      const { seen, move } = await late(LateMove.sameDay);
+      expect(seen).toMatchObject({ sameDayOnly: true, moveUntil: MONDAY_9 });
+      expect(await move(NEXT_MONDAY)).toEqual({ ok: false, error: AgendaError.sameDayOnly });
+      const moved = await move(MONDAY_10);
+      if (!moved.ok) throw new Error(moved.error);
+      const appointmentId = moved.value.id;
+      await db.withTenant(tenantId, (tx) =>
+        tx.appointment.update({ where: { id: appointmentId }, data: { createdAt: LATE } }),
+      );
+      // One minute later: inside the 30 minutes a new booking has to be undone.
+      const now = new Date(LATE.getTime() + 60_000);
+      const cancelled = { tenantId, contactId, appointmentId, now };
+      expect(await cancelAppointment(db, cancelled)).toEqual({
+        ok: false,
+        error: AgendaError.tooLateToCancel,
+      });
+    });
+
+    it('any day: next week too', async () => {
+      const { seen, move } = await late(LateMove.anyDay);
+      expect(seen).toMatchObject({ sameDayOnly: false, moveUntil: MONDAY_9 });
+      expect((await move(NEXT_MONDAY)).ok).toBe(true);
+    });
   });
 
   it("a service's own policy counts too", async () => {

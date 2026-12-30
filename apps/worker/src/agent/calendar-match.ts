@@ -17,6 +17,8 @@ export interface Mention {
   professionalId: string;
   start: Date;
   end: Date;
+  /** H-301: the title names who this contact brings (a child, a partner), not the contact. */
+  attendee?: string | undefined;
 }
 
 /** What the lookup needs of the turn; the chat check has no turn (H-265). */
@@ -25,21 +27,34 @@ export type MentionContext = Pick<
   'db' | 'tenantId' | 'contactId' | 'conversationId' | 'now' | 'calendar'
 >;
 
-/** The professional's events that name this client, in time order; none on any failure. */
-export async function calendarMentions(context: MentionContext): Promise<Mention[]> {
+interface Named {
+  name: string;
+  firstNameShared: boolean;
+  attendee?: string;
+}
+
+/**
+ * The professional's events that name this client, or somebody they already brought to a visit
+ * (H-301), in time order; none on any failure. `attendee`: one more name, agreed in the chat.
+ */
+export async function calendarMentions(
+  context: MentionContext,
+  attendee?: string,
+): Promise<Mention[]> {
   const { tenantId, contactId, now } = context;
   const calendars = await context.calendar?.(tenantId);
   if (!calendars) return [];
   const client = await readOnly(context.db).withTenant(tenantId, async (tx) => {
     const contact = await tx.contact.findUnique({ where: { id: contactId } });
-    const first = contact?.name ? words(contact.name)[0] : undefined;
-    if (!contact?.name || !first) return null;
-    if (!(await knownToProfessional(tx, context))) return null;
-    const namesakes = await tx.contact.count({
-      where: { id: { not: contactId }, name: { startsWith: first, mode: 'insensitive' } },
-    });
+    if (!contact?.name || !(await knownToProfessional(tx, context))) return null;
+    const own = await named(tx, contactId, contact.name);
+    const brought = await broughtBy(tx, contactId);
+    const others = [...new Set(attendee ? [...brought, attendee] : brought)];
+    const names = [own];
+    for (const name of others)
+      names.push({ ...(await named(tx, contactId, name)), attendee: name });
     const professionals = await tx.professional.findMany({ select: { id: true } });
-    return { name: contact.name, firstNameShared: namesakes > 0, professionals };
+    return { names, professionals };
   });
   if (!client) return [];
   const range = {
@@ -52,15 +67,33 @@ export async function calendarMentions(context: MentionContext): Promise<Mention
   });
   const found = await Promise.all(
     linked.map(async ({ id, link }) =>
-      (await titlesOf(link, range))
-        .filter((event) => namesClient(event.title, client))
-        .map((event) => ({ eventId: event.id, professionalId: id, ...event })),
+      (await titlesOf(link, range)).flatMap(({ id: eventId, title, start, end }): Mention[] => {
+        const match = client.names.find((one) => namesClient(title, one));
+        return match ? [{ eventId, professionalId: id, start, end, attendee: match.attendee }] : [];
+      }),
     ),
   );
-  return found
-    .flat()
-    .sort((a, b) => a.start.getTime() - b.start.getTime())
-    .map(({ eventId, professionalId, start, end }) => ({ eventId, professionalId, start, end }));
+  return found.flat().sort((a, b) => a.start.getTime() - b.start.getTime());
+}
+
+/** A first name another contact also has only matches with the last name beside it. */
+async function named(tx: Tx, contactId: string, name: string): Promise<Named> {
+  const first = words(name)[0];
+  const namesakes = first
+    ? await tx.contact.count({
+        where: { id: { not: contactId }, name: { startsWith: first, mode: 'insensitive' } },
+      })
+    : 0;
+  return { name, firstNameShared: namesakes > 0 };
+}
+
+async function broughtBy(tx: Tx, contactId: string): Promise<string[]> {
+  const rows = await tx.appointment.findMany({
+    where: { contactId, attendeeName: { not: null } },
+    distinct: ['attendeeName'],
+    select: { attendeeName: true },
+  });
+  return rows.flatMap((row) => (row.attendeeName ? [row.attendeeName] : []));
 }
 
 /**

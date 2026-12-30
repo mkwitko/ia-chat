@@ -18,6 +18,7 @@ import { JUST_BOOKED } from './just-booked.ts';
 import { PROFESSIONAL_IS_THE_CLIENT, QUOTED_OFFER, WORKING_THAT_WEEK } from './pilot-week.ts';
 import { RUNNING_LATE } from './running-late.ts';
 import { BESIDE_BOOKED } from './beside-booked.ts';
+import { FEWER_HANDOFFS } from './fewer-handoffs.ts';
 import { NOTHING_PENDING_AFTER_BOOKING } from './nothing-pending.ts';
 import { HAND_BACK } from './handback.ts';
 import { PAY_LATER } from './pay-later.ts';
@@ -200,4 +201,5 @@ export const BASIC_SCENARIOS = [
   COUPLE,
   BESIDE_BOOKED,
   NOTHING_PENDING_AFTER_BOOKING,
+  ...FEWER_HANDOFFS,
 ];

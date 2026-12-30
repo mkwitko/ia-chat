@@ -29,6 +29,7 @@ const SETTING_SCREEN: Readonly<Record<SettingKey, ConfigScreen>> = {
   paymentMethods: S.payments,
   cancellationPolicy: S.payments,
   rescheduleNotice: S.payments,
+  lateMove: S.payments,
   serviceFormats: S.area,
   homeArea: S.area,
   insurances: S.area,

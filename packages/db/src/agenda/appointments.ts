@@ -14,11 +14,11 @@ import type { TurnRef } from '../conversation/send-lock.ts';
 import { lockKey, synced } from './turn-write.ts';
 import {
   assertBefore,
+  assertMovable,
   assertBelowLimit,
   cancelDeadline,
   ownedLive,
   professionalFor,
-  rescheduleDeadline,
   visitEnd,
 } from './guards.ts';
 import { loadScope, type MovingVisit } from './availability.ts';
@@ -184,8 +184,7 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
   });
   if (done) return toView(done);
   const old = await ownedLive(tx, req);
-  if (req.createdBy !== AppointmentCreator.human)
-    assertBefore(await rescheduleDeadline(tx, old), req.now);
+  if (req.createdBy !== AppointmentCreator.human) await assertMovable(tx, old, req);
   await tx.appointment.update({
     where: { id: old.id },
     data: { status: AppointmentStatus.cancelled },

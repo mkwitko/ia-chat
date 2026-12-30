@@ -36,6 +36,9 @@ export { loadReference, patientQuery } from './reference.ts';
 export {
   AgendaToolName,
   handoffTool,
+  HANDOFF_ABSENCE,
+  HANDOFF_ON_ARRIVAL,
+  VisitNotice,
   HANDOFF_AFTER_CANCEL_ASK,
   HANDOFF_BEFORE_MOVE,
   OK,

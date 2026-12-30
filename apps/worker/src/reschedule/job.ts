@@ -3,6 +3,7 @@ import {
   bookFromChat,
   moveFromChat,
   type CalendarResolver,
+  type ChatBookRequest,
   type Db,
 } from '@app/db';
 import { adoptMentions } from '../agent/calendar-adopt.ts';
@@ -50,7 +51,11 @@ export async function runChatReschedule(
   const loaded = mentions.length > 0 ? { ...stored, appointments: mentions.map(listed) } : stored;
   const decision = await deps.decide(loaded);
   const change = acceptable(decision, loaded);
-  if (!change) return NOTHING;
+  if (!change) {
+    // H-301: the professional wrote it in Google themselves: the visit enters our agenda as it is.
+    await adoptMentions(lookup, mentions);
+    return NOTHING;
+  }
   const calendar = (await deps.calendar?.(tenantId)) ?? undefined;
   const { startsAt } = change;
   const request = {
@@ -63,9 +68,7 @@ export async function runChatReschedule(
   };
   if (change.appointmentId === null) {
     const attendeeName = await attendeeOf(deps, target, { decision, loaded });
-    const outcome = await bookFromChat(deps.db, { ...request, attendeeName });
-    if (outcome) deps.tell?.(target, BOOK_NOTICE[outcome]);
-    return outcome ?? NOTHING;
+    return bookNew(deps, { target, lookup, request: { ...request, attendeeName } });
   }
   const mention = mentions.find((one) => one.eventId === change.appointmentId);
   const appointmentId = mention ? await adopted(lookup, mention) : change.appointmentId;
@@ -73,6 +76,34 @@ export async function runChatReschedule(
   const outcome = await moveFromChat(deps.db, { ...request, appointmentId });
   if (outcome === ChatRescheduleOutcome.failed) deps.tell?.(target, NotifyReason.chatMoveFailed);
   return outcome ?? NOTHING;
+}
+
+async function bookNew(
+  deps: RescheduleJobDeps,
+  {
+    target,
+    lookup,
+    request,
+  }: { target: RescheduleTarget; lookup: Lookup; request: ChatBookRequest },
+): Promise<JobOutcome> {
+  if (await adoptedAt(lookup, request.startsAt, request.attendeeName)) return NOTHING;
+  const outcome = await bookFromChat(deps.db, request);
+  if (outcome) deps.tell?.(target, BOOK_NOTICE[outcome]);
+  return outcome ?? NOTHING;
+}
+
+type Lookup = Parameters<typeof adoptMentions>[0] & Parameters<typeof calendarMentions>[0];
+
+/** H-301: their own event at that time, under the name of who comes, is this visit, not a clash. */
+async function adoptedAt(
+  lookup: Lookup,
+  startsAt: Date,
+  attendee: string | undefined,
+): Promise<boolean> {
+  if (!attendee) return false;
+  const theirs = await calendarMentions(lookup, attendee);
+  const same = theirs.filter((one) => one.start.getTime() === startsAt.getTime());
+  return adoptMentions(lookup, same);
 }
 
 const attendeeOf = (

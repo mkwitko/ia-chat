@@ -13,6 +13,7 @@ import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db }
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import { everWrote, PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
+import { withArrival } from './arrival.ts';
 import { recordConsentWords } from './client-consent.ts';
 import { blockedReply, fixed, handedOver } from './fixed-reply.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
@@ -67,7 +68,7 @@ export function createConversationAgent(
       watchMessage({ ...deps, now }, turn, input),
     ]);
     if (!reply) return reply;
-    const noted = withWatched(reply, watched, input);
+    const noted = withArrival(withWatched(reply, watched, input), turn);
     return personal ? { ...noted, looksPersonal: true } : noted;
   };
 }
@@ -160,8 +161,7 @@ async function generate(
       return introducedReply(blocked, input);
     }
     // H-123: advisory checks, names only (no message content).
-    if (checked.advisory.length)
-      (deps.log ?? NO_LOG)({ violations: checked.advisory }, VALIDATION_ADVISORY);
+    logAdvisory(deps.log, checked.advisory);
     const mode = input.autonomy === Autonomy.approve ? DeliveryMode.draft : DeliveryMode.send;
     return {
       text: replyText(checked.result.text, { input, turn, effects }),
@@ -172,6 +172,7 @@ async function generate(
       handoff: effects.handoff,
       violations: checked.advisory,
       proposal: mode === DeliveryMode.draft ? effects.proposal : undefined,
+      visitNotice: effects.visitNotice,
     };
   } catch (error) {
     // Spec 04: a turn or conversation over its cost cap goes to the professional.
@@ -179,6 +180,10 @@ async function generate(
       return introducedReply(handedOver(input, effects), input);
     throw error;
   }
+}
+
+function logAdvisory(log: EventLog | undefined, violations: readonly string[]): void {
+  if (violations.length) (log ?? NO_LOG)({ violations }, VALIDATION_ADVISORY);
 }
 
 function logClaims(log: EventLog | undefined, claims: Record<string, number>): void {

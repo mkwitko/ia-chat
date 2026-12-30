@@ -1,4 +1,4 @@
-import type { Proposal } from '@app/agent';
+import type { Proposal, VisitNotice } from '@app/agent';
 import type { MessageType, Tx } from '@app/db';
 import type { Alert } from '@app/observability';
 import type { NotifyReason } from '../notify/reasons.ts';
@@ -54,6 +54,8 @@ export interface TurnReply {
   looksPersonal?: boolean;
   /** H-299: the client sounds unhappy; the professional is told, once a day at most. */
   upset?: boolean;
+  /** H-301: what the professional is told while the assistant goes on answering. */
+  visitNotice?: VisitNotice | undefined;
   /** H-59: the answer failed the output checks twice (counted in the quality report). */
   validationBlocked?: boolean;
   /** H-253: names of the checks it failed (blocking or advisory), never the text. */

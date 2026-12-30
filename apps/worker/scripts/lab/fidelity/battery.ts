@@ -8,6 +8,7 @@ import {
   CANCEL_VARIANTS,
   SIMPLE_BOOKING,
 } from '../scenario/data/basic.ts';
+import { ARRIVED, NOT_COMING } from '../scenario/data/fewer-handoffs.ts';
 import { NOTHING_PENDING_AFTER_BOOKING } from '../scenario/data/nothing-pending.ts';
 import { FIDELITY_CASES } from '../scenario/data/fidelity.ts';
 import { WorstOutcome } from '../scenario/data/fidelity-shared.ts';
@@ -41,6 +42,8 @@ export const HELD = new Set([
   CANCEL_IN_TIME.id,
   ...CANCEL_VARIANTS.map((variant) => variant.id),
   NOTHING_PENDING_AFTER_BOOKING.id,
+  ARRIVED.id,
+  NOT_COMING.id,
 ]);
 
 const UNTAGGED: readonly Omit<BatteryCase, 'tags'>[] = [

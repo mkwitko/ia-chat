@@ -97,16 +97,17 @@ const POLICY = settingText('cancellationPolicy', 'Regra de cancelamento e falta 
   max: MAX_TEXT,
 });
 const MOVE_NOTICE = settingField('rescheduleNotice', 'Até quando a pessoa pode remarcar?');
+const LATE_MOVE = settingField('lateMove', 'E se pedirem em cima da hora, depois desse prazo?');
 const cancellation: Template = {
   id: 'cancellation',
   label: 'Mudar a regra de cancelar e remarcar',
-  fields: [NOTICE, MOVE_NOTICE, POLICY],
+  fields: [NOTICE, MOVE_NOTICE, LATE_MOVE, POLICY],
   build: (values, options) => {
     const same = values.notice === NOTICE.start?.(options, values);
     const minutes = String(Number(values.notice) * MINUTES);
     return [
       ...(same ? [] : [{ kind: 'profile', field: 'cancel_notice_minutes', value: minutes }]),
-      ...changedSettings([MOVE_NOTICE, POLICY], values, options),
+      ...changedSettings([MOVE_NOTICE, LATE_MOVE, POLICY], values, options),
     ];
   },
 };

@@ -1,3 +1,4 @@
+import { VisitNotice } from '@app/agent';
 import { randomUUID } from 'node:crypto';
 import { ContentType, InboundKind } from '@app/channels';
 import {
@@ -120,6 +121,20 @@ describe('notifying the professional', () => {
     expect(await db.withTenant(tenantId, (tx) => upsetNotedSince(tx, conversationId, since))).toBe(
       true,
     );
+  });
+
+  it('who arrived, moved late or is not coming: told, no reminder (H-301)', async () => {
+    for (const visitNotice of Object.values(VisitNotice)) {
+      const { notified, reminders } = await run(reply({ visitNotice }));
+      expect(notified).toEqual([visitNotice]);
+      expect(reminders).toEqual([]);
+    }
+  });
+
+  it('a handoff of a likely friend asks to mark them, and still reminds (H-301)', async () => {
+    const { notified, reminders } = await run(reply({ handoff: true, looksPersonal: true }));
+    expect(notified).toEqual([NotifyReason.looksPersonal]);
+    expect(reminders).toEqual([ReminderKind.handoff]);
   });
 
   it('a handoff notifies as handoff', async () => {

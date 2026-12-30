@@ -22,6 +22,8 @@ export interface BusinessPackage {
 }
 
 /** H-70: where the work happens; same keys as core `ServiceFormat`. */
+export const LateMove = { no: 'no', sameDay: 'same_day', anyDay: 'any_day' } as const;
+export type LateMove = (typeof LateMove)[keyof typeof LateMove];
 export const ServiceFormat = { inPerson: 'in_person', online: 'online', home: 'home' } as const;
 export type ServiceFormat = (typeof ServiceFormat)[keyof typeof ServiceFormat];
 
@@ -38,6 +40,8 @@ export interface BusinessProfile {
   cancellationPolicy?: string | undefined;
   /** H-292: absent: the same notice as `cancelNoticeMinutes`. */
   rescheduleNoticeMinutes?: number | undefined;
+  /** H-301: absent: a late move goes to the professional. */
+  lateMove?: LateMove | undefined;
   welcomeMessage?: string | undefined;
   packages: BusinessPackage[];
   serviceFormats?: ServiceFormat[] | undefined;
