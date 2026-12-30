@@ -4,6 +4,7 @@ import { notifySaveError } from '../setup/feedback';
 import { AutomationCopy as Copy } from './automation-copy';
 import { OwnSwitch, type SwitchKey } from './automation-model';
 import { useSaveMessageSwitch } from './message-switches-api';
+import { TRACK } from './switch-row';
 
 /** Where each switch is saved: its own setting, or the plan feature behind the message (H-290). */
 function useToggle(target: SwitchKey) {
@@ -28,14 +29,20 @@ export function CardSwitch({
   target,
   on,
   title,
-}: Readonly<{ target: SwitchKey; on: boolean; title: string }>) {
+  words = Copy,
+}: Readonly<{
+  target: SwitchKey;
+  on: boolean;
+  title: string;
+  words?: { on: string; off: string };
+}>) {
   const { pending, toggle } = useToggle(target);
   return (
-    <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+    <label className="relative flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
       <input
         type="checkbox"
         role="switch"
-        className="size-5 accent-primary"
+        className="peer sr-only"
         aria-label={title}
         checked={on}
         disabled={pending}
@@ -43,7 +50,8 @@ export function CardSwitch({
           toggle(event.target.checked);
         }}
       />
-      {on ? Copy.on : Copy.off}
+      <span aria-hidden="true" className={TRACK} />
+      {on ? words.on : words.off}
     </label>
   );
 }

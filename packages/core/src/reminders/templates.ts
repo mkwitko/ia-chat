@@ -25,6 +25,11 @@ export interface MessageTemplate {
 /** H-106: the patient's tap arrives as this text. H-293: a reminder no longer offers to move. */
 export const REMINDER_BUTTONS = ['Confirmar'] as const;
 
+const REMINDER_BODY =
+  'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar.';
+const RISK_BODY =
+  'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar.';
+
 export const MessageTemplates = {
   confirmation: {
     name: 'agendamento_confirmado',
@@ -34,25 +39,25 @@ export const MessageTemplates = {
   reminder: {
     name: 'lembrete_agendamento',
     language: TEMPLATE_LANGUAGE,
-    body: 'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar.',
+    body: REMINDER_BODY,
   },
-  /** H-106: same reminder, with a button instead of a typed word. */
+  /** H-106: same reminder, with a button. H-293: same text, since the professional edits one. */
   reminderButtons: {
     name: 'lembrete_agendamento_botoes',
     language: TEMPLATE_LANGUAGE,
-    body: 'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Toque no botão para confirmar.',
+    body: REMINDER_BODY,
     buttons: REMINDER_BUTTONS,
   },
   /** H-105: the extra reminder for a booking at risk of a no-show; asks for an explicit reply. */
   riskReminder: {
     name: 'lembrete_confirmacao_reforcado',
     language: TEMPLATE_LANGUAGE,
-    body: 'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar.',
+    body: RISK_BODY,
   },
   riskReminderButtons: {
     name: 'lembrete_confirmacao_reforcado_botoes',
     language: TEMPLATE_LANGUAGE,
-    body: 'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Toque no botão para confirmar.',
+    body: RISK_BODY,
     buttons: REMINDER_BUTTONS,
   },
   reminderNear: {

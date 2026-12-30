@@ -32,7 +32,8 @@ export type TemplateKind = (typeof TemplateKind)[keyof typeof TemplateKind];
 export interface TemplateVariant {
   /** The name created at signup; versions are named from it. */
   baseName: string;
-  /** Added by the system after the professional's text (how to answer, opt-out). */
+  /** Added by the system after the professional's text (the opt-out). H-293: how to answer is
+   * part of the text, so the professional can change it. */
   suffix: string;
   source: MessageTemplate;
 }
@@ -40,10 +41,6 @@ export interface TemplateVariant {
 const { service, date, time, place, name, business } = AutoPlaceholder;
 const APPOINTMENT_ORDER: readonly AutoPlaceholder[] = [service, date, time, place];
 
-const answerSuffix = (template: MessageTemplate) => {
-  const [, tail] = template.body.split('. Local: {{4}}.');
-  return tail ?? '';
-};
 const variant = (source: MessageTemplate, suffix: string): TemplateVariant => ({
   baseName: source.name,
   suffix,
@@ -66,18 +63,15 @@ export const TEMPLATE_KINDS: Record<
   reminder: {
     order: APPOINTMENT_ORDER,
     variants: [
-      variant(MessageTemplates.reminder, answerSuffix(MessageTemplates.reminder)),
-      variant(MessageTemplates.reminderButtons, answerSuffix(MessageTemplates.reminderButtons)),
+      variant(MessageTemplates.reminder, ''),
+      variant(MessageTemplates.reminderButtons, ''),
     ],
   },
   riskReminder: {
     order: APPOINTMENT_ORDER,
     variants: [
-      variant(MessageTemplates.riskReminder, answerSuffix(MessageTemplates.riskReminder)),
-      variant(
-        MessageTemplates.riskReminderButtons,
-        answerSuffix(MessageTemplates.riskReminderButtons),
-      ),
+      variant(MessageTemplates.riskReminder, ''),
+      variant(MessageTemplates.riskReminderButtons, ''),
     ],
   },
   returnAlert: {

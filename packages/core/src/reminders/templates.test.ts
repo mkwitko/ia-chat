@@ -32,10 +32,7 @@ describe('templates', () => {
       MessageTemplates.reminderButtons,
     );
     expect(templateFor(PlannedKind.riskReminder, 0).template).toBe(MessageTemplates.riskReminder);
-    expect(templateFor(PlannedKind.riskReminder, 0, true).template.buttons).toEqual([
-      'Confirmar',
-      'Remarcar',
-    ]);
+    expect(templateFor(PlannedKind.riskReminder, 0, true).template.buttons).toEqual(['Confirmar']);
     expect(templateFor(PlannedKind.confirmation, 0, true).template.buttons).toBeUndefined();
   });
 });

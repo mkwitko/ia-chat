@@ -52,6 +52,7 @@ export const TemplateCopy = defineMessages({
     problems: PROBLEMS,
     errors: ERRORS,
     rejectedFallback: 'o WhatsApp não explicou o motivo',
+    newer: 'Texto novo, que você enviou',
     keepsSending: 'A versão aprovada continua sendo enviada enquanto isso.',
     edit: 'Editar texto',
     editOf: (label: string) => `Editar o texto de ${label}`,

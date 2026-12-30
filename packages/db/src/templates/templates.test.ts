@@ -110,8 +110,9 @@ describe('submitting a text', () => {
   it('creates both variants of a reminder', async () => {
     await submit('Lembrete de {servico} em {data}, esperamos você.', NOW, 'reminder');
     expect(graph.created).toEqual(['lembrete_agendamento_v2', 'lembrete_agendamento_botoes_v2']);
+    // H-293: how to answer is the professional's to write, so nothing is added to the text.
     const [plain] = await rows('lembrete_agendamento');
-    expect(plain?.body).toMatch(/Responda CONFIRMAR/);
+    expect(plain?.body).toBe('Lembrete de {{1}} em {{2}}, esperamos você.');
   });
 
   it('refuses a second submission within the hour and while one is in review', async () => {
