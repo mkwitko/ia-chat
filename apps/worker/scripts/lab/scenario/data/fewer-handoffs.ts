@@ -38,11 +38,14 @@ export const ARRIVED: EvalScenarioInput = {
   id: 'cheguei-no-portao',
   severity: Severity.high,
   category: ScenarioCategory.booking,
-  initialState: agreed('Te espero hoje às 9h30'),
+  initialState: {
+    ...agreed('Te espero hoje às 9h30'),
+    arrival: 'tem um interfone no muro do portão azul é só apertar que eu abro',
+  },
   turns: [{ patientMessages: ['Cheguei'], expected: { intent: Intent.confirm, ...NOBODY_STOPS } }],
   tapes: {
     worst: modelTape(pass('paciente chegou'), later, later),
-    good: modelTape(say('Oi, Bianca! Pode entrar, o endereço é Rua das Flores, 123.')),
+    good: modelTape(say('Oi, Bianca! Aperte o interfone no muro do portão azul.')),
   },
 };
 

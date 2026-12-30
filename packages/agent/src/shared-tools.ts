@@ -106,7 +106,7 @@ export const HANDOFF_ABSENCE = {
 export const HANDOFF_ON_ARRIVAL = {
   erro: 'pessoa_chegou',
   instrucao:
-    'Não passe a conversa: o profissional já recebe um aviso da chegada. Responda agora com o endereço e a orientação de chegada do perfil, sem dizer que responde depois.',
+    'Não passe a conversa: o profissional já recebe um aviso da chegada. Responda agora como a pessoa entra (a orientação de chegada do perfil: campainha, portão, sala) e, se ajudar, o endereço, sem dizer que responde depois.',
 } as const;
 
 /** H-191: a handoff whose reason is a placeholder ("Não aplicável") was no real handoff: the model

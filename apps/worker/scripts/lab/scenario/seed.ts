@@ -80,6 +80,8 @@ export async function seedInitial(
     const refs = new Map<string, string>();
     if (initial.offerNearVisits)
       await tx.tenant.update({ where: { id: seeded.tenantId }, data: { offerNearVisits: true } });
+    if (initial.arrival)
+      await tx.location.updateMany({ data: { arrivalInstructions: initial.arrival } });
     if (initial.lateMove) await allowLateMove(tx, seeded.tenantId, initial.lateMove);
     if (initial.patient.marked)
       await tx.contact.updateMany({

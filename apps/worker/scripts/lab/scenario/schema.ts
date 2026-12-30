@@ -115,6 +115,8 @@ export const initialStateSchema = z.strictObject({
   earlier: z.array(z.strictObject({ from: z.enum(Said), text: z.string().min(1) })).default([]),
   /** H-274: the owner turned on "Juntar com os horários já marcados". */
   offerNearVisits: z.boolean().default(false),
+  /** H-301: how to get in, as the professional wrote it; default: the lab clinic's. */
+  arrival: z.string().min(1).optional(),
   /** H-301: what the clinic allows once the notice to move has passed. */
   lateMove: z.enum(LateMove).optional(),
   /** H-263: when the first message arrives; default: the lab clinic's Monday morning. */
