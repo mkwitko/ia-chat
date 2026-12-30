@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils';
 import { shortTime } from './conversation-row';
 import {
   Author,
-  Control,
   MediaState,
   type ConversationDetail,
   type ControlEvent,
@@ -17,19 +16,11 @@ import { LearnCopy } from './learn-copy';
 import type { LearnTarget } from './learn-api';
 import { MessageMedia } from './message-media';
 import { RescheduleNotice, type ChatRescheduleView } from './chat-reschedule';
-import { PersonalCopy, PersonalSuggestion } from './personal-contact';
+import { EventLine } from './event-line';
 import { AuthorCopy, ConversationCopy as Copy, TypePreview } from './inbox-copy';
 
 // Spec 10, "Conversa": authorship by label and position, never by color alone (RN-55).
 
-const Reason = {
-  ownerEcho: 'owner_echo',
-  agentHandoff: 'agent_handoff',
-  safety: 'safety',
-  system: 'system',
-  personal: 'personal',
-  looksPersonal: 'looks_personal',
-} as const;
 const AUDIO = 'audio';
 const Kind = { message: 'message', event: 'event', move: 'move' } as const;
 
@@ -52,32 +43,6 @@ function entriesOf({ messages, events, reschedules }: Sources): Entry[] {
 function keyOf(entry: Entry): string {
   if (entry.kind === Kind.message) return entry.message.id;
   return entry.kind === Kind.move ? entry.move.id : `event-${entry.at}`;
-}
-
-function eventText({ to, reason }: ControlEvent): string {
-  if (to === Control.ai) return Copy.gaveBack;
-  if (reason === Reason.ownerEcho) return Copy.ownerEcho;
-  if (reason === Reason.agentHandoff) return Copy.handoff;
-  if (reason === Reason.safety) return Copy.safety;
-  if (reason === Reason.system) return Copy.botLoop;
-  if (reason === Reason.personal) return PersonalCopy.event;
-  return Copy.tookOver;
-}
-
-interface EventLineProps {
-  event: ControlEvent;
-  conversationId: string;
-  personal: boolean;
-}
-
-function EventLine({ event, conversationId, personal }: Readonly<EventLineProps>) {
-  if (event.reason === Reason.looksPersonal)
-    return personal ? null : <PersonalSuggestion conversationId={conversationId} />;
-  return (
-    <p className="justify-self-center rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground">
-      {eventText(event)} às {shortTime(event.at)}
-    </p>
-  );
 }
 
 function EmptyTimeline() {

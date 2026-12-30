@@ -1,3 +1,4 @@
+import { noteClientUpset, notePersonalSuggestion, type Tx } from '@app/db';
 import { NotifyReason } from '../notify/reasons.ts';
 import {
   ReminderKind,
@@ -6,6 +7,12 @@ import {
   type TurnJob,
   type TurnReply,
 } from './turn-types.ts';
+
+/** The assistant answered and goes on: nothing waits for the professional. */
+const NO_REMINDER: ReadonlySet<NotifyReason> = new Set([
+  NotifyReason.looksPersonal,
+  NotifyReason.clientUpset,
+]);
 
 /** After the commit, so a notice never announces an answer that was discarded. */
 export async function notifyProfessional(input: {
@@ -20,7 +27,7 @@ export async function notifyProfessional(input: {
   if (!reason) return;
   const { tenantId, conversationId } = job;
   deps.notify?.({ tenantId, conversationId, reason });
-  if (reason === NotifyReason.looksPersonal) return;
+  if (NO_REMINDER.has(reason)) return;
   // Nobody answers a handoff or approves a draft: the reminder jobs ask again later.
   const kind = reason === NotifyReason.draftPending ? ReminderKind.draft : ReminderKind.handoff;
   await deps.scheduleReminder?.({ tenantId, conversationId, turnId, kind });
@@ -29,6 +36,13 @@ export async function notifyProfessional(input: {
 function noticeReason(outcome: TurnOutcome, reply: TurnReply | null): NotifyReason | null {
   if (outcome === TurnOutcome.draft) return NotifyReason.draftPending;
   if (outcome !== TurnOutcome.sent || !reply) return null;
-  if (!reply.handoff) return reply.looksPersonal ? NotifyReason.looksPersonal : null;
-  return reply.urgent ? NotifyReason.urgency : NotifyReason.handoff;
+  if (reply.handoff) return reply.urgent ? NotifyReason.urgency : NotifyReason.handoff;
+  if (reply.looksPersonal) return NotifyReason.looksPersonal;
+  return reply.upset ? NotifyReason.clientUpset : null;
+}
+
+/** What the professional was told about stays marked in the conversation (H-270, H-299). */
+export async function noteSigns(tx: Tx, job: TurnJob, reply: TurnReply): Promise<void> {
+  if (reply.looksPersonal) await notePersonalSuggestion(tx, job);
+  if (reply.upset) await noteClientUpset(tx, job);
 }

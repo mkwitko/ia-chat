@@ -120,6 +120,7 @@ model Conversation {
   aiUsages          AiUsage[]          @relation("AiUsage_conversation")
   answerRatings     AnswerRating[]     @relation("AnswerRating_conversation")
   qualityReviews    QualityReview[]    @relation("QualityReview_conversation")
+  scores            ConversationScore[] @relation("ConversationScore_conversation")
   journeyEvents     JourneyEvent[]     @relation("JourneyEvent_conversation")
 
   @@unique([tenantId, id])

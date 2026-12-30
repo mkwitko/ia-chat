@@ -78,3 +78,29 @@ model QualityReview {
   @@unique([tenantId, reviewDay, conversationId])
   @@map("quality_reviews")
 }
+
+/// H-299: what Jev found wrong in a conversation. The names match `ConversationProblem` in @app/ai.
+enum ConversationProblem {
+  ignored
+  repeated
+  misunderstood
+  upset
+}
+
+/// H-299: the daily score (0 to 10) of a conversation the assistant answered. No text.
+model ConversationScore {
+  id             String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId       String                @map("tenant_id") @db.Uuid
+  conversationId String                @map("conversation_id") @db.Uuid
+  /// The local day scored (the day before the run).
+  day            DateTime              @db.Date
+  score          Int                   @db.SmallInt
+  problems       ConversationProblem[] @default([])
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  conversation Conversation @relation("ConversationScore_conversation", fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, day, conversationId])
+  @@map("conversation_scores")
+}

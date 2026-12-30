@@ -82,6 +82,9 @@ export const WEEKLY_REPORT_QUEUE: QueueDefinition = { name: 'report.weekly' };
 /** H-79: Monday sweep of the tenants the operator turned on; the judge grades last week's conversations. */
 export const QUALITY_REVIEW_QUEUE: QueueDefinition = { name: 'report.quality_review' };
 
+/** H-299: every morning, the score of yesterday's conversations. */
+export const CONVERSATION_SCORE_QUEUE: QueueDefinition = { name: 'report.conversation_score' };
+
 /** E-09b (RF-29): every 5 minutes, checks each QR code session against the WAHA gateway. */
 export const SESSION_HEALTH_QUEUE: QueueDefinition = { name: 'channel.session_health' };
 
@@ -128,6 +131,7 @@ export const QUEUES: readonly QueueDefinition[] = [
   WEEKLY_REPORT_QUEUE,
   SESSION_HEALTH_QUEUE,
   QUALITY_REVIEW_QUEUE,
+  CONVERSATION_SCORE_QUEUE,
   CALENDAR_RECONCILE_QUEUE,
   DIAGNOSIS_QUEUE,
   CALENDAR_AUDIT_QUEUE,

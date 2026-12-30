@@ -52,6 +52,8 @@ export interface TurnReply {
   urgent?: boolean;
   /** H-270: probably not a patient; the professional is asked to mark it as personal. */
   looksPersonal?: boolean;
+  /** H-299: the client sounds unhappy; the professional is told, once a day at most. */
+  upset?: boolean;
   /** H-59: the answer failed the output checks twice (counted in the quality report). */
   validationBlocked?: boolean;
   /** H-253: names of the checks it failed (blocking or advisory), never the text. */
