@@ -48,4 +48,5 @@ export const everWrote = (
 export const PLAIN_FIXED: ReadonlySet<string> = new Set([
   AgentCopy.unsupported,
   AgentCopy.mediaUnavailable,
+  AgentCopy.optOutQuestion, // H-296
 ]);

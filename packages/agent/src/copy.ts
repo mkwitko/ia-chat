@@ -67,6 +67,9 @@ export const AgentCopy = {
       : 'Recebemos sua mensagem. O profissional vai responder assim que puder.',
   optOutConfirmation:
     'Pronto, você não vai mais receber mensagens automáticas daqui. Se precisar de algo, é só escrever.',
+  /** H-296: the words asked to stop but not in a way the code records; the person confirms. */
+  optOutQuestion:
+    'Você quer parar de receber as nossas mensagens automáticas? Se sim, responda PARAR. Se eu entendi errado, me diga como posso ajudar.',
   optInConfirmation:
     'Pronto, você volta a receber nossas mensagens. Se quiser parar de novo, é só dizer "parar".',
   /** Fixed text for the model to relay (RF-14); the date is computed, never written by the model. */

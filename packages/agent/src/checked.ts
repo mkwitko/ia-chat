@@ -2,21 +2,17 @@ import {
   checkReply,
   conversationBlocks,
   factsFromToolOutputs,
-  JUDGE_QUESTIONS,
-  JUDGE_THRESHOLDS,
-  JudgeKind,
-  JudgeQuestionId,
   Task,
-  Violation,
+  type Violation,
   type AiGateway,
   type GenerateResult,
   type ReplyCheck,
   type ToolOutput,
 } from '@app/ai';
-import { Sensitivity } from '@app/core';
 import type { ModelMessage, ToolSet } from 'ai';
 import { buildLedger, replyRules } from './evidence-builder.ts';
 import type { AgentInput } from './input.ts';
+import { judgedViolations } from './judged-reply.ts';
 import { VIOLATION_TEXT } from './violation-text.ts';
 
 // Spec 04, "Validação da saída": check, retry once with the correction, then give up
@@ -94,7 +90,7 @@ async function attempt(call: CheckedCall, previous: readonly Violation[]) {
     messages: input.history,
     tools,
   });
-  const report = await check(gateway, { turn, input, result });
+  const report = await check(gateway, { turn, input, result, retry: previous.length > 0 });
   if (report.blocking.length)
     call.onBlockedDraft?.({
       text: result.text,
@@ -109,10 +105,17 @@ async function attempt(call: CheckedCall, previous: readonly Violation[]) {
   };
 }
 
-/** H-144: blocking comes from the form checks and the claims; Jev adds clinical conduct. */
+interface Reviewed {
+  turn: CheckedCall['turn'];
+  input: AgentInput;
+  result: GenerateResult;
+  retry: boolean;
+}
+
+/** H-144: blocking comes from the form checks and the claims; Jev reads what they let through. */
 async function check(
   gateway: AiGateway,
-  { turn, input, result }: { turn: CheckedCall['turn']; input: AgentInput; result: GenerateResult },
+  { turn, input, result, retry }: Reviewed,
 ): Promise<ReplyCheck> {
   const outputs = toolOutputsOf(result.messages);
   const ledger = buildLedger(input, {
@@ -121,20 +124,13 @@ async function check(
     toolText: JSON.stringify(outputs),
   });
   const report = checkReply(result.text, replyRules(input, ledger));
-  if (report.blocking.length || input.profile.sensitivity !== Sensitivity.health) return report;
-  const { clinical } = await gateway.judge(turn, {
-    state: { resposta_da_recepcao: result.text },
-    questions: { clinical: JUDGE_QUESTIONS[JudgeQuestionId.clinicalAdvice] },
-  });
-  const advice =
-    clinical?.kind === JudgeKind.noul &&
-    clinical.probability >= JUDGE_THRESHOLDS[JudgeQuestionId.clinicalAdvice];
-  if (!advice) return report;
-  const clinicalConduct = [Violation.clinicalConduct];
+  if (report.blocking.length) return report;
+  const tools = outputs.map(({ tool }) => tool);
+  const judged = await judgedViolations(gateway, { turn, input, text: result.text, tools, retry });
   return {
     ...report,
-    violations: [...report.violations, ...clinicalConduct],
-    blocking: [...report.blocking, ...clinicalConduct],
+    violations: [...report.violations, ...judged],
+    blocking: judged,
   };
 }
 

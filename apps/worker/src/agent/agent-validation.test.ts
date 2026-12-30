@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { agentWith, conversation, db, scripted, turnOf } from './agent-fixtures.ts';
 import { AgentCopy } from '@app/agent';
+import { JudgeQuestionId } from '@app/ai';
 
 afterAll(() => db.client.$disconnect());
 
@@ -29,9 +30,9 @@ describe('output validation in the turn (E-14)', () => {
       { text: 'Evite pegar peso esses dias.' },
       { text: 'O Dr. Rafael avalia isso na consulta.' },
     ]);
-    const reply = await agentWith(fake.model, { judge: { clinical: 0.92 } })(
-      turnOf(scope, ['minhas costas doem']),
-    );
+    const reply = await agentWith(fake.model, {
+      judge: { [JudgeQuestionId.clinicalAdvice]: 0.92 },
+    })(turnOf(scope, ['minhas costas doem']));
     expect(fake.prompts).toHaveLength(2);
     expect(reply).toMatchObject({ handoff: true }); // Jev still says clinical on the retry in this fake
   });
@@ -47,6 +48,42 @@ describe('output validation in the turn (E-14)', () => {
       handoff: true,
     });
     expect(fake.prompts).toHaveLength(0);
+  });
+
+  it('answers again, once, when Jev sees a question left out, and never hands off for it (H-296)', async () => {
+    const asked = 'quanto custa? e aceita cartão?';
+    const scope = await conversation({ answered: true, patientSays: asked });
+    const again = 'A avaliação custa R$ 180,00. Sobre cartão, não sei dizer.';
+    const fake = scripted([{ text: 'A avaliação custa R$ 180,00.' }, { text: again }]);
+    const reply = await agentWith(fake.model, { judge: { [JudgeQuestionId.leftOut]: 0.9 } })(
+      turnOf(scope, [asked]),
+    );
+    expect(reply).toMatchObject({ text: again, handoff: false });
+    expect(JSON.stringify(fake.prompts[1])).toContain('deixou sem resposta uma pergunta');
+    expect(fake.prompts).toHaveLength(2);
+  });
+
+  it('makes a promise of a later answer true: twice without the tool, it hands off (H-296)', async () => {
+    const scope = await conversation({ answered: true });
+    const fake = scripted([{ text: 'Vejo isso e te aviso.' }, { text: 'Já te falo sobre isso.' }]);
+    const reply = await agentWith(fake.model, { judge: { [JudgeQuestionId.promisedLater]: 0.9 } })(
+      turnOf(scope, ['aceita meu convênio?']),
+    );
+    expect(reply).toMatchObject({ handoff: true });
+  });
+
+  it('asks back when Jev reads a request to stop the messages, and records nothing (H-296)', async () => {
+    const scope = await conversation({ answered: true });
+    const fake = scripted([]);
+    const reply = await agentWith(fake.model, { judge: { optOut: 0.9 } })(
+      turnOf(scope, ['me tira desse cadastro de mensagens']),
+    );
+    expect(reply).toMatchObject({ text: AgentCopy.optOutQuestion, handoff: false });
+    expect(fake.prompts).toHaveLength(0);
+    const contact = await db.withTenant(scope.tenantId, (tx) =>
+      tx.contact.findUniqueOrThrow({ where: { id: scope.contactId } }),
+    );
+    expect(contact.optOutAt).toBeNull();
   });
 
   it('goes on with the rules alone when Jev is down (fail-safe)', async () => {
