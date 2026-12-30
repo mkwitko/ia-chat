@@ -11,10 +11,13 @@ import {
   type EvalScenarioInput,
 } from '../schema.ts';
 import { AFTER_INVITATION, AFTER_REMINDER } from './after-reminder.ts';
+import { MARKED_CLIENT } from './marked-client.ts';
 import { AGREED_WITH_PROFESSIONAL, LATE_ON_FRIDAY } from './history.ts';
+import { COUPLE } from './couple.ts';
 import { JUST_BOOKED } from './just-booked.ts';
 import { PROFESSIONAL_IS_THE_CLIENT, QUOTED_OFFER, WORKING_THAT_WEEK } from './pilot-week.ts';
 import { RUNNING_LATE } from './running-late.ts';
+import { BESIDE_BOOKED } from './beside-booked.ts';
 import { HAND_BACK } from './handback.ts';
 import { PAY_LATER } from './pay-later.ts';
 import { modelTape, say, use } from './model-tape.ts';
@@ -187,9 +190,12 @@ export const BASIC_SCENARIOS = [
   AFTER_REMINDER,
   AGREED_WITH_PROFESSIONAL,
   LATE_ON_FRIDAY,
+  MARKED_CLIENT,
   RUNNING_LATE,
   JUST_BOOKED,
   WORKING_THAT_WEEK,
   PROFESSIONAL_IS_THE_CLIENT,
   QUOTED_OFFER,
+  COUPLE,
+  BESIDE_BOOKED,
 ];

@@ -16,6 +16,7 @@ export interface TemplateDraft {
   body: string;
   example: readonly string[];
   buttons?: readonly string[] | undefined;
+  marketing?: boolean | undefined;
 }
 
 export interface TemplateGraph {

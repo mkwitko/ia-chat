@@ -1,6 +1,7 @@
 import { AgendaToolName, ToolName } from '@app/agent';
 import { ActionKind } from '@app/ai';
 import { AppointmentStatus, ConversationControl, DayPeriod, JourneyEventKind } from '@app/db';
+import { ONE_PERSON } from '@app/core';
 import * as z from 'zod';
 import { labCellSchema } from '../cell.ts';
 import { tapeDataSchema } from '../tape.ts';
@@ -100,12 +101,20 @@ const appointmentSchema = z.strictObject({
 export const initialStateSchema = z.strictObject({
   /** Lab cell switches over the acting cell (auto, Pro). */
   clinic: labCellSchema.partial().default({}),
-  patient: z.strictObject({ name: z.string().nullable().default(null) }).default({ name: null }),
+  patient: z
+    .strictObject({
+      name: z.string().nullable().default(null),
+      /** H-283: a client from before the system, marked by the professional. */
+      marked: z.boolean().default(false),
+    })
+    .default({ name: null, marked: false }),
   appointments: z.array(appointmentSchema).default([]),
   /** H-247: what the system already sent here (a reminder, a waitlist offer), oldest first. */
   automaticMessages: z.array(z.string().min(1)).default([]),
   /** H-263: what was already said here before the first turn, oldest first. */
   earlier: z.array(z.strictObject({ from: z.enum(Said), text: z.string().min(1) })).default([]),
+  /** H-274: the owner turned on "Juntar com os horários já marcados". */
+  offerNearVisits: z.boolean().default(false),
   /** H-263: when the first message arrives; default: the lab clinic's Monday morning. */
   now: start.optional(),
 });
@@ -113,7 +122,16 @@ export type InitialState = z.infer<typeof initialStateSchema>;
 
 /** Only what is given is checked; each list is the whole of the patient's rows, in start order. */
 export const expectedStateSchema = z.strictObject({
-  appointments: z.array(z.strictObject({ start, status: z.enum(AppointmentStatus) })).optional(),
+  appointments: z
+    .array(
+      z.strictObject({
+        start,
+        status: z.enum(AppointmentStatus),
+        /** H-273: 2 for a couple in consecutive slots. */
+        people: z.int().default(ONE_PERSON),
+      }),
+    )
+    .optional(),
   contactName: z.string().nullable().optional(),
   control: z.enum(ConversationControl).optional(),
   /** Journey kinds the patient's events must include. */

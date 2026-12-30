@@ -2,7 +2,8 @@ import { useQueries } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { BookingCopy as Copy } from './agenda-copy';
-import { slotsQuery, type Slot } from './agenda-api';
+import type { Slot } from './agenda-api';
+import { slotsQuery, type SlotsOf } from './slots-api';
 import { dayTitle, stripDay } from './agenda-dates';
 import type { DayCounts } from './booking-model';
 
@@ -16,10 +17,9 @@ export const ofProfessional = (slots: readonly Slot[], professionalId?: string) 
  */
 export function useDayCounts(
   days: readonly string[],
-  serviceId: string,
-  professionalId?: string,
+  { professionalId, ...of }: Omit<SlotsOf, 'day'> & { professionalId?: string | undefined },
 ): DayCounts {
-  const results = useQueries({ queries: days.map((day) => slotsQuery(day, serviceId)) });
+  const results = useQueries({ queries: days.map((day) => slotsQuery({ day, ...of })) });
   return new Map(
     days.map((day, index) => {
       const result = results[index];

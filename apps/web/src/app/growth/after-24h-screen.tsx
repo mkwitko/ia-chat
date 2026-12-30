@@ -8,7 +8,7 @@ import { LoadError } from '../inbox/query-states';
 import { EditorScreen } from '../screens/editor-screen';
 import { notifySaveError } from '../setup/feedback';
 import { AutoMessageCopy as Copy } from './auto-message-copy';
-import { useAutoMessages, type AutoMessageView } from './auto-messages-api';
+import { useAutoMessages } from './auto-messages-api';
 import { GrowthCopy } from './growth-copy';
 import {
   useCancelTemplate,
@@ -19,7 +19,14 @@ import {
 } from './template-api';
 import { TemplateCopy } from './template-copy';
 import { TemplateEditor } from './template-editor';
-import { canCancel, canReset, chipsOf, ChipTone } from './template-model';
+import {
+  canCancel,
+  canReset,
+  chipsOf,
+  ChipTone,
+  hasApproved,
+  REACTIVATION,
+} from './template-model';
 
 const LABELS: Record<string, string> = Copy.labels;
 const WHEN: Record<string, string> = Copy.after24.when;
@@ -55,19 +62,25 @@ export function After24hScreen() {
       )}
       {query.data && templates.data?.available && (
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {query.data.messages.map((message) => (
-            <Template key={message.kind} message={message} templates={templates.data} />
-          ))}
+          {query.data.messages
+            .filter((message) => message.commonKind === null)
+            .map((message) => (
+              <Template key={message.kind} message={message} templates={templates.data} />
+            ))}
+          <Template message={REACTIVATION_ITEM} templates={templates.data} />
         </ul>
       )}
     </EditorScreen>
   );
 }
 
+/** H-290: it has no text inside the 24 h, so it is not among the automatic messages. */
+const REACTIVATION_ITEM = { kind: REACTIVATION, buttons: null };
+
 function Template({
   message,
   templates,
-}: Readonly<{ message: AutoMessageView; templates: TemplatesView }>) {
+}: Readonly<{ message: Pick<TemplateMessage, 'kind' | 'buttons'>; templates: TemplatesView }>) {
   const editable = templates.messages.find((item) => item.kind === message.kind);
   return (
     <li className="grid content-start gap-3 rounded-2xl bg-card p-5 shadow-card">
@@ -133,7 +146,7 @@ function Chips({ message }: Readonly<{ message: TemplateMessage }>) {
           </li>
         ))}
       </ul>
-      {message.attempt && (
+      {message.attempt && hasApproved(message) && (
         <p className="text-sm text-muted-foreground">{TemplateCopy.keepsSending}</p>
       )}
     </div>

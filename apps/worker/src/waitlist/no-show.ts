@@ -1,4 +1,4 @@
-import { Feature, MS_PER_DAY } from '@app/core';
+import { AutoMessageKind, Feature, MS_PER_DAY } from '@app/core';
 import {
   AppointmentStatus,
   Prisma,
@@ -7,7 +7,7 @@ import {
   type Tx,
 } from '@app/db';
 import { NotifyReason } from '../notify/index.ts';
-import { WaitlistCopy } from './copy.ts';
+import { autoText } from './auto-text.ts';
 import type { WaitlistDeps } from './offer-sweep.ts';
 import { ProactiveOutcome, sendProactive, tellsProfessional } from './proactive.ts';
 import { forEachTenantWith, inSendingHours, isolated } from './tenants.ts';
@@ -82,14 +82,11 @@ async function followUp(tx: Tx, { deps, tenantId, appointmentId }: FollowUp) {
       },
     });
   if (misses > 1) return ledger(ScheduledMessageState.cancelled, null).then(() => null);
-  const { timezone } = await tx.tenant.findUniqueOrThrow({
-    where: { id: tenantId },
-    select: { timezone: true },
-  });
-  const text = WaitlistCopy.noShow({
-    ...appointment,
-    serviceName: appointment.service.name,
-    timezone,
+  const text = await autoText(tx, {
+    kind: AutoMessageKind.noShow,
+    tenantId,
+    contactId,
+    slot: { serviceName: appointment.service.name, startsAt: appointment.startsAt },
   });
   const result = await sendProactive(tx, {
     message: { tenantId, contactId, text, now: deps.now },

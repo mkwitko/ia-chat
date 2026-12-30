@@ -1,4 +1,4 @@
-import type { Interval } from '@app/core';
+import type { NearSlot } from '@app/core';
 import type { Tx } from '../index.ts';
 import { slotsIn, type SlotWindow } from './availability.ts';
 
@@ -34,7 +34,7 @@ export function performersOf(
   });
 }
 
-export interface ProfessionalSlot extends Interval {
+export interface ProfessionalSlot extends NearSlot {
   professionalId: string;
   professionalName: string;
 }
@@ -54,8 +54,16 @@ export async function slotsAcross(tx: Tx, window: AcrossWindow): Promise<Profess
       })),
     ),
   );
-  return lists.flat().sort((a, b) => a.start.getTime() - b.start.getTime());
+  return lists
+    .flat()
+    .filter((slot) => !isSameVisit(slot, rest.moving))
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
 }
+
+/** H-292: the time the visit already has is no new time for it. */
+const isSameVisit = (slot: ProfessionalSlot, moving: SlotWindow['moving']): boolean =>
+  slot.professionalId === moving?.professionalId &&
+  slot.start.getTime() === moving.startsAt.getTime();
 
 const plain = (text: string): string =>
   text

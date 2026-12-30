@@ -196,6 +196,8 @@ export const PushCopy = defineMessages({
     denied:
       'O navegador bloqueou as notificações. Libere nas configurações do site e tente de novo.',
     failed: 'Não foi possível ativar as notificações agora.',
+    failedHint:
+      'O navegador recusou o cadastro. Feche e abra o navegador e tente de novo. Se continuar, fale com a gente em Ajuda.',
   },
   [Locale.enUS]: {},
 });

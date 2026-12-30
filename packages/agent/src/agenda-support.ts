@@ -1,4 +1,4 @@
-import { toLocalIso } from '@app/core';
+import { ONE_PERSON, TWO_PEOPLE, toLocalIso } from '@app/core';
 import {
   AgendaError,
   findProfessional,
@@ -72,7 +72,7 @@ export interface Gate {
 }
 
 export type GateResult =
-  { ok: false; error: string } | { ok: true; professionalId: string | undefined };
+  { ok: false; error: string } | { ok: true; professionalId: string | undefined; people: number };
 
 /**
  * The code, not the model, enforces the confirmation: the patient said yes (the model's flag)
@@ -91,7 +91,11 @@ export async function confirmedSlot(context: OfferContext, gate: Gate): Promise<
     }),
   );
   if (!offer) return { ok: false, error: ToolError.notOffered };
-  return { ok: true, professionalId: gate.professionalId ?? offer.professionalId };
+  return {
+    ok: true,
+    professionalId: gate.professionalId ?? offer.professionalId,
+    people: offer.people ?? ONE_PERSON,
+  };
 }
 
 export const professionalArg = z
@@ -99,6 +103,16 @@ export const professionalArg = z
   .min(1)
   .optional()
   .describe('nome do profissional, só se o cliente pediu um');
+
+/** H-273: "para mim e minha esposa". */
+export const forTwoArg = z
+  .boolean()
+  .optional()
+  .describe(
+    'true quando o horário é para duas pessoas juntas (casal, mãe e filho): são dois horários seguidos, um para cada pessoa',
+  );
+
+export const peopleOf = (forTwo: boolean | undefined): number => (forTwo ? TWO_PEOPLE : ONE_PERSON);
 
 export type Wanted =
   | { ok: true; id: string | undefined }
@@ -143,6 +157,7 @@ export function appointmentOutput(view: AppointmentView, timezone: string) {
     servico: view.serviceName,
     ...(view.professionalName ? { profissional: view.professionalName } : {}),
     status: view.status,
+    ...(view.people > ONE_PERSON ? { pessoas: view.people } : {}),
     ...slotOutput({ start: view.startsAt, end: view.endsAt }, timezone),
   };
 }

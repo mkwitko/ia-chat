@@ -1,4 +1,6 @@
+import { captureException } from '@sentry/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { registerServiceWorker } from '../pwa';
 import { api } from './api';
 
 // Web Push of the panel (spec 10, "Notificações"). The server keeps the subscription;
@@ -53,6 +55,29 @@ export function usePushState() {
   return useQuery({ queryKey: KEY, queryFn: readState, retry: false });
 }
 
+/**
+ * A browser can refuse to subscribe with permission granted (a stale worker or subscription). Once,
+ * start clean and try again; a second refusal goes to Sentry, where its reason can be read.
+ */
+export async function subscribeBrowser(
+  options: PushSubscriptionOptionsInit,
+): Promise<PushSubscription> {
+  const registration = await navigator.serviceWorker.ready;
+  try {
+    return await registration.pushManager.subscribe(options);
+  } catch {
+    const stale = await registration.pushManager.getSubscription();
+    await stale?.unsubscribe();
+    await registration.unregister();
+    registerServiceWorker();
+    const fresh = await navigator.serviceWorker.ready;
+    return fresh.pushManager.subscribe(options).catch((error: unknown) => {
+      captureException(error);
+      throw error;
+    });
+  }
+}
+
 /** Asks permission, subscribes this browser and tells the server. Returns false when refused. */
 export function usePushSubscribe() {
   const client = useQueryClient();
@@ -63,8 +88,7 @@ export function usePushSubscribe() {
       await client.invalidateQueries({ queryKey: KEY });
       return false;
     }
-    const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.subscribe({
+    const subscription = await subscribeBrowser({
       userVisibleOnly: true,
       applicationServerKey: keyBytes(publicKey),
     });

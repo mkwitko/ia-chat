@@ -1,5 +1,4 @@
-import { useActiveRole } from '@/lib/active-role';
-import { Bell, CreditCard, Gauge, Gift, MessageSquareText } from 'lucide-react';
+import { Bell, CreditCard, Gauge, Gift } from 'lucide-react';
 import { Route } from '@/routes';
 import { useBilling, type Billing } from '../billing/billing-api';
 import { StatusCopy } from '../clinic/clinic-copy';
@@ -7,8 +6,6 @@ import { summaryOf, TopicStatus, type TopicSummary } from '../clinic/clinic-mode
 import type { SummaryItem } from '../screens/summary-list';
 import { HelpArticle } from '../screens/screen-help';
 import { SummaryScreen } from '../screens/summary-screen';
-import { TeamRole } from '../team/team-copy';
-import { ConfigTextCopy } from '../config-text/config-text-copy';
 import { useUsage } from '../usage/usage-api';
 import { AccountCopy as Copy } from './account-copy';
 
@@ -31,14 +28,6 @@ const STATIC: readonly SummaryItem[] = [
     verb: StatusCopy.open,
   },
 ];
-
-/** H-109: change the settings by saying it; the owner's, like the plan. */
-const CONFIG_TEXT_ITEM: SummaryItem = {
-  label: ConfigTextCopy.title,
-  to: Route.configText,
-  icon: MessageSquareText,
-  summary: { value: ConfigTextCopy.hint },
-};
 
 type BillingFacts = Pick<
   Billing,
@@ -67,7 +56,6 @@ export function billingSummary(billing: BillingFacts): TopicSummary {
 export function AccountScreen() {
   const usage = useUsage();
   const billing = useBilling();
-  const owner = useActiveRole() === TeamRole.owner;
   const items: SummaryItem[] = [
     {
       label: Copy.usage,
@@ -85,7 +73,6 @@ export function AccountScreen() {
       summary: summaryOf(billing, billingSummary),
       verb: StatusCopy.open,
     },
-    ...(owner ? [CONFIG_TEXT_ITEM] : []),
     ...STATIC,
   ];
   return (

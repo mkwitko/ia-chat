@@ -70,7 +70,8 @@ interface WhenProps {
 /** Day strip with the free slots per day, then the chosen day's slots. */
 function WhenFields({ form, timezone, clicked }: Readonly<WhenProps>) {
   const days = stripDays(dayOf(new Date().toISOString(), timezone), clicked);
-  const counts = useDayCounts(days, form.service.id, form.professionalId);
+  const { professionalId, movingId: moving } = form;
+  const counts = useDayCounts(days, { serviceId: form.service.id, professionalId, moving });
   const day = form.day.value ?? firstDayWithSlots(days, counts, clicked);
   const loaded = [...counts.values()].every((count) => count !== undefined);
   return (
@@ -82,7 +83,8 @@ function WhenFields({ form, timezone, clicked }: Readonly<WhenProps>) {
           <SlotPicker
             day={day}
             serviceId={form.service.id}
-            professionalId={form.professionalId}
+            professionalId={professionalId}
+            moving={moving}
             timezone={timezone}
             value={form.slot.value}
             onChange={form.slot.set}

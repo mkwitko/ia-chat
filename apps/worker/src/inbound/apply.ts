@@ -104,7 +104,7 @@ async function applyOne(tx: Tx, { tenantId, channelId, event, result }: ApplyOne
     return;
   }
   if (event.kind === InboundKind.deleted) {
-    await markDeleted(tx, { channelId, event });
+    result.turns.push(...(await markDeleted(tx, { channelId, event })));
     return;
   }
   if (event.kind !== InboundKind.status) {

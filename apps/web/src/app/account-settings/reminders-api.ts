@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { notifyError } from '@/lib/notify';
+import { SWITCHES_KEY } from '../growth/message-switches-api';
 import { NotificationsCopy as Copy } from './notifications-copy';
 
 // Mirrors apps/api/src/notifications/reminder-routes.ts (the web does not import server code).
@@ -25,7 +26,11 @@ export function useSaveReminders() {
   return useMutation({
     mutationFn: (offsetsMinutes: number[]) =>
       api<RemindersView>(PATH, { method: PUT, body: { offsetsMinutes } }),
-    onSuccess: (data) => client.setQueryData(KEY, data),
+    onSuccess: async (data) => {
+      client.setQueryData(KEY, data);
+      // H-290: a time chosen turns the reminders on.
+      await client.invalidateQueries({ queryKey: SWITCHES_KEY });
+    },
     onError: () => notifyError(Copy.failed),
   });
 }

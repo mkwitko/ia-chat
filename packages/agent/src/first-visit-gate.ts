@@ -1,4 +1,4 @@
-import { MessageAuthor, type Tx } from '@app/db';
+import { isKnownClient, MessageAuthor, type Tx } from '@app/db';
 import { failure } from './agenda-support.ts';
 import { FIRST_VISIT_ERROR, firstVisitRefusal } from './first-visit.ts';
 
@@ -18,13 +18,9 @@ export async function visitGate(
   // One transaction: sequential queries.
   const services = await tx.service.findMany({ where: { active: true, visibleToPatient: true } });
   const spoken = await spokenTexts(tx, conversationId);
-  const appointment = await tx.appointment.findFirst({
-    where: { contactId: conversation.contactId },
-    select: { id: true },
-  });
   const refusal = firstVisitRefusal(services, serviceId, {
     ...spoken,
-    booked: appointment !== null,
+    booked: await isKnownClient(tx, conversation.contactId),
   });
   return refusal ? { ...failure(FIRST_VISIT_ERROR), instrucao: refusal } : null;
 }

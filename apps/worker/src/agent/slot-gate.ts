@@ -93,7 +93,7 @@ export async function gateOf(context: ToolContext, choice: SlotChoice) {
   const scene = await pickScene(context, choice.startsAt);
   const refusal = scene && pickRefusal(scene);
   if (refusal) return { refusal };
-  return { professionalId: gate.professionalId };
+  return { professionalId: gate.professionalId, people: gate.people };
 }
 
 const DAY_END = 10;

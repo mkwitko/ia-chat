@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   AnamnesisKind,
   YES_NO,
-  anamnesisLinkText,
   anamnesisQuestionsSchema,
   answerSheet,
   hashSecret,
@@ -71,12 +70,5 @@ describe('link token', () => {
   it('rejects a malformed token', () => {
     for (const bad of ['', 'abc', `${TENANT}.`, 'not-a-uuid.secretsecretsecretsecret'])
       expect(readLinkToken(bad)).toBeNull();
-  });
-
-  it('the message tells it is optional and only for the professional', () => {
-    const text = anamnesisLinkText('Clínica Exemplo', 'https://painel.exemplo/anamnese#x');
-    expect(text).toContain('pular');
-    expect(text).toContain('só para');
-    expect(text).toContain('https://painel.exemplo/anamnese#x');
   });
 });

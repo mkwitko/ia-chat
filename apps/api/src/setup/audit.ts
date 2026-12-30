@@ -14,6 +14,8 @@ export const AuditAction = {
   /** A person's data was downloaded (RF-60) or erased for good (RF-61). */
   export: 'export',
   erase: 'erase',
+  /** The owner turned down a proposal or a suggestion of the settings chat (H-285). */
+  decline: 'decline',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
 

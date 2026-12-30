@@ -57,6 +57,8 @@ export const clientPreferencesSchema = z
       .array(z.int().min(0).max(WEEKDAY_MAX))
       .max(WEEKDAY_MAX + 1)
       .transform((days) => [...new Set(days)].toSorted((a, b) => a - b)),
+    /** H-281: already a client before the system; absent = unchanged. */
+    returningClient: z.boolean().optional(),
   })
   .strict();
 export type ClientPreferences = z.infer<typeof clientPreferencesSchema>;

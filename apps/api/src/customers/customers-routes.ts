@@ -24,6 +24,7 @@ import { registerCrmRoutes } from './crm-routes.ts';
 import { registerPackageRoutes } from './packages-routes.ts';
 import { registerPreferenceRoutes } from './preferences-routes.ts';
 import { registerReadingRoutes } from './readings-routes.ts';
+import { registerReturningRoutes } from './returning-routes.ts';
 
 // Spec 10, "Clientes". Reading is for any member; changing needs the agenda-booking permission.
 
@@ -74,6 +75,7 @@ export function registerCustomerRoutes(app: FastifyInstance): void {
   registerPackageRoutes(app);
   registerPreferenceRoutes(app);
   registerReadingRoutes(app);
+  registerReturningRoutes(app);
 }
 
 function list(request: FastifyRequest, reply: FastifyReply) {

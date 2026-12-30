@@ -1,11 +1,11 @@
 import {
+  AutoMessageKind,
   Feature,
   MS_PER_DAY,
   REVIEW_LOOKBACK_DAYS,
   REVIEW_MIN_GAP_DAYS,
   SURVEY_ANSWER_HOURS,
   parseBusinessProfile,
-  reviewRequestText,
 } from '@app/core';
 import {
   AppointmentStatus,
@@ -16,6 +16,7 @@ import {
   type Tx,
 } from '@app/db';
 import { NotifyReason } from '../notify/index.ts';
+import { autoText } from '../waitlist/auto-text.ts';
 import type { WaitlistDeps } from '../waitlist/offer-sweep.ts';
 import { ProactiveOutcome, sendProactive, tellsProfessional } from '../waitlist/proactive.ts';
 import { forEachTenantWith, inSendingHours, isolated } from '../waitlist/tenants.ts';
@@ -23,7 +24,8 @@ import { forEachTenantWith, inSendingHours, isolated } from '../waitlist/tenants
 // M-12 (spec 11, metric 14): some hours after "Compareceu", one message asks for a public review
 // with the owner's link. Same path as the other proactive sends (opt-out gate, AI control, 24 h
 // window; outside it the professional is told, E-00b). One per appointment (the ledger row) and
-// one per client in REVIEW_MIN_GAP_DAYS. The text is fixed in code: thanks and the link only.
+// one per client in REVIEW_MIN_GAP_DAYS. The text is the
+// professional's or the default (H-290); the system adds the link and the way out.
 
 /** Appointments handled per tenant in one run: never a bulk send. */
 const MAX_PER_RUN = 5;
@@ -49,11 +51,15 @@ export async function sweepReviewRequests(deps: ReviewRequestDeps): Promise<numb
     const hours = settings.reviewRequestDelayHours;
     const due = await deps.db.withTenant(tenantId, (tx) => attended(tx, { deps, hours, surveyOn }));
     for (const appointment of due) {
-      const ask = { deps, tenantId, appointment, text: reviewRequestText(link) };
       const result = await isolated(
         deps,
         tenantId,
-        deps.db.withTenant(tenantId, (tx) => askForReview(tx, ask)),
+        deps.db.withTenant(tenantId, async (tx) => {
+          const { contactId } = appointment;
+          const kind = AutoMessageKind.reviewRequest;
+          const text = await autoText(tx, { kind, tenantId, contactId, systemLine: link });
+          return askForReview(tx, { deps, tenantId, appointment, text });
+        }),
       );
       if (result?.outcome === ProactiveOutcome.sent) sent += 1;
       if (result?.conversationId && tellsProfessional(result.outcome))

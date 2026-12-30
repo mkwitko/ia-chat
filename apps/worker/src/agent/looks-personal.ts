@@ -6,7 +6,14 @@ import {
   type AiGateway,
   type JudgeAnswers,
 } from '@app/ai';
-import { Autonomy, MessageAuthor, personalSuggested, type Db, type Tx } from '@app/db';
+import {
+  Autonomy,
+  isKnownClient,
+  MessageAuthor,
+  personalSuggested,
+  type Db,
+  type Tx,
+} from '@app/db';
 import type { RespondInput } from '../conversation/turn.ts';
 import type { AgentInput } from './context.ts';
 
@@ -70,13 +77,13 @@ export async function looksPersonal(
   }
 }
 
-/** Nothing for a client (any visit on file) or a conversation already suggested. */
+/** Nothing for a client (any visit on file, or marked as one) or a conversation already suggested. */
 async function linesToJudge(
   tx: Tx,
   conversationId: string,
   contactId: string,
 ): Promise<SaidLine[]> {
-  if ((await tx.appointment.count({ where: { contactId } })) > 0) return [];
+  if (await isKnownClient(tx, contactId)) return [];
   if (await personalSuggested(tx, conversationId)) return [];
   const rows = await tx.message.findMany({
     where: { conversationId, imported: false, deletedAt: null, text: { not: null } },

@@ -7,7 +7,7 @@ import type { ExpectedState } from './schema.ts';
 // comparison with the turn's expected state. A state assertion outranks a text assertion.
 
 export interface ScenarioState {
-  appointments: { start: string; status: string }[];
+  appointments: { start: string; status: string; people: number }[];
   contactName: string | null;
   control: ConversationControl | null;
   journey: JourneyEventKind[];
@@ -41,6 +41,7 @@ export async function readState(db: Db, scope: StateScope): Promise<ScenarioStat
       appointments: appointments.map((row) => ({
         start: row.startsAt.toISOString(),
         status: row.status,
+        people: row.people,
       })),
       contactName: contact.name,
       control: conversation?.control ?? null,

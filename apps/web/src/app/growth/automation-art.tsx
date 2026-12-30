@@ -32,6 +32,15 @@ const DRAWINGS: Record<Automation, ReactNode> = {
       <circle cx="100" cy="22" r="6" className={SUN} />
     </>
   ),
+  [Automation.anamnesis]: (
+    <>
+      <rect x="34" y="18" width="52" height="66" rx="8" className={CARD} />
+      <path d="M44 34h32M44 46h32M44 58h20" className={LINE} />
+      <circle cx="80" cy="72" r="11" className={JADE} />
+      <path d="M75 72l4 4 7-8" className={LINE} />
+      <circle cx="102" cy="22" r="6" className={SUN} />
+    </>
+  ),
   [Automation.reminders]: (
     <>
       <path d="M42 70V50a18 18 0 0 1 36 0v20l6 6H36z" className={CARD} />

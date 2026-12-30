@@ -1,13 +1,13 @@
 import { AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Db } from '../index.ts';
-import { cancelDeadline } from './guards.ts';
+import { cancelDeadline, rescheduleDeadline } from './guards.ts';
 import type { AppointmentView } from './types.ts';
 import { toView } from './view.ts';
 
 const LIVE = [AppointmentStatus.scheduled, AppointmentStatus.confirmed];
 
-/** H-177: an appointment with the last instant the assistant may still cancel it (computed here). */
-export type UpcomingView = AppointmentView & { cancelUntil: Date };
+/** H-177: an appointment with the last instants the assistant may still cancel or (H-292) move it (computed here). */
+export type UpcomingView = AppointmentView & { cancelUntil: Date; moveUntil: Date };
 
 /** Until it ends (H-261): a late patient still has the visit that started ten minutes ago. */
 export async function listUpcoming(
@@ -24,6 +24,7 @@ export async function listUpcoming(
       rows.map(async (row) => ({
         ...toView(row),
         cancelUntil: await cancelDeadline(tx, row),
+        moveUntil: await rescheduleDeadline(tx, row),
       })),
     );
   });

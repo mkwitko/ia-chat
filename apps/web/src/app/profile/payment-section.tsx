@@ -77,3 +77,36 @@ export function NoticeSelect({
     </div>
   );
 }
+
+const SAME = '';
+
+/** H-292: moving a visit has its own notice; empty follows the one above. */
+export function MoveNoticeSelect({
+  value,
+  onChange,
+}: Readonly<{ value: number | undefined; onChange: (minutes: number | undefined) => void }>) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor="profile-move-notice">{Copy.moveNotice}</Label>
+      <select
+        id="profile-move-notice"
+        aria-describedby="profile-move-notice-hint"
+        className="h-11 rounded-lg border border-input bg-card px-3 text-base"
+        value={value ?? SAME}
+        onChange={(event) => {
+          onChange(event.target.value ? Number(event.target.value) : undefined);
+        }}
+      >
+        <option value={SAME}>{Copy.sameNotice}</option>
+        {NOTICE_OPTIONS.map((option) => (
+          <option key={option.minutes} value={option.minutes}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <p id="profile-move-notice-hint" className="text-sm text-muted-foreground">
+        {Copy.moveNoticeHint}
+      </p>
+    </div>
+  );
+}

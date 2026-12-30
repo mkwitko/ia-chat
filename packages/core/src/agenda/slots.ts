@@ -1,3 +1,5 @@
+import type { NearSlot } from './near-visits.ts';
+import { ONE_PERSON } from './people.ts';
 import { isOnRequest, overrideFor, type DayOverride, type OnRequest } from './day-rules.ts';
 import {
   MS_PER_DAY,
@@ -35,9 +37,14 @@ export interface SlotQuery {
   appointments: readonly Interval[];
   /** Read-only input from the Google sync (E-21). */
   externalBusy: readonly Interval[];
+  /** Of one person's visit; the grid follows it, whatever `people` is. */
   durationMinutes: number;
+  /** H-273: consecutive visits that must fit from the same start (a couple: 2). */
+  people?: number | undefined;
   /** H-226: starts every N minutes from the window start; 0/absent = follow the service duration. */
   startStepMinutes?: number;
+  /** H-274: each slot carries the visits of its day. */
+  nearVisits?: boolean | undefined;
   /** Slots start inside [from, to). */
   from: Date;
   to: Date;
@@ -53,13 +60,32 @@ export interface SlotQuery {
 const DEFAULT_NOTICE_MINUTES = 120;
 const DEFAULT_ADVANCE_DAYS = 60;
 
-export function availableSlots(query: SlotQuery): Interval[] {
+export function availableSlots(query: SlotQuery): NearSlot[] {
   const busy = [...query.timeOffs, ...query.appointments, ...query.externalBusy];
   return localDays(query)
-    .flatMap((day) => daySlots(query, day))
-    .filter((slot) => slot.start >= query.from && slot.start < query.to)
-    .filter((slot) => !busy.some((other) => overlaps(slot, other)))
-    .sort((a, b) => a.start.getTime() - b.start.getTime());
+    .flatMap((day) => {
+      const free = daySlots(query, day)
+        .filter((slot) => slot.start >= query.from && slot.start < query.to)
+        .filter((slot) => !busy.some((other) => overlaps(slot, other)))
+        .sort(byStart);
+      if (!query.nearVisits) return free;
+      const dayVisits = visitsOf(query, day);
+      return free.map((slot) => ({ ...slot, dayVisits }));
+    })
+    .sort(byStart);
+}
+
+const byStart = (a: Interval, b: Interval) => a.start.getTime() - b.start.getTime();
+
+/** The day's bookings and Google events that touch the working hours (a dinner is no visit). */
+function visitsOf(query: SlotQuery, day: LocalDate): Interval[] {
+  const windows = rulesOf(query, day).map((rule) => ({
+    start: zonedToUtc(day, rule.startMinute, query.timezone),
+    end: zonedToUtc(day, rule.endMinute, query.timezone),
+  }));
+  return [...query.appointments, ...query.externalBusy].filter((visit) =>
+    windows.some((window) => overlaps(visit, window)),
+  );
 }
 
 export function overlaps(a: Interval, b: Interval): boolean {
@@ -107,13 +133,14 @@ function rulesOf(query: SlotQuery, day: LocalDate): AvailabilityRule[] {
  */
 function ruleSlots(query: SlotQuery, { rule, day }: { rule: AvailabilityRule; day: LocalDate }) {
   const { timezone, durationMinutes, now } = query;
-  const length = durationMinutes * MS_PER_MINUTE;
+  const visit = durationMinutes * MS_PER_MINUTE;
+  const length = visit * (query.people ?? ONE_PERSON);
   const earliest = now.getTime() + rule.minNoticeMinutes * MS_PER_MINUTE;
   const latest = now.getTime() + rule.maxAdvanceDays * MS_PER_DAY;
   const windowEnd = zonedToUtc(day, rule.endMinute, timezone).getTime();
   const step = query.startStepMinutes
     ? query.startStepMinutes * MS_PER_MINUTE
-    : length + rule.slotIntervalMinutes * MS_PER_MINUTE;
+    : visit + rule.slotIntervalMinutes * MS_PER_MINUTE;
   const slots: Interval[] = [];
   for (
     let start = zonedToUtc(day, rule.startMinute, timezone).getTime();

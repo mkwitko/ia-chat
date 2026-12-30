@@ -15,6 +15,8 @@ const offersSchema = z.array(
     offeredAt: z.string(),
     /** Who the slot was offered with; absent on offers recorded before per-professional agendas. */
     professionalId: z.string().optional(),
+    /** H-273: offered for a couple (two consecutive slots); absent: one person. */
+    people: z.number().optional(),
   }),
 );
 type Offer = z.infer<typeof offersSchema>[number];
@@ -28,6 +30,7 @@ export interface OfferedSlots {
   conversationId: string;
   serviceId: string;
   now: Date;
+  people?: number | undefined;
 }
 
 async function readOffers(tx: Tx, conversationId: string) {
@@ -36,12 +39,13 @@ async function readOffers(tx: Tx, conversationId: string) {
 }
 
 export async function recordOffers(tx: Tx, offer: OfferedSlots & { slots: OfferedSlot[] }) {
-  const { conversationId, serviceId, now, slots } = offer;
+  const { conversationId, serviceId, now, slots, people } = offer;
   const fresh = slots.map((slot) => ({
     serviceId,
     startsAt: slot.start.toISOString(),
     offeredAt: now.toISOString(),
     ...(slot.professionalId ? { professionalId: slot.professionalId } : {}),
+    ...(people ? { people } : {}),
   }));
   const kept = [...(await readOffers(tx, conversationId)), ...fresh].slice(-MAX_OFFERS);
   const { tenantId, contactId } = await tx.conversation.update({

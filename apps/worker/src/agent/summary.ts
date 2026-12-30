@@ -48,8 +48,15 @@ export async function refreshSummary(deps: SummaryDeps, scope: Scope): Promise<v
   const blocked = await healthGuard({ gateway, log: deps.log, scope })(text, SUMMARY_TARGET);
   const until = older.messages.at(-1)?.createdAt ?? null;
   await db.withTenant(scope.tenantId, (tx) =>
-    tx.conversation.update({
-      where: { id: scope.conversationId },
+    // H-271: a message deleted while the model wrote drops this summary; the next turn redoes it.
+    tx.conversation.updateMany({
+      where: {
+        id: scope.conversationId,
+        summaryUntil: older.previousUntil,
+        messages: {
+          none: { id: { in: older.messages.map(({ id }) => id) }, deletedAt: { not: null } },
+        },
+      },
       data: { summary: blocked ? older.previous : text, summaryUntil: until },
     }),
   );
@@ -75,7 +82,9 @@ async function messagesOutOfWindow(tx: Tx, conversationId: string) {
     },
     orderBy: { createdAt: 'asc' },
   });
-  return messages.length >= SUMMARY_BATCH ? { messages, previous: conversation.summary } : null;
+  if (messages.length < SUMMARY_BATCH) return null;
+  const { summary: previous, summaryUntil: previousUntil } = conversation;
+  return { messages, previous, previousUntil };
 }
 
 /** One message is one line: nobody can write a line with another author's name. */

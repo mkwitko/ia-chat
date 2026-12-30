@@ -4,7 +4,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { readActAs, type ActAs } from '@/lib/act-as';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
-import { inThread, Route } from '@/routes';
+import { inThread, ownsHeight, Route } from '@/routes';
 import { useConversations } from '../inbox/inbox-api';
 import { useOperatorProbe } from '../operator/operator-api';
 import { InboxCopy } from '../inbox/inbox-copy';
@@ -97,13 +97,13 @@ function Frame({ actAs }: Readonly<{ actAs?: ActAs }>) {
           className={cn(
             'flex min-h-0 min-w-0 flex-1 flex-col md:pb-0',
             // An open thread gives the screen a fixed height: only its message list scrolls.
-            inThread(pathname) ? 'overflow-hidden' : 'overflow-y-auto pb-20',
+            ownsHeight(pathname) ? 'overflow-hidden' : 'overflow-y-auto pb-20',
           )}
         >
           {/* Each screen rises in softly; a thread keeps its list (same key under Conversas). */}
           <m.div
             key={screenKey}
-            className={cn('grow', inThread(pathname) ? 'flex min-h-0 flex-col' : 'shrink-0')}
+            className={cn('grow', ownsHeight(pathname) ? 'flex min-h-0 flex-col' : 'shrink-0')}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
           >

@@ -36,6 +36,8 @@ export interface AgentPreferences {
   weekdays: readonly number[];
   /** JOR-03 (H-127): part of the times came from what the client said, not from the professional. */
   fromPatient?: boolean | undefined;
+  /** H-283: marked as a client from before the system: known, though nothing is on file. */
+  markedClient?: boolean | undefined;
 }
 
 const PERIOD_LABEL: Readonly<Record<DayPeriod, string>> = {
@@ -56,6 +58,9 @@ const LIST_JOIN = ', ';
 const SET_BY_OWNER = 'definidas pelo profissional';
 const SAID_BY_CLIENT = 'ditas pelo próprio contato';
 
+const MARKED_CLIENT =
+  'A pessoa já é cliente do consultório (o profissional marcou; o histórico dela é de antes do sistema): não pergunte se é a primeira vez, não a trate como paciente nova nem ofereça o serviço de primeira vez, a não ser que ela peça. Não cite visitas passadas nem diga que ela não tem histórico. Se for marcar para outra pessoa, essa outra pode ser nova.';
+
 export function preferenceLines(preferences: AgentPreferences | undefined): string[] {
   if (!preferences) return [];
   const name = sanitizeText(preferences.callName ?? '', CALL_NAME_MAX_CHARS);
@@ -66,6 +71,7 @@ export function preferenceLines(preferences: AgentPreferences | undefined): stri
   ].filter(Boolean);
   const origin = preferences.fromPatient ? SAID_BY_CLIENT : SET_BY_OWNER;
   return [
+    preferences.markedClient ? MARKED_CLIENT : '',
     name ? `Como chamar o contato: ${name} (definido pelo profissional).` : '',
     times.length
       ? `Preferências de horário do contato (${origin}): ${times.join('; ')}. A ferramenta de horários já traz primeiro as opções nessas preferências, marcadas \`preferido\`; ofereça essas primeiro e só cite horários que a ferramenta trouxe.`

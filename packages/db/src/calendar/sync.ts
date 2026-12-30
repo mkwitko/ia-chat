@@ -1,4 +1,4 @@
-import { eventIdFor, type CalendarEvent } from '@app/core';
+import { attendedLabel, eventIdFor, withPeople, type CalendarEvent } from '@app/core';
 import { CalendarSyncState } from '../../generated/prisma/enums.ts';
 import { toView } from '../agenda/view.ts';
 import { AgendaError, type AgendaResult, type AppointmentView } from '../agenda/types.ts';
@@ -29,7 +29,13 @@ async function eventOf(
     const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } });
     const event = {
       id: eventIdFor(row.id),
-      summary: [row.service.name, row.contact.name].filter(Boolean).join(NAME_SEPARATOR),
+      // H-275: the person attended, as the panel shows: "Ana (marcado por Carlos)".
+      summary: [
+        withPeople(row.service.name, row.people),
+        attendedLabel({ contact: row.contact.name, attendee: row.attendeeName }),
+      ]
+        .filter(Boolean)
+        .join(NAME_SEPARATOR),
       startsAt: row.startsAt,
       endsAt: row.endsAt,
       timeZone: tenant.timezone,

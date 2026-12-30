@@ -10,6 +10,7 @@ interface PreferenceColumns {
   callName: string | null;
   preferredPeriod: DayPeriod | null;
   preferredWeekdays: number[];
+  returningClient: boolean;
   facts?: readonly StoredFact[] | undefined;
 }
 
@@ -26,6 +27,7 @@ export const PREFERENCE_SELECT = {
   callName: true,
   preferredPeriod: true,
   preferredWeekdays: true,
+  returningClient: true,
   facts: { select: FACT_SELECT },
 } as const;
 
@@ -36,6 +38,7 @@ export function preferencesOf(contact: PreferenceColumns, now: Date): AgentPrefe
     ...(contact.callName ? { callName: contact.callName } : {}),
     ...(times.period ? { period: times.period } : {}),
     weekdays: times.weekdays,
+    ...(contact.returningClient ? { markedClient: true } : {}),
     ...(times.fromPatient ? { fromPatient: true } : {}),
   };
 }

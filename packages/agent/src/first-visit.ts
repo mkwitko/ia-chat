@@ -47,7 +47,7 @@ export interface VisitSignals {
   patient: readonly string[];
   /** What the replies said. */
   assistant: readonly string[];
-  /** Any appointment on file, past or cancelled too. */
+  /** Any appointment on file, past or cancelled too, or marked as a client (H-283). */
   booked: boolean;
 }
 

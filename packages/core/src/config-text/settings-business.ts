@@ -1,0 +1,114 @@
+import {
+  parseBusinessProfile,
+  PAYMENT_METHOD_LABEL,
+  PaymentMethod,
+  PROFILE_LIMITS,
+  SERVICE_FORMAT_LABEL,
+  ServiceFormat,
+  type BusinessProfile,
+} from '../profile/business-profile.ts';
+import {
+  choice,
+  choices,
+  name,
+  onOff,
+  put,
+  said,
+  Switch,
+  type SettingDef,
+} from './setting-kinds.ts';
+import { profileRequest, profileText } from './profile-setting.ts';
+import type { ConfigState } from './state.ts';
+
+// H-277: the business settings of the chat's catalog (settings.ts).
+
+const MAX_PROFESSIONAL_NAME = 80;
+const PROTOCOL = /^https?:\/\/(?:www\.)?/i;
+const NON_DIGITS = /\D/g;
+const { text: long, short, url, welcome } = PROFILE_LIMITS;
+
+/** H-292: moving a visit has its own notice, or follows the cancellation's. */
+const SAME_NOTICE = 'same';
+const RESCHEDULE_NOTICE = {
+  [SAME_NOTICE]: 'o mesmo prazo de desmarcar',
+  '0': 'sem prazo',
+  '120': 'até 2 horas antes',
+  '240': 'até 4 horas antes',
+  '720': 'até 12 horas antes',
+  '1440': 'até 24 horas antes',
+  '2880': 'até 48 horas antes',
+} as const;
+
+const profileOf = (state: ConfigState): BusinessProfile =>
+  parseBusinessProfile(state.profile.businessProfile);
+/** The address itself must be the owner's; "https://" may be added. */
+const linkSaid = (value: string, text: string): boolean =>
+  URL.canParse(value) && PROTOCOL.test(value) && said(value.replace(PROTOCOL, ''), text);
+const phoneSaid = (value: string, text: string): boolean => {
+  const digits = value.replace(NON_DIGITS, '');
+  return digits.length > 0 && text.replace(NON_DIGITS, '').includes(digits);
+};
+const chosen = <T extends string>(options: Readonly<Record<string, T>>, value: string): T[] =>
+  Object.values(options).filter((option) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .includes(option),
+  );
+
+function flag(key: 'privateOnly' | 'reimbursementReceipt', title: string): SettingDef {
+  return onOff({
+    title,
+    current: (state) => (profileOf(state)[key] ? Switch.on : Switch.off),
+    request: (value, state) => profileRequest(state, { [key]: value === Switch.on }),
+  });
+}
+
+export const BUSINESS_SETTINGS = {
+  professionalName: name(MAX_PROFESSIONAL_NAME, {
+    title: 'Seu nome, como o assistente fala',
+    current: (state) => state.tone.professionalName,
+    request: (value, { tone }) => put('/api/tone', { ...tone, professionalName: value }),
+  }),
+  description: profileText('description', { title: 'Sobre o consultório', max: long }),
+  phone: profileText('phone', { title: 'Telefone', max: short, accepts: phoneSaid }),
+  website: profileText('website', { title: 'Site', max: url, accepts: linkSaid }),
+  social: profileText('social', { title: 'Instagram', max: url, accepts: said }),
+  otherSocial: profileText('otherSocial', { title: 'Outras redes', max: url, accepts: said }),
+  reviewLink: profileText('reviewLink', {
+    title: 'Link de avaliação no Google',
+    max: url,
+    accepts: linkSaid,
+  }),
+  paymentMethods: choices(PAYMENT_METHOD_LABEL, {
+    title: 'Formas de pagamento',
+    current: (state) => profileOf(state).paymentMethods.join(','),
+    request: (value, state) =>
+      profileRequest(state, { paymentMethods: chosen(PaymentMethod, value) }),
+  }),
+  cancellationPolicy: profileText('cancellationPolicy', {
+    title: 'Regra de cancelamento e falta',
+    max: long,
+  }),
+  rescheduleNotice: choice(RESCHEDULE_NOTICE, {
+    title: 'Até quando a pessoa pode remarcar',
+    current: (state) => String(profileOf(state).rescheduleNoticeMinutes ?? SAME_NOTICE),
+    request: (value, state) =>
+      profileRequest(state, {
+        rescheduleNoticeMinutes: value === SAME_NOTICE ? undefined : Number(value),
+      }),
+  }),
+  serviceFormats: choices(SERVICE_FORMAT_LABEL, {
+    title: 'Onde você atende',
+    current: (state) => profileOf(state).serviceFormats.join(','),
+    request: (value, state) =>
+      profileRequest(state, { serviceFormats: chosen(ServiceFormat, value) }),
+  }),
+  homeArea: profileText('homeArea', { title: 'Região do atendimento em casa', max: short }),
+  insurances: profileText('insurances', { title: 'Convênios', max: long }),
+  privateOnly: flag('privateOnly', 'Só particular'),
+  reimbursementReceipt: flag('reimbursementReceipt', 'Recibo para reembolso'),
+  audience: profileText('audience', { title: 'Quem você atende', max: long }),
+  preparation: profileText('preparation', { title: 'O que levar ou vestir', max: long }),
+  welcomeMessage: profileText('welcomeMessage', { title: 'Mensagem de boas-vindas', max: welcome }),
+} as const satisfies Record<string, SettingDef>;

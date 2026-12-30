@@ -1,8 +1,8 @@
 import { AgendaError, AppointmentCreator, rescheduleAppointment } from '@app/db';
+import { withPeople } from '@app/core';
 import { tool } from 'ai';
 import * as z from 'zod';
 import { AgendaToolName, calendarOf, failure, professionalArg, whenLabel } from '@app/agent';
-import { POLICY_FIRST } from './appointment-tools.ts';
 import { attendeeArg, attendeeName } from './attendee.ts';
 import { propose } from './propose.ts';
 import { confirmed, gateOf, instant } from './slot-gate.ts';
@@ -11,6 +11,10 @@ import { turnKey, turnOf } from './turn-guard.ts';
 import { keyUsed, settle } from './verify.ts';
 
 // `remarcar` (spec 04): moves an appointment to a slot the patient chose and confirmed.
+
+/** H-292: moving has its own deadline, computed by the listing. */
+const DEADLINE_FIRST =
+  ' Antes de chamar, confira dentro_do_prazo_para_remarcar em listar_agendamentos_do_paciente: true, remarque, mesmo que o prazo para cancelar já tenha passado; false, não chame, explique a regra com gentileza e ofereça transferir_para_humano. Se o perfil não disser um prazo próprio para remarcar, vale também a política de cancelamento escrita.';
 
 const rescheduleInput = z.object({
   agendamento: z.uuid(),
@@ -24,7 +28,7 @@ export function rescheduleTool(context: ToolContext) {
   return tool({
     description:
       'Remarca um agendamento para o horário que o paciente escolheu e confirmou (oferecido antes por consultar_horarios). Se o novo horário falhar, o original continua.' +
-      POLICY_FIRST,
+      DEADLINE_FIRST,
     inputSchema: rescheduleInput,
     execute: (args) => rescheduleOnce(context, args),
   });
@@ -53,7 +57,7 @@ async function rescheduleOnce(context: ToolContext, args: z.infer<typeof resched
       professionalId: gate.professionalId,
       attendeeName: attendee,
       startsAt: startsAt.toISOString(),
-      service: current.service.name,
+      service: withPeople(current.service.name, current.people),
       when: whenLabel(startsAt, context.timezone),
     });
   const move = {

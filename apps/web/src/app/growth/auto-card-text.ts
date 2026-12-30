@@ -3,7 +3,7 @@ import type { AutoKind, AutoMessagesView } from './auto-messages-api';
 import { EDIT_PARAM, EditTarget, KIND_PARAM } from './edit-target';
 
 export const editHere = (target: EditTarget) => `?${new URLSearchParams({ [EDIT_PARAM]: target })}`;
-const editText = (kind: AutoKind) =>
+export const editText = (kind: AutoKind) =>
   `?${new URLSearchParams({ [EDIT_PARAM]: EditTarget.text, [KIND_PARAM]: kind })}`;
 
 /** H-212: the text parts of a card, from what the server says about its message. */

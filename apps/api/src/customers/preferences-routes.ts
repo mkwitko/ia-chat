@@ -25,10 +25,12 @@ async function save(request: FastifyRequest, reply: FastifyReply) {
   const params = idParams.safeParse(request.params);
   if (!input) return reply;
   if (!params.success) return notFound(reply);
-  const { tenant, body } = input;
+  const { tenant } = input;
+  const { returningClient, ...preferences } = input.body;
+  const data = { ...preferences, ...(returningClient === undefined ? {} : { returningClient }) };
   const done = await tenant.withTenant(async (tx) => {
     // RLS: another tenant's client is simply not found.
-    const updated = await tx.contact.updateMany({ where: { id: params.data.id }, data: body });
+    const updated = await tx.contact.updateMany({ where: { id: params.data.id }, data });
     if (updated.count === 0) return false;
     await audit(tx, tenant, {
       entity: ENTITY,

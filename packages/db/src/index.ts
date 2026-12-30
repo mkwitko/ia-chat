@@ -87,6 +87,7 @@ export {
 } from './conversation/send-lock.ts';
 export { findPendingDraft, type PendingDraft } from './conversation/draft.ts';
 export * from './agenda/appointments.ts';
+export { isKnownClient } from './customers/known-client.ts';
 export { adoptCalendarEvent, type AdoptRequest } from './agenda/adopt.ts';
 export { followCalendarTime, type FollowRequest } from './agenda/follow-calendar.ts';
 export { bookFromChat, type ChatBookRequest } from './agenda/chat-booking.ts';
@@ -104,7 +105,8 @@ export * from './calendar/reconcile.ts';
 export { restoreEvent } from './calendar/sync.ts';
 export * from './diagnosis/index.ts';
 export { listUpcoming, type UpcomingView } from './agenda/upcoming.ts';
-export { loadScope, slotsIn } from './agenda/availability.ts';
+export { loadScope, slotsIn, type MovingVisit } from './agenda/availability.ts';
+export { liveVisit, upcomingVisit } from './agenda/guards.ts';
 export { closedOn, dayOnRequest } from './agenda/exceptions.ts';
 export {
   findProfessional,

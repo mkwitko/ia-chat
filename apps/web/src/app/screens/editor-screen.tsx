@@ -7,6 +7,7 @@ import { ActionBar } from '@/components/ui/action-bar';
 import { Collapse } from '@/components/ui/collapse';
 import { CommonCopy } from '../setup/setup-copy';
 import { EditorCopy } from '../clinic/clinic-copy';
+import { AskChat } from '../config-chat/ask-chat';
 import { BackLink } from './back-link';
 import { MoreItemLink, type MoreRow } from './more-item-link';
 
@@ -37,16 +38,17 @@ export function EditorScreen(props: Readonly<EditorScreenProps>) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <div className="grid gap-4">
           <BackLink {...back} className="" />
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             {Icon && (
               <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-jade-soft text-jade-ink">
                 <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
               </span>
             )}
-            <div className="grid gap-1">
+            <div className="grid flex-1 gap-1 max-md:min-w-[70%] md:min-w-0">
               <h1 className="text-xl md:text-2xl">{title}</h1>
               {intro && <p className="text-base text-muted-foreground">{intro}</p>}
             </div>
+            <AskChat className="md:ml-auto" />
           </div>
         </div>
         {bare ? children : <div className={CARD_BODY}>{children}</div>}

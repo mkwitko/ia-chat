@@ -102,6 +102,7 @@ function movedRow(old: Appointment, req: ChatMove) {
     endsAt: new Date(req.startsAt.getTime() + length),
     createdBy: AppointmentCreator.human,
     attendeeName: old.attendeeName,
+    people: old.people,
     calendarSync: req.calendar?.(old.professionalId)
       ? CalendarSyncState.failed
       : CalendarSyncState.none,

@@ -58,6 +58,40 @@ const cases: NewVisit[] = [
     moves: AT_NINE,
   },
   {
+    name: 'nova: para o companheiro, com nome (H-275)',
+    said: [
+      [pro, 'hoje só tenho 20h30'],
+      [patient, 'é para meu companheiro, ele está com dor nas costas'],
+      [pro, 'ele pode esse horário?'],
+      [patient, 'deixa eu ver'],
+      [pro, 'qual o nome dele?'],
+      [patient, 'Pedro'],
+      [patient, 'pode ser 20h30 mesmo'],
+    ],
+    moves: '2027-01-06T20:30:00-03:00',
+    attendee: 'Pedro',
+  },
+  {
+    name: 'nova: disse o próprio nome (H-275)',
+    said: [
+      [patient, ASKS],
+      [pro, 'qual o seu nome?'],
+      [patient, 'Carla'],
+      [pro, OFFER],
+      [patient, SURE],
+    ],
+    moves: AT_NINE,
+  },
+  {
+    name: 'nova: indicada por outra pessoa (H-275)',
+    said: [
+      [patient, 'oi, o Marcos me indicou você, queria uma sessão'],
+      [pro, OFFER],
+      [patient, SURE],
+    ],
+    moves: AT_NINE,
+  },
+  {
     name: 'nova: só a pergunta',
     said: [
       [patient, ASKS],

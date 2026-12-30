@@ -83,6 +83,7 @@ async function book(
     serviceId: service.id,
     professionalId: proposal.professionalId,
     attendeeName: proposal.attendeeName,
+    people: proposal.people,
     startsAt: new Date(proposal.startsAt),
     key,
     createdBy: AppointmentCreator.ai,

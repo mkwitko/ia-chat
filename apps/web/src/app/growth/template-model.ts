@@ -1,6 +1,9 @@
 import { TemplateCopy as Copy } from './template-copy';
 import { TemplateState, type TemplateMessage } from './template-api';
 
+/** The kind that only exists as a template (H-290). */
+export const REACTIVATION = 'reactivation';
+
 const BRACES = /\{([^{}]*)\}/g;
 const REASON_SEPARATOR = ',';
 
@@ -12,9 +15,17 @@ export interface Chip {
   label: string;
 }
 
+/** The invitation is the one template signup does not create: it goes out once one is approved. */
+export const hasApproved = ({ kind, custom }: TemplateMessage): boolean =>
+  kind !== REACTIVATION || custom;
+
 /** The status chips of one message: the version in use, and the newer one if there is. */
 export function chipsOf(message: TemplateMessage): Chip[] {
-  const chips: Chip[] = [{ tone: ChipTone.good, label: Copy.chip.current }];
+  const chips: Chip[] = [
+    hasApproved(message)
+      ? { tone: ChipTone.good, label: Copy.chip.current }
+      : { tone: ChipTone.waiting, label: Copy.chip.none },
+  ];
   const { attempt } = message;
   if (!attempt) return chips;
   if (attempt.status === TemplateState.pending)
@@ -36,6 +47,10 @@ export function previewOf(input: {
     .replace(BRACES, (whole, key: string) => input.examples[key] ?? whole);
   return input.systemLine ? `${filled} ${input.systemLine}` : filled;
 }
+
+/** What goes out now, with the example values. */
+export const templatePreview = (message: TemplateMessage, examples: Record<string, string>) =>
+  previewOf({ text: message.currentText, systemLine: message.systemLine, examples });
 
 /** pt-BR sentences for the codes the server answers (`reason` of a 422). */
 export function problemLines(reason: string | undefined): string[] {

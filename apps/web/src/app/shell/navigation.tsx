@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 import { NavCopy } from '@/copy';
 import { cn } from '@/lib/utils';
-import { inThread, Route } from '@/routes';
+import { ownsHeight, Route } from '@/routes';
 import { useCanSeeResults } from '../results/results-access';
 import { NAV_ITEMS, type NavItem } from './nav-items';
 import { ServiceStatus } from './service-status';
@@ -47,7 +47,7 @@ export function Navigation({ pending }: Readonly<{ pending: number }>) {
       aria-label={NavCopy.label}
       data-collapsed={collapsed}
       className={cn(
-        inThread(pathname) && PHONE_HIDDEN,
+        ownsHeight(pathname) && PHONE_HIDDEN,
         NAV_FRAME,
         'md:overflow-x-hidden md:overflow-y-auto',
       )}

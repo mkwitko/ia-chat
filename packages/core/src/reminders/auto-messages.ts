@@ -1,54 +1,18 @@
 import * as z from 'zod';
+import {
+  AUTO_MESSAGE_DEFAULTS,
+  AUTO_MESSAGE_PLACEHOLDERS,
+  AutoMessageKind,
+  REQUIRED_PLACEHOLDERS,
+  type AutoPlaceholder,
+} from './auto-message-kinds.ts';
+
+export * from './auto-message-kinds.ts';
 
 // H-212 (spec 03, "Mensagens automáticas"): inside the 24 h window the automatic messages are
 // free text, so the professional can edit them. Outside it, the approved Meta template goes out
 // unchanged (templates.ts). Absent text = the default below. The opt-out and the "how to answer"
 // lines are appended by the system and are not editable.
-
-export const AutoMessageKind = {
-  confirmation: 'confirmation',
-  reminder: 'reminder',
-  riskReminder: 'riskReminder',
-  reminderNear: 'reminderNear',
-  returnAlert: 'returnAlert',
-  satisfaction: 'satisfaction',
-} as const;
-export type AutoMessageKind = (typeof AutoMessageKind)[keyof typeof AutoMessageKind];
-
-export const AutoPlaceholder = {
-  name: 'nome',
-  service: 'servico',
-  date: 'data',
-  time: 'hora',
-  place: 'local',
-  business: 'consultorio',
-} as const;
-export type AutoPlaceholder = (typeof AutoPlaceholder)[keyof typeof AutoPlaceholder];
-
-const { name, service, date, time, place, business } = AutoPlaceholder;
-const APPOINTMENT: readonly AutoPlaceholder[] = [name, service, date, time, place, business];
-
-export const AUTO_MESSAGE_PLACEHOLDERS: Record<AutoMessageKind, readonly AutoPlaceholder[]> = {
-  confirmation: APPOINTMENT,
-  reminder: APPOINTMENT,
-  riskReminder: APPOINTMENT,
-  reminderNear: APPOINTMENT,
-  returnAlert: [name, service, business],
-  satisfaction: [name, business],
-};
-
-export const AUTO_MESSAGE_DEFAULTS: Record<AutoMessageKind, string> = {
-  confirmation:
-    '✅ *Agendamento confirmado*\n\n{servico}\n{data} às {hora}\n📍 {local}\n\nQualquer dúvida, estou à disposição.',
-  reminder:
-    '⏰ *Lembrete do seu horário*\n\n{servico}\n{data} às {hora}\n📍 {local}\n\nVocê confirma presença?',
-  riskReminder:
-    '🔔 *Garanta o seu lugar*\n\n{servico}\n{data} às {hora}\n📍 {local}\n\nPode confirmar que você vem?',
-  reminderNear: '⏰ *Seu horário está chegando*\n\n{servico} às {hora}\n📍 {local}',
-  returnAlert:
-    'Olá, {nome}! 👋\n\nJá faz um tempo desde o seu último atendimento de {servico} no {consultorio}.\n\nQue tal deixar o próximo combinado? É só responder aqui.',
-  satisfaction: 'Oi, {nome}! 👋\n\nComo foi o seu atendimento hoje no {consultorio}?',
-};
 
 /** Added by the system after the text; the professional never edits it. */
 export const OPT_OUT_LINE = 'Para não receber mais avisos como este, responda PARAR.';
@@ -59,15 +23,20 @@ const WITH_ANSWER_LINE: ReadonlySet<AutoMessageKind> = new Set([
   AutoMessageKind.reminder,
   AutoMessageKind.riskReminder,
 ]);
-const WITH_OPT_OUT: ReadonlySet<AutoMessageKind> = new Set([AutoMessageKind.returnAlert]);
+const WITH_OPT_OUT: ReadonlySet<AutoMessageKind> = new Set([
+  AutoMessageKind.returnAlert,
+  AutoMessageKind.reviewRequest,
+]);
 
+const NO_ADDRESS = 'o endereço combinado';
 /** Same fallbacks the Meta templates use for a missing value. */
 const FALLBACK: Record<AutoPlaceholder, string> = {
   nome: 'tudo bem',
   servico: '',
   data: '',
   hora: '',
-  local: 'o endereço combinado',
+  local: NO_ADDRESS,
+  endereco: NO_ADDRESS,
   consultorio: 'nosso consultório',
 };
 
@@ -80,6 +49,8 @@ export const AutoTextProblem = {
   tooLong: 'too_long',
   link: 'link',
   placeholder: 'placeholder',
+  /** H-290: a name this message cannot go without (REQUIRED_PLACEHOLDERS). */
+  missing: 'missing',
 } as const;
 export type AutoTextProblem = (typeof AutoTextProblem)[keyof typeof AutoTextProblem];
 
@@ -90,7 +61,9 @@ export function autoTextProblem(kind: AutoMessageKind, text: string): AutoTextPr
   if (LINK.test(text)) return AutoTextProblem.link;
   const allowed: readonly string[] = AUTO_MESSAGE_PLACEHOLDERS[kind];
   const unknown = [...text.matchAll(BRACES)].some((match) => !allowed.includes(match[1] ?? ''));
-  return unknown ? AutoTextProblem.placeholder : null;
+  if (unknown) return AutoTextProblem.placeholder;
+  const required = REQUIRED_PLACEHOLDERS[kind] ?? [];
+  return required.every((name) => text.includes(`{${name}}`)) ? null : AutoTextProblem.missing;
 }
 
 const KINDS = Object.values(AutoMessageKind);
@@ -123,6 +96,8 @@ export interface AutoMessageInput {
   values: AutoMessageValues;
   /** Quick-reply buttons carry the answer, so the "how to answer" line is left out. */
   buttons?: boolean;
+  /** H-290: what the message must carry whatever the text says (link, how to answer). */
+  systemLine?: string | undefined;
 }
 
 /** An empty or blank value uses the fallback; a name this message does not know becomes nothing. */
@@ -139,7 +114,7 @@ export function renderAutoMessage(input: AutoMessageInput): string {
   const own = input.custom?.trim() ?? '';
   const template = own.length === 0 ? AUTO_MESSAGE_DEFAULTS[kind] : own;
   const body = template.replace(BRACES, (_, key: string) => autoMessageValue(key, values));
-  const tail: string[] = [];
+  const tail: string[] = input.systemLine ? [input.systemLine] : [];
   if (WITH_ANSWER_LINE.has(kind) && !input.buttons) tail.push(ANSWER_LINE);
   if (WITH_OPT_OUT.has(kind)) tail.push(OPT_OUT_LINE);
   return [body, ...tail].join('\n\n');

@@ -46,6 +46,7 @@ export const PROFILE_LIMITS = {
   areas: 10,
   packageName: 80,
   packageSessions: 100,
+  noticeMinutes: 10_080, // a week
 } as const;
 
 const HTTP_URL = /^https?:\/\//i;
@@ -87,6 +88,8 @@ export const businessProfileSchema = z
     paymentMethods: z.array(z.enum(PaymentMethod)).default([]),
     /** Free text next to the minutes rule (`tenants.cancel_notice_minutes`). */
     cancellationPolicy: optionalText(PROFILE_LIMITS.text),
+    /** H-292: how late a visit may still be moved; absent: the same notice as a cancellation. */
+    rescheduleNoticeMinutes: z.int().min(0).max(PROFILE_LIMITS.noticeMinutes).optional(),
     /** The welcome message the owner uses today; Meta does not import it (spec 09). */
     welcomeMessage: optionalText(PROFILE_LIMITS.welcome),
     packages: z.array(packageSchema).max(PROFILE_LIMITS.packages).default([]),

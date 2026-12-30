@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { DayPeriod } from '@app/core';
+import { DayPeriod, ONE_PERSON, TWO_PEOPLE } from '@app/core';
 import { AgendaToolName } from './shared-tools.ts';
 
 // H-84, approve mode: an effect tool records what it would do instead of doing it. The draft
@@ -29,6 +29,8 @@ export const proposalSchema = z.discriminatedUnion('action', [
     professionalId: id.optional(),
     /** H-155: who is attended, when it is not the contact. */
     attendeeName: z.string().optional(),
+    /** H-273: 2 for a couple in consecutive slots. */
+    people: z.int().min(ONE_PERSON).max(TWO_PEOPLE).optional(),
     startsAt: instant,
     ...label,
   }),

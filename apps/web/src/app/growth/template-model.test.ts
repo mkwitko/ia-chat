@@ -23,6 +23,12 @@ describe('template chips', () => {
     expect(chipsOf(base).map((chip) => chip.label)).toEqual(['Aprovado, em uso']);
   });
 
+  it('does not call the invitation approved before a version is (H-290)', () => {
+    const invitation = { ...base, kind: 'reactivation' as const };
+    expect(chipsOf({ ...invitation, custom: false })[0]?.label).toContain('Falta aprovação');
+    expect(chipsOf(invitation)[0]?.label).toBe('Aprovado, em uso');
+  });
+
   it('adds the review state, with the reason of a refusal', () => {
     expect(chipsOf(attempt('pending'))[1]?.label).toBe('Em análise pelo WhatsApp');
     expect(chipsOf(attempt('rejected', 'PROMOTIONAL'))[1]?.label).toBe(

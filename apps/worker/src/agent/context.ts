@@ -11,7 +11,7 @@ import {
   type AgentInput as TenantAgentInput,
 } from '@app/agent';
 import type { PreregField } from '@app/core';
-import { MessageAuthor, type Tx } from '@app/db';
+import { isKnownClient, MessageAuthor, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
 import { handedBack } from './handed-back.ts';
 import { quotedMessages, toModelMessage } from './model-message.ts';
@@ -77,7 +77,7 @@ const loadConversation = (tx: Tx, id: string) =>
 
 async function stateOf(tx: Tx, parts: StateParts) {
   const { conversation, tenant, history, firstMessage, now } = parts;
-  const booked = await hasAppointment(tx, conversation.contactId);
+  const known = await isKnownClient(tx, conversation.contactId);
   const asked = askedBefore(history);
   // H-122: from the whole conversation, not the 20-message window.
   const signals = await updateSignals(tx, conversation.id);
@@ -90,15 +90,15 @@ async function stateOf(tx: Tx, parts: StateParts) {
     ...(await hoursNow(tx, tenant, now)),
     reference: await loadReference(tx, patientQuery(history)),
     preferences: preferencesOf(conversation.contact, now), // H-80: structured only, never the notes
-    returning: firstMessage && booked,
+    returning: firstMessage && known,
     emailAsked: asked.emailAsked,
     nameAsked: asked.nameAsked,
     ...signals,
-    // H-110: newcomers only (no appointment on file yet), once per conversation.
+    // H-110: newcomers only (not a known client), once per conversation.
     preregistration: fieldsToAsk(
       {
         configured: parts.configured,
-        returning: booked,
+        returning: known,
         asked: asked.preregAsked,
         nameAsked: asked.nameAsked,
       },
@@ -144,11 +144,6 @@ export function awayReply<T>(
 }
 
 /** H-94: any appointment on file, past or cancelled too: the welcome is for newcomers only. */
-async function hasAppointment(tx: Tx, contactId: string): Promise<boolean> {
-  const found = await tx.appointment.findFirst({ where: { contactId }, select: { id: true } });
-  return found !== null;
-}
-
 async function loadHistory(
   tx: Tx,
   { id: conversationId, summaryUntil }: { id: string; summaryUntil: Date | null },

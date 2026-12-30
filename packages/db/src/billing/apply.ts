@@ -89,6 +89,8 @@ async function applyFeePaid(client: Client, tenant: TenantState, due: Date): Pro
     where: { id: tenant.id },
     data: {
       setupFee: SetupFee.paid,
+      // The provider may repeat the event: the first confirmation is the date that stays.
+      ...(tenant.setupFee === SetupFee.due ? { setupFeePaidAt: new Date() } : {}),
       billingInvoiceUrl: null,
       ...(clearsOverdue(tenant, due) ? { billingOverdueSince: null, billingNoticeStep: 0 } : {}),
       ...(backOn ? turnedOn(tenant) : {}),

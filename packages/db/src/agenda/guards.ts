@@ -1,4 +1,4 @@
-import { MINUTES_PER_DAY, MS_PER_MINUTE, parseBusinessProfile } from '@app/core';
+import { MINUTES_PER_DAY, MS_PER_MINUTE, ONE_PERSON, parseBusinessProfile } from '@app/core';
 import { AppointmentCreator, AppointmentStatus } from '../../generated/prisma/enums.ts';
 import type { Tx } from '../index.ts';
 import { loadScope, slotsIn, type AgendaScope } from './availability.ts';
@@ -31,12 +31,21 @@ interface BookedVisit {
 
 /** H-177: the last instant a cancellation is still the assistant's; later it is the professional's. */
 export async function cancelDeadline(tx: Tx, visit: BookedVisit): Promise<Date> {
-  const { startsAt, serviceId } = visit;
   const { cancelNoticeMinutes } = await loadScope(tx);
-  const notice = (await hasWrittenPolicy(tx, serviceId))
+  const notice = (await hasWrittenPolicy(tx, visit.serviceId))
     ? Math.max(cancelNoticeMinutes, WRITTEN_POLICY_NOTICE_MINUTES)
     : cancelNoticeMinutes;
-  const byNotice = startsAt.getTime() - notice * MS_PER_MINUTE;
+  return deadlineOf(visit, notice);
+}
+
+/** H-292: the last instant the assistant may move a visit; without its own notice, the cancellation's. */
+export async function rescheduleDeadline(tx: Tx, visit: BookedVisit): Promise<Date> {
+  const { rescheduleNoticeMinutes: notice } = await loadScope(tx);
+  return notice === undefined ? cancelDeadline(tx, visit) : deadlineOf(visit, notice);
+}
+
+function deadlineOf(visit: BookedVisit, noticeMinutes: number): Date {
+  const byNotice = visit.startsAt.getTime() - noticeMinutes * MS_PER_MINUTE;
   return new Date(Math.max(byNotice, graceEnd(visit)));
 }
 
@@ -48,8 +57,8 @@ function graceEnd({ startsAt, createdAt, createdBy }: BookedVisit): number {
 }
 
 /** RF-44: inside the notice window the patient is handed to the professional instead. */
-export async function assertNotice(tx: Tx, visit: BookedVisit, now: Date) {
-  if (now > (await cancelDeadline(tx, visit))) throw new AgendaFailure(AgendaError.tooLateToCancel);
+export function assertBefore(deadline: Date, now: Date): void {
+  if (now > deadline) throw new AgendaFailure(AgendaError.tooLateToCancel);
 }
 
 /** The service's own cancellation policy or, without it, the clinic-wide one (H-80). */
@@ -73,9 +82,18 @@ export async function assertBelowLimit(tx: Tx, { contactId, now }: BookRequest) 
   if (count >= MAX_FUTURE_APPOINTMENTS) throw new AgendaFailure(AgendaError.limitReached);
 }
 
+/** When the visit ends: one service duration per person, back to back (H-273). */
+export function visitEnd(
+  { startsAt, people = ONE_PERSON }: Pick<BookRequest, 'startsAt' | 'people'>,
+  durationMinutes: number,
+): Date {
+  return new Date(startsAt.getTime() + durationMinutes * people * MS_PER_MINUTE);
+}
+
 interface OfferedCheck {
   scope: AgendaScope;
   req: BookRequest;
+  /** One person's visit; `req.people` of them in a row (H-273). */
   durationMinutes: number;
   /** Who may take the slot, in order of preference (spec 05, "Agenda por profissional"). */
   candidates: readonly string[];
@@ -94,10 +112,12 @@ async function offeredProfessional(
       professionalId,
       timezone: scope.timezone,
       durationMinutes,
+      people: req.people,
       calendar: req.calendar,
       from: req.startsAt,
       to: new Date(req.startsAt.getTime() + ONE_MS),
       now: req.now,
+      moving: req.moving,
     });
     if (slots.some((slot) => slot.start.getTime() === req.startsAt.getTime()))
       return professionalId;
@@ -106,7 +126,7 @@ async function offeredProfessional(
     where: {
       professionalId: { in: [...candidates] },
       status: { not: AppointmentStatus.cancelled },
-      startsAt: { lt: new Date(req.startsAt.getTime() + durationMinutes * MS_PER_MINUTE) },
+      startsAt: { lt: visitEnd(req, durationMinutes) },
       endsAt: { gt: req.startsAt },
     },
   });
@@ -123,7 +143,7 @@ export async function professionalFor(
     professionalId: req.professionalId,
   });
   if (candidates.length === 0) throw new AgendaFailure(AgendaError.professionalNotFound);
-  const endsAt = new Date(req.startsAt.getTime() + service.durationMinutes * MS_PER_MINUTE);
+  const endsAt = visitEnd(req, service.durationMinutes);
   await assertNotHeld(tx, { ...req, endsAt });
   return offeredProfessional(tx, {
     scope,
@@ -138,16 +158,37 @@ interface ServiceRow {
   durationMinutes: number;
 }
 
-/** The patient's live future appointment being moved. */
-export async function ownedLive(tx: Tx, req: MoveRequest) {
-  const found = await tx.appointment.findFirst({
+/** A live future appointment, of this contact when one is given (the panel moves anyone's). */
+export function liveVisit(
+  tx: Tx,
+  { id, contactId, now }: { id: string; contactId?: string | undefined; now: Date },
+) {
+  return tx.appointment.findFirst({
     where: {
-      id: req.appointmentId,
-      contactId: req.contactId,
+      id,
+      ...(contactId ? { contactId } : {}),
       status: { in: LIVE },
-      startsAt: { gte: req.now },
+      startsAt: { gte: now },
     },
   });
+}
+
+/** H-292: the contact's next live visit of a service, if any. */
+export function upcomingVisit(
+  tx: Tx,
+  { contactId, serviceId, now }: { contactId: string; serviceId: string; now: Date },
+) {
+  return tx.appointment.findFirst({
+    where: { contactId, serviceId, status: { in: LIVE }, startsAt: { gte: now } },
+    orderBy: { startsAt: 'asc' },
+    select: { id: true },
+  });
+}
+
+/** The patient's live future appointment being moved. */
+export async function ownedLive(tx: Tx, req: MoveRequest) {
+  const { appointmentId: id, contactId, now } = req;
+  const found = await liveVisit(tx, { id, contactId, now });
   if (!found) throw new AgendaFailure(AgendaError.appointmentNotFound);
   return found;
 }

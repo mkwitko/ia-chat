@@ -6,6 +6,7 @@ import { graphCaller, type GraphCall } from './client.ts';
 
 const PRODUCT = 'whatsapp';
 const CATEGORY = 'utility';
+const MARKETING_CATEGORY = 'marketing';
 const PARAMETER_FORMAT = 'positional';
 const BODY = 'body';
 // ponytail: one page of templates; a fresh WABA has a handful. Follow `paging.next` if it grows.
@@ -46,6 +47,8 @@ export interface SignupTemplate {
   example: readonly string[];
   /** Quick-reply button titles (H-106). */
   buttons?: readonly string[] | undefined;
+  /** H-290: an invitation, not a service notice. */
+  marketing?: boolean | undefined;
 }
 
 export interface CodeExchange {
@@ -145,7 +148,7 @@ async function createTemplate(
   const created = await call(`${wabaId}/message_templates`, {
     name: template.name,
     language: template.language,
-    category: CATEGORY,
+    category: template.marketing ? MARKETING_CATEGORY : CATEGORY,
     parameter_format: PARAMETER_FORMAT,
     components: [
       { type: BODY, text: template.body, example: { body_text: [[...template.example]] } },

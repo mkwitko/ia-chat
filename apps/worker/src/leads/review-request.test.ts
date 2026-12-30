@@ -138,6 +138,15 @@ describe('review request', () => {
     expect(ledger.map((row) => row.appointmentId)).toEqual([attended.appointmentId]);
   });
 
+  it('goes with the own text of the business, the link and the way out (H-290)', async () => {
+    await visit();
+    await enable({ autoMessages: { reviewRequest: 'Conte como foi no {consultorio}!' } });
+    await sweep();
+    expect(sent[0]?.text).toMatch(/^Conte como foi no .+!/);
+    expect(sent[0]?.text).toContain(LINK);
+    expect(sent[0]?.text).toContain('PARAR');
+  });
+
   it('waits for the morning; the request goes out then (H-250)', async () => {
     await visit();
     await enable();

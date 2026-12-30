@@ -27,7 +27,7 @@ export function PushCard({ index }: Readonly<{ index: number }>) {
           if (!granted) notifyError(PushCopy.denied);
         },
         () => {
-          notifyError(PushCopy.failed);
+          notifyError(PushCopy.failed, PushCopy.failedHint);
         },
       )
       .finally(() => {

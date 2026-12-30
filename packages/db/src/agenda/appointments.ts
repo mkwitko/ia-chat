@@ -1,4 +1,4 @@
-import { MS_PER_MINUTE } from '@app/core';
+import { ONE_PERSON } from '@app/core';
 import {
   AppointmentCreator,
   AppointmentStatus,
@@ -12,8 +12,16 @@ import { finishBook, removeEvent } from '../calendar/sync.ts';
 import type { Calendars } from '../calendar/link.ts';
 import type { TurnRef } from '../conversation/send-lock.ts';
 import { lockKey, synced } from './turn-write.ts';
-import { assertBelowLimit, assertNotice, ownedLive, professionalFor } from './guards.ts';
-import { loadScope } from './availability.ts';
+import {
+  assertBefore,
+  assertBelowLimit,
+  cancelDeadline,
+  ownedLive,
+  professionalFor,
+  rescheduleDeadline,
+  visitEnd,
+} from './guards.ts';
+import { loadScope, type MovingVisit } from './availability.ts';
 import { toView } from './view.ts';
 import { rebookSource, settleWaitlist } from './waitlist.ts';
 import { cancelPendingMessages, scheduleMessages } from '../reminders/schedule.ts';
@@ -46,10 +54,14 @@ export interface BookRequest {
   turn?: TurnRef | undefined;
   /** H-155: the attended person's name when it is not the contact's. */
   attendeeName?: string | undefined;
+  /** H-273: a couple takes two consecutive slots in one appointment; absent: one person. */
+  people?: number | undefined;
   /** H-131: the panel books over a waitlist offer's hold, after the warning. */
   overrideHold?: boolean | undefined;
   /** H-234: booked inside a chat turn that already tells the patient; no confirmation message. */
   inChat?: boolean | undefined;
+  /** H-292: the visit this booking replaces; its own time (and Google event) does not block it. */
+  moving?: MovingVisit | undefined;
 }
 
 export interface MoveRequest extends Omit<BookRequest, 'serviceId'> {
@@ -122,7 +134,7 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
   const service = await tx.service.findFirst({ where: { id: req.serviceId, active: true } });
   if (!service) throw new AgendaFailure(AgendaError.serviceNotFound);
   await assertBelowLimit(tx, req);
-  const endsAt = new Date(req.startsAt.getTime() + service.durationMinutes * MS_PER_MINUTE);
+  const endsAt = visitEnd(req, service.durationMinutes);
   const professionalId = await professionalFor(tx, { scope, req, service });
   const calendar = req.calendar?.(professionalId);
   const created = await tx.appointment.create({
@@ -136,6 +148,7 @@ async function bookIn(tx: Tx, req: BookRequest): Promise<AppointmentView> {
       endsAt,
       createdBy: req.createdBy,
       attendeeName: req.attendeeName ?? null,
+      people: req.people ?? ONE_PERSON,
       idempotencyKey: req.key,
       calendarSync: calendar ? CalendarSyncState.failed : CalendarSyncState.none,
       rescheduledFromId: await rebookSource(tx, req),
@@ -171,7 +184,8 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
   });
   if (done) return toView(done);
   const old = await ownedLive(tx, req);
-  if (req.createdBy !== AppointmentCreator.human) await assertNotice(tx, old, req.now);
+  if (req.createdBy !== AppointmentCreator.human)
+    assertBefore(await rescheduleDeadline(tx, old), req.now);
   await tx.appointment.update({
     where: { id: old.id },
     data: { status: AppointmentStatus.cancelled },
@@ -182,6 +196,8 @@ async function moveIn(tx: Tx, req: MoveRequest): Promise<AppointmentView> {
     serviceId: old.serviceId,
     professionalId: req.professionalId ?? old.professionalId,
     attendeeName: req.attendeeName ?? old.attendeeName ?? undefined,
+    people: old.people,
+    moving: old,
   });
 }
 
@@ -192,7 +208,8 @@ async function cancelIn(tx: Tx, req: CancelRequest): Promise<AppointmentView> {
   });
   if (!found) throw new AgendaFailure(AgendaError.appointmentNotFound);
   if (found.status === AppointmentStatus.cancelled) return toView(found);
-  if (req.createdBy !== AppointmentCreator.human) await assertNotice(tx, found, req.now);
+  if (req.createdBy !== AppointmentCreator.human)
+    assertBefore(await cancelDeadline(tx, found), req.now);
   const updated = await tx.appointment.update({
     where: { id: found.id },
     data: { status: AppointmentStatus.cancelled },
