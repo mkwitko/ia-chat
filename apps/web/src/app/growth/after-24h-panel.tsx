@@ -7,7 +7,7 @@ import { AutoMessageCopy } from './auto-message-copy';
 import { AutomationCopy } from './automation-copy';
 import { useCancelTemplate, useSubmitTemplate, type TemplateMessage } from './template-api';
 import { TemplateCopy } from './template-copy';
-import { TemplateEditor } from './template-editor';
+import { reportFailure, sentLine, TemplateEditor } from './template-editor';
 import {
   canCancel,
   canReset,
@@ -142,7 +142,7 @@ function ResetButton({ kind }: Readonly<{ kind: string }>) {
       onClick={() => {
         submit.mutate(
           { kind, text: null },
-          { onSuccess: () => toast.success(TemplateCopy.sent), onError: notifySaveError },
+          { onSuccess: (view) => toast.success(sentLine(view, kind)), onError: reportFailure },
         );
       }}
     >

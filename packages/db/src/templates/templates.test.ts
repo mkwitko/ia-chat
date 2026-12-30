@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { MessageTemplates, ReturnAlertTemplate, defaultText, type TemplateKind } from '@app/core';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createDb, TemplateSource, TemplateStatus, type Tx } from '../index.ts';
-import type { RemoteTemplate, TemplateGraph } from './graph.ts';
+import { FakeGraph } from './fake-graph.ts';
+import type { RemoteTemplate } from './graph.ts';
 import { resolveTemplate } from './resolve.ts';
 import { applyTemplateStatus } from './status.ts';
 import {
@@ -24,33 +25,6 @@ const WABA = 'waba-1';
 const OLD_BODY =
   'Agendamento confirmado: {{1}} em {{2}} às {{3}}. Local: {{4}}. Se precisar remarcar, é só avisar.';
 const CONFIRMATION = MessageTemplates.confirmation.name;
-
-class FakeGraph implements TemplateGraph {
-  created: string[] = [];
-  deleted: string[] = [];
-  remote: RemoteTemplate[] = [];
-  info = { status: 'PENDING', reason: undefined as string | undefined };
-  failOn: string | null = null;
-  bodies = new Set<string>();
-  createTemplate(_waba: string, template: { name: string; body: string }) {
-    if (template.name === this.failOn) return Promise.reject(new Error('boom'));
-    // Meta refuses a template with the body of another one.
-    if (this.bodies.has(template.body)) return Promise.reject(new Error('Invalid parameter'));
-    this.bodies.add(template.body);
-    this.created.push(template.name);
-    return Promise.resolve({ id: `meta-${template.name}`, status: 'PENDING' });
-  }
-  deleteTemplate(_waba: string, name: string) {
-    this.deleted.push(name);
-    return Promise.resolve();
-  }
-  templates() {
-    return Promise.resolve(this.remote);
-  }
-  templateInfo() {
-    return Promise.resolve(this.info);
-  }
-}
 
 let tenantId = '';
 let graph = new FakeGraph();
@@ -149,6 +123,59 @@ describe('submitting a text', () => {
     );
     expect(graph.deleted).toEqual([`${CONFIRMATION}_v2`]);
     expect((await rows())[0]?.status).toBe(TemplateStatus.disabled);
+  });
+});
+
+describe('never sends a text Meta already has (H-298)', () => {
+  const FIRST = 'Tudo certo: {servico} em {data}, até logo.';
+  const SECOND = 'Texto novo com {hora} marcada para você.';
+  const atMeta = (name: string, body: string, metaStatus = 'APPROVED'): RemoteTemplate => ({
+    id: name,
+    name,
+    language: 'pt_BR',
+    status: metaStatus,
+    body,
+  });
+  const customised = async () => {
+    await submit(FIRST);
+    await status(`${CONFIRMATION}_v2`, 'APPROVED');
+    graph.created = [];
+  };
+
+  it('refuses the text of another message before calling Meta', async () => {
+    graph.remote = [atMeta('outro_modelo', 'Tudo certo: {{1}}  em {{2}}, até logo.')];
+    expect(await submit(FIRST)).toBe(SubmitOutcome.duplicate);
+    expect(graph.created).toEqual([]);
+    expect(await rows()).toEqual([]);
+  });
+
+  it('puts an older approved text back into use, even within the hour', async () => {
+    await customised();
+    await submit(SECOND, LATER);
+    await status(`${CONFIRMATION}_v3`, 'APPROVED');
+    graph.created = [];
+    graph.remote = (await rows()).map(({ name, body }) => atMeta(name, body));
+    expect(await submit(FIRST, LATER)).toBe(SubmitOutcome.reused);
+    expect(graph.created).toEqual([]);
+    expect((await rows()).filter((row) => row.active).map((row) => row.version)).toEqual([2]);
+  });
+
+  it('goes back to the default through the signup template', async () => {
+    await customised();
+    graph.remote = [atMeta(CONFIRMATION, MessageTemplates.confirmation.body)];
+    expect(await submit(defaultText('confirmation'), LATER)).toBe(SubmitOutcome.reused);
+    expect((await rows()).some((row) => row.active)).toBe(false);
+  });
+
+  it('refuses the same words with the items swapped, and a text Meta refused', async () => {
+    graph.remote = [atMeta(CONFIRMATION, MessageTemplates.confirmation.body)];
+    const swapped = defaultText('confirmation')
+      .replace('{servico}', '{x}')
+      .replace('{data}', '{servico}')
+      .replace('{x}', '{data}');
+    expect(await submit(swapped)).toBe(SubmitOutcome.duplicate);
+    graph.remote = [atMeta('recusado', 'Tudo certo: {{1}} em {{2}}, até logo.', 'REJECTED')];
+    expect(await submit(FIRST)).toBe(SubmitOutcome.duplicate);
   });
 });
 
