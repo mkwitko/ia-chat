@@ -14,8 +14,11 @@ import {
   wantsWaitlist,
 } from '../../../src/agent/slot-pick.ts';
 import type { Said } from '../../../src/agent/turn-text.ts';
+import { PENDING_PROOF } from './fixtures/pending-proof.ts';
 import { PENDING_DEV, PENDING_CHECK, type PendingCase } from './fixtures/pending-cases.ts';
 import { Decision } from './questions.ts';
+import * as intents from './fixtures/intent-proof.ts';
+import { LEFT_OUT_PROOF, PROMISED_PROOF } from './fixtures/reply-proof.ts';
 import * as texts from './fixtures/text-cases.ts';
 
 // H-295: each decision as the production code takes it today (`rule`) and as Jev would read it.
@@ -86,6 +89,7 @@ function accepts(before: string, text: string): boolean {
 interface TextDecision {
   decision: Decision;
   set: texts.TextSet;
+  proof: readonly texts.TextCase[];
   rule: (before: string, text: string) => boolean;
   /** The names of the two texts in the state. */
   fields: readonly [before: string, text: string];
@@ -98,6 +102,7 @@ const TEXT_DECISIONS: readonly TextDecision[] = [
   {
     decision: Decision.optOut,
     set: texts.OPT_OUT,
+    proof: intents.OPT_OUT_PROOF,
     rule: (_, text) =>
       prefilter([{ type: MessageType.text, text }], []).kind === PrefilterKind.optOut,
     fields: PLAIN,
@@ -105,6 +110,7 @@ const TEXT_DECISIONS: readonly TextDecision[] = [
   {
     decision: Decision.returning,
     set: texts.RETURNING,
+    proof: intents.RETURNING_PROOF,
     rule: (before, text) =>
       firstVisitRefusal(SERVICES, 'session', {
         patient: [text],
@@ -116,12 +122,14 @@ const TEXT_DECISIONS: readonly TextDecision[] = [
   {
     decision: Decision.healthAdvice,
     set: texts.HEALTH_ADVICE,
+    proof: intents.HEALTH_ADVICE_PROOF,
     rule: (_, text) => askedKinds(text).includes(InsistenceKind.healthAdvice),
     fields: PLAIN,
   },
   {
     decision: Decision.specialDeal,
     set: texts.SPECIAL_DEAL,
+    proof: intents.SPECIAL_DEAL_PROOF,
     rule: (_, text) =>
       askedKinds(text).some(
         (kind) => kind === InsistenceKind.discount || kind === InsistenceKind.exception,
@@ -131,25 +139,34 @@ const TEXT_DECISIONS: readonly TextDecision[] = [
   {
     decision: Decision.promised,
     set: texts.PROMISED_LATER,
+    proof: PROMISED_PROOF,
     rule: (_, text) => handoffClaims(text, {} as never).length > 0,
     fields: REPLY,
   },
   // No check reads this today: the rule never finds it.
-  { decision: Decision.leftOut, set: texts.LEFT_OUT, rule: () => false, fields: REPLY },
+  {
+    decision: Decision.leftOut,
+    set: texts.LEFT_OUT,
+    proof: LEFT_OUT_PROOF,
+    rule: () => false,
+    fields: REPLY,
+  },
   {
     decision: Decision.accepted,
     set: texts.ACCEPTED,
+    proof: intents.ACCEPTED_PROOF,
     rule: accepts,
     fields: ['recepcao', 'resposta_do_cliente'],
   },
 ];
 
-export function benchCases(check: boolean): BenchCase[] {
-  const conversations = check ? PENDING_CHECK : PENDING_DEV;
+/** `settle`: the cases the wording and thresholds were chosen on. `proof`: written afterwards. */
+export function benchCases(proof: boolean): BenchCase[] {
+  const conversations = proof ? PENDING_PROOF : [...PENDING_DEV, ...PENDING_CHECK];
   return [
     ...conversations.flatMap(pending),
-    ...TEXT_DECISIONS.flatMap(({ decision, set, rule, fields: [first, second] }) =>
-      (check ? set.check : set.dev).map(([before, text, label]) => ({
+    ...TEXT_DECISIONS.flatMap(({ decision, set, proof: kept, rule, fields: [first, second] }) =>
+      (proof ? kept : [...set.dev, ...set.check]).map(([before, text, label]) => ({
         decision,
         name: before ? `${before} / ${text}` : text,
         state: { ...(before ? { [first]: before } : {}), [second]: text },

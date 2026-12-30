@@ -6,9 +6,9 @@ import { benchCases, type BenchCase } from './decisions.ts';
 import { Decision, QUESTIONS } from './questions.ts';
 
 // H-295: does Jev beat the word lists that decide today? Fictitious texts, no database. The
-// wording and the thresholds are chosen on the development half; `--check` only measures.
+// wording and the thresholds are chosen on the settled cases; `--proof` only measures.
 // PAID, under US$ 0.02:
-//   node --env-file=.env apps/worker/scripts/lab/jev/bench.ts --yes [--check]
+//   node --env-file=.env apps/worker/scripts/lab/jev/bench.ts --yes [--proof]
 
 const JEV_MODEL = 'typesafe/jev-latest';
 const TIMEOUT_MS = 10_000;
@@ -20,23 +20,23 @@ const STEP = 0.05;
 const P95 = 0.95;
 const MARGIN = 0.15;
 
-/** Chosen on the development half only. */
+/** Chosen on the settled cases only. */
 const THRESHOLDS: Readonly<Record<Decision, number>> = {
-  [Decision.open]: 0.55,
-  [Decision.question]: 0.4,
-  [Decision.optOut]: 0.35,
+  [Decision.open]: 0.3,
+  [Decision.question]: 0.2,
+  [Decision.optOut]: 0.5,
   [Decision.returning]: 0.25,
-  [Decision.healthAdvice]: 0.45,
-  [Decision.specialDeal]: 0.35,
-  [Decision.promised]: 0.6,
-  [Decision.leftOut]: 0.35,
+  [Decision.healthAdvice]: 0.35,
+  [Decision.specialDeal]: 0.5,
+  [Decision.promised]: 0.5,
+  [Decision.leftOut]: 0.4,
   [Decision.accepted]: 0.2,
 };
 const DEFAULT = 0.5;
 const HALF = 0.5;
 
-const check = process.argv.includes('--check');
-const cases = benchCases(check);
+const proof = process.argv.includes('--proof');
+const cases = benchCases(proof);
 if (!process.argv.includes('--yes')) {
   console.log(`${String(cases.length)} chamadas pagas ao Jev. Rode de novo com --yes.`);
   process.exit();
@@ -81,7 +81,7 @@ const missesOf = (all: readonly Scored[], said: (one: Scored) => boolean) => ({
 
 for (const decision of Object.values(Decision)) {
   const all = scored.filter((one) => one.decision === decision);
-  const threshold = check ? THRESHOLDS[decision] : best(all);
+  const threshold = proof ? THRESHOLDS[decision] : best(all);
   const jev = above(threshold);
   const rule = (one: Scored) => one.rule;
   const show = (said: (one: Scored) => boolean) => {
