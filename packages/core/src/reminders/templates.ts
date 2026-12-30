@@ -22,9 +22,8 @@ export interface MessageTemplate {
   example?: readonly string[];
 }
 
-/** H-106: the titles of the two buttons; the patient's tap arrives as this text. */
-export const ReminderButton = { confirm: 'Confirmar', reschedule: 'Remarcar' } as const;
-const REMINDER_BUTTONS = [ReminderButton.confirm, ReminderButton.reschedule] as const;
+/** H-106: the patient's tap arrives as this text. H-293: a reminder no longer offers to move. */
+export const REMINDER_BUTTONS = ['Confirmar'] as const;
 
 export const MessageTemplates = {
   confirmation: {
@@ -35,25 +34,25 @@ export const MessageTemplates = {
   reminder: {
     name: 'lembrete_agendamento',
     language: TEMPLATE_LANGUAGE,
-    body: 'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar ou REMARCAR para escolher outro horário.',
+    body: 'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar.',
   },
-  /** H-106: same reminder, with buttons instead of typed words. */
+  /** H-106: same reminder, with a button instead of a typed word. */
   reminderButtons: {
     name: 'lembrete_agendamento_botoes',
     language: TEMPLATE_LANGUAGE,
-    body: 'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Toque em um botão para confirmar ou remarcar.',
+    body: 'Lembrete: {{1}} em {{2}} às {{3}}. Local: {{4}}. Toque no botão para confirmar.',
     buttons: REMINDER_BUTTONS,
   },
   /** H-105: the extra reminder for a booking at risk of a no-show; asks for an explicit reply. */
   riskReminder: {
     name: 'lembrete_confirmacao_reforcado',
     language: TEMPLATE_LANGUAGE,
-    body: 'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar ou REMARCAR para escolher outro horário.',
+    body: 'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Responda CONFIRMAR para confirmar.',
   },
   riskReminderButtons: {
     name: 'lembrete_confirmacao_reforcado_botoes',
     language: TEMPLATE_LANGUAGE,
-    body: 'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Toque em um botão para confirmar ou remarcar.',
+    body: 'Para garantir o seu lugar: {{1}} em {{2}} às {{3}}. Local: {{4}}. Toque no botão para confirmar.',
     buttons: REMINDER_BUTTONS,
   },
   reminderNear: {

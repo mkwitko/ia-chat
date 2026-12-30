@@ -17,8 +17,7 @@ export * from './auto-message-kinds.ts';
 /** Added by the system after the text; the professional never edits it. */
 export const OPT_OUT_LINE = 'Para não receber mais avisos como este, responda PARAR.';
 /** Reminders on the QR code connection have no buttons: the way to answer is spelled out. */
-export const ANSWER_LINE =
-  'Responda *CONFIRMAR* para confirmar ou *REMARCAR* para escolher outro horário.';
+export const ANSWER_LINE = 'Responda *CONFIRMAR* para confirmar.';
 const WITH_ANSWER_LINE: ReadonlySet<AutoMessageKind> = new Set([
   AutoMessageKind.reminder,
   AutoMessageKind.riskReminder,
