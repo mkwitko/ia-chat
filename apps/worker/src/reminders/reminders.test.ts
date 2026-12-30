@@ -257,13 +257,13 @@ describe('extra reminder and buttons (H-105, H-106)', () => {
     await schedule(ScheduledMessageKind.reminder);
     await sweep();
     expect(sent[0]?.body).toMatch(/^lembrete_agendamento_botoes:/);
-    expect(buttonsSent[0]).toEqual(['Confirmar', 'Remarcar']);
+    expect(buttonsSent[0]).toEqual(['Confirmar']);
     await openWindow();
     await schedule(ScheduledMessageKind.reminder);
     await sweep();
     expect(sent[1]?.via).toBe('text');
     expect(sent[1]?.body).toContain('Lembrete do seu horário');
-    expect(buttonsSent[1]).toEqual(['Confirmar', 'Remarcar']);
+    expect(buttonsSent[1]).toEqual(['Confirmar']);
     await setStatus(AppointmentStatus.confirmed); // H-262: reminded, not asked again
     await schedule(ScheduledMessageKind.reminder);
     await sweep();
@@ -275,7 +275,7 @@ describe('extra reminder and buttons (H-105, H-106)', () => {
     await openWindow();
     await schedule(ScheduledMessageKind.reminder);
     await sweep();
-    expect(buttonsSent[0]).toEqual(['Confirmar', 'Remarcar']);
+    expect(buttonsSent[0]).toEqual(['Confirmar']);
     expect(sent[0]?.body).not.toContain('CONFIRMAR');
   });
 
@@ -293,14 +293,15 @@ describe('extra reminder and buttons (H-105, H-106)', () => {
     expect(sent[1]?.body).toBe('Oi tudo bem! Sessão às 09:00 em Lembretes (fictício).');
   });
 
-  it('spells out CONFIRMAR and REMARCAR on the QR code channel, without buttons', async () => {
+  it('spells out CONFIRMAR on the QR code channel, without buttons', async () => {
     await openWindow();
     await db.withTenant(tenantId, (tx) =>
       tx.channel.updateMany({ where: { tenantId }, data: { kind: 'qr_gateway' } }),
     );
     await schedule(ScheduledMessageKind.reminder);
     await sweep();
-    expect(sent[0]?.body).toContain('Responda *CONFIRMAR* para confirmar ou *REMARCAR*');
+    expect(sent[0]?.body).toContain('Responda *CONFIRMAR* para confirmar.');
+    expect(sent[0]?.body).not.toMatch(/remarcar/i); // H-293
     expect(buttonsSent[0]).toBeUndefined();
   });
 

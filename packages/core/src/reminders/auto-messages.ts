@@ -17,8 +17,9 @@ export * from './auto-message-kinds.ts';
 /** Added by the system after the text; the professional never edits it. */
 export const OPT_OUT_LINE = 'Para não receber mais avisos como este, responda PARAR.';
 /** Reminders on the QR code connection have no buttons: the way to answer is spelled out. */
-export const ANSWER_LINE =
-  'Responda *CONFIRMAR* para confirmar ou *REMARCAR* para escolher outro horário.';
+export const ANSWER_LINE = 'Responda *CONFIRMAR* para confirmar.';
+/** H-293: a text that already says how to confirm does not get the line above. */
+const SAYS_HOW = /\bconfirmar\b/i;
 const WITH_ANSWER_LINE: ReadonlySet<AutoMessageKind> = new Set([
   AutoMessageKind.reminder,
   AutoMessageKind.riskReminder,
@@ -115,7 +116,8 @@ export function renderAutoMessage(input: AutoMessageInput): string {
   const template = own.length === 0 ? AUTO_MESSAGE_DEFAULTS[kind] : own;
   const body = template.replace(BRACES, (_, key: string) => autoMessageValue(key, values));
   const tail: string[] = input.systemLine ? [input.systemLine] : [];
-  if (WITH_ANSWER_LINE.has(kind) && !input.buttons) tail.push(ANSWER_LINE);
+  if (WITH_ANSWER_LINE.has(kind) && !input.buttons && !SAYS_HOW.test(template))
+    tail.push(ANSWER_LINE);
   if (WITH_OPT_OUT.has(kind)) tail.push(OPT_OUT_LINE);
   return [body, ...tail].join('\n\n');
 }

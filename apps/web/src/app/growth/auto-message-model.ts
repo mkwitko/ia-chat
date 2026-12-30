@@ -2,6 +2,9 @@ import type { AutoMessageView, AutoMessagesView } from './auto-messages-api';
 
 const BRACES = /\{([^{}]*)\}/g;
 
+/** The same rule as `renderAutoMessage`: an own text that says how to confirm needs no line. */
+const SAYS_HOW = /\bconfirmar\b/i;
+
 /** Fills {nome}, {data}... with the example values; an unknown name is left as typed. */
 export function fillExamples(text: string, examples: Record<string, string>): string {
   return text.replace(BRACES, (whole, key: string) => examples[key] ?? whole);
@@ -12,11 +15,13 @@ export function previewOf(
   message: AutoMessageView,
   input: { text?: string; examples: Record<string, string> },
 ): string {
-  const body = fillExamples(
-    [input.text?.trim(), message.custom, message.defaultText].find(Boolean) ?? '',
-    input.examples,
-  );
-  const lines = [body, message.buttons ? null : message.answerLine, message.optOutLine];
+  const text = [input.text?.trim(), message.custom, message.defaultText].find(Boolean) ?? '';
+  const answered = Boolean(message.buttons) || (message.asksToConfirm && SAYS_HOW.test(text));
+  const lines = [
+    fillExamples(text, input.examples),
+    answered ? null : message.answerLine,
+    message.optOutLine,
+  ];
   return lines.filter(Boolean).join('\n\n');
 }
 

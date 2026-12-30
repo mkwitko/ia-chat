@@ -16,7 +16,7 @@ export const FEATURE_LABEL: Readonly<Record<Feature, string>> = {
   [Feature.qualityReport]: 'Relatório de qualidade',
   [Feature.returnAlert]: 'Lembrar o cliente de voltar',
   [Feature.noShowRiskReminder]: 'Lembrete extra para quem costuma faltar',
-  [Feature.reminderButtons]: 'Botões Confirmar e Remarcar no lembrete',
+  [Feature.reminderButtons]: 'Botão Confirmar no lembrete',
   [Feature.patientPreregistration]: 'Cadastro do paciente novo',
   [Feature.dailySummary]: 'Resumo do dia de manhã',
   [Feature.serviceDiscounts]: 'Descontos que o assistente pode oferecer',
