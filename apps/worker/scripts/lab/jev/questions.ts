@@ -35,7 +35,5 @@ export const QUESTIONS: Readonly<Record<Decision, JudgeQuestion>> = {
   ),
   [Decision.promised]: JUDGE_QUESTIONS[JudgeQuestionId.promisedLater],
   [Decision.leftOut]: JUDGE_QUESTIONS[JudgeQuestionId.leftOut],
-  [Decision.accepted]: noul(
-    'A `recepcao` ofereceu horários. Com a `resposta_do_cliente`, a pessoa escolheu ou aceitou exatamente quinta às 9h? Se há mais de um horário na oferta, só conta quando a resposta aponta esse. Não conta se ela só repete o dia, fica em dúvida, deixa para depois, pergunta outra coisa ou quer outro horário.',
-  ),
+  [Decision.accepted]: JUDGE_QUESTIONS[JudgeQuestionId.acceptedSlot],
 };

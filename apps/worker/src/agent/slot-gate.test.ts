@@ -54,8 +54,8 @@ const conversation = (lines: readonly { text: string; ai?: boolean; button?: boo
       });
   });
 
-const book = (inicio: string) =>
-  runTool(base, {
+const book = (inicio: string, context = base) =>
+  runTool(context, {
     name: AgendaToolName.book,
     input: { servico: 'Sessão', inicio, nome_paciente: PATIENT_NAME, confirmado: true },
   });
@@ -184,5 +184,36 @@ describe('agendar needs the time accepted (H-203)', () => {
   it('books a plain "pode marcar esse"', async () => {
     await conversation([{ text: 'quero marcar segunda' }, OFFER_ONE, { text: 'pode marcar esse' }]);
     expect((await book(MONDAY_10)).erro).toBeUndefined();
+  });
+});
+
+describe('an answer only Jev reads (H-297)', () => {
+  const judged = (accepted: boolean) => ({ ...base, slotChoice: () => Promise.resolve(accepted) });
+  const EARLIEST = { text: 'o mais cedo' };
+
+  it('books when Jev says these words chose the slot', async () => {
+    await conversation([{ text: 'quero marcar segunda' }, OFFER_REPLY, EARLIEST]);
+    expect((await book(MONDAY_9, judged(true))).erro).toBeUndefined();
+    expect(await appointments()).toBe(1);
+  });
+
+  it('keeps the refusal when Jev says no or does not answer', async () => {
+    await conversation([{ text: 'quero marcar segunda' }, OFFER_REPLY, EARLIEST]);
+    expect(await book(MONDAY_9, judged(false))).toEqual(AMBIGUOUS_PICK);
+    expect(await book(MONDAY_9)).toEqual(AMBIGUOUS_PICK);
+  });
+
+  it('never opens a time the person did not see', async () => {
+    await conversation([
+      { text: 'quero marcar segunda' },
+      { text: 'Na segunda tenho às 10h. Posso agendar?', ai: true },
+      { text: 'sim' },
+    ]);
+    expect(await book(MONDAY_9, judged(true))).toEqual(UNSEEN_PICK);
+  });
+
+  it('never books over a waitlist request', async () => {
+    await conversation([OFFER_REPLY, { text: 'me coloca na lista de espera' }]);
+    expect(await book(MONDAY_10, judged(true))).toEqual(WAITLIST_REQUESTED);
   });
 });

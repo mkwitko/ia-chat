@@ -17,6 +17,7 @@ export const JudgeQuestionId = {
   openRequest: 'pedido_em_aberto',
   promisedLater: 'promete_resposta',
   leftOut: 'pergunta_ignorada',
+  acceptedSlot: 'aceitou_horario',
 } as const;
 export type JudgeQuestionId = (typeof JudgeQuestionId)[keyof typeof JudgeQuestionId];
 
@@ -67,6 +68,10 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
   pergunta_ignorada: noul(
     'A `mensagem_do_cliente` traz alguma pergunta ou pedido, mesmo sem ponto de interrogação, que a `resposta_da_recepcao` deixou sem nenhuma menção? Dizer que não sabe, que o profissional vai responder ou que o valor é fixo já é resposta. Não conta cumprimento, brincadeira nem pergunta retórica.',
   ),
+  // H-297: read only when the word rules did not understand the choice.
+  aceitou_horario: noul(
+    'A `recepcao` ofereceu horários. Com a `resposta_do_cliente`, a pessoa escolheu ou aceitou exatamente o `horario`? Se há mais de um horário na oferta, só conta quando a resposta aponta esse. Não conta se ela só repete o dia, fica em dúvida, deixa para depois, pergunta outra coisa ou quer outro horário.',
+  ),
 };
 
 /** Measured in E-07 (spec 04, "Resultado da avaliação"). */
@@ -86,4 +91,5 @@ export const JUDGE_THRESHOLDS: Readonly<Record<JudgeQuestionId, number>> = {
   pedido_em_aberto: 0.3,
   promete_resposta: 0.5,
   pergunta_ignorada: 0.4,
+  aceitou_horario: 0.5,
 };
