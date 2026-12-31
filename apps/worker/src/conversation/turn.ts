@@ -213,7 +213,7 @@ async function finish(tx: Tx, turnId: string, { state, reply, draftText }: Finis
       finishedAt: new Date(),
       draftText: draftText ?? null,
       ...(draftText && reply?.proposal ? { proposal: reply.proposal } : {}),
-      ...handoffColumns(reply, draftText !== undefined),
+      ...handoffColumns(reply, Boolean(draftText)),
       validationBlocked: reply?.validationBlocked ?? false,
       violations: [...(reply?.violations ?? [])],
       ...(reply

@@ -38,6 +38,7 @@ import { looksPersonal } from './looks-personal.ts';
 import { watchMessage, withWatched } from './watch-message.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
+import { logAdvisory, logClaims } from './reply-log.ts';
 import { replyText } from './reply-text.ts';
 import { paymentLinkConfig, type PaymentsSetup } from './payment-link-tool.ts';
 
@@ -45,8 +46,6 @@ import { paymentLinkConfig, type PaymentsSetup } from './payment-link-tool.ts';
 
 /** Violation names only, never the text (CLAUDE.md: logs carry no message content). */
 export const VALIDATION_BLOCKED = 'agent.validation_blocked';
-const VALIDATION_ADVISORY = 'agent.validation_advisory';
-export const CLAIMS_CHECKED = 'agent.claims';
 
 export interface AgentDeps {
   db: Db;
@@ -194,14 +193,6 @@ async function generate(
       return introducedReply(handedOver(input, effects, HandoffReason.cost_limit), input);
     throw error;
   }
-}
-
-function logAdvisory(log: EventLog | undefined, violations: readonly string[]): void {
-  if (violations.length) (log ?? NO_LOG)({ violations }, VALIDATION_ADVISORY);
-}
-
-function logClaims(log: EventLog | undefined, claims: Record<string, number>): void {
-  if (Object.keys(claims).length) (log ?? NO_LOG)({ claims }, CLAIMS_CHECKED);
 }
 
 async function turnTools(
