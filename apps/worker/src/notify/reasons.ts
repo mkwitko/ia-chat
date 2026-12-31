@@ -31,6 +31,8 @@ export const NotifyReason = {
   clientArrived: 'client_arrived',
   /** H-302: already inside, or rang and nobody came. */
   clientWaiting: 'client_waiting',
+  /** H-305: a photo or document to look at; the assistant goes on answering. */
+  clientFile: 'client_file',
   /** H-303: minutes later, and nobody answered in the conversation. */
   clientStillWaiting: 'client_still_waiting',
 } as const;
@@ -143,6 +145,10 @@ const COPY: Record<NotifyReason, Copy> = {
   client_waiting: {
     title: 'Cliente esperando na porta',
     body: 'A pessoa já entrou, tocou ou não consegue entrar. Toque para responder.',
+  },
+  client_file: {
+    title: 'Um cliente mandou um arquivo',
+    body: 'O assistente confirmou que recebeu e continua atendendo. Toque para ver.',
   },
   client_still_waiting: {
     title: 'Cliente ainda na porta?',
