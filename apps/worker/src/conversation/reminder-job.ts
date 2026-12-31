@@ -1,22 +1,41 @@
 import { findPendingDraft, type AfterCommit, type Tx } from '@app/db';
 import type { Job } from 'pg-boss';
 import * as z from 'zod';
-import { needsHandoffReminder } from './handoff.ts';
+import {
+  HANDOFF_FIRST_REMINDER_MS,
+  HANDOFF_REMINDER_DELAY_MS,
+  needsHandoffReminder,
+} from './handoff.ts';
+import { NotifyReason } from '../notify/reasons.ts';
+import { ReminderKind } from './turn-types.ts';
 
-const jobData = z.object({ conversationId: z.uuid() });
+const jobData = z.object({ conversationId: z.uuid(), door: z.boolean().default(false) });
 const draftJobData = jobData.extend({ turnId: z.uuid() });
 
 /** RF-13 hypothesis H-15: a draft left alone for 30 minutes reminds the professional once. */
-export const DRAFT_REMINDER_DELAY_MS = 1_800_000;
+const DRAFT_REMINDER_DELAY_MS = 1_800_000;
+/** H-303 (owner, 30/12/2026): somebody at the door cannot wait for the 15 minutes. */
+const DOOR_REMINDER_MS = 180_000;
+const HANDOFF_REMINDERS_MS = [HANDOFF_FIRST_REMINDER_MS, HANDOFF_REMINDER_DELAY_MS];
+const DELAYS_MS: Readonly<Record<ReminderKind, readonly number[]>> = {
+  [ReminderKind.draft]: [DRAFT_REMINDER_DELAY_MS],
+  [ReminderKind.handoff]: HANDOFF_REMINDERS_MS,
+  [ReminderKind.door]: [DOOR_REMINDER_MS, ...HANDOFF_REMINDERS_MS],
+};
+
+/** When to remind; `door` marks the early one, which has its own notice. */
+export const remindersOf = (kind: ReminderKind): { delayMs: number; door: boolean }[] =>
+  DELAYS_MS[kind].map((delayMs) => ({ delayMs, door: delayMs === DOOR_REMINDER_MS }));
 
 /** RF-36: the handoff is still unanswered; tell the professional again. */
 export async function remindHandoff(
   tx: Tx,
   data: Record<string, unknown>,
-  notify: (conversationId: string) => void,
+  notify: (conversationId: string, reason: NotifyReason) => void,
 ): Promise<AfterCommit | undefined> {
-  const { conversationId } = jobData.parse(data);
-  if (await needsHandoffReminder(tx, conversationId)) notify(conversationId);
+  const { conversationId, door } = jobData.parse(data);
+  if (await needsHandoffReminder(tx, conversationId))
+    notify(conversationId, door ? NotifyReason.clientStillWaiting : NotifyReason.handoffReminder);
   return undefined;
 }
 

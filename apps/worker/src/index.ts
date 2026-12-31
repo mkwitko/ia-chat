@@ -129,7 +129,9 @@ await workTenantQueue({
   db,
   queue: HANDOFF_REMINDER_QUEUE.name,
   handler: (tx, data, job) =>
-    remindHandoff(tx, data, remind(tenantOf(job), NotifyReason.handoffReminder)),
+    remindHandoff(tx, data, (id, reason) => {
+      remind(tenantOf(job), reason)(id);
+    }),
 });
 await workTenantQueue({
   boss,

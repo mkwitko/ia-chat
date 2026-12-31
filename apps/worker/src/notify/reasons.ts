@@ -31,6 +31,8 @@ export const NotifyReason = {
   clientArrived: 'client_arrived',
   /** H-302: already inside, or rang and nobody came. */
   clientWaiting: 'client_waiting',
+  /** H-303: minutes later, and nobody answered in the conversation. */
+  clientStillWaiting: 'client_still_waiting',
 } as const;
 export type NotifyReason = (typeof NotifyReason)[keyof typeof NotifyReason];
 
@@ -142,6 +144,10 @@ const COPY: Record<NotifyReason, Copy> = {
     title: 'Cliente esperando na porta',
     body: 'A pessoa já entrou, tocou ou não consegue entrar. Toque para responder.',
   },
+  client_still_waiting: {
+    title: 'Cliente ainda na porta?',
+    body: 'Você ainda não respondeu na conversa. Se já abriu a porta, pode ignorar.',
+  },
   no_show: {
     title: 'Cliente faltou',
     body: 'O assistente não pôde perguntar sobre a remarcação. Toque para falar com o cliente.',
@@ -158,6 +164,7 @@ const DRAFT_REASONS: ReadonlySet<NotifyReason> = new Set([
 const URGENT_REASONS: ReadonlySet<NotifyReason> = new Set([
   NotifyReason.urgency,
   NotifyReason.clientWaiting,
+  NotifyReason.clientStillWaiting,
 ]);
 const CONVERSATION_PATH = '/conversas/';
 const USAGE_PATH = '/mais/conta/plano-e-uso';

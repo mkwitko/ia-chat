@@ -1,4 +1,4 @@
-import { DEFAULT_REMINDER_OFFSETS_MINUTES } from '@app/core';
+import { DEFAULT_REMINDER_OFFSETS_MINUTES, NOTICE_GROUPS } from '@app/core';
 import type { Tx } from '@app/db';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as z from 'zod';
@@ -7,6 +7,7 @@ import { requireTenant } from '../auth/tenant-guard.ts';
 import { audit, AuditAction } from '../setup/audit.ts';
 import { parsed, tenantOf } from '../setup/guarded.ts';
 
+// H-303 adds the notices to the professional: `notices` is the whole list of what stays on.
 // H-290: on and off for the two messages that are not a feature of the plan. The worker reads the
 // switch when a message is due, so nothing scheduled is lost by turning it off and on again.
 
@@ -16,10 +17,15 @@ const SELECT = {
   confirmationEnabled: true,
   remindersEnabled: true,
   reminderOffsetsMinutes: true,
+  mutedNotices: true,
 } as const;
 
 const bodySchema = z
-  .object({ confirmation: z.boolean(), reminders: z.boolean() })
+  .object({
+    confirmation: z.boolean(),
+    reminders: z.boolean(),
+    notices: z.array(z.enum(NOTICE_GROUPS)),
+  })
   .partial()
   .strict()
   .refine((body) => Object.keys(body).length > 0);
@@ -30,6 +36,7 @@ const viewOf = (row: Awaited<ReturnType<typeof rowOf>>) => ({
   confirmation: row.confirmationEnabled,
   /** On with no time chosen sends nothing: it counts as off. */
   reminders: row.remindersEnabled && row.reminderOffsetsMinutes.length > 0,
+  notices: NOTICE_GROUPS.filter((group) => !row.mutedNotices.includes(group)),
 });
 
 export function registerSwitchRoutes(app: FastifyInstance): void {
@@ -50,11 +57,15 @@ async function save(request: FastifyRequest, reply: FastifyReply) {
   return tenant.withTenant(async (tx) => {
     const before = await rowOf(tx, tenantId);
     const noTimes = body.reminders === true && before.reminderOffsetsMinutes.length === 0;
+    const { notices } = body;
     const after = await tx.tenant.update({
       where: { id: tenantId },
       data: {
         confirmationEnabled: body.confirmation ?? before.confirmationEnabled,
         remindersEnabled: body.reminders ?? before.remindersEnabled,
+        ...(notices && {
+          mutedNotices: NOTICE_GROUPS.filter((group) => !notices.includes(group)),
+        }),
         ...(noTimes && { reminderOffsetsMinutes: [...DEFAULT_REMINDER_OFFSETS_MINUTES] }),
       },
       select: SELECT,

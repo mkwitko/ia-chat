@@ -39,6 +39,7 @@ export const SAMPLE: Record<SettingKey, string> = {
   anamnesisWhen: 'link_only',
   confirmationOn: 'off',
   remindersOn: 'off',
+  myNotices: 'door_again,arrived',
   reactivationDays: '90',
   usageCap: '15000',
 };

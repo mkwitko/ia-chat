@@ -1,7 +1,7 @@
 import type { Proposal, VisitNotice } from '@app/agent';
 import type { MessageType, Tx } from '@app/db';
 import type { Alert } from '@app/observability';
-import type { NotifyReason } from '../notify/reasons.ts';
+import type { Notifier } from '../notify/push.ts';
 import type { Clock } from './clock.ts';
 import type { Restriction } from './restricted.ts';
 
@@ -22,8 +22,8 @@ export type TurnOutcome = (typeof TurnOutcome)[keyof typeof TurnOutcome];
 export const DeliveryMode = { send: 'send', draft: 'draft' } as const;
 export type DeliveryMode = (typeof DeliveryMode)[keyof typeof DeliveryMode];
 
-/** What a delayed reminder job checks: an unanswered handoff or an unapproved draft. */
-export const ReminderKind = { handoff: 'handoff', draft: 'draft' } as const;
+/** What a delayed reminder job checks: an unanswered handoff (somebody at the door: sooner) or an unapproved draft. */
+export const ReminderKind = { handoff: 'handoff', door: 'door', draft: 'draft' } as const;
 export type ReminderKind = (typeof ReminderKind)[keyof typeof ReminderKind];
 
 export interface TurnMessage {
@@ -88,7 +88,7 @@ export interface TurnDeps {
     providerMessageId: string;
   }) => Promise<void>;
   /** Tells the professional (Web Push, E-16). Never carries message content (RN-38). */
-  notify?: (input: { tenantId: string; conversationId: string; reason: NotifyReason }) => void;
+  notify?: (input: Parameters<Notifier>[0]) => void;
   /** Queues the delayed reminder (RF-36 for handoffs, RF-13 for drafts). */
   scheduleReminder?: (input: {
     tenantId: string;

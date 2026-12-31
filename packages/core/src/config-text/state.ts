@@ -1,3 +1,4 @@
+import type { NoticeGroup } from '../notices.ts';
 import type { DayPeriod } from '../agenda/spread.ts';
 import type { ToneAnswers } from '../tone/tone.ts';
 import type { DiscountRule } from '../discounts.ts';
@@ -77,6 +78,8 @@ export interface ConfigState {
     /** H-290: the switches of the messages that are not a feature. */
     confirmationOn: boolean;
     remindersOn: boolean;
+    /** H-303: the notices to the owner that are on, of the ones that can be turned off. */
+    noticesOn: NoticeGroup[];
     reminderOffsets: number[];
     returnAfterDays: number;
     reviewDelayHours: number;

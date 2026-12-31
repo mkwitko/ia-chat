@@ -55,6 +55,7 @@ const SETTING_SCREEN: Readonly<Record<SettingKey, ConfigScreen>> = {
   anamnesisWhen: S.anamnesis,
   confirmationOn: S.autoMessages,
   remindersOn: S.autoMessages,
+  myNotices: S.notifications,
   reactivationDays: S.autoMessages,
   usageCap: S.usage,
 };

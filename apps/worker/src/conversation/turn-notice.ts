@@ -18,6 +18,11 @@ const NO_REMINDER: ReadonlySet<NotifyReason> = new Set([
   NotifyReason.clientArrived,
 ]);
 
+const KIND_OF: Partial<Readonly<Record<NotifyReason, ReminderKind>>> = {
+  [NotifyReason.draftPending]: ReminderKind.draft,
+  [NotifyReason.clientWaiting]: ReminderKind.door,
+};
+
 /** After the commit, so a notice never announces an answer that was discarded. */
 export async function notifyProfessional(input: {
   job: TurnJob;
@@ -30,11 +35,17 @@ export async function notifyProfessional(input: {
   const reason = noticeReason(outcome, reply);
   if (!reason) return;
   const { tenantId, conversationId } = job;
-  deps.notify?.({ tenantId, conversationId, reason });
+  // A handoff is always told, even with the notice that took its place turned off (H-303).
+  const ifMuted = reply?.handoff ? NotifyReason.handoff : undefined;
+  deps.notify?.({ tenantId, conversationId, reason, ifMuted });
   if (NO_REMINDER.has(reason) && !reply?.handoff) return;
   // Nobody answers a handoff or approves a draft: the reminder jobs ask again later.
-  const kind = reason === NotifyReason.draftPending ? ReminderKind.draft : ReminderKind.handoff;
-  await deps.scheduleReminder?.({ tenantId, conversationId, turnId, kind });
+  await deps.scheduleReminder?.({
+    tenantId,
+    conversationId,
+    turnId,
+    kind: KIND_OF[reason] ?? ReminderKind.handoff,
+  });
 }
 
 function noticeReason(outcome: TurnOutcome, reply: TurnReply | null): NotifyReason | null {
