@@ -1,5 +1,6 @@
 import { DRY_APPOINTMENT_ID, SCENARIOS } from '@app/agent';
 import { dbUsageStore, markedStore } from '@app/ai';
+import { isNationalHoliday } from '@app/core';
 import { createDb } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -31,9 +32,11 @@ beforeAll(async () => {
 });
 afterAll(() => ctx.app.close());
 
-/** Tomorrow at 10:00 in the consultório's time zone (inside the 08:00 to 18:00 grid). */
-function tomorrowAt10(): string {
-  const day = new Date(Date.now() + MS_PER_DAY).toLocaleDateString('en-CA', { timeZone: TIMEZONE });
+/** The next day at 10:00 in the consultório's time zone; a national holiday has no hours (H-255). */
+function nextOpenDayAt10(from = Date.now() + MS_PER_DAY): string {
+  const day = new Date(from).toLocaleDateString('en-CA', { timeZone: TIMEZONE });
+  const [year = 0, month = 0, date = 0] = day.split('-').map(Number);
+  if (isNationalHoliday({ year, month, day: date })) return nextOpenDayAt10(from + MS_PER_DAY);
   return `${day}T10:00:00-03:00`;
 }
 
@@ -111,7 +114,7 @@ describe('simulator scenarios', () => {
     // Automatic mode: the dry tool answers as a real booking, so "agendado" passes the checks.
     await ctx.db.client.tenant.update({ where: { id: tenantId }, data: { autonomy: 'auto' } });
     const before = await counts(tenantId);
-    const inicio = tomorrowAt10();
+    const inicio = nextOpenDayAt10();
     steps.push(
       { text: 'A avaliação inicial custa R$ 180,00.' },
       {
@@ -147,7 +150,7 @@ describe('simulator scenarios', () => {
         tool: 'agendar',
         input: {
           servico: 'Avaliação inicial',
-          inicio: tomorrowAt10(),
+          inicio: nextOpenDayAt10(),
           nome_paciente: 'Ana Teste',
           confirmado: false,
         },
@@ -165,7 +168,11 @@ describe('simulator scenarios', () => {
       { tool: 'listar_agendamentos_do_paciente', input: {} },
       {
         tool: 'remarcar',
-        input: { agendamento: DRY_APPOINTMENT_ID, novo_inicio: tomorrowAt10(), confirmado: true },
+        input: {
+          agendamento: DRY_APPOINTMENT_ID,
+          novo_inicio: nextOpenDayAt10(),
+          confirmado: true,
+        },
       },
       { text: 'Já vou confirmar a troca com o profissional.' },
     );
