@@ -21,6 +21,7 @@ import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { atTheDoor, withArrival } from './arrival.ts';
 import { canWarn } from './can-warn.ts';
 import { farewellToSkip } from './farewell.ts';
+import { fileReply } from './file-reply.ts';
 import { recordConsentWords } from './client-consent.ts';
 import {
   blockedReply,
@@ -137,8 +138,7 @@ async function applyPrefilter(
     return (await everWrote(db, turn)) ? oncePerDay(db, turn, AgentCopy.unsupported) : null;
   if (kind === PrefilterKind.mediaUnavailable)
     return oncePerDay(db, turn, AgentCopy.mediaUnavailable);
-  // Image or document alone: nothing is read (RN-22); the professional is told and takes over.
-  if (kind === PrefilterKind.media) return fixed(AgentCopy.mediaReceived, true);
+  if (kind === PrefilterKind.media) return fileReply(db, turn);
   if (recorded === ConsentKind.opt_out) return fixed(AgentCopy.optOutConfirmation, false);
   // Only the client brings consent back, and only after an opt-out; otherwise it is just a word.
   if (recorded === ConsentKind.opt_in) return fixed(AgentCopy.optInConfirmation, false);

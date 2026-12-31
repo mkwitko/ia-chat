@@ -61,6 +61,8 @@ export const VisitNotice = {
   arrived: 'client_arrived',
   /** H-302: inside, or rang and nobody came. */
   waiting: 'client_waiting',
+  /** H-305: a photo or document came alone; nobody but the professional reads it. */
+  file: 'client_file',
 } as const;
 export type VisitNotice = (typeof VisitNotice)[keyof typeof VisitNotice];
 
