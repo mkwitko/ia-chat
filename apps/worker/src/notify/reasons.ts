@@ -29,6 +29,8 @@ export const NotifyReason = {
   visitMoved: 'visit_moved',
   clientAbsent: 'client_absent',
   clientArrived: 'client_arrived',
+  /** H-302: already inside, or rang and nobody came. */
+  clientWaiting: 'client_waiting',
 } as const;
 export type NotifyReason = (typeof NotifyReason)[keyof typeof NotifyReason];
 
@@ -136,6 +138,10 @@ const COPY: Record<NotifyReason, Copy> = {
     title: 'Um cliente chegou',
     body: 'O assistente já explicou como entrar. Toque para abrir a conversa.',
   },
+  client_waiting: {
+    title: 'Cliente esperando na porta',
+    body: 'A pessoa já entrou, tocou ou não consegue entrar. Toque para responder.',
+  },
   no_show: {
     title: 'Cliente faltou',
     body: 'O assistente não pôde perguntar sobre a remarcação. Toque para falar com o cliente.',
@@ -148,6 +154,11 @@ const DRAFT_REASONS: ReadonlySet<NotifyReason> = new Set([
   NotifyReason.draftPending,
   NotifyReason.draftReminder,
 ]);
+/** Somebody needs the professional right now. */
+const URGENT_REASONS: ReadonlySet<NotifyReason> = new Set([
+  NotifyReason.urgency,
+  NotifyReason.clientWaiting,
+]);
 const CONVERSATION_PATH = '/conversas/';
 const USAGE_PATH = '/mais/conta/plano-e-uso';
 const USAGE_REASONS: ReadonlySet<NotifyReason> = new Set([
@@ -156,7 +167,7 @@ const USAGE_REASONS: ReadonlySet<NotifyReason> = new Set([
 ]);
 
 export function buildNotice(reason: NotifyReason, conversationId: string): Notice {
-  const urgent = reason === NotifyReason.urgency;
+  const urgent = URGENT_REASONS.has(reason);
   // About the account, not one conversation.
   if (USAGE_REASONS.has(reason)) return { ...COPY[reason], url: USAGE_PATH, tag: reason, urgent };
   return {

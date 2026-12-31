@@ -1,4 +1,5 @@
 import { noteClientUpset, notePersonalSuggestion, type Tx } from '@app/db';
+import { VisitNotice } from '@app/agent';
 import { NotifyReason } from '../notify/reasons.ts';
 import {
   ReminderKind,
@@ -40,6 +41,7 @@ function noticeReason(outcome: TurnOutcome, reply: TurnReply | null): NotifyReas
   if (outcome === TurnOutcome.draft) return NotifyReason.draftPending;
   if (outcome !== TurnOutcome.sent || !reply) return null;
   if (reply.handoff && reply.urgent) return NotifyReason.urgency;
+  if (reply.visitNotice === VisitNotice.waiting) return NotifyReason.clientWaiting;
   // H-301: marking a friend as personal is what stops the next handoffs, so that notice comes first.
   if (reply.handoff && !reply.looksPersonal) return NotifyReason.handoff;
   if (reply.visitNotice) return reply.visitNotice;

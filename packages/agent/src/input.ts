@@ -11,6 +11,11 @@ export interface AgentInput {
   profile: AgentProfile;
   state: AgentState;
   history: ModelMessage[];
+  /** H-302: `history` with when each message was written; what the model reads. The checks read
+   * the plain one, so a sending time never counts as an agenda time. */
+  datedHistory?: ModelMessage[];
+  /** H-302: "29/12 13:00" for each "amanhã às 13h" our side wrote, counted from the day it did. */
+  saidSlots?: string[];
   urgencyTerms: string[];
   forbiddenTerms: string[];
   personalNames: string[];

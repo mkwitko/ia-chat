@@ -80,6 +80,7 @@ function turnEntries(input: AgentInput, own: EvidenceScope): Entry[] {
     [time, state, committedLines(input).flatMap(timesIn), own],
     [slot, state, committedLines(input).flatMap(datedSlotsIn), own],
     [slot, history, textOf(input, ASSISTANT_ROLE).flatMap(datedSlotsIn), own],
+    [slot, history, input.saidSlots ?? [], own],
     [appointment, state, input.state.appointments.flatMap(timesIn), own],
     [name, state, knownNames(input), own],
     [time, patient, said.flatMap(patientTimesIn), own],

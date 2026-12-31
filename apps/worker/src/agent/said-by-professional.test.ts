@@ -36,5 +36,7 @@ it('an empty list brings what the professional wrote with a time, and nobody els
   await say(MessageAuthor.human, 'bom dia!', 1);
   await say(MessageAuthor.ai, 'tenho às 9h', 1);
   await say(MessageAuthor.human, 'vem às 8h', 30);
-  expect(await list()).toMatchObject({ dito_pelo_profissional: ['quinta às 17h, combinado'] });
+  expect(await list()).toMatchObject({
+    dito_pelo_profissional: ['[dito ontem] quinta às 17h, combinado'],
+  });
 });

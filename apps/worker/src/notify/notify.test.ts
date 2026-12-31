@@ -156,6 +156,8 @@ describe('nobody has a device (H-249)', () => {
     await fallback(tenantId, notice, NotifyReason.handoff);
     await fallback(tenantId, notice, NotifyReason.reviewRequest);
     expect(sent).toHaveLength(1);
+    await fallback(tenantId, notice, NotifyReason.clientWaiting);
+    expect(sent).toHaveLength(2);
     expect(sent[0]).toMatchObject({ to: email, subject: notice.title });
     expect(sent[0]?.text).toContain(`https://painel.test${notice.url}`);
   });

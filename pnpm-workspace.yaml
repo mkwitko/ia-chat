@@ -31,6 +31,8 @@ overrides:
   deepmerge-ts: 8.0.2
   # GHSA-p9q2-3w37-w9wr via eslint and @sentry/node > @sentry/bundler-plugins > glob (pnpm audit).
   minimatch: 11.0.25
+  # GHSA-ph72-6qx5-m2gq and two more via @sentry/node > @sentry/bundler-plugins (pnpm audit).
+  glob: 15.0.5
   # GHSA-ghv9-86vm-4v8m via prisma > @prisma/dev > foreground-child (pnpm audit).
   cross-spawn: 7.1.2
   # Site build only: astro > svgo > css-select/css-what (pnpm audit, GHSA-2xp8-p559-r942 and two more).

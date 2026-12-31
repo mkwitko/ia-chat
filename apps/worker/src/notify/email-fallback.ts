@@ -11,6 +11,7 @@ export const CALENDAR_DOWN = 'calendar_down';
 const ESSENTIAL = new Set<string>([
   NotifyReason.urgency,
   NotifyReason.handoff,
+  NotifyReason.clientWaiting,
   NotifyReason.handoffReminder,
   NotifyReason.turnTimeout,
   NotifyReason.draftPending,

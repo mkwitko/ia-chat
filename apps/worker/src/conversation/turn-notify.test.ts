@@ -124,11 +124,19 @@ describe('notifying the professional', () => {
   });
 
   it('who arrived, moved late or is not coming: told, no reminder (H-301)', async () => {
-    for (const visitNotice of Object.values(VisitNotice)) {
+    const { moved, absent, arrived } = VisitNotice;
+    for (const visitNotice of [moved, absent, arrived]) {
       const { notified, reminders } = await run(reply({ visitNotice }));
       expect(notified).toEqual([visitNotice]);
       expect(reminders).toEqual([]);
     }
+  });
+
+  it('who rang or is already inside: its own notice, and the reminders (H-302)', async () => {
+    const waiting = reply({ handoff: true, visitNotice: VisitNotice.waiting });
+    const { notified, reminders } = await run(waiting);
+    expect(notified).toEqual([NotifyReason.clientWaiting]);
+    expect(reminders).toEqual([ReminderKind.handoff]);
   });
 
   it('a handoff of a likely friend asks to mark them, and still reminds (H-301)', async () => {
