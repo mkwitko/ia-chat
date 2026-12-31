@@ -1,5 +1,11 @@
 import { AgendaError, type AgendaResult, type AppointmentView } from '@app/db';
-import { appointmentOutput, failure, handedOver, needsProfessional } from './agenda-support.ts';
+import {
+  appointmentOutput,
+  failure,
+  forAgenda,
+  handedOver,
+  needsProfessional,
+} from './agenda-support.ts';
 import type { ToolEffects } from './shared-tools.ts';
 
 // JOR-01 (H-124): an effect on the agenda ends in a typed receipt, built from the write's result
@@ -115,9 +121,9 @@ export function toToolOutput(
 
 function rejectedOutput(reason: RejectReason, effects: ToolEffects) {
   if (reason === NOT_PERSISTED || needsProfessional(reason)) {
-    effects.handoff = true;
+    forAgenda(effects);
     return handedOver(reason);
   }
-  if (reason === AgendaError.tooLateToCancel) effects.handoff = true;
+  if (reason === AgendaError.tooLateToCancel) forAgenda(effects);
   return failure(reason);
 }

@@ -16,6 +16,7 @@ import { tool } from 'ai';
 import * as z from 'zod';
 import {
   calendarOf,
+  forAgenda,
   handedOver,
   findService,
   forTwoArg,
@@ -94,7 +95,7 @@ async function offered(
     return found;
   } catch (error) {
     if (!(error instanceof AgendaFailure) || !needsProfessional(error.code)) throw error;
-    if (context.effects) context.effects.handoff = true;
+    if (context.effects) forAgenda(context.effects);
     return handedOver(error.code);
   }
 }

@@ -1,4 +1,5 @@
 import { UNANSWERED_DONE } from '@app/ai';
+import { HandoffReason } from '@app/db';
 import { describe, expect, it } from 'vitest';
 import {
   handoffTool,
@@ -57,6 +58,17 @@ describe('transferir_para_humano after a refused cancel (H-164)', () => {
     const effects: ToolEffects = { handoff: false };
     expect(await call(effects)).toEqual(HANDOFF_DONE);
     expect(effects.handoff).toBe(true);
+  });
+
+  it('keeps the category, and "other" when the model gave none (H-306)', async () => {
+    const effects: ToolEffects = { handoff: false };
+    await call(effects);
+    expect(effects.handoffReason).toBe(HandoffReason.other);
+    await handoffTool(effects).execute(
+      { motivo: 'avisou que pagou', categoria: 'pagamento' },
+      { toolCallId: 't2', messages: [], context: {} },
+    );
+    expect(effects.handoffReason).toBe(HandoffReason.payment);
   });
 });
 

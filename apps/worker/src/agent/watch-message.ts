@@ -7,7 +7,7 @@ import {
   type JudgeAnswers,
 } from '@app/ai';
 import { AgentCopy } from '@app/agent';
-import { Autonomy, upsetNotedSince, type Db } from '@app/db';
+import { Autonomy, HandoffReason, upsetNotedSince, type Db } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import type { AgentInput } from './context.ts';
 
@@ -65,5 +65,5 @@ export function withWatched(
   const noted = upset ? { ...reply, upset } : reply;
   if (!wantsHuman || reply.handoff || reply.mode !== DeliveryMode.send) return noted;
   const text = `${reply.text}\n\n${AgentCopy.handoffNotice(profile)}`;
-  return { ...noted, text, handoff: true };
+  return { ...noted, text, handoff: true, handoffReason: HandoffReason.asked_person };
 }

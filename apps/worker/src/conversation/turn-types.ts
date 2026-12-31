@@ -1,5 +1,5 @@
 import type { Proposal, VisitNotice } from '@app/agent';
-import type { MessageType, Tx } from '@app/db';
+import type { HandoffReason, MessageType, Tx } from '@app/db';
 import type { Alert } from '@app/observability';
 import type { Notifier } from '../notify/push.ts';
 import type { Clock } from './clock.ts';
@@ -46,6 +46,8 @@ export interface TurnReply {
   mode: DeliveryMode;
   /** The assistant handed off (RF-35): control goes to the professional after this answer. */
   handoff: boolean;
+  /** H-306: the kind of handoff, stored in the turn; absent counts as `other`. */
+  handoffReason?: HandoffReason | undefined;
   /** H-245: "já te respondo" answers nothing: the patient's messages stay pending. */
   keepsPending?: boolean;
   /** Emergency answer: the professional is told right away (spec 10, "Notificações"). */

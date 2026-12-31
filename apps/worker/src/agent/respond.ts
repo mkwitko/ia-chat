@@ -3,13 +3,18 @@ import {
   AgentCopy,
   generateChecked,
   type BlockedDraft,
-  introducedAfter,
   urgencyClass,
   prefilter,
   PrefilterKind,
-  type UrgencyClass,
 } from '@app/agent';
-import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
+import {
+  Autonomy,
+  ConsentKind,
+  HandoffReason,
+  tenantFeatures,
+  type CalendarResolver,
+  type Db,
+} from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import { everWrote, PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
@@ -17,7 +22,14 @@ import { atTheDoor, withArrival } from './arrival.ts';
 import { canWarn } from './can-warn.ts';
 import { farewellToSkip } from './farewell.ts';
 import { recordConsentWords } from './client-consent.ts';
-import { blockedReply, fixed, handedOver } from './fixed-reply.ts';
+import {
+  blockedReply,
+  fixed,
+  handedOver,
+  handoffOf,
+  introducedReply,
+  urgentReply,
+} from './fixed-reply.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
 import { judgedUrgency } from './judged-urgency.ts';
@@ -171,7 +183,7 @@ async function generate(
       promptVersion: PROMPT_VERSION,
       costMicroUsd: checked.result.costMicroUsd,
       mode,
-      handoff: effects.handoff,
+      ...handoffOf(effects),
       violations: checked.advisory,
       proposal: mode === DeliveryMode.draft ? effects.proposal : undefined,
       visitNotice: effects.visitNotice,
@@ -179,7 +191,7 @@ async function generate(
   } catch (error) {
     // Spec 04: a turn or conversation over its cost cap goes to the professional.
     if (error instanceof BudgetExceededError)
-      return introducedReply(handedOver(input, effects), input);
+      return introducedReply(handedOver(input, effects, HandoffReason.cost_limit), input);
     throw error;
   }
 }
@@ -221,14 +233,4 @@ async function turnTools(
     },
     { plan: input.plan, nextDayOnly: input.state.nextDayOnly === true },
   );
-}
-
-/** Fixed answers keep their message first (SAMU before anything) and introduce after. */
-function introducedReply(reply: TurnReply, input: AgentInput): TurnReply {
-  return { ...reply, text: introducedAfter(reply.text, input) };
-}
-
-function urgentReply(notified: boolean, urgency: UrgencyClass, { profile }: AgentInput): TurnReply {
-  const text = AgentCopy.emergency(notified, urgency, profile.identity);
-  return { ...fixed(text, true), urgent: true };
 }

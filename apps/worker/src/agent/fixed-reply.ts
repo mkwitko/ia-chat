@@ -1,5 +1,12 @@
 import { Violation } from '@app/ai';
-import { AgentCopy, blockedText, type ToolEffects } from '@app/agent';
+import {
+  AgentCopy,
+  blockedText,
+  introducedAfter,
+  type ToolEffects,
+  type UrgencyClass,
+} from '@app/agent';
+import { HandoffReason } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import type { AgentInput } from './context.ts';
 
@@ -30,7 +37,7 @@ export function blockedReply(
   const forProfessional = violations.some((one) => PROFESSIONAL_ONLY.has(one));
   if (effects.done && !effects.handoff && !forProfessional)
     return { ...fixed(withDone(effects, text), false), ...blocked };
-  if (!text) return { ...handedOver(input, effects), ...blocked };
+  if (!text) return { ...handedOver(input, effects, HandoffReason.blocked), ...blocked };
   return { ...fixed(text, false), ...blocked };
 }
 
@@ -42,6 +49,31 @@ export function fixed(text: string, handoff: boolean): TurnReply {
   return { text, model: NO_MODEL, costMicroUsd: NO_COST, mode: DeliveryMode.send, handoff };
 }
 
+/** H-306: a fixed answer that passes the conversation on, and why. */
+export const passedOn = (text: string, handoffReason: HandoffReason): TurnReply => ({
+  ...fixed(text, true),
+  handoffReason,
+});
+
 /** The professional takes over; what this turn already did in the agenda is said first. */
-export const handedOver = (input: AgentInput, effects: ToolEffects): TurnReply =>
-  fixed(withDone(effects, AgentCopy.handoffNotice(input.profile)), true);
+export const handedOver = (
+  input: AgentInput,
+  effects: ToolEffects,
+  reason: HandoffReason,
+): TurnReply => passedOn(withDone(effects, AgentCopy.handoffNotice(input.profile)), reason);
+
+export const handoffOf = ({ handoff, handoffReason }: ToolEffects) => ({ handoff, handoffReason });
+
+/** Fixed answers keep their message first (SAMU before anything) and introduce after. */
+export function introducedReply(reply: TurnReply, input: AgentInput): TurnReply {
+  return { ...reply, text: introducedAfter(reply.text, input) };
+}
+
+export function urgentReply(
+  notified: boolean,
+  urgency: UrgencyClass,
+  { profile }: AgentInput,
+): TurnReply {
+  const text = AgentCopy.emergency(notified, urgency, profile.identity);
+  return { ...passedOn(text, HandoffReason.urgency), urgent: true };
+}

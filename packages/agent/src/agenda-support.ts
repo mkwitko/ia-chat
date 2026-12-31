@@ -2,6 +2,7 @@ import { ONE_PERSON, TWO_PEOPLE, toLocalIso } from '@app/core';
 import {
   AgendaError,
   findProfessional,
+  HandoffReason,
   offeredBefore,
   type AppointmentView,
   type CalendarResolver,
@@ -174,4 +175,10 @@ export function slotOutput(slot: { start: Date; end: Date }, timezone: string) {
 export function vacationOutput(returnsAt: Date, timezone: string) {
   const retorno = returnsAt.toLocaleDateString(LOCALE, { timeZone: timezone });
   return { ferias: { retorno, aviso: AgentCopy.vacation(retorno) } };
+}
+
+/** The agenda needs the professional (H-306 keeps why). */
+export function forAgenda(effects: ToolEffects): void {
+  effects.handoff = true;
+  effects.handoffReason = HandoffReason.agenda;
 }
