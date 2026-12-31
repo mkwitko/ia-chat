@@ -7,7 +7,7 @@ import {
   type Tx,
 } from '@app/db';
 import { AlertEvent } from '@app/observability';
-import { handOff } from './handoff.ts';
+import { handOff, handoffColumns } from './handoff.ts';
 import { NotifyReason } from '../notify/reasons.ts';
 import { sendFinalPart } from './turn-send.ts';
 import { notifyProfessional, noteSigns } from './turn-notice.ts';
@@ -213,8 +213,7 @@ async function finish(tx: Tx, turnId: string, { state, reply, draftText }: Finis
       finishedAt: new Date(),
       draftText: draftText ?? null,
       ...(draftText && reply?.proposal ? { proposal: reply.proposal } : {}),
-      // Approve mode: the handoff the model asked for waits for the approval (decideDraft).
-      ...(draftText && reply?.handoff ? { handoff: true } : {}),
+      ...handoffColumns(reply, Boolean(draftText)),
       validationBlocked: reply?.validationBlocked ?? false,
       violations: [...(reply?.violations ?? [])],
       ...(reply

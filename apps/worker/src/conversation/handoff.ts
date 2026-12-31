@@ -2,11 +2,13 @@ import {
   ActorType,
   ControlReason,
   ConversationControl,
+  HandoffReason,
   MessageAuthor,
   MessageDirection,
   setControl,
   type Tx,
 } from '@app/db';
+import type { TurnReply } from './turn-types.ts';
 
 // RF-35 and RF-36: the assistant passes the conversation to the professional, tells the
 // patient, and the professional is reminded while nobody answers.
@@ -19,6 +21,16 @@ const HANDOFF_REASONS: ReadonlySet<string | null> = new Set([
   ControlReason.agentHandoff,
   ControlReason.safety,
 ]);
+
+/**
+ * What the turn keeps about its handoff: the kind (H-306) and, in approve mode, that the handoff
+ * the model asked for waits for the approval (decideDraft).
+ */
+export function handoffColumns(reply: TurnReply | null | undefined, draft: boolean) {
+  if (!reply?.handoff) return {};
+  const handoffReason = reply.handoffReason ?? HandoffReason.other;
+  return draft ? { handoff: true, handoffReason } : { handoffReason };
+}
 
 export interface Handoff {
   /** Text for the caller to send to the patient (through the send lock path). */

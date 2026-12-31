@@ -1,7 +1,8 @@
 import type { BlockedDraft } from '@app/agent';
 import * as z from 'zod';
 import type { EventLog } from '../../../src/agent/health-guard.ts';
-import { CLAIMS_CHECKED, VALIDATION_BLOCKED } from '../../../src/agent/respond.ts';
+import { CLAIMS_CHECKED } from '../../../src/agent/reply-log.ts';
+import { VALIDATION_BLOCKED } from '../../../src/agent/respond.ts';
 
 // FID-05 (H-148): what the agent's own event log says about a turn, read in the lab only: the
 // FID-04 claim counts per "category.support" and whether the validator blocked the reply. The

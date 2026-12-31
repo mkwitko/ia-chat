@@ -235,6 +235,8 @@ model Turn {
   proposal          Json?
   /// The draft's turn called transferir_para_humano; approving it hands the conversation off.
   handoff           Boolean   @default(false)
+  /// H-306: why the reply passed the conversation on; null when it did not. Never text.
+  handoffReason     HandoffReason? @map("handoff_reason")
   model             String?
   /// JOR-01: hash of the fixed rules block the model read, to compare and roll back a prompt.
   promptVersion     String?   @map("prompt_version")
@@ -254,6 +256,24 @@ model Turn {
   @@unique([tenantId, id])
   @@index([tenantId, conversationId, version])
   @@map("turns")
+}
+
+/// H-306: the kinds of handoff, to know which ones could be avoided.
+enum HandoffReason {
+  urgency
+  at_the_door
+  asked_person
+  payment
+  insistence
+  health
+  agenda
+  complaint
+  no_answer
+  other_business
+  blocked
+  cost_limit
+  failed
+  other
 }
 
 enum TurnState {

@@ -1,8 +1,8 @@
 import { AgentCopy, DoorPlace, VisitNotice } from '@app/agent';
-import type { Db } from '@app/db';
+import { HandoffReason, type Db } from '@app/db';
 import type { RespondInput, TurnReply } from '../conversation/turn-types.ts';
 import type { AgentInput } from './context.ts';
-import { fixed } from './fixed-reply.ts';
+import { passedOn } from './fixed-reply.ts';
 import { plain, recentSaid } from './turn-text.ts';
 
 // H-301 (pilot, 30/12/2026): "Cheguei" got "te respondo por aqui" and the person waited at the
@@ -79,7 +79,7 @@ export async function atTheDoor(
     arrival: business?.otherPlaces.length ? undefined : arrival,
     notified,
   });
-  return { ...fixed(text, true), visitNotice: VisitNotice.waiting };
+  return { ...passedOn(text, HandoffReason.at_the_door), visitNotice: VisitNotice.waiting };
 }
 
 /** The answer goes out as it is; the professional is told somebody is at the door. */

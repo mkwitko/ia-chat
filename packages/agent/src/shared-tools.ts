@@ -1,6 +1,8 @@
 import { UNANSWERED_DONE, UNANSWERED_TOOL_TEXT } from '@app/ai';
+import { HandoffReason } from '@app/db';
 import { tool } from 'ai';
 import * as z from 'zod';
+import { handoffCategory, handoffReason } from './handoff-reason.ts';
 import type { Proposal } from './proposal.ts';
 
 // Tools the conversation agent and the simulator share. The tenant comes from the caller's
@@ -66,6 +68,8 @@ export type VisitNotice = (typeof VisitNotice)[keyof typeof VisitNotice];
 
 export interface ToolEffects {
   handoff: boolean;
+  /** H-306: set with `handoff`. */
+  handoffReason?: HandoffReason;
   /** H-301: a late move or an absence of this turn. */
   visitNotice?: VisitNotice;
   /** H-83: the booking link the tool made; the turn makes sure the reply carries it. */
@@ -129,13 +133,14 @@ export function handoffTool(effects: ToolEffects, guard?: HandoffGuard) {
   return tool({
     description:
       'Passa a conversa para o profissional: pedido do paciente, reclamação, urgência ou assunto que você não resolve.',
-    inputSchema: z.object({ motivo: z.string() }),
-    execute: async ({ motivo }): Promise<object> => {
+    inputSchema: z.object({ motivo: z.string(), categoria: handoffCategory }),
+    execute: async ({ motivo, categoria }): Promise<object> => {
       if (effects.cancelNeedsConfirmation) return HANDOFF_AFTER_CANCEL_ASK;
       if (PLACEHOLDER_REASON.test(motivo)) return HANDOFF_NO_REASON;
       const refusal = await guard?.(motivo);
       if (refusal) return refusal;
       effects.handoff = true;
+      effects.handoffReason = handoffReason(categoria);
       return HANDOFF_DONE;
     },
   });
@@ -159,6 +164,7 @@ export function unansweredTool(
       if (refusal) return refusal;
       await record(pergunta);
       effects.handoff = true;
+      effects.handoffReason = HandoffReason.no_answer;
       return UNANSWERED_DONE;
     },
   });

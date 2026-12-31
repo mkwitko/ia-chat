@@ -1,4 +1,4 @@
-import { Autonomy, ConversationControl, TurnState, type Db, type Tx } from '@app/db';
+import { Autonomy, ConversationControl, HandoffReason, TurnState, type Db, type Tx } from '@app/db';
 import type { Alert } from '@app/observability';
 import { forEachTenant } from '../waitlist/tenants.ts';
 import { HANDOFF_NOTICE } from './handoff.ts';
@@ -23,6 +23,7 @@ const HAND_OFF: TurnReply = {
   costMicroUsd: 0n,
   mode: DeliveryMode.send,
   handoff: true,
+  handoffReason: HandoffReason.failed,
 };
 
 export interface UnansweredDeps {

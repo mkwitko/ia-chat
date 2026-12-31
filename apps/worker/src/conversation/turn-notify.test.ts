@@ -6,6 +6,7 @@ import {
   ControlReason,
   ConversationControl,
   createDb,
+  HandoffReason,
   setControl,
   upsetNotedSince,
 } from '@app/db';
@@ -164,16 +165,20 @@ describe('notifying the professional', () => {
 
   it('a draft that hands off waits for the approval and keeps the intent on the turn', async () => {
     const { tenantId, conversationId } = await run(
-      reply({ mode: DeliveryMode.draft, handoff: true }),
+      reply({
+        mode: DeliveryMode.draft,
+        handoff: true,
+        handoffReason: HandoffReason.payment,
+      }),
     );
     const { control, turns } = await db.withTenant(tenantId, (tx) =>
       tx.conversation.findUniqueOrThrow({
         where: { id: conversationId },
-        select: { control: true, turns: { select: { handoff: true } } },
+        select: { control: true, turns: { select: { handoff: true, handoffReason: true } } },
       }),
     );
     expect(control).toBe(ConversationControl.ai);
-    expect(turns).toEqual([{ handoff: true }]);
+    expect(turns).toEqual([{ handoff: true, handoffReason: HandoffReason.payment }]);
   });
 
   it('a plain answer notifies nobody', async () => {

@@ -3,13 +3,18 @@ import {
   AgentCopy,
   generateChecked,
   type BlockedDraft,
-  introducedAfter,
   urgencyClass,
   prefilter,
   PrefilterKind,
-  type UrgencyClass,
 } from '@app/agent';
-import { Autonomy, ConsentKind, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
+import {
+  Autonomy,
+  ConsentKind,
+  HandoffReason,
+  tenantFeatures,
+  type CalendarResolver,
+  type Db,
+} from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import { everWrote, PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
@@ -18,7 +23,14 @@ import { canWarn } from './can-warn.ts';
 import { farewellToSkip } from './farewell.ts';
 import { fileReply } from './file-reply.ts';
 import { recordConsentWords } from './client-consent.ts';
-import { blockedReply, fixed, handedOver } from './fixed-reply.ts';
+import {
+  blockedReply,
+  fixed,
+  handedOver,
+  handoffOf,
+  introducedReply,
+  urgentReply,
+} from './fixed-reply.ts';
 import { healthGuard, type EventLog } from './health-guard.ts';
 import { refreshSummary } from './summary.ts';
 import { judgedUrgency } from './judged-urgency.ts';
@@ -26,6 +38,7 @@ import { looksPersonal } from './looks-personal.ts';
 import { watchMessage, withWatched } from './watch-message.ts';
 import { conversationTools, type ToolEffects } from './tools.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
+import { logAdvisory, logClaims } from './reply-log.ts';
 import { replyText } from './reply-text.ts';
 import { paymentLinkConfig, type PaymentsSetup } from './payment-link-tool.ts';
 
@@ -33,8 +46,6 @@ import { paymentLinkConfig, type PaymentsSetup } from './payment-link-tool.ts';
 
 /** Violation names only, never the text (CLAUDE.md: logs carry no message content). */
 export const VALIDATION_BLOCKED = 'agent.validation_blocked';
-const VALIDATION_ADVISORY = 'agent.validation_advisory';
-export const CLAIMS_CHECKED = 'agent.claims';
 
 export interface AgentDeps {
   db: Db;
@@ -171,7 +182,7 @@ async function generate(
       promptVersion: PROMPT_VERSION,
       costMicroUsd: checked.result.costMicroUsd,
       mode,
-      handoff: effects.handoff,
+      ...handoffOf(effects),
       violations: checked.advisory,
       proposal: mode === DeliveryMode.draft ? effects.proposal : undefined,
       visitNotice: effects.visitNotice,
@@ -179,17 +190,9 @@ async function generate(
   } catch (error) {
     // Spec 04: a turn or conversation over its cost cap goes to the professional.
     if (error instanceof BudgetExceededError)
-      return introducedReply(handedOver(input, effects), input);
+      return introducedReply(handedOver(input, effects, HandoffReason.cost_limit), input);
     throw error;
   }
-}
-
-function logAdvisory(log: EventLog | undefined, violations: readonly string[]): void {
-  if (violations.length) (log ?? NO_LOG)({ violations }, VALIDATION_ADVISORY);
-}
-
-function logClaims(log: EventLog | undefined, claims: Record<string, number>): void {
-  if (Object.keys(claims).length) (log ?? NO_LOG)({ claims }, CLAIMS_CHECKED);
 }
 
 async function turnTools(
@@ -221,14 +224,4 @@ async function turnTools(
     },
     { plan: input.plan, nextDayOnly: input.state.nextDayOnly === true },
   );
-}
-
-/** Fixed answers keep their message first (SAMU before anything) and introduce after. */
-function introducedReply(reply: TurnReply, input: AgentInput): TurnReply {
-  return { ...reply, text: introducedAfter(reply.text, input) };
-}
-
-function urgentReply(notified: boolean, urgency: UrgencyClass, { profile }: AgentInput): TurnReply {
-  const text = AgentCopy.emergency(notified, urgency, profile.identity);
-  return { ...fixed(text, true), urgent: true };
 }
