@@ -1,4 +1,5 @@
 import { Identity } from '@app/ai';
+import { firstName } from '@app/core';
 import { UrgencyClass } from './urgency.ts';
 
 // Fixed messages sent without a model (spec 04, pre-filters and limits), per identity
@@ -36,6 +37,36 @@ export interface Persona {
   professionalName: string;
 }
 
+/** H-302: where somebody who has just arrived is. */
+export const DoorPlace = { inside: 'inside', entrance: 'entrance', lost: 'lost' } as const;
+export type DoorPlace = (typeof DoorPlace)[keyof typeof DoorPlace];
+
+interface AtTheDoor {
+  identity: Identity;
+  place: DoorPlace;
+  name: string;
+  /** The registered way in, said again only to who did not find it. */
+  arrival: string | undefined;
+  notified: boolean;
+}
+
+const WAIT: Readonly<Record<DoorPlace, string>> = {
+  [DoorPlace.inside]: 'Pode aguardar aí dentro, perto da entrada.',
+  [DoorPlace.entrance]: 'Aguarde aí na entrada, por favor.',
+  [DoorPlace.lost]: 'Aguarde em frente ao endereço, por favor.',
+};
+const sentence = (text: string): string => (/[.!]$/.test(text) ? text : `${text}.`);
+const TITLE = /^dra?\.?\s/i;
+
+/** The professional mode never names itself, and promises no time (H-119). */
+function whoComes({ identity, name, notified }: AtTheDoor): string {
+  if (identity === Identity.professional) return 'Assim que eu puder, te atendo.';
+  const who = firstName(name.replace(TITLE, ''));
+  return notified
+    ? `Vou avisar ${who} agora que você está aqui.`
+    : `${who} vai ver sua mensagem e te responder por aqui.`;
+}
+
 export const AgentCopy = {
   /** Says the professional was told: the push notice (E-16) goes out with this answer. */
   /** `notified`: a push really went to the professional (keys set and a device subscribed). */
@@ -52,11 +83,11 @@ export const AgentCopy = {
     if (identity === Identity.professional) return `${help} ${FIRST_PERSON_FOLLOW_UP}`;
     return `${help} ${notified ? WARNED : WILL_SEE}`;
   },
-  /** H-302: already inside or rang; no instruction again, no time promised. */
-  atTheDoor: (identity: Identity, notified: boolean) => {
-    if (identity === Identity.professional)
-      return 'Certo, vi que você já está aqui. Aguarda um pouquinho, por favor, que te respondo por aqui.';
-    return `Certo! ${notified ? WARNED : WILL_SEE} Aguarde um pouquinho, por favor.`;
+  /** H-302: what to do now and who comes, in the chosen voice; never claims anybody saw it. */
+  atTheDoor: (door: AtTheDoor) => {
+    const arrival = door.place === DoorPlace.lost ? door.arrival?.trim() : undefined;
+    const howTo = arrival ? `Para entrar: ${sentence(arrival)} ` : '';
+    return `Certo! ${howTo}${WAIT[door.place]} ${whoComes(door)}`;
   },
   handoffNotice: ({ identity }: Persona) =>
     identity === Identity.professional

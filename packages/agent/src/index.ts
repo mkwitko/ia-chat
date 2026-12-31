@@ -20,7 +20,7 @@ export {
 } from './agenda-support.ts';
 export { blockedText } from './blocked.ts';
 export { generateChecked, type BlockedDraft } from './checked.ts';
-export { AgentCopy, DEFAULT_ASSISTANT_NAME } from './copy.ts';
+export { AgentCopy, DEFAULT_ASSISTANT_NAME, DoorPlace } from './copy.ts';
 export { identified, introducedAfter } from './identity.ts';
 export type { AgentInput } from './input.ts';
 export {

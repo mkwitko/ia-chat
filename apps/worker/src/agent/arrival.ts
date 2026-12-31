@@ -1,4 +1,4 @@
-import { AgentCopy, VisitNotice } from '@app/agent';
+import { AgentCopy, DoorPlace, VisitNotice } from '@app/agent';
 import type { Db } from '@app/db';
 import type { RespondInput, TurnReply } from '../conversation/turn-types.ts';
 import type { AgentInput } from './context.ts';
@@ -44,6 +44,18 @@ export function saysAtTheDoor(text: string, justArrived: boolean): boolean {
   return RANG.test(said) || (justArrived && INSIDE_OR_STUCK.some((one) => one.test(said)));
 }
 
+const INSIDE = /\b(?:entrei|entramos|dentro)\b/;
+const NOT_INSIDE = /\bnao (?:entrei|entramos)\b/;
+const KNOCKED = /\b(?:toquei|tocamos|apertei|bati|chamei)\b/;
+const LOST = /\bnao (?:ach|encontr|consig)/;
+
+/** Decides what the person is told to do; the way in is repeated only to who is lost. */
+export function doorPlace(text: string): DoorPlace {
+  const said = plain(text);
+  if (INSIDE.test(said) && !NOT_INSIDE.test(said)) return DoorPlace.inside;
+  return LOST.test(said) && !KNOCKED.test(said) ? DoorPlace.lost : DoorPlace.entrance;
+}
+
 /** Inside, rang or cannot get in: a fixed answer, the urgent notice and the professional. */
 export async function atTheDoor(
   { db, now }: { db: Db; now: Date },
@@ -58,7 +70,15 @@ export async function atTheDoor(
   );
   const justArrived = [...recent.map(({ text }) => text), ...texts].some(saysArrived);
   if (!saysAtTheDoor(said, justArrived)) return undefined;
-  const text = AgentCopy.atTheDoor(input.profile.identity, notified);
+  const { identity, professionalName: name, arrival, business } = input.profile;
+  const text = AgentCopy.atTheDoor({
+    identity,
+    place: doorPlace(said),
+    name,
+    // With several places, the way into the first one may be the wrong one.
+    arrival: business?.otherPlaces.length ? undefined : arrival,
+    notified,
+  });
   return { ...fixed(text, true), visitNotice: VisitNotice.waiting };
 }
 

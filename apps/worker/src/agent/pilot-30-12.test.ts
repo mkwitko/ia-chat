@@ -1,5 +1,6 @@
+import { Identity } from '@app/ai';
 import { afterAll, describe, expect, it } from 'vitest';
-import { VisitNotice } from '@app/agent';
+import { AgentCopy, DoorPlace, VisitNotice } from '@app/agent';
 import {
   MessageAuthor,
   MessageDirection,
@@ -9,7 +10,7 @@ import {
 } from '@app/db';
 import { buildNotice, NotifyReason } from '../notify/reasons.ts';
 import { agentWith, conversation, db, scripted, turnOf } from './agent-fixtures.ts';
-import { saysAtTheDoor } from './arrival.ts';
+import { doorPlace, saysAtTheDoor } from './arrival.ts';
 import { loadAgentInput } from './context.ts';
 import { onlyFarewell } from './farewell.ts';
 import { whatsappText } from './reply-text.ts';
@@ -133,6 +134,37 @@ describe('already inside, or rang', () => {
     expect(saysAtTheDoor('entrei no site e não achei o preço', false)).toBe(false);
   });
 
+  it.each([
+    ['Entrei pelo portão', DoorPlace.inside],
+    ['entrei mas não acho a sala', DoorPlace.inside],
+    ['Toquei a campainha e não consigo entrar', DoorPlace.entrance],
+    ['ninguém atende', DoorPlace.entrance],
+    ['não acho a campainha', DoorPlace.lost],
+    ['ainda não entrei, não encontro o portão', DoorPlace.lost],
+  ])('where the person is: %s', (text, place) => {
+    expect(doorPlace(text)).toBe(place);
+  });
+
+  it('says what to do and who comes, in the voice the professional chose', () => {
+    const door = {
+      identity: Identity.assistant,
+      name: 'Dra. Ana Souza',
+      arrival: 'Campainha no pilar',
+      notified: true,
+      place: DoorPlace.lost,
+    };
+    const told = 'Vou avisar Ana agora que você está aqui.';
+    const lost =
+      'Certo! Para entrar: Campainha no pilar. Aguarde em frente ao endereço, por favor.';
+    expect(AgentCopy.atTheDoor(door)).toBe(`${lost} ${told}`);
+    expect(AgentCopy.atTheDoor({ ...door, notified: false })).not.toContain('Vou avisar');
+    const asProfessional = { ...door, identity: Identity.professional };
+    expect(AgentCopy.atTheDoor({ ...asProfessional, place: DoorPlace.inside })).toBe(
+      'Certo! Pode aguardar aí dentro, perto da entrada. Assim que eu puder, te atendo.',
+    );
+    expect(AgentCopy.atTheDoor(asProfessional)).not.toMatch(/Ana|avisar/);
+  });
+
   it('calls the professional at once, without the model and without the instruction', async () => {
     const said = 'Entrei pelo portão de pedestre';
     const scope = await talk([
@@ -145,6 +177,7 @@ describe('already inside, or rang', () => {
     expect(prompts).toHaveLength(0);
     expect(reply).toMatchObject({ handoff: true, visitNotice: VisitNotice.waiting });
     expect(reply?.text).not.toContain('campainha');
+    expect(reply?.text).toContain('Pode aguardar aí dentro');
     expect(buildNotice(NotifyReason.clientWaiting, scope.conversationId).urgent).toBe(true);
   });
 
