@@ -24,6 +24,7 @@ import * as z from 'zod';
 import { remindersOf } from '../conversation/reminder-job.ts';
 import { ReminderKind, runTurn, type TurnDeps } from '../conversation/turn.ts';
 import { turnScheduler } from '../conversation/turn-scheduler.ts';
+import { sweepEndedPauses } from '../conversation/resume.ts';
 import { sweepUnanswered } from '../conversation/unanswered.ts';
 import type { Notifier } from '../notify/index.ts';
 import { createConversationAgent } from './respond.ts';
@@ -31,6 +32,7 @@ import { HEALTH_JUDGE_DOWN, type EventLog } from './health-guard.ts';
 
 const TURNS_AT_ONCE = 4;
 const EVERY_MINUTE = '* * * * *';
+const PAUSES_ENDED = 'conversations back with the assistant';
 const UNANSWERED_SWEPT = 'unanswered conversations swept';
 const NOTIFY_FAILED = 'push notification failed';
 const NO_AI_KEY = 'VERCEL_API_KEY missing: conversation turns are not consumed';
@@ -99,8 +101,12 @@ export async function startTurnWorker({
 async function startUnansweredSweep({ boss, log, ...deps }: UnansweredWiring): Promise<void> {
   await boss.schedule(UNANSWERED_QUEUE.name, EVERY_MINUTE);
   await boss.work(UNANSWERED_QUEUE.name, async () => {
-    const result = await sweepUnanswered({ ...deps, schedule: turnScheduler(boss) });
+    const schedule = turnScheduler(boss);
+    const result = await sweepUnanswered({ ...deps, schedule });
     if (result.retried + result.handedOff > 0) log(result, UNANSWERED_SWEPT);
+    // H-304: after the retries, so a conversation just given back is not asked for twice.
+    const resumed = await sweepEndedPauses({ ...deps, schedule });
+    if (resumed > 0) log({ resumed }, PAUSES_ENDED);
   });
 }
 
