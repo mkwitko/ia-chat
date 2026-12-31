@@ -2,7 +2,7 @@ import { Identity, PROMPT_VERSION } from '@app/ai';
 import { Autonomy, IdentityMode, KnowledgeSource, MessageType, Plan } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { agentWith, conversation, db, scripted, subscribePush, turnOf } from './agent-fixtures.ts';
-import { AgentCopy, UrgencyClass } from '@app/agent';
+import { AgentCopy, UrgencyClass, VisitNotice } from '@app/agent';
 import { ToolName } from './tools.ts';
 import { AgendaToolName } from './agenda-tools.ts';
 
@@ -237,11 +237,32 @@ describe('conversation agent (E-13)', () => {
     expect(fake.prompts).toHaveLength(0);
   });
 
-  it('answers an image alone with the fixed "professional will look" and hands off, no model (RN-22)', async () => {
+  it('answers a file alone with fixed text, tells the professional and goes on, no model (RN-22, H-305)', async () => {
     const scope = await conversation({ autonomy: Autonomy.auto, answered: true });
     const fake = scripted([]);
-    const reply = await agentWith(fake.model)(turnOf(scope, [null], MessageType.image));
-    expect(reply).toMatchObject({ text: AgentCopy.mediaReceived, handoff: true, model: 'none' });
+    const file = turnOf(scope, [null], MessageType.image);
+    const reply = await agentWith(fake.model)(file);
+    expect(reply).toMatchObject({
+      text: AgentCopy.mediaReceived,
+      handoff: false,
+      model: 'none',
+      visitNotice: VisitNotice.file,
+    });
+    // The next file of the same batch is not answered again, even after an introduction.
+    const { tenantId, conversationId } = scope;
+    await db.withTenant(tenantId, async (tx) => {
+      const { channelId } = await tx.conversation.findUniqueOrThrow({
+        where: { id: conversationId },
+      });
+      const text = `${AgentCopy.mediaReceived} Sou a assistente virtual.`;
+      await tx.message.create({
+        data: {
+          ...{ tenantId, conversationId, channelId, text },
+          ...{ direction: 'outbound', author: 'ai', type: 'text', status: 'sent' },
+        },
+      });
+    });
+    expect(await agentWith(fake.model)(file)).toBeNull();
     expect(fake.prompts).toHaveLength(0);
   });
 

@@ -111,7 +111,8 @@ export const AgentCopy = {
     `O consultório está de férias e volta a atender em ${returnDate}. Avise o paciente dessa data e só ofereça horários a partir dela.`,
   unsupported: 'Não consegui abrir essa mensagem. Pode escrever em texto, por favor?',
   /** Image or document alone (RN-22, spec 03): nothing is read, the professional looks. */
-  mediaReceived: 'Recebi o arquivo. O profissional vai ver e te responder por aqui.',
+  mediaReceived:
+    'Recebi o arquivo e deixei aqui na conversa para o profissional ver. Se precisar de mais alguma coisa, é só me escrever.',
   /** RF-24: the media could not be fetched or understood. */
   mediaUnavailable:
     'Não consegui abrir esse arquivo ou áudio. Pode reenviar ou escrever em texto, por favor?',
