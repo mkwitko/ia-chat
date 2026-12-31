@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { EmailMessage } from '@app/core';
+import { NoticeGroup, type EmailMessage } from '@app/core';
 import { createDb } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { emailFallback } from './email-fallback.ts';
@@ -117,6 +117,30 @@ describe('push delivery', () => {
     expect(calls).toBe(0);
     expect(logs).toHaveLength(1);
     expect(JSON.stringify(logs)).not.toContain(SECRET_TEXT);
+  });
+});
+
+describe('what the professional turned off (H-303)', () => {
+  it('does not go out; the rest does, and a handoff is told all the same', async () => {
+    const tenantId = await tenantWithDevices([`https://push.test/${randomUUID()}`]);
+    await db.client.tenant.update({
+      where: { id: tenantId },
+      data: { mutedNotices: [NoticeGroup.personal, NoticeGroup.doorAgain] },
+    });
+    const titles: string[] = [];
+    const { notify } = setup((_target, payload) => {
+      titles.push((JSON.parse(payload) as { title: string }).title);
+      return Promise.resolve();
+    });
+    const { looksPersonal, handoff, clientStillWaiting, clientWaiting } = NotifyReason;
+    const about = { tenantId, conversationId: randomUUID() };
+    await notify({ ...about, reason: looksPersonal });
+    await notify({ ...about, reason: clientStillWaiting });
+    expect(titles).toEqual([]);
+    await notify({ ...about, reason: looksPersonal, ifMuted: handoff });
+    await notify({ ...about, reason: clientWaiting });
+    const titleOf = (reason: NotifyReason) => buildNotice(reason, about.conversationId).title;
+    expect(titles).toEqual([titleOf(handoff), titleOf(clientWaiting)]);
   });
 });
 

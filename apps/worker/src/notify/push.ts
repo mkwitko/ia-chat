@@ -1,6 +1,7 @@
 import type { Db } from '@app/db';
 import * as z from 'zod';
 import type { Fallback } from './email-fallback.ts';
+import { isMuted } from './muted.ts';
 import { buildNotice, type Notice, type NotifyReason } from './reasons.ts';
 
 // The push service says the browser unsubscribed: the stored subscription is dead.
@@ -14,6 +15,7 @@ const NO_KEYS = 'push keys not configured: the professional was not notified';
 const PUSH_FAILED = 'push delivery failed';
 const NOTIFIED = 'professional notified';
 const FALLBACK_FAILED = 'the notice could not be e-mailed either';
+const MUTED = 'notice turned off by the professional';
 const NOBODY = 'no device received the notice';
 
 /** Optional in development: without the keys a notice is only logged (ids, never content). */
@@ -55,6 +57,8 @@ export type Notifier = (input: {
   tenantId: string;
   conversationId: string;
   reason: NotifyReason;
+  /** What still has to be told when the professional turned `reason` off (H-303). */
+  ifMuted?: NotifyReason | undefined;
 }) => Promise<void>;
 
 export interface NotifierDeps {
@@ -137,8 +141,12 @@ async function pushAll(
 
 export function createNotifier(deps: NotifierDeps): Notifier {
   const deliver = createDelivery(deps);
-  return ({ tenantId, conversationId, reason }) =>
-    deliver(tenantId, buildNotice(reason, conversationId), { conversationId, reason });
+  return async ({ tenantId, conversationId, reason: wanted, ifMuted }) => {
+    const reason = (await isMuted(deps.db, tenantId, wanted)) ? ifMuted : wanted;
+    if (reason)
+      await deliver(tenantId, buildNotice(reason, conversationId), { conversationId, reason });
+    else deps.log.info({ tenantId, conversationId, reason: wanted }, MUTED);
+  };
 }
 
 const failureSchema = z.object({ statusCode: z.number() });

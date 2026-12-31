@@ -2,6 +2,7 @@ import type {
   AutoMessageKind,
   ConfigState,
   FeatureState,
+  NoticeGroup,
   RecoveryReason,
   TemplateKind,
 } from '@app/core';
@@ -57,7 +58,7 @@ export interface Fetched {
   charges: { charges: ConfigState['charges'] };
   payments: { enabled: boolean; status: string | null };
   reminders: { offsetsMinutes: number[] };
-  switches: { confirmation: boolean; reminders: boolean };
+  switches: { confirmation: boolean; reminders: boolean; notices: NoticeGroup[] };
   weeklyReport: { enabled: boolean };
   autoMessages: {
     messages: { kind: AutoMessageKind; custom: string | null; defaultText: string }[];

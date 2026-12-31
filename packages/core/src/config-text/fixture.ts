@@ -1,3 +1,4 @@
+import { NOTICE_GROUPS } from '../notices.ts';
 import { Feature, FEATURE_PLAN } from '../features.ts';
 import { LEAD_FOLLOW_UP_DEFAULT_TEXT } from '../growth/lead-follow-up.ts';
 import { RECOVERY_DEFAULT_TEXTS } from '../recovery/texts.ts';
@@ -65,6 +66,7 @@ export const EMPTY_ACCOUNT: ConfigState = {
   messages: {
     confirmationOn: true,
     remindersOn: true,
+    noticesOn: [...NOTICE_GROUPS],
     reminderOffsets: [DAY],
     returnAfterDays: 30,
     reviewDelayHours: 3,

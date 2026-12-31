@@ -1,3 +1,4 @@
+import { NOTICE_GROUPS, NoticeGroup } from '@app/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Role } from '../auth/access.ts';
 import {
@@ -32,10 +33,10 @@ const read = async () =>
 
 describe('message switches', () => {
   it('starts on and turns each one off alone, keeping the times', async () => {
-    expect(await read()).toEqual({ confirmation: true, reminders: true });
+    expect(await read()).toEqual({ confirmation: true, reminders: true, notices: NOTICE_GROUPS });
     await put(REMINDERS, { offsetsMinutes: [DAY] });
     const saved = await put(PATH, { reminders: false });
-    expect(saved.json()).toEqual({ confirmation: true, reminders: false });
+    expect(saved.json()).toMatchObject({ confirmation: true, reminders: false });
     const row = await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } });
     expect(row.reminderOffsetsMinutes).toEqual([DAY]);
   });
@@ -47,6 +48,15 @@ describe('message switches', () => {
     expect(await read()).toMatchObject({ reminders: false });
     await put(PATH, { reminders: true });
     expect(await read()).toMatchObject({ reminders: true });
+  });
+
+  it('keeps only the chosen notices to the professional on (H-303)', async () => {
+    const saved = await put(PATH, { notices: [NoticeGroup.doorAgain] });
+    expect(saved.json()).toMatchObject({ confirmation: true, notices: [NoticeGroup.doorAgain] });
+    const row = await ctx.db.client.tenant.findUniqueOrThrow({ where: { id: tenantId } });
+    expect(row.mutedNotices).not.toContain(NoticeGroup.doorAgain);
+    expect(row.mutedNotices).toHaveLength(NOTICE_GROUPS.length - 1);
+    expect((await put(PATH, { notices: ['urgency'] })).statusCode).toBe(400);
   });
 
   it('refuses an empty body and who may not change settings', async () => {

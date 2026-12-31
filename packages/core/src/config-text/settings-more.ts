@@ -4,7 +4,8 @@ import { Feature } from '../features.ts';
 import { SPECIALTY_OPTIONS } from '../onboarding/templates.ts';
 import { formatReais } from './money.ts';
 import { priceInText } from './numbers.ts';
-import { choice, count, onOff, put, Switch, type SettingDef } from './setting-kinds.ts';
+import { NOTICE_GROUP_LABEL } from '../notices.ts';
+import { choice, choices, count, onOff, put, Switch, type SettingDef } from './setting-kinds.ts';
 import type { ConfigState } from './state.ts';
 
 // H-288: the settings that were only on their screens: the area, the anamnesis form, who counts
@@ -63,6 +64,19 @@ export const MORE_SETTINGS = {
     title: 'Lembretes automáticos antes do horário (todos)',
     current: ({ messages }) => (messages.remindersOn ? Switch.on : Switch.off),
     request: (value) => switchPut({ reminders: value === Switch.on }),
+  }),
+  myNotices: choices(NOTICE_GROUP_LABEL, {
+    title: 'Avisos no seu celular',
+    note: () =>
+      '. Urgência, cliente na porta, conversa passada a você e resposta para aprovar avisam sempre',
+    current: ({ messages }) => messages.noticesOn.join(','),
+    request: (value) =>
+      switchPut({
+        notices: value
+          .split(',')
+          .map((one) => one.trim())
+          .filter(Boolean),
+      }),
   }),
   reactivationDays: {
     ...count(

@@ -317,6 +317,7 @@ Fora da navegação do cliente, em endereço e autenticação próprios (decisã
 | Rascunho aguardando aprovação | Sim, agrupado | Sim |
 | Conexão caiu ou integração expirou | Sim | Faixa de alerta |
 | Agendamento novo, remarcado ou cancelado | Configurável | Sim |
+| Cliente na porta: já entrou, tocou ou não acha a entrada (H-302) | Sim, imediato; de novo em 3 min se ninguém respondeu na conversa (H-303, desliga) | Sim |
 | Franquia a 80% e a 100% | Sim | Faixa de alerta |
 | Agenda de amanhã | Sim, no horário configurado | Não |
 | Resumo da semana (H-41, H-170) | Sim, segunda às 8h (o texto é a frase do resumo da semana), e e-mail ao dono com os números, a frase e as ações; desliga em Conta › Avisos | Não |

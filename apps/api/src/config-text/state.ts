@@ -162,6 +162,7 @@ async function messagesOf(read: Read): Promise<ConfigState['messages']> {
   return {
     confirmationOn: switches.confirmation,
     remindersOn: switches.reminders,
+    noticesOn: switches.notices,
     reminderOffsets: reminders.offsetsMinutes,
     weeklyReport: report.enabled,
     returnAfterDays: returnAlert.days,

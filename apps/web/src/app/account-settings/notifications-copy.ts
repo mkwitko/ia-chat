@@ -25,6 +25,47 @@ export const NotificationsCopy = defineMessages({
       unavailable: 'Este navegador não recebe avisos. Instale o app no celular para receber.',
       enable: 'Ligar avisos',
     },
+    choices: {
+      heading: 'O que você quer receber',
+      body: 'Urgência, cliente na porta, conversa passada para você e resposta para aprovar avisam sempre.',
+      items: [
+        {
+          key: 'door_again',
+          label: 'Cliente na porta: avisar de novo',
+          hint: 'Depois de 3 minutos, se você ainda não respondeu na conversa.',
+        },
+        {
+          key: 'handoff_again',
+          label: 'Conversa sem a sua resposta',
+          hint: 'Lembra depois de 15 minutos e de 2 horas.',
+        },
+        {
+          key: 'arrived',
+          label: 'Cliente chegou',
+          hint: 'Quando ele avisa que chegou e o assistente explica como entrar.',
+        },
+        {
+          key: 'agenda',
+          label: 'Mudanças na agenda',
+          hint: 'Horário marcado ou trocado pela conversa, ou cliente que avisou que não vem.',
+        },
+        {
+          key: 'unhappy',
+          label: 'Cliente insatisfeito',
+          hint: 'Quando ele parece irritado ou diz que o atendimento poderia melhorar.',
+        },
+        {
+          key: 'personal',
+          label: 'Parece contato pessoal',
+          hint: 'Quando o assistente responde alguém que não parece cliente.',
+        },
+        {
+          key: 'not_sent',
+          label: 'Mensagem que não pôde sair',
+          hint: 'Falta, retorno, avaliação ou lista de espera que ficou para você.',
+        },
+      ],
+    },
     reminders: {
       heading: 'Lembretes antes do horário',
       body: 'Escolha até 3. Vale para os próximos agendamentos; os que já estão marcados seguem como estavam.',

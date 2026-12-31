@@ -13,6 +13,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { applyInboundEvents } from '../inbound/apply.ts';
 import { NotifyReason } from '../notify/reasons.ts';
 import { createFakeClock } from './clock.ts';
+import { remindersOf } from './reminder-job.ts';
 import { DeliveryMode, ReminderKind, runTurn, type TurnDeps, type TurnReply } from './turn.ts';
 
 // E-16: the professional is told (after the commit) when the assistant hands off, answers an
@@ -136,7 +137,12 @@ describe('notifying the professional', () => {
     const waiting = reply({ handoff: true, visitNotice: VisitNotice.waiting });
     const { notified, reminders } = await run(waiting);
     expect(notified).toEqual([NotifyReason.clientWaiting]);
-    expect(reminders).toEqual([ReminderKind.handoff]);
+    expect(reminders).toEqual([ReminderKind.door]);
+    expect(remindersOf(ReminderKind.door)).toEqual([
+      { delayMs: 180_000, door: true },
+      { delayMs: 900_000, door: false },
+      { delayMs: 7_200_000, door: false },
+    ]);
   });
 
   it('a handoff of a likely friend asks to mark them, and still reminds (H-301)', async () => {

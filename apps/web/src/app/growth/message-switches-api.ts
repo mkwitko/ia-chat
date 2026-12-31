@@ -9,6 +9,8 @@ export const SWITCHES_KEY = [PATH];
 export interface MessageSwitches {
   confirmation: boolean;
   reminders: boolean;
+  /** H-303: the notices to the professional that are on (packages/core/src/notices.ts). */
+  notices: string[];
 }
 
 export const useMessageSwitches = () =>

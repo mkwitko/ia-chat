@@ -79,7 +79,7 @@ const base: HubData = {
       },
     ],
   },
-  switches: { confirmation: true, reminders: true },
+  switches: { confirmation: true, reminders: true, notices: [] },
   anamnesis: { enabled: false, trigger: 'after_first_booking', questions: null },
   templates: { available: true, examples: {}, messages: [] },
 };
@@ -145,7 +145,7 @@ describe('automationHub', () => {
   });
 
   it('switches the confirmation on its row and the reminders together (H-290)', () => {
-    const off = { ...base, switches: { confirmation: true, reminders: false } };
+    const off = { ...base, switches: { confirmation: true, reminders: false, notices: [] } };
     expect(automationHub(off).remindersOn).toBe(false);
     expect(card(off, Automation.reminder).control).toEqual({
       kind: ControlKind.status,
