@@ -10,11 +10,19 @@ import { fixed } from './fixed-reply.ts';
 
 // Spec 04, "Fluxo de um turno", step 1: what is decided before any reply of the model.
 
+interface PrefilterInput {
+  input: AgentInput;
+  urgent: TurnReply;
+  now: Date;
+  /** H-310: the list fired on a hypothetical question, and the judge will be asked about it. */
+  asked: boolean;
+}
+
 /** undefined: go on to the model. null or a reply: the pre-filter decided. */
 export async function applyPrefilter(
   deps: { db: Db; gateway: AiGateway },
   turn: RespondInput,
-  { input, urgent, now }: { input: AgentInput; urgent: TurnReply; now: Date },
+  { input, urgent, now, asked }: PrefilterInput,
 ): Promise<TurnReply | null | undefined> {
   const { db } = deps;
   // Consent first: "PARAR" counts even when urgency picks the reply.
@@ -24,7 +32,7 @@ export async function applyPrefilter(
     messages: turn.messages,
   });
   const { kind } = prefilter(turn.messages, input.urgencyTerms);
-  if (kind === PrefilterKind.urgency) return urgent;
+  if (kind === PrefilterKind.urgency) return asked ? undefined : urgent;
   if (kind === PrefilterKind.ignore) return null;
   // H-262: a robot's card or poll. Who never wrote a word here is not asked to write in text.
   if (kind === PrefilterKind.unsupported)
@@ -32,6 +40,12 @@ export async function applyPrefilter(
   if (kind === PrefilterKind.mediaUnavailable)
     return oncePerDay(db, turn, AgentCopy.mediaUnavailable);
   if (kind === PrefilterKind.media) return fileReply({ ...deps, now }, turn, input);
+  return consentReply(recorded);
+}
+
+function consentReply(
+  recorded: Awaited<ReturnType<typeof recordConsentWords>>,
+): TurnReply | undefined {
   if (recorded === ConsentKind.opt_out) return fixed(AgentCopy.optOutConfirmation, false);
   // Only the client brings consent back, and only after an opt-out; otherwise it is just a word.
   if (recorded === ConsentKind.opt_in) return fixed(AgentCopy.optInConfirmation, false);

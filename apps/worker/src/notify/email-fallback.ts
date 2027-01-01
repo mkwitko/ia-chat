@@ -13,6 +13,7 @@ const ESSENTIAL = new Set<string>([
   NotifyReason.handoff,
   NotifyReason.clientWaiting,
   NotifyReason.clientFile,
+  NotifyReason.clientPaid,
   NotifyReason.handoffReminder,
   NotifyReason.turnTimeout,
   NotifyReason.draftPending,

@@ -5,7 +5,7 @@ import { tool, type ToolSet } from 'ai';
 import * as z from 'zod';
 import { absenceTool } from './absence-tool.ts';
 import { agendaTools } from './agenda-tools.ts';
-import { cancelHandoffGuard } from './appointment-tools.ts';
+import { cancelHandoffGuard } from './handoff-guard.ts';
 import type { BookingLinkConfig } from './booking-link-tool.ts';
 import {
   looksLikeName,

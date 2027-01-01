@@ -47,7 +47,7 @@ Reavaliar a divisão em mais agentes só se a avaliação mostrar que o prompt �
    - opt-out → registra e encerra;
    - só figurinha ou tipo não suportado → resposta fixa ou nada;
    - franquia e tetos estourados → resposta fixa e notificação;
-   - termos de urgência (lista por especialidade) → resposta fixa de emergência, transferência e notificação.
+   - termos de urgência (lista por especialidade) → resposta fixa de emergência, transferência e notificação. Pergunta hipotética ("pode dar um derrame?") é conferida pelo Jev antes (H-310).
 2. **Montagem do contexto** (abaixo).
 3. **Uma chamada principal** com ferramentas. O modelo pode encadear até 5 passos.
 4. **Validação da saída** (abaixo). Reprovou: uma nova tentativa com a correção; reprovou de novo: transfere.

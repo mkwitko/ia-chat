@@ -33,6 +33,8 @@ export const NotifyReason = {
   clientWaiting: 'client_waiting',
   /** H-305: a photo or document to look at; the assistant goes on answering. */
   clientFile: 'client_file',
+  /** H-310: says they paid; the assistant goes on answering. */
+  clientPaid: 'client_paid',
   /** H-303: minutes later, and nobody answered in the conversation. */
   clientStillWaiting: 'client_still_waiting',
 } as const;
@@ -149,6 +151,10 @@ const COPY: Record<NotifyReason, Copy> = {
   client_file: {
     title: 'Um cliente mandou um arquivo',
     body: 'O assistente confirmou que recebeu e continua atendendo. Toque para ver.',
+  },
+  client_paid: {
+    title: 'Um cliente disse que pagou',
+    body: 'O assistente não confirmou o pagamento e continua atendendo. Toque para conferir.',
   },
   client_still_waiting: {
     title: 'Cliente ainda na porta?',
