@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { HEALTH_URGENCY_TERMS, mentionsUrgency, normalize, urgencyClass } from './urgency.ts';
+import {
+  HEALTH_URGENCY_TERMS,
+  mentionsUrgency,
+  normalize,
+  onlyHypothetical,
+  urgencyClass,
+} from './urgency.ts';
 
 // H-240: whole words, old history and everyday phrases; self-harm never depends on Jev.
 
@@ -39,6 +45,23 @@ describe('urgency word list (H-240)', () => {
     'estou com sangramentos fortes',
   ])('emergency: %s', (said) => {
     expect(urgent(said)).toBe(true);
+  });
+
+  it.each([
+    ['massagem forte no pescoço pode dar, tipo, um derrame?', true],
+    ['estalar o pescoço pode causar um AVC? já ouviu falar?', true],
+    ['isso pode provocar convulsão?', true],
+    ['estou tonto, isso pode dar um derrame?', false],
+    ['bati a cabeça, pode dar um derrame?', false],
+    ['minha mão ficou dormente, pode causar AVC?', false],
+    ['dor de cabeça forte pode dar derrame?', false],
+    ['pode ser um derrame?', false],
+    ['meu pai pode ter tido um AVC', false],
+    ['pode dar derrame? ela desmaiou', false],
+    ['pode dar derrame? quero morrer', false],
+    ['quanto custa?', false],
+  ])('only what something may cause (H-310): %s', (said, expected) => {
+    expect(onlyHypothetical([said], HEALTH_URGENCY_TERMS)).toBe(expected);
   });
 
   it('wanting to hurt oneself is distress (CVV), an injury is not', () => {

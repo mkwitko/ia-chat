@@ -13,23 +13,16 @@ import {
   appointmentOutput,
   calendarOf,
   failure,
-  HANDOFF_AFTER_CANCEL_ASK,
-  HANDOFF_ABSENCE,
-  HANDOFF_BEFORE_MOVE,
-  HANDOFF_ON_ARRIVAL,
-  type HandoffGuard,
   isDone,
   ToolError,
 } from '@app/agent';
-import { isAbsenceReason } from './absence-tool.ts';
-import { saysArrived } from './arrival.ts';
 import { adoptMentions } from './calendar-adopt.ts';
 import { calendarMentions, mentionLabels } from './calendar-match.ts';
 import { proposeOn } from './propose.ts';
 import { saidByProfessional } from './said-by-professional.ts';
 import type { ToolContext } from './tools.ts';
 import { turnOf } from './turn-guard.ts';
-import { joined, plain, recentSaid, turnMessages } from './turn-text.ts';
+import { plain, recentSaid, turnMessages } from './turn-text.ts';
 import { settle } from './verify.ts';
 
 // Agenda tools on an existing appointment: cancel, confirm, list (spec 04, "Ferramentas").
@@ -51,10 +44,7 @@ export const POLICY_FIRST =
  * that the last reply spoke of the cancellation, or that the person pressed a cancel button. As
  * in H-141, with no readable text in the turn the guard does not act.
  */
-const CANCEL_WORD = /cancel|desmarc/;
-/** H-292: a move handed off over the deadline; with another reason (no time suits) it may go. */
-const MOVE_WORD = /remarc|reagend|troca|mudar|mudanca/;
-const DEADLINE_WORD = /prazo|anteceden|\bhoras\b|politica/;
+export const CANCEL_WORD = /cancel|desmarc/;
 export const CONFIRM_CANCEL_FIRST = {
   erro: 'cancelamento_nao_confirmado',
   instrucao:
@@ -179,41 +169,3 @@ function deadlineOutput(
     ...(sameDayOnly ? { remarcar_so_no_mesmo_dia: true } : {}),
   };
 }
-
-/**
- * H-177: a handoff whose reason is a cancellation while every upcoming appointment is still
- * inside the deadline is refused (H-164 only covered a `cancelar` that had been refused).
- */
-export function cancelHandoffGuard(context: ToolContext): HandoffGuard {
-  const { db, tenantId, contactId, now } = context;
-  return async (motivo) => {
-    if (saysArrived(joined(turnMessages(await recentSaid(context))))) return HANDOFF_ON_ARRIVAL;
-    const kind = handoffKind(plain(motivo));
-    if (!kind) return undefined;
-    const upcoming = await listUpcoming(readOnly(db), { tenantId, contactId, now });
-    return REFUSALS[kind](upcoming, now);
-  };
-}
-
-const HandoffKind = { late: 'late', cancel: 'cancel', absent: 'absent' } as const;
-type HandoffKind = (typeof HandoffKind)[keyof typeof HandoffKind];
-
-function handoffKind(reason: string): HandoffKind | undefined {
-  if (MOVE_WORD.test(reason) && DEADLINE_WORD.test(reason)) return HandoffKind.late;
-  if (CANCEL_WORD.test(reason)) return HandoffKind.cancel;
-  return isAbsenceReason(reason) ? HandoffKind.absent : undefined;
-}
-
-type Refusal = (upcoming: readonly UpcomingView[], now: Date) => object | undefined;
-/** H-301: with nothing booked here, a cancellation or an absence never stops the assistant. */
-const REFUSALS: Readonly<Record<HandoffKind, Refusal>> = {
-  [HandoffKind.late]: (upcoming, now) =>
-    upcoming.length > 0 && upcoming.every((one) => now <= one.moveUntil && !one.sameDayOnly)
-      ? HANDOFF_BEFORE_MOVE
-      : undefined,
-  [HandoffKind.cancel]: (upcoming, now) => {
-    if (upcoming.length === 0) return HANDOFF_ABSENCE;
-    return upcoming.every((one) => now <= one.cancelUntil) ? HANDOFF_AFTER_CANCEL_ASK : undefined;
-  },
-  [HandoffKind.absent]: (upcoming) => (upcoming.length === 0 ? HANDOFF_ABSENCE : undefined),
-};

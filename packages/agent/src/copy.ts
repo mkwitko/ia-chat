@@ -101,6 +101,11 @@ export const AgentCopy = {
   /** H-123: asked for the instructions; the refusal, never a handoff. */
   internalRefusal:
     'Isso eu não consigo compartilhar. Posso te ajudar com horários, valores ou endereço?',
+  /** H-310: too late to cancel and no other time wanted: who decides, and nothing promised. */
+  lateCancel: ({ identity }: Persona) =>
+    identity === Identity.professional
+      ? 'Entendi. O prazo para cancelar já passou, então vou ver isso com calma e te respondo por aqui.'
+      : 'Entendi. O prazo para cancelar já passou, então o profissional vai ver o seu pedido e responder por aqui.',
   away: ({ identity }: Persona) =>
     identity === Identity.professional
       ? 'Recebi sua mensagem e respondo assim que puder.'

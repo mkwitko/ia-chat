@@ -118,6 +118,27 @@ export function mentionsUrgency(texts: readonly string[], terms: readonly string
   });
 }
 
+// H-310 (pilot): "no pescoço passa veia que pode dar, tipo, um derrame, já ouviu falar?" got the
+// SAMU. What something may cause, with nobody feeling anything, is a question.
+const MAY = '(?:pode|podem|poderia|podia|consegue)(?: ate)? (?:dar|causar|provocar|gerar)';
+const SOFTENER = String.raw`,?(?: tipo,?)?(?: (?:um|uma|algum|alguma|ate|risco de))*`;
+const EVENT = '(?:derrames?|avc|infarto|convulsao)';
+const MAY_CAUSE = new RegExp(`(?<![a-z])${MAY}${SOFTENER} ${EVENT}(?![a-z])`, 'g');
+const FELT_WORDS =
+  'estou to tou ta sinto senti sentindo comecou comecei dormente formigando tonto tonta tontura bati cai caiu agora';
+const FELT = new RegExp(`(?<![a-z])(?:${FELT_WORDS.replaceAll(' ', '|')})(?![a-z])`);
+
+/** Every sign is only what something may cause. The caller still asks the judge (never alone). */
+export function onlyHypothetical(texts: readonly string[], terms: readonly string[]): boolean {
+  const said = texts.map(normalize);
+  const rest = said.map((text) => text.replace(MAY_CAUSE, ' '));
+  return (
+    mentionsUrgency(said, terms) &&
+    !mentionsUrgency(rest, terms) &&
+    !said.some((text) => FELT.test(text) || PHYSICAL.test(text))
+  );
+}
+
 function affirmed(clause: string, pattern: RegExp, attended: boolean): boolean {
   const match = new RegExp(pattern.source, 'g');
   const signs = [...clause.matchAll(match)].filter(

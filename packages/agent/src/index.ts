@@ -25,6 +25,7 @@ export { identified, introducedAfter } from './identity.ts';
 export type { AgentInput } from './input.ts';
 export {
   HEALTH_URGENCY_TERMS,
+  onlyHypothetical,
   prefilter,
   PrefilterKind,
   type PrefilterMessage,
@@ -41,6 +42,8 @@ export {
   VisitNotice,
   HANDOFF_AFTER_CANCEL_ASK,
   HANDOFF_BEFORE_MOVE,
+  HANDOFF_OFFER_MOVE,
+  HANDOFF_PAID,
   HANDOFF_HEALTH_RECHECK,
   OK,
   ToolName,

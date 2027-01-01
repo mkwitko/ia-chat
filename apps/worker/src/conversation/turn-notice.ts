@@ -17,6 +17,7 @@ const NO_REMINDER: ReadonlySet<NotifyReason> = new Set([
   NotifyReason.clientAbsent,
   NotifyReason.clientArrived,
   NotifyReason.clientFile,
+  NotifyReason.clientPaid,
 ]);
 
 const KIND_OF: Partial<Readonly<Record<NotifyReason, ReminderKind>>> = {

@@ -63,6 +63,8 @@ export const VisitNotice = {
   waiting: 'client_waiting',
   /** H-305: a photo or document came alone; nobody but the professional reads it. */
   file: 'client_file',
+  /** H-310: says they paid; the professional checks it. */
+  paid: 'client_paid',
 } as const;
 export type VisitNotice = (typeof VisitNotice)[keyof typeof VisitNotice];
 
@@ -89,6 +91,8 @@ export interface ToolEffects {
   cancelNeedsConfirmation?: boolean;
   /** H-307: a handoff over health was sent back once this turn; the second one goes through. */
   healthRechecked?: boolean;
+  /** H-310: a handoff over a payment or a late absence was sent back once this turn. */
+  handoffRechecked?: boolean;
 }
 
 /** H-307: "tem ajuste hoje? dor nas costas" went to the professional instead of getting times. */
@@ -117,6 +121,20 @@ export const HANDOFF_ABSENCE = {
   erro: 'ausencia_sem_transferir',
   instrucao:
     'Não passe a conversa. Chame avisar_ausencia (se ainda não chamou), consulte os horários e ofereça outros, na mesma resposta.',
+} as const;
+
+/** H-310: told by the turn itself; only a problem with the payment needs the professional. */
+export const HANDOFF_PAID = {
+  erro: 'pagamento_informado',
+  instrucao:
+    'O profissional já recebe um aviso de que a pessoa disse que pagou. Não passe a conversa só por isso: agradeça, diga que o profissional vai conferir, sem confirmar nem negar o pagamento, e siga o atendimento. Se há problema com o pagamento (valor errado, devolução, cobrança que a pessoa contesta), reclamação ou pedido de falar com uma pessoa, chame esta ferramenta de novo agora.',
+} as const;
+
+/** H-310: too late to cancel, but the clinic still moves the visit. */
+export const HANDOFF_OFFER_MOVE = {
+  erro: 'ofereca_outro_horario',
+  instrucao:
+    'Não passe a conversa ainda: o prazo para cancelar passou, mas este agendamento ainda pode ser remarcado. Consulte os horários com remarcando (com remarcar_so_no_mesmo_dia, só no mesmo dia), diga que dá para trocar e ofereça os livres nesta resposta. Se a pessoa já disse que não quer outro horário, ou se nenhum servir, chame esta ferramenta de novo agora.',
 } as const;
 
 /** H-301: the person is at the door and the professional is told by the turn itself. */

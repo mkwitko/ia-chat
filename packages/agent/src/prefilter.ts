@@ -6,7 +6,7 @@ import {
   type UrgencyClass,
 } from './urgency.ts';
 
-export { HEALTH_URGENCY_TERMS, UrgencyClass } from './urgency.ts';
+export { HEALTH_URGENCY_TERMS, onlyHypothetical, UrgencyClass } from './urgency.ts';
 
 // Spec 04, "Fluxo de um turno", step 1: rules that run before any model call. The word
 // lists are the floor; the Jev judgments (E-14) complement them, never replace them.

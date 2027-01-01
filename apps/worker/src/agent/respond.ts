@@ -1,5 +1,5 @@
 import { BudgetExceededError, modelKey, PROMPT_VERSION, type AiGateway } from '@app/ai';
-import { generateChecked, type BlockedDraft, urgencyClass } from '@app/agent';
+import { generateChecked, type BlockedDraft, onlyHypothetical, urgencyClass } from '@app/agent';
 import { Autonomy, HandoffReason, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
 import { PLAIN_FIXED } from '../conversation/recent-fixed.ts';
@@ -9,6 +9,8 @@ import { canWarn } from './can-warn.ts';
 import { applyPrefilter } from './apply-prefilter.ts';
 import { farewellToSkip } from './farewell.ts';
 import { withFile } from './file-reply.ts';
+import { withLateCancel } from './late-cancel.ts';
+import { withPayment } from './payment-said.ts';
 import {
   blockedReply,
   fixed,
@@ -68,7 +70,11 @@ export function createConversationAgent(
       watchMessage({ ...deps, now }, turn, input),
     ]);
     if (!reply) return reply;
-    const noted = withFile(withArrival(withWatched(reply, watched, input), turn), turn);
+    const told = withFile(withArrival(withWatched(reply, watched, input), turn), turn);
+    const noted = await withLateCancel({ db: deps.db, now }, withPayment(told, turn), {
+      turn,
+      input,
+    });
     return personal ? { ...noted, looksPersonal: true } : noted;
   };
 }
@@ -80,13 +86,15 @@ async function answer(
 ): Promise<TurnReply | null> {
   const notified = await canWarn(deps, turn.tenantId);
   const urgent = urgentReply(notified, urgencyClass(turn.messages), input);
-  const prefiltered = await applyPrefilter(deps, turn, { input, urgent, now });
   // Off (E-18b, spec 04): no LLM at all, the judge included; only the word list and fixed copy run.
   const off = input.autonomy === Autonomy.off;
+  const texts = turn.messages.map(({ text }) => text ?? '');
+  const listed = !off && onlyHypothetical(texts, input.urgencyTerms);
+  const prefiltered = await applyPrefilter(deps, turn, { input, urgent, now, asked: listed });
   // null (nothing to answer) is a decision too; only undefined goes on to the judge.
   const filtered =
     prefiltered === undefined && !off
-      ? await judgedUrgency(deps.gateway, turn, urgent)
+      ? await judgedUrgency(deps.gateway, turn, { urgent, listed })
       : prefiltered;
   if (filtered !== undefined)
     return (
