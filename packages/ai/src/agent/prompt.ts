@@ -230,7 +230,7 @@ function identityLine(profile: AgentProfile): string {
     return `Fale como a recepção do consultório de ${professional}, no plural ("aqui é do consultório", "a gente"), no tom do profissional. Não se apresente como assistente virtual; se perguntarem diretamente, diga a verdade.`;
   }
   if (profile.identity === Identity.professional) {
-    return `Responda em nome de ${professional}, em primeira pessoa, no tom dele. Não se apresente como assistente; se perguntarem diretamente, diga a verdade. Nunca diga que leu, avaliou ou vai tratar algo de saúde. Ao passar a conversa (transferir_para_humano ou registrar_duvida_sem_resposta), continue em primeira pessoa ("te respondo com calma por aqui"), nunca "ele responde" nem "vou passar ao profissional".`;
+    return `Responda em nome de ${professional}, em primeira pessoa, no tom dele. Não se apresente como assistente; se perguntarem diretamente, diga a verdade. Nunca diga que leu, avaliou ou vai tratar algo de saúde. Ao passar a conversa (transferir_para_humano ou registrar_duvida_sem_resposta), continue em primeira pessoa ("te respondo com calma por aqui"), nunca "ele responde" nem "vou passar ao profissional". Palavras como "obrigado" e "grato" concordam com ${professional}, nunca com a pessoa: não copie o "grata" ou "obrigada" dela; na dúvida, diga "agradeço".`;
   }
   return `Você se chama ${name} e atende pelo consultório de ${professional}.`;
 }

@@ -1,4 +1,4 @@
-import { aiConfigured, aiEnvSchema, createEnvGateway, startTracing } from '@app/ai';
+import { aiConfigured, aiEnvSchema, createEnvGateway, startTracing, type AiGateway } from '@app/ai';
 import { pushEnvSchema, vapidFrom } from '../notify/push.ts';
 import { createChannelSender, createChannelTyping, wahaConfig, wahaEnvSchema } from '@app/channels';
 import {
@@ -27,6 +27,8 @@ import { turnScheduler } from '../conversation/turn-scheduler.ts';
 import { sweepEndedPauses } from '../conversation/resume.ts';
 import { sweepUnanswered } from '../conversation/unanswered.ts';
 import type { Notifier } from '../notify/index.ts';
+import { awaitsAnswer } from './awaits-answer.ts';
+import { detachedNotify } from './detached-notify.ts';
 import { createConversationAgent } from './respond.ts';
 import { HEALTH_JUDGE_DOWN, type EventLog } from './health-guard.ts';
 
@@ -34,7 +36,6 @@ const TURNS_AT_ONCE = 4;
 const EVERY_MINUTE = '* * * * *';
 const PAUSES_ENDED = 'conversations back with the assistant';
 const UNANSWERED_SWEPT = 'unanswered conversations swept';
-const NOTIFY_FAILED = 'push notification failed';
 const NO_AI_KEY = 'VERCEL_API_KEY missing: conversation turns are not consumed';
 // RN-03: the job carries its tenant; runTurn enters withTenant for every read and write.
 const turnJob = z.object({
@@ -82,7 +83,8 @@ export async function startTurnWorker({
     log.warn({}, NO_AI_KEY);
     return { shutdown };
   }
-  const deps = turnDeps({ db, env, nodeEnv, log, boss, notifier, alert });
+  const gateway = createEnvGateway({ db, env, nodeEnv });
+  const deps = turnDeps({ gateway, db, env, nodeEnv, log, boss, notifier, alert });
   // runTurn opens its own transactions (the model call stays outside any of them).
   // Several at once: one slow answer must not hold every other patient (H-245).
   await boss.work(TURN_QUEUE.name, { localConcurrency: TURNS_AT_ONCE }, async (jobs) => {
@@ -94,7 +96,7 @@ export async function startTurnWorker({
       );
     }
   });
-  await startUnansweredSweep({ boss, db, alert, turn: deps, log: log.info });
+  await startUnansweredSweep({ boss, db, gateway, alert, turn: deps, log: log.info });
   return { shutdown };
 }
 
@@ -105,17 +107,23 @@ async function startUnansweredSweep({ boss, log, ...deps }: UnansweredWiring): P
     const result = await sweepUnanswered({ ...deps, schedule });
     if (result.retried + result.handedOff > 0) log(result, UNANSWERED_SWEPT);
     // H-304: after the retries, so a conversation just given back is not asked for twice.
-    const resumed = await sweepEndedPauses({ ...deps, schedule });
+    const resumed = await sweepEndedPauses({
+      ...deps,
+      schedule,
+      awaitsAnswer: (scope) => awaitsAnswer(deps, scope),
+    });
     if (resumed > 0) log({ resumed }, PAUSES_ENDED);
   });
 }
 
 interface UnansweredWiring extends Pick<TurnWiring, 'boss' | 'db' | 'alert'> {
   turn: TurnDeps;
+  gateway: AiGateway;
   log: TurnWiring['log']['info'];
 }
 
 interface DepsSources {
+  gateway: AiGateway;
   db: Db;
   boss: PgBoss;
   notifier: Notifier;
@@ -125,8 +133,16 @@ interface DepsSources {
   log: TurnWiring['log'];
 }
 
-function turnDeps({ db, boss, notifier, alert, env, nodeEnv, log }: DepsSources): TurnDeps {
-  const gateway = createEnvGateway({ db, env, nodeEnv });
+function turnDeps({
+  gateway,
+  db,
+  boss,
+  notifier,
+  alert,
+  env,
+  nodeEnv,
+  log,
+}: DepsSources): TurnDeps {
   const senderConfig = {
     accessToken: env.META_ACCESS_TOKEN,
     readChannelToken: channelTokenReader(env.META_TOKEN_KEY),
@@ -148,15 +164,7 @@ function turnDeps({ db, boss, notifier, alert, env, nodeEnv, log }: DepsSources)
       ...calendarDeps({ db, env, alert }),
     }),
     alert,
-    notify: (input) => {
-      // Fire and forget: a failing push must never fail the turn.
-      notifier(input).catch((error: unknown) => {
-        log.warn(
-          { tenantId: input.tenantId, reason: input.reason, error: String(error) },
-          NOTIFY_FAILED,
-        );
-      });
-    },
+    notify: detachedNotify(notifier, log),
     scheduleReminder: reminderScheduler(boss),
     send: createChannelSender(senderConfig),
     typing: createChannelTyping(db, senderConfig),

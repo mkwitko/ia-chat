@@ -332,6 +332,7 @@ Bateria de 80 casos por modelo, simulador `google/gemini-3.1-flash-lite`, avalia
 | conversa_repetida | 0,50 | 11 de 12 | H-299 |
 | conversa_mal_entendida | 0,30 | 11 de 12 | H-299 |
 | conversa_insatisfeita | 0,50 | 12 de 12 | H-299 |
+| espera_resposta | 0,50 | 30 de 30 | H-307: 18 casos de ajuste e 12 separados, lidos uma vez |
 
 O limiar é o meio da faixa de maior acerto (mais margem dos dois lados). Com 10 a 12 casos por pergunta, recalibrar com dados do piloto.
 

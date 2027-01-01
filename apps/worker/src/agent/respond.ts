@@ -182,7 +182,7 @@ async function generate(
       promptVersion: PROMPT_VERSION,
       costMicroUsd: checked.result.costMicroUsd,
       mode,
-      ...handoffOf(effects),
+      ...handoffOf(effects, checked.result.text),
       violations: checked.advisory,
       proposal: mode === DeliveryMode.draft ? effects.proposal : undefined,
       visitNotice: effects.visitNotice,

@@ -1,4 +1,5 @@
 import { ActorType, ControlReason, ConversationControl, setControl, type Tx } from '@app/db';
+import { startedByProfessional } from './started-by-professional.ts';
 
 // Spec 03, "Agrupamento de entrada": the turn runs 6 s after the latest message, never
 // later than 20 s after the first unanswered one.
@@ -19,6 +20,7 @@ export function turnDelayMs(now: Date, pendingSince: Date): number {
 
 export interface ConversationState {
   id: string;
+  contactId: string;
   tenantId: string;
   control: ConversationControl;
   pauseExpiresAt: Date | null;
@@ -33,6 +35,7 @@ export async function onPatientMessage(
 ): Promise<TurnRequest | null> {
   if (conversation.control === ConversationControl.human) {
     if (!conversation.pauseExpiresAt || conversation.pauseExpiresAt > now) return null;
+    if (await startedByProfessional(tx, conversation, now)) return null; // H-308
     // RF-32: optional pause expiry, off unless the tenant set pause_expires_at.
     await setControl(tx, {
       tenantId: conversation.tenantId,

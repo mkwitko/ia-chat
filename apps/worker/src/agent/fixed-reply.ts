@@ -62,7 +62,15 @@ export const handedOver = (
   reason: HandoffReason,
 ): TurnReply => passedOn(withDone(effects, AgentCopy.handoffNotice(input.profile)), reason);
 
-export const handoffOf = ({ handoff, handoffReason }: ToolEffects) => ({ handoff, handoffReason });
+/** SAMU or CVV, written by the model: the professional has to know, whatever it called. */
+const EMERGENCY_NUMBER = /\b(?:192|188)\b/;
+
+/** H-307: a handoff over health that was sent back still happens when the answer is an emergency. */
+export function handoffOf({ handoff, handoffReason, healthRechecked }: ToolEffects, text: string) {
+  if (!handoff && healthRechecked && EMERGENCY_NUMBER.test(text))
+    return { handoff: true, handoffReason: HandoffReason.urgency };
+  return { handoff, handoffReason };
+}
 
 /** Fixed answers keep their message first (SAMU before anything) and introduce after. */
 export function introducedReply(reply: TurnReply, input: AgentInput): TurnReply {

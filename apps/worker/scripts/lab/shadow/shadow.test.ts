@@ -28,6 +28,9 @@ const HOLDOUT_ALLOWED = new Set([
   // H-270: its own cases and its own held-out half, unrelated to Jev's split above.
   'looks-personal.ts',
   'personal-cases.ts',
+  // H-307: the same, for the question asked when the professional's pause ends.
+  'awaits-answer.ts',
+  'awaits-cases.ts',
 ]);
 const PROTECTED = /holdout/i;
 const SKIPPED_DIRS = new Set(['fixtures', 'data', 'labels']);
