@@ -4,6 +4,7 @@ import * as z from 'zod';
 // H-306: the model names the kind of handoff; only the category is stored, never its free text.
 
 const REASON_OF = {
+  urgencia: HandoffReason.urgency,
   pediu_pessoa: HandoffReason.asked_person,
   pagamento: HandoffReason.payment,
   insistencia: HandoffReason.insistence,
@@ -20,7 +21,9 @@ type Category = keyof typeof REASON_OF;
 export const handoffCategory = z
   .enum(Object.keys(REASON_OF) as [Category, ...Category[]])
   .optional()
-  .describe('tipo do motivo; "outro" se nenhum servir');
+  .describe(
+    'tipo do motivo; "urgencia" para sinal de emergência; "saude" só para orientação de saúde pedida de novo; "outro" se nenhum servir',
+  );
 
 export const handoffReason = (category: Category | undefined): HandoffReason =>
   category ? REASON_OF[category] : HandoffReason.other;

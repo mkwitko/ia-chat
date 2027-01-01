@@ -206,7 +206,7 @@ Campos: `control`, `control_reason` (owner_echo, dashboard, agent_handoff, safet
 |---|---|
 | RF-30 | Evento `owner_echo` muda a conversa para `human` na mesma transação em que a mensagem é gravada, exceto o eco automático (saudação ou ausência do app Business: até 15 s da mensagem do paciente e texto já visto como eco em outra conversa do consultório em 30 dias; H-218) |
 | RF-31 | Em `human`: nenhum turno é gerado; jobs de follow-up e recuperação da conversa são suspensos. Lembrete de consulta já agendada continua, porque é transacional e independe da conversa |
-| RF-32 | Retomada: botão "devolver ao assistente" no painel. Expiração automática por tenant, **ligada por padrão em 3 h** (H-211, 21/12/2026), conta a partir da última mensagem do profissional ou da transferência comum; urgência não expira; acabada a pausa, o assistente responde sozinho o que o cliente escreveu nela (H-304); o profissional muda ou desliga em "Como ele atende" |
+| RF-32 | Retomada: botão "devolver ao assistente" no painel. Expiração automática por tenant, **ligada por padrão em 3 h** (H-211, 21/12/2026), conta a partir da última mensagem do profissional ou da transferência comum; urgência não expira; acabada a pausa, o assistente responde sozinho a pergunta ou o pedido que o cliente deixou nela, das 8h às 21h (H-304, H-307); o profissional muda ou desliga em "Como ele atende" |
 | RF-33 | Ao voltar para `ai`, o assistente não responde ao histórico. Só reage à próxima mensagem do paciente |
 | RF-34 | Toda mudança de controle gera `audit_log` e evento no inbox |
 | RF-35 | Transferência pedida pelo assistente envia ao paciente uma mensagem dizendo que o profissional responderá, e notifica o profissional (push no painel e, se configurado, mensagem em número pessoal) |

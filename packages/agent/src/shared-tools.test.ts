@@ -5,6 +5,7 @@ import {
   handoffTool,
   HANDOFF_AFTER_CANCEL_ASK,
   HANDOFF_DONE,
+  HANDOFF_HEALTH_RECHECK,
   HANDOFF_NO_REASON,
   unansweredTool,
   type ToolEffects,
@@ -69,6 +70,22 @@ describe('transferir_para_humano after a refused cancel (H-164)', () => {
       { toolCallId: 't2', messages: [], context: {} },
     );
     expect(effects.handoffReason).toBe(HandoffReason.payment);
+  });
+});
+
+// H-307: a complaint with a request for a time is not a handoff; an insisted one still is.
+describe('transferir_para_humano over health (H-307)', () => {
+  it('sends it back once and lets the second call through', async () => {
+    const effects: ToolEffects = { handoff: false };
+    const call = () =>
+      handoffTool(effects).execute(
+        { motivo: 'dor nas costas', categoria: 'saude' },
+        { toolCallId: 't1', messages: [], context: {} },
+      );
+    expect(await call()).toEqual(HANDOFF_HEALTH_RECHECK);
+    expect(effects.handoff).toBe(false);
+    expect(await call()).toEqual(HANDOFF_DONE);
+    expect(effects.handoffReason).toBe(HandoffReason.health);
   });
 });
 

@@ -41,6 +41,7 @@ export {
   VisitNotice,
   HANDOFF_AFTER_CANCEL_ASK,
   HANDOFF_BEFORE_MOVE,
+  HANDOFF_HEALTH_RECHECK,
   OK,
   ToolName,
   unansweredTool,

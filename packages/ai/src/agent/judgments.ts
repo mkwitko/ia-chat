@@ -18,6 +18,7 @@ export const JudgeQuestionId = {
   talkRepeated: 'conversa_repetida',
   talkMisunderstood: 'conversa_mal_entendida',
   talkUpset: 'conversa_insatisfeita',
+  awaitsAnswer: 'espera_resposta',
 } as const;
 export type JudgeQuestionId = (typeof JudgeQuestionId)[keyof typeof JudgeQuestionId];
 
@@ -70,6 +71,10 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
   conversa_insatisfeita: noul(
     'Na `conversa`, a `pessoa` mostrou irritação, decepção ou insatisfação com este consultório ou desistiu por causa do atendimento? Não conta dor, brincadeira, achar caro, dizer que vai pensar, nem desistir por motivo dela.',
   ),
+  // H-307: the assistant comes back by itself only for this.
+  espera_resposta: noul(
+    'O `profissional` parou de responder a `conversa`. As últimas falas da `pessoa`, depois da última resposta que ela recebeu, trazem uma pergunta ou um pedido ao consultório que a recepção precisa responder agora (horário, marcar, trocar, cancelar, preço, endereço, dúvida)? Responda não se ela só concorda, agradece, comenta, conta algo, avisa o que vai fazer, diz que aguarda, manda algo que o profissional pediu, conversa de assunto particular, ou se a fala só faz sentido para o profissional.',
+  ),
 };
 
 /** Measured in E-07 (spec 04, "Resultado da avaliação"). */
@@ -89,4 +94,5 @@ export const JUDGE_THRESHOLDS: Readonly<Record<JudgeQuestionId, number>> = {
   conversa_repetida: 0.5,
   conversa_mal_entendida: 0.3,
   conversa_insatisfeita: 0.5,
+  espera_resposta: 0.5,
 };

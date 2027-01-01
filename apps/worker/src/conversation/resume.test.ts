@@ -17,7 +17,7 @@ const db = createDb(process.env.DATABASE_URL ?? '');
 afterAll(() => db.client.$disconnect());
 
 const MINUTE = 60_000;
-const ago = (minutes: number) => new Date(Date.now() - minutes * MINUTE);
+const ago = (minutes: number) => new Date(NOON.getTime() - minutes * MINUTE);
 const QUESTION = 'consigo na sexta de manhã';
 let tenantId = '';
 let conversationId = '';
@@ -26,9 +26,14 @@ let channelId = '';
 let asked: TurnRequest[] = [];
 
 const inTenant = <T>(work: Parameters<typeof db.withTenant<T>>[1]) => db.withTenant(tenantId, work);
-const sweep = () =>
+const awaitsAnswer = vi.fn<() => Promise<boolean | undefined>>();
+const NOON = new Date();
+NOON.setUTCHours(15, 0, 0, 0); // 12:00 in São Paulo
+const sweep = (now = NOON) =>
   sweepEndedPauses({
     db,
+    now,
+    awaitsAnswer,
     alert: vi.fn(),
     schedule: (_tenant, request) => {
       asked.push(request);
@@ -54,6 +59,7 @@ const current = () =>
 
 beforeEach(async () => {
   asked = [];
+  awaitsAnswer.mockReset().mockResolvedValue(true);
   const tenant = await db.client.tenant.create({
     data: {
       ...{ name: 'Pausa (fictício)', slug: `pausa-${randomUUID()}` },
@@ -114,7 +120,7 @@ describe('sweepEndedPauses (H-304)', () => {
 
   it('waits while the pause runs, and forever when the tenant turned the return off', async () => {
     await say('patient', QUESTION, 40);
-    await set({ pauseExpiresAt: new Date(Date.now() + MINUTE) });
+    await set({ pauseExpiresAt: new Date(NOON.getTime() + MINUTE) });
     expect(await sweep()).toBe(0);
     await set({ pauseExpiresAt: null });
     expect(await sweep()).toBe(0);
@@ -147,5 +153,31 @@ describe('sweepEndedPauses (H-304)', () => {
     await inTenant((tx) => notePersonalSuggestion(tx, { tenantId, conversationId }));
     expect(await sweep()).toBe(0);
     expect((await current()).control).toBe(ConversationControl.human);
+  });
+
+  it('stays quiet when nothing is asked, judging each message once (H-307)', async () => {
+    awaitsAnswer.mockResolvedValue(false);
+    await say('patient', 'vou te mandar depois então', 40);
+    expect(await sweep()).toBe(0);
+    expect(await sweep()).toBe(0);
+    expect(awaitsAnswer).toHaveBeenCalledTimes(1);
+    expect((await current()).control).toBe(ConversationControl.human);
+    awaitsAnswer.mockResolvedValue(true);
+    await say('patient', QUESTION, 30);
+    expect(await sweep()).toBe(1);
+  });
+
+  it('asks again when the judge did not answer, and never comes back at night (H-307)', async () => {
+    await say('patient', QUESTION, 40);
+    awaitsAnswer.mockResolvedValueOnce(undefined);
+    expect(await sweep()).toBe(0);
+    const night = new Date(NOON);
+    night.setUTCHours(0, 30); // 21:30 of the day before
+    await inTenant((tx) =>
+      tx.message.updateMany({ data: { createdAt: new Date(night.getTime() - 40 * MINUTE) } }),
+    );
+    await set({ pauseExpiresAt: new Date(night.getTime() - MINUTE) });
+    expect(await sweep(night)).toBe(0);
+    expect(awaitsAnswer).toHaveBeenCalledTimes(1);
   });
 });

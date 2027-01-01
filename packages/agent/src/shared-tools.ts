@@ -87,7 +87,16 @@ export interface ToolEffects {
   done?: string | undefined;
   /** H-164: `cancelar` was refused this turn for lack of a confirmation; the handoff waits for it. */
   cancelNeedsConfirmation?: boolean;
+  /** H-307: a handoff over health was sent back once this turn; the second one goes through. */
+  healthRechecked?: boolean;
 }
+
+/** H-307: "tem ajuste hoje? dor nas costas" went to the professional instead of getting times. */
+export const HANDOFF_HEALTH_RECHECK = {
+  erro: 'queixa_sem_transferir',
+  instrucao:
+    'Confira antes de passar a conversa. Se há sinal de urgência, chame esta ferramenta de novo agora com a categoria urgencia. Se a pessoa pediu para falar com o profissional ou pediu pela segunda vez orientação de saúde, chame de novo agora. Senão, contar uma dor ou queixa não é motivo para transferir: acolha em uma frase e siga o atendimento; se ela quer horário, consulte os horários e ofereça os mais próximos nesta resposta.',
+} as const;
 
 /** H-164: a cancel request that still has to be confirmed is no reason to hand off. */
 export const HANDOFF_AFTER_CANCEL_ASK = {
@@ -139,8 +148,13 @@ export function handoffTool(effects: ToolEffects, guard?: HandoffGuard) {
       if (PLACEHOLDER_REASON.test(motivo)) return HANDOFF_NO_REASON;
       const refusal = await guard?.(motivo);
       if (refusal) return refusal;
+      const reason = handoffReason(categoria);
+      if (reason === HandoffReason.health && !effects.healthRechecked) {
+        effects.healthRechecked = true;
+        return HANDOFF_HEALTH_RECHECK;
+      }
       effects.handoff = true;
-      effects.handoffReason = handoffReason(categoria);
+      effects.handoffReason = reason;
       return HANDOFF_DONE;
     },
   });
