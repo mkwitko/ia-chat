@@ -74,6 +74,10 @@ describe('handoff promised without transferir_para_humano (H-201)', () => {
       'Vou avisar o Dr. Rafael e ele irá te responder.',
       // H-294: the sentence the pilot's client got after the booking.
       'Ficou marcado às 15h. Sobre o remanejamento, te respondo com calma por aqui.',
+      // H-311: said to a friend asking for money, live, with nothing passed on.
+      'Bom dia! Ele vai ver sua mensagem e responde por aqui.',
+      'Ele verá sua mensagem e responderá por aqui.',
+      'Agradeço o convite; vejo sua mensagem e te respondo por aqui.',
     ])
       expect(validateReply(text, rules()), text).toContain(Violation.unbackedHandoff);
   });
@@ -87,6 +91,8 @@ describe('handoff promised without transferir_para_humano (H-201)', () => {
       'Posso passar a conversa para o profissional, se você quiser.',
       'Se precisar, o profissional responde por aqui.',
       'Não vou passar para o profissional sem você pedir.',
+      'Me responde por aqui qual dia fica melhor.',
+      'Pode perguntar que te respondo por aqui.',
       'Vou te passar os valores: a avaliação custa R$ 180,00.',
       'Qual seria o motivo do seu atendimento ou você já costuma passar pelo Dr. Rafael?',
     ])

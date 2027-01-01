@@ -14,7 +14,9 @@ const KIND_TEXT: Record<ReadingKind, string> = {
   [ReadingKind.receipt]:
     'receipt: comprovante de pagamento já feito (Pix, transferência, depósito, cartão, boleto pago). Preencha amount (valor em reais, número) e paidOn (data do pagamento, AAAA-MM-DD). Cobrança, boleto a pagar, orçamento e cardápio não são comprovante.',
   [ReadingKind.greeting]:
-    'greeting: cartão de bom dia, felicitação, frase, meme, corrente, propaganda ou notícia encaminhada.',
+    'greeting: cartão de bom dia, felicitação, frase, meme, corrente, propaganda ou notícia encaminhada, sem pedir ajuda nem convidar.',
+  [ReadingKind.appeal]:
+    'appeal: pedido de ajuda, doação, contribuição, vaquinha ou rifa, ou convite para um evento, mesmo que também traga uma felicitação ou uma chave Pix.',
   [ReadingKind.body]: 'body: foto de uma parte do corpo de alguém, para mostrar algo nela.',
   [ReadingKind.place]: 'place: foto de um lugar, rua, portão, fachada ou carro.',
   [ReadingKind.other]: 'other: qualquer outra imagem ou documento.',

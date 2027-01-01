@@ -27,6 +27,7 @@ export const Route = {
   assistantPlaybook: '/mais/assistente/roteiro',
   assistantAnamnesis: '/mais/assistente/anamnese',
   assistantPrereg: '/mais/assistente/cadastro',
+  assistantOutside: '/mais/assistente/outros-assuntos',
   tone: '/mais/assistente/tom',
   knowledge: '/mais/assistente/base',
   simulator: '/mais/assistente/simulador',

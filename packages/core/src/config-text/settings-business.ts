@@ -1,6 +1,8 @@
 import * as z from 'zod';
 import {
   LateMove,
+  OUTSIDE_DEFAULT,
+  OutsideAnswer,
   parseBusinessProfile,
   PAYMENT_METHOD_LABEL,
   PaymentMethod,
@@ -48,6 +50,19 @@ const LATE_MOVE = {
   [LateMove.anyDay]: 'sim, para qualquer dia',
 } as const satisfies Record<LateMove, string>;
 const lateMoves = z.enum(LateMove);
+
+/** H-312: requests that are not about the clinic. */
+const OUTSIDE_ANSWER = {
+  [OutsideAnswer.pass]: 'diz que você responde e passa a conversa para você',
+  [OutsideAnswer.decline]: 'agradece e recusa com educação',
+} as const satisfies Record<OutsideAnswer, string>;
+const outsideAnswers = z.enum(OutsideAnswer);
+const outside = (key: keyof typeof OUTSIDE_DEFAULT, title: string): SettingDef =>
+  choice(OUTSIDE_ANSWER, {
+    title,
+    current: (state) => profileOf(state)[key] ?? OUTSIDE_DEFAULT[key],
+    request: (value, state) => profileRequest(state, { [key]: outsideAnswers.parse(value) }),
+  });
 
 const profileOf = (state: ConfigState): BusinessProfile =>
   parseBusinessProfile(state.profile.businessProfile);
@@ -112,6 +127,12 @@ export const BUSINESS_SETTINGS = {
     title: 'Remarcar em cima da hora, depois do prazo',
     current: (state) => profileOf(state).lateMove ?? LateMove.no,
     request: (value, state) => profileRequest(state, { lateMove: lateMoves.parse(value) }),
+  }),
+  personalMatters: outside('personalMatters', 'Pedido pessoal (favor, dinheiro, convite)'),
+  salesOffers: outside('salesOffers', 'Vendedor ou outra empresa'),
+  outsideText: profileText('outsideText', {
+    title: 'O que dizer em assunto fora do atendimento',
+    max: PROFILE_LIMITS.outside,
   }),
   serviceFormats: choices(SERVICE_FORMAT_LABEL, {
     title: 'Onde você atende',

@@ -20,7 +20,7 @@ const HTTP_URL = /^https?:\/\/\S+$/i;
 export const urlOk = (value: string | undefined) => !value || HTTP_URL.test(value);
 
 /** The business profile behind the "Nome" and "Pagamento" editors: save, then back to the summary. */
-export function useProfileEditor() {
+export function useProfileEditor(backTo: string = Route.clinic) {
   const profile = useProfile();
   const save = useSaveProfile();
   const navigate = useNavigate();
@@ -30,7 +30,7 @@ export function useProfileEditor() {
       {
         onSuccess: () => {
           notifySaved();
-          void navigate(Route.clinic);
+          void navigate(backTo);
         },
         onError: notifySaveError,
       },

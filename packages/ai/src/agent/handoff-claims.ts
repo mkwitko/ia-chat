@@ -28,6 +28,10 @@ const CLAIMS = [
   /(?<!\p{L})(?:ele|ela)\s+(?:vai|ir[áa])\s+(?:te\s+)?(?:responder|retornar|entrar\s+em\s+contato)/iu,
   // H-294, answering as the professional: "sobre isso, te respondo com calma por aqui"
   /(?<!\p{L})te\s+(?:respondo|responder)(?!\p{L})[^.!?\n]{0,20}(?<!\p{L})(?:com\s+calma|depois|mais\s+tarde|assim\s+que)(?!\p{L})/iu,
+  // H-311: "ele vê sua mensagem e responde por aqui"; not "me responde por aqui"
+  /(?<!\p{L})(?<!(?:me|você|só)\s)(?:responde|responder[áa])\s+por\s+aqui(?!\p{L})/iu,
+  // H-311, as the professional: "vou ver e te respondo por aqui"; not "pergunta que te respondo"
+  /(?:^|,)\s*(?:já\s+)?te\s+(?:respondo|falo|retorno|aviso)\s+por\s+aqui(?!\p{L})/iu,
   // "o Dr. Rafael responde esse pedido por aqui"
   new RegExp(
     String.raw`(?<!\p{L})${WHO}(?!\p{L})[^.!?\n]{0,30}(?<!\p{L})${ANSWER_VERB}(?!\p{L})`,

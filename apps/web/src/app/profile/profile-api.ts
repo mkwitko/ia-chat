@@ -24,6 +24,9 @@ export interface BusinessPackage {
 /** H-70: where the work happens; same keys as core `ServiceFormat`. */
 export const LateMove = { no: 'no', sameDay: 'same_day', anyDay: 'any_day' } as const;
 export type LateMove = (typeof LateMove)[keyof typeof LateMove];
+/** H-312: same keys as core `OutsideAnswer`. */
+export const OutsideAnswer = { pass: 'pass', decline: 'decline' } as const;
+export type OutsideAnswer = (typeof OutsideAnswer)[keyof typeof OutsideAnswer];
 export const ServiceFormat = { inPerson: 'in_person', online: 'online', home: 'home' } as const;
 export type ServiceFormat = (typeof ServiceFormat)[keyof typeof ServiceFormat];
 
@@ -42,6 +45,10 @@ export interface BusinessProfile {
   rescheduleNoticeMinutes?: number | undefined;
   /** H-301: absent: a late move goes to the professional. */
   lateMove?: LateMove | undefined;
+  /** H-312: absent: passed on, and declined. */
+  personalMatters?: OutsideAnswer | undefined;
+  salesOffers?: OutsideAnswer | undefined;
+  outsideText?: string | undefined;
   welcomeMessage?: string | undefined;
   packages: BusinessPackage[];
   serviceFormats?: ServiceFormat[] | undefined;

@@ -2,6 +2,7 @@ import {
   BookOpen,
   ClipboardList,
   Gauge,
+  HeartHandshake,
   ListOrdered,
   MessageSquareText,
   PenLine,
@@ -31,6 +32,8 @@ import {
 } from './assistant-model';
 import { usePlaybook } from './playbook-api';
 import { useAnamnesis } from './anamnesis-api';
+import { useProfile } from '../profile/profile-api';
+import { OutsideCopy, outsideSummary } from './outside-copy';
 import { PreregCopy } from './prereg-copy';
 import { usePreregistration } from './prereg-api';
 import { FeatureSwitches } from '../features/feature-switch';
@@ -42,6 +45,7 @@ function useHowItems(): SummaryItem[] {
   const settings = useAssistantSettings();
   const onboarding = useOnboarding();
   const playbook = usePlaybook();
+  const outside = useOutsideItem();
   return [
     {
       label: Copy.autonomyAndIdentity,
@@ -64,7 +68,22 @@ function useHowItems(): SummaryItem[] {
       icon: PenLine,
       summary: summaryOf(onboarding, (data) => toneSummary(data.checklist.tone)),
     },
+    outside,
   ];
+}
+
+/** H-312: what is not about the clinic. */
+function useOutsideItem(): SummaryItem {
+  const profile = useProfile();
+  return {
+    label: OutsideCopy.title,
+    to: Route.assistantOutside,
+    icon: HeartHandshake,
+    summary: summaryOf(profile, (data) => ({
+      value: outsideSummary(data.profile),
+      status: TopicStatus.done,
+    })),
+  };
 }
 
 /** H-81: the questionnaire the client answers before the first visit. */

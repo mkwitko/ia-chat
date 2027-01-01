@@ -123,6 +123,21 @@ const example: Template = {
   build: ({ example: said = '' }) => [tone('example', said.trim())],
 };
 
+/** H-312. */
+const MAX_OUTSIDE = 300;
+const outside = settingsTemplate({
+  id: 'outside-matters',
+  label: 'O que fazer com assunto pessoal e vendedor',
+  fields: [
+    settingField('personalMatters', 'Pedido pessoal (favor, dinheiro, convite)'),
+    settingField('salesOffers', 'Vendedor ou outra empresa'),
+    settingText('outsideText', 'O que dizer, do seu jeito (opcional)', {
+      kind: FieldKind.long,
+      max: MAX_OUTSIDE,
+    }),
+  ],
+});
+
 const asked = settingsTemplate({
   id: 'preregistration',
   label: 'O que perguntar a quem é novo',
@@ -176,5 +191,6 @@ export const MANNER_TEMPLATES: readonly Template[] = [
   autonomy,
   identity,
   resume,
+  outside,
   asked,
 ];

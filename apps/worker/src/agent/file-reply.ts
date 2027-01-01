@@ -27,10 +27,13 @@ const SEEN: Readonly<Record<ReadingKind, string>> = {
   [ReadingKind.idDocument]: 'documento pessoal',
   [ReadingKind.medicalRequest]: 'pedido médico ou exame',
   [ReadingKind.greeting]: 'mensagem de saudação ou encaminhada',
+  [ReadingKind.appeal]: 'pedido de ajuda, vaquinha, rifa ou convite',
   [ReadingKind.body]: 'foto de uma parte do corpo',
   [ReadingKind.place]: 'foto de um lugar, rua ou fachada',
   [ReadingKind.other]: 'imagem ou documento que não deu para identificar',
 };
+
+const QUIET = new Set<ReadingKind>([ReadingKind.greeting, ReadingKind.appeal]);
 
 export interface FileDeps {
   db: Db;
@@ -53,6 +56,8 @@ export async function fileReply(
   const seen = kinds.filter((kind) => kind !== undefined);
   if (seen.length < kinds.length) return once(deps.db, turn, AgentCopy.mediaReceived);
   if (seen.every((kind) => kind === ReadingKind.greeting)) return null;
+  // H-311: a fundraiser or an invitation is the professional's to answer, never the assistant's.
+  if (seen.every((kind) => QUIET.has(kind))) return SILENT;
   const known = await knownFile(deps, turn, { input, kinds: seen });
   if (known) return once(deps.db, turn, known);
   // Off (E-18b): no model at all, the judge included.

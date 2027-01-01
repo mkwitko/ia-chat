@@ -24,7 +24,7 @@ describe('third person in the professional identity (H-118, B)', () => {
     for (const text of [
       'Tenho horário com o Dr. Rafael Exemplo amanhã às 11h.',
       'Na quinta, Dr. Rafael Exemplo tem às 11h.',
-      'O Rafael responde por aqui.',
+      'O Rafael atende por aqui.',
       'Sim, é o consultório do Dr. Rafael.',
     ])
       expect(validateReply(text, own), text).toEqual([Violation.thirdPerson]);
