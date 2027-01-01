@@ -44,7 +44,7 @@ export function forEachTenantWith(
 }
 
 /** H-250: a message nobody asked for waits for the morning. Candidates stay for the next sweep. */
-const SendingHours = { from: 480, until: 1260 } as const; // 08:00 and 21:00, in minutes
+export const SendingHours = { from: 480, until: 1260 } as const; // 08:00 and 21:00, in minutes
 
 export async function inSendingHours(
   { db, now }: { db: Db; now: Date },

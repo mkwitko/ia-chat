@@ -167,6 +167,16 @@ describe('sweepEndedPauses (H-304)', () => {
     expect(await sweep()).toBe(1);
   });
 
+  it('answers only while it is fresh, an hour for a short pause (H-308)', async () => {
+    await db.client.tenant.update({ where: { id: tenantId }, data: { resumeAfterMinutes: 30 } });
+    await inTenant((tx) => tx.message.updateMany({ data: { createdAt: ago(120) } }));
+    await say('patient', QUESTION, 90);
+    expect(await sweep()).toBe(0);
+    expect(awaitsAnswer).not.toHaveBeenCalled();
+    await say('patient', QUESTION, 50);
+    expect(await sweep()).toBe(1);
+  });
+
   it('asks again when the judge did not answer, and never comes back at night (H-307)', async () => {
     await say('patient', QUESTION, 40);
     awaitsAnswer.mockResolvedValueOnce(undefined);

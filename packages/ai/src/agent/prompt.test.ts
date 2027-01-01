@@ -51,9 +51,9 @@ describe('identity modes (owner decision, 24/11/2026)', () => {
   });
 
   it('professional: answers in the first person as the professional', () => {
-    expect(text(Identity.professional)).toContain(
-      'Responda em nome de Dr. Rafael Exemplo, em primeira pessoa',
-    );
+    const prompt = text(Identity.professional);
+    expect(prompt).toContain('Responda em nome de Dr. Rafael Exemplo, em primeira pessoa');
+    expect(prompt).toContain('concordam com Dr. Rafael Exemplo'); // H-308
   });
 
   it('says the e-mail was already asked only when it was (H-95)', () => {

@@ -14,16 +14,18 @@ import type { Alert } from '@app/observability';
 import { forEachTenant, inSendingHours, isolated } from '../waitlist/tenants.ts';
 import { nothingAsked } from './nothing-asked.ts';
 import type { TurnRequest } from './schedule.ts';
+import { startedByProfessional } from './started-by-professional.ts';
 import { unansweredMessages } from './turn-media.ts';
+import { waitedTooLong } from './waiting-time.ts';
 
 // H-304: what the patient wrote while the professional had the conversation was never answered
 // unless they wrote again. Once the pause (H-211) is over, the assistant answers it. H-307: only a
-// question or a request, and never at night.
+// question or a request, and never at night. H-308: only while it is fresh.
 
 /** Urgency, a robot and a personal contact never come back by themselves. */
 const RESUMABLE = [ControlReason.ownerEcho, ControlReason.dashboard, ControlReason.agentHandoff];
-/** Same limit as unanswered.ts: later than this, an answer out of nowhere is worse. */
-const TOO_OLD_MS = 21_600_000; // 6 h
+/** Only to list candidates; how long one may wait is in waiting-time.ts. */
+const LISTED_MS = 86_400_000; // 24 h
 
 export interface ResumeDeps {
   db: Db;
@@ -80,7 +82,7 @@ const paused = (now: Date) => ({
 });
 
 async function endedPauses(tx: Tx, now: Date): Promise<string[]> {
-  const lastMessageAt = { gte: new Date(now.getTime() - TOO_OLD_MS) };
+  const lastMessageAt = { gte: new Date(now.getTime() - LISTED_MS) };
   const rows = await tx.conversation.findMany({
     where: { ...paused(now), lastMessageAt },
     select: { id: true },
@@ -95,13 +97,16 @@ interface Candidate {
 }
 
 /** The patient's last message, when the conversation may go back to the assistant. */
-async function lastToAnswer(tx: Tx, { id, now }: Candidate) {
+async function lastToAnswer(tx: Tx, { tenantId, id, now }: Candidate) {
   const conversation = await tx.conversation.findFirst({ where: { id, ...paused(now) } });
   if (!conversation) return null;
   const waiting = await waitingMessages(tx, id);
   const [first, last] = [waiting[0], waiting.at(-1)];
-  if (!first || !last || now.getTime() - last.createdAt.getTime() > TOO_OLD_MS) return null;
+  if (!first || !last) return null;
+  const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } });
+  if (waitedTooLong(last.createdAt, now, tenant)) return null;
   if (nothingAsked(waiting.map(({ text }) => text))) return null;
+  if (await startedByProfessional(tx, conversation, now)) return null;
   return (await isPatient(tx, conversation)) ? { id: last.id, since: first.createdAt } : null;
 }
 

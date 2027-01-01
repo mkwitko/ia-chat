@@ -94,7 +94,7 @@ async function answer(
 ): Promise<TurnReply | null> {
   const notified = await canWarn(deps, turn.tenantId);
   const urgent = urgentReply(notified, urgencyClass(turn.messages), input);
-  const prefiltered = await applyPrefilter(deps.db, turn, { input, urgent });
+  const prefiltered = await applyPrefilter(deps.db, turn, { input, urgent, now });
   // Off (E-18b, spec 04): no LLM at all, the judge included; only the word list and fixed copy run.
   const off = input.autonomy === Autonomy.off;
   // null (nothing to answer) is a decision too; only undefined goes on to the judge.
@@ -121,7 +121,7 @@ async function answer(
 async function applyPrefilter(
   db: Db,
   turn: RespondInput,
-  { input, urgent }: { input: AgentInput; urgent: TurnReply },
+  { input, urgent, now }: { input: AgentInput; urgent: TurnReply; now: Date },
 ): Promise<TurnReply | null | undefined> {
   // Consent first: "PARAR" counts even when urgency picks the reply.
   const recorded = await recordConsentWords(db, {
@@ -137,7 +137,7 @@ async function applyPrefilter(
     return (await everWrote(db, turn)) ? oncePerDay(db, turn, AgentCopy.unsupported) : null;
   if (kind === PrefilterKind.mediaUnavailable)
     return oncePerDay(db, turn, AgentCopy.mediaUnavailable);
-  if (kind === PrefilterKind.media) return fileReply(db, turn);
+  if (kind === PrefilterKind.media) return fileReply(db, turn, { contactId: input.contactId, now });
   if (recorded === ConsentKind.opt_out) return fixed(AgentCopy.optOutConfirmation, false);
   // Only the client brings consent back, and only after an opt-out; otherwise it is just a word.
   if (recorded === ConsentKind.opt_in) return fixed(AgentCopy.optInConfirmation, false);

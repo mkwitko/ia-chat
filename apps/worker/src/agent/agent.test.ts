@@ -239,6 +239,10 @@ describe('conversation agent (E-13)', () => {
 
   it('answers a file alone with fixed text, tells the professional and goes on, no model (RN-22, H-305)', async () => {
     const scope = await conversation({ autonomy: Autonomy.auto, answered: true });
+    // In the middle of a talk, by the agent's clock (H-308).
+    await db.withTenant(scope.tenantId, (tx) =>
+      tx.message.updateMany({ data: { createdAt: new Date('2027-01-04T11:50:00Z') } }),
+    );
     const fake = scripted([]);
     const file = turnOf(scope, [null], MessageType.image);
     const reply = await agentWith(fake.model)(file);

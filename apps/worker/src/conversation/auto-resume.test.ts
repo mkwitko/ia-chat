@@ -78,11 +78,24 @@ describe('auto resume after the professional goes quiet (H-211)', () => {
 
   it('after the pause the next patient message goes to the assistant', async () => {
     const t = await setup();
+    await t.apply(InboundKind.message);
     await t.apply(InboundKind.ownerEcho);
     await t.expire();
     const { turns } = await t.apply(InboundKind.message);
     expect(turns).toHaveLength(1);
     expect((await t.conversation()).control).toBe(ConversationControl.ai);
+  });
+
+  it('who the professional called first stays with the professional, unless a client (H-308)', async () => {
+    const t = await setup();
+    await t.apply(InboundKind.ownerEcho);
+    await t.expire();
+    expect((await t.apply(InboundKind.message)).turns).toHaveLength(0);
+    expect((await t.conversation()).control).toBe(ConversationControl.human);
+    await db.withTenant(t.tenantId, (tx) =>
+      tx.contact.updateMany({ data: { returningClient: true } }),
+    );
+    expect((await t.apply(InboundKind.message)).turns).toHaveLength(1);
   });
 
   it('a routine handoff also resumes; an urgent one waits for the professional', async () => {
