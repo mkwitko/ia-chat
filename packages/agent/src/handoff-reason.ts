@@ -13,6 +13,8 @@ const REASON_OF = {
   reclamacao: HandoffReason.complaint,
   sem_resposta: HandoffReason.no_answer,
   outra_empresa: HandoffReason.other_business,
+  // H-312: without it, a friend's barbecue was filed as another company.
+  assunto_pessoal: HandoffReason.other,
   outro: HandoffReason.other,
 } as const;
 type Category = keyof typeof REASON_OF;
@@ -22,7 +24,7 @@ export const handoffCategory = z
   .enum(Object.keys(REASON_OF) as [Category, ...Category[]])
   .optional()
   .describe(
-    'tipo do motivo; "urgencia" para sinal de emergência; "saude" só para orientação de saúde pedida de novo; "outro" se nenhum servir',
+    'tipo do motivo; "urgencia" para sinal de emergência; "saude" só para orientação de saúde pedida de novo; "assunto_pessoal" para amigo ou conhecido com favor, dinheiro, rifa ou convite; "outra_empresa" só para vendedor, fornecedor ou empresa; "outro" se nenhum servir',
   );
 
 export const handoffReason = (category: Category | undefined): HandoffReason =>

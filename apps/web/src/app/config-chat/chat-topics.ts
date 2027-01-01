@@ -133,6 +133,7 @@ export const SCREEN_TOPIC: Readonly<Record<string, string>> = {
   [Route.assistantPlaybook]: 'manner',
   [Route.assistantAutonomy]: 'manner',
   [Route.assistantPrereg]: 'manner',
+  [Route.assistantOutside]: 'manner',
   [Route.accountNotifications]: 'agenda',
   [Route.customers]: 'clients',
   [Route.agenda]: 'agenda',

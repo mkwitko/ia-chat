@@ -49,6 +49,7 @@ export {
   ToolName,
   unansweredTool,
   MAX_QUESTION_LENGTH,
+  HANDOFF_SELLER,
   type HandoffGuard,
   type ToolEffects,
 } from './shared-tools.ts';

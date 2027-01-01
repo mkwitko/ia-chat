@@ -27,6 +27,7 @@ import {
   TeamEditor,
   WhatsappEditor,
 } from './app/clinic/list-editors';
+import { OutsideEditor } from './app/assistant/outside-editor';
 import { PaymentsEditor } from './app/clinic/payments-editor';
 import { ChargeEditor } from './app/receivables/charge-editor';
 import { ReceivablesEditor } from './app/receivables/receivables-editor';
@@ -107,6 +108,7 @@ export const router = createBrowserRouter([
           { path: Route.assistantPlaybook, element: <PlaybookScreen /> },
           { path: Route.assistantAnamnesis, element: <AnamnesisScreen /> },
           { path: Route.assistantPrereg, element: <PreregScreen /> },
+          { path: Route.assistantOutside, element: <OutsideEditor /> },
           { path: Route.tone, element: <ToneScreen /> },
           { path: Route.knowledge, element: <KnowledgeScreen /> },
           { path: Route.simulator, element: <SimulatorScreen /> },

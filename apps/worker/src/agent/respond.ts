@@ -103,7 +103,7 @@ async function answer(
   if (off) return awayReply(input, (away) => introducedReply(fixed(away, false), input));
   const waiting = await atTheDoor({ db: deps.db, now }, turn, { input, notified });
   if (waiting) return introducedReply(waiting, input);
-  if (await farewellToSkip(deps, turn)) return null;
+  if (await farewellToSkip({ db: deps.db, now }, turn)) return null;
   await refreshSummary({ db: deps.db, gateway: deps.gateway, log: deps.log ?? NO_LOG }, turn);
   const summarized = await deps.db.withTenant(turn.tenantId, (tx) =>
     loadAgentInput(tx, turn.conversationId, now),

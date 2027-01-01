@@ -1,5 +1,6 @@
 import type { AgentBusiness } from '@app/ai';
 import { parseBusinessProfile, PAYMENT_METHOD_LABEL, SERVICE_FORMAT_LABEL } from '@app/core';
+import { outsideLines } from './outside.ts';
 
 interface Rows {
   team: readonly { name: string }[];
@@ -27,6 +28,7 @@ export function businessOf(raw: unknown, { team, otherPlaces }: Rows): AgentBusi
     reimbursementReceipt: profile.reimbursementReceipt,
     audience: profile.audience,
     preparation: profile.preparation,
+    outside: outsideLines(profile),
     team: team.map((member) => member.name),
     otherPlaces: otherPlaces.map((place) => ({
       name: place.name,

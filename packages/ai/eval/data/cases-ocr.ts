@@ -129,4 +129,39 @@ export const OCR_CASES: readonly OcrCase[] = [
     kinds: [],
     expected: { kind: 'greeting' },
   },
+  {
+    id: 'vaquinha',
+    lines: [
+      'Ana Ficticia foi aprovada em Enfermagem!',
+      'Parabens pela conquista!',
+      'Ela precisa da nossa ajuda com a matricula',
+      'Qualquer contribuicao faz a diferenca',
+      'Chave Pix: exemplo@exemplo.com',
+    ],
+    kinds: [],
+    expected: { kind: 'appeal' },
+  },
+  {
+    id: 'rifa',
+    lines: [
+      'RIFA SOLIDARIA',
+      'Premio: cesta de Natal',
+      'Numero: R$ 10,00',
+      'Ajude o time do bairro',
+    ],
+    kinds: [],
+    expected: { kind: 'appeal' },
+  },
+  {
+    id: 'convite',
+    lines: ['Voce esta convidado!', 'Aniversario da Julia Exemplo', 'Sabado, 10/01, as 16h'],
+    kinds: [],
+    expected: { kind: 'appeal' },
+  },
+  {
+    id: 'parabens',
+    lines: ['Parabens!', 'Feliz aniversario', 'Muita saude e paz'],
+    kinds: [],
+    expected: { kind: 'greeting' },
+  },
 ];

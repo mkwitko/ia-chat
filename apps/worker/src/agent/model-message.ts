@@ -20,6 +20,7 @@ const FILE_LABEL: Readonly<Record<ReadingKind, string>> = {
   [ReadingKind.idDocument]: '[arquivo: documento pessoal]',
   [ReadingKind.medicalRequest]: '[arquivo: pedido médico ou exame]',
   [ReadingKind.greeting]: '[imagem de saudação ou encaminhada]',
+  [ReadingKind.appeal]: '[imagem: pedido de ajuda, vaquinha, rifa ou convite]',
   [ReadingKind.body]: '[foto de uma parte do corpo]',
   [ReadingKind.place]: '[foto de um lugar]',
   [ReadingKind.other]: '[foto ou arquivo sem tipo definido]',

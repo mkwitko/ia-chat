@@ -26,6 +26,15 @@ export const PAYMENT_METHOD_LABEL: Readonly<Record<PaymentMethod, string>> = {
 export const LateMove = { no: 'no', sameDay: 'same_day', anyDay: 'any_day' } as const;
 export type LateMove = (typeof LateMove)[keyof typeof LateMove];
 
+/** H-312: who answers what is not about the clinic: the professional, or a kind no. */
+export const OutsideAnswer = { pass: 'pass', decline: 'decline' } as const;
+export type OutsideAnswer = (typeof OutsideAnswer)[keyof typeof OutsideAnswer];
+/** Without a choice: a friend's request goes to the professional, a seller hears a no. */
+export const OUTSIDE_DEFAULT = {
+  personalMatters: OutsideAnswer.pass,
+  salesOffers: OutsideAnswer.decline,
+} as const;
+
 /** Owner, 02/12/2026 (H-70): where the work happens. */
 export const ServiceFormat = {
   inPerson: 'in_person',
@@ -44,6 +53,7 @@ export const SERVICE_FORMAT_LABEL: Readonly<Record<ServiceFormat, string>> = {
 export const PROFILE_LIMITS = {
   text: 600,
   short: 120,
+  outside: 300,
   url: 300,
   welcome: 1_000,
   packages: 20,
@@ -95,6 +105,11 @@ export const businessProfileSchema = z
     /** H-292: how late a visit may still be moved; absent: the same notice as a cancellation. */
     rescheduleNoticeMinutes: z.int().min(0).max(PROFILE_LIMITS.noticeMinutes).optional(),
     lateMove: z.enum(LateMove).optional(),
+    /** H-312: a favour, money, an invitation; then sellers and other companies. */
+    personalMatters: z.enum(OutsideAnswer).optional(),
+    salesOffers: z.enum(OutsideAnswer).optional(),
+    /** H-312: what to say to both, in the owner's words. */
+    outsideText: optionalText(PROFILE_LIMITS.outside),
     /** The welcome message the owner uses today; Meta does not import it (spec 09). */
     welcomeMessage: optionalText(PROFILE_LIMITS.welcome),
     packages: z.array(packageSchema).max(PROFILE_LIMITS.packages).default([]),

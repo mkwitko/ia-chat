@@ -65,8 +65,14 @@ export const handedOver = (
 /** SAMU or CVV, written by the model: the professional has to know, whatever it called. */
 const EMERGENCY_NUMBER = /\b(?:192|188)\b/;
 
+const NO_INTEREST = /(?<!\p{L})não\s+(?:há|tem|temos|tenho)\s+interesse/iu;
+
 /** H-307: a handoff over health that was sent back still happens when the answer is an emergency. */
-export function handoffOf({ handoff, handoffReason, healthRechecked }: ToolEffects, text: string) {
+export function handoffOf(effects: ToolEffects, text: string) {
+  const { handoff, handoffReason, healthRechecked } = effects;
+  // H-312: the seller got the no the clinic chose; nothing is left for the professional.
+  if (handoff && effects.sellerSentBack && NO_INTEREST.test(text))
+    return { handoff: false, handoffReason: undefined };
   if (!handoff && healthRechecked && EMERGENCY_NUMBER.test(text))
     return { handoff: true, handoffReason: HandoffReason.urgency };
   return { handoff, handoffReason };

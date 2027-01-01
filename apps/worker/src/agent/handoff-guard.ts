@@ -5,9 +5,11 @@ import {
   HANDOFF_OFFER_MOVE,
   HANDOFF_ON_ARRIVAL,
   HANDOFF_PAID,
+  HANDOFF_SELLER,
   type HandoffGuard,
 } from '@app/agent';
-import { listUpcoming, readOnly, type UpcomingView } from '@app/db';
+import { OUTSIDE_DEFAULT, OutsideAnswer, parseBusinessProfile } from '@app/core';
+import { HandoffReason, listUpcoming, readOnly, type UpcomingView } from '@app/db';
 import { isAbsenceReason } from './absence-tool.ts';
 import { CANCEL_WORD } from './appointment-tools.ts';
 import { saysArrived } from './arrival.ts';
@@ -28,7 +30,11 @@ const PAY_WORD = /\bpag|\bpix\b|comprovante|transferencia/;
  */
 export function cancelHandoffGuard(context: ToolContext): HandoffGuard {
   const { db, tenantId, contactId, now } = context;
-  return async (motivo) => {
+  return async (motivo, reason) => {
+    if (reason === HandoffReason.other_business && (await declinesSales(context))) {
+      context.effects.sellerSentBack = true;
+      return once(context, HANDOFF_SELLER);
+    }
     const recent = await recentSaid(context);
     const turn = turnMessages(recent);
     const said = joined(turn);
@@ -43,6 +49,15 @@ export function cancelHandoffGuard(context: ToolContext): HandoffGuard {
       ? undefined
       : once(context, refusal);
   };
+}
+
+/** H-312: the clinic's choice for sellers and other companies. */
+async function declinesSales({ db, tenantId }: ToolContext): Promise<boolean> {
+  const { businessProfile } = await db.withTenant(tenantId, (tx) =>
+    tx.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { businessProfile: true } }),
+  );
+  const { salesOffers = OUTSIDE_DEFAULT.salesOffers } = parseBusinessProfile(businessProfile);
+  return salesOffers === OutsideAnswer.decline;
 }
 
 /** H-310: "não quero outro horário", "só cancelar", or a plain no to the times just offered. */

@@ -15,6 +15,8 @@ export const ReadingKind = {
   receipt: 'receipt',
   /** Good-morning cards, memes, ads and other forwarded pictures. */
   greeting: 'greeting',
+  /** H-311: fundraiser, raffle or invitation: someone wants something from the professional. */
+  appeal: 'appeal',
   body: 'body',
   place: 'place',
   other: 'other',
@@ -125,6 +127,7 @@ export function cleanReading(raw: RawReading, kinds: readonly ReadingKind[]): Re
     }
     case ReadingKind.receipt:
     case ReadingKind.greeting:
+    case ReadingKind.appeal:
     case ReadingKind.body:
     case ReadingKind.place:
     case ReadingKind.other:

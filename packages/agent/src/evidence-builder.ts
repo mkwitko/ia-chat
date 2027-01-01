@@ -195,6 +195,7 @@ function profileTimes({ profile }: AgentInput): string[] {
     ...knowledgeTexts(profile),
     profile.arrival ?? '',
     profile.cancellationRule ?? '',
+    ...(profile.business?.outside ?? []),
   ];
   return texts.flatMap(timesIn);
 }

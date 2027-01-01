@@ -5,6 +5,7 @@ import {
   CreditCard,
   Gift,
   Gauge,
+  HeartHandshake,
   LifeBuoy,
   GraduationCap,
   CalendarDays,
@@ -49,4 +50,5 @@ export const TOPIC_ICONS: Readonly<Record<string, LucideIcon>> = {
   [Route.accountNotifications]: Bell,
   [Route.assistantAnamnesis]: ClipboardList,
   [Route.assistantPrereg]: UserRoundPen,
+  [Route.assistantOutside]: HeartHandshake,
 };
