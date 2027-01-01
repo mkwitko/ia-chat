@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Feature } from '../features.ts';
-import { ReadingKind, cleanReading, readingKindsFor } from './reading.ts';
+import { ReadingKind, cleanReading, fileSeen, readingKindsFor } from './reading.ts';
 
 // H-53: what the image reader may return. Fictitious data.
 
@@ -19,6 +19,8 @@ describe('cleanReading', () => {
     cpf: null,
     birthDate: null,
     summary: null,
+    amount: null,
+    paidOn: null,
   };
 
   it('keeps from a document only a valid CPF and a past birth date', () => {
@@ -50,5 +52,22 @@ describe('cleanReading', () => {
     ).toBeNull();
     const raw = { ...blank, kind: ReadingKind.idDocument, fullName: 'Maria', birthDate: '31/02' };
     expect(cleanReading(raw, [ReadingKind.idDocument])).toMatchObject({ birthDate: null });
+  });
+});
+
+describe('fileSeen (H-309)', () => {
+  const blank = { fullName: null, cpf: null, birthDate: null, summary: null };
+
+  it('keeps the value and the date of a receipt, and drops nonsense', () => {
+    const raw = { ...blank, kind: ReadingKind.receipt, amount: 250.5, paidOn: '2026-12-30' };
+    const receipt = { amountCents: 25_050, paidOn: '2026-12-30' };
+    expect(fileSeen(raw)).toEqual({ kind: ReadingKind.receipt, receipt });
+    expect(fileSeen({ ...raw, amount: -1 })).toEqual({ kind: ReadingKind.receipt });
+    expect(fileSeen({ ...raw, paidOn: '30/12' }).receipt?.paidOn).toBeNull();
+  });
+
+  it('keeps only the kind of an exam or a document, whatever the model filled', () => {
+    const exam = { ...blank, kind: ReadingKind.medicalRequest, summary: 'x', amount: 1 };
+    expect(fileSeen({ ...exam, paidOn: null })).toEqual({ kind: ReadingKind.medicalRequest });
   });
 });

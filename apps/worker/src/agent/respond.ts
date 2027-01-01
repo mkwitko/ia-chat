@@ -1,28 +1,14 @@
 import { BudgetExceededError, modelKey, PROMPT_VERSION, type AiGateway } from '@app/ai';
-import {
-  AgentCopy,
-  generateChecked,
-  type BlockedDraft,
-  urgencyClass,
-  prefilter,
-  PrefilterKind,
-} from '@app/agent';
-import {
-  Autonomy,
-  ConsentKind,
-  HandoffReason,
-  tenantFeatures,
-  type CalendarResolver,
-  type Db,
-} from '@app/db';
+import { generateChecked, type BlockedDraft, urgencyClass } from '@app/agent';
+import { Autonomy, HandoffReason, tenantFeatures, type CalendarResolver, type Db } from '@app/db';
 import { DeliveryMode, type RespondInput, type TurnReply } from '../conversation/turn.ts';
-import { everWrote, PLAIN_FIXED, sentToday } from '../conversation/recent-fixed.ts';
+import { PLAIN_FIXED } from '../conversation/recent-fixed.ts';
 import { awayReply, loadAgentInput, type AgentInput } from './context.ts';
 import { atTheDoor, withArrival } from './arrival.ts';
 import { canWarn } from './can-warn.ts';
+import { applyPrefilter } from './apply-prefilter.ts';
 import { farewellToSkip } from './farewell.ts';
-import { fileReply } from './file-reply.ts';
-import { recordConsentWords } from './client-consent.ts';
+import { withFile } from './file-reply.ts';
 import {
   blockedReply,
   fixed,
@@ -82,7 +68,7 @@ export function createConversationAgent(
       watchMessage({ ...deps, now }, turn, input),
     ]);
     if (!reply) return reply;
-    const noted = withArrival(withWatched(reply, watched, input), turn);
+    const noted = withFile(withArrival(withWatched(reply, watched, input), turn), turn);
     return personal ? { ...noted, looksPersonal: true } : noted;
   };
 }
@@ -94,7 +80,7 @@ async function answer(
 ): Promise<TurnReply | null> {
   const notified = await canWarn(deps, turn.tenantId);
   const urgent = urgentReply(notified, urgencyClass(turn.messages), input);
-  const prefiltered = await applyPrefilter(deps.db, turn, { input, urgent });
+  const prefiltered = await applyPrefilter(deps, turn, { input, urgent, now });
   // Off (E-18b, spec 04): no LLM at all, the judge included; only the word list and fixed copy run.
   const off = input.autonomy === Autonomy.off;
   // null (nothing to answer) is a decision too; only undefined goes on to the judge.
@@ -115,39 +101,6 @@ async function answer(
     loadAgentInput(tx, turn.conversationId, now),
   );
   return generate(deps, { turn, input: summarized });
-}
-
-/** undefined: go on to the model. null or a reply: the pre-filter decided. */
-async function applyPrefilter(
-  db: Db,
-  turn: RespondInput,
-  { input, urgent }: { input: AgentInput; urgent: TurnReply },
-): Promise<TurnReply | null | undefined> {
-  // Consent first: "PARAR" counts even when urgency picks the reply.
-  const recorded = await recordConsentWords(db, {
-    tenantId: turn.tenantId,
-    contactId: input.contactId,
-    messages: turn.messages,
-  });
-  const { kind } = prefilter(turn.messages, input.urgencyTerms);
-  if (kind === PrefilterKind.urgency) return urgent;
-  if (kind === PrefilterKind.ignore) return null;
-  // H-262: a robot's card or poll. Who never wrote a word here is not asked to write in text.
-  if (kind === PrefilterKind.unsupported)
-    return (await everWrote(db, turn)) ? oncePerDay(db, turn, AgentCopy.unsupported) : null;
-  if (kind === PrefilterKind.mediaUnavailable)
-    return oncePerDay(db, turn, AgentCopy.mediaUnavailable);
-  if (kind === PrefilterKind.media) return fileReply(db, turn);
-  if (recorded === ConsentKind.opt_out) return fixed(AgentCopy.optOutConfirmation, false);
-  // Only the client brings consent back, and only after an opt-out; otherwise it is just a word.
-  if (recorded === ConsentKind.opt_in) return fixed(AgentCopy.optInConfirmation, false);
-  return undefined;
-}
-
-/** H-219: the second time inside 24 h nothing is sent (null: nothing to answer). */
-async function oncePerDay(db: Db, turn: RespondInput, text: string): Promise<TurnReply | null> {
-  const { tenantId, conversationId } = turn;
-  return (await sentToday(db, { tenantId, conversationId, text })) ? null : fixed(text, false);
 }
 
 async function generate(

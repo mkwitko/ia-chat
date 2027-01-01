@@ -1,4 +1,4 @@
-import { MEDIA_WAIT_MS, MediaState, readMediaInfo } from '@app/core';
+import { MEDIA_WAIT_MS, MediaState, ReadingKind, readMediaInfo, type MediaInfo } from '@app/core';
 import { MessageAuthor, type MessageType, type Tx } from '@app/db';
 import type { TurnMessage } from './turn-types.ts';
 
@@ -22,6 +22,9 @@ export function mediaPending(rows: readonly Row[], now: Date): boolean {
   return rows.some((row) => isWaiting(row, now));
 }
 
+/** Nobody watches a video; WhatsApp sends some of them as documents. */
+const isVideo = (info: MediaInfo | null): boolean => info?.mime.startsWith('video/') === true;
+
 export function turnMessage(row: Row): TurnMessage {
   const info = readMediaInfo(row.media);
   const { id, type, text } = row;
@@ -32,6 +35,7 @@ export function turnMessage(row: Row): TurnMessage {
     // Still "pending" here means it outlived MEDIA_WAIT_MS: treated as failed.
     mediaUnavailable: info !== null && info.state !== MediaState.stored,
     audioTruncated: info?.truncated === true,
+    file: info?.file ?? (isVideo(info) ? { kind: ReadingKind.other } : undefined),
   };
 }
 

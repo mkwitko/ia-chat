@@ -1,6 +1,6 @@
 # Contrato de Tratamento de Dados Pessoais (Controlador e Operador)
 
-**Versão 1.1 — vigente a partir de 26/12/2026** (a 1.0 previa acesso da equipe só com motivo e por 24 horas, e segundo fator)
+**Versão 1.2 — vigente a partir de 01/01/2027** (a 1.1 dizia que imagens e documentos não iam a nenhum modelo; 8.3)
 
 ## 1. Partes
 
@@ -81,7 +81,7 @@
 
 8.2. Para essas transferências, o Operador adota as **cláusulas-padrão contratuais da ANPD** (LGPD, art. 33, II, "b"; Resolução CD/ANPD 19/2024, Anexo II) com cada suboperador no exterior, ou outro mecanismo válido do art. 33.
 
-8.3. O Operador minimiza o que envia: nenhum conteúdo de mensagem vai aos registros técnicos de IA (Langfuse), e imagens e documentos não vão aos modelos.
+8.3. O Operador minimiza o que envia: nenhum conteúdo de mensagem vai aos registros técnicos de IA (Langfuse), e imagens e documentos não vão ao modelo da conversa: um modelo de leitura diz o tipo do arquivo, o valor e a data de um comprovante e, com a leitura ativada pelo Cliente, os campos do item de leitura de imagens.
 
 8.4. O Cliente reconhece a transferência e a informa aos pacientes no aviso de privacidade.
 

@@ -3,13 +3,20 @@ import { isValidDocument, normalizeDocument } from '../trial/document.ts';
 import { Feature } from '../features.ts';
 
 // H-53: images the patient sends, read by a vision model through our gateway. The reading is a
-// suggestion for the professional, never an action. Pix receipts are not read (H-154).
+// suggestion for the professional, never an action. H-309 (owner, 01/01/2027): the KIND of every
+// image and PDF is also read, so the assistant answers what was sent; the contents stay out of it.
 
 export const ReadingKind = {
   /** RG, CNH or health-plan card: name, CPF and birth date for the client record. */
   idDocument: 'id_document',
   /** Medical request, exam or report: a short factual summary for the professional only. */
   medicalRequest: 'medical_request',
+  /** H-309: proof of a payment; only the value and the date are read, never confirmed. */
+  receipt: 'receipt',
+  /** Good-morning cards, memes, ads and other forwarded pictures. */
+  greeting: 'greeting',
+  body: 'body',
+  place: 'place',
   other: 'other',
 } as const;
 export type ReadingKind = (typeof ReadingKind)[keyof typeof ReadingKind];
@@ -34,8 +41,28 @@ export const rawReadingSchema = z.object({
   cpf: z.string().nullable().describe('CPF da pessoa do documento'),
   birthDate: z.string().nullable().describe('data de nascimento, AAAA-MM-DD'),
   summary: z.string().nullable().describe('resumo factual do pedido médico ou exame'),
+  amount: z.number().nullable().describe('valor pago do comprovante, em reais'),
+  paidOn: z.string().nullable().describe('data do pagamento, AAAA-MM-DD'),
 });
 export type RawReading = z.infer<typeof rawReadingSchema>;
+
+/** H-309: what the assistant may know of a file. It lives in `messages.media` and goes with it. */
+export const fileSeenSchema = z.object({
+  kind: z.enum(ReadingKind),
+  receipt: z
+    .object({ amountCents: z.number().int().positive(), paidOn: z.string().nullable() })
+    .optional(),
+});
+export type FileSeen = z.infer<typeof fileSeenSchema>;
+
+const CENTS = 100;
+const MAX_AMOUNT = 100_000;
+
+export function fileSeen({ kind, amount, paidOn }: RawReading): FileSeen {
+  const readable = kind === ReadingKind.receipt && amount && amount > 0 && amount < MAX_AMOUNT;
+  if (!readable) return { kind };
+  return { kind, receipt: { amountCents: Math.round(amount * CENTS), paidOn: pastDate(paidOn) } };
+}
 
 export interface IdReading {
   kind: typeof ReadingKind.idDocument;
@@ -96,6 +123,10 @@ export function cleanReading(raw: RawReading, kinds: readonly ReadingKind[]): Re
       const summary = raw.summary?.trim().slice(0, MAX_SUMMARY);
       return summary ? { kind: raw.kind, summary } : null;
     }
+    case ReadingKind.receipt:
+    case ReadingKind.greeting:
+    case ReadingKind.body:
+    case ReadingKind.place:
     case ReadingKind.other:
       return null;
     default: {

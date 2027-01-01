@@ -175,7 +175,7 @@ async function deliver(tx: Tx, { job, turnId, reply, deps }: Delivery): Promise<
     await finish(tx, turnId, { state: TurnState.discarded, reply });
     return TurnOutcome.discarded;
   }
-  if (!reply) {
+  if (!reply || reply.silent) {
     await tx.conversation.update({
       where: { id: job.conversationId },
       data: { pendingSince: null },

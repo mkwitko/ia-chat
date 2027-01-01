@@ -25,6 +25,7 @@ import { readPatientImage, type ReadDeps } from './read-image.ts';
 // transcribe audio, and ask for the turn that was waiting. Three failures: "indisponível".
 
 const FAILED = 'media fetch failed';
+const FILES = new Set<MessageType>([MessageType.image, MessageType.document]);
 
 export interface MediaDeps {
   db: Db;
@@ -41,7 +42,7 @@ export interface MediaDeps {
   scheduleTurn: (tenantId: string, request: TurnRequest) => Promise<void>;
   /** Ids only: never the transcript or the file name (RN-38). */
   log: (fields: object, message: string) => void;
-  /** H-53: reads the patient's images (enabled kinds only); absent without the gateway. */
+  /** H-53, H-309: reads the patient's images and PDFs; absent without the gateway. */
   readImage?: ReadDeps['readImage'];
 }
 
@@ -114,8 +115,8 @@ async function fetchAndStore(
     loaded.type === MessageType.audio && (loaded.fromPatient || loaded.fromProfessional)
       ? await transcribe(deps, { tenantId, loaded, bytes })
       : undefined;
-  const reading =
-    loaded.type === MessageType.image && spend
+  const file =
+    FILES.has(loaded.type) && spend
       ? await readPatientImage(deps, {
           tenantId,
           messageId,
@@ -130,7 +131,7 @@ async function fetchAndStore(
     key,
     state: MediaState.stored,
     ...(heard?.truncated ? { truncated: true } : {}),
-    ...(reading ? { reading } : {}),
+    ...(file ? { file } : {}),
     ...(loaded.type === MessageType.image && loaded.withHuman && loaded.fromPatient
       ? { skipped: true }
       : {}),

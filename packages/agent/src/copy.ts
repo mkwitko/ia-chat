@@ -67,6 +67,9 @@ function whoComes({ identity, name, notified }: AtTheDoor): string {
     : `${who} vai ver sua mensagem e te responder por aqui.`;
 }
 
+const CENTS = 100;
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
 export const AgentCopy = {
   /** Says the professional was told: the push notice (E-16) goes out with this answer. */
   /** `notified`: a push really went to the professional (keys set and a device subscribed). */
@@ -113,6 +116,21 @@ export const AgentCopy = {
   /** Image or document alone (RN-22, spec 03): nothing is read, the professional looks. */
   mediaReceived:
     'Recebi o arquivo e deixei aqui na conversa para o profissional ver. Se precisar de mais alguma coisa, é só me escrever.',
+  /** H-309: says what was read, never that the money arrived. */
+  receiptReceived: (
+    { identity }: Persona,
+    receipt?: { amountCents: number; paidOn: string | null },
+  ) => {
+    const value = receipt ? ` de ${BRL.format(receipt.amountCents / CENTS)}` : '';
+    const [, month, day] = receipt?.paidOn?.split('-') ?? [];
+    const date = month && day ? `, do dia ${day}/${month}` : '';
+    const who = identity === Identity.professional ? 'Vou conferir' : 'O profissional vai conferir';
+    return `Recebi o comprovante${value}${date}. ${who}, e se faltar algo a gente se fala por aqui.`;
+  },
+  /** H-309: the kind only; nobody comments on what an exam says. */
+  examReceived: (booked: boolean) =>
+    `Recebi, fica guardado aqui na conversa para o atendimento.${booked ? '' : ' Se quiser marcar um horário, me diz o melhor dia para você.'}`,
+  documentReceived: 'Recebi o documento. Se precisar de mais alguma coisa, é só me escrever.',
   /** RF-24: the media could not be fetched or understood. */
   mediaUnavailable:
     'Não consegui abrir esse arquivo ou áudio. Pode reenviar ou escrever em texto, por favor?',

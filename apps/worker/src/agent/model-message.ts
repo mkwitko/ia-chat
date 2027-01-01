@@ -1,4 +1,4 @@
-import { readMediaInfo } from '@app/core';
+import { ReadingKind, readMediaInfo } from '@app/core';
 import { MessageAuthor, MessageType, type Tx } from '@app/db';
 import type { ModelMessage } from 'ai';
 import { BUSY_MESSAGE } from '../conversation/turn-types.ts';
@@ -13,6 +13,16 @@ const PLACEHOLDER: Partial<Record<MessageType, string>> = {
   [MessageType.sticker]: '[figurinha]',
   [MessageType.location]: '[localização]',
   [MessageType.unsupported]: '[mensagem que não deu para abrir]',
+};
+/** H-309: the kind of the file, never what it shows. Also goes before a caption. */
+const FILE_LABEL: Readonly<Record<ReadingKind, string>> = {
+  [ReadingKind.receipt]: '[arquivo: comprovante de pagamento]',
+  [ReadingKind.idDocument]: '[arquivo: documento pessoal]',
+  [ReadingKind.medicalRequest]: '[arquivo: pedido médico ou exame]',
+  [ReadingKind.greeting]: '[imagem de saudação ou encaminhada]',
+  [ReadingKind.body]: '[foto de uma parte do corpo]',
+  [ReadingKind.place]: '[foto de um lugar]',
+  [ReadingKind.other]: '[foto ou arquivo sem tipo definido]',
 };
 // The transcript enters the turn as the patient's words, marked as audio (spec 03).
 /** H-215: media that arrived while the professional had the conversation, never transcribed. */
@@ -74,12 +84,19 @@ function quotePrefix(message: Row, quoted: QuotedMessages): string {
 function placeholder(message: Quoted): string {
   if (message.type === MessageType.audio && readMediaInfo(message.media)?.skipped)
     return NOT_TRANSCRIBED;
-  return PLACEHOLDER[message.type] ?? '';
+  return fileLabel(message) || (PLACEHOLDER[message.type] ?? '');
+}
+
+function fileLabel({ media }: Quoted): string {
+  const file = readMediaInfo(media)?.file;
+  return file ? FILE_LABEL[file.kind] : '';
 }
 
 export function toModelMessage(message: Row, quoted: QuotedMessages): ModelMessage | null {
   const spoken = message.type === MessageType.audio && message.text ? AUDIO_PREFIX : '';
-  const said = spoken + (message.text ?? placeholder(message));
+  const label = message.text ? fileLabel(message) : '';
+  const captioned = label && `${label} `;
+  const said = spoken + captioned + (message.text ?? placeholder(message));
   // H-245: "já te respondo" is not an answer; the retry must see the question as the last line.
   if (!said || said === BUSY_MESSAGE) return null;
   const text = quotePrefix(message, quoted) + (message.edited ? EDITED_PREFIX : '') + said;

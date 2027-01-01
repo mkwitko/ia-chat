@@ -1,4 +1,5 @@
 import type { Proposal, VisitNotice } from '@app/agent';
+import type { FileSeen } from '@app/core';
 import type { HandoffReason, MessageType, Tx } from '@app/db';
 import type { Alert } from '@app/observability';
 import type { Notifier } from '../notify/push.ts';
@@ -33,6 +34,8 @@ export interface TurnMessage {
   text: string | null;
   /** RF-24: the media failed for good (or never arrived in time). */
   mediaUnavailable?: boolean;
+  /** H-309: the kind of image or document; absent when it was not read. */
+  file?: FileSeen | undefined;
   /** Spec 03: the audio was cut at three minutes. */
   audioTruncated?: boolean;
 }
@@ -48,6 +51,8 @@ export interface TurnReply {
   handoff: boolean;
   /** H-306: the kind of handoff, stored in the turn; absent counts as `other`. */
   handoffReason?: HandoffReason | undefined;
+  /** H-309: nothing goes to the person; only the notice does. */
+  silent?: boolean;
   /** H-245: "já te respondo" answers nothing: the patient's messages stay pending. */
   keepsPending?: boolean;
   /** Emergency answer: the professional is told right away (spec 10, "Notificações"). */
