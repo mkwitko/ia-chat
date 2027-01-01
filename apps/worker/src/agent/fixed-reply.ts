@@ -74,7 +74,7 @@ export function handoffOf({ handoff, handoffReason, healthRechecked }: ToolEffec
 
 /** Fixed answers keep their message first (SAMU before anything) and introduce after. */
 export function introducedReply(reply: TurnReply, input: AgentInput): TurnReply {
-  return { ...reply, text: introducedAfter(reply.text, input) };
+  return reply.silent ? reply : { ...reply, text: introducedAfter(reply.text, input) };
 }
 
 export function urgentReply(

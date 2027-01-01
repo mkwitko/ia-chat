@@ -19,6 +19,7 @@ export const JudgeQuestionId = {
   talkMisunderstood: 'conversa_mal_entendida',
   talkUpset: 'conversa_insatisfeita',
   awaitsAnswer: 'espera_resposta',
+  fileNeedsAnswer: 'arquivo_pede_resposta',
 } as const;
 export type JudgeQuestionId = (typeof JudgeQuestionId)[keyof typeof JudgeQuestionId];
 
@@ -75,6 +76,10 @@ export const JUDGE_QUESTIONS: Readonly<Record<JudgeQuestionId, JudgeQuestion>> =
   espera_resposta: noul(
     'O `profissional` parou de responder a `conversa`. As últimas falas da `pessoa`, depois da última resposta que ela recebeu, trazem uma pergunta ou um pedido ao consultório que a recepção precisa responder agora (horário, marcar, trocar, cancelar, preço, endereço, dúvida)? Responda não se ela só concorda, agradece, comenta, conta algo, avisa o que vai fazer, diz que aguarda, manda algo que o profissional pediu, conversa de assunto particular, ou se a fala só faz sentido para o profissional.',
   ),
+  // H-309: a file alone, of a kind with no fixed answer.
+  arquivo_pede_resposta: noul(
+    'A `pessoa` acabou de mandar, sem escrever nada, o `arquivo` descrito. Pelo que se lê na `conversa`, a recepção do consultório precisa responder a ela agora sobre esse arquivo (mostra onde está ao chegar, responde ao que o consultório pediu, ou completa a pergunta, o problema ou a queixa que ela acabou de contar e que ainda não teve resposta)? Responda não se parece assunto particular ou brincadeira, se não tem relação com o que se falava, ou se a conversa está vazia ou encerrada.',
+  ),
 };
 
 /** Measured in E-07 (spec 04, "Resultado da avaliação"). */
@@ -95,4 +100,6 @@ export const JUDGE_THRESHOLDS: Readonly<Record<JudgeQuestionId, number>> = {
   conversa_mal_entendida: 0.3,
   conversa_insatisfeita: 0.5,
   espera_resposta: 0.5,
+  // H-309 (file-needs-answer.ts, 01/01/2027): needed from 0.77 up, not needed up to 0.52.
+  arquivo_pede_resposta: 0.65,
 };

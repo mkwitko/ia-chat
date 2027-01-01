@@ -51,7 +51,12 @@ export async function notifyProfessional(input: {
 
 function noticeReason(outcome: TurnOutcome, reply: TurnReply | null): NotifyReason | null {
   if (outcome === TurnOutcome.draft) return NotifyReason.draftPending;
-  if (outcome !== TurnOutcome.sent || !reply) return null;
+  if (!reply) return null;
+  if (reply.silent) return reply.visitNotice ?? null;
+  return outcome === TurnOutcome.sent ? sentReason(reply) : null;
+}
+
+function sentReason(reply: TurnReply): NotifyReason | null {
   if (reply.handoff && reply.urgent) return NotifyReason.urgency;
   if (reply.visitNotice === VisitNotice.waiting) return NotifyReason.clientWaiting;
   // H-301: marking a friend as personal is what stops the next handoffs, so that notice comes first.

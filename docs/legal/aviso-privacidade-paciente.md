@@ -1,6 +1,6 @@
 # Aviso de Privacidade ao Paciente — modelo
 
-**Versão 1.3 — vigente a partir de 26/12/2026** (a 1.2 dizia que lembrete de retorno só saía com consentimento e citava o Mercado Pago)
+**Versão 1.4 — vigente a partir de 01/01/2027** (a 1.3 dizia que fotos sem leitura ativada não eram analisadas)
 
 Este é um **modelo** que o profissional (cliente do Consultório Aberto) adapta e publica. O aviso é **do profissional**, que é o controlador dos dados do paciente. Nós somos operadores.
 
@@ -45,13 +45,15 @@ Observações para o profissional:
 
 3.2. **Sua queixa.** Para nos preparar para o atendimento, o assistente pode perguntar o que te incomoda e há quanto tempo. Responder é opcional. Essa informação é dado de saúde (dado sensível, LGPD art. 11). Ela fica **só no texto da conversa**: não vai para cadastro, ficha, resumo ou relatório. A exceção são as perguntas antes da primeira consulta (item 3.4), que você responde num formulário próprio, se quiser.
 
-3.3. **Fotos que você enviar.** Quando o profissional ativa a leitura de imagens, a inteligência artificial lê fotos que você mandar para facilitar o atendimento, e o resultado só é usado depois que o profissional confere:
+3.3. **Fotos e documentos que você enviar.** A inteligência artificial olha as fotos e os PDFs que você mandar para saber o tipo do arquivo (por exemplo, comprovante, exame ou foto de um lugar) e responder do jeito certo. De um comprovante, ela lê também o valor e a data; quem confere o pagamento é o profissional.
+
+Quando o profissional ativa a leitura de imagens, ela também lê, e o resultado só é usado depois que o profissional confere:
 
 a) documento de identidade ou carteirinha do plano de saúde: nome, CPF e data de nascimento, que o profissional pode levar para o seu cadastro;
 
 b) pedido médico ou exame: um resumo curto do que está escrito, visto só pelo profissional. Esse resumo é dado de saúde (dado sensível, LGPD art. 11), não vai para o assistente, para relatórios nem para registros técnicos, e é apagado junto com a foto.
 
-O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras fotos e documentos não são analisados.
+O assistente não comenta o conteúdo de exames nem de pedidos médicos.
 
 3.4. **Perguntas antes da primeira consulta (anamnese).** Quando o profissional ativa esse recurso, você pode receber um link com perguntas para ele se preparar (por exemplo, o motivo da consulta, há quanto tempo, remédios em uso, alergias e cirurgias). Responder é opcional: você pode pular qualquer pergunta ou todas. As respostas são dado de saúde (dado sensível, LGPD art. 11), ficam guardadas de forma criptografada, são vistas só pelo profissional (não pela recepção) na sua ficha e **não vão para o assistente**, para relatórios, exportações nem registros técnicos. O assistente não comenta nem interpreta o que você respondeu. O link vale por 7 dias e só pode ser respondido uma vez.
 
@@ -61,6 +63,7 @@ O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras 
 | --- | --- |
 | Responder, agendar, confirmar e lembrar o atendimento | Procedimentos preliminares e execução de contrato (art. 7º, V) |
 | Saber o motivo da consulta para preparar o atendimento | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
+| Saber o tipo do arquivo que você enviou e ler o valor e a data de um comprovante, para responder | Procedimentos preliminares e execução de contrato (art. 7º, V) |
 | Ler documento e pedido médico ou exame enviados por foto, para o cadastro e o atendimento | Procedimentos preliminares e execução de contrato (art. 7º, V) |
 | Resumir pedido médico ou exame enviado por foto, para o profissional se preparar | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
 | Guardar as respostas das perguntas antes da primeira consulta, para o profissional se preparar | Tutela da saúde, em procedimento realizado por profissional de saúde (art. 11, II, "f") |
@@ -94,4 +97,4 @@ O assistente não comenta o conteúdo de exames nem de pedidos médicos. Outras 
 
 8.3. Você também pode reclamar à ANPD (www.gov.br/anpd).
 
-Modelo versão 1.3, de 26/12/2026.
+Modelo versão 1.4, de 01/01/2027.

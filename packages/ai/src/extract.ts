@@ -19,7 +19,7 @@ export interface ExtractRequest<T> {
   /** Data to read, never instructions (it may come from a web page). */
   input: string;
   schema: z.ZodType<T>;
-  /** H-53: an image read with the input; its contents and the answer stay out of traces. */
+  /** H-53: an image or a PDF read with the input; its contents and the answer stay out of traces. */
   image?: { bytes: Uint8Array; mime: string };
 }
 
@@ -28,7 +28,7 @@ function content<T>(request: ExtractRequest<T>) {
   if (!image) return { prompt: input };
   const parts = [
     { type: 'text' as const, text: input },
-    { type: 'image' as const, image: image.bytes, mediaType: image.mime },
+    { type: 'file' as const, data: image.bytes, mediaType: image.mime },
   ];
   return { messages: [{ role: 'user' as const, content: parts }] };
 }
