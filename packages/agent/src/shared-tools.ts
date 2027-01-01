@@ -72,6 +72,8 @@ export interface ToolEffects {
   handoff: boolean;
   /** H-306: set with `handoff`. */
   handoffReason?: HandoffReason;
+  /** H-312: a seller's handoff was sent back once: a "no interest" answer then ends it there. */
+  sellerSentBack?: boolean;
   /** H-301: a late move or an absence of this turn. */
   visitNotice?: VisitNotice;
   /** H-83: the booking link the tool made; the turn makes sure the reply carries it. */
@@ -130,6 +132,13 @@ export const HANDOFF_PAID = {
     'O profissional já recebe um aviso de que a pessoa disse que pagou. Não passe a conversa só por isso: agradeça, diga que o profissional vai conferir, sem confirmar nem negar o pagamento, e siga o atendimento. Se há problema com o pagamento (valor errado, devolução, cobrança que a pessoa contesta), reclamação ou pedido de falar com uma pessoa, chame esta ferramenta de novo agora.',
 } as const;
 
+/** H-312: live, the model said no to a seller and passed the conversation on all the same. */
+export const HANDOFF_SELLER = {
+  erro: 'vendedor_nao_passa',
+  instrucao:
+    'O consultório escolheu não receber propostas de vendedor ou de outra empresa. Não passe a conversa: agradeça e diga em uma frase que não há interesse, sem dizer que alguém vê ou responde depois. Mas se é um amigo ou conhecido (favor, dinheiro, rifa, convite), se foi o profissional quem procurou essa pessoa ou empresa, ou se a mensagem é cobrança, entrega ou resposta a algo que ele pediu, chame esta ferramenta de novo agora, sem dizer que não há interesse.',
+} as const;
+
 /** H-310: too late to cancel, but the clinic still moves the visit. */
 export const HANDOFF_OFFER_MOVE = {
   erro: 'ofereca_outro_horario',
@@ -154,7 +163,7 @@ export const HANDOFF_NO_REASON = {
 } as const;
 
 /** H-177: a code check on the handoff; an object back is the refusal (nothing is handed off). */
-export type HandoffGuard = (motivo: string) => Promise<object | undefined>;
+export type HandoffGuard = (motivo: string, reason: HandoffReason) => Promise<object | undefined>;
 
 export function handoffTool(effects: ToolEffects, guard?: HandoffGuard) {
   return tool({
@@ -164,9 +173,9 @@ export function handoffTool(effects: ToolEffects, guard?: HandoffGuard) {
     execute: async ({ motivo, categoria }): Promise<object> => {
       if (effects.cancelNeedsConfirmation) return HANDOFF_AFTER_CANCEL_ASK;
       if (PLACEHOLDER_REASON.test(motivo)) return HANDOFF_NO_REASON;
-      const refusal = await guard?.(motivo);
-      if (refusal) return refusal;
       const reason = handoffReason(categoria);
+      const refusal = await guard?.(motivo, reason);
+      if (refusal) return refusal;
       if (reason === HandoffReason.health && !effects.healthRechecked) {
         effects.healthRechecked = true;
         return HANDOFF_HEALTH_RECHECK;

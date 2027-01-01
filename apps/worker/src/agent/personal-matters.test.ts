@@ -1,5 +1,5 @@
-import { VisitNotice } from '@app/agent';
-import { ReadingKind } from '@app/core';
+import { HANDOFF_SELLER, ToolName, VisitNotice } from '@app/agent';
+import { OutsideAnswer, ReadingKind } from '@app/core';
 import { MessageAuthor, MessageDirection, MessageStatus, MessageType } from '@app/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { agentWith, conversation, db, scripted, turnOf } from './agent-fixtures.ts';
@@ -72,6 +72,34 @@ describe('one goodbye is enough', () => {
     expect(await afterReply(BYE, 'Blz', 1)).toEqual({ reply: null, calls: 0 });
     expect((await afterReply(BYE, 'Bom dia', 90)).calls).toBe(1);
     expect((await afterReply('Marcado para terça, às 9h.', 'Obrigada', 1)).calls).toBe(1);
+  });
+});
+
+describe('a seller passed on', () => {
+  const pass = {
+    tool: ToolName.handoff,
+    input: { motivo: 'proposta comercial', categoria: 'outra_empresa' },
+  };
+  const offer = async (times: number, businessProfile: object = {}, text = 'Certo.') => {
+    const scope = await conversation({ patientSays: 'Vendemos um sistema. Posso apresentar?' });
+    const where = { id: scope.tenantId };
+    await db.client.tenant.update({ where, data: { businessProfile } });
+    const steps = [...Array.from({ length: times }, () => pass), { text }];
+    const { model, prompts } = scripted(steps);
+    const reply = await agentWith(model)(turnOf(scope, ['Vendemos um sistema.']));
+    return { handoff: reply?.handoff, prompts: JSON.stringify(prompts) };
+  };
+
+  it('is sent back once when the clinic declines sellers, and goes on the second call', async () => {
+    const once = await offer(1);
+    expect(once.handoff).toBe(false);
+    expect(once.prompts).toContain(HANDOFF_SELLER.erro);
+    expect((await offer(2)).handoff).toBe(true);
+    expect((await offer(2, {}, 'Agradeço, mas não tenho interesse.')).handoff).toBe(false);
+  });
+
+  it('goes at once when the clinic wants to hear them', async () => {
+    expect((await offer(1, { salesOffers: OutsideAnswer.pass })).handoff).toBe(true);
   });
 });
 
